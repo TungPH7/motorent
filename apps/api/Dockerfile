@@ -6,18 +6,21 @@ RUN corepack enable
 WORKDIR /repo
 
 # Every workspace manifest is copied so the frozen lockfile matches; only api and its deps get installed.
+# The install layer depends on manifests and the lockfile only: a new migration must not reinstall (and
+# re-ship) every dependency. --ignore-scripts skips our own postinstall (`prisma generate` needs the
+# schema, copied later); `pnpm rebuild` then runs the dependency builds allowed in pnpm-workspace.yaml.
 FROM base AS build
 COPY pnpm-lock.yaml pnpm-workspace.yaml package.json ./
 COPY apps/api/package.json apps/api/
 COPY apps/admin/package.json apps/admin/
 COPY packages/contracts/package.json packages/contracts/
 COPY packages/brand/package.json packages/brand/
-COPY apps/api/prisma apps/api/prisma
-COPY apps/api/prisma.config.ts apps/api/
-RUN pnpm install --frozen-lockfile --filter @motorent/api...
+RUN pnpm install --frozen-lockfile --ignore-scripts --filter @motorent/api... && pnpm rebuild
 COPY packages/contracts packages/contracts
 COPY apps/api apps/api
-RUN pnpm --filter @motorent/contracts build && pnpm --filter @motorent/api build
+RUN pnpm --filter @motorent/api db:generate \
+  && pnpm --filter @motorent/contracts build \
+  && pnpm --filter @motorent/api build
 
 FROM base AS prod-deps
 COPY pnpm-lock.yaml pnpm-workspace.yaml package.json ./

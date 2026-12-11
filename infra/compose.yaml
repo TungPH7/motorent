@@ -3,6 +3,13 @@
 # The edge network is created outside this file and shared with the Caddy in front.
 name: motorent
 
+# Docker keeps container logs forever by default; at most 3 × 10 MB per container here.
+x-logging: &logging
+  driver: json-file
+  options:
+    max-size: 10m
+    max-file: '3'
+
 services:
   postgres:
     image: postgres:17-alpine
@@ -13,6 +20,7 @@ services:
     networks:
       - internal
     mem_limit: 512m
+    logging: *logging
     healthcheck:
       test: ['CMD-SHELL', 'pg_isready -U "$${POSTGRES_USER}" -d "$${POSTGRES_DB}"']
       interval: 10s
@@ -31,6 +39,7 @@ services:
     networks:
       - internal
     mem_limit: 384m
+    logging: *logging
 
   api:
     image: ${IMAGE_REGISTRY}/motorent-api:${IMAGE_TAG}
@@ -44,6 +53,7 @@ services:
       edge:
         aliases: [motorent-api]
     mem_limit: 384m
+    logging: *logging
     healthcheck:
       test:
         - CMD
@@ -68,6 +78,7 @@ services:
       edge:
         aliases: [motorent-admin]
     mem_limit: 64m
+    logging: *logging
 
 networks:
   internal: {}
