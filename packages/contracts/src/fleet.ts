@@ -78,7 +78,7 @@ type BikeModelSpecs = Pick<
 /** Electric models are rated in watts and have a range; fuel models in cc. */
 function checkSpecs(model: BikeModelSpecs, ctx: z.RefinementCtx): void {
   const issue = (path: string, key: string) =>
-    ctx.addIssue({ code: 'custom', path: [path], params: { key }, message: key });
+    ctx.addIssue({ code: 'custom', path: [path], params: { key } });
   if (model.type === 'ELECTRIC') {
     if (model.motorWatts === null) issue('motorWatts', 'electricNeedsWatts');
     if (model.engineCc !== null) issue('engineCc', 'electricHasNoCc');
@@ -130,7 +130,6 @@ function checkWarranty(
       code: 'custom',
       path: ['warrantyUntil'],
       params: { key: 'warrantyBeforePurchase' },
-      message: 'warrantyBeforePurchase',
     });
   }
 }

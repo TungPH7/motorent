@@ -29,7 +29,6 @@ export const openingHoursSchema = z
           code: 'custom',
           path: [index, 'day'],
           params: { key: 'weekdayOrder' },
-          message: 'weekdayOrder',
         });
       }
       if (!day.closed && day.closesAt <= day.opensAt) {
@@ -37,7 +36,6 @@ export const openingHoursSchema = z
           code: 'custom',
           path: [index, 'closesAt'],
           params: { key: 'closesBeforeOpens' },
-          message: 'closesBeforeOpens',
         });
       }
     });
