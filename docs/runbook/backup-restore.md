@@ -58,7 +58,7 @@ Thay dữ liệu đang có bằng một bản sao lưu. Làm bằng user `motore
    ```
 
 3. Sao lưu trạng thái hiện tại, phòng khi cần quay lại: `./scripts/backup-db.sh before-restore`.
-4. Tải bản cần khôi phục và nạp vào Postgres đang chạy:
+4. Tải bản cần khôi phục, tạo lại database trống rồi nạp vào. Phải tạo lại database: `pg_restore --clean` chỉ xóa những bảng có trong bản sao lưu, nên bảng của migration mới hơn sẽ còn lại và lệch với bảng `_prisma_migrations` cũ.
 
    ```bash
    work="$(mktemp -d)" && chmod 755 "$work"
@@ -66,14 +66,19 @@ Thay dữ liệu đang có bằng một bản sao lưu. Làm bằng user `motore
    docker run --rm --volume "$work:/backup" --env AWS_ACCESS_KEY_ID --env AWS_SECRET_ACCESS_KEY \
      --env AWS_REGION amazon/aws-cli:2.43.5 s3 cp "s3://$BACKUP_BUCKET/<key>" /backup/db.dump
    docker compose -p motorent -f compose.yaml exec -T postgres \
-     pg_restore --username "$POSTGRES_USER" --dbname "$POSTGRES_DB" --clean --if-exists --no-owner \
+     dropdb --username "$POSTGRES_USER" --force "$POSTGRES_DB"
+   docker compose -p motorent -f compose.yaml exec -T postgres \
+     createdb --username "$POSTGRES_USER" --owner "$POSTGRES_USER" "$POSTGRES_DB"
+   docker compose -p motorent -f compose.yaml exec -T postgres \
+     pg_restore --username "$POSTGRES_USER" --dbname "$POSTGRES_DB" --no-owner --exit-on-error \
      < "$work/db.dump"
    rm -rf "$work"
    ```
 
-5. Khởi động lại và kiểm tra:
+5. Chạy migration (bản sao lưu cũ hơn bản đang chạy thì thiếu migration mới), rồi khởi động lại và kiểm tra:
 
    ```bash
+   docker compose -p motorent -f compose.yaml run --rm migrate
    docker compose -p motorent -f compose.yaml up -d --wait api admin
    ./scripts/smoke.sh
    ```

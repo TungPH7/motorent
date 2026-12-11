@@ -57,7 +57,7 @@ Trên VPS, ghi public key vào `/home/motorent/.ssh/authorized_keys` (owner `mot
 command="/opt/motorent/bin/remote-entry.sh",no-port-forwarding,no-agent-forwarding,no-pty,no-X11-forwarding ssh-ed25519 AAAA... motorent-deploy
 ```
 
-Key này chỉ chạy được `remote-entry.sh`, và script đó chỉ nhận lệnh `deploy <sha> <actor>`.
+Key này chỉ gọi được `remote-entry.sh`, và script đó chỉ nhận lệnh `deploy <sha> <actor>`. Nhưng nó **không giới hạn được người đang giữ key**: script chạy `deploy.sh` và `compose.yaml` gửi kèm trong lệnh, bằng user `motorent` thuộc nhóm `docker`, tức là có quyền ngang root trên VPS (kể cả phần của private-car-v1). Hãy coi private key này như mật khẩu root: chỉ để trong GitHub Secrets, không chép sang máy khác, và tạo key mới ngay khi nghi bị lộ.
 
 ## 2. Chép `remote-entry.sh` lần đầu
 
@@ -143,7 +143,7 @@ Trong Settings → Secrets and variables → Actions của repo:
 | Secret | `VPS_SSH_KEY`     | nội dung file `motorent-deploy` (private key) |
 | Secret | `VPS_KNOWN_HOSTS` | kết quả của `ssh-keyscan -p <cổng> <host>`    |
 
-Chép xong thì xóa file private key ở máy của bạn.
+Chép xong thì xóa file private key ở máy của bạn. Chỉ người có quyền ghi vào repo mới đọc được các secret này qua workflow; đừng cấp quyền ghi cho ai khác.
 
 Biến `DEPLOY_ENABLED` để sau cùng (mục 10). Khi chưa có biến này, push lên `main` chỉ chạy CI.
 
@@ -184,3 +184,19 @@ Ghi kết quả vào bảng. Giới hạn bộ nhớ của Motorent cộng lại
    - revert commit đó.
 5. Thử sao lưu và khôi phục theo [backup-restore.md](backup-restore.md), rồi ghi kết quả vào đó.
 6. Sáng hôm sau: S3 có bản `-nightly.dump`.
+
+## 11. Khi quên mật khẩu
+
+Nhân viên quên mật khẩu thì chủ tiệm đặt lại trong A2. Chủ tiệm quên mật khẩu thì không ai trong A2 làm được, nên đặt lại trên VPS:
+
+```bash
+cd /opt/motorent/current/infra
+export ENV_FILE=/opt/motorent/.env.production IMAGE_TAG="$(cat /opt/motorent/current-tag)"
+set -a; source "$ENV_FILE"; set +a
+read -rs RESET_PASSWORD && export RESET_PASSWORD     # typed, so it stays out of the shell history
+docker compose -p motorent -f compose.yaml run --rm \
+  -e RESET_USERNAME=... -e RESET_PASSWORD migrate pnpm user:reset-password
+unset RESET_PASSWORD
+```
+
+Kết quả đúng: `Password of "<tên>" reset; every session signed out`. Mọi thiết bị đang đăng nhập bằng tài khoản đó phải đăng nhập lại, và nhật ký thao tác có một dòng `USER_PASSWORD_RESET`.
