@@ -1,0 +1,14 @@
+# Build context of every image is the repo root; keep it small and free of secrets.
+**/node_modules
+**/dist
+**/coverage
+.git
+.superpowers
+docs
+misc
+**/.env*
+!**/.env.example
+apps/*/test-results
+apps/*/playwright-report
+# Generated in the image by `prisma generate` (postinstall); a host copy would overwrite it.
+apps/api/src/generated

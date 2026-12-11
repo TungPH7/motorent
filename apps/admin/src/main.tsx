@@ -1,3 +1,5 @@
+// Must stay the first import: it configures zod before any schema is built.
+import '~/lib/zod/configure-zod';
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { createTranslator } from 'use-intl';

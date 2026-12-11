@@ -1,0 +1,79 @@
+# Motorent stack (A2 + A3 + Postgres). Same file on the VPS and on a dev machine.
+# Needs: ENV_FILE (absolute path), IMAGE_REGISTRY, IMAGE_TAG; EDGE_NETWORK defaults to motorent-edge.
+# The edge network is created outside this file and shared with the Caddy in front.
+name: motorent
+
+services:
+  postgres:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    env_file: ${ENV_FILE}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    networks:
+      - internal
+    mem_limit: 512m
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U "$${POSTGRES_USER}" -d "$${POSTGRES_DB}"']
+      interval: 10s
+      timeout: 5s
+      retries: 6
+      start_period: 20s
+
+  # One-off jobs: `run --rm migrate` (prisma migrate deploy), `run --rm migrate pnpm user:create-owner`.
+  migrate:
+    image: ${IMAGE_REGISTRY}/motorent-api-migrate:${IMAGE_TAG}
+    profiles: [tools]
+    env_file: ${ENV_FILE}
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - internal
+    mem_limit: 384m
+
+  api:
+    image: ${IMAGE_REGISTRY}/motorent-api:${IMAGE_TAG}
+    restart: unless-stopped
+    env_file: ${ENV_FILE}
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      internal: {}
+      edge:
+        aliases: [motorent-api]
+    mem_limit: 384m
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - -e
+        - "fetch('http://127.0.0.1:'+(process.env.PORT||3000)+'/health/ready').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+
+  admin:
+    image: ${IMAGE_REGISTRY}/motorent-admin:${IMAGE_TAG}
+    restart: unless-stopped
+    environment:
+      # The edge network is shared with other stacks, so the api is reached by its unique alias.
+      API_UPSTREAM: motorent-api:3000
+    depends_on:
+      api:
+        condition: service_healthy
+    networks:
+      edge:
+        aliases: [motorent-admin]
+    mem_limit: 64m
+
+networks:
+  internal: {}
+  edge:
+    name: ${EDGE_NETWORK:-motorent-edge}
+    external: true
+
+volumes:
+  pgdata: {}

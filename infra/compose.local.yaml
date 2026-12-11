@@ -1,0 +1,24 @@
+# Dev machine only: build the images from source and open A2 on http://127.0.0.1:8080.
+# docker compose -p motorent-local -f infra/compose.yaml -f infra/compose.local.yaml ...
+services:
+  migrate:
+    build:
+      context: ..
+      dockerfile: apps/api/Dockerfile
+      target: migrate
+
+  api:
+    build:
+      context: ..
+      dockerfile: apps/api/Dockerfile
+      target: runtime
+    environment:
+      # Plain http on 127.0.0.1: the browser would drop Secure cookies.
+      COOKIE_SECURE: 'false'
+
+  admin:
+    build:
+      context: ..
+      dockerfile: apps/admin/Dockerfile
+    ports:
+      - '127.0.0.1:8080:8080'
