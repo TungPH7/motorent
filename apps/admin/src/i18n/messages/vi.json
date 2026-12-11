@@ -1,0 +1,96 @@
+{
+  "common": {
+    "appName": "Motorent",
+    "save": "Lưu",
+    "cancel": "Hủy",
+    "close": "Đóng",
+    "loading": "Đang tải…",
+    "retry": "Thử lại",
+    "edit": "Sửa",
+    "notifications": "Thông báo"
+  },
+  "nav": {
+    "label": "Điều hướng chính",
+    "home": "Hôm nay",
+    "users": "Người dùng"
+  },
+  "shell": {
+    "skipToContent": "Bỏ qua tới nội dung",
+    "logout": "Đăng xuất",
+    "toDark": "Chuyển sang nền tối",
+    "toLight": "Chuyển sang nền sáng",
+    "signedInAs": "Đang đăng nhập: {name}"
+  },
+  "home": {
+    "title": "Hôm nay",
+    "greeting": "Chào {name}. Màn hình Hôm nay sẽ có ở kế hoạch 6."
+  },
+  "auth": {
+    "title": "Đăng nhập",
+    "subtitle": "Phần mềm vận hành của tiệm",
+    "username": "Tên đăng nhập",
+    "password": "Mật khẩu",
+    "submit": "Đăng nhập",
+    "submitting": "Đang đăng nhập…",
+    "sessionExpired": "Phiên đăng nhập đã hết. Vui lòng đăng nhập lại."
+  },
+  "roles": {
+    "OWNER": "Chủ tiệm",
+    "STAFF": "Nhân viên"
+  },
+  "users": {
+    "title": "Người dùng",
+    "create": "Thêm người dùng",
+    "createTitle": "Thêm người dùng",
+    "editTitle": "Sửa người dùng",
+    "empty": "Chưa có người dùng nào.",
+    "username": "Tên đăng nhập",
+    "displayName": "Tên hiển thị",
+    "password": "Mật khẩu",
+    "passwordHint": "Ít nhất 12 ký tự. Nên dùng một câu dễ nhớ.",
+    "role": "Vai trò",
+    "status": "Trạng thái",
+    "active": "Đang hoạt động",
+    "disabled": "Đã khóa",
+    "isActive": "Cho phép đăng nhập",
+    "lastLogin": "Đăng nhập gần nhất",
+    "never": "Chưa đăng nhập",
+    "resetPassword": "Đặt lại mật khẩu",
+    "resetPasswordTitle": "Đặt lại mật khẩu cho {name}",
+    "newPassword": "Mật khẩu mới",
+    "resetHint": "Người này sẽ bị đăng xuất khỏi mọi thiết bị.",
+    "created": "Đã thêm {name}.",
+    "updated": "Đã lưu thay đổi của {name}.",
+    "passwordReset": "Đã đặt lại mật khẩu cho {name}."
+  },
+  "errors": {
+    "VALIDATION_FAILED": "Dữ liệu chưa hợp lệ. Kiểm tra lại các ô được đánh dấu.",
+    "AUTH_REQUIRED": "Bạn cần đăng nhập.",
+    "AUTH_INVALID_CREDENTIALS": "Sai tên đăng nhập hoặc mật khẩu.",
+    "AUTH_ACCOUNT_DISABLED": "Tài khoản này đã bị khóa. Hãy liên hệ chủ tiệm.",
+    "AUTH_REFRESH_INVALID": "Phiên đăng nhập đã hết. Vui lòng đăng nhập lại.",
+    "CSRF_HEADER_MISSING": "Yêu cầu bị chặn vì lý do bảo mật. Hãy tải lại trang.",
+    "FORBIDDEN": "Bạn không có quyền làm việc này.",
+    "NOT_FOUND": "Không tìm thấy dữ liệu.",
+    "CONFLICT": "Dữ liệu vừa bị thay đổi ở nơi khác. Hãy tải lại trang.",
+    "CONFLICT_USERNAME_TAKEN": "Tên đăng nhập này đã có người dùng.",
+    "OWNER_REQUIRED": "Tiệm cần ít nhất một chủ tiệm đang hoạt động.",
+    "RATE_LIMITED": "Bạn thử quá nhiều lần. Hãy đợi một phút rồi thử lại.",
+    "INTERNAL_ERROR": "Máy chủ gặp lỗi. Hãy thử lại sau.",
+    "NETWORK": "Không kết nối được máy chủ. Kiểm tra mạng rồi thử lại.",
+    "UNKNOWN": "Đã có lỗi. Hãy thử lại."
+  },
+  "validation": {
+    "tooShort": "Cần ít nhất {minimum} ký tự.",
+    "tooLong": "Tối đa {maximum} ký tự.",
+    "tooSmall": "Cần ít nhất {minimum}.",
+    "tooBig": "Tối đa {maximum}.",
+    "required": "Không được để trống.",
+    "invalidFormat": "Sai định dạng.",
+    "invalidOption": "Giá trị không hợp lệ.",
+    "invalid": "Giá trị không hợp lệ.",
+    "usernameFormat": "Chỉ dùng chữ thường không dấu, số và . _ -, từ 3 đến 32 ký tự.",
+    "emptyUpdate": "Chưa có thay đổi nào.",
+    "CONFLICT_USERNAME_TAKEN": "Tên đăng nhập này đã có người dùng."
+  }
+}
