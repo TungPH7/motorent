@@ -30,7 +30,8 @@
     "db:migrate:deploy": "prisma migrate deploy",
     "db:reset": "prisma migrate reset",
     "db:studio": "prisma studio",
-    "user:create-owner": "tsx prisma/create-owner.ts"
+    "user:create-owner": "tsx prisma/create-owner.ts",
+    "user:reset-password": "tsx prisma/reset-password.ts"
   },
   "dependencies": {
     "@casl/ability": "7.0.1",
