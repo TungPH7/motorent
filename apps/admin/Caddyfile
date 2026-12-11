@@ -31,11 +31,20 @@ Disallow: /
 		reverse_proxy {$API_UPSTREAM:api:3000}
 	}
 
+	# Hashed build output: cached for a year. A chunk that no longer exists (an older build) is a plain
+	# 404 without the year-long header, never index.html in its place.
+	handle /assets/* {
+		root * /srv
+		@exists file
+		header @exists Cache-Control "public, max-age=31536000, immutable"
+		file_server
+	}
+
+	# Everything else is the app shell (deep links fall back to index.html): revalidated on every visit,
+	# so a phone picks up a new deploy on its next navigation.
 	handle {
 		root * /srv
-		@assets path /assets/*
-		header @assets Cache-Control "public, max-age=31536000, immutable"
-		header /index.html Cache-Control no-cache
+		header Cache-Control no-cache
 		try_files {path} /index.html
 		file_server
 	}
