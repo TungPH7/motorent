@@ -6,10 +6,11 @@ import { Public } from '../common/decorators/public.decorator';
 import { PrismaService } from '../database/prisma.service';
 
 /**
- * Health probes cho container/k8s. Version-neutral (`/health`, `/health/ready` — KHÔNG có `/v1`).
- * `@Public`: bỏ qua JWT. `@SkipThrottle`: probe gọi liên tục → không rate-limit.
- * - **liveness** (`/health`): process còn sống? KHÔNG phụ thuộc DB → k8s không restart oan khi DB chậm.
- * - **readiness** (`/health/ready`): sẵn sàng nhận traffic? Ping DB → DB sập trả **503**, LB ngừng gửi request.
+ * Health probes for Docker. Version-neutral (`/health`, `/health/ready`, no `/v1`).
+ * `@Public`: no session needed. `@SkipThrottle`: probes run all the time and must not hit the rate limit.
+ * - liveness (`/health`): is the process up? Does not touch the database, so a slow database does not
+ *   get the container restarted.
+ * - readiness (`/health/ready`): can it serve? Pings the database; 503 while the database is down.
  */
 @ApiTags('Health')
 @Public()
@@ -25,7 +26,7 @@ export class HealthController {
   @Get()
   @HealthCheck()
   liveness() {
-    return this.health.check([]); // rỗng → 200 nếu process còn chạy
+    return this.health.check([]); // no checks: 200 while the process runs
   }
 
   @Get('ready')

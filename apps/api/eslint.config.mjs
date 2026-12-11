@@ -32,7 +32,7 @@ export default tseslint.config(
     },
   },
   {
-    // Enterprise hardening (chặt hơn mặc định CLI) — xem convention/05, /17
+    // Stricter than the Nest CLI defaults.
     rules: {
       '@typescript-eslint/no-explicit-any': 'error',
       '@typescript-eslint/no-floating-promises': 'error',

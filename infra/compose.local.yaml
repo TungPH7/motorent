@@ -15,6 +15,8 @@ services:
     environment:
       # Plain http on 127.0.0.1: the browser would drop Secure cookies.
       COOKIE_SECURE: 'false'
+      # Every Playwright sign-in reaches the api from the same address; production keeps 5.
+      LOGIN_THROTTLE_LIMIT: '30'
 
   admin:
     build:

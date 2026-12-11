@@ -4,10 +4,10 @@ import { PinoLogger } from 'nestjs-pino';
 import { toProblemDetails } from '../errors/problem-details';
 
 /**
- * Global exception filter — chuẩn hóa MỌI lỗi về RFC 9457 Problem Details.
- * - traceId lấy từ header `x-request-id` (đặt bởi logger folder 03) để nối log.
- * - Chỉ log stack đầy đủ cho lỗi 5xx (server-side); client chỉ nhận message an toàn.
- * Đăng ký qua APP_FILTER (để inject được PinoLogger). Xem convention/10.
+ * Global exception filter: turns every error into RFC 9457 Problem Details.
+ * - traceId is the request's `x-request-id` (set by the logger), so a response can be matched to its logs.
+ * - Only 5xx errors log a full stack; the client only ever gets a safe message.
+ * Registered through APP_FILTER so it can inject PinoLogger.
  */
 @Catch()
 export class AllExceptionsFilter implements ExceptionFilter {
@@ -26,7 +26,7 @@ export class AllExceptionsFilter implements ExceptionFilter {
     const { status, body } = toProblemDetails(exception, request.url, traceId);
 
     if (status >= 500) {
-      // 5xx = lỗi server → log stack đầy đủ (client chỉ nhận message an toàn)
+      // 5xx is a server fault: log the full stack (the client only gets a safe message)
       this.logger.error({ err: exception, traceId }, 'Unhandled exception');
     }
 

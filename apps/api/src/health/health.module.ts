@@ -2,7 +2,7 @@ import { Module } from '@nestjs/common';
 import { TerminusModule } from '@nestjs/terminus';
 import { HealthController } from './health.controller';
 
-// TerminusModule cung cấp HealthCheckService + các health indicator (gồm PrismaHealthIndicator).
+// TerminusModule provides HealthCheckService and the health indicators (PrismaHealthIndicator among them).
 @Module({
   imports: [TerminusModule],
   controllers: [HealthController],

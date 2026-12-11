@@ -70,3 +70,119 @@ model AuditLog {
   @@index([createdAt])
   @@map("audit_logs")
 }
+
+// --- Fleet, prices and shop settings (Phase 1a plan 2, spec §6.3.1) ---
+
+enum VehicleType {
+  ELECTRIC
+  SCOOTER
+  MANUAL
+}
+
+enum LicenseClass {
+  NONE
+  A1
+  A
+}
+
+/// Whether a vehicle can be rented at all; rental status comes from the calendar.
+enum TechnicalStatus {
+  AVAILABLE
+  IN_MAINTENANCE
+}
+
+enum PurchaseCondition {
+  NEW
+  USED
+}
+
+/// A shop location; in Phase 1 also the pick-up point deliveries are measured from.
+model Location {
+  id        String    @id @default(cuid())
+  name      String
+  address   String
+  isActive  Boolean   @default(true) @map("is_active")
+  vehicles  Vehicle[]
+  createdAt DateTime  @default(now()) @map("created_at")
+  updatedAt DateTime  @updatedAt @map("updated_at")
+
+  @@map("locations")
+}
+
+/// A bike model with its four prices and deposit, in whole VND.
+model BikeModel {
+  id            String       @id @default(cuid())
+  name          String
+  type          VehicleType
+  licenseClass  LicenseClass @map("license_class")
+  engineCc      Int?         @map("engine_cc")
+  motorWatts    Int?         @map("motor_watts")
+  topSpeedKmh   Int?         @map("top_speed_kmh")
+  storageLiters Int?         @map("storage_liters")
+  seatHeightMm  Int?         @map("seat_height_mm")
+  weightKg      Int?         @map("weight_kg")
+  rangeKm       Int?         @map("range_km")
+  dayVnd        Int          @map("day_vnd")
+  weekVnd       Int          @map("week_vnd")
+  monthVnd      Int          @map("month_vnd")
+  hourVnd       Int          @map("hour_vnd")
+  depositVnd    Int          @map("deposit_vnd")
+  isActive      Boolean      @default(true) @map("is_active")
+  vehicles      Vehicle[]
+  createdAt     DateTime     @default(now()) @map("created_at")
+  updatedAt     DateTime     @updatedAt @map("updated_at")
+
+  @@map("bike_models")
+}
+
+model Vehicle {
+  id                String            @id @default(cuid())
+  plate             String
+  /// Letters and digits of the plate only: "43b1 234.56" and "43B1-234.56" are one vehicle.
+  plateKey          String            @unique @map("plate_key")
+  bikeModelId       String            @map("bike_model_id")
+  bikeModel         BikeModel         @relation(fields: [bikeModelId], references: [id], onDelete: Restrict)
+  locationId        String            @map("location_id")
+  location          Location          @relation(fields: [locationId], references: [id], onDelete: Restrict)
+  color             String
+  purchasedOn       DateTime          @map("purchased_on") @db.Date
+  purchaseCondition PurchaseCondition @map("purchase_condition")
+  warrantyUntil     DateTime?         @map("warranty_until") @db.Date
+  odometerKm        Int               @map("odometer_km")
+  technicalStatus   TechnicalStatus   @default(AVAILABLE) @map("technical_status")
+  isActive          Boolean           @default(true) @map("is_active")
+  createdAt         DateTime          @default(now()) @map("created_at")
+  updatedAt         DateTime          @updatedAt @map("updated_at")
+
+  @@index([bikeModelId])
+  @@index([locationId])
+  @@map("vehicles")
+}
+
+/// One line of the owner's fee table (lost helmet, lost key…).
+model FeeItem {
+  id        String   @id @default(cuid())
+  name      String
+  amountVnd Int      @map("amount_vnd")
+  isActive  Boolean  @default(true) @map("is_active")
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@map("fee_items")
+}
+
+/// Single row (id 1) of shop-wide settings the owner edits in A2 (spec §6.9).
+model ShopSettings {
+  id                  Int      @id @default(1)
+  shopName            String   @default("") @map("shop_name")
+  shortName           String   @default("") @map("short_name")
+  phone               String   @default("")
+  address             String   @default("")
+  email               String   @default("")
+  openingHours        Json?    @map("opening_hours")
+  deliveryFreeMeters  Int      @map("delivery_free_meters")
+  deliveryFeePerKmVnd Int      @map("delivery_fee_per_km_vnd")
+  updatedAt           DateTime @updatedAt @map("updated_at")
+
+  @@map("shop_settings")
+}
