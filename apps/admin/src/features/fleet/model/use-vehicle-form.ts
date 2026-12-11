@@ -1,0 +1,91 @@
+import {
+  updateVehicleRequestSchema,
+  type BikeModel,
+  type UpdateVehicleRequest,
+  type Vehicle,
+} from '@motorent/contracts/fleet';
+import type { Location } from '@motorent/contracts/locations';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { useMemo } from 'react';
+import { useForm, type UseFormReturn } from 'react-hook-form';
+import { useNavigate } from 'react-router';
+import { useToast } from '~/components/ui/toast/use-toast';
+import { useDynamicTranslations } from '~/i18n/use-dynamic-translations';
+import { applyServerErrors } from '~/lib/forms/apply-server-errors';
+import { formResolver, type WithEmptyNumbers } from '~/lib/forms/form-resolver';
+import { errorMessage } from '~/lib/http/error-message';
+import { withoutKeys } from '~/lib/object/without-keys';
+import { fleetApi } from '../api/fleet-api';
+import { putVehicle } from './fleet-query';
+
+/** A date input left empty is null until it is filled. */
+export type VehicleFormValues = Omit<WithEmptyNumbers<UpdateVehicleRequest>, 'purchasedOn'> & {
+  purchasedOn: string | null;
+};
+export type VehicleForm = UseFormReturn<VehicleFormValues, unknown, UpdateVehicleRequest>;
+
+export interface VehicleFormChoices {
+  /** Models a vehicle can be put on: those in use, plus the vehicle's own if it was retired. */
+  models: BikeModel[];
+  /** Locations in use, plus the vehicle's own if it was retired. */
+  locations: Location[];
+}
+
+/** Records in use, plus the one already chosen even if it was retired since. */
+export function choicesFor<T extends { id: string; isActive: boolean }>(
+  items: readonly T[],
+  chosenId: string | undefined,
+): T[] {
+  return items.filter((item) => item.isActive || item.id === chosenId);
+}
+
+function newVehicle(choices: VehicleFormChoices): VehicleFormValues {
+  return {
+    plate: '',
+    bikeModelId: choices.models[0]?.id ?? '',
+    // The only location in use is chosen for the owner; with several, the owner picks.
+    locationId: choices.locations.length === 1 ? (choices.locations[0]?.id ?? '') : '',
+    color: '',
+    purchasedOn: null,
+    purchaseCondition: 'NEW',
+    warrantyUntil: null,
+    odometerKm: null,
+    technicalStatus: 'AVAILABLE',
+    isActive: true,
+  };
+}
+
+/** ADM-FLEET03: adds a vehicle (`vehicle` undefined) or replaces one, then back to the fleet. */
+export function useVehicleForm(vehicle: Vehicle | undefined, choices: VehicleFormChoices) {
+  const t = useDynamicTranslations();
+  const toast = useToast();
+  const queryClient = useQueryClient();
+  const navigate = useNavigate();
+  const values = useMemo(
+    () => (vehicle ? withoutKeys(vehicle, 'id', 'createdAt', 'updatedAt') : newVehicle(choices)),
+    [vehicle, choices],
+  );
+  const form: VehicleForm = useForm({
+    resolver: formResolver<VehicleFormValues, UpdateVehicleRequest>(updateVehicleRequestSchema),
+    values,
+  });
+  const mutation = useMutation({
+    mutationFn: (body: UpdateVehicleRequest) =>
+      vehicle
+        ? fleetApi.updateVehicle(vehicle.id, body)
+        : fleetApi.createVehicle(withoutKeys(body, 'isActive')),
+  });
+
+  const onSubmit = form.handleSubmit(async (body) => {
+    try {
+      const saved = await mutation.mutateAsync(body);
+      putVehicle(queryClient, saved);
+      toast.show(t('fleet.vehicleSaved', { plate: saved.plate }), 'info');
+      await navigate('/fleet');
+    } catch (error) {
+      if (!applyServerErrors(form, error, t)) toast.show(errorMessage(t, error), 'error');
+    }
+  });
+
+  return { form, onSubmit, isSubmitting: mutation.isPending };
+}

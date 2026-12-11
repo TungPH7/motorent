@@ -1,5 +1,6 @@
 import { Plus } from 'lucide-react';
 import { Link } from 'react-router';
+import { ButtonLink } from '~/components/ui/button/button-link';
 import { useTranslations } from 'use-intl';
 import { Badge } from '~/components/ui/badge/badge';
 import { Button } from '~/components/ui/button/button';
@@ -17,10 +18,10 @@ export function UsersPage() {
         title={t('users.title')}
         subtitle={t('users.subtitle')}
         actions={
-          <Link to="/users/new" className={styles.addLink}>
+          <ButtonLink variant="accent" to="/users/new">
             <Plus aria-hidden="true" className={styles.addIcon} />
             {t('users.create')}
-          </Link>
+          </ButtonLink>
         }
       />
       {isLoading && <p role="status">{t('common.loading')}</p>}

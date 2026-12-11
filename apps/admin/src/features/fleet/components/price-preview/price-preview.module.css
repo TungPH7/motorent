@@ -1,0 +1,48 @@
+.preview {
+  display: grid;
+  gap: var(--space-12);
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+
+.table th,
+.table td {
+  padding: var(--space-8) var(--space-6);
+  border-bottom: var(--size-hairline) solid var(--color-line);
+  text-align: start;
+  vertical-align: top;
+}
+
+.table thead th {
+  color: var(--color-faint);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-semibold);
+}
+
+.table tbody th {
+  font-weight: var(--font-weight-semibold);
+}
+
+.table .amount {
+  text-align: end;
+}
+
+.total {
+  display: block;
+  font-weight: var(--font-weight-semibold);
+}
+
+.capped {
+  display: block;
+  color: var(--accent-text);
+  font-size: var(--font-size-xs);
+}
+
+.hint {
+  color: var(--color-faint);
+  font-size: var(--font-size-sm);
+}

@@ -121,6 +121,9 @@
   --app-max: 1840px;
   --top-offset: 12px;
 
+  /* Opacity of what is off or retired */
+  --opacity-dimmed: 0.55;
+
   /* Layers */
   --z-raised: 1;
   --z-dock: 30;

@@ -1,6 +1,9 @@
 import { Navigate, Route, Routes } from 'react-router';
 import { LoginPage } from '~/features/auth/components/login-page/login-page';
 import { RequireAuth } from '~/features/auth/components/require-auth/require-auth';
+import { BikeModelFormPage } from '~/features/fleet/components/bike-model-form-page/bike-model-form-page';
+import { FleetPage } from '~/features/fleet/components/fleet-page/fleet-page';
+import { VehicleFormPage } from '~/features/fleet/components/vehicle-form-page/vehicle-form-page';
 import { FeeItemsPage } from '~/features/settings/components/fee-items-page/fee-items-page';
 import { LocationsPage } from '~/features/settings/components/locations-page/locations-page';
 import { SettingsPage } from '~/features/settings/components/settings-page/settings-page';
@@ -18,6 +21,46 @@ export function AppRoutes() {
       <Route path="/login" element={<LoginPage />} />
       <Route element={<AuthenticatedLayout />}>
         <Route index element={<HomeRoute />} />
+        <Route
+          path="fleet"
+          element={
+            <RequireAuth>
+              <FleetPage />
+            </RequireAuth>
+          }
+        />
+        <Route
+          path="fleet/models/new"
+          element={
+            <RequireAuth roles={['OWNER']}>
+              <BikeModelFormPage />
+            </RequireAuth>
+          }
+        />
+        <Route
+          path="fleet/models/:id"
+          element={
+            <RequireAuth roles={['OWNER']}>
+              <BikeModelFormPage />
+            </RequireAuth>
+          }
+        />
+        <Route
+          path="fleet/vehicles/new"
+          element={
+            <RequireAuth roles={['OWNER']}>
+              <VehicleFormPage />
+            </RequireAuth>
+          }
+        />
+        <Route
+          path="fleet/vehicles/:id"
+          element={
+            <RequireAuth>
+              <VehicleFormPage />
+            </RequireAuth>
+          }
+        />
         <Route
           path="users"
           element={

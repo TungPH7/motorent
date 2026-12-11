@@ -18,6 +18,7 @@
   "nav": {
     "label": "Điều hướng chính",
     "home": "Hôm nay",
+    "fleet": "Xe",
     "users": "Người dùng",
     "settings": "Cài đặt"
   },
@@ -192,5 +193,89 @@
     "liter": "lít",
     "mm": "mm",
     "kg": "kg"
+  },
+  "fleet": {
+    "title": "Xe",
+    "subtitle": "Dòng xe, giá thuê và từng chiếc xe của tiệm.",
+    "addModel": "Thêm dòng xe",
+    "addVehicle": "Thêm xe",
+    "back": "Về danh sách xe",
+    "empty": "Chưa có dòng xe nào.",
+    "noVehicles": "Chưa có xe nào thuộc dòng này.",
+    "types": {
+      "ELECTRIC": "Xe điện",
+      "SCOOTER": "Xe tay ga",
+      "MANUAL": "Xe số"
+    },
+    "licenseClasses": {
+      "NONE": "Không cần bằng lái",
+      "A1": "Bằng hạng A1",
+      "A": "Bằng hạng A"
+    },
+    "statuses": {
+      "AVAILABLE": "Dùng được",
+      "IN_MAINTENANCE": "Đang bảo dưỡng"
+    },
+    "conditions": {
+      "NEW": "Mua mới",
+      "USED": "Mua lại"
+    },
+    "inMaintenance": "Đang bảo dưỡng",
+    "odometer": "{km, number} km",
+    "infoCard": "Thông tin",
+    "specsCard": "Thông số",
+    "pricesCard": "Giá thuê",
+    "previewCard": "Thử tính giá",
+    "name": "Tên dòng xe",
+    "type": "Loại xe",
+    "licenseClass": "Bằng lái",
+    "engineCc": "Dung tích",
+    "motorWatts": "Công suất",
+    "rangeKm": "Quãng đường mỗi lần sạc",
+    "topSpeedKmh": "Tốc độ tối đa",
+    "storageLiters": "Cốp",
+    "seatHeightMm": "Chiều cao yên",
+    "weightKg": "Khối lượng",
+    "specsHint": "Không bắt buộc, trừ dung tích (xe xăng) và công suất (xe điện).",
+    "dayVnd": "Giá ngày",
+    "weekVnd": "Giá tuần",
+    "monthVnd": "Giá tháng",
+    "hourVnd": "Giá giờ",
+    "depositVnd": "Tiền cọc",
+    "pricesHint": "Giá tuần và giá tháng là giá trọn 7 và 30 ngày.",
+    "previewDays": "{days, plural, other {# ngày}}",
+    "previewTier": "Mức giá",
+    "previewTotal": "Tổng tiền",
+    "tiers": {
+      "DAY": "Giá ngày",
+      "WEEK": "Giá tuần ÷ 7",
+      "MONTH": "Giá tháng ÷ 30"
+    },
+    "capped": "đã áp trần giá",
+    "previewIncomplete": "Nhập đủ 4 giá để thử tính.",
+    "previewHint": "Mỗi ngày tính theo mốc của tổng số ngày; tổng không vượt giá của mốc kế tiếp.",
+    "createModelTitle": "Thêm dòng xe",
+    "editModelTitle": "Sửa dòng xe",
+    "modelSaved": "Đã lưu {name}.",
+    "modelNotFound": "Không tìm thấy dòng xe này.",
+    "plate": "Biển số",
+    "plateHint": "Ví dụ 43B1-234.56",
+    "bikeModel": "Dòng xe",
+    "location": "Cơ sở",
+    "color": "Màu",
+    "purchasedOn": "Ngày mua",
+    "purchaseCondition": "Lúc mua",
+    "warrantyUntil": "Hạn bảo hành",
+    "warrantyHint": "Để trống nếu không có.",
+    "odometerKm": "Số km hiện tại",
+    "technicalStatus": "Trạng thái kỹ thuật",
+    "retired": "{name} (ngừng dùng)",
+    "addLocationFirst": "Hãy thêm cơ sở trước.",
+    "addModelFirst": "Hãy thêm dòng xe trước.",
+    "createVehicleTitle": "Thêm xe",
+    "editVehicleTitle": "Sửa xe",
+    "vehicleSaved": "Đã lưu xe {plate}.",
+    "vehicleNotFound": "Không tìm thấy xe này.",
+    "previewDaysHeader": "Thời gian thuê"
   }
 }

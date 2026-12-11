@@ -1,6 +1,7 @@
 import type { SessionUser } from '@motorent/contracts/auth';
 import type { ProblemDetails } from '@motorent/contracts/errors';
 import type { FeeItem } from '@motorent/contracts/fee-items';
+import type { BikeModel, Vehicle } from '@motorent/contracts/fleet';
 import type { Location } from '@motorent/contracts/locations';
 import { WEEKDAYS, type ShopSettings } from '@motorent/contracts/settings';
 import { API_PREFIX } from '@motorent/contracts/http';
@@ -78,6 +79,51 @@ export function feeItemFixture(overrides: Partial<FeeItem> = {}): FeeItem {
     id: 'fee-1',
     name: 'Mất chìa khóa',
     amountVnd: 200_000,
+    isActive: true,
+    createdAt: CREATED_AT,
+    updatedAt: CREATED_AT,
+    ...overrides,
+  };
+}
+
+/** Honda Lead with the prices of the spec's example (150k / 900k / 2.5M, 30k an hour). */
+export function bikeModelFixture(overrides: Partial<BikeModel> = {}): BikeModel {
+  return {
+    id: 'model-1',
+    name: 'Honda Lead',
+    type: 'SCOOTER',
+    licenseClass: 'A1',
+    engineCc: 125,
+    motorWatts: null,
+    topSpeedKmh: null,
+    storageLiters: 37,
+    seatHeightMm: null,
+    weightKg: null,
+    rangeKm: null,
+    dayVnd: 150_000,
+    weekVnd: 900_000,
+    monthVnd: 2_500_000,
+    hourVnd: 30_000,
+    depositVnd: 2_000_000,
+    isActive: true,
+    createdAt: CREATED_AT,
+    updatedAt: CREATED_AT,
+    ...overrides,
+  };
+}
+
+export function vehicleFixture(overrides: Partial<Vehicle> = {}): Vehicle {
+  return {
+    id: 'vehicle-1',
+    plate: '43B1-234.56',
+    bikeModelId: 'model-1',
+    locationId: 'loc-1',
+    color: 'Trắng',
+    purchasedOn: '2026-11-02',
+    purchaseCondition: 'NEW',
+    warrantyUntil: null,
+    odometerKm: 1_200,
+    technicalStatus: 'AVAILABLE',
     isActive: true,
     createdAt: CREATED_AT,
     updatedAt: CREATED_AT,

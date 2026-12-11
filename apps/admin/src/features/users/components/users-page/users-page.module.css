@@ -3,19 +3,6 @@
   gap: var(--space-18);
 }
 
-.addLink {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-6);
-  min-height: var(--size-control);
-  padding: 0 var(--space-18);
-  border-radius: var(--radius-control);
-  background: var(--accent);
-  color: var(--on-accent);
-  font-weight: var(--font-weight-semibold);
-  text-decoration: none;
-}
-
 .addIcon {
   width: var(--size-icon-sm);
   height: var(--size-icon-sm);
