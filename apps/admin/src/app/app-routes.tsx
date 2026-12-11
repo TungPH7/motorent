@@ -1,0 +1,46 @@
+import { Navigate, Route, Routes } from 'react-router';
+import { LoginPage } from '~/features/auth/components/login-page/login-page';
+import { RequireAuth } from '~/features/auth/components/require-auth/require-auth';
+import { UserFormPage } from '~/features/users/components/user-form-page/user-form-page';
+import { UsersPage } from '~/features/users/components/users-page/users-page';
+import { AuthenticatedLayout } from './authenticated-layout';
+import { HomeRoute } from './home-route';
+import { useSessionExpiry } from './use-session-expiry';
+
+/** All routes of the admin; rendered by AppRouter (browser) and by tests (memory router). */
+export function AppRoutes() {
+  useSessionExpiry();
+  return (
+    <Routes>
+      <Route path="/login" element={<LoginPage />} />
+      <Route element={<AuthenticatedLayout />}>
+        <Route index element={<HomeRoute />} />
+        <Route
+          path="users"
+          element={
+            <RequireAuth roles={['OWNER']}>
+              <UsersPage />
+            </RequireAuth>
+          }
+        />
+        <Route
+          path="users/new"
+          element={
+            <RequireAuth roles={['OWNER']}>
+              <UserFormPage />
+            </RequireAuth>
+          }
+        />
+        <Route
+          path="users/:id"
+          element={
+            <RequireAuth roles={['OWNER']}>
+              <UserFormPage />
+            </RequireAuth>
+          }
+        />
+      </Route>
+      <Route path="*" element={<Navigate to="/" replace />} />
+    </Routes>
+  );
+}

@@ -40,9 +40,9 @@
   },
   "users": {
     "title": "Người dùng",
-    "create": "Thêm người dùng",
-    "createTitle": "Thêm người dùng",
-    "editTitle": "Sửa người dùng",
+    "create": "Thêm tài khoản",
+    "createTitle": "Thêm tài khoản",
+    "editTitle": "Sửa tài khoản",
     "empty": "Chưa có người dùng nào.",
     "username": "Tên đăng nhập",
     "displayName": "Tên hiển thị",
@@ -52,8 +52,8 @@
     "status": "Trạng thái",
     "active": "Đang hoạt động",
     "disabled": "Đã khóa",
-    "isActive": "Cho phép đăng nhập",
-    "lastLogin": "Đăng nhập gần nhất",
+    "isActive": "Đang hoạt động",
+    "lastLogin": "Đăng nhập gần nhất: {time}",
     "never": "Chưa đăng nhập",
     "resetPassword": "Đặt lại mật khẩu",
     "resetPasswordTitle": "Đặt lại mật khẩu cho {name}",
@@ -61,12 +61,15 @@
     "resetHint": "Người này sẽ bị đăng xuất khỏi mọi thiết bị.",
     "created": "Đã thêm {name}.",
     "updated": "Đã lưu thay đổi của {name}.",
-    "passwordReset": "Đã đặt lại mật khẩu cho {name}."
+    "passwordReset": "Đã đặt lại mật khẩu cho {name}.",
+    "subtitle": "Tài khoản của chủ tiệm và nhân viên.",
+    "back": "Về danh sách",
+    "notFound": "Không tìm thấy tài khoản này."
   },
   "errors": {
     "VALIDATION_FAILED": "Dữ liệu chưa hợp lệ. Kiểm tra lại các ô được đánh dấu.",
     "AUTH_REQUIRED": "Bạn cần đăng nhập.",
-    "AUTH_INVALID_CREDENTIALS": "Sai tên đăng nhập hoặc mật khẩu.",
+    "AUTH_INVALID_CREDENTIALS": "Tên đăng nhập hoặc mật khẩu không đúng.",
     "AUTH_ACCOUNT_DISABLED": "Tài khoản này đã bị khóa. Hãy liên hệ chủ tiệm.",
     "AUTH_REFRESH_INVALID": "Phiên đăng nhập đã hết. Vui lòng đăng nhập lại.",
     "CSRF_HEADER_MISSING": "Yêu cầu bị chặn vì lý do bảo mật. Hãy tải lại trang.",
@@ -92,5 +95,14 @@
     "usernameFormat": "Chỉ dùng chữ thường không dấu, số và . _ -, từ 3 đến 32 ký tự.",
     "emptyUpdate": "Chưa có thay đổi nào.",
     "CONFLICT_USERNAME_TAKEN": "Tên đăng nhập này đã có người dùng."
+  },
+  "forbidden": {
+    "title": "Không có quyền",
+    "message": "Bạn không có quyền mở trang này.",
+    "back": "Về trang Hôm nay"
+  },
+  "notFound": {
+    "title": "Không tìm thấy trang",
+    "back": "Về trang Hôm nay"
   }
 }

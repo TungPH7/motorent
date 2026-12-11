@@ -107,10 +107,6 @@
   transition: background-color var(--duration-fast) var(--ease-ui);
 }
 
-.dockLink:hover {
-  background: var(--color-well);
-}
-
 .active {
   background: var(--lens);
   box-shadow: var(--lens-shadow);
@@ -174,6 +170,7 @@
   .dockList {
     grid-auto-flow: column;
     grid-auto-columns: 1fr;
+    justify-items: stretch;
   }
 
   .dockLink {
@@ -191,5 +188,11 @@
     color: inherit;
     font-size: var(--font-size-2xs);
     opacity: 1;
+  }
+}
+
+@media (hover: hover) {
+  .dockLink:hover {
+    background: var(--color-well);
   }
 }

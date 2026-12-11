@@ -1,4 +1,10 @@
-/** Routes of the admin; the screens arrive in Task 7. */
+import { BrowserRouter } from 'react-router';
+import { AppRoutes } from './app-routes';
+
 export function AppRouter() {
-  return null;
+  return (
+    <BrowserRouter>
+      <AppRoutes />
+    </BrowserRouter>
+  );
 }

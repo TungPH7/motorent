@@ -40,28 +40,16 @@
   color: var(--on-accent);
 }
 
-.accent:hover:not(:disabled) {
-  background: var(--accent-text);
-}
-
 .ghost {
   background: var(--color-surface-2);
   border-color: var(--color-line);
   color: var(--color-text);
 }
 
-.ghost:hover:not(:disabled) {
-  background: var(--color-well);
-}
-
 .danger {
   background: transparent;
   border-color: var(--color-bad);
   color: var(--color-bad);
-}
-
-.danger:hover:not(:disabled) {
-  background: var(--color-well);
 }
 
 .iconButton {
@@ -78,11 +66,25 @@
   transition: background-color var(--duration-fast) var(--ease-ui);
 }
 
-.iconButton:hover {
-  background: var(--color-well);
-}
-
 .iconButton svg {
   width: var(--size-icon);
   height: var(--size-icon);
+}
+
+@media (hover: hover) {
+  .accent:hover:not(:disabled) {
+    background: var(--accent-pressed);
+  }
+
+  .ghost:hover:not(:disabled) {
+    background: var(--color-well);
+  }
+
+  .danger:hover:not(:disabled) {
+    background: var(--color-well);
+  }
+
+  .iconButton:hover {
+    background: var(--color-well);
+  }
 }
