@@ -1,0 +1,67 @@
+import { validateEnv } from './env.validation';
+
+// Smallest valid environment (required fields only); tests spread extra fields on top.
+const BASE = {
+  DATABASE_URL: 'postgresql://u:p@localhost:5433/db?schema=public',
+  JWT_ACCESS_SECRET: 'a'.repeat(32),
+};
+
+describe('validateEnv', () => {
+  it('accepts a valid environment and turns PORT into a number', () => {
+    const result = validateEnv({ ...BASE, NODE_ENV: 'production', PORT: '8080' });
+    expect(result.NODE_ENV).toBe('production');
+    expect(result.PORT).toBe(8080);
+  });
+
+  it('uses the defaults for optional fields', () => {
+    const result = validateEnv(BASE);
+    expect(result).toMatchObject({
+      NODE_ENV: 'development',
+      PORT: 3000,
+      LOG_LEVEL: 'info',
+      JWT_ACCESS_EXPIRES_IN: '15m',
+      SESSION_TTL_DAYS: 30,
+      REFRESH_GRACE_SECONDS: 30,
+      COOKIE_SECURE: true,
+      TRUST_PROXY: 'loopback,uniquelocal',
+    });
+  });
+
+  it('reads COOKIE_SECURE=false as false', () => {
+    expect(validateEnv({ ...BASE, COOKIE_SECURE: 'false' }).COOKIE_SECURE).toBe(false);
+  });
+
+  it('throws without DATABASE_URL', () => {
+    expect(() => validateEnv({ JWT_ACCESS_SECRET: BASE.JWT_ACCESS_SECRET })).toThrow(
+      /DATABASE_URL/,
+    );
+  });
+
+  it('throws when the access secret is shorter than 32 characters', () => {
+    expect(() => validateEnv({ ...BASE, JWT_ACCESS_SECRET: 'a'.repeat(31) })).toThrow(
+      /JWT_ACCESS_SECRET/,
+    );
+  });
+
+  it('throws when SESSION_TTL_DAYS is outside 1–90', () => {
+    expect(() => validateEnv({ ...BASE, SESSION_TTL_DAYS: '91' })).toThrow(/SESSION_TTL_DAYS/);
+  });
+
+  it('throws when REFRESH_GRACE_SECONDS is outside 0–120', () => {
+    expect(() => validateEnv({ ...BASE, REFRESH_GRACE_SECONDS: '121' })).toThrow(
+      /REFRESH_GRACE_SECONDS/,
+    );
+  });
+
+  it('throws on an unknown NODE_ENV', () => {
+    expect(() => validateEnv({ ...BASE, NODE_ENV: 'staging' })).toThrow(/NODE_ENV/);
+  });
+
+  it('throws when PORT is out of range', () => {
+    expect(() => validateEnv({ ...BASE, PORT: '99999' })).toThrow(/PORT/);
+  });
+
+  it('throws on an unknown LOG_LEVEL', () => {
+    expect(() => validateEnv({ ...BASE, LOG_LEVEL: 'verbose' })).toThrow(/LOG_LEVEL/);
+  });
+});

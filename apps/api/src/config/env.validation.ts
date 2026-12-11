@@ -1,0 +1,123 @@
+import { plainToInstance, Transform } from 'class-transformer';
+import {
+  IsBoolean,
+  IsEnum,
+  IsInt,
+  IsNotEmpty,
+  IsString,
+  Max,
+  Min,
+  MinLength,
+  validateSync,
+} from 'class-validator';
+
+/** Valid values of NODE_ENV. */
+export enum NodeEnv {
+  Development = 'development',
+  Test = 'test',
+  Production = 'production',
+}
+
+/** Pino log levels. */
+export enum LogLevel {
+  Fatal = 'fatal',
+  Error = 'error',
+  Warn = 'warn',
+  Info = 'info',
+  Debug = 'debug',
+  Trace = 'trace',
+  Silent = 'silent',
+}
+
+/** Minimum length of the HMAC secret of access tokens (256 bits as text). */
+export const JWT_SECRET_MIN_LENGTH = 32;
+
+/**
+ * "true"/"false" from the environment as a boolean. Reads the raw value (`obj[key]`): implicit conversion
+ * would already have turned the string "false" into `true`. Anything else is left for the validator to reject.
+ */
+const toBoolean = ({ obj, key }: { obj: Record<string, unknown>; key: string }): unknown => {
+  const raw = obj[key];
+  if (raw === 'true' || raw === true) return true;
+  if (raw === 'false' || raw === false) return false;
+  return raw;
+};
+
+/**
+ * Environment variables (single source of truth).
+ * Fields with a default are optional; fields without one (DATABASE_URL, JWT_ACCESS_SECRET) fail the boot when missing.
+ */
+export class EnvironmentVariables {
+  @IsEnum(NodeEnv)
+  NODE_ENV: NodeEnv = NodeEnv.Development;
+
+  @IsInt()
+  @Min(0)
+  @Max(65535)
+  PORT: number = 3000;
+
+  @IsString()
+  @IsNotEmpty()
+  DATABASE_URL: string;
+
+  @IsEnum(LogLevel)
+  LOG_LEVEL: LogLevel = LogLevel.Info;
+
+  @IsString()
+  @MinLength(JWT_SECRET_MIN_LENGTH)
+  JWT_ACCESS_SECRET: string;
+
+  @IsString()
+  JWT_ACCESS_EXPIRES_IN: string = '15m';
+
+  /** A session stays valid this many days after its last refresh. */
+  @IsInt()
+  @Min(1)
+  @Max(90)
+  SESSION_TTL_DAYS: number = 30;
+
+  /** Seconds an already rotated refresh token is still accepted (parallel tabs). */
+  @IsInt()
+  @Min(0)
+  @Max(120)
+  REFRESH_GRACE_SECONDS: number = 30;
+
+  /** Secure flag of the auth cookies; false only for plain-http local runs. */
+  @Transform(toBoolean)
+  @IsBoolean()
+  COOKIE_SECURE: boolean = true;
+
+  /** Express "trust proxy" value, comma separated (e.g. "loopback,uniquelocal"). */
+  @IsString()
+  TRUST_PROXY: string = 'loopback,uniquelocal';
+
+  /** Rate limit: window (ms) and maximum requests per IP in that window. */
+  @IsInt()
+  @Min(1)
+  THROTTLE_TTL: number = 60_000;
+
+  @IsInt()
+  @Min(1)
+  THROTTLE_LIMIT: number = 100;
+}
+
+/**
+ * Validates the environment at boot (fail fast): a missing or wrong value throws and the app does not start.
+ * Used by `ConfigModule.forRoot({ validate: validateEnv })`.
+ */
+export function validateEnv(config: Record<string, unknown>): EnvironmentVariables {
+  const validated = plainToInstance(EnvironmentVariables, config, {
+    enableImplicitConversion: true,
+  });
+
+  const errors = validateSync(validated, { skipMissingProperties: false });
+
+  if (errors.length > 0) {
+    const details = errors
+      .map((e) => `  - ${e.property}: ${Object.values(e.constraints ?? {}).join(', ')}`)
+      .join('\n');
+    throw new Error(`Invalid environment variables:\n${details}`);
+  }
+
+  return validated;
+}
