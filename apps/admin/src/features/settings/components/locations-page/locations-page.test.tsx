@@ -1,5 +1,5 @@
 import type { Location } from '@motorent/contracts/locations';
-import { screen } from '@testing-library/react';
+import { fireEvent, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { HttpResponse, http } from 'msw';
 import { describe, expect, it } from 'vitest';
@@ -40,7 +40,9 @@ describe('LocationsPage', () => {
     );
     renderWithProviders(<LocationsPage />, { route: '/settings/locations' });
     const toggle = await activeSwitch('Cơ sở 1');
-    await userEvent.setup().click(toggle);
+    fireEvent.click(toggle);
+    // The switch moves with the tap, not once the api answers.
+    expect(toggle).not.toBeChecked();
     await screen.findByText(translateVi('common.inactive'));
     expect(toggle).not.toBeChecked();
     expect(sent).toEqual([{ name: 'Cơ sở 1', address: '1 Bạch Đằng', isActive: false }]);

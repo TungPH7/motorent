@@ -1,4 +1,5 @@
 import { useMutation, useQueryClient, type QueryKey } from '@tanstack/react-query';
+import { useState } from 'react';
 import { useToast } from '~/components/ui/toast/use-toast';
 import { useDynamicTranslations } from '~/i18n/use-dynamic-translations';
 import { errorMessage } from '~/lib/http/error-message';
@@ -20,16 +21,22 @@ export function useActiveToggle<T extends Toggleable>(
   const t = useDynamicTranslations();
   const toast = useToast();
   const queryClient = useQueryClient();
+  // Set in the tap itself: the mutation turns pending a tick later, and until then the switch
+  // would snap back to the saved state.
+  const [requested, setRequested] = useState<{ id: string; isActive: boolean } | null>(null);
   const mutation = useMutation({
     mutationFn: ({ item, isActive }: { item: T; isActive: boolean }) => save(item, isActive),
     onSuccess: (saved) => replaceInList(queryClient, listKey, saved),
     onError: (error) => toast.show(errorMessage(t, error), 'error'),
+    onSettled: () => setRequested(null),
   });
-  const savingFor = (item: T) => mutation.isPending && mutation.variables.item.id === item.id;
+  const requestFor = (item: T) => (requested?.id === item.id ? requested : null);
   return {
-    isActive: (item: T) =>
-      (savingFor(item) ? mutation.variables?.isActive : undefined) ?? item.isActive,
-    isSaving: savingFor,
-    toggle: (item: T, isActive: boolean) => mutation.mutate({ item, isActive }),
+    isActive: (item: T) => requestFor(item)?.isActive ?? item.isActive,
+    isSaving: (item: T) => requestFor(item) !== null,
+    toggle: (item: T, isActive: boolean) => {
+      setRequested({ id: item.id, isActive });
+      mutation.mutate({ item, isActive });
+    },
   };
 }

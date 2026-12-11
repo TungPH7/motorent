@@ -1,5 +1,7 @@
 # Dev machine only: build the images from source and open A2 on http://127.0.0.1:8080.
 # docker compose -p motorent-local -f infra/compose.yaml -f infra/compose.local.yaml ...
+# `--profile tools build` also builds the migrate image; a plain `build` skips it, and
+# `run --rm migrate` then applies the migrations of the previous build.
 services:
   migrate:
     build:

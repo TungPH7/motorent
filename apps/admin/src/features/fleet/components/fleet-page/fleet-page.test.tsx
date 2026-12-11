@@ -1,5 +1,5 @@
 import type { Location } from '@motorent/contracts/locations';
-import { screen, waitFor, within } from '@testing-library/react';
+import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { HttpResponse, http } from 'msw';
 import { Route, Routes } from 'react-router';
@@ -84,7 +84,9 @@ describe('FleetPage', () => {
     expect(screen.queryByRole('link', { name: translateVi('fleet.addVehicle') })).toBeNull();
     const toggle = await screen.findByRole('switch', { name: translateVi('fleet.inMaintenance') });
     expect(screen.queryByRole('button', { name: translateVi('common.save') })).toBeNull();
-    await user.click(toggle);
+    fireEvent.click(toggle);
+    // The switch moves with the tap, not once the api answers.
+    expect(toggle).toBeChecked();
     await waitFor(() => expect(sent).toEqual([{ technicalStatus: 'IN_MAINTENANCE' }]));
     expect(toggle).toBeChecked();
 
