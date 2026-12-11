@@ -1,0 +1,169 @@
+import { z } from 'zod';
+import { calendarDateSchema, timestampSchema } from './dates.js';
+import { entityIdSchema } from './ids.js';
+import { vndSchema } from './money.js';
+
+export const VEHICLE_TYPES = ['ELECTRIC', 'SCOOTER', 'MANUAL'] as const;
+export type VehicleType = (typeof VEHICLE_TYPES)[number];
+export const vehicleTypeSchema = z.enum(VEHICLE_TYPES);
+
+/** Licence needed to ride the model under Vietnamese law (spec §6.3.1). */
+export const LICENSE_CLASSES = ['NONE', 'A1', 'A'] as const;
+export type LicenseClass = (typeof LICENSE_CLASSES)[number];
+export const licenseClassSchema = z.enum(LICENSE_CLASSES);
+
+/** Whether a vehicle can be rented out at all; rental status comes from the calendar, not from here. */
+export const TECHNICAL_STATUSES = ['AVAILABLE', 'IN_MAINTENANCE'] as const;
+export type TechnicalStatus = (typeof TECHNICAL_STATUSES)[number];
+export const technicalStatusSchema = z.enum(TECHNICAL_STATUSES);
+
+export const PURCHASE_CONDITIONS = ['NEW', 'USED'] as const;
+export type PurchaseCondition = (typeof PURCHASE_CONDITIONS)[number];
+export const purchaseConditionSchema = z.enum(PURCHASE_CONDITIONS);
+
+/** Upper bounds that catch typos (an extra zero), not real limits of a bike. */
+export const SPEC_LIMITS = {
+  engineCc: 2_000,
+  motorWatts: 20_000,
+  topSpeedKmh: 300,
+  storageLiters: 200,
+  seatHeightMm: 1_500,
+  weightKg: 500,
+  rangeKm: 1_000,
+  odometerKm: 999_999,
+} as const;
+
+// Letters, digits, '.', '-' and spaces, 4–15 characters, at least one digit ("43B1-234.56").
+const PLATE_PATTERN = /^(?=.*\d)[A-Z0-9. -]{4,15}$/;
+
+/** A plate as typed on a phone: trimmed, upper case, single spaces. */
+export const plateSchema = z
+  .string()
+  .trim()
+  .toUpperCase()
+  .overwrite((value) => value.replace(/\s+/g, ' '))
+  .refine((value) => PLATE_PATTERN.test(value), { params: { key: 'plateFormat' } });
+
+/** What two plates must share to be the same vehicle: "43b1 234.56" and "43B1-234.56" match. */
+export function plateKey(plate: string): string {
+  return plate.toUpperCase().replace(/[^A-Z0-9]/g, '');
+}
+
+const optionalSpec = (max: number) => z.int().min(1).max(max).nullable();
+const priceSchema = vndSchema.min(1);
+
+const bikeModelShape = {
+  name: z.string().trim().min(1).max(60),
+  type: vehicleTypeSchema,
+  licenseClass: licenseClassSchema,
+  engineCc: optionalSpec(SPEC_LIMITS.engineCc),
+  motorWatts: optionalSpec(SPEC_LIMITS.motorWatts),
+  topSpeedKmh: optionalSpec(SPEC_LIMITS.topSpeedKmh),
+  storageLiters: optionalSpec(SPEC_LIMITS.storageLiters),
+  seatHeightMm: optionalSpec(SPEC_LIMITS.seatHeightMm),
+  weightKg: optionalSpec(SPEC_LIMITS.weightKg),
+  rangeKm: optionalSpec(SPEC_LIMITS.rangeKm),
+  dayVnd: priceSchema,
+  weekVnd: priceSchema,
+  monthVnd: priceSchema,
+  hourVnd: priceSchema,
+  depositVnd: vndSchema,
+};
+
+type BikeModelSpecs = Pick<
+  z.infer<z.ZodObject<typeof bikeModelShape>>,
+  'type' | 'engineCc' | 'motorWatts' | 'rangeKm'
+>;
+
+/** Electric models are rated in watts and have a range; fuel models in cc. */
+function checkSpecs(model: BikeModelSpecs, ctx: z.RefinementCtx): void {
+  const issue = (path: string, key: string) =>
+    ctx.addIssue({ code: 'custom', path: [path], params: { key }, message: key });
+  if (model.type === 'ELECTRIC') {
+    if (model.motorWatts === null) issue('motorWatts', 'electricNeedsWatts');
+    if (model.engineCc !== null) issue('engineCc', 'electricHasNoCc');
+    return;
+  }
+  if (model.engineCc === null) issue('engineCc', 'fuelNeedsCc');
+  if (model.motorWatts !== null) issue('motorWatts', 'fuelHasNoWatts');
+  if (model.rangeKm !== null) issue('rangeKm', 'rangeOnlyElectric');
+}
+
+export const bikeModelInputSchema = z.strictObject(bikeModelShape).superRefine(checkSpecs);
+export const createBikeModelRequestSchema = bikeModelInputSchema;
+export type CreateBikeModelRequest = z.infer<typeof createBikeModelRequestSchema>;
+
+/** A full replacement of the model (the form always sends every field), plus whether it is in use. */
+export const updateBikeModelRequestSchema = z
+  .strictObject({ ...bikeModelShape, isActive: z.boolean() })
+  .superRefine(checkSpecs);
+export type UpdateBikeModelRequest = z.infer<typeof updateBikeModelRequestSchema>;
+
+export const bikeModelSchema = z.object({
+  ...bikeModelShape,
+  id: entityIdSchema,
+  isActive: z.boolean(),
+  createdAt: timestampSchema,
+  updatedAt: timestampSchema,
+});
+export type BikeModel = z.infer<typeof bikeModelSchema>;
+
+const vehicleShape = {
+  plate: plateSchema,
+  bikeModelId: entityIdSchema,
+  locationId: entityIdSchema,
+  color: z.string().trim().min(1).max(30),
+  purchasedOn: calendarDateSchema,
+  purchaseCondition: purchaseConditionSchema,
+  warrantyUntil: calendarDateSchema.nullable(),
+  odometerKm: z.int().min(0).max(SPEC_LIMITS.odometerKm),
+  technicalStatus: technicalStatusSchema,
+};
+
+function checkWarranty(
+  vehicle: { purchasedOn: string; warrantyUntil: string | null },
+  ctx: z.RefinementCtx,
+): void {
+  // ISO calendar dates compare correctly as strings.
+  if (vehicle.warrantyUntil !== null && vehicle.warrantyUntil < vehicle.purchasedOn) {
+    ctx.addIssue({
+      code: 'custom',
+      path: ['warrantyUntil'],
+      params: { key: 'warrantyBeforePurchase' },
+      message: 'warrantyBeforePurchase',
+    });
+  }
+}
+
+export const vehicleInputSchema = z.strictObject(vehicleShape).superRefine(checkWarranty);
+export const createVehicleRequestSchema = vehicleInputSchema;
+export type CreateVehicleRequest = z.infer<typeof createVehicleRequestSchema>;
+
+/** A full replacement; `isActive: false` is a vehicle sold or retired. */
+export const updateVehicleRequestSchema = z
+  .strictObject({ ...vehicleShape, isActive: z.boolean() })
+  .superRefine(checkWarranty);
+export type UpdateVehicleRequest = z.infer<typeof updateVehicleRequestSchema>;
+
+/** The one change staff may make to a vehicle (spec §6.3.4). */
+export const vehicleTechnicalStatusRequestSchema = z.strictObject({
+  technicalStatus: technicalStatusSchema,
+});
+export type VehicleTechnicalStatusRequest = z.infer<typeof vehicleTechnicalStatusRequestSchema>;
+
+export const vehicleSchema = z.object({
+  ...vehicleShape,
+  plate: z.string(),
+  id: entityIdSchema,
+  isActive: z.boolean(),
+  createdAt: timestampSchema,
+  updatedAt: timestampSchema,
+});
+export type Vehicle = z.infer<typeof vehicleSchema>;
+
+/** The whole fleet in one response: the Fleet screen needs both lists together. */
+export const fleetResponseSchema = z.object({
+  bikeModels: z.array(bikeModelSchema),
+  vehicles: z.array(vehicleSchema),
+});
+export type FleetResponse = z.infer<typeof fleetResponseSchema>;

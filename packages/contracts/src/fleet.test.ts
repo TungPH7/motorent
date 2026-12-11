@@ -1,0 +1,146 @@
+import { describe, expect, it } from 'vitest';
+import type { z } from 'zod';
+import {
+  createBikeModelRequestSchema,
+  createVehicleRequestSchema,
+  plateKey,
+  plateSchema,
+  updateBikeModelRequestSchema,
+} from './fleet.js';
+
+/** The `params.key` of every custom issue, which the UI translates as `validation.<key>`. */
+function issueKeys(result: z.ZodSafeParseResult<unknown>): string[] {
+  if (result.success) return [];
+  return result.error.issues.flatMap((issue) => {
+    const key = (issue as { params?: { key?: unknown } }).params?.key;
+    return typeof key === 'string' ? [key] : [];
+  });
+}
+
+const lead = {
+  name: 'Honda Lead',
+  type: 'SCOOTER',
+  licenseClass: 'A1',
+  engineCc: 125,
+  motorWatts: null,
+  topSpeedKmh: 90,
+  storageLiters: 37,
+  seatHeightMm: 760,
+  weightKg: 113,
+  rangeKm: null,
+  dayVnd: 150_000,
+  weekVnd: 900_000,
+  monthVnd: 2_500_000,
+  hourVnd: 30_000,
+  depositVnd: 2_000_000,
+};
+
+const evo = {
+  ...lead,
+  name: 'VinFast Evo',
+  type: 'ELECTRIC',
+  licenseClass: 'NONE',
+  engineCc: null,
+  motorWatts: 1_500,
+  rangeKm: 80,
+};
+
+const vehicle = {
+  plate: '43B1-234.56',
+  bikeModelId: 'cmodel1',
+  locationId: 'clocation1',
+  color: 'Trắng',
+  purchasedOn: '2026-11-02',
+  purchaseCondition: 'NEW',
+  warrantyUntil: '2029-11-02',
+  odometerKm: 120,
+  technicalStatus: 'AVAILABLE',
+};
+
+describe('plate', () => {
+  it('normalises a plate typed on a phone', () => {
+    expect(plateSchema.parse('  43b1 234.56 ')).toBe('43B1 234.56');
+    expect(plateSchema.parse('43b1   234.56')).toBe('43B1 234.56');
+    expect(plateKey('43b1 234.56')).toBe(plateKey('43B1-234.56'));
+  });
+
+  it('rejects a plate without a digit or with odd characters', () => {
+    expect(plateSchema.safeParse('ABCD').success).toBe(false);
+    expect(plateSchema.safeParse('43B1/23456').success).toBe(false);
+    expect(plateSchema.safeParse('4').success).toBe(false);
+  });
+});
+
+describe('bike model', () => {
+  it('accepts a scooter with cc and no range', () => {
+    expect(createBikeModelRequestSchema.parse(lead)).toMatchObject({
+      name: 'Honda Lead',
+      engineCc: 125,
+    });
+  });
+
+  it('accepts an electric model with watts and range', () => {
+    expect(createBikeModelRequestSchema.safeParse(evo).success).toBe(true);
+  });
+
+  it('needs watts, not cc, for an electric model', () => {
+    const result = createBikeModelRequestSchema.safeParse({
+      ...evo,
+      motorWatts: null,
+      engineCc: 110,
+    });
+    expect(issueKeys(result).sort()).toEqual(['electricHasNoCc', 'electricNeedsWatts']);
+  });
+
+  it('needs cc, no watts and no range, for a fuel model', () => {
+    const result = createBikeModelRequestSchema.safeParse({
+      ...lead,
+      engineCc: null,
+      motorWatts: 1_000,
+      rangeKm: 200,
+    });
+    expect(issueKeys(result).sort()).toEqual([
+      'fuelHasNoWatts',
+      'fuelNeedsCc',
+      'rangeOnlyElectric',
+    ]);
+  });
+
+  it('rejects a negative, zero or fractional price, but allows no deposit', () => {
+    expect(createBikeModelRequestSchema.safeParse({ ...lead, dayVnd: -1 }).success).toBe(false);
+    expect(createBikeModelRequestSchema.safeParse({ ...lead, dayVnd: 1.5 }).success).toBe(false);
+    expect(createBikeModelRequestSchema.safeParse({ ...lead, hourVnd: 0 }).success).toBe(false);
+    expect(createBikeModelRequestSchema.safeParse({ ...lead, depositVnd: 0 }).success).toBe(true);
+  });
+
+  it('rejects unknown fields, and an update must say whether the model is in use', () => {
+    expect(createBikeModelRequestSchema.safeParse({ ...lead, color: 'red' }).success).toBe(false);
+    expect(updateBikeModelRequestSchema.safeParse(lead).success).toBe(false);
+    expect(updateBikeModelRequestSchema.safeParse({ ...lead, isActive: false }).success).toBe(true);
+  });
+});
+
+describe('vehicle', () => {
+  it('accepts a vehicle and normalises its plate', () => {
+    expect(createVehicleRequestSchema.parse({ ...vehicle, plate: '43b1-234.56' }).plate).toBe(
+      '43B1-234.56',
+    );
+  });
+
+  it('rejects a warranty that ends before the purchase', () => {
+    const result = createVehicleRequestSchema.safeParse({
+      ...vehicle,
+      warrantyUntil: '2026-01-01',
+    });
+    expect(issueKeys(result)).toEqual(['warrantyBeforePurchase']);
+  });
+
+  it('accepts no warranty, and rejects a date that does not exist', () => {
+    expect(createVehicleRequestSchema.safeParse({ ...vehicle, warrantyUntil: null }).success).toBe(
+      true,
+    );
+    expect(
+      createVehicleRequestSchema.safeParse({ ...vehicle, purchasedOn: '2026-02-30' }).success,
+    ).toBe(false);
+  });
+});
