@@ -4,10 +4,13 @@ import { APP_FILTER, APP_GUARD } from '@nestjs/core';
 import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
 import { ClockModule } from './common/clock/clock.module';
 import { AllExceptionsFilter } from './common/filters/all-exceptions.filter';
+import { CsrfHeaderGuard } from './common/guards/csrf-header.guard';
+import { JwtAuthGuard } from './common/guards/jwt-auth.guard';
 import { appConfig } from './config/app.config';
 import { validateEnv } from './config/env.validation';
 import { PrismaModule } from './database/prisma.module';
 import { HealthModule } from './health/health.module';
+import { AuthModule } from './modules/auth/auth.module';
 import { LoggingModule } from './observability/logging.module';
 
 @Module({
@@ -34,11 +37,16 @@ import { LoggingModule } from './observability/logging.module';
     PrismaModule,
     ClockModule,
     HealthModule,
+    AuthModule,
   ],
   providers: [
     { provide: APP_FILTER, useClass: AllExceptionsFilter },
     // Rate limit first: stop brute force before any token check or argon2 work.
     { provide: APP_GUARD, useClass: ThrottlerGuard },
+    // CSRF header before authentication: a forged cross-site request stops here.
+    { provide: APP_GUARD, useClass: CsrfHeaderGuard },
+    // Deny by default: every route needs a live session unless marked @Public().
+    { provide: APP_GUARD, useClass: JwtAuthGuard },
   ],
 })
 export class AppModule {}

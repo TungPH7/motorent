@@ -53,6 +53,12 @@ describe('validateEnv', () => {
     );
   });
 
+  it('throws when JWT_ACCESS_EXPIRES_IN is not a duration such as 15m', () => {
+    expect(() => validateEnv({ ...BASE, JWT_ACCESS_EXPIRES_IN: '15 minutes' })).toThrow(
+      /JWT_ACCESS_EXPIRES_IN/,
+    );
+  });
+
   it('throws on an unknown NODE_ENV', () => {
     expect(() => validateEnv({ ...BASE, NODE_ENV: 'staging' })).toThrow(/NODE_ENV/);
   });

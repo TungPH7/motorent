@@ -5,11 +5,13 @@ import {
   IsInt,
   IsNotEmpty,
   IsString,
+  Matches,
   Max,
   Min,
   MinLength,
   validateSync,
 } from 'class-validator';
+import { DURATION_PATTERN } from '../common/lib/duration';
 
 /** Valid values of NODE_ENV. */
 export enum NodeEnv {
@@ -67,7 +69,8 @@ export class EnvironmentVariables {
   @MinLength(JWT_SECRET_MIN_LENGTH)
   JWT_ACCESS_SECRET: string;
 
-  @IsString()
+  /** Lifetime of an access token and its cookie, e.g. "15m". */
+  @Matches(DURATION_PATTERN)
   JWT_ACCESS_EXPIRES_IN: string = '15m';
 
   /** A session stays valid this many days after its last refresh. */
