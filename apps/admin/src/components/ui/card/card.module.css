@@ -1,0 +1,26 @@
+.card {
+  padding: var(--space-18);
+  border-radius: var(--radius-card);
+  background: var(--color-surface-glass);
+  box-shadow: var(--shadow-depth), var(--shadow-drop);
+  backdrop-filter: blur(var(--blur)) saturate(var(--saturate)) brightness(var(--brightness));
+  -webkit-backdrop-filter: blur(var(--blur)) saturate(var(--saturate)) brightness(var(--brightness));
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-12);
+  margin-block-end: var(--space-14);
+}
+
+.title {
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-semibold);
+}
+
+.actions {
+  display: flex;
+  gap: var(--space-8);
+}

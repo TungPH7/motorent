@@ -1,0 +1,46 @@
+.field {
+  display: grid;
+  gap: var(--space-6);
+}
+
+.label {
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-muted);
+}
+
+.control {
+  min-height: var(--size-control);
+  width: 100%;
+  padding: 0 var(--space-14);
+  border: var(--size-hairline) solid var(--color-line-strong);
+  border-radius: var(--radius-stage);
+  background: var(--color-surface-2);
+  /* 16px stops iOS from zooming into the field. */
+  font-size: max(16px, var(--font-size-base));
+  transition: border-color var(--duration-fast) var(--ease-ui);
+}
+
+.control:focus-visible {
+  outline: var(--size-focus-ring) solid var(--accent-line);
+  outline-offset: 0;
+  border-color: var(--accent-line);
+}
+
+.control[aria-invalid='true'] {
+  border-color: var(--color-bad);
+}
+
+.hint,
+.error {
+  font-size: var(--font-size-xs);
+}
+
+.hint {
+  color: var(--color-faint);
+}
+
+.error {
+  color: var(--color-bad);
+  font-weight: var(--font-weight-semibold);
+}

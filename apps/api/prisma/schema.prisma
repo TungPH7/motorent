@@ -1,0 +1,72 @@
+// Prisma schema of the Motorent api. Prisma 7: generator "prisma-client" (CJS) writes to src/generated/prisma
+// (git-ignored); the datasource URL lives in prisma.config.ts (DATABASE_URL).
+
+generator client {
+  provider            = "prisma-client"
+  output              = "../src/generated/prisma"
+  moduleFormat        = "cjs"
+  // Imports inside the client end in ".js" to match the compiled CJS output.
+  importFileExtension = "js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Role {
+  OWNER
+  STAFF
+}
+
+/// An A2 account. `passwordHash` is argon2 and never leaves the api.
+model User {
+  id           String     @id @default(cuid())
+  username     String     @unique
+  displayName  String     @map("display_name")
+  passwordHash String     @map("password_hash")
+  role         Role
+  isActive     Boolean    @default(true) @map("is_active")
+  lastLoginAt  DateTime?  @map("last_login_at")
+  sessions     Session[]
+  auditLogs    AuditLog[]
+  createdAt    DateTime   @default(now()) @map("created_at")
+  updatedAt    DateTime   @updatedAt @map("updated_at")
+
+  @@map("users")
+}
+
+/// One sign-in on one device. The refresh token is `<id>.<secret>`; only sha256(secret) is stored.
+model Session {
+  id                       String    @id @default(cuid())
+  userId                   String    @map("user_id")
+  user                     User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  refreshTokenHash         String    @map("refresh_token_hash")
+  previousRefreshTokenHash String?   @map("previous_refresh_token_hash")
+  rotatedAt                DateTime? @map("rotated_at")
+  userAgent                String?   @map("user_agent")
+  expiresAt                DateTime  @map("expires_at")
+  revokedAt                DateTime? @map("revoked_at")
+  lastUsedAt               DateTime  @default(now()) @map("last_used_at")
+  createdAt                DateTime  @default(now()) @map("created_at")
+
+  @@index([userId])
+  @@map("sessions")
+}
+
+/// Who did what, when, with the values before and after (spec §6.3.1). Rows are never updated or deleted.
+model AuditLog {
+  id         String   @id @default(cuid())
+  actorId    String   @map("actor_id")
+  actor      User     @relation(fields: [actorId], references: [id], onDelete: Restrict)
+  action     String
+  entityType String   @map("entity_type")
+  entityId   String   @map("entity_id")
+  before     Json?
+  after      Json?
+  requestId  String?  @map("request_id")
+  createdAt  DateTime @default(now()) @map("created_at")
+
+  @@index([entityType, entityId])
+  @@index([createdAt])
+  @@map("audit_logs")
+}

@@ -1,0 +1,62 @@
+import { screen } from '@testing-library/react';
+import { HttpResponse, http } from 'msw';
+import { describe, expect, it } from 'vitest';
+import { apiUrl, ownerUser, problem, signedInAs } from '~/testing/msw/handlers';
+import { mswServer } from '~/testing/msw/server';
+import { renderWithProviders } from '~/testing/render-with-providers';
+import { AppRoutes } from './app-routes';
+
+describe('AppRoutes', () => {
+  it('greets the signed-in user on the home page', async () => {
+    mswServer.use(signedInAs(ownerUser));
+    renderWithProviders(<AppRoutes />, { route: '/' });
+    expect(await screen.findByRole('heading', { name: 'Hôm nay' })).toBeInTheDocument();
+    expect(screen.getByText(/Chào Chủ tiệm/)).toBeInTheDocument();
+  });
+
+  it('lists accounts for the owner', async () => {
+    mswServer.use(
+      signedInAs(ownerUser),
+      http.get(apiUrl('/users'), () =>
+        HttpResponse.json({
+          data: [
+            {
+              id: 'u-owner',
+              username: 'chu',
+              displayName: 'Chủ tiệm',
+              role: 'OWNER',
+              isActive: true,
+              lastLoginAt: '2026-12-12T01:30:00.000Z',
+              createdAt: '2026-12-01T00:00:00.000Z',
+            },
+            {
+              id: 'u2',
+              username: 'khoa',
+              displayName: 'Khoa',
+              role: 'STAFF',
+              isActive: false,
+              lastLoginAt: null,
+              createdAt: '2026-12-02T00:00:00.000Z',
+            },
+          ],
+        }),
+      ),
+    );
+    renderWithProviders(<AppRoutes />, { route: '/users' });
+    expect(await screen.findByText('@khoa')).toBeInTheDocument();
+    expect(screen.getByText('Đã khóa')).toBeInTheDocument();
+    expect(screen.getByText('Chưa đăng nhập')).toBeInTheDocument();
+    // 01:30 UTC is 08:30 in Da Nang.
+    expect(screen.getByText(/08:30/)).toBeInTheDocument();
+  });
+
+  it('sends the user to sign in again when the session ends mid-use', async () => {
+    mswServer.use(
+      signedInAs(ownerUser),
+      http.get(apiUrl('/users'), () => problem(401, 'AUTH_REQUIRED')),
+      http.post(apiUrl('/auth/refresh'), () => problem(401, 'AUTH_REFRESH_INVALID')),
+    );
+    renderWithProviders(<AppRoutes />, { route: '/users' });
+    expect(await screen.findByRole('heading', { name: 'Đăng nhập' })).toBeInTheDocument();
+  });
+});

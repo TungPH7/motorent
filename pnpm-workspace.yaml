@@ -10,6 +10,7 @@ packages:
 # - argon2: native password hashing binding.
 # - @scarf/scarf: telemetry of a transitive dependency → false (privacy).
 # - cpu-features / protobufjs / ssh2: Testcontainers' dockerode extras, not needed (local Docker, no SSH).
+# - msw: postinstall only copies the browser worker into a configured folder; tests use the node server.
 allowBuilds:
   unrs-resolver: true
   prisma: true
@@ -20,3 +21,4 @@ allowBuilds:
   cpu-features: false
   protobufjs: false
   ssh2: false
+  msw: false

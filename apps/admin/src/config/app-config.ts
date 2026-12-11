@@ -1,0 +1,11 @@
+/** Language of the admin. The shop works in Vietnamese; other languages are a later decision. */
+export const LOCALE = 'vi';
+
+/** Every date and time in the admin is shown in the shop's time zone (Da Nang). */
+export const TIME_ZONE = 'Asia/Ho_Chi_Minh';
+
+/** localStorage key of the light/dark choice; public/theme-init.js reads the same key. */
+export const COLOR_MODE_STORAGE_KEY = 'motorent-admin:mode';
+
+/** How long a toast stays on screen. */
+export const TOAST_DURATION_MS = 4000;

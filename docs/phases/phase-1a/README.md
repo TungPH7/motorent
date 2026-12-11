@@ -19,7 +19,7 @@ Mỗi kế hoạch cho ra phần mềm chạy được. Kế hoạch sau chỉ v
 
 | Mã                                      | Tính năng                        | Trạng thái |
 | --------------------------------------- | -------------------------------- | ---------- |
-| [F1a.01](F1a.01-dang-nhap-tai-khoan.md) | Đăng nhập và tài khoản           | Đang làm   |
+| [F1a.01](F1a.01-dang-nhap-tai-khoan.md) | Đăng nhập và tài khoản           | Xong       |
 | [F1a.02](F1a.02-ha-tang.md)             | Hạ tầng: CI, triển khai, sao lưu | Đang làm   |
 
 ## Điều kiện dùng thật

@@ -1,0 +1,206 @@
+# Cài Motorent lên VPS
+
+Làm một lần, trước lần triển khai đầu. Sau đó mỗi lần merge vào `main`, GitHub Actions tự triển khai (xem mục 9).
+
+Cách triển khai chạy:
+
+1. CI xanh trên `main`, workflow `Deploy` build ba image và đẩy lên GHCR: `motorent-api`, `motorent-api-migrate`, `motorent-admin`, gắn tag là sha của commit.
+2. Job `deploy` SSH vào VPS bằng user `motorent`. Key của job chỉ chạy được một lệnh, `remote-entry.sh`.
+3. `remote-entry.sh` giải nén `infra/` của commit đó vào `/opt/motorent/releases/<sha>/`, đăng nhập GHCR bằng token của job (chỉ có quyền đọc, hết hạn khi job xong), rồi chạy `deploy.sh`.
+4. `deploy.sh` làm theo thứ tự của spec §6.2: kéo image, sao lưu database, chạy migration, khởi động bản mới, smoke test. Bản mới lỗi thì chạy lại image cũ.
+
+## Việc cần có trước
+
+- [ ] **Caddy của kit đọc được file riêng của Motorent.** Deployer của ai-orchestrator ghi đè toàn bộ `/etc/ao/caddy/Caddyfile` sau mỗi lượt. Phải sửa kit, trong repo kit, để:
+  - Caddyfile nó sinh ra có dòng `import /etc/ao/caddy/sites.d/*.caddy`;
+  - container `caddy` gắn thư mục `/etc/ao/caddy/sites.d` ở cùng đường dẫn.
+- [ ] **DNS:** bản ghi A của `motorent-admin.t2g.io.vn` và `motorent-api.t2g.io.vn` trỏ về VPS. Không cần nếu `t2g.io.vn` đã có bản ghi `*`.
+- [ ] **AWS** (vùng `ap-southeast-1`):
+  - một bucket S3 riêng tư, bật Block Public Access, mã hóa mặc định SSE-S3;
+  - quy tắc lifecycle: xóa object dưới prefix `db/` sau 30 ngày;
+  - một IAM user chỉ có quyền sau (thay `<BUCKET>`), và một access key của user đó:
+
+    ```json
+    {
+      "Version": "2012-10-17",
+      "Statement": [
+        { "Effect": "Allow", "Action": "s3:ListBucket", "Resource": "arn:aws:s3:::<BUCKET>" },
+        {
+          "Effect": "Allow",
+          "Action": ["s3:PutObject", "s3:GetObject"],
+          "Resource": "arn:aws:s3:::<BUCKET>/db/*"
+        }
+      ]
+    }
+    ```
+
+## 1. Tạo user `motorent`
+
+Chạy bằng quyền root trên VPS:
+
+```bash
+useradd --create-home --shell /bin/bash --groups docker motorent
+passwd --lock motorent                       # no password: key login only
+install -d -o motorent -g motorent -m 750 /opt/motorent /opt/motorent/bin /opt/motorent/releases
+install -d -o motorent -g motorent -m 700 /home/motorent/.ssh
+```
+
+Ở máy của bạn, tạo key riêng cho GitHub Actions:
+
+```bash
+ssh-keygen -t ed25519 -N '' -C motorent-deploy -f motorent-deploy
+```
+
+Trên VPS, ghi public key vào `/home/motorent/.ssh/authorized_keys` (owner `motorent`, chmod 600), trên **một dòng**:
+
+```text
+command="/opt/motorent/bin/remote-entry.sh",no-port-forwarding,no-agent-forwarding,no-pty,no-X11-forwarding ssh-ed25519 AAAA... motorent-deploy
+```
+
+Key này chỉ gọi được `remote-entry.sh`, và script đó chỉ nhận lệnh `deploy <sha> <actor>`. Nhưng nó **không giới hạn được người đang giữ key**: script chạy `deploy.sh` và `compose.yaml` gửi kèm trong lệnh, bằng user `motorent` thuộc nhóm `docker`, tức là có quyền ngang root trên VPS (kể cả phần của private-car-v1). Hãy coi private key này như mật khẩu root: chỉ để trong GitHub Secrets, không chép sang máy khác, và tạo key mới ngay khi nghi bị lộ.
+
+## 2. Chép `remote-entry.sh` lần đầu
+
+Từ một bản checkout của repo, trên VPS:
+
+```bash
+install -o motorent -g motorent -m 755 infra/scripts/remote-entry.sh /opt/motorent/bin/remote-entry.sh
+```
+
+Từ lần triển khai thứ hai trở đi, `deploy.sh` tự cập nhật file này.
+
+`remote-entry.sh` dùng một thư mục Docker config tạm cho mỗi lần triển khai. Kiểm tra `docker compose` vẫn chạy được trong điều kiện đó (plugin compose phải được cài cho cả máy, không chỉ trong `~/.docker`):
+
+```bash
+sudo -u motorent env DOCKER_CONFIG="$(mktemp -d)" docker compose version
+```
+
+## 3. Mạng `edge`
+
+```bash
+docker network create motorent-edge
+docker network connect motorent-edge caddy
+```
+
+## 4. Registry
+
+Không cần PAT. Mỗi lần triển khai, job gửi `GITHUB_TOKEN` của nó (chỉ đọc package) qua stdin của SSH.
+
+## 5. File cấu hình trên VPS
+
+Hai file, owner `motorent`, chmod 600. Không bao giờ commit.
+
+`/opt/motorent/.env.production`, tạo từ `infra/env.production.example`. Mọi container đều nhận file này.
+
+- mật khẩu Postgres, lặp lại trong `DATABASE_URL`;
+- `JWT_ACCESS_SECRET`: `openssl rand -base64 48`;
+- `COOKIE_SECURE=true`;
+- `IMAGE_REGISTRY=ghcr.io/<tài khoản GitHub, chữ thường>`.
+
+`/opt/motorent/.env.backup`, tạo từ `infra/env.backup.example`. Chỉ script sao lưu đọc file này. Khóa AWS nằm riêng để container api không nhận được nó.
+
+- `BACKUP_BUCKET`, `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `AWS_REGION=ap-southeast-1`.
+
+```bash
+install -o motorent -g motorent -m 600 /dev/null /opt/motorent/.env.production
+install -o motorent -g motorent -m 600 /dev/null /opt/motorent/.env.backup
+# then fill both files with an editor
+```
+
+## 6. Caddy
+
+Sau khi kit đã có dòng `import` (mục "Việc cần có trước"):
+
+```bash
+cp infra/caddy/motorent.caddy.example /etc/ao/caddy/sites.d/motorent.caddy
+docker exec -it caddy caddy hash-password       # type the basic auth password
+# replace <USER> and <BCRYPT_HASH> in /etc/ao/caddy/sites.d/motorent.caddy
+docker exec caddy caddy reload --config /etc/caddy/Caddyfile --adapter caddyfile
+```
+
+Basic auth giữ đến khi Phase 1a dùng thật (spec §6.2).
+
+## 7. Sao lưu hằng đêm
+
+Cron chạy lúc 03:00 giờ Việt Nam (20:00 UTC), bằng user `motorent`:
+
+```bash
+install -d -o motorent -g motorent -m 750 /var/log/motorent
+install -m 644 infra/cron/motorent-backup /etc/cron.d/motorent-backup
+```
+
+Cron gọi `/opt/motorent/current/...`, đường dẫn này chỉ có sau lần triển khai đầu thành công.
+
+## 8. Secret và biến của GitHub
+
+Trong Settings → Secrets and variables → Actions của repo:
+
+| Loại   | Tên               | Giá trị                                       |
+| ------ | ----------------- | --------------------------------------------- |
+| Secret | `VPS_HOST`        | tên hoặc IP của VPS                           |
+| Secret | `VPS_PORT`        | cổng SSH                                      |
+| Secret | `VPS_USER`        | `motorent`                                    |
+| Secret | `VPS_SSH_KEY`     | nội dung file `motorent-deploy` (private key) |
+| Secret | `VPS_KNOWN_HOSTS` | kết quả của `ssh-keyscan -p <cổng> <host>`    |
+
+Chép xong thì xóa file private key ở máy của bạn. Chỉ người có quyền ghi vào repo mới đọc được các secret này qua workflow; đừng cấp quyền ghi cho ai khác.
+
+Biến `DEPLOY_ENABLED` để sau cùng (mục 10). Khi chưa có biến này, push lên `main` chỉ chạy CI.
+
+## 9. Đo RAM trước lần triển khai đầu (spec §6.2)
+
+```bash
+free -m
+docker stats --no-stream
+```
+
+Ghi kết quả vào bảng. Giới hạn bộ nhớ của Motorent cộng lại là 1344 MiB: postgres 512m, api 384m, migrate 384m (chỉ chạy lúc triển khai), admin 64m.
+
+| Ngày | `free -m` (total / used / available) | Ghi chú |
+| ---- | ------------------------------------ | ------- |
+|      |                                      |         |
+
+## 10. Lần triển khai đầu
+
+1. Đặt biến `DEPLOY_ENABLED=true`, rồi đẩy một commit lên `main`. Kết quả đúng: `CI` xanh, rồi `Deploy` xanh.
+2. Tạo tài khoản chủ tiệm, một lần:
+
+   ```bash
+   cd /opt/motorent/current/infra
+   export ENV_FILE=/opt/motorent/.env.production IMAGE_TAG="$(cat /opt/motorent/current-tag)"
+   set -a; source "$ENV_FILE"; set +a
+   read -rs OWNER_PASSWORD && export OWNER_PASSWORD     # typed, so it stays out of the shell history
+   docker compose -p motorent -f compose.yaml run --rm \
+     -e OWNER_USERNAME=... -e OWNER_DISPLAY_NAME=... -e OWNER_PASSWORD migrate pnpm user:create-owner
+   unset OWNER_PASSWORD
+   ```
+
+3. Từ máy của bạn:
+   - `curl -I https://motorent-admin.t2g.io.vn/` trả 401 (basic auth);
+   - qua được basic auth thì mở được A2, đăng nhập bằng tài khoản chủ tiệm.
+4. Kiểm tra api thấy đúng IP của từng người (giới hạn đăng nhập tính theo IP; nếu api chỉ thấy IP của Caddy hay của Docker thì cả tiệm dùng chung một giới hạn):
+   - trên điện thoại dùng 4G, đăng nhập sai mật khẩu 6 lần liền: lần thứ 6 báo thử quá nhiều lần;
+   - ngay sau đó, trên máy tính dùng wifi khác, đăng nhập đúng: phải vào được.
+   - Nếu máy tính cũng bị chặn: xem `TRUST_PROXY` của api và `trusted_proxies` trong Caddy của VPS, đừng mở A2 cho tiệm dùng.
+5. Thử quay về bản cũ:
+   - trong một commit thử, đổi một đường dẫn trong `infra/scripts/smoke.sh` để nó thất bại, rồi đẩy lên;
+   - kết quả đúng: `Deploy` đỏ, log có `rolled back to <sha cũ>`, A2 vẫn chạy bản cũ;
+   - revert commit đó.
+6. Thử sao lưu và khôi phục theo [backup-restore.md](backup-restore.md), rồi ghi kết quả vào đó.
+7. Sáng hôm sau: S3 có bản `-nightly.dump`.
+
+## 11. Khi quên mật khẩu
+
+Nhân viên quên mật khẩu thì chủ tiệm đặt lại trong A2. Chủ tiệm quên mật khẩu thì không ai trong A2 làm được, nên đặt lại trên VPS:
+
+```bash
+cd /opt/motorent/current/infra
+export ENV_FILE=/opt/motorent/.env.production IMAGE_TAG="$(cat /opt/motorent/current-tag)"
+set -a; source "$ENV_FILE"; set +a
+read -rs RESET_PASSWORD && export RESET_PASSWORD     # typed, so it stays out of the shell history
+docker compose -p motorent -f compose.yaml run --rm \
+  -e RESET_USERNAME=... -e RESET_PASSWORD migrate pnpm user:reset-password
+unset RESET_PASSWORD
+```
+
+Kết quả đúng: `Password of "<tên>" reset; every session signed out`. Mọi thiết bị đang đăng nhập bằng tài khoản đó phải đăng nhập lại, và nhật ký thao tác có một dòng `USER_PASSWORD_RESET`.

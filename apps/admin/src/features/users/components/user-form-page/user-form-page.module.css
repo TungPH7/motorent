@@ -1,0 +1,37 @@
+.page {
+  display: grid;
+  gap: var(--space-18);
+  max-width: calc(var(--size-form-max) * 1.4);
+}
+
+.back {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-6);
+  width: fit-content;
+  color: var(--accent-text);
+  font-weight: var(--font-weight-semibold);
+  text-decoration: none;
+}
+
+.backIcon {
+  width: var(--size-icon-sm);
+  height: var(--size-icon-sm);
+}
+
+.title {
+  font-size: var(--font-size-page-title);
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--line-height-title);
+  letter-spacing: var(--letter-spacing-title);
+}
+
+.form {
+  display: grid;
+  gap: var(--space-16);
+}
+
+.actions {
+  display: flex;
+  justify-content: flex-end;
+}

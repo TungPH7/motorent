@@ -1,0 +1,188 @@
+/*
+ * Design tokens of the Motorent admin (A2). Values follow the Vitrea look (light base, dark under
+ * html[data-mode="dark"]) with Motorent's red accent; names and code are this project's own.
+ * Media queries cannot read custom properties: the breakpoints below are documented here and
+ * written as numbers in @media rules (--bp-md: 760px is where the dock becomes a bottom bar).
+ */
+:root {
+  /* Typography */
+  --font-sans: 'Google Sans Flex', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-size-2xs: 11px;
+  --font-size-xs: 12px;
+  --font-size-sm: 12.5px;
+  --font-size-md: 13.5px;
+  --font-size-base: 14px;
+  --font-size-lg: 15px;
+  --font-size-xl: 17px;
+  --font-size-2xl: 20px;
+  --font-size-3xl: 22px;
+  --font-size-display: 34px;
+  --font-size-page-title: clamp(28px, 2.6vw, 38px);
+  --font-weight-regular: 500;
+  --font-weight-semibold: 600;
+  --font-weight-bold: 700;
+  --line-height-body: 1.45;
+  --line-height-tight: 1.1;
+  --line-height-title: 1.04;
+  --letter-spacing-title: -0.025em;
+  --letter-spacing-badge: 0.01em;
+
+  /* Colour */
+  --color-bg: #e4e6ea;
+  --color-text: #0b111c;
+  --color-muted: #2f3a4c;
+  --color-faint: #7d8796;
+  --accent: #e11d2e;
+  --on-accent: #ffffff;
+  --accent-text: #c0111f;
+  --accent-line: #e11d2e;
+  --accent-pressed: #c0111f;
+  --color-info: #1d5cb0;
+  --color-info-fill: #8fbef7;
+  --color-good: #1d6638;
+  --color-good-fill: #74d192;
+  --color-warn: #744e00;
+  --color-warn-fill: #f5c463;
+  --color-bad: #a8302a;
+  --color-bad-fill: #f28a80;
+  --color-line: #14161e1a;
+  --color-line-strong: #14161e2e;
+  --color-well: #1e202812;
+  --color-surface-2: #ffffff9e;
+  --color-surface-glass: #ffffff61;
+  --color-surface-glass-chrome: #ffffff4d;
+  --color-surface-glass-thick: #fafafbd1;
+  --color-surface-solid: #f4f4f6;
+  --color-rim-hi: #ffffff;
+  --color-rim-lo: #ffffff42;
+  --color-scrim: #0c0e1242;
+
+  /* Wallpaper gradient */
+  --wbg-1: #eeeff2;
+  --wbg-2: #e2e4e8;
+  --wbg-glow-1: #d7d9de;
+  --wbg-glow-2: #f3f4f6;
+
+  /* Glass and depth */
+  --blur: 12px;
+  --blur-thick: 30px;
+  --saturate: 150%;
+  --brightness: 1.07;
+  --shadow-depth:
+    inset 0 1px 1px #fffffff2, inset 0 -1px 1px #ffffff73, inset 3px 4px 12px -6px #ffffffd9,
+    inset -4px -6px 14px -8px #ffffff8c, inset 0 -14px 26px -18px #14161e29;
+  --shadow-drop: 0 1px 2px #14161e14, 0 22px 44px -22px #14161e5c;
+  --lens: linear-gradient(180deg, #fffffff5, #ffffff9e);
+  --lens-shadow:
+    inset 0 1px 1px #fff, inset 0 -2px 5px #fff9, inset 0 0 0 0.5px #ffffffe6,
+    0 8px 18px -8px #14161e61, 0 1px 2px #14161e24;
+
+  /* Radius */
+  --radius-card: 26px;
+  --radius-tile: 22px;
+  --radius-inner: 18px;
+  --radius-stage: 14px;
+  --radius-tip: 10px;
+  --radius-control: 999px;
+  --radius-round: 50%;
+
+  /* Space (2px rhythm) */
+  --space-2: 2px;
+  --space-4: 4px;
+  --space-6: 6px;
+  --space-8: 8px;
+  --space-10: 10px;
+  --space-12: 12px;
+  --space-14: 14px;
+  --space-16: 16px;
+  --space-18: 18px;
+  --space-24: 24px;
+  --space-36: 36px;
+  --space-56: 56px;
+
+  /* Sizes */
+  --size-control: 40px;
+  --size-control-sm: 32px;
+  --size-icon: 18px;
+  --size-icon-sm: 16px;
+  --size-logo: 32px;
+  --size-focus-ring: 2px;
+  --size-hairline: 1px;
+  --size-form-max: 420px;
+  --size-bottom-bar: 64px;
+
+  /* Layout */
+  --gap: 16px;
+  --dock-x: 20px;
+  --dock-w: 60px;
+  --gutter: clamp(16px, 1.6vw, 28px);
+  --app-max: 1840px;
+  --top-offset: 12px;
+
+  /* Layers */
+  --z-raised: 1;
+  --z-dock: 30;
+  --z-top: 40;
+  --z-scrim: 55;
+  --z-toast: 80;
+  --z-skip: 100;
+
+  /* Motion */
+  --ease-ui: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ease-out: cubic-bezier(0.215, 0.61, 0.355, 1);
+  --duration-instant: 110ms;
+  --duration-fast: 180ms;
+  --duration-quick: 220ms;
+  --duration-base: 250ms;
+
+  color-scheme: light;
+}
+
+html[data-mode='dark'] {
+  --color-bg: #111113;
+  --color-text: #f6f8fc;
+  --color-muted: #c9d1de;
+  --color-faint: #7d8696;
+  --accent: #e11d2e;
+  --on-accent: #ffffff;
+  --accent-text: #ff5a6a;
+  --accent-line: #ff5a6a;
+  --color-info: #a9cdfc;
+  --color-info-fill: #7aaef0;
+  --color-good: #8fdca8;
+  --color-good-fill: #5fc483;
+  --color-warn: #f3cd7e;
+  --color-warn-fill: #e4b759;
+  --color-bad: #f6a59c;
+  --color-bad-fill: #e98278;
+  --color-line: #ffffff1a;
+  --color-line-strong: #ffffff2e;
+  --color-well: #c8c8d71a;
+  --color-surface-2: #ffffff14;
+  --color-surface-glass: #1e1e226b;
+  --color-surface-glass-chrome: #2020245c;
+  --color-surface-glass-thick: #1c1c20db;
+  --color-surface-solid: #1d1d21;
+  --color-rim-hi: #ffffffd9;
+  --color-rim-lo: #ffffff1f;
+  --color-scrim: #0000008c;
+
+  --wbg-1: #0c0c0e;
+  --wbg-2: #131316;
+  --wbg-glow-1: #34353b;
+  --wbg-glow-2: #4b4c54;
+
+  --blur: 14px;
+  --saturate: 175%;
+  --brightness: 0.95;
+  --shadow-depth:
+    inset 0 1px 1px #ffffff4d, inset 0 -1px 1px #ffffff1a, inset 3px 4px 12px -6px #ffffff38,
+    inset -4px -6px 14px -8px #ffffff1f, inset 0 -16px 28px -18px #00000073;
+  --shadow-drop: 0 1px 2px #0000004d, 0 24px 48px -22px #000000bf;
+  --lens: linear-gradient(180deg, #ffffff52, #ffffff1f);
+  --lens-shadow:
+    inset 0 1px 1px #ffffff8c, inset 0 -2px 5px #ffffff1f, inset 0 0 0 0.5px #ffffff4d,
+    0 8px 18px -8px #0009;
+
+  color-scheme: dark;
+}

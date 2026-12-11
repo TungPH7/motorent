@@ -1,0 +1,41 @@
+# compiled output
+/dist
+/build
+
+# dependencies
+/node_modules
+
+# logs
+logs
+*.log
+npm-debug.log*
+pnpm-debug.log*
+
+# coverage / tests
+/coverage
+/.nyc_output
+
+# OS
+.DS_Store
+Thumbs.db
+
+# IDE
+/.idea
+.vscode/*
+!.vscode/extensions.json
+*.swp
+
+# env (KHÔNG commit secret) — giữ .env.example
+.env
+.env.*
+!.env.example
+
+# husky internals (tự sinh)
+.husky/_
+
+# temp
+/tmp
+/temp
+
+# Prisma generated client (regenerate bằng `prisma generate`)
+/src/generated/

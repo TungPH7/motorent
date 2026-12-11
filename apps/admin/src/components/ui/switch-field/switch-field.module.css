@@ -1,0 +1,50 @@
+.field {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  column-gap: var(--space-10);
+}
+
+.switch {
+  appearance: none;
+  position: relative;
+  width: calc(var(--size-control-sm) * 1.6);
+  height: var(--size-control-sm);
+  margin: 0;
+  border-radius: var(--radius-control);
+  background: var(--color-line-strong);
+  cursor: pointer;
+  transition: background-color var(--duration-fast) var(--ease-ui);
+}
+
+.switch::after {
+  content: '';
+  position: absolute;
+  inset-block-start: var(--space-4);
+  inset-inline-start: var(--space-4);
+  width: calc(var(--size-control-sm) - var(--space-8));
+  height: calc(var(--size-control-sm) - var(--space-8));
+  border-radius: var(--radius-round);
+  background: var(--color-surface-solid);
+  box-shadow: var(--lens-shadow);
+  transition: transform var(--duration-quick) var(--ease-ui);
+}
+
+.switch:checked {
+  background: var(--accent);
+}
+
+.switch:checked::after {
+  transform: translateX(calc(var(--size-control-sm) * 0.6));
+}
+
+.label {
+  font-weight: var(--font-weight-semibold);
+  cursor: pointer;
+}
+
+.error {
+  grid-column: 1 / -1;
+  font-size: var(--font-size-xs);
+  color: var(--color-bad);
+}

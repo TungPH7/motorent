@@ -1,0 +1,46 @@
+import { z } from 'zod';
+
+/** Stable error codes of the api. The UI translates each one (`errors.<CODE>`). */
+export const ERROR_CODES = {
+  VALIDATION_FAILED: 'VALIDATION_FAILED',
+  AUTH_REQUIRED: 'AUTH_REQUIRED',
+  AUTH_INVALID_CREDENTIALS: 'AUTH_INVALID_CREDENTIALS',
+  AUTH_ACCOUNT_DISABLED: 'AUTH_ACCOUNT_DISABLED',
+  AUTH_REFRESH_INVALID: 'AUTH_REFRESH_INVALID',
+  CSRF_HEADER_MISSING: 'CSRF_HEADER_MISSING',
+  FORBIDDEN: 'FORBIDDEN',
+  NOT_FOUND: 'NOT_FOUND',
+  CONFLICT: 'CONFLICT',
+  CONFLICT_USERNAME_TAKEN: 'CONFLICT_USERNAME_TAKEN',
+  OWNER_REQUIRED: 'OWNER_REQUIRED',
+  RATE_LIMITED: 'RATE_LIMITED',
+  INTERNAL_ERROR: 'INTERNAL_ERROR',
+} as const;
+
+export type ErrorCode = (typeof ERROR_CODES)[keyof typeof ERROR_CODES];
+
+export const errorCodeSchema = z.enum(ERROR_CODES);
+
+export const fieldErrorSchema = z.object({
+  field: z.string().optional(),
+  message: z.string(),
+});
+
+export type FieldError = z.infer<typeof fieldErrorSchema>;
+
+/**
+ * RFC 9457 Problem Details, as the api sends them (`application/problem+json`).
+ * `code` stays a plain string so a client keeps working when a newer api adds a code.
+ */
+export const problemDetailsSchema = z.object({
+  type: z.string(),
+  title: z.string(),
+  status: z.number().int(),
+  detail: z.string().optional(),
+  instance: z.string().optional(),
+  code: z.string().optional(),
+  errors: z.array(fieldErrorSchema).optional(),
+  traceId: z.string().optional(),
+});
+
+export type ProblemDetails = z.infer<typeof problemDetailsSchema>;

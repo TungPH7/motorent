@@ -1,0 +1,198 @@
+.shell {
+  min-height: 100dvh;
+  max-width: var(--app-max);
+  margin-inline: auto;
+  padding-block-start: var(--top-offset);
+  padding-inline: calc(var(--dock-x) + var(--dock-w) + var(--gutter)) var(--gutter);
+  padding-block-end: var(--space-36);
+}
+
+.skip {
+  position: absolute;
+  inset-inline-start: var(--space-8);
+  inset-block-start: var(--space-8);
+  z-index: var(--z-skip);
+  padding: var(--space-8) var(--space-14);
+  border-radius: var(--radius-control);
+  background: var(--accent);
+  color: var(--on-accent);
+  transform: translateY(-200%);
+}
+
+.skip:focus-visible {
+  transform: none;
+}
+
+.top {
+  position: sticky;
+  inset-block-start: var(--top-offset);
+  z-index: var(--z-top);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-12);
+  padding: var(--space-8) var(--space-8) var(--space-8) var(--space-14);
+  border-radius: var(--radius-control);
+  background: var(--color-surface-glass-chrome);
+  box-shadow: var(--shadow-depth), var(--shadow-drop);
+  backdrop-filter: blur(var(--blur)) saturate(var(--saturate));
+  -webkit-backdrop-filter: blur(var(--blur)) saturate(var(--saturate));
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: var(--space-10);
+}
+
+.logo {
+  width: var(--size-logo);
+  height: var(--size-logo);
+}
+
+.brandName {
+  font-size: var(--font-size-xl);
+  font-weight: var(--font-weight-bold);
+  letter-spacing: var(--letter-spacing-title);
+}
+
+.tools {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+  min-width: 0;
+}
+
+.user {
+  overflow: hidden;
+  max-width: 24ch;
+  font-weight: var(--font-weight-semibold);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.dock {
+  position: fixed;
+  inset-inline-start: var(--dock-x);
+  inset-block-start: 50%;
+  z-index: var(--z-dock);
+  width: var(--dock-w);
+  padding: var(--space-8) 0;
+  border-radius: var(--radius-control);
+  background: var(--color-surface-glass-chrome);
+  box-shadow: var(--shadow-depth), var(--shadow-drop);
+  backdrop-filter: blur(var(--blur)) saturate(var(--saturate));
+  -webkit-backdrop-filter: blur(var(--blur)) saturate(var(--saturate));
+  transform: translateY(-50%);
+}
+
+.dockList {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-6);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.dockLink {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: calc(var(--dock-w) - var(--space-16));
+  height: calc(var(--dock-w) - var(--space-16));
+  border-radius: var(--radius-round);
+  color: var(--color-muted);
+  text-decoration: none;
+  transition: background-color var(--duration-fast) var(--ease-ui);
+}
+
+.active {
+  background: var(--lens);
+  box-shadow: var(--lens-shadow);
+  color: var(--accent-text);
+}
+
+.dockIcon {
+  width: var(--size-icon);
+  height: var(--size-icon);
+}
+
+/* Wide screens: the label is a tooltip to the right of the icon. */
+.dockLabel {
+  position: absolute;
+  inset-inline-start: calc(100% + var(--space-12));
+  padding: var(--space-4) var(--space-10);
+  border-radius: var(--radius-tip);
+  background: var(--color-surface-glass-thick);
+  box-shadow: var(--shadow-drop);
+  color: var(--color-text);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-semibold);
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--duration-fast) var(--ease-ui);
+}
+
+.dockLink:hover .dockLabel,
+.dockLink:focus-visible .dockLabel {
+  opacity: 1;
+}
+
+.main {
+  padding-block-start: var(--space-24);
+}
+
+.main:focus {
+  outline: none;
+}
+
+/* --bp-md: the dock becomes a bottom bar; the label sits under the icon. */
+@media (max-width: 760px) {
+  .shell {
+    padding-inline: var(--gutter);
+    padding-block-end: calc(var(--size-bottom-bar) + var(--space-36) + env(safe-area-inset-bottom));
+  }
+
+  .brandName {
+    display: none;
+  }
+
+  .dock {
+    inset-inline: var(--gutter);
+    inset-block: auto calc(var(--space-12) + env(safe-area-inset-bottom));
+    width: auto;
+    padding: var(--space-6);
+    transform: none;
+  }
+
+  .dockList {
+    grid-auto-flow: column;
+    grid-auto-columns: 1fr;
+    justify-items: stretch;
+  }
+
+  .dockLink {
+    width: 100%;
+    height: calc(var(--size-bottom-bar) - var(--space-12));
+    gap: var(--space-2);
+    border-radius: var(--radius-control);
+  }
+
+  .dockLabel {
+    position: static;
+    padding: 0;
+    background: none;
+    box-shadow: none;
+    color: inherit;
+    font-size: var(--font-size-2xs);
+    opacity: 1;
+  }
+}
+
+@media (hover: hover) {
+  .dockLink:hover {
+    background: var(--color-well);
+  }
+}
