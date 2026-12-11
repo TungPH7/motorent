@@ -178,12 +178,16 @@ Ghi kết quả vào bảng. Giới hạn bộ nhớ của Motorent cộng lại
 3. Từ máy của bạn:
    - `curl -I https://motorent-admin.t2g.io.vn/` trả 401 (basic auth);
    - qua được basic auth thì mở được A2, đăng nhập bằng tài khoản chủ tiệm.
-4. Thử quay về bản cũ:
+4. Kiểm tra api thấy đúng IP của từng người (giới hạn đăng nhập tính theo IP; nếu api chỉ thấy IP của Caddy hay của Docker thì cả tiệm dùng chung một giới hạn):
+   - trên điện thoại dùng 4G, đăng nhập sai mật khẩu 6 lần liền: lần thứ 6 báo thử quá nhiều lần;
+   - ngay sau đó, trên máy tính dùng wifi khác, đăng nhập đúng: phải vào được.
+   - Nếu máy tính cũng bị chặn: xem `TRUST_PROXY` của api và `trusted_proxies` trong Caddy của VPS, đừng mở A2 cho tiệm dùng.
+5. Thử quay về bản cũ:
    - trong một commit thử, đổi một đường dẫn trong `infra/scripts/smoke.sh` để nó thất bại, rồi đẩy lên;
    - kết quả đúng: `Deploy` đỏ, log có `rolled back to <sha cũ>`, A2 vẫn chạy bản cũ;
    - revert commit đó.
-5. Thử sao lưu và khôi phục theo [backup-restore.md](backup-restore.md), rồi ghi kết quả vào đó.
-6. Sáng hôm sau: S3 có bản `-nightly.dump`.
+6. Thử sao lưu và khôi phục theo [backup-restore.md](backup-restore.md), rồi ghi kết quả vào đó.
+7. Sáng hôm sau: S3 có bản `-nightly.dump`.
 
 ## 11. Khi quên mật khẩu
 
