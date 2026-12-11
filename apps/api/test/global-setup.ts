@@ -3,23 +3,26 @@ import { PostgreSqlContainer, StartedPostgreSqlContainer } from '@testcontainers
 
 /**
  * Jest globalSetup: runs once before every e2e suite.
- * Starts a throwaway Postgres (Testcontainers), applies the migrations and sets DATABASE_URL,
- * so the e2e tests never depend on the docker-compose database. Workers fork after this and inherit the env.
+ * Starts a throwaway Postgres (Testcontainers) and migrates its default database, which then serves
+ * as the template each test file clones into a database of its own (see test/support/http.ts):
+ * files run in parallel and never see each other's rows.
  * Ryuk (the Testcontainers reaper) removes the container when the test process ends.
  */
 export default async function globalSetup(): Promise<void> {
   const container: StartedPostgreSqlContainer = await new PostgreSqlContainer(
     'postgres:17-alpine',
   ).start();
-  const url = container.getConnectionUri();
+  const templateUrl = container.getConnectionUri();
 
   // prisma.config.ts reads process.env.DATABASE_URL (dotenv never overrides a set variable).
   execSync('pnpm exec prisma migrate deploy', {
-    env: { ...process.env, DATABASE_URL: url },
+    env: { ...process.env, DATABASE_URL: templateUrl },
     stdio: 'inherit',
   });
 
-  process.env.DATABASE_URL = url;
+  // Workers fork after this and inherit the env.
+  process.env.DATABASE_URL = templateUrl;
+  process.env.E2E_TEMPLATE_DATABASE = container.getDatabase();
   // Test-only values, so the e2e run needs no .env (git-ignored, absent in CI).
   process.env.JWT_ACCESS_SECRET ??= 'e2e-access-secret-0123456789abcdef0123';
   process.env.COOKIE_SECURE ??= 'false';

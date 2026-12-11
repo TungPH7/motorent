@@ -10,7 +10,11 @@ import { appConfig } from './config/app.config';
 import { validateEnv } from './config/env.validation';
 import { PrismaModule } from './database/prisma.module';
 import { HealthModule } from './health/health.module';
+import { AuditModule } from './modules/audit/audit.module';
 import { AuthModule } from './modules/auth/auth.module';
+import { CaslModule } from './modules/authz/casl.module';
+import { PoliciesGuard } from './modules/authz/policies.guard';
+import { UsersModule } from './modules/users/users.module';
 import { LoggingModule } from './observability/logging.module';
 
 @Module({
@@ -37,7 +41,10 @@ import { LoggingModule } from './observability/logging.module';
     PrismaModule,
     ClockModule,
     HealthModule,
+    CaslModule,
+    AuditModule,
     AuthModule,
+    UsersModule,
   ],
   providers: [
     { provide: APP_FILTER, useClass: AllExceptionsFilter },
@@ -47,6 +54,8 @@ import { LoggingModule } from './observability/logging.module';
     { provide: APP_GUARD, useClass: CsrfHeaderGuard },
     // Deny by default: every route needs a live session unless marked @Public().
     { provide: APP_GUARD, useClass: JwtAuthGuard },
+    // Authorisation last: @CheckPolicies against the CASL ability of the signed-in user.
+    { provide: APP_GUARD, useClass: PoliciesGuard },
   ],
 })
 export class AppModule {}

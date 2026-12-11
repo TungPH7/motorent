@@ -1,7 +1,12 @@
+import { ConfigService } from '@nestjs/config';
 import type { NestExpressApplication } from '@nestjs/platform-express';
 import { Test } from '@nestjs/testing';
+import { PrismaPg } from '@prisma/adapter-pg';
+import { randomBytes } from 'node:crypto';
 import request from 'supertest';
 import { AppModule } from '../../src/app.module';
+import { PrismaService } from '../../src/database/prisma.service';
+import { PrismaClient } from '../../src/generated/prisma/client';
 import { configureApp } from '../../src/setup-app';
 
 /** The CSRF header every state-changing request carries. */
@@ -18,11 +23,51 @@ export function clientIp(): string {
   return `203.0.113.${ipCounter % 250}`;
 }
 
-/** Builds the app exactly as main.ts does (minus Swagger and the Pino logger swap). */
-export async function createTestApp(): Promise<NestExpressApplication> {
-  const moduleRef = await Test.createTestingModule({ imports: [AppModule] }).compile();
+/**
+ * Clones the migrated template database into a new database for one test file and returns its URL.
+ * CREATE DATABASE … TEMPLATE copies the schema in milliseconds; nobody stays connected to the template.
+ */
+async function createIsolatedDatabase(): Promise<string> {
+  const templateUrl = new URL(process.env.DATABASE_URL ?? '');
+  const template = process.env.E2E_TEMPLATE_DATABASE ?? templateUrl.pathname.slice(1);
+  const name = `e2e_${randomBytes(6).toString('hex')}`;
+  const maintenanceUrl = new URL(templateUrl);
+  maintenanceUrl.pathname = '/postgres';
+  const admin = new PrismaClient({
+    adapter: new PrismaPg({ connectionString: maintenanceUrl.toString() }),
+  });
+  try {
+    await admin.$executeRawUnsafe(`CREATE DATABASE "${name}" TEMPLATE "${template}"`);
+  } finally {
+    await admin.$disconnect();
+  }
+  const url = new URL(templateUrl);
+  url.pathname = `/${name}`;
+  return url.toString();
+}
+
+/**
+ * Builds the app exactly as main.ts does (minus the Pino logger swap), on a database of its own.
+ * `beforeInit` runs after configureApp, e.g. to mount Swagger.
+ */
+export async function createTestApp(
+  beforeInit?: (app: NestExpressApplication) => void,
+): Promise<NestExpressApplication> {
+  const databaseUrl = await createIsolatedDatabase();
+  const moduleRef = await Test.createTestingModule({ imports: [AppModule] })
+    .overrideProvider(PrismaService)
+    .useFactory({
+      factory: (config: ConfigService) =>
+        new PrismaService({
+          getOrThrow: (key: string): string =>
+            key === 'DATABASE_URL' ? databaseUrl : config.getOrThrow(key),
+        } as ConfigService),
+      inject: [ConfigService],
+    })
+    .compile();
   const app = moduleRef.createNestApplication<NestExpressApplication>();
   configureApp(app);
+  beforeInit?.(app);
   await app.init();
   return app;
 }
