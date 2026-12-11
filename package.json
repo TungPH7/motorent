@@ -1,0 +1,30 @@
+{
+  "name": "motorent",
+  "private": true,
+  "description": "Motorbike rental for a shop in Da Nang: public site (A1), admin and operations (A2), API (A3).",
+  "packageManager": "pnpm@11.12.0",
+  "engines": {
+    "node": ">=24",
+    "pnpm": ">=11"
+  },
+  "scripts": {
+    "contracts:build": "pnpm --filter @motorent/contracts --if-present run build",
+    "lint": "pnpm contracts:build && pnpm -r --if-present run lint",
+    "typecheck": "pnpm contracts:build && pnpm -r --if-present run typecheck",
+    "test": "pnpm contracts:build && pnpm -r --if-present run test",
+    "test:e2e": "pnpm contracts:build && pnpm -r --if-present run test:e2e",
+    "build": "pnpm -r --if-present run build",
+    "format:check": "prettier --check .",
+    "prepare": "husky"
+  },
+  "devDependencies": {
+    "@commitlint/cli": "21.2.1",
+    "@commitlint/config-conventional": "21.2.0",
+    "husky": "9.1.7",
+    "lint-staged": "17.0.8",
+    "prettier": "3.9.5"
+  },
+  "lint-staged": {
+    "*.{json,md,yml,yaml,css}": "prettier --write"
+  }
+}

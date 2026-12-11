@@ -1,0 +1,55 @@
+# compiled output
+dist
+build
+
+# dependencies
+node_modules
+
+# logs
+logs
+*.log
+npm-debug.log*
+pnpm-debug.log*
+
+# coverage / tests
+coverage
+.nyc_output
+playwright-report/
+test-results/
+*.tsbuildinfo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# IDE
+.idea
+.vscode/*
+!.vscode/extensions.json
+*.swp
+
+# env (never commit secrets) — keep .env.example
+.env
+.env.*
+!.env.example
+!**/.env.example
+!infra/env.*.example
+
+# husky internals
+.husky/_
+
+# temp
+tmp
+temp
+
+# Prisma generated client (regenerate with `prisma generate`)
+src/generated/
+
+# brainstorm companion scratch
+.superpowers/
+
+# third-party design images: never in the public repo
+misc/inspiration-designs/
+
+# Claude Code local settings
+.claude/settings.local.json

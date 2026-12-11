@@ -1,0 +1,33 @@
+# Phase 1a: A2 và A3 dùng thật
+
+**Mục tiêu.** Chủ tiệm bỏ được sổ tay: mọi hợp đồng, ảnh giấy tờ, tiền cọc và doanh thu đều nằm trong A2. A1 vẫn đóng, có mật khẩu và `noindex` (§6.10 của tài liệu thiết kế).
+
+## Kế hoạch
+
+Mỗi kế hoạch cho ra phần mềm chạy được. Kế hoạch sau chỉ viết khi kế hoạch trước đã xong.
+
+| #   | Kế hoạch                                                               | Kết quả dùng được                                                                                                                | Trạng thái |
+| --- | ---------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- | ---------- |
+| 1   | [Nền móng](../../superpowers/plans/2026-12-12-phase-1a-01-nen-mong.md) | Đăng nhập, tài khoản, nhật ký thao tác (phần ghi), triển khai, sao lưu                                                           | Đang làm   |
+| 2   | Xe, giá và cài đặt                                                     | Cơ sở, dòng xe, xe, 4 mức giá và hàm tính giá, bảng phí, phí giao, cài đặt tiệm                                                  | Chưa làm   |
+| 3   | Khách, đơn giữ, lịch xe                                                | Khách, người lái, đơn giữ (cảnh báo trùng lịch, đánh dấu quá giờ), lịch xe                                                       | Chưa làm   |
+| 4   | Hợp đồng và ảnh                                                        | Nhập hợp đồng từ giấy, ảnh bắt buộc (S3 riêng tư, hàng chờ khi mạng yếu), tiền cọc, khoản thu, giảm giá, phụ thu                 | Chưa làm   |
+| 5   | Gia hạn, đổi xe, trả xe                                                | Các phụ lục, biên bản trả xe, khấu trừ cọc, hoàn tiền                                                                            | Chưa làm   |
+| 6   | Kiểm soát và hoàn thiện                                                | Hôm nay, doanh thu và CSV, tiền cuối ngày, cảnh báo, tra cứu, phạt nguội, xem nhật ký, hiệu ứng Vitrea, việc trước khi dùng thật | Chưa làm   |
+
+## Tính năng
+
+| Mã                                      | Tính năng                        | Trạng thái |
+| --------------------------------------- | -------------------------------- | ---------- |
+| [F1a.01](F1a.01-dang-nhap-tai-khoan.md) | Đăng nhập và tài khoản           | Đang làm   |
+| [F1a.02](F1a.02-ha-tang.md)             | Hạ tầng: CI, triển khai, sao lưu | Đang làm   |
+
+## Điều kiện dùng thật
+
+Đã chốt ở §6.10 của tài liệu thiết kế.
+
+- [ ] Đã có license Vitrea.
+- [ ] Đã xác minh các quy định về lưu ảnh giấy tờ: sự đồng ý của khách, việc ảnh nằm ở S3 Singapore, thời hạn lưu (§9).
+- [ ] Sao lưu và khôi phục đã chạy thử.
+
+Từ ngày đầu có ảnh giấy tờ thật, Production không còn là chỗ thử (§6.2).

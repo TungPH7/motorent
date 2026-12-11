@@ -1,0 +1,22 @@
+# pnpm workspace: apps (A1, A2, A3) and shared packages.
+packages:
+  - 'apps/*'
+  - 'packages/*'
+
+# allowBuilds: dependencies allowed to run install scripts (pnpm blocks all others).
+# - unrs-resolver: native resolver used by the ESLint / typescript-eslint toolchain.
+# - prisma / @prisma/engines: Prisma CLI and engines (migrate, generate).
+# - esbuild: native binary for tsx, tsup and Vite.
+# - argon2: native password hashing binding.
+# - @scarf/scarf: telemetry of a transitive dependency → false (privacy).
+# - cpu-features / protobufjs / ssh2: Testcontainers' dockerode extras, not needed (local Docker, no SSH).
+allowBuilds:
+  unrs-resolver: true
+  prisma: true
+  '@prisma/engines': true
+  esbuild: true
+  argon2: true
+  '@scarf/scarf': false
+  cpu-features: false
+  protobufjs: false
+  ssh2: false

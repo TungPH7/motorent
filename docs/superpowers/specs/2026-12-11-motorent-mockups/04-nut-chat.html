@@ -1,0 +1,138 @@
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght,ROND@400..900,100&display=swap" rel="stylesheet">
+<style>
+  .nc-wrap { display: flex; gap: 32px; flex-wrap: wrap; align-items: flex-start; }
+  .nc-langs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 12px; }
+  .nc-langs button { font: 600 13px system-ui; padding: 6px 12px; border-radius: 999px; border: 1px solid var(--border); background: var(--bg-secondary); color: var(--text-primary); cursor: pointer; }
+  .nc-langs button.on { background: #E11D2E; border-color: #E11D2E; color: #fff; }
+  .nc-phone { width: 300px; height: 600px; border: 9px solid #111; border-radius: 38px; overflow: hidden; position: relative; background: #fff; color: #1a1a1a; font-family: 'Google Sans Flex', system-ui, sans-serif; }
+  .nc-scroll { position: absolute; inset: 0; overflow-y: auto; scrollbar-width: none; }
+  .nc-scroll::-webkit-scrollbar { display: none; }
+  .nc-sec { padding: 22px 16px; border-bottom: 1px solid #f1f1f1; }
+  .nc-sec h5 { font-size: 18px; font-weight: 700; margin-bottom: 8px; }
+  .nc-sec h5 span { color: #E11D2E; }
+  .nc-block { height: 120px; border-radius: 16px; background: #f4f4f4; margin-top: 8px; }
+  .nc-hint { font-size: 11px; color: #999; }
+
+  /* Floating chat stack */
+  .fab { position: absolute; right: 12px; bottom: 16px; display: flex; flex-direction: column; align-items: flex-end; gap: 10px; z-index: 5;
+         transition: transform 280ms cubic-bezier(.2,.8,.2,1), opacity 200ms ease; }
+  .fab.is-hidden { transform: translateY(calc(100% + 24px)); opacity: 0; pointer-events: none; }
+  @media (prefers-reduced-motion: reduce) { .fab { transition: opacity 150ms linear; } .fab.is-hidden { transform: none; } }
+  .fab-more-list { display: flex; flex-direction: column; align-items: flex-end; gap: 8px; }
+  .fab-row { display: flex; align-items: center; gap: 8px; text-decoration: none; color: inherit; }
+  .fab-label { font-size: 12px; font-weight: 600; background: #fff; padding: 5px 10px; border-radius: 999px; box-shadow: 0 2px 10px rgba(0,0,0,.14); white-space: nowrap; }
+  .fab-ic { width: 48px; height: 48px; border-radius: 50%; display: grid; place-items: center; color: #fff; font-weight: 800; font-size: 11px; box-shadow: 0 4px 14px rgba(0,0,0,.18); border: 0; cursor: pointer; flex: 0 0 auto; }
+  .fab-extra .fab-row { opacity: 0; transform: translateY(10px) scale(.9); transition: opacity 180ms ease, transform 220ms cubic-bezier(.2,.8,.2,1); pointer-events: none; }
+  .fab.is-open .fab-extra .fab-row { opacity: 1; transform: none; pointer-events: auto; }
+  .fab-extra { display: flex; flex-direction: column; align-items: flex-end; gap: 8px; }
+  .fab-toggle { width: 36px; height: 36px; margin-right: 6px; border-radius: 50%; background: #fff; color: #1a1a1a; border: 1.5px solid #1a1a1a; font-size: 20px; line-height: 1; display: grid; place-items: center; cursor: pointer; transition: transform 220ms cubic-bezier(.2,.8,.2,1); }
+  .fab.is-open .fab-toggle { transform: rotate(45deg); }
+  .ic-wa { background: #25D366; } .ic-ms { background: linear-gradient(135deg,#0099FF,#A033FF 60%,#FF5280); }
+  .ic-kk { background: #FEE500; color: #3A1D1D; } .ic-ln { background: #06C755; } .ic-wc { background: #07C160; }
+  .ic-zl { background: #0068FF; } .ic-call { background: #E11D2E; }
+  .nc-side { max-width: 420px; }
+  .nc-side table { border-collapse: collapse; width: 100%; font-size: 13px; }
+  .nc-side td, .nc-side th { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--border); }
+</style>
+
+<h2>Nút chat nổi: bản thử bấm được</h2>
+<p class="subtitle">Chọn ngôn ngữ ở trên để đổi app thứ hai. Bấm nút <b>+</b> để mở các app còn lại. Cuộn trong điện thoại: cuộn xuống thì nút ẩn, cuộn lên thì hiện lại.</p>
+
+<div class="nc-wrap">
+  <div>
+    <div class="nc-langs" id="nc-langs">
+      <button data-l="en" class="on">EN</button><button data-l="ko">한국어</button><button data-l="ja">日本語</button>
+      <button data-l="zh">中文</button><button data-l="fr">FR</button><button data-l="vi">VI</button>
+    </div>
+    <div class="nc-phone">
+      <div class="nc-scroll" id="nc-scroll">
+        <div class="nc-sec"><h5>Thuê xe máy.<br><span>Giao tận khách sạn.</span></h5><div class="nc-block" style="height:200px"></div><p class="nc-hint">Khung 1 · xe 3D</p></div>
+        <div class="nc-sec"><h5>Đổi pin</h5><div class="nc-block"></div><p class="nc-hint">Khung 2</p></div>
+        <div class="nc-sec"><h5>Chọn xe</h5><div class="nc-block"></div><div class="nc-block"></div><p class="nc-hint">Khung 3</p></div>
+        <div class="nc-sec"><h5>Thuê xe trong 3 bước</h5><div class="nc-block"></div><p class="nc-hint">Khung 4</p></div>
+        <div class="nc-sec"><h5>Đi đâu chơi</h5><div class="nc-block"></div><div class="nc-block"></div><p class="nc-hint">Khung 5</p></div>
+        <div class="nc-sec"><h5>Giá thuê</h5><div class="nc-block"></div><p class="nc-hint">Khung 6</p></div>
+        <div class="nc-sec"><h5>Bằng lái</h5><div class="nc-block"></div><p class="nc-hint">Khung 7</p></div>
+        <div class="nc-sec"><h5>Đánh giá</h5><div class="nc-block"></div><p class="nc-hint">Khung 8</p></div>
+        <div class="nc-sec"><h5>Hỏi đáp</h5><div class="nc-block"></div><p class="nc-hint">Khung 9</p></div>
+      </div>
+      <div class="fab" id="fab">
+        <div class="fab-extra" id="fab-extra"></div>
+        <button class="fab-toggle" id="fab-toggle" aria-expanded="false" aria-label="Các cách liên hệ khác">+</button>
+        <div class="fab-more-list" id="fab-main"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="nc-side">
+    <p class="label">App thứ hai theo ngôn ngữ (mặc định, chủ tiệm đổi được trong A2)</p>
+    <table>
+      <tr><th>Ngôn ngữ</th><th>Luôn hiện</th><th>App thứ hai</th></tr>
+      <tr><td>Tiếng Anh, Pháp</td><td>WhatsApp</td><td>Messenger</td></tr>
+      <tr><td>Tiếng Hàn</td><td>WhatsApp</td><td>KakaoTalk</td></tr>
+      <tr><td>Tiếng Nhật</td><td>WhatsApp</td><td>LINE</td></tr>
+      <tr><td>Tiếng Trung</td><td>WhatsApp</td><td>WeChat</td></tr>
+      <tr><td>Tiếng Việt</td><td>WhatsApp</td><td>Zalo</td></tr>
+    </table>
+    <p class="label" style="margin-top:1rem">Trong nút +</p>
+    <p>Các app còn lại có kèm tên, và nút <b>Gọi điện</b> (thay cho nút Gọi ở thanh đáy cũ).</p>
+    <p class="label" style="margin-top:1rem">Chi tiết ẩn/hiện</p>
+    <p>Ở đầu trang luôn hiện. Cuộn xuống quá một chút mới ẩn, để rung tay không làm nút nhấp nháy. Đang mở danh sách mà cuộn xuống thì danh sách đóng lại rồi ẩn. Khách tắt hiệu ứng chuyển động thì nút chỉ mờ đi, không trượt.</p>
+  </div>
+</div>
+
+<script>
+(() => {
+  const APPS = {
+    wa:   { name: 'WhatsApp',  cls: 'ic-wa',  g: 'WA' },
+    ms:   { name: 'Messenger', cls: 'ic-ms',  g: 'M' },
+    kk:   { name: 'KakaoTalk', cls: 'ic-kk',  g: 'TALK' },
+    ln:   { name: 'LINE',      cls: 'ic-ln',  g: 'LINE' },
+    wc:   { name: 'WeChat',    cls: 'ic-wc',  g: 'WC' },
+    zl:   { name: 'Zalo',      cls: 'ic-zl',  g: 'Zalo' },
+    call: { name: 'Gọi điện',  cls: 'ic-call', g: '☎' },
+  };
+  const SECOND = { en: 'ms', fr: 'ms', ko: 'kk', ja: 'ln', zh: 'wc', vi: 'zl' };
+  const ORDER = ['wa', 'zl', 'kk', 'ln', 'wc', 'ms', 'call'];
+  const fab = document.getElementById('fab');
+  const main = document.getElementById('fab-main');
+  const extra = document.getElementById('fab-extra');
+  const toggle = document.getElementById('fab-toggle');
+  const sc = document.getElementById('nc-scroll');
+
+  const row = (k, withLabel) => {
+    const a = APPS[k];
+    return `<a class="fab-row" href="#" onclick="return false" aria-label="${a.name}">${withLabel ? `<span class="fab-label">${a.name}</span>` : ''}<span class="fab-ic ${a.cls}">${a.g}</span></a>`;
+  };
+  function render(lang) {
+    const second = SECOND[lang];
+    main.innerHTML = row(second, false) + row('wa', false);
+    extra.innerHTML = ORDER.filter(k => k !== 'wa' && k !== second).map(k => row(k, true)).join('');
+    setOpen(false);
+  }
+  function setOpen(v) { fab.classList.toggle('is-open', v); toggle.setAttribute('aria-expanded', String(v)); }
+  toggle.addEventListener('click', () => setOpen(!fab.classList.contains('is-open')));
+
+  document.getElementById('nc-langs').addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    document.querySelectorAll('#nc-langs button').forEach(x => x.classList.toggle('on', x === b));
+    render(b.dataset.l);
+  });
+
+  // Hide on scroll down, show on scroll up: passive listener + one rAF per frame + small threshold.
+  let lastY = 0, ticking = false;
+  const THRESHOLD = 8, TOP_ZONE = 40;
+  function onFrame() {
+    const y = sc.scrollTop, dy = y - lastY;
+    if (y < TOP_ZONE) { fab.classList.remove('is-hidden'); lastY = y; }
+    else if (Math.abs(dy) >= THRESHOLD) {
+      if (dy > 0) { setOpen(false); fab.classList.add('is-hidden'); } else { fab.classList.remove('is-hidden'); }
+      lastY = y;
+    }
+    ticking = false;
+  }
+  sc.addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(onFrame); } }, { passive: true });
+  render('en');
+})();
+</script>

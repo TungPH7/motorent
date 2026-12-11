@@ -1,0 +1,84 @@
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght,ROND@400..900,100&family=Nunito:wght@400..900&display=swap" rel="stylesheet">
+<style>
+  .g-wrap { display: flex; gap: 28px; flex-wrap: wrap; align-items: flex-start; }
+  .m-phone { width: 290px; height: 590px; border: 9px solid #111; border-radius: 38px; overflow: hidden; position: relative; background: #fff; color: #1a1a1a; box-shadow: 0 10px 30px rgba(0,0,0,.18); flex: 0 0 auto; }
+  .gsf { font-family: 'Google Sans Flex', system-ui, sans-serif; --lat: 'Google Sans Flex'; }
+  .nun { font-family: 'Nunito', system-ui, sans-serif; --lat: 'Nunito'; }
+  .m-nav { display: flex; align-items: center; justify-content: space-between; padding: 12px 14px; font-size: 12px; font-weight: 700; }
+  .m-logo { display: flex; align-items: center; gap: 6px; }
+  .m-logo i { width: 18px; height: 18px; border-radius: 6px; background: #E11D2E; display: inline-block; }
+  .m-burger { width: 18px; height: 12px; border-top: 2px solid currentColor; border-bottom: 2px solid currentColor; position: relative; display: inline-block; }
+  .m-burger::after { content: ''; position: absolute; left: 0; right: 0; top: 3px; border-top: 2px solid currentColor; }
+  .m-kicker { font-size: 9px; letter-spacing: .14em; font-weight: 700; color: #E11D2E; margin: 6px 16px; }
+  .m-h1 { font-size: 27px; line-height: 1.08; font-weight: 700; padding: 0 16px; }
+  .m-h1 span { color: #E11D2E; }
+  .m-stage { position: relative; height: 200px; }
+  .m-stage svg { position: absolute; left: 50%; top: 18px; transform: translateX(-50%); width: 240px; }
+  .m-chip { display: inline-block; font-size: 10.5px; font-weight: 600; padding: 4px 9px; border-radius: 999px; background: #f2f2f2; margin: 0 4px 4px 0; }
+  .m-info { padding: 0 16px; }
+  .m-price { font-size: 13.5px; font-weight: 700; margin: 6px 0 2px; }
+  .m-note { font-size: 10.5px; color: #777; }
+  .m-dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: #16a34a; margin-right: 5px; }
+  .m-bar { position: absolute; left: 0; right: 0; bottom: 0; display: flex; gap: 8px; padding: 10px 12px 14px; background: #fff; border-top: 1px solid #eee; }
+  .m-btn { flex: 1; border-radius: 999px; padding: 10px 0; text-align: center; font-size: 12.5px; font-weight: 700; background: #E11D2E; color: #fff; }
+  .m-btn.ghost { flex: 0 0 72px; background: #fff; color: #1a1a1a; border: 1.5px solid #1a1a1a; }
+  .f-box { background: #fff; color: #1a1a1a; border-radius: 18px; padding: 18px; max-width: 460px; flex: 1 1 360px; }
+  .f-box h4 { font-size: 26px; line-height: 1.12; font-weight: 700; margin-bottom: 10px; }
+  .f-box h4 span { color: #E11D2E; }
+  .f-box p { font-size: 15px; line-height: 1.5; margin-bottom: 8px; }
+  .f-small { font-size: 12.5px !important; color: #555; }
+  .f-box [lang="ko"] { font-family: var(--lat), 'Malgun Gothic', 'Apple SD Gothic Neo', sans-serif; }
+  .f-box [lang="ja"] { font-family: var(--lat), 'Yu Gothic UI', 'Meiryo', 'Hiragino Sans', sans-serif; }
+  .f-box [lang="zh-Hans"] { font-family: var(--lat), 'Microsoft YaHei', 'PingFang SC', sans-serif; }
+  .f-sep { border: 0; border-top: 1px dashed #ddd; margin: 12px 0; }
+  .g-label { font-size: 12px; font-weight: 700; color: var(--text-secondary); margin-bottom: 8px; text-transform: uppercase; letter-spacing: .08em; }
+</style>
+
+<h2>Google Sans Flex (font của tasteskill.dev) trong giao diện của tiệm</h2>
+<p class="subtitle">Độ bo tròn để ở mức tối đa, giống tasteskill.dev. Bên trái là trang chủ hướng B, bên phải là bộ chữ mẫu 6 thứ tiếng như bảng trước. Dưới cùng có dòng Nunito để bạn so.</p>
+
+<div class="g-wrap">
+  <div>
+    <div class="g-label">Trang chủ hướng B</div>
+    <div class="m-phone gsf">
+      <div class="m-nav"><span class="m-logo"><i></i>Tên tiệm</span><span>EN ▾ &nbsp;<span class="m-burger"></span></span></div>
+      <div class="m-kicker">DA NANG · MOTORBIKE RENTAL</div>
+      <div class="m-h1">Rent a bike.<br><span>We bring it</span><br>to your hotel.</div>
+      <div class="m-stage">
+        <svg viewBox="0 0 200 120">
+          <circle cx="45" cy="95" r="20" fill="#222"/><circle cx="45" cy="95" r="9" fill="#bbb"/>
+          <circle cx="158" cy="95" r="20" fill="#222"/><circle cx="158" cy="95" r="9" fill="#bbb"/>
+          <path d="M30 80 Q35 55 70 55 L110 55 Q120 55 125 70 L135 85 L70 88 Q50 90 30 80 Z" fill="#E11D2E"/>
+          <path d="M55 48 Q80 40 105 48 L103 56 L57 56 Z" fill="#1a1a1a"/>
+          <path d="M125 70 L140 30 L150 30 L140 75 Z" fill="#E11D2E"/>
+          <line x1="145" y1="32" x2="158" y2="95" stroke="#555" stroke-width="4"/>
+          <line x1="132" y1="26" x2="160" y2="22" stroke="#1a1a1a" stroke-width="4" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <div class="m-info">
+        <span class="m-chip">70 km/h</span><span class="m-chip">Battery swap</span><span class="m-chip">12 L storage</span>
+        <div class="m-price">VinFast Evo · from 150,000 VND/day</div>
+        <div class="m-note"><span class="m-dot"></span>Free today · ≈ US$6/day</div>
+      </div>
+      <div class="m-bar"><div class="m-btn">Chat on WhatsApp</div><div class="m-btn ghost">Call</div></div>
+    </div>
+  </div>
+
+  <div class="f-box gsf">
+    <div class="g-label" style="color:#999">Bộ chữ mẫu</div>
+    <h4>Thuê xe máy Đà Nẵng. <span>Giao tận khách sạn.</span></h4>
+    <p>Xe tay ga Honda Lead, cốp rộng, được thay dầu định kỳ. Miễn phí giao xe trong bán kính 2 km. Hướng dẫn đường đèo Hải Vân, bán đảo Sơn Trà.</p>
+    <p>Giá: 150.000₫/ngày &nbsp;·&nbsp; 150.000 đ/ngày &nbsp;·&nbsp; 150.000 VND/ngày</p>
+    <hr class="f-sep">
+    <p class="f-small">Rent a bike in Da Nang. We bring it to your hotel.</p>
+    <p class="f-small">Location de scooters à Đà Nẵng : livraison gratuite à l’hôtel. « Ça roule ! » — œ ç é è ê ë î ï ô û ù</p>
+    <p lang="ko">다낭 오토바이 렌트 · VinFast Evo 150,000 VND</p>
+    <p lang="ja">ダナンでバイクレンタル · Honda Lead 125cc</p>
+    <p lang="zh-Hans">岘港摩托车租赁 · 免费送车 2 km</p>
+    <hr class="f-sep">
+    <div class="g-label" style="color:#999">So với Nunito</div>
+    <p style="font-weight:700;font-size:20px">Google Sans Flex · Thuê xe máy Đà Nẵng</p>
+    <p class="nun" style="font-weight:800;font-size:20px">Nunito · Thuê xe máy Đà Nẵng</p>
+  </div>
+</div>

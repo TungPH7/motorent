@@ -1,0 +1,168 @@
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;700;800;900&display=swap" rel="stylesheet">
+<style>
+  .m-phone { width: 290px; height: 590px; margin: 0 auto; border: 9px solid #111; border-radius: 38px; overflow: hidden; position: relative; background: #fff; font-family: 'Nunito', system-ui, sans-serif; color: #1a1a1a; box-shadow: 0 10px 30px rgba(0,0,0,.18); }
+  .m-nav { display: flex; align-items: center; justify-content: space-between; padding: 12px 14px; font-size: 12px; font-weight: 800; position: relative; z-index: 2; }
+  .m-logo { display: flex; align-items: center; gap: 6px; }
+  .m-logo i { width: 18px; height: 18px; border-radius: 6px; background: #E11D2E; display: inline-block; }
+  .m-nav-r { display: flex; gap: 10px; align-items: center; font-weight: 700; }
+  .m-burger { width: 18px; height: 12px; border-top: 2px solid currentColor; border-bottom: 2px solid currentColor; position: relative; }
+  .m-burger::after { content: ''; position: absolute; left: 0; right: 0; top: 3px; border-top: 2px solid currentColor; }
+  .m-bar { position: absolute; left: 0; right: 0; bottom: 0; display: flex; gap: 8px; padding: 10px 12px 14px; background: rgba(255,255,255,.96); border-top: 1px solid #eee; z-index: 3; }
+  .m-btn { flex: 1; border-radius: 999px; padding: 10px 0; text-align: center; font-size: 12px; font-weight: 800; }
+  .m-btn.red { background: #E11D2E; color: #fff; }
+  .m-btn.ghost { background: #fff; color: #1a1a1a; border: 1.5px solid #1a1a1a; flex: 0 0 72px; }
+  .m-dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: #16a34a; margin-right: 5px; }
+  .m-chip { display: inline-block; font-size: 10px; font-weight: 800; padding: 4px 8px; border-radius: 999px; background: #f3f3f3; margin: 0 4px 4px 0; }
+  .m-note { font-size: 10px; color: #888; }
+
+  /* A: photo */
+  .A .m-hero { position: absolute; inset: 0; background: linear-gradient(180deg, #ffcfb3 0%, #ffe9d6 34%, #8fd0ec 35%, #4aa7cf 52%, #3b8fb5 100%); }
+  .A .m-nav { color: #fff; }
+  .A .m-copy { position: absolute; left: 16px; right: 16px; top: 64px; color: #fff; z-index: 2; text-shadow: 0 2px 10px rgba(0,0,0,.35); }
+  .A h1 { font-size: 30px; line-height: 1.05; font-weight: 900; margin-bottom: 8px; }
+  .A p { font-size: 12px; font-weight: 700; }
+  .A .m-glass { position: absolute; left: 14px; right: 14px; top: 330px; z-index: 2; background: rgba(255,255,255,.82); backdrop-filter: blur(8px); border-radius: 18px; padding: 12px 14px; font-size: 12px; font-weight: 800; display: flex; justify-content: space-between; }
+  .A .m-sheet { position: absolute; left: 0; right: 0; top: 400px; bottom: 0; background: #fff; border-radius: 22px 22px 0 0; padding: 14px 16px; z-index: 2; }
+
+  /* B: studio 3D */
+  .B .m-copy { padding: 6px 16px 0; }
+  .B .m-kicker { font-size: 9px; letter-spacing: .14em; font-weight: 800; color: #E11D2E; margin-bottom: 6px; }
+  .B h1 { font-size: 26px; line-height: 1.08; font-weight: 900; }
+  .B h1 span { color: #E11D2E; }
+  .B .m-stage { position: relative; height: 210px; margin-top: 6px; }
+  .B .m-stage svg { position: absolute; left: 50%; top: 18px; transform: translateX(-50%); width: 250px; }
+  .B .m-shadow { position: absolute; left: 50%; bottom: 18px; transform: translateX(-50%); width: 190px; height: 16px; border-radius: 50%; background: radial-gradient(rgba(0,0,0,.22), transparent 70%); }
+  .B .m-3d { position: absolute; right: 14px; top: 6px; font-size: 9px; font-weight: 800; border: 1.5px solid #1a1a1a; border-radius: 999px; padding: 3px 8px; }
+  .B .m-info { padding: 0 16px; }
+  .B .m-price { font-size: 13px; font-weight: 800; margin: 6px 0 2px; }
+
+  /* C: red poster */
+  .C .m-red { position: absolute; left: 0; right: 0; top: 0; height: 330px; background: #E11D2E; border-radius: 0 0 40px 40px; }
+  .C .m-nav { color: #fff; }
+  .C .m-logo i { background: #fff; }
+  .C h1 { position: relative; z-index: 2; color: #fff; font-size: 54px; line-height: .92; font-weight: 900; padding: 10px 16px 0; letter-spacing: -.02em; }
+  .C .m-sub { position: relative; z-index: 2; color: #ffe1e3; font-size: 12px; font-weight: 700; padding: 8px 16px 0; }
+  .C .m-bike { position: absolute; left: 50%; top: 235px; transform: translateX(-50%); width: 240px; z-index: 2; }
+  .C .m-under { position: absolute; left: 16px; right: 16px; top: 400px; z-index: 2; }
+  .C .m-under b { font-size: 15px; font-weight: 900; }
+</style>
+
+<h2>A1 – Trang chủ trên điện thoại: bạn thích hướng nào?</h2>
+<p class="subtitle">Ba hướng cho màn hình đầu tiên khách thấy khi mở web. Màu đỏ–trắng, font Nunito chỉ để minh họa (chọn font ở bước sau). Tên tiệm, giá, ảnh đều là ví dụ. Bấm vào thẻ để chọn, rồi trả lời trong terminal.</p>
+
+<div class="cards">
+
+  <div class="card" data-choice="A-anh-da-nang" onclick="toggleSelect(this)">
+    <div class="card-image" style="padding:18px 0;background:transparent">
+      <div class="m-phone A">
+        <div class="m-hero">
+          <svg viewBox="0 0 290 590" width="100%" height="100%" preserveAspectRatio="none" style="position:absolute;inset:0">
+            <circle cx="220" cy="120" r="26" fill="#fff4d6"/>
+            <polygon points="0,210 70,150 130,190 190,140 290,200 290,215 0,215" fill="#5b7f6b"/>
+            <polygon points="0,215 290,205 290,600 0,600" fill="none"/>
+            <path d="M-10 420 C 80 360, 180 330, 300 300 L 300 330 C 190 360, 90 400, -10 460 Z" fill="#d9c7a8"/>
+          </svg>
+          <svg viewBox="0 0 200 120" width="70" style="position:absolute;left:150px;top:282px;transform:rotate(-12deg)">
+            <circle cx="45" cy="95" r="20" fill="#222"/><circle cx="158" cy="95" r="20" fill="#222"/>
+            <path d="M30 80 Q35 55 70 55 L110 55 Q120 55 125 70 L135 85 L70 88 Q50 90 30 80 Z" fill="#E11D2E"/>
+            <path d="M125 70 L140 30 L150 30 L140 75 Z" fill="#E11D2E"/>
+          </svg>
+        </div>
+        <div class="m-nav"><span class="m-logo"><i></i>Tên tiệm</span><span class="m-nav-r">EN ▾ <span class="m-burger"></span></span></div>
+        <div class="m-copy">
+          <h1>Ride Da Nang<br>your way</h1>
+          <p>Scooters, manual &amp; electric bikes.<br>Free delivery within 2 km.</p>
+        </div>
+        <div class="m-glass"><span><span class="m-dot"></span>2 of 3 bikes free today</span><span>→</span></div>
+        <div class="m-sheet">
+          <div style="font-size:14px;font-weight:900;margin-bottom:6px">Our bikes</div>
+          <span class="m-chip">VinFast Evo</span><span class="m-chip">Honda Lead</span><span class="m-chip">Yamaha Sirius</span>
+        </div>
+        <div class="m-bar"><div class="m-btn red">Chat on WhatsApp</div><div class="m-btn ghost">Call</div></div>
+      </div>
+    </div>
+    <div class="card-body">
+      <h3>A. Ảnh Đà Nẵng làm nền</h3>
+      <p>Giống 2 ảnh mẫu bạn gửi: ảnh lớn biển, núi Sơn Trà, đường ven biển. Xe nhỏ trong ảnh.</p>
+      <p><b>Khi cuộn:</b> ảnh các nơi (Hải Vân, Sơn Trà, Hội An) trượt lệch tầng (parallax), sau đó mới tới danh sách xe. Xe 3D chỉ có ở trang chi tiết xe.</p>
+      <p><b>Mạnh:</b> gợi cảm xúc du lịch. <b>Yếu:</b> giống web du lịch thông thường; ảnh lớn đầu trang là phần nặng nhất, giữ mốc LCP 2 giây khó hơn.</p>
+    </div>
+  </div>
+
+  <div class="card" data-choice="B-studio-xe-3d" onclick="toggleSelect(this)">
+    <div class="card-image" style="padding:18px 0;background:transparent">
+      <div class="m-phone B">
+        <div class="m-nav"><span class="m-logo"><i></i>Tên tiệm</span><span class="m-nav-r">EN ▾ <span class="m-burger"></span></span></div>
+        <div class="m-copy">
+          <div class="m-kicker">DA NANG · MOTORBIKE RENTAL</div>
+          <h1>Rent a bike.<br><span>We bring it</span><br>to your hotel.</h1>
+        </div>
+        <div class="m-stage">
+          <span class="m-3d">⟲ 3D · drag</span>
+          <div class="m-shadow"></div>
+          <svg viewBox="0 0 200 120">
+            <circle cx="45" cy="95" r="20" fill="#222"/><circle cx="45" cy="95" r="9" fill="#bbb"/>
+            <circle cx="158" cy="95" r="20" fill="#222"/><circle cx="158" cy="95" r="9" fill="#bbb"/>
+            <path d="M30 80 Q35 55 70 55 L110 55 Q120 55 125 70 L135 85 L70 88 Q50 90 30 80 Z" fill="#E11D2E"/>
+            <path d="M55 48 Q80 40 105 48 L103 56 L57 56 Z" fill="#1a1a1a"/>
+            <path d="M125 70 L140 30 L150 30 L140 75 Z" fill="#E11D2E"/>
+            <line x1="145" y1="32" x2="158" y2="95" stroke="#555" stroke-width="4"/>
+            <line x1="132" y1="26" x2="160" y2="22" stroke="#1a1a1a" stroke-width="4" stroke-linecap="round"/>
+            <circle cx="152" cy="36" r="4" fill="#fff6c2"/>
+          </svg>
+        </div>
+        <div class="m-info">
+          <span class="m-chip">70 km/h</span><span class="m-chip">Battery swap</span><span class="m-chip">12 L storage</span>
+          <div class="m-price">VinFast Evo · from 150,000₫/day</div>
+          <div class="m-note"><span class="m-dot"></span>Free today · ≈ US$6/day</div>
+        </div>
+        <div class="m-bar"><div class="m-btn red">Chat on WhatsApp</div><div class="m-btn ghost">Call</div></div>
+      </div>
+    </div>
+    <div class="card-body">
+      <h3>B. Xe 3D trên nền trắng</h3>
+      <p>Kiểu trang iPhone/MacBook: nền trắng, chiếc VinFast Evo màu đỏ ở giữa, kéo để xoay.</p>
+      <p><b>Khi cuộn:</b> xe xoay và phóng to từng phần (pin đổi được, cốp, tốc độ), rồi chuyển sang Lead, Sirius. Sau đó mới tới ảnh các nơi đi chơi, bảng giá, bản đồ vùng giao xe miễn phí.</p>
+      <p><b>Mạnh:</b> khác hẳn đối thủ; khách thấy ngay xe, giá, còn trống không. Dòng chữ đầu trang hiện trước, xe 3D tải sau nên vẫn giữ được mốc tốc độ. <b>Yếu:</b> làm 3D tốn công nhất; cần mô hình 3D của từng xe.</p>
+    </div>
+  </div>
+
+  <div class="card" data-choice="C-khoi-do" onclick="toggleSelect(this)">
+    <div class="card-image" style="padding:18px 0;background:transparent">
+      <div class="m-phone C">
+        <div class="m-red"></div>
+        <div class="m-nav"><span class="m-logo"><i></i>Tên tiệm</span><span class="m-nav-r">EN ▾ <span class="m-burger"></span></span></div>
+        <h1>RIDE<br>DA<br>NANG</h1>
+        <div class="m-sub">Bikes delivered to your hotel.</div>
+        <svg class="m-bike" viewBox="0 0 200 120">
+          <circle cx="45" cy="95" r="20" fill="#1a1a1a"/><circle cx="45" cy="95" r="9" fill="#bbb"/>
+          <circle cx="158" cy="95" r="20" fill="#1a1a1a"/><circle cx="158" cy="95" r="9" fill="#bbb"/>
+          <path d="M30 80 Q35 55 70 55 L110 55 Q120 55 125 70 L135 85 L70 88 Q50 90 30 80 Z" fill="#fff" stroke="#1a1a1a" stroke-width="3"/>
+          <path d="M55 48 Q80 40 105 48 L103 56 L57 56 Z" fill="#1a1a1a"/>
+          <path d="M125 70 L140 30 L150 30 L140 75 Z" fill="#fff" stroke="#1a1a1a" stroke-width="3"/>
+          <line x1="132" y1="26" x2="160" y2="22" stroke="#1a1a1a" stroke-width="4" stroke-linecap="round"/>
+        </svg>
+        <div class="m-under">
+          <b>3 bikes · from 150,000₫/day</b>
+          <div class="m-note" style="margin-top:4px"><span class="m-dot"></span>2 free today</div>
+        </div>
+        <div class="m-bar"><div class="m-btn red">Chat on WhatsApp</div><div class="m-btn ghost">Call</div></div>
+      </div>
+    </div>
+    <div class="card-body">
+      <h3>C. Khối đỏ, chữ thật lớn</h3>
+      <p>Kiểu áp phích: nửa trên đỏ, chữ trắng rất to, xe tràn ra khỏi khối đỏ.</p>
+      <p><b>Khi cuộn:</b> khối đỏ thu lại thành một khung, bên trong lộ ra ảnh con đường ven biển (hiệu ứng che/mở – masking), rồi tới danh sách xe.</p>
+      <p><b>Mạnh:</b> rất dễ nhớ, nhẹ nhất, đạt mốc tốc độ dễ nhất. <b>Yếu:</b> mạnh mẽ, “đường phố”, ít cảm giác du lịch thư thái; chữ quá to khó dùng cho tiếng Hàn, Trung, Nhật.</p>
+    </div>
+  </div>
+
+</div>
+
+<div class="section" style="margin-top:1.5rem">
+  <p class="label">Giống nhau ở cả 3 hướng</p>
+  <p>Thanh chat cố định ở đáy màn hình (nút kênh chat đổi theo ngôn ngữ: KakaoTalk, LINE, WeChat, Zalo, WhatsApp) · nút đổi ngôn ngữ trên cùng · trạng thái xe còn trống · giá tiền Việt kèm giá quy đổi gần đúng.</p>
+  <p class="label" style="margin-top:1rem">Mình nghiêng về</p>
+  <p><b>B</b>, mượn phần ảnh các nơi đi chơi của A ở đoạn cuộn phía sau. Khách thường đã ở Đà Nẵng hoặc sắp tới, mở điện thoại tìm “thuê xe máy Đà Nẵng”: họ cần thấy ngay xe nào, bao nhiêu tiền, còn trống không, chat ở đâu. B đưa đúng mấy thứ đó lên đầu, và có cảnh xe 3D bạn yêu cầu.</p>
+</div>

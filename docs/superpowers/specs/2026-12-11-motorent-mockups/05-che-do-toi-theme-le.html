@@ -1,0 +1,187 @@
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght,ROND@400..800,100&display=swap" rel="stylesheet">
+<style>
+  .dm-ctrl { display:flex; flex-wrap:wrap; gap:8px; margin:6px 0 18px; }
+  .dm-ctrl button { font:inherit; font-size:13px; font-weight:600; padding:7px 14px; border-radius:999px; border:1.5px solid #999; background:transparent; color:inherit; cursor:pointer; }
+  .dm-ctrl button[aria-pressed="true"] { background:#E11D2E; border-color:#E11D2E; color:#fff; }
+  .dm-wrap { display:flex; gap:24px; flex-wrap:wrap; align-items:flex-start; }
+  .dm-fig { margin:0; }
+  .dm-cap { font-size:12px; font-weight:700; text-transform:uppercase; letter-spacing:.08em; margin-bottom:8px; opacity:.75; }
+
+  /* ---------- tokens (scoped to the phone) ---------- */
+  .dm-phone {
+    --bg:#FFFFFF; --surface:#F4F4F5; --line:#E4E4E7; --ink:#18181B; --muted:#6B6B73;
+    --brand:#E11D2E; --brand-text:#E11D2E; --accent:#E11D2E; --accent-tint:#FDECEE;
+    --tire:#222; --rim:#BBB; --shadow:rgba(0,0,0,.10); --glow:transparent;
+    --snow:#C7D2E0; --fab-ring:#E4E4E7;
+  }
+  .dm-phone[data-mode="dark"] {
+    --bg:#111113; --surface:#1D1D21; --line:#2B2B31; --ink:#F4F4F5; --muted:#A1A1AA;
+    --brand-text:#FF5A6A; --accent:#FF5A6A; --accent-tint:#2A1417;
+    --tire:#3A3A41; --rim:#8A8A93; --shadow:transparent; --glow:rgba(255,77,94,.20);
+    --snow:#FFFFFF; --fab-ring:#34343B;
+  }
+  [data-holiday="tet"] .dm-phone { --accent:#8A5A00; --accent-tint:#FFF3D1; }
+  [data-holiday="tet"] .dm-phone[data-mode="dark"] { --accent:#F5C542; --accent-tint:#2B2410; }
+  [data-holiday="diff"] .dm-phone { --accent:#4338CA; --accent-tint:#EEF0FF; }
+  [data-holiday="diff"] .dm-phone[data-mode="dark"] { --accent:#A5B4FC; --accent-tint:#191B33; }
+  [data-holiday="moon"] .dm-phone { --accent:#B45309; --accent-tint:#FFF1E0; }
+  [data-holiday="moon"] .dm-phone[data-mode="dark"] { --accent:#FDBA74; --accent-tint:#2B1D10; }
+  [data-holiday="xmas"] .dm-phone { --accent:#15803D; --accent-tint:#E6F6EC; }
+  [data-holiday="xmas"] .dm-phone[data-mode="dark"] { --accent:#4ADE80; --accent-tint:#0F2617; }
+
+  /* ---------- phone ---------- */
+  .dm-phone { width:290px; height:590px; border:9px solid #0b0b0c; border-radius:38px; overflow:hidden; position:relative;
+    background:var(--bg); color:var(--ink); box-shadow:0 10px 30px rgba(0,0,0,.18);
+    font-family:'Google Sans Flex', system-ui, sans-serif; transition: background .25s, color .25s; }
+  .dm-in { position:relative; z-index:1; }
+  .dm-nav { display:flex; align-items:center; justify-content:space-between; padding:12px 14px; font-size:12px; font-weight:700; }
+  .dm-logo { display:flex; align-items:center; gap:6px; }
+  .dm-logo i { width:18px; height:18px; border-radius:6px; background:var(--brand); display:inline-block; }
+  .dm-tools { display:flex; align-items:center; gap:12px; }
+  .dm-tools svg { width:16px; height:16px; display:block; }
+  .dm-burger { width:18px; height:12px; border-top:2px solid currentColor; border-bottom:2px solid currentColor; position:relative; display:inline-block; }
+  .dm-burger::after { content:''; position:absolute; left:0; right:0; top:3px; border-top:2px solid currentColor; }
+  .dm-greet { display:none; margin:4px 16px 0; font-size:10px; font-weight:700; padding:3px 9px; border-radius:999px; background:var(--accent-tint); color:var(--accent); width:max-content; }
+  [data-holiday]:not([data-holiday="default"]) .dm-greet { display:block; }
+  .dm-kicker { font-size:9px; letter-spacing:.14em; font-weight:700; color:var(--accent); margin:8px 16px 6px; }
+  .dm-h1 { font-size:27px; line-height:1.08; font-weight:700; padding:0 16px; }
+  .dm-h1 span { color:var(--brand-text); }
+  .dm-stage { position:relative; height:170px; }
+  .dm-stage::before { content:''; position:absolute; inset:0; background:radial-gradient(ellipse 55% 40% at 50% 78%, var(--glow), transparent 70%); }
+  .dm-stage::after { content:''; position:absolute; left:50%; bottom:22px; width:190px; height:12px; transform:translateX(-50%); border-radius:50%; background:radial-gradient(var(--shadow), transparent 70%); }
+  .dm-stage svg { position:absolute; left:50%; top:12px; transform:translateX(-50%); width:230px; }
+  .dm-info { padding:0 16px; }
+  .dm-chip { display:inline-block; font-size:10.5px; font-weight:600; padding:4px 9px; border-radius:999px; background:var(--surface); border:1px solid var(--line); margin:0 4px 4px 0; }
+  .dm-price { font-size:13.5px; font-weight:700; margin:6px 0 2px; }
+  .dm-note { font-size:10.5px; color:var(--muted); }
+  .dm-dot { display:inline-block; width:7px; height:7px; border-radius:50%; background:#16a34a; margin-right:5px; }
+  .dm-dot.o { background:#f59e0b; }
+  .dm-sec { padding:18px 16px 0; }
+  .dm-sec h5 { font-size:15px; font-weight:700; margin:0 0 8px; }
+  .dm-card { background:var(--surface); border:1px solid var(--line); border-radius:14px; padding:10px 12px; font-size:11px; line-height:1.5; margin-bottom:8px; }
+  .dm-card b.r { color:var(--brand-text); }
+
+  /* chat buttons, bottom-right */
+  .dm-fab { position:absolute; right:12px; bottom:16px; z-index:3; display:flex; flex-direction:column; align-items:flex-end; gap:8px; }
+  .dm-fab span { width:42px; height:42px; border-radius:50%; display:grid; place-items:center; color:#fff; font-size:10px; font-weight:800; box-shadow:0 4px 12px rgba(0,0,0,.18); }
+  .dm-fab .plus { width:30px; height:30px; margin-right:6px; background:var(--bg); color:var(--ink); border:1.5px solid var(--fab-ring); font-size:16px; font-weight:600; }
+  .dm-fab .ms { background:linear-gradient(135deg,#00B2FF,#006AFF); }
+  .dm-fab .wa { background:#25D366; }
+
+  /* ---------- decoration layer ---------- */
+  .dm-sky { position:absolute; inset:0; z-index:0; pointer-events:none; overflow:hidden; }
+  .dm-d { position:absolute; display:none; }
+  [data-holiday="tet"] .dm-d-tet,
+  [data-holiday="diff"] .dm-d-diff,
+  [data-holiday="moon"] .dm-d-moon,
+  [data-holiday="tet"] .dm-d-fall,
+  [data-holiday="xmas"] .dm-d-fall { display:block; }
+  .dm-d-tet { right:0; top:40px; width:130px; }
+  .dm-d-moon { right:6px; top:40px; width:110px; }
+  .dm-d-diff { right:0; top:36px; width:150px; }
+  [data-holiday="diff"] .dm-phone[data-mode="dark"] .dm-sky { background:radial-gradient(ellipse 90% 45% at 80% 0%, #1B2250 0%, transparent 70%); }
+  [data-holiday="diff"] .dm-phone[data-mode="light"] .dm-sky { background:radial-gradient(ellipse 90% 40% at 80% 0%, #EEF0FF 0%, transparent 70%); }
+  [data-mode="dark"] .dm-moon-disc { filter:drop-shadow(0 0 10px rgba(253,230,138,.55)); }
+  .dm-d-fall { inset:0; }
+  .dm-p { position:absolute; top:-12px; width:6px; height:6px; border-radius:50%; background:var(--snow); animation:dm-fall linear infinite; }
+  [data-holiday="tet"] .dm-p { width:7px; height:7px; background:#F5C542; border-radius:70% 0 70% 0; }
+  [data-holiday="tet"] .dm-p:nth-child(n+9) { display:none; }
+  @keyframes dm-fall { from { transform:translate(0,0) rotate(0deg); } to { transform:translate(24px,610px) rotate(300deg); } }
+  .dm-burst { transform-box:fill-box; transform-origin:center; animation:dm-burst 2.6s ease-out infinite; }
+  @keyframes dm-burst { 0% { transform:scale(.2); opacity:0; } 15% { opacity:1; } 70% { transform:scale(1); opacity:.9; } 100% { transform:scale(1.08); opacity:0; } }
+  .dm-swing { transform-box:view-box; transform-origin:62px 0; animation:dm-swing 3.2s ease-in-out infinite alternate; }
+  @keyframes dm-swing { from { transform:rotate(-6deg); } to { transform:rotate(6deg); } }
+  @media (prefers-reduced-motion: reduce) { .dm-p, .dm-burst, .dm-swing { animation:none !important; } .dm-p { display:none; } }
+
+  /* notes */
+  .dm-notes { flex:1 1 300px; max-width:420px; font-size:14px; line-height:1.55; }
+  .dm-notes h4 { font-size:15px; margin:0 0 6px; }
+  .dm-notes ul { margin:0 0 14px; padding-left:18px; }
+  .dm-notes li { margin-bottom:4px; }
+</style>
+
+<h2>Chế độ tối và theme dịp lễ, trang chủ A1</h2>
+<p class="subtitle">Bấm các nút để đổi theme. Bên trái là chế độ sáng, bên phải là chế độ tối của cùng một theme. Trang trí có chuyển động nhẹ; máy tắt hiệu ứng chuyển động thì trang trí đứng yên.</p>
+
+<div class="dm-ctrl" role="group" aria-label="Theme">
+  <button type="button" data-h="default" aria-pressed="true">Mặc định</button>
+  <button type="button" data-h="tet" aria-pressed="false">Tết Nguyên Đán</button>
+  <button type="button" data-h="diff" aria-pressed="false">Lễ hội Pháo hoa</button>
+  <button type="button" data-h="moon" aria-pressed="false">Trung thu</button>
+  <button type="button" data-h="xmas" aria-pressed="false">Giáng sinh và Năm mới</button>
+</div>
+
+<div class="dm-wrap" id="dmWrap" data-holiday="default">
+  <figure class="dm-fig"><div class="dm-cap">Sáng</div><div class="dm-phone" data-mode="light"></div></figure>
+  <figure class="dm-fig"><div class="dm-cap">Tối</div><div class="dm-phone" data-mode="dark"></div></figure>
+  <div class="dm-notes">
+    <h4>Chế độ tối</h4>
+    <ul>
+      <li>Nền gần đen chứ không đen hẳn, đỡ chói khi xem ban đêm.</li>
+      <li>Chữ đỏ sáng hơn một chút cho dễ đọc trên nền tối. Logo và nút đỏ giữ đúng màu thương hiệu.</li>
+      <li>Xe 3D vẫn màu đỏ. Dưới xe có quầng sáng đỏ nhạt thay cho bóng đổ.</li>
+      <li>Lần đầu vào, trang theo cài đặt sáng/tối của máy khách. Nút mặt trăng/mặt trời trên thanh đầu trang để đổi, trình duyệt nhớ lựa chọn. Trang đúng màu ngay từ khung hình đầu, không chớp.</li>
+    </ul>
+    <h4>Theme dịp lễ đổi gì</h4>
+    <ul>
+      <li>Màu nhấn: dòng chữ nhỏ trên tiêu đề và dòng chúc mừng.</li>
+      <li>Lớp trang trí ở góc trên (hoa mai, pháo hoa, trăng và đèn ông sao) và hoa rơi hoặc tuyết rơi. Trang trí nằm sau chữ, không che nội dung.</li>
+      <li>Một dòng chúc mừng ngắn, có đủ 6 thứ tiếng.</li>
+    </ul>
+    <h4>Giữ nguyên</h4>
+    <ul>
+      <li>Màu đỏ thương hiệu, bố cục, nút chat, màu trạng thái xe (xanh còn xe, cam đang cho thuê).</li>
+    </ul>
+  </div>
+</div>
+
+<script>
+(function(){
+  var MOON='<path d="M11.5 2.5a6 6 0 1 0 6 8.4A7 7 0 0 1 11.5 2.5Z" fill="currentColor"/>';
+  var SUN='<circle cx="10" cy="10" r="3.6" fill="currentColor"/><g stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M10 1.8v2M10 16.2v2M1.8 10h2M16.2 10h2M4.2 4.2l1.4 1.4M14.4 14.4l1.4 1.4M4.2 15.8l1.4-1.4M14.4 5.6l1.4-1.4"/></g>';
+  function mai(x,y,s){ var g='<g transform="translate('+x+' '+y+') scale('+s+')">';
+    for(var i=0;i<5;i++){ var a=i*72*Math.PI/180; g+='<circle cx="'+(Math.sin(a)*4.2).toFixed(2)+'" cy="'+(-Math.cos(a)*4.2).toFixed(2)+'" r="3.9" fill="#F5C542"/>'; }
+    return g+'<circle r="1.9" fill="#C2410C"/></g>'; }
+  function burst(x,y,c,r,d){ var g='<g class="dm-burst" style="animation-delay:'+d+'s">';
+    for(var i=0;i<14;i++){ var a=i*(360/14)*Math.PI/180;
+      g+='<line x1="'+(x+Math.cos(a)*r*.3).toFixed(1)+'" y1="'+(y+Math.sin(a)*r*.3).toFixed(1)+'" x2="'+(x+Math.cos(a)*r).toFixed(1)+'" y2="'+(y+Math.sin(a)*r).toFixed(1)+'" stroke="'+c+'" stroke-width="2" stroke-linecap="round"/>';
+      g+='<circle cx="'+(x+Math.cos(a)*(r+4)).toFixed(1)+'" cy="'+(y+Math.sin(a)*(r+4)).toFixed(1)+'" r="1.4" fill="'+c+'"/>'; }
+    return g+'</g>'; }
+  var tet='<svg class="dm-d dm-d-tet" viewBox="0 0 130 100"><path d="M132 6C110 12 92 22 76 36 64 47 54 52 40 56" stroke="#7C4A1E" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M98 20c-2 12 1 22 8 32M70 41c4 8 4 16 0 24" stroke="#7C4A1E" stroke-width="2" fill="none" stroke-linecap="round"/>'
+    + mai(40,56,1) + mai(58,47,.8) + mai(76,36,1.1) + mai(70,64,.85) + mai(106,52,1) + mai(98,20,.75) + mai(120,10,.9) + '</svg>';
+  var diff='<svg class="dm-d dm-d-diff" viewBox="0 0 150 120">' + burst(124,30,'#E11D2E',19,0) + burst(84,14,'#F5C542',12,.9) + burst(126,96,'#6366F1',17,1.7) + '</svg>';
+  var moon='<svg class="dm-d dm-d-moon" viewBox="0 0 110 110"><circle class="dm-moon-disc" cx="84" cy="26" r="19" fill="#FDE68A"/><circle cx="78" cy="21" r="3" fill="#F6D365" opacity=".7"/><circle cx="90" cy="32" r="2.2" fill="#F6D365" opacity=".7"/>'
+    + '<g class="dm-swing"><line x1="62" y1="0" x2="62" y2="34" stroke="#888" stroke-width="1"/><path d="M62 34l4.7 9.6 10.6 1.5-7.7 7.5 1.8 10.5L62 58.2l-9.4 4.9 1.8-10.5-7.7-7.5 10.6-1.5z" fill="#E11D2E" stroke="#F5C542" stroke-width="1.2" stroke-linejoin="round"/><path d="M62 63v14" stroke="#F5C542" stroke-width="1.6"/><path d="M59 77h6l-1 8h-4z" fill="#F5C542"/></g></svg>';
+  var fall='<div class="dm-d dm-d-fall">';
+  for(var i=0;i<18;i++){ fall+='<i class="dm-p" style="left:'+(4+((i*53)%92))+'%;animation-duration:'+(6+(i*37)%6)+'s;animation-delay:-'+((i*1.3)%9).toFixed(1)+'s;opacity:'+(.55+((i*7)%4)/10)+'"></i>'; }
+  fall+='</div>';
+  var bike='<svg viewBox="0 0 200 120"><circle cx="45" cy="95" r="20" fill="var(--tire)"/><circle cx="45" cy="95" r="9" fill="var(--rim)"/><circle cx="158" cy="95" r="20" fill="var(--tire)"/><circle cx="158" cy="95" r="9" fill="var(--rim)"/><path d="M30 80Q35 55 70 55L110 55Q120 55 125 70L135 85 70 88Q50 90 30 80Z" fill="#E11D2E"/><path d="M55 48Q80 40 105 48L103 56 57 56Z" fill="#26262B"/><path d="M125 70 140 30 150 30 140 75Z" fill="#E11D2E"/><line x1="145" y1="32" x2="158" y2="95" stroke="var(--rim)" stroke-width="4"/><line x1="132" y1="26" x2="160" y2="22" stroke="#26262B" stroke-width="4" stroke-linecap="round"/></svg>';
+  function phone(mode){
+    return '<div class="dm-sky" aria-hidden="true">'+tet+diff+moon+fall+'</div>'
+    + '<div class="dm-in">'
+    + '<div class="dm-nav"><span class="dm-logo"><i></i>Tên tiệm</span><span class="dm-tools"><span>EN ▾</span><svg viewBox="0 0 20 20">'+(mode==='dark'?SUN:MOON)+'</svg><span class="dm-burger"></span></span></div>'
+    + '<div class="dm-greet"></div>'
+    + '<div class="dm-kicker">DA NANG · MOTORBIKE RENTAL</div>'
+    + '<div class="dm-h1">Rent a bike.<br><span>We bring it</span><br>to your hotel.</div>'
+    + '<div class="dm-stage">'+bike+'</div>'
+    + '<div class="dm-info"><span class="dm-chip">70 km/h</span><span class="dm-chip">Battery swap</span><span class="dm-chip">12 L storage</span>'
+    + '<div class="dm-price">VinFast Evo · from 150,000 VND/day</div>'
+    + '<div class="dm-note"><span class="dm-dot"></span>Available today · ≈ US$6/day</div></div>'
+    + '<div class="dm-sec"><h5>Our bikes</h5>'
+    + '<div class="dm-card"><b>Honda Lead</b> · scooter 125cc<br><span class="dm-dot o"></span>Rented out, back on Friday 12/12<br><b class="r">from 150,000 VND/day</b></div>'
+    + '<div class="dm-card"><b>Yamaha Sirius</b> · manual 110cc<br><span class="dm-dot"></span>Available today<br><b class="r">from 120,000 VND/day</b></div></div>'
+    + '</div>'
+    + '<div class="dm-fab" aria-hidden="true"><span class="plus">+</span><span class="ms">MS</span><span class="wa">WA</span></div>';
+  }
+  var GREET={ tet:'Happy Lunar New Year', diff:'Fireworks Festival season', moon:'Happy Mid-Autumn Festival', xmas:'Merry Christmas & Happy New Year' };
+  var wrap=document.getElementById('dmWrap');
+  wrap.querySelectorAll('.dm-phone').forEach(function(p){ p.innerHTML=phone(p.getAttribute('data-mode')); });
+  function setH(h){
+    wrap.setAttribute('data-holiday',h);
+    wrap.querySelectorAll('.dm-greet').forEach(function(g){ g.textContent=GREET[h]||''; });
+    document.querySelectorAll('.dm-ctrl button').forEach(function(b){ b.setAttribute('aria-pressed', String(b.getAttribute('data-h')===h)); });
+  }
+  document.querySelectorAll('.dm-ctrl button').forEach(function(b){ b.addEventListener('click', function(){ setH(b.getAttribute('data-h')); }); });
+})();
+</script>
