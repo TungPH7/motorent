@@ -93,6 +93,28 @@ describe('apiFetch', () => {
     expect(handler).toHaveBeenCalledOnce();
   });
 
+  it.each([
+    ['a network failure', () => HttpResponse.error(), { status: 0, code: 'NETWORK' }],
+    [
+      'a server error',
+      () => new HttpResponse('Bad Gateway', { status: 502 }),
+      { status: 502, code: 'UNKNOWN' },
+    ],
+    ['the rate limit', () => problem(429, 'RATE_LIMITED'), { status: 429, code: 'RATE_LIMITED' }],
+  ])(
+    'keeps the session when the refresh fails because of %s',
+    async (_label, refresh, expected) => {
+      const handler = vi.fn();
+      setSessionExpiredHandler(handler);
+      mswServer.use(
+        http.get(apiUrl('/users'), () => problem(401, 'AUTH_REQUIRED')),
+        http.post(apiUrl('/auth/refresh'), refresh),
+      );
+      await expect(apiFetch('/users', {})).rejects.toMatchObject(expected);
+      expect(handler).not.toHaveBeenCalled();
+    },
+  );
+
   it('never refreshes for the sign-in request itself', async () => {
     let refreshCalls = 0;
     mswServer.use(

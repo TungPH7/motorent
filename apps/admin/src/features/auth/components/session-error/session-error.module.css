@@ -1,0 +1,13 @@
+.panel {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-16);
+  padding: var(--space-56) var(--space-16);
+  text-align: center;
+}
+
+.icon {
+  width: var(--size-control);
+  height: var(--size-control);
+  color: var(--color-muted);
+}

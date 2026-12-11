@@ -14,12 +14,27 @@ async function loadSession(): Promise<SessionUser | null> {
   }
 }
 
-/** The signed-in user, or null when signed out. */
-export function useSession(): { user: SessionUser | null; isLoading: boolean } {
+export interface Session {
+  /** The signed-in user; null when signed out or when the session could not be loaded. */
+  user: SessionUser | null;
+  isLoading: boolean;
+  /** Why the session could not be loaded (network, server); null when it loaded. */
+  error: Error | null;
+  retry: () => void;
+  isRetrying: boolean;
+}
+
+export function useSession(): Session {
   const query = useQuery({
     queryKey: SESSION_QUERY_KEY,
     queryFn: loadSession,
     staleTime: Infinity,
   });
-  return { user: query.data ?? null, isLoading: query.isPending };
+  return {
+    user: query.data ?? null,
+    isLoading: query.isPending,
+    error: query.error,
+    retry: () => void query.refetch(),
+    isRetrying: query.isFetching,
+  };
 }

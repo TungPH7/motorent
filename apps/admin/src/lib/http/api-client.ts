@@ -20,7 +20,7 @@ let onSessionExpired: () => void = () => undefined;
 let refreshGeneration = 0;
 let refreshing: Promise<boolean> | null = null;
 
-/** Called once per failed refresh; the router sends the user to the sign-in page. */
+/** Called when a refresh answers 401; the router sends the user to the sign-in page. */
 export function setSessionExpiredHandler(handler: () => void): void {
   onSessionExpired = handler;
 }
@@ -56,18 +56,21 @@ async function toApiError(response: Response): Promise<ApiError> {
   return new ApiError(response.status, 'UNKNOWN');
 }
 
-/** One refresh at a time; parallel 401s wait for the same one. */
+/**
+ * One refresh at a time; parallel 401s wait for the same one. Resolves false only when the api says the
+ * session is over (401); a network failure, a 5xx or a 429 rejects with that ApiError and keeps the
+ * session, so a weak connection or a deploy never signs anyone out.
+ */
 function refreshOnce(): Promise<boolean> {
   refreshing ??= send(REFRESH_PATH, 'POST', undefined)
-    .then((response) => response.ok)
-    .catch(() => false)
-    .then((ok) => {
-      if (ok) {
+    .then(async (response) => {
+      if (response.ok) {
         refreshGeneration += 1;
-      } else {
-        onSessionExpired();
+        return true;
       }
-      return ok;
+      if (response.status !== 401) throw await toApiError(response);
+      onSessionExpired();
+      return false;
     })
     .finally(() => {
       refreshing = null;
@@ -88,8 +91,8 @@ async function readBody<T>(response: Response, schema: z.ZodType<T> | undefined)
 /**
  * Calls the api: `path` without the `/api/v1` prefix (e.g. '/users'). Sends JSON and the CSRF header on
  * every write, uses the session cookies, and turns problem+json into ApiError. An expired access token
- * (401 AUTH_REQUIRED) triggers one shared refresh and one retry; if the refresh fails the session-expired
- * handler runs and the original error is thrown.
+ * (401 AUTH_REQUIRED) triggers one shared refresh and one retry. If the refresh is refused, the
+ * session-expired handler runs and the original error is thrown; if it cannot get through, its error is.
  */
 export async function apiFetch<T>(path: string, init: ApiFetchInit<T> = {}): Promise<T> {
   const method = init.method ?? 'GET';
