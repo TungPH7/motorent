@@ -5,8 +5,9 @@ import type {
   LocationListResponse,
   UpdateLocationRequest,
 } from '@motorent/contracts/locations';
-import { notFound } from '../../common/errors/http-errors';
+import { inUse, notFound } from '../../common/errors/http-errors';
 import { PrismaService } from '../../database/prisma.service';
+import { lockForRetire } from '../../database/reference-locks';
 import type { Location as LocationRow } from '../../generated/prisma/client';
 import { AuditService } from '../audit/audit.service';
 
@@ -48,10 +49,15 @@ export class LocationsService {
     });
   }
 
+  /** Renames the location; retiring it is refused while a vehicle in use is kept there. */
   update(actorId: string, id: string, input: UpdateLocationRequest): Promise<Location> {
     return this.prisma.$transaction(async (tx) => {
-      const current = await tx.location.findUnique({ where: { id } });
-      if (!current) throw notFound('No such location.');
+      if (!(await lockForRetire(tx, 'locations', id))) throw notFound('No such location.');
+      const current = await tx.location.findUniqueOrThrow({ where: { id } });
+      if (current.isActive && !input.isActive) {
+        const vehicles = await tx.vehicle.count({ where: { locationId: id, isActive: true } });
+        if (vehicles > 0) throw inUse('Vehicles in use are kept at this location.');
+      }
       const location = toLocation(await tx.location.update({ where: { id }, data: input }));
       await this.audit.record(tx, {
         actorId,

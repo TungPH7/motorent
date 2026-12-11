@@ -1,0 +1,263 @@
+import type { NestExpressApplication } from '@nestjs/platform-express';
+import type { BikeModel, FleetResponse, Vehicle } from '@motorent/contracts/fleet';
+import { PrismaService } from '../src/database/prisma.service';
+import { createTestApp, csrf, loginAgent } from './support/http';
+import { seedUser } from './support/seed-user';
+
+type Agent = Awaited<ReturnType<typeof loginAgent>>;
+type Problem = { code: string; errors?: { field?: string }[] };
+
+const lead = {
+  name: 'Honda Lead',
+  type: 'SCOOTER',
+  licenseClass: 'A1',
+  engineCc: 125,
+  motorWatts: null,
+  topSpeedKmh: 90,
+  storageLiters: 37,
+  seatHeightMm: 760,
+  weightKg: 113,
+  rangeKm: null,
+  dayVnd: 150_000,
+  weekVnd: 900_000,
+  monthVnd: 2_500_000,
+  hourVnd: 30_000,
+  depositVnd: 2_000_000,
+};
+
+const evo = {
+  ...lead,
+  name: 'VinFast Evo',
+  type: 'ELECTRIC',
+  licenseClass: 'NONE',
+  engineCc: null,
+  motorWatts: 1_500,
+  rangeKm: 80,
+};
+
+const vehicleOf = (bikeModelId: string, locationId: string) => ({
+  plate: '43B1-234.56',
+  bikeModelId,
+  locationId,
+  color: 'Trắng',
+  purchasedOn: '2026-11-02',
+  purchaseCondition: 'NEW',
+  warrantyUntil: '2029-11-02',
+  odometerKm: 120,
+  technicalStatus: 'AVAILABLE',
+});
+
+describe('Fleet (e2e)', () => {
+  let app: NestExpressApplication;
+  let prisma: PrismaService;
+  let owner: Agent;
+  let staff: Agent;
+  let hoaId: string;
+  let locationId: string;
+  let leadId: string;
+  let evoId: string;
+  let vehicle: Vehicle;
+
+  beforeAll(async () => {
+    app = await createTestApp();
+    prisma = app.get(PrismaService);
+    await seedUser(prisma, { username: 'chu', password: 'owner-password-1', role: 'OWNER' });
+    hoaId = (
+      await seedUser(prisma, { username: 'hoa', password: 'staff-password-1', role: 'STAFF' })
+    ).id;
+    owner = await loginAgent(app, 'chu', 'owner-password-1');
+    staff = await loginAgent(app, 'hoa', 'staff-password-1');
+  });
+
+  afterAll(async () => {
+    await app.close();
+  });
+
+  const problem = (text: string) => JSON.parse(text) as Problem;
+  const auditRow = (action: string, entityId: string) =>
+    prisma.auditLog.findFirst({ where: { action, entityId }, orderBy: { createdAt: 'desc' } });
+
+  it('lets the owner add a location, two models and a vehicle, all listed in GET /fleet', async () => {
+    locationId = (
+      (
+        await owner
+          .post('/api/v1/locations')
+          .set(csrf)
+          .send({ name: 'Cơ sở 1', address: '1 Bạch Đằng' })
+          .expect(201)
+      ).body as { id: string }
+    ).id;
+    const created = await owner.post('/api/v1/bike-models').set(csrf).send(lead).expect(201);
+    expect(created.body).toMatchObject({ ...lead, isActive: true });
+    leadId = (created.body as BikeModel).id;
+    evoId = (
+      (await owner.post('/api/v1/bike-models').set(csrf).send(evo).expect(201)).body as BikeModel
+    ).id;
+
+    const res = await owner
+      .post('/api/v1/vehicles')
+      .set(csrf)
+      .send(vehicleOf(leadId, locationId))
+      .expect(201);
+    vehicle = res.body as Vehicle;
+    expect(vehicle).toMatchObject({
+      plate: '43B1-234.56',
+      purchasedOn: '2026-11-02',
+      warrantyUntil: '2029-11-02',
+      technicalStatus: 'AVAILABLE',
+      isActive: true,
+    });
+
+    const fleet = (await owner.get('/api/v1/fleet').expect(200)).body as FleetResponse;
+    expect(fleet.bikeModels.map((m) => m.name)).toEqual(['Honda Lead', 'VinFast Evo']);
+    expect(fleet.vehicles.map((v) => v.id)).toEqual([vehicle.id]);
+    expect(await auditRow('BIKE_MODEL_CREATED', leadId)).toMatchObject({
+      before: null,
+      after: { name: 'Honda Lead', dayVnd: 150_000 },
+    });
+    expect(await auditRow('VEHICLE_CREATED', vehicle.id)).toMatchObject({
+      after: { plate: '43B1-234.56' },
+    });
+  });
+
+  it('refuses the same plate typed another way, on the plate field', async () => {
+    const res = await owner
+      .post('/api/v1/vehicles')
+      .set(csrf)
+      .send({ ...vehicleOf(leadId, locationId), plate: '43b1 234.56' })
+      .expect(409);
+    expect(problem(res.text)).toMatchObject({
+      code: 'CONFLICT_PLATE_TAKEN',
+      errors: [{ field: 'plate' }],
+    });
+  });
+
+  it('records price changes of a model with before and after', async () => {
+    await owner
+      .patch(`/api/v1/bike-models/${leadId}`)
+      .set(csrf)
+      .send({ ...lead, dayVnd: 160_000, isActive: true })
+      .expect(200);
+    expect(await auditRow('BIKE_MODEL_UPDATED', leadId)).toMatchObject({
+      before: { dayVnd: 150_000 },
+      after: { dayVnd: 160_000 },
+    });
+  });
+
+  it('refuses a vehicle on a retired model', async () => {
+    await owner
+      .patch(`/api/v1/bike-models/${evoId}`)
+      .set(csrf)
+      .send({ ...evo, isActive: false })
+      .expect(200);
+    const res = await owner
+      .post('/api/v1/vehicles')
+      .set(csrf)
+      .send({ ...vehicleOf(evoId, locationId), plate: '43B1-999.99' })
+      .expect(422);
+    expect(problem(res.text)).toMatchObject({
+      code: 'REFERENCE_INACTIVE',
+      errors: [{ field: 'bikeModelId' }],
+    });
+  });
+
+  it('lets staff see the fleet and flag maintenance, and change nothing else', async () => {
+    await staff.get('/api/v1/fleet').expect(200);
+    const res = await staff
+      .patch(`/api/v1/vehicles/${vehicle.id}/technical-status`)
+      .set(csrf)
+      .send({ technicalStatus: 'IN_MAINTENANCE' })
+      .expect(200);
+    expect(res.body).toMatchObject({ id: vehicle.id, technicalStatus: 'IN_MAINTENANCE' });
+    expect(await auditRow('VEHICLE_STATUS_CHANGED', vehicle.id)).toMatchObject({
+      actorId: hoaId,
+      before: { technicalStatus: 'AVAILABLE' },
+      after: { technicalStatus: 'IN_MAINTENANCE' },
+    });
+    for (const attempt of [
+      await staff
+        .post('/api/v1/vehicles')
+        .set(csrf)
+        .send({ ...vehicleOf(leadId, locationId), plate: '43B1-111.11' }),
+      await staff
+        .patch(`/api/v1/vehicles/${vehicle.id}`)
+        .set(csrf)
+        .send({ ...vehicleOf(leadId, locationId), isActive: true }),
+      await staff
+        .patch(`/api/v1/bike-models/${leadId}`)
+        .set(csrf)
+        .send({ ...lead, dayVnd: 1_000, isActive: true }),
+    ]) {
+      expect(attempt.status).toBe(403);
+      expect(problem(attempt.text).code).toBe('FORBIDDEN');
+    }
+  });
+
+  it('refuses to retire a model or a location with a vehicle in use, until the vehicle is retired', async () => {
+    for (const res of [
+      await owner
+        .patch(`/api/v1/bike-models/${leadId}`)
+        .set(csrf)
+        .send({ ...lead, isActive: false }),
+      await owner
+        .patch(`/api/v1/locations/${locationId}`)
+        .set(csrf)
+        .send({ name: 'Cơ sở 1', address: '1 Bạch Đằng', isActive: false }),
+    ]) {
+      expect(res.status).toBe(409);
+      expect(problem(res.text)).toMatchObject({ code: 'IN_USE', errors: [{ field: 'isActive' }] });
+    }
+
+    await owner
+      .patch(`/api/v1/vehicles/${vehicle.id}`)
+      .set(csrf)
+      .send({ ...vehicleOf(leadId, locationId), isActive: false })
+      .expect(200);
+    expect(await auditRow('VEHICLE_UPDATED', vehicle.id)).toMatchObject({
+      before: { isActive: true },
+      after: { isActive: false },
+    });
+    await owner
+      .patch(`/api/v1/bike-models/${leadId}`)
+      .set(csrf)
+      .send({ ...lead, isActive: false })
+      .expect(200);
+  });
+
+  it('still edits a retired vehicle of a retired model, but will not put it back in use', async () => {
+    await owner
+      .patch(`/api/v1/vehicles/${vehicle.id}`)
+      .set(csrf)
+      .send({ ...vehicleOf(leadId, locationId), odometerKm: 5_000, isActive: false })
+      .expect(200);
+    const res = await owner
+      .patch(`/api/v1/vehicles/${vehicle.id}`)
+      .set(csrf)
+      .send({ ...vehicleOf(leadId, locationId), isActive: true })
+      .expect(422);
+    expect(problem(res.text)).toMatchObject({
+      code: 'REFERENCE_INACTIVE',
+      errors: [{ field: 'bikeModelId' }],
+    });
+  });
+
+  it('answers 404 NOT_FOUND for an unknown vehicle or model, and for an unknown model id on a new vehicle', async () => {
+    for (const res of [
+      await owner
+        .patch('/api/v1/vehicles/nope/technical-status')
+        .set(csrf)
+        .send({ technicalStatus: 'AVAILABLE' }),
+      await owner
+        .patch('/api/v1/bike-models/nope')
+        .set(csrf)
+        .send({ ...lead, isActive: true }),
+      await owner
+        .post('/api/v1/vehicles')
+        .set(csrf)
+        .send({ ...vehicleOf('nope', locationId), plate: '43B1-222.22' }),
+    ]) {
+      expect(res.status).toBe(404);
+      expect(problem(res.text).code).toBe('NOT_FOUND');
+    }
+  });
+});
