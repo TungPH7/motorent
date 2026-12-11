@@ -3,30 +3,6 @@
   gap: var(--space-18);
 }
 
-.header {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: var(--space-12);
-}
-
-.heading {
-  display: grid;
-  gap: var(--space-6);
-}
-
-.title {
-  font-size: var(--font-size-page-title);
-  font-weight: var(--font-weight-semibold);
-  line-height: var(--line-height-title);
-  letter-spacing: var(--letter-spacing-title);
-}
-
-.subtitle {
-  color: var(--color-faint);
-}
-
 .addLink {
   display: inline-flex;
   align-items: center;
@@ -53,7 +29,7 @@
 
 .list {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--size-card-min)), 1fr));
   gap: var(--gap);
   margin: 0;
   padding: 0;

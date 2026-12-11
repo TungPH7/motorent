@@ -3,29 +3,30 @@ import { Link } from 'react-router';
 import { useTranslations } from 'use-intl';
 import { Badge } from '~/components/ui/badge/badge';
 import { Button } from '~/components/ui/button/button';
+import { PageHeader } from '~/components/ui/page-header/page-header';
 import styles from './users-page.module.css';
 import { useUsersPage } from './use-users-page';
 
 /** ADM-USER01: the shop's accounts (owner only). */
 export function UsersPage() {
   const t = useTranslations();
-  const { users, isLoading, isError, retry, formatLastLogin } = useUsersPage();
+  const { users, isLoading, errorText, retry, formatLastLogin } = useUsersPage();
   return (
     <section className={styles.page}>
-      <header className={styles.header}>
-        <div className={styles.heading}>
-          <h1 className={styles.title}>{t('users.title')}</h1>
-          <p className={styles.subtitle}>{t('users.subtitle')}</p>
-        </div>
-        <Link to="/users/new" className={styles.addLink}>
-          <Plus aria-hidden="true" className={styles.addIcon} />
-          {t('users.create')}
-        </Link>
-      </header>
+      <PageHeader
+        title={t('users.title')}
+        subtitle={t('users.subtitle')}
+        actions={
+          <Link to="/users/new" className={styles.addLink}>
+            <Plus aria-hidden="true" className={styles.addIcon} />
+            {t('users.create')}
+          </Link>
+        }
+      />
       {isLoading && <p role="status">{t('common.loading')}</p>}
-      {isError && (
+      {errorText !== null && (
         <div role="alert" className={styles.error}>
-          <p>{t('errors.UNKNOWN')}</p>
+          <p>{errorText}</p>
           <Button variant="ghost" size="sm" onClick={retry}>
             {t('common.retry')}
           </Button>

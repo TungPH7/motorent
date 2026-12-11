@@ -109,6 +109,8 @@
   --size-focus-ring: 2px;
   --size-hairline: 1px;
   --size-form-max: 420px;
+  /* Narrowest card in a grid of cards. */
+  --size-card-min: 280px;
   --size-bottom-bar: 64px;
 
   /* Layout */

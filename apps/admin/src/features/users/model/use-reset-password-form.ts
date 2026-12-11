@@ -7,7 +7,7 @@ import { useToast } from '~/components/ui/toast/use-toast';
 import { useDynamicTranslations } from '~/i18n/use-dynamic-translations';
 import { errorMessage } from '~/lib/http/error-message';
 import { usersApi } from '../api/users-api';
-import { applyServerErrors } from './apply-server-errors';
+import { applyServerErrors } from '~/lib/forms/apply-server-errors';
 
 type ResetInput = z.input<typeof resetPasswordRequestSchema>;
 type ResetOutput = z.output<typeof resetPasswordRequestSchema>;

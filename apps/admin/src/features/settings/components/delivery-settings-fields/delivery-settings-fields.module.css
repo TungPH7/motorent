@@ -1,0 +1,17 @@
+.fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--size-card-min)), 1fr));
+  gap: var(--space-16);
+}
+
+.rule {
+  margin-top: var(--space-12);
+  color: var(--color-faint);
+  font-size: var(--font-size-sm);
+}
+
+.example {
+  margin-top: var(--space-6);
+  font-weight: var(--font-weight-semibold);
+  font-variant-numeric: tabular-nums;
+}

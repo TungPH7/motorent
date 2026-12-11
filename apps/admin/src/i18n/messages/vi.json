@@ -7,12 +7,19 @@
     "loading": "Đang tải…",
     "retry": "Thử lại",
     "edit": "Sửa",
-    "notifications": "Thông báo"
+    "notifications": "Thông báo",
+    "currencyVnd": "đ",
+    "vnd": "{amount, number} đ",
+    "active": "Đang dùng",
+    "inactive": "Ngừng dùng",
+    "activeOf": "Đang dùng: {name}",
+    "editOf": "Sửa {name}"
   },
   "nav": {
     "label": "Điều hướng chính",
     "home": "Hôm nay",
-    "users": "Người dùng"
+    "users": "Người dùng",
+    "settings": "Cài đặt"
   },
   "shell": {
     "skipToContent": "Bỏ qua tới nội dung",
@@ -80,21 +87,34 @@
     "OWNER_REQUIRED": "Tiệm cần ít nhất một chủ tiệm đang hoạt động.",
     "RATE_LIMITED": "Bạn thử quá nhiều lần. Hãy đợi một phút rồi thử lại.",
     "INTERNAL_ERROR": "Máy chủ gặp lỗi. Hãy thử lại sau.",
+    "CONFLICT_PLATE_TAKEN": "Biển số này đã có xe khác dùng.",
+    "REFERENCE_INACTIVE": "Dòng xe hoặc cơ sở này đã ngừng dùng.",
+    "IN_USE": "Còn xe đang dùng nên chưa ngừng dùng được.",
     "NETWORK": "Không kết nối được máy chủ. Kiểm tra mạng rồi thử lại.",
     "UNKNOWN": "Đã có lỗi. Hãy thử lại."
   },
   "validation": {
     "tooShort": "Cần ít nhất {minimum} ký tự.",
     "tooLong": "Tối đa {maximum} ký tự.",
-    "tooSmall": "Cần ít nhất {minimum}.",
-    "tooBig": "Tối đa {maximum}.",
+    "tooSmall": "Cần ít nhất {minimum, number}.",
+    "tooBig": "Tối đa {maximum, number}.",
     "required": "Không được để trống.",
     "invalidFormat": "Sai định dạng.",
     "invalidOption": "Giá trị không hợp lệ.",
     "invalid": "Giá trị không hợp lệ.",
     "usernameFormat": "Chỉ dùng chữ thường không dấu, số và . _ -, từ 3 đến 32 ký tự.",
     "emptyUpdate": "Chưa có thay đổi nào.",
-    "CONFLICT_USERNAME_TAKEN": "Tên đăng nhập này đã có người dùng."
+    "CONFLICT_USERNAME_TAKEN": "Tên đăng nhập này đã có người dùng.",
+    "plateFormat": "Biển số chưa đúng, ví dụ 43B1-234.56.",
+    "timeOfDay": "Giờ chưa đúng, ví dụ 08:00.",
+    "weekdayOrder": "Thứ tự các ngày trong tuần không đúng.",
+    "closesBeforeOpens": "Giờ đóng cửa phải sau giờ mở cửa.",
+    "electricNeedsWatts": "Xe điện cần công suất (W).",
+    "electricHasNoCc": "Xe điện không có dung tích (cc).",
+    "fuelNeedsCc": "Xe xăng cần dung tích (cc).",
+    "fuelHasNoWatts": "Xe xăng không có công suất (W).",
+    "rangeOnlyElectric": "Chỉ xe điện mới có quãng đường mỗi lần sạc.",
+    "warrantyBeforePurchase": "Hạn bảo hành phải sau ngày mua."
   },
   "forbidden": {
     "title": "Không có quyền",
@@ -104,5 +124,73 @@
   "notFound": {
     "title": "Không tìm thấy trang",
     "back": "Về trang Hôm nay"
+  },
+  "settings": {
+    "title": "Cài đặt",
+    "subtitle": "Thông tin tiệm, giờ mở cửa và phí giao xe.",
+    "shopCard": "Thông tin tiệm",
+    "shopName": "Tên tiệm",
+    "shortName": "Tên ngắn",
+    "shortNameHint": "Dùng ở chỗ hẹp, như thanh tiêu đề trên điện thoại.",
+    "phone": "Số điện thoại",
+    "address": "Địa chỉ",
+    "email": "Email",
+    "hoursCard": "Giờ mở cửa",
+    "open": "Mở cửa",
+    "closedAllDay": "Nghỉ cả ngày",
+    "opensAt": "Giờ mở",
+    "closesAt": "Giờ đóng",
+    "applyToAll": "Áp dụng cho mọi ngày",
+    "weekdays": {
+      "MON": "Thứ Hai",
+      "TUE": "Thứ Ba",
+      "WED": "Thứ Tư",
+      "THU": "Thứ Năm",
+      "FRI": "Thứ Sáu",
+      "SAT": "Thứ Bảy",
+      "SUN": "Chủ nhật"
+    },
+    "deliveryCard": "Phí giao xe",
+    "freeDistance": "Miễn phí trong",
+    "freeDistanceMax": "Tối đa {max} km.",
+    "feePerKm": "Tiền mỗi km",
+    "deliveryRule": "Xa hơn thì tính tiền theo km; phần lẻ từ 500 m tính tròn 1 km.",
+    "deliveryExample": "Ví dụ: {distance} km → {fee}",
+    "saved": "Đã lưu cài đặt.",
+    "more": "Cài đặt khác",
+    "back": "Về Cài đặt",
+    "feesHint": "Các khoản thu thêm, như mất mũ hay mất chìa khóa.",
+    "locationsHint": "Nơi để xe và nơi tính quãng đường giao xe."
+  },
+  "fees": {
+    "title": "Bảng phí",
+    "subtitle": "Các khoản thu thêm khi khách làm mất hay hỏng đồ.",
+    "createCard": "Thêm khoản phí",
+    "name": "Tên khoản phí",
+    "amount": "Số tiền",
+    "add": "Thêm khoản phí",
+    "empty": "Chưa có khoản phí nào.",
+    "created": "Đã thêm {name}.",
+    "updated": "Đã lưu {name}."
+  },
+  "locations": {
+    "title": "Cơ sở",
+    "subtitle": "Mỗi xe thuộc một cơ sở. Quãng đường giao xe tính từ cơ sở.",
+    "createCard": "Thêm cơ sở",
+    "name": "Tên cơ sở",
+    "address": "Địa chỉ",
+    "add": "Thêm cơ sở",
+    "empty": "Chưa có cơ sở nào.",
+    "created": "Đã thêm {name}.",
+    "updated": "Đã lưu {name}."
+  },
+  "fields": {
+    "km": "km",
+    "watt": "W",
+    "cc": "cc",
+    "kmh": "km/h",
+    "liter": "lít",
+    "mm": "mm",
+    "kg": "kg"
   }
 }

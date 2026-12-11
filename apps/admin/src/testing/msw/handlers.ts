@@ -1,5 +1,8 @@
 import type { SessionUser } from '@motorent/contracts/auth';
 import type { ProblemDetails } from '@motorent/contracts/errors';
+import type { FeeItem } from '@motorent/contracts/fee-items';
+import type { Location } from '@motorent/contracts/locations';
+import { WEEKDAYS, type ShopSettings } from '@motorent/contracts/settings';
 import { API_PREFIX } from '@motorent/contracts/http';
 import { HttpResponse, http } from 'msw';
 
@@ -39,3 +42,45 @@ export const signedOut = [
 
 /** Defaults: signed out. */
 export const defaultHandlers = [...signedOut];
+
+const CREATED_AT = '2026-12-01T00:00:00.000Z';
+
+/** Shop settings as GET /settings returns them; opening hours 08:00–20:00, closed on Sunday. */
+export const shopSettingsFixture: ShopSettings = {
+  shopName: 'Tiệm Thử',
+  shortName: 'Thử',
+  phone: '0905 000 000',
+  address: '1 Bạch Đằng, Đà Nẵng',
+  email: '',
+  openingHours: WEEKDAYS.map((day) => ({
+    day,
+    closed: day === 'SUN',
+    opensAt: '08:00',
+    closesAt: '20:00',
+  })),
+  delivery: { freeDistanceMeters: 2_000, feePerKmVnd: 15_000 },
+};
+
+export function locationFixture(overrides: Partial<Location> = {}): Location {
+  return {
+    id: 'loc-1',
+    name: 'Cơ sở 1',
+    address: '1 Bạch Đằng',
+    isActive: true,
+    createdAt: CREATED_AT,
+    updatedAt: CREATED_AT,
+    ...overrides,
+  };
+}
+
+export function feeItemFixture(overrides: Partial<FeeItem> = {}): FeeItem {
+  return {
+    id: 'fee-1',
+    name: 'Mất chìa khóa',
+    amountVnd: 200_000,
+    isActive: true,
+    createdAt: CREATED_AT,
+    updatedAt: CREATED_AT,
+    ...overrides,
+  };
+}

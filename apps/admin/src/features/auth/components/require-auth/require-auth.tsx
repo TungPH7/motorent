@@ -2,6 +2,7 @@ import type { Role } from '@motorent/contracts/roles';
 import type { ReactNode } from 'react';
 import { Navigate, useLocation } from 'react-router';
 import { useTranslations } from 'use-intl';
+import { loginUrl } from '../../model/login-url';
 import { useSession } from '../../model/use-session';
 import { ForbiddenPage } from '../forbidden-page/forbidden-page';
 import { SessionError } from '../session-error/session-error';
@@ -28,8 +29,7 @@ export function RequireAuth({ roles, children }: RequireAuthProps) {
     return <SessionError error={error} onRetry={retry} isRetrying={isRetrying} />;
   }
   if (!user) {
-    const next = encodeURIComponent(`${location.pathname}${location.search}`);
-    return <Navigate to={`/login?next=${next}`} replace />;
+    return <Navigate to={loginUrl(`${location.pathname}${location.search}`)} replace />;
   }
   if (roles && !roles.includes(user.role)) {
     return <ForbiddenPage />;

@@ -1,0 +1,52 @@
+.field {
+  composes: field from '../text-field/text-field.module.css';
+}
+
+.label {
+  composes: label from '../text-field/text-field.module.css';
+}
+
+.hint {
+  composes: hint from '../text-field/text-field.module.css';
+}
+
+.error {
+  composes: error from '../text-field/text-field.module.css';
+}
+
+/* The box looks like a text field; the input inside it is bare. */
+.box {
+  composes: control from '../text-field/text-field.module.css';
+  display: flex;
+  align-items: center;
+  gap: var(--space-6);
+}
+
+.box:focus-within {
+  outline: var(--size-focus-ring) solid var(--accent-line);
+  outline-offset: 0;
+  border-color: var(--accent-line);
+}
+
+.box:has(.input[aria-invalid='true']) {
+  border-color: var(--color-bad);
+}
+
+.input {
+  flex: 1;
+  min-width: 0;
+  min-height: var(--size-control);
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-variant-numeric: tabular-nums;
+  text-align: end;
+  outline: none;
+}
+
+.unit {
+  color: var(--color-faint);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-semibold);
+}

@@ -1,0 +1,48 @@
+.page {
+  display: grid;
+  gap: var(--space-18);
+  max-width: calc(var(--size-form-max) * 2);
+}
+
+.form {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--size-card-min)), 1fr));
+  gap: var(--space-16);
+  align-items: start;
+}
+
+.actions {
+  display: flex;
+  grid-column: 1 / -1;
+  justify-content: flex-end;
+  gap: var(--space-8);
+}
+
+.error {
+  display: flex;
+  align-items: center;
+  gap: var(--space-12);
+}
+
+.list {
+  display: grid;
+  gap: var(--space-8);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.item {
+  padding: var(--space-14) var(--space-18);
+  border-radius: var(--radius-tile);
+  background: var(--color-surface-glass);
+  box-shadow: var(--shadow-depth), var(--shadow-drop);
+}
+
+.name {
+  font-weight: var(--font-weight-semibold);
+}
+
+.address {
+  color: var(--color-muted);
+}

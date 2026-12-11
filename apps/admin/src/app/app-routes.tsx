@@ -1,6 +1,9 @@
 import { Navigate, Route, Routes } from 'react-router';
 import { LoginPage } from '~/features/auth/components/login-page/login-page';
 import { RequireAuth } from '~/features/auth/components/require-auth/require-auth';
+import { FeeItemsPage } from '~/features/settings/components/fee-items-page/fee-items-page';
+import { LocationsPage } from '~/features/settings/components/locations-page/locations-page';
+import { SettingsPage } from '~/features/settings/components/settings-page/settings-page';
 import { UserFormPage } from '~/features/users/components/user-form-page/user-form-page';
 import { UsersPage } from '~/features/users/components/users-page/users-page';
 import { AuthenticatedLayout } from './authenticated-layout';
@@ -36,6 +39,30 @@ export function AppRoutes() {
           element={
             <RequireAuth roles={['OWNER']}>
               <UserFormPage />
+            </RequireAuth>
+          }
+        />
+        <Route
+          path="settings"
+          element={
+            <RequireAuth roles={['OWNER']}>
+              <SettingsPage />
+            </RequireAuth>
+          }
+        />
+        <Route
+          path="settings/fees"
+          element={
+            <RequireAuth roles={['OWNER']}>
+              <FeeItemsPage />
+            </RequireAuth>
+          }
+        />
+        <Route
+          path="settings/locations"
+          element={
+            <RequireAuth roles={['OWNER']}>
+              <LocationsPage />
             </RequireAuth>
           }
         />

@@ -32,7 +32,9 @@ export function createZodErrorMap(t: Translate): CustomError {
       case 'invalid_value':
         return t('validation.invalidOption');
       case 'invalid_type':
-        return issue.input === undefined ? t('validation.required') : t('validation.invalid');
+        return issue.input === undefined || issue.input === null
+          ? t('validation.required')
+          : t('validation.invalid');
       case 'custom': {
         const key = (issue.params as Record<string, unknown> | undefined)?.key;
         return typeof key === 'string' ? t(`validation.${key}`) : t('validation.invalid');
