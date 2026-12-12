@@ -27,11 +27,12 @@ services:
     environment:
       COM_ADOBE_TESTING_S3MOCK_STORE_INITIAL_BUCKETS: motorent-private,motorent-public
       COM_ADOBE_TESTING_S3MOCK_STORE_RETAIN_FILES_ON_EXIT: 'true'
-      COM_ADOBE_TESTING_S3MOCK_STORE_ROOT: /data
+      COM_ADOBE_TESTING_S3MOCK_STORE_ROOT: /tmp/s3mock
     ports:
       - '127.0.0.1:9095:9090'
     volumes:
-      - motorent_s3data:/data
+      # S3Mock runs as uid 1000: a new volume on /tmp takes its open permissions (1777).
+      - motorent_s3data:/tmp
 
 volumes:
   motorent_pgdata:
