@@ -29,15 +29,23 @@ function url(path: string): string {
   return new URL(`${API_PREFIX}${path}`, window.location.origin).toString();
 }
 
+/** The request body: a form (a photo) goes as multipart, with the type and boundary fetch sets. */
+function encode(body: unknown): BodyInit | null {
+  if (body === undefined) return null;
+  return body instanceof FormData ? body : JSON.stringify(body);
+}
+
 function send(path: string, method: string, body: unknown): Promise<Response> {
   const headers = new Headers({ Accept: 'application/json' });
   if (method !== 'GET') headers.set(CSRF_HEADER, CSRF_HEADER_VALUE);
-  if (body !== undefined) headers.set('Content-Type', 'application/json');
+  if (body !== undefined && !(body instanceof FormData)) {
+    headers.set('Content-Type', 'application/json');
+  }
   return fetch(url(path), {
     method,
     headers,
     credentials: 'same-origin',
-    body: body === undefined ? null : JSON.stringify(body),
+    body: encode(body),
   }).catch((cause: unknown) => {
     throw new ApiError(0, 'NETWORK', [], { cause });
   });
@@ -89,7 +97,8 @@ async function readBody<T>(response: Response, schema: z.ZodType<T> | undefined)
 }
 
 /**
- * Calls the api: `path` without the `/api/v1` prefix (e.g. '/users'). Sends JSON and the CSRF header on
+ * Calls the api: `path` without the `/api/v1` prefix (e.g. '/users'). Sends JSON (or a FormData as
+ * multipart) and the CSRF header on
  * every write, uses the session cookies, and turns problem+json into ApiError. An expired access token
  * (401 AUTH_REQUIRED) triggers one shared refresh and one retry. If the refresh is refused, the
  * session-expired handler runs and the original error is thrown; if it cannot get through, its error is.

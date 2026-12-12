@@ -1,0 +1,37 @@
+import type { PhotoKind } from '@motorent/contracts/photos';
+import { Camera } from 'lucide-react';
+import { useTranslations } from 'use-intl';
+import styles from './photo-button.module.css';
+import { usePhotoButton } from './use-photo-button';
+
+export interface PhotoButtonProps {
+  kind: PhotoKind;
+  ownerId: string;
+  /** What to photograph, e.g. "Đồng hồ km"; also the input's name for screen readers. */
+  label: string;
+}
+
+/** Opens the back camera (a file picker on a laptop) and queues the photo for its record. */
+export function PhotoButton({ kind, ownerId, label }: PhotoButtonProps) {
+  const t = useTranslations('photos');
+  const { busy, onChange } = usePhotoButton(kind, ownerId);
+  return (
+    <label className={styles.button} aria-busy={busy || undefined}>
+      <input
+        type="file"
+        accept="image/*"
+        capture="environment"
+        className={styles.input}
+        disabled={busy}
+        onChange={onChange}
+      />
+      <Camera aria-hidden className={styles.icon} />
+      <span>{label}</span>
+      {busy && (
+        <span role="status" className={styles.status}>
+          {t('compressing')}
+        </span>
+      )}
+    </label>
+  );
+}

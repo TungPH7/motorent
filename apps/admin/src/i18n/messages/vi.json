@@ -445,5 +445,9 @@
     "holdOn": "Giữ xe ngày {date}",
     "noVehicles": "Chưa có xe",
     "addVehicle": "Thêm xe ở trang Xe"
+  },
+  "photos": {
+    "compressing": "Đang nén ảnh…",
+    "unreadable": "Không đọc được ảnh này. Hãy chụp lại."
   }
 }

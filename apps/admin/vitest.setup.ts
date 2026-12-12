@@ -1,4 +1,6 @@
 import '@testing-library/jest-dom/vitest';
+import 'fake-indexeddb/auto';
+import { IDBFactory } from 'fake-indexeddb';
 import { cleanup, configure } from '@testing-library/react';
 import { afterAll, afterEach, beforeAll } from 'vitest';
 import { z } from 'zod';
@@ -17,6 +19,8 @@ afterEach(() => {
   cleanup();
   mswServer.resetHandlers();
   localStorage.clear();
+  // A fresh browser database (the photo queue) for the next test.
+  globalThis.indexedDB = new IDBFactory();
 });
 afterAll(() => mswServer.close());
 

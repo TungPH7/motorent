@@ -12,3 +12,9 @@ export const TOAST_DURATION_MS = 4000;
 
 /** A search waits this long after the last key before it asks the api. */
 export const SEARCH_DEBOUNCE_MS = 300;
+
+/** JPEG quality of a photo compressed on the phone: small enough for a weak network, still sharp. */
+export const PHOTO_JPEG_QUALITY = 0.82;
+
+/** Waits before sending a photo again after the network or the api failed; the last one repeats. */
+export const PHOTO_RETRY_DELAYS_MS = [5_000, 15_000, 60_000, 300_000] as const;

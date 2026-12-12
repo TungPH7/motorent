@@ -5,6 +5,7 @@ import type { ReactNode } from 'react';
 import { NavLink } from 'react-router';
 import { useTranslations } from 'use-intl';
 import { IconButton } from '~/components/ui/button/icon-button';
+import { usePhotoQueueRunner } from '~/lib/photos/use-photo-queue-runner';
 import { ColorModeToggle } from '~/lib/theme/color-mode-toggle';
 import styles from './app-shell.module.css';
 import { useAppShell } from './use-app-shell';
@@ -25,6 +26,8 @@ export function AppShell({ user, onLogout, children }: AppShellProps) {
   const t = useTranslations();
   const { navItems, moreItems } = useAppShell(user.role);
   const { open, menuId, buttonRef, areaRef, toggle, close } = useMoreMenu();
+  // Photos taken on any screen keep sending while A2 is open.
+  usePhotoQueueRunner();
   const linkClass = ({ isActive }: { isActive: boolean }) =>
     [styles.dockLink, isActive ? styles.active : ''].filter(Boolean).join(' ');
   return (
