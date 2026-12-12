@@ -1,0 +1,22 @@
+.page {
+  display: grid;
+  gap: var(--space-8);
+}
+
+.filters {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--size-field-min)), 1fr));
+  gap: var(--space-4);
+}
+
+.list {
+  display: grid;
+  gap: var(--space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.muted {
+  color: var(--color-muted);
+}

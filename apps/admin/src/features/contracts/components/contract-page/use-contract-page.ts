@@ -2,6 +2,7 @@ import type { Contract } from '@motorent/contracts/contracts';
 import { useState } from 'react';
 import { useParams } from 'react-router';
 import { useFormatter } from 'use-intl';
+import { useSession } from '~/features/auth/model/use-session';
 import { useDynamicTranslations } from '~/i18n/use-dynamic-translations';
 import { SHORT_DATE_TIME } from '~/lib/format/date-time-formats';
 import { ApiError } from '~/lib/http/api-error';
@@ -17,7 +18,10 @@ export function useContractPage() {
   const [paying, setPaying] = useState(false);
   const [correcting, setCorrecting] = useState(false);
   const notFound = query.error instanceof ApiError && query.error.status === 404;
+  const { user } = useSession();
   return {
+    /** The owner reads the history of the contract in the log. */
+    isOwner: user?.role === 'OWNER',
     contract: query.data,
     /** Under way: addenda, a return and corrections are open; a returned rental is read only. */
     active: query.data?.status === 'ACTIVE',

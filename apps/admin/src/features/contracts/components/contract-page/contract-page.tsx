@@ -1,5 +1,5 @@
 import { METERS_PER_KM } from '@motorent/contracts/delivery-fee';
-import { ArrowLeftRight, CalendarPlus, Plus, Undo2 } from 'lucide-react';
+import { ArrowLeftRight, CalendarPlus, Plus, Undo2, History } from 'lucide-react';
 import { useTranslations } from 'use-intl';
 import { Badge } from '~/components/ui/badge/badge';
 import { Button } from '~/components/ui/button/button';
@@ -50,6 +50,15 @@ export function ContractPage() {
                     {t('contracts.page.takeBack')}
                   </ButtonLink>
                 </>
+              )}
+              {page.isOwner && (
+                <ButtonLink
+                  variant="ghost"
+                  to={`/audit?entityType=Contract&entityId=${encodeURIComponent(contract.id)}`}
+                >
+                  <History aria-hidden="true" className={styles.icon} />
+                  {t('contracts.page.history')}
+                </ButtonLink>
               )}
               <ButtonLink
                 variant="ghost"

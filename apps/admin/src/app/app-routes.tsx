@@ -1,6 +1,7 @@
 import { Navigate, Route, Routes } from 'react-router';
 import { LoginPage } from '~/features/auth/components/login-page/login-page';
 import { RequireAuth } from '~/features/auth/components/require-auth/require-auth';
+import { AuditPage } from '~/features/audit/components/audit-page/audit-page';
 import { CalendarPage } from '~/features/calendar/components/calendar-page/calendar-page';
 import { CashPage } from '~/features/cash/components/cash-page/cash-page';
 import { ContractFormPage } from '~/features/contracts/components/contract-form-page/contract-form-page';
@@ -8,6 +9,7 @@ import { ContractPage } from '~/features/contracts/components/contract-page/cont
 import { ContractsPage } from '~/features/contracts/components/contracts-page/contracts-page';
 import { ExtensionPage } from '~/features/contracts/components/extension-page/extension-page';
 import { ReturnPage } from '~/features/contracts/components/return-page/return-page';
+import { FineLookupPage } from '~/features/lookup/components/fine-lookup-page/fine-lookup-page';
 import { RevenuePage } from '~/features/revenue/components/revenue-page/revenue-page';
 import { SwapPage } from '~/features/contracts/components/swap-page/swap-page';
 import { CustomerFormPage } from '~/features/customers/components/customer-form-page/customer-form-page';
@@ -208,6 +210,22 @@ export function AppRoutes() {
           element={
             <RequireAuth>
               <CashPage />
+            </RequireAuth>
+          }
+        />
+        <Route
+          path="lookup/fine"
+          element={
+            <RequireAuth>
+              <FineLookupPage />
+            </RequireAuth>
+          }
+        />
+        <Route
+          path="audit"
+          element={
+            <RequireAuth roles={['OWNER']}>
+              <AuditPage />
             </RequireAuth>
           }
         />
