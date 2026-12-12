@@ -3,6 +3,7 @@ import { ConfigModule, ConfigService } from '@nestjs/config';
 import { APP_FILTER, APP_GUARD } from '@nestjs/core';
 import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
 import { ClockModule } from './common/clock/clock.module';
+import { AlertsModule } from './modules/alerts/alerts.module';
 import { CashModule } from './modules/cash/cash.module';
 import { AllExceptionsFilter } from './common/filters/all-exceptions.filter';
 import { CsrfHeaderGuard } from './common/guards/csrf-header.guard';
@@ -79,6 +80,7 @@ import { LoggingModule } from './observability/logging.module';
     DeliveryModule,
     TodayModule,
     CashModule,
+    AlertsModule,
   ],
   providers: [
     { provide: APP_FILTER, useClass: AllExceptionsFilter },

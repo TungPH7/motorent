@@ -51,4 +51,16 @@ docker run --rm --volume "$WORK:/backup:ro" \
   --env AWS_ACCESS_KEY_ID --env AWS_SECRET_ACCESS_KEY --env AWS_REGION --env AWS_ENDPOINT_URL \
   "$AWS_CLI_IMAGE" s3 cp /backup/db.dump "s3://$BACKUP_BUCKET/$KEY" --sse AES256 --only-show-errors
 
-echo "backup: s3://$BACKUP_BUCKET/$KEY ($(wc -c <"$WORK/db.dump") bytes)"
+BYTES="$(wc -c <"$WORK/db.dump" | tr -d ' ')"
+readonly BYTES
+# Record the run in the database: A2 tells the owner when no backup arrived for 26 hours.
+# The deploy that brings the table backs up before its migration: skip the record that once.
+HAS_RUNS_TABLE="$(docker exec "$POSTGRES_CONTAINER" psql --username "$POSTGRES_USER" \
+  --dbname "$POSTGRES_DB" -tAc "SELECT to_regclass('public.backup_runs') IS NOT NULL")"
+if [ "$HAS_RUNS_TABLE" = "t" ]; then
+  docker exec -i "$POSTGRES_CONTAINER" psql --username "$POSTGRES_USER" --dbname "$POSTGRES_DB" \
+    --quiet -v ON_ERROR_STOP=1 -v label="$LABEL" -v key="$KEY" -v bytes="$BYTES" <<'SQL'
+INSERT INTO backup_runs (label, object_key, bytes) VALUES (:'label', :'key', :bytes);
+SQL
+fi
+echo "backup: s3://$BACKUP_BUCKET/$KEY ($BYTES bytes)"

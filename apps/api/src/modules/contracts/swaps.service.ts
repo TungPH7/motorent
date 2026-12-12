@@ -105,6 +105,8 @@ export class SwapsService {
             fromOdometerKm: input.fromOdometerKm,
             fromFuelPercent: input.fromFuelPercent,
             toOdometerKm: input.toOdometerKm,
+            // What A2 held for the new bike: a different km is reported (§6.3.4).
+            toPriorOdometerKm: target.odometerKm,
             toFuelPercent: input.toFuelPercent,
             reason: input.reason,
             createdById: actorId,

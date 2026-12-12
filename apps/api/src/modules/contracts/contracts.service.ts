@@ -27,6 +27,7 @@ import { citedDistance } from '../../common/schedule/cited-distance';
 import { contractPhotoKinds, NO_PHOTOS } from '../../common/schedule/photo-kinds';
 import { takeLimited } from '../../common/lib/take-limited';
 import { customerSearchWhere } from '../customers/customers.rules';
+import { assertPaperNumberUsable } from '../../common/schedule/paper-books';
 import {
   holdClosed,
   scheduleConflict,
@@ -152,6 +153,7 @@ export class ContractsService {
         const vehicle = await lockVehicle(tx, input.vehicleId);
         if (!vehicle) throw notFound('No such vehicle.');
         if (!vehicle.isActive) throw vehicleInactive();
+        await assertPaperNumberUsable(tx, paperNumberKey(input.paperNumber));
         if (input.holdId !== null) {
           const hold = await lockHold(tx, input.holdId);
           if (!hold) throw notFound('No such hold.');
@@ -214,6 +216,8 @@ export class ContractsService {
             requestId: input.requestId,
             paperNumber: input.paperNumber,
             paperNumberKey: paperNumberKey(input.paperNumber),
+            // What A2 held for the bike: a different km at handover is reported (§6.3.4).
+            priorOdometerKm: vehicle.odometerKm,
             locationId: vehicle.locationId,
             customerId: input.customerId,
             vehicleId: input.vehicleId,
@@ -371,6 +375,9 @@ export class ContractsService {
           lines: handoverAdjustments,
           reason: input.adjustmentReason,
         });
+        if (paperNumberKey(input.paperNumber) !== paperNumberKey(current.paperNumber)) {
+          await assertPaperNumberUsable(tx, paperNumberKey(input.paperNumber));
+        }
         await this.correctDeposit(tx, actorId, id, input.deposit);
         await tx.contract.update({
           where: { id },

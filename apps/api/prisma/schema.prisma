@@ -20,13 +20,13 @@ enum Role {
 
 /// An A2 account. `passwordHash` is argon2 and never leaves the api.
 model User {
-  id                String              @id @default(cuid())
-  username          String              @unique
-  displayName       String              @map("display_name")
-  passwordHash      String              @map("password_hash")
+  id                String                 @id @default(cuid())
+  username          String                 @unique
+  displayName       String                 @map("display_name")
+  passwordHash      String                 @map("password_hash")
   role              Role
-  isActive          Boolean             @default(true) @map("is_active")
-  lastLoginAt       DateTime?           @map("last_login_at")
+  isActive          Boolean                @default(true) @map("is_active")
+  lastLoginAt       DateTime?              @map("last_login_at")
   sessions          Session[]
   auditLogs         AuditLog[]
   holds             Hold[]
@@ -39,10 +39,13 @@ model User {
   extensions        ContractExtension[]
   swaps             VehicleSwap[]
   returns           ContractReturn[]
-  cashClosings      CashClosing[]       @relation("CashClosingUser")
-  confirmedClosings CashClosing[]       @relation("CashClosingConfirmer")
-  createdAt         DateTime            @default(now()) @map("created_at")
-  updatedAt         DateTime            @updatedAt @map("updated_at")
+  cashClosings      CashClosing[]          @relation("CashClosingUser")
+  confirmedClosings CashClosing[]          @relation("CashClosingConfirmer")
+  contractBooks     ContractBook[]         @relation("ContractBookCreator")
+  voidedNumbers     VoidedPaperNumber[]    @relation("PaperNumberVoider")
+  acknowledgements  AlertAcknowledgement[] @relation("AlertAcknowledger")
+  createdAt         DateTime               @default(now()) @map("created_at")
+  updatedAt         DateTime               @updatedAt @map("updated_at")
 
   @@map("users")
 }
@@ -401,6 +404,9 @@ model Contract {
   raincoats                    Int
   registrationCopy             Boolean             @map("registration_copy")
   pickupOdometerKm             Int                 @map("pickup_odometer_km")
+  /// The bike's km A2 held when the contract was entered; null before plan 6. Differs from
+  /// `pickupOdometerKm` → the owner is told (§6.3.4, "số km không khớp").
+  priorOdometerKm              Int?                @map("prior_odometer_km")
   fuelPercent                  Int                 @map("fuel_percent")
   /// A rider lacks the licence the model needs; the guest signed the undertaking.
   unlicensedDriver             Boolean             @map("unlicensed_driver")
@@ -566,23 +572,25 @@ model ContractExtension {
 
 /// An addendum handing over another bike for the rest of the rental (§6.3.1).
 model VehicleSwap {
-  id              String   @id @default(cuid())
-  requestId       String   @unique @map("request_id") @db.Uuid
-  contractId      String   @map("contract_id")
-  contract        Contract @relation(fields: [contractId], references: [id], onDelete: Restrict)
-  fromVehicleId   String   @map("from_vehicle_id")
-  fromVehicle     Vehicle  @relation("SwapFrom", fields: [fromVehicleId], references: [id], onDelete: Restrict)
-  toVehicleId     String   @map("to_vehicle_id")
-  toVehicle       Vehicle  @relation("SwapTo", fields: [toVehicleId], references: [id], onDelete: Restrict)
-  swappedAt       DateTime @map("swapped_at")
-  fromOdometerKm  Int      @map("from_odometer_km")
-  fromFuelPercent Int      @map("from_fuel_percent")
-  toOdometerKm    Int      @map("to_odometer_km")
-  toFuelPercent   Int      @map("to_fuel_percent")
-  reason          String
-  createdById     String   @map("created_by_id")
-  createdBy       User     @relation(fields: [createdById], references: [id], onDelete: Restrict)
-  createdAt       DateTime @default(now()) @map("created_at")
+  id                String   @id @default(cuid())
+  requestId         String   @unique @map("request_id") @db.Uuid
+  contractId        String   @map("contract_id")
+  contract          Contract @relation(fields: [contractId], references: [id], onDelete: Restrict)
+  fromVehicleId     String   @map("from_vehicle_id")
+  fromVehicle       Vehicle  @relation("SwapFrom", fields: [fromVehicleId], references: [id], onDelete: Restrict)
+  toVehicleId       String   @map("to_vehicle_id")
+  toVehicle         Vehicle  @relation("SwapTo", fields: [toVehicleId], references: [id], onDelete: Restrict)
+  swappedAt         DateTime @map("swapped_at")
+  fromOdometerKm    Int      @map("from_odometer_km")
+  fromFuelPercent   Int      @map("from_fuel_percent")
+  toOdometerKm      Int      @map("to_odometer_km")
+  /// The new bike's km A2 held at the swap; null before plan 6.
+  toPriorOdometerKm Int?     @map("to_prior_odometer_km")
+  toFuelPercent     Int      @map("to_fuel_percent")
+  reason            String
+  createdById       String   @map("created_by_id")
+  createdBy         User     @relation(fields: [createdById], references: [id], onDelete: Restrict)
+  createdAt         DateTime @default(now()) @map("created_at")
 
   @@index([contractId])
   @@index([fromVehicleId])
@@ -650,4 +658,63 @@ model CashClosing {
   @@index([userId, untilAt])
   @@index([confirmedAt])
   @@map("cash_closings")
+}
+
+/// A printed book of paper contracts (§6.3.4): its sheets carry `prefix` and a number from
+/// `firstNumber` to `lastNumber`. Numbers skipped below the highest used one are reported.
+model ContractBook {
+  id          String              @id @default(cuid())
+  prefix      String
+  /// The prefix's letters, uppercased: matched with a paper number's leading letters.
+  prefixKey   String              @map("prefix_key")
+  firstNumber Int                 @map("first_number")
+  lastNumber  Int                 @map("last_number")
+  createdById String              @map("created_by_id")
+  createdBy   User                @relation("ContractBookCreator", fields: [createdById], references: [id], onDelete: Restrict)
+  createdAt   DateTime            @default(now()) @map("created_at")
+  voids       VoidedPaperNumber[]
+
+  @@index([prefixKey])
+  @@map("contract_books")
+}
+
+/// A sheet torn or spoiled: its number is not missing, and no contract may carry it.
+model VoidedPaperNumber {
+  id     String       @id @default(cuid())
+  bookId String       @map("book_id")
+  book   ContractBook @relation(fields: [bookId], references: [id], onDelete: Restrict)
+  number Int
+  reason String
+  byId   String       @map("by_id")
+  by     User         @relation("PaperNumberVoider", fields: [byId], references: [id], onDelete: Restrict)
+  at     DateTime     @default(now())
+
+  @@unique([bookId, number])
+  @@map("voided_paper_numbers")
+}
+
+/// The owner saw an alert that does not go away by itself (a km mismatch), with a note.
+model AlertAcknowledgement {
+  id        String   @id @default(cuid())
+  kind      String
+  subjectId String   @map("subject_id")
+  note      String
+  byId      String   @map("by_id")
+  by        User     @relation("AlertAcknowledger", fields: [byId], references: [id], onDelete: Restrict)
+  at        DateTime @default(now())
+
+  @@unique([kind, subjectId])
+  @@map("alert_acknowledgements")
+}
+
+/// A database backup that reached S3, written by infra/scripts/backup-db.sh.
+model BackupRun {
+  id         String   @id @default(dbgenerated("gen_random_uuid()::text"))
+  label      String
+  objectKey  String   @map("object_key")
+  bytes      BigInt
+  finishedAt DateTime @default(now()) @map("finished_at")
+
+  @@index([finishedAt])
+  @@map("backup_runs")
 }
