@@ -21,7 +21,7 @@ import { CustomerFormPage } from './customer-form-page';
 const label = (key: string) => translateVi(`customers.${key}`);
 const driverLabel = (key: string) => translateVi(`drivers.${key}`);
 
-function serve(detail: CustomerDetail = { ...customerFixture(), drivers: [] }) {
+function serve(detail: CustomerDetail = { ...customerFixture(), drivers: [], rentalCount: 0 }) {
   const sent: { method: string; path: string; body: unknown }[] = [];
   let current = detail;
   const created = new Map<string, CustomerDetail>();
@@ -34,7 +34,7 @@ function serve(detail: CustomerDetail = { ...customerFixture(), drivers: [] }) {
       const body = (await request.json()) as object;
       sent.push({ method: 'POST', path: '/customers', body });
       const customer = customerFixture({ ...body, id: 'customer-9' });
-      created.set(customer.id, { ...customer, drivers: [] });
+      created.set(customer.id, { ...customer, drivers: [], rentalCount: 0 });
       return HttpResponse.json(customer, { status: 201 });
     }),
     http.put(apiUrl('/customers/:id'), async ({ request }) => {
@@ -94,6 +94,18 @@ describe('CustomerFormPage', () => {
     expect(await screen.findByRole('link', { name: label('holds') })).toHaveAttribute(
       'href',
       '/holds?customerId=customer-1',
+    );
+  });
+
+  it('says how often the guest rented, with a link to their contracts', async () => {
+    serve({ ...customerFixture(), drivers: [], rentalCount: 2 });
+    renderAt('/customers/customer-1');
+    expect(
+      await screen.findByText(translateVi('customers.rentalCount', { count: 2 })),
+    ).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: translateVi('customers.contracts') })).toHaveAttribute(
+      'href',
+      '/contracts?customerId=customer-1',
     );
   });
 

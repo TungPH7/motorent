@@ -34,6 +34,8 @@
     "user:reset-password": "tsx prisma/reset-password.ts"
   },
   "dependencies": {
+    "@aws-sdk/client-s3": "3.1189.0",
+    "@aws-sdk/s3-request-presigner": "3.1189.0",
     "@casl/ability": "7.0.1",
     "@motorent/contracts": "workspace:*",
     "@nestjs/common": "11.1.28",

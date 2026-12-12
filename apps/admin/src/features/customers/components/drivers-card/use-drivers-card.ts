@@ -1,7 +1,7 @@
 import type { CustomerDetail } from '@motorent/contracts/customers';
 import { useState } from 'react';
 import { useFormatter } from 'use-intl';
-import { newDriver, type DriverDraft } from '../../model/use-driver-form';
+import { newDriver, type DriverDraft } from '~/components/rental/driver-form/use-driver-form';
 
 /** The drivers of a customer, and the one being added or corrected (one at a time). */
 export function useDriversCard(customer: CustomerDetail) {

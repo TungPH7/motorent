@@ -16,6 +16,9 @@ export function useCalendarPage() {
   const format = useFormatter();
   const idPrefix = useId();
   const calendar = useCalendar();
+  /** A hold past its pick-up, or a rental past its return. */
+  const overdueText = (bar: CalendarBar) =>
+    bar.kind === 'HOLD' ? t('holds.overdue') : t('contracts.overdue');
   return {
     ...calendar,
     rangeLabel: format.dateTimeRange(calendar.firstDay, calendar.lastDay, DAY_MONTH_YEAR),
@@ -28,10 +31,12 @@ export function useCalendarPage() {
       `/holds/new?${new URLSearchParams({ vehicleId: vehicle.id, date: day.date }).toString()}`,
     spotLabel: (day: CalendarDay) =>
       t('calendar.holdOn', { date: format.dateTime(day.at, SPOKEN_DATE) }),
+    overdueText,
     barLabel: (bar: CalendarBar) =>
       [
         bar.customerName,
-        bar.overdue ? t('holds.overdue') : null,
+        bar.overdue ? overdueText(bar) : null,
+        bar.missingPhotos ? t('calendar.missingPhotos') : null,
         format.dateTimeRange(new Date(bar.pickupAt), new Date(bar.returnAt), SHORT_DATE_TIME),
       ]
         .filter(Boolean)

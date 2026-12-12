@@ -376,6 +376,13 @@ describe('HoldFormPage', () => {
     });
   });
 
+  it('turns a hold still held into a contract', async () => {
+    serve();
+    renderAt('/holds/hold-1');
+    const link = await screen.findByRole('link', { name: translateVi('contracts.fromHold') });
+    expect(link).toHaveAttribute('href', '/contracts/new?holdId=hold-1');
+  });
+
   it('adds a new guest without leaving the hold, and picks them', async () => {
     const sent = serve();
     renderAt('/holds/new?date=2026-12-21&vehicleId=vehicle-1');

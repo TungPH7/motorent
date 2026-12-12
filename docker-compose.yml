@@ -1,4 +1,6 @@
-# PostgreSQL for local development. Host port 5433 avoids a local Postgres on 5432.
+# PostgreSQL and an S3 stand-in for local development (pnpm start:dev).
+# Host port 5433 avoids a local Postgres on 5432; S3Mock is on 9095 so the Docker stack of
+# infra/compose.local.yaml can keep 9090.
 services:
   postgres:
     image: postgres:17-alpine
@@ -18,5 +20,20 @@ services:
       timeout: 5s
       retries: 5
 
+  s3mock:
+    image: adobe/s3mock:5.2.3
+    container_name: motorent-s3mock
+    restart: unless-stopped
+    environment:
+      COM_ADOBE_TESTING_S3MOCK_STORE_INITIAL_BUCKETS: motorent-private,motorent-public
+      COM_ADOBE_TESTING_S3MOCK_STORE_RETAIN_FILES_ON_EXIT: 'true'
+      COM_ADOBE_TESTING_S3MOCK_STORE_ROOT: /tmp/s3mock
+    ports:
+      - '127.0.0.1:9095:9090'
+    volumes:
+      # S3Mock runs as uid 1000: a new volume on /tmp takes its open permissions (1777).
+      - motorent_s3data:/tmp
+
 volumes:
   motorent_pgdata:
+  motorent_s3data:

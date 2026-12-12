@@ -22,6 +22,24 @@ describe('apiFetch', () => {
     expect(seen).toEqual({ csrf: '1', body: { a: 1 } });
   });
 
+  it('sends a form (a photo) as multipart, with the CSRF header and no JSON type', async () => {
+    let seen: { csrf: string | null; type: string | null; kind: unknown } | undefined;
+    mswServer.use(
+      http.post(apiUrl('/photos'), async ({ request }) => {
+        const type = request.headers.get('content-type');
+        const form = await request.formData();
+        seen = { csrf: request.headers.get('x-csrf-guard'), type, kind: form.get('kind') };
+        return HttpResponse.json({ ok: true }, { status: 201 });
+      }),
+    );
+    const form = new FormData();
+    form.set('kind', 'ODOMETER');
+    await apiFetch('/photos', { method: 'POST', body: form });
+    expect(seen?.csrf).toBe('1');
+    expect(seen?.kind).toBe('ODOMETER');
+    expect(seen?.type).toMatch(/^multipart\/form-data/);
+  });
+
   it('turns problem+json into an ApiError with code and field errors', async () => {
     mswServer.use(
       http.post(apiUrl('/users'), () =>

@@ -11,8 +11,8 @@ import { useDynamicTranslations } from '~/i18n/use-dynamic-translations';
 import { applyServerErrors } from '~/lib/forms/apply-server-errors';
 import { formResolver } from '~/lib/forms/form-resolver';
 import { errorMessage } from '~/lib/http/error-message';
-import { holdsApi } from '../../api/holds-api';
-import { putHold } from '../../model/holds-query';
+import { holdsApi } from '~/lib/holds/holds-api';
+import { putHold } from '~/lib/holds/holds-query';
 
 /** Cancels the hold (the reason may stay empty), then back to the list. */
 export function useCancelHold(hold: Hold) {

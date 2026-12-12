@@ -26,5 +26,9 @@ export default async function globalSetup(): Promise<void> {
   // Test-only values, so the e2e run needs no .env (git-ignored, absent in CI).
   process.env.JWT_ACCESS_SECRET ??= 'e2e-access-secret-0123456789abcdef0123';
   process.env.COOKIE_SECURE ??= 'false';
+  // Buckets for booting the app; suites that store photos point S3 at their own S3Mock.
+  process.env.S3_PRIVATE_BUCKET ??= 'motorent-private-test';
+  process.env.S3_PUBLIC_BUCKET ??= 'motorent-public-test';
+  process.env.S3_PUBLIC_BASE_URL ??= 'http://127.0.0.1:9090/motorent-public-test';
   (globalThis as Record<string, unknown>).__PG_CONTAINER__ = container;
 }

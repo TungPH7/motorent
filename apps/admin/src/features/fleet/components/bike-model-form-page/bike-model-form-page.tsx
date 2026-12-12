@@ -1,5 +1,6 @@
 import { useTranslations } from 'use-intl';
 import { PageHeader } from '~/components/ui/page-header/page-header';
+import { BikeModelPhotos } from '../bike-model-photos/bike-model-photos';
 import { BikeModelForm } from './bike-model-form';
 import styles from './bike-model-form-page.module.css';
 import { useBikeModelFormPage } from './use-bike-model-form-page';
@@ -18,6 +19,7 @@ export function BikeModelFormPage() {
       {isLoading && <p role="status">{tc('loading')}</p>}
       {mode === 'edit' && !isLoading && !model && <p role="alert">{t('modelNotFound')}</p>}
       {(mode === 'create' || model) && <BikeModelForm key={model?.id ?? 'new'} model={model} />}
+      {model && <BikeModelPhotos modelId={model.id} modelName={model.name} />}
     </section>
   );
 }

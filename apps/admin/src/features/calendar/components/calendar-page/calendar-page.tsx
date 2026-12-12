@@ -1,4 +1,4 @@
-import { ChevronLeft, ChevronRight, Plus } from 'lucide-react';
+import { Camera, ChevronLeft, ChevronRight, Clock, Plus } from 'lucide-react';
 import { Link } from 'react-router';
 import { useTranslations } from 'use-intl';
 import { Badge } from '~/components/ui/badge/badge';
@@ -112,9 +112,10 @@ export function CalendarPage() {
                 <div className={styles.bars}>
                   {page.barsOf(vehicle.id).map((bar) => (
                     <Link
-                      key={bar.holdId}
-                      to={`/holds/${bar.holdId}`}
+                      key={bar.entryId}
+                      to={`/${bar.kind === 'HOLD' ? 'holds' : 'contracts'}/${bar.entryId}`}
                       className={styles.bar}
+                      data-kind={bar.kind}
                       data-tone={bar.overdue ? 'warn' : 'neutral'}
                       data-starts-before={bar.startsBefore || undefined}
                       data-ends-after={bar.endsAfter || undefined}
@@ -125,6 +126,18 @@ export function CalendarPage() {
                         width: `${bar.endPercent - bar.startPercent}%`,
                       }}
                     >
+                      {bar.overdue && (
+                        <>
+                          <Clock aria-hidden="true" className={styles.barIcon} />
+                          <span className="visually-hidden">{page.overdueText(bar)}</span>
+                        </>
+                      )}
+                      {bar.missingPhotos && (
+                        <>
+                          <Camera aria-hidden="true" className={styles.barIcon} />
+                          <span className="visually-hidden">{t('calendar.missingPhotos')}</span>
+                        </>
+                      )}
                       <span className={styles.barText}>{bar.customerName}</span>
                     </Link>
                   ))}

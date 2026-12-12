@@ -13,7 +13,8 @@
     "active": "Đang dùng",
     "inactive": "Ngừng dùng",
     "activeOf": "Đang dùng: {name}",
-    "editOf": "Sửa {name}"
+    "editOf": "Sửa {name}",
+    "checkFields": "Chưa lưu được: hãy xem các ô báo lỗi."
   },
   "nav": {
     "label": "Điều hướng chính",
@@ -25,7 +26,8 @@
     "users": "Người dùng",
     "settings": "Cài đặt",
     "more": "Thêm",
-    "moreLabel": "Các mục khác"
+    "moreLabel": "Các mục khác",
+    "contracts": "Hợp đồng"
   },
   "shell": {
     "skipToContent": "Bỏ qua tới nội dung",
@@ -102,7 +104,13 @@
     "DISTANCE_UNAVAILABLE": "Chưa tính được quãng đường. Hãy nhập số km.",
     "ADDRESS_NOT_FOUND": "Không tìm thấy đường tới địa chỉ này. Kiểm tra địa chỉ hoặc nhập số km.",
     "NETWORK": "Không kết nối được máy chủ. Kiểm tra mạng rồi thử lại.",
-    "UNKNOWN": "Đã có lỗi. Hãy thử lại."
+    "UNKNOWN": "Đã có lỗi. Hãy thử lại.",
+    "CONFLICT_PAPER_NUMBER_TAKEN": "Số hợp đồng này đã được nhập.",
+    "CUSTOMER_DOCUMENT_REQUIRED": "Hợp đồng cần hộ chiếu hoặc CCCD của khách.",
+    "ADJUSTMENT_REASON_REQUIRED": "Số trên giấy khác giá niêm yết: hãy ghi lý do.",
+    "UNLICENSED_NOT_ACKNOWLEDGED": "Có người lái không đủ bằng: cần khách ký cam kết.",
+    "PHOTO_INVALID": "Tệp này không phải ảnh JPEG. Hãy chụp lại.",
+    "PHOTO_TOO_LARGE": "Ảnh quá lớn. Hãy chụp lại."
   },
   "validation": {
     "tooShort": "Cần ít nhất {minimum} ký tự.",
@@ -136,7 +144,14 @@
     "holdTooLong": "Một đơn giữ dài tối đa 366 ngày.",
     "calendarRangeEmpty": "Khoảng thời gian trống.",
     "calendarRangeTooLong": "Lịch chỉ xem được tối đa 62 ngày một lần.",
-    "estimateMismatch": "Quãng đường đã tính không còn khớp với đơn này. Hãy tính lại, hoặc lưu lại để dùng số km đang có."
+    "estimateMismatch": "Quãng đường đã tính không còn khớp với đơn này. Hãy tính lại, hoặc lưu lại để dùng số km đang có.",
+    "paperNumberEmpty": "Số hợp đồng cần có chữ hoặc số.",
+    "driversRepeated": "Mỗi người lái chỉ chọn một lần.",
+    "driverNotOfCustomer": "Người lái phải là người lái của khách này.",
+    "foreignAmountCents": "Tối đa 2 chữ số thập phân.",
+    "paymentTooHigh": "Không thu nhiều hơn tiền thuê ghi trên giấy.",
+    "currencyCode": "Ghi mã 3 chữ cái, ví dụ USD.",
+    "onlyModelPhotosHide": "Chỉ ẩn được ảnh dòng xe."
   },
   "forbidden": {
     "title": "Không có quyền",
@@ -298,7 +313,18 @@
     "editVehicleTitle": "Sửa xe",
     "vehicleSaved": "Đã lưu xe {plate}.",
     "vehicleNotFound": "Không tìm thấy xe này.",
-    "previewDaysHeader": "Thời gian thuê"
+    "previewDaysHeader": "Thời gian thuê",
+    "photos": {
+      "title": "Ảnh",
+      "hint": "Ảnh đầu tiên đang hiện là ảnh bìa trên trang web.",
+      "add": "Thêm ảnh",
+      "alt": "{name}, ảnh {n}",
+      "hide": "Ẩn khỏi trang web",
+      "hidden": "Đã ẩn",
+      "cover": "Ảnh bìa",
+      "empty": "Chưa có ảnh nào.",
+      "saved": "Đã ẩn ảnh."
+    }
   },
   "customers": {
     "title": "Khách",
@@ -330,7 +356,9 @@
     "emergencyContact": "Người liên hệ khẩn cấp",
     "emergencyContactHint": "Tên và số điện thoại.",
     "saved": "Đã lưu khách {name}.",
-    "holds": "Đơn giữ của khách"
+    "holds": "Đơn giữ của khách",
+    "rentalCount": "Đã thuê {count, plural, =0 {chưa lần nào} other {# lần}}",
+    "contracts": "Hợp đồng của khách"
   },
   "drivers": {
     "title": "Người lái",
@@ -432,7 +460,8 @@
       "CONVERTED": "Đơn đã thành hợp đồng",
       "HELD": "Đang giữ"
     },
-    "noCancelReason": "Không ghi lý do."
+    "noCancelReason": "Không ghi lý do.",
+    "conflictContract": "{name} đang thuê xe: {range}"
   },
   "calendar": {
     "title": "Lịch xe",
@@ -443,6 +472,157 @@
     "days": "Các ngày trong tuần",
     "holdOn": "Giữ xe ngày {date}",
     "noVehicles": "Chưa có xe",
-    "addVehicle": "Thêm xe ở trang Xe"
+    "addVehicle": "Thêm xe ở trang Xe",
+    "missingPhotos": "Thiếu ảnh"
+  },
+  "photos": {
+    "compressing": "Đang nén ảnh…",
+    "unreadable": "Không đọc được ảnh này. Hãy chụp lại.",
+    "kinds": {
+      "CONTRACT_PAGE": "Các mặt hợp đồng",
+      "IDENTITY_DOCUMENT": "Hộ chiếu hoặc CCCD",
+      "VEHICLE_FRONT": "Xe phía trước",
+      "VEHICLE_REAR": "Xe phía sau",
+      "VEHICLE_LEFT": "Xe bên trái",
+      "VEHICLE_RIGHT": "Xe bên phải",
+      "ODOMETER": "Đồng hồ km",
+      "DRIVER_LICENSE": "Bằng lái hoặc IDP",
+      "BIKE_MODEL": "Ảnh dòng xe"
+    },
+    "viewTitle": "{kind}, ảnh {n}",
+    "open": "Mở ảnh {n}"
+  },
+  "contracts": {
+    "title": "Hợp đồng",
+    "subtitle": "Xe đang cho thuê, xe trả sớm nhất ở trên.",
+    "create": "Lập hợp đồng",
+    "createTitle": "Lập hợp đồng",
+    "fromHold": "Lập hợp đồng",
+    "back": "Về danh sách hợp đồng",
+    "empty": "Chưa có xe nào đang cho thuê.",
+    "tabs": {
+      "ACTIVE": "Đang thuê"
+    },
+    "number": "Số {number}",
+    "overdue": "Quá giờ trả",
+    "missingPhotos": "Thiếu ảnh ({count})",
+    "unlicensed": "Người lái không đủ bằng",
+    "forCustomer": "Hợp đồng của {name}",
+    "allCustomers": "Xem mọi khách",
+    "paperCard": "Số hợp đồng",
+    "paperNumber": "Số hợp đồng",
+    "paperNumberHint": "Số in sẵn trên tờ hợp đồng giấy.",
+    "customerCard": "Bên thuê",
+    "documentNeeded": "Hợp đồng cần hộ chiếu hoặc CCCD của khách.",
+    "saveDocument": "Lưu giấy tờ",
+    "documentSaved": "Đã lưu giấy tờ của {name}.",
+    "driversCard": "Người lái",
+    "driversHint": "Chọn những người sẽ lái xe này.",
+    "noDrivers": "Khách chưa có người lái nào. Thêm người lái bên dưới.",
+    "pickDrivers": "Chọn ít nhất một người lái.",
+    "timeCard": "Xe và giờ",
+    "returnAt": "Giờ trả dự kiến",
+    "deliveryCard": "Giao xe",
+    "moneyCard": "Tiền thuê",
+    "listedRent": "Giá thuê niêm yết",
+    "paperRent": "Tiền thuê ghi trên giấy",
+    "listedDeliveryFee": "Phí giao niêm yết",
+    "paperDeliveryFee": "Phí giao ghi trên giấy",
+    "listedNeedsTimes": "Chọn xe và giờ để A2 tính giá niêm yết.",
+    "reasonDiscount": "Lý do giảm giá",
+    "reasonSurcharge": "Lý do phụ thu",
+    "reasonBoth": "Lý do giảm giá, phụ thu",
+    "reasonRequired": "Số trên giấy khác giá niêm yết: hãy ghi lý do.",
+    "adjustment": "{kind, select, DISCOUNT {Giảm} other {Thu thêm}} {amount, number} đ {line, select, RENT {tiền thuê} other {phí giao}}",
+    "paymentCard": "Thu lúc giao xe",
+    "rentPaid": "Tiền thuê thu ngay",
+    "firstPeriodHint": "Thuê từ {days} ngày: thu trước kỳ {days} ngày đầu. Các kỳ sau thu ở trang hợp đồng.",
+    "deliveryPaidNote": "Phí giao thu đủ lúc giao xe.",
+    "method": "Hình thức",
+    "methods": {
+      "CASH": "Tiền mặt",
+      "TRANSFER": "Chuyển khoản"
+    },
+    "foreignOn": "Khách trả bằng ngoại tệ",
+    "foreignCurrency": "Loại tiền",
+    "foreignCurrencyHint": "Mã 3 chữ cái, ví dụ USD, EUR.",
+    "foreignAmount": "Số ngoại tệ đã nhận",
+    "depositCard": "Tiền cọc",
+    "deposit": "Tiền cọc",
+    "depositMethod": "Hình thức nhận cọc",
+    "guarantee": "Đảm bảo: ảnh giấy tờ + tiền cọc.",
+    "handoverCard": "Biên bản giao xe",
+    "odometer": "Số km lúc giao",
+    "fuel": "Mức xăng",
+    "battery": "Mức pin",
+    "fuelLevels": {
+      "0": "Hết",
+      "25": "¼",
+      "50": "½",
+      "75": "¾",
+      "100": "Đầy"
+    },
+    "helmets": "Số mũ bảo hiểm",
+    "raincoats": "Số áo mưa",
+    "registrationCopy": "Có bản sao đăng ký xe",
+    "undertakingCard": "Cam kết của người lái",
+    "unlicensedRider": "{held, select, NONE {{name} không có bằng lái} other {{name} có bằng {held}}}, xe này cần bằng {needed} trở lên.",
+    "unlicensedAcknowledged": "Khách đã ký cam kết tự chịu trách nhiệm",
+    "unlicensedRequired": "Cần khách ký cam kết trước khi lưu.",
+    "noteCard": "Ghi chú",
+    "note": "Ghi chú",
+    "submit": "Lưu hợp đồng",
+    "saveAnyway": "Vẫn lập hợp đồng",
+    "created": "Đã lưu hợp đồng của {name}.",
+    "notFound": "Không tìm thấy hợp đồng này.",
+    "page": {
+      "info": "Thông tin hợp đồng",
+      "period": "Thời gian thuê",
+      "riders": "Người lái",
+      "location": "Cơ sở",
+      "deliveryTo": "Giao tới {address}, {km, number} km",
+      "noDelivery": "Khách nhận xe tại tiệm",
+      "createdBy": "Lập bởi {name}",
+      "photosCard": "Ảnh bắt buộc",
+      "photosHint": "Đủ các ảnh dưới đây thì hợp đồng mới hoàn tất.",
+      "photoMissing": "Chưa có",
+      "photoCount": "{count} ảnh",
+      "pendingCount": "{count} ảnh chờ gửi",
+      "sending": "Đang gửi ảnh…",
+      "waiting": "Còn {count} ảnh chưa gửi. Giữ trang này mở cho tới khi gửi xong.",
+      "failed": "Ảnh không gửi được: {reason}",
+      "discard": "Bỏ ảnh",
+      "licencePhotos": "Ảnh bằng lái (nếu có)",
+      "moneyCard": "Tiền",
+      "listedRent": "Giá thuê niêm yết",
+      "paperRent": "Tiền thuê trên giấy",
+      "listedDeliveryFee": "Phí giao niêm yết",
+      "paperDeliveryFee": "Phí giao trên giấy",
+      "adjustmentWithReason": "{line}: {reason}",
+      "payments": "Đã thu",
+      "paymentOf": "{category, select, RENT {Tiền thuê} other {Phí giao}} · {method, select, CASH {tiền mặt} other {chuyển khoản}}",
+      "paymentMeta": "{time} · {name}",
+      "foreign": "Nhận {amount, number} {currency}",
+      "deposit": "Tiền cọc",
+      "depositOf": "{amount, number} đ · {method, select, CASH {tiền mặt} other {chuyển khoản}}",
+      "recordPayment": "Thu tiền",
+      "paymentTitle": "Thu thêm tiền thuê",
+      "amount": "Số tiền",
+      "paymentNote": "Ghi chú",
+      "paymentNoteHint": "Ví dụ: kỳ 30 ngày thứ hai.",
+      "savePayment": "Ghi khoản thu",
+      "paymentSaved": "Đã ghi khoản thu.",
+      "correct": "Sửa chỗ nhập sai",
+      "correctTitle": "Sửa chỗ nhập sai",
+      "correctHint": "Giờ, xe và tiền không sửa ở đây: đó là phụ lục.",
+      "saveCorrection": "Lưu chỗ sửa",
+      "corrected": "Đã lưu chỗ sửa.",
+      "sameGuest": "Thêm xe cho cùng khách",
+      "handoverCard": "Biên bản giao xe",
+      "items": "{helmets} mũ, {raincoats} áo mưa{copy, select, yes {, có bản sao đăng ký} other {}}",
+      "km": "{km, number} km",
+      "itemsGiven": "Đồ giao kèm",
+      "sendNow": "Gửi ngay"
+    }
   }
 }

@@ -45,7 +45,7 @@ function serve() {
       });
     }),
     http.get(apiUrl('/customers/:id'), () =>
-      HttpResponse.json({ ...customerFixture(), drivers: [] }),
+      HttpResponse.json({ ...customerFixture(), drivers: [], rentalCount: 0 }),
     ),
   );
   return asked;

@@ -20,6 +20,8 @@ import {
 } from './modules/auth/login-throttle';
 import { CaslModule } from './modules/authz/casl.module';
 import { CustomersModule } from './modules/customers/customers.module';
+import { ContractsModule } from './modules/contracts/contracts.module';
+import { PhotosModule } from './modules/photos/photos.module';
 import { DeliveryModule } from './modules/delivery/delivery.module';
 import { FeeItemsModule } from './modules/fee-items/fee-items.module';
 import { FleetModule } from './modules/fleet/fleet.module';
@@ -69,6 +71,8 @@ import { LoggingModule } from './observability/logging.module';
     SettingsModule,
     FleetModule,
     CustomersModule,
+    ContractsModule,
+    PhotosModule,
     HoldsModule,
     DeliveryModule,
   ],

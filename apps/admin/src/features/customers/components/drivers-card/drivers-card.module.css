@@ -39,30 +39,6 @@
   font-size: var(--font-size-sm);
 }
 
-.form {
-  margin-top: var(--space-16);
-}
-
-.fieldset {
-  display: grid;
-  gap: var(--space-16);
-  margin: 0;
-  padding: 0;
-  border: 0;
-}
-
-.legend {
-  margin-bottom: var(--space-12);
-  font-weight: var(--font-weight-semibold);
-}
-
-.fields {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, calc(var(--size-card-min) / 1.4)), 1fr));
-  gap: var(--space-16);
-  align-items: start;
-}
-
 .actions {
   display: flex;
   flex-wrap: wrap;

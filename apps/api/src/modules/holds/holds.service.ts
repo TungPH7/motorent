@@ -11,20 +11,22 @@ import {
   type HoldListResponse,
 } from '@motorent/contracts/holds';
 import { Clock } from '../../common/clock/clock';
+import { contractBusyUntil, findConflicts } from '../../common/schedule/find-conflicts';
 import { notFound } from '../../common/errors/http-errors';
 import { PrismaService } from '../../database/prisma.service';
 import { lockHold, lockVehicle } from '../../database/reference-locks';
 import type { Prisma } from '../../generated/prisma/client';
 import { AuditService } from '../audit/audit.service';
+import { citedDistance } from '../../common/schedule/cited-distance';
+import { photoKindsByContract } from '../../common/schedule/photo-kinds-by-contract';
 import {
-  citedDistance,
-  findConflicts,
-  HOLD_INCLUDE,
   holdClosed,
   scheduleConflict,
-  toHold,
   vehicleInactive,
-} from './schedule.rules';
+} from '../../common/schedule/schedule-errors';
+import { contractIsOverdue } from '@motorent/contracts/contracts';
+import { missingPhotoKinds } from '@motorent/contracts/photos';
+import { HOLD_INCLUDE, toHold } from './schedule.rules';
 
 /** Cancelled or converted holds only grow; the list shows the latest of them. */
 const CLOSED_HOLDS_LIMIT = 50;
@@ -66,12 +68,17 @@ export class HoldsService {
       select: { id: true },
     });
     if (!vehicle) throw notFound('No such vehicle.');
-    const conflicts = await findConflicts(this.prisma, {
-      vehicleId: input.vehicleId,
-      pickupAt: new Date(input.pickupAt),
-      returnAt: new Date(input.returnAt),
-      excludeHoldId: input.holdId,
-    });
+    const conflicts = await findConflicts(
+      this.prisma,
+      {
+        vehicleId: input.vehicleId,
+        pickupAt: new Date(input.pickupAt),
+        returnAt: new Date(input.returnAt),
+        excludeHoldId: input.holdId,
+        excludeContractId: null,
+      },
+      this.clock.now(),
+    );
     return { conflicts };
   }
 
@@ -143,10 +150,15 @@ export class HoldsService {
     });
   }
 
-  /** Every bike in use, and what holds each of them over the window. */
+  /**
+   * Every bike in use, and what holds or rents each of them over the window. A late rental shows
+   * while the bike is out, even when its expected return is before the window.
+   */
   async calendar(query: CalendarQuery): Promise<CalendarResponse> {
     const now = this.clock.now();
-    const [vehicles, holds] = await Promise.all([
+    const from = new Date(query.from);
+    const to = new Date(query.to);
+    const [vehicles, holds, contracts] = await Promise.all([
       this.prisma.vehicle.findMany({
         where: { isActive: true },
         orderBy: { createdAt: 'asc' },
@@ -161,13 +173,23 @@ export class HoldsService {
         where: {
           status: 'HELD',
           vehicle: { isActive: true },
-          pickupAt: { lt: new Date(query.to) },
-          returnAt: { gt: new Date(query.from) },
+          pickupAt: { lt: to },
+          returnAt: { gt: from },
         },
         include: { customer: { select: { fullName: true } } },
         orderBy: { pickupAt: 'asc' },
       }),
+      this.prisma.contract.findMany({
+        where: { status: 'ACTIVE', vehicle: { isActive: true }, pickupAt: { lt: to } },
+        include: { customer: { select: { fullName: true } } },
+        orderBy: { pickupAt: 'asc' },
+      }),
     ]);
+    const shown = contracts.filter((contract) => contractBusyUntil(contract.returnAt, now) > from);
+    const photoKinds = await photoKindsByContract(
+      this.prisma,
+      shown.map((contract) => contract.id),
+    );
     return {
       vehicles: vehicles.map((vehicle) => ({
         id: vehicle.id,
@@ -175,18 +197,33 @@ export class HoldsService {
         bikeModelName: vehicle.bikeModel.name,
         technicalStatus: vehicle.technicalStatus,
       })),
-      entries: holds.map((hold) => {
-        const pickupAt = hold.pickupAt.toISOString();
-        return {
-          kind: 'HOLD' as const,
-          holdId: hold.id,
-          vehicleId: hold.vehicleId,
-          customerName: hold.customer.fullName,
-          pickupAt,
-          returnAt: hold.returnAt.toISOString(),
-          overdue: holdIsOverdue({ status: hold.status, pickupAt }, now),
-        };
-      }),
+      entries: [
+        ...holds.map((hold) => {
+          const pickupAt = hold.pickupAt.toISOString();
+          return {
+            kind: 'HOLD' as const,
+            holdId: hold.id,
+            vehicleId: hold.vehicleId,
+            customerName: hold.customer.fullName,
+            pickupAt,
+            returnAt: hold.returnAt.toISOString(),
+            overdue: holdIsOverdue({ status: hold.status, pickupAt }, now),
+          };
+        }),
+        ...shown.map((contract) => {
+          const returnAt = contract.returnAt.toISOString();
+          return {
+            kind: 'CONTRACT' as const,
+            contractId: contract.id,
+            vehicleId: contract.vehicleId,
+            customerName: contract.customer.fullName,
+            pickupAt: contract.pickupAt.toISOString(),
+            returnAt,
+            overdue: contractIsOverdue({ status: contract.status, returnAt }, now),
+            missingPhotos: missingPhotoKinds(photoKinds.get(contract.id) ?? []).length > 0,
+          };
+        }),
+      ],
     };
   }
 
@@ -215,12 +252,17 @@ export class HoldsService {
     });
     if (!customer) throw notFound('No such customer.');
     const routedDistanceMeters = await citedDistance(tx, input.delivery, vehicle.locationId);
-    const conflicts = await findConflicts(tx, {
-      vehicleId: input.vehicleId,
-      pickupAt: new Date(input.pickupAt),
-      returnAt: new Date(input.returnAt),
-      excludeHoldId: holdId,
-    });
+    const conflicts = await findConflicts(
+      tx,
+      {
+        vehicleId: input.vehicleId,
+        pickupAt: new Date(input.pickupAt),
+        returnAt: new Date(input.returnAt),
+        excludeHoldId: holdId,
+        excludeContractId: null,
+      },
+      this.clock.now(),
+    );
     if (conflicts.length > 0 && !input.acknowledgeConflicts) throw scheduleConflict();
     return routedDistanceMeters;
   }
