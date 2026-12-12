@@ -1,5 +1,10 @@
 import { ConflictException, UnprocessableEntityException } from '@nestjs/common';
-import { contractIsOverdue, rentDueVnd, type Contract } from '@motorent/contracts/contracts';
+import {
+  contractIsOverdue,
+  licenseCovers,
+  rentDueVnd,
+  type Contract,
+} from '@motorent/contracts/contracts';
 import { ERROR_CODES } from '@motorent/contracts/errors';
 import { holdDurationMinutes } from '@motorent/contracts/holds';
 import { missingPhotoKinds } from '@motorent/contracts/photos';
@@ -284,4 +289,49 @@ export function paymentTooHigh(): UnprocessableEntityException {
     message: 'More rent taken than the paper says.',
     errors: [{ field: 'payment.rentVnd', message: 'paymentTooHigh' }],
   });
+}
+
+/** 422 at one field, with the code as its message: the form shows it there. */
+function refusedAt(code: string, field: string, message: string): UnprocessableEntityException {
+  return new UnprocessableEntityException({ code, message, errors: [{ field, message: code }] });
+}
+
+export const extensionNotLater = () =>
+  refusedAt(ERROR_CODES.EXTENSION_NOT_LATER, 'newReturnAt', 'The new return is not later.');
+
+export const swapSameVehicle = () =>
+  refusedAt(ERROR_CODES.SWAP_SAME_VEHICLE, 'toVehicleId', 'The guest already has this bike.');
+
+export const swapVehicleInactive = () =>
+  refusedAt(ERROR_CODES.REFERENCE_INACTIVE, 'toVehicleId', 'The vehicle is no longer in use.');
+
+export const timeOutOfRange = (field: string) =>
+  refusedAt(
+    ERROR_CODES.TIME_OUT_OF_RANGE,
+    field,
+    'The time is before the bike was handed over, or after now.',
+  );
+
+export const odometerBelowHandover = (field: string) =>
+  refusedAt(
+    ERROR_CODES.ODOMETER_BELOW_HANDOVER,
+    field,
+    'The odometer reads less than when the bike was handed over.',
+  );
+
+/** The riders named must be the guest's; those without the licence the model needs are listed. */
+export async function ridersLacking(
+  tx: Prisma.TransactionClient,
+  customerId: string,
+  driverIds: readonly string[],
+  required: Parameters<typeof licenseCovers>[1],
+): Promise<string[]> {
+  const drivers = await tx.driver.findMany({
+    where: { id: { in: [...driverIds] }, customerId },
+    select: { id: true, licenseClass: true },
+  });
+  if (drivers.length !== driverIds.length) throw driversNotOfCustomer();
+  return drivers
+    .filter((driver) => !licenseCovers(driver.licenseClass, required))
+    .map((driver) => driver.id);
 }

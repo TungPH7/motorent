@@ -34,9 +34,9 @@ import {
   contractNotActive,
   firstVehicleId,
   customerDocumentRequired,
-  driversNotOfCustomer,
   paperNumberTaken,
   paymentTooHigh,
+  ridersLacking,
   toContract,
   unlicensedNotAcknowledged,
 } from './contracts.rules';
@@ -270,7 +270,10 @@ export class ContractsService {
     }
   }
 
-  /** Corrects what was mistyped; never the schedule or the money (§6.3.4). Logged before and after. */
+  /**
+   * Corrects what was mistyped, the paper amounts and the deposit included (§6.3.4); never the
+   * schedule or the bike, which addenda change. Logged before and after.
+   */
   async update(actorId: string, id: string, input: UpdateContractRequest): Promise<Contract> {
     try {
       return await this.prisma.$transaction(async (tx) => {
@@ -409,7 +412,8 @@ export class ContractsService {
     });
   }
 
-  private async read(db: Prisma.TransactionClient, id: string): Promise<Contract> {
+  /** One contract as the api answers it, read inside the caller's transaction. */
+  async read(db: Prisma.TransactionClient, id: string): Promise<Contract> {
     const row = await db.contract.findUnique({ where: { id }, include: CONTRACT_INCLUDE });
     if (!row) throw notFound('No such contract.');
     const kinds = await contractPhotoKinds(db, [row]);
@@ -423,16 +427,7 @@ export class ContractsService {
     driverIds: readonly string[],
     required: Parameters<typeof licenseCovers>[1],
   ): Promise<CheckedRiders> {
-    const drivers = await tx.driver.findMany({
-      where: { id: { in: [...driverIds] }, customerId },
-      select: { id: true, licenseClass: true },
-    });
-    if (drivers.length !== driverIds.length) throw driversNotOfCustomer();
-    return {
-      lackingIds: drivers
-        .filter((driver) => !licenseCovers(driver.licenseClass, required))
-        .map((driver) => driver.id),
-    };
+    return { lackingIds: await ridersLacking(tx, customerId, driverIds, required) };
   }
 
   private async findByRequestId(requestId: string): Promise<Contract | null> {

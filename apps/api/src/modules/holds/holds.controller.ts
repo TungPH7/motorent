@@ -9,7 +9,7 @@ import {
   type CancelHoldRequest,
   type CreateHoldRequest,
   type Hold,
-  type HoldCheckRequest,
+  type ParsedHoldCheckRequest,
   type HoldCheckResponse,
   type HoldListQuery,
   type HoldListResponse,
@@ -41,9 +41,12 @@ export class HoldsController {
   @Post('check')
   @HttpCode(200)
   @CheckPolicies((ability) => ability.can(Action.Read, 'Hold'))
-  @ApiOperation({ summary: 'What would clash with holding this bike over this time.' })
+  @ApiOperation({
+    summary:
+      'What would clash with holding this bike over this time; the hold or contract named never clashes with itself.',
+  })
   check(
-    @Body(new ZodValidationPipe(holdCheckRequestSchema)) body: HoldCheckRequest,
+    @Body(new ZodValidationPipe(holdCheckRequestSchema)) body: ParsedHoldCheckRequest,
   ): Promise<HoldCheckResponse> {
     return this.holds.check(body);
   }

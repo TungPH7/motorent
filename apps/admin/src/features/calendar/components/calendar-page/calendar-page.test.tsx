@@ -60,6 +60,8 @@ function serve({ vehicles = true } = {}) {
             returnAt: at(from, -24),
             overdue: true,
             missingPhotos: true,
+            returned: false,
+            segment: 0,
           },
           {
             kind: 'HOLD',

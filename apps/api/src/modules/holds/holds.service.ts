@@ -5,13 +5,13 @@ import {
   type CancelHoldRequest,
   type CreateHoldRequest,
   type Hold,
-  type HoldCheckRequest,
+  type ParsedHoldCheckRequest,
   type HoldCheckResponse,
   type HoldListQuery,
   type HoldListResponse,
 } from '@motorent/contracts/holds';
 import { Clock } from '../../common/clock/clock';
-import { contractBusyUntil, findConflicts } from '../../common/schedule/find-conflicts';
+import { findConflicts, rentalSegments, shownUntil } from '../../common/schedule/find-conflicts';
 import { notFound } from '../../common/errors/http-errors';
 import { PrismaService } from '../../database/prisma.service';
 import { lockHold, lockVehicle } from '../../database/reference-locks';
@@ -62,7 +62,7 @@ export class HoldsService {
   }
 
   /** What would clash with a hold over this time, for the warning A2 shows before saving. */
-  async check(input: HoldCheckRequest): Promise<HoldCheckResponse> {
+  async check(input: ParsedHoldCheckRequest): Promise<HoldCheckResponse> {
     const vehicle = await this.prisma.vehicle.findUnique({
       where: { id: input.vehicleId },
       select: { id: true },
@@ -75,7 +75,7 @@ export class HoldsService {
         pickupAt: new Date(input.pickupAt),
         returnAt: new Date(input.returnAt),
         excludeHoldId: input.holdId,
-        excludeContractId: null,
+        excludeContractId: input.contractId,
       },
       this.clock.now(),
     );
@@ -180,17 +180,37 @@ export class HoldsService {
         orderBy: { pickupAt: 'asc' },
       }),
       this.prisma.contract.findMany({
-        where: { status: 'ACTIVE', vehicle: { isActive: true }, pickupAt: { lt: to } },
-        include: { customer: { select: { fullName: true } } },
+        where: { status: 'ACTIVE', pickupAt: { lt: to } },
+        include: {
+          customer: { select: { fullName: true } },
+          swaps: {
+            select: { swappedAt: true, fromVehicleId: true, toVehicleId: true },
+            orderBy: { swappedAt: 'asc' },
+          },
+        },
         orderBy: { pickupAt: 'asc' },
       }),
     ]);
-    const shown = contracts.filter((contract) => contractBusyUntil(contract.returnAt, now) > from);
-    const photoKinds = await photoKindsByOwner(
-      this.prisma,
-      'CONTRACT',
-      shown.map((contract) => contract.id),
+    const active = new Set(vehicles.map((vehicle) => vehicle.id));
+    // One entry per bike of a rental: a swap ends the old bike's part and starts the new one's.
+    const segments = contracts.flatMap((contract) => {
+      const parts = rentalSegments(contract, now);
+      return parts.map((segment, index) => ({
+        contract,
+        segment,
+        index,
+        isLast: index === parts.length - 1,
+      }));
+    });
+    const shown = segments.filter(
+      ({ segment }) =>
+        active.has(segment.vehicleId) &&
+        Date.parse(segment.from) < to.getTime() &&
+        Date.parse(segment.until) > from.getTime(),
     );
+    const photoKinds = await photoKindsByOwner(this.prisma, 'CONTRACT', [
+      ...new Set(shown.map(({ contract }) => contract.id)),
+    ]);
     return {
       vehicles: vehicles.map((vehicle) => ({
         id: vehicle.id,
@@ -211,20 +231,24 @@ export class HoldsService {
             overdue: holdIsOverdue({ status: hold.status, pickupAt }, now),
           };
         }),
-        ...shown.map((contract) => {
-          const returnAt = contract.returnAt.toISOString();
-          return {
-            kind: 'CONTRACT' as const,
-            contractId: contract.id,
-            vehicleId: contract.vehicleId,
-            customerName: contract.customer.fullName,
-            pickupAt: contract.pickupAt.toISOString(),
-            returnAt,
-            overdue: contractIsOverdue({ status: contract.status, returnAt }, now),
-            missingPhotos:
-              missingPhotoKinds('CONTRACT', photoKinds.get(contract.id) ?? []).length > 0,
-          };
-        }),
+        ...shown.map(({ contract, segment, index, isLast }) => ({
+          kind: 'CONTRACT' as const,
+          contractId: contract.id,
+          vehicleId: segment.vehicleId,
+          customerName: contract.customer.fullName,
+          pickupAt: segment.from,
+          returnAt: shownUntil(segment, isLast, contract.returnAt),
+          overdue:
+            isLast &&
+            contractIsOverdue(
+              { status: contract.status, returnAt: contract.returnAt.toISOString() },
+              now,
+            ),
+          missingPhotos:
+            missingPhotoKinds('CONTRACT', photoKinds.get(contract.id) ?? []).length > 0,
+          returned: false,
+          segment: index,
+        })),
       ],
     };
   }

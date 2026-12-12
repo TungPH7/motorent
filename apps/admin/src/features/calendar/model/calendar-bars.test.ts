@@ -87,6 +87,8 @@ describe('calendarBars', () => {
       returnAt: '2026-12-19T02:00:00.000Z',
       overdue: true,
       missingPhotos: true,
+      returned: false,
+      segment: 0,
     };
     const now = Date.parse('2026-12-21T02:00:00.000Z');
     const bars = calendarBars([late, entry()], WINDOW, now);
