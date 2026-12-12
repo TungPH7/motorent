@@ -1,0 +1,71 @@
+import type { CalendarEntry } from '@motorent/contracts/calendar';
+import { describe, expect, it } from 'vitest';
+import { calendarBars } from './calendar-bars';
+
+// 20/12 00:00 to 27/12 00:00 on the shop's clock (UTC+7).
+const WINDOW = {
+  start: Date.parse('2026-12-19T17:00:00.000Z'),
+  end: Date.parse('2026-12-26T17:00:00.000Z'),
+};
+
+function entry(overrides: Partial<CalendarEntry> = {}): CalendarEntry {
+  return {
+    kind: 'HOLD',
+    holdId: 'hold-1',
+    vehicleId: 'vehicle-1',
+    customerName: 'Jane Smith',
+    pickupAt: '2026-12-20T02:00:00.000Z',
+    returnAt: '2026-12-23T02:00:00.000Z',
+    overdue: false,
+    ...overrides,
+  };
+}
+
+describe('calendarBars', () => {
+  it('places a hold by its share of the week', () => {
+    const [bar] = calendarBars([entry()], WINDOW);
+    expect(bar?.startPercent).toBeCloseTo(5.36, 2);
+    expect(bar?.endPercent).toBeCloseTo(48.21, 2);
+    expect(bar).toMatchObject({
+      holdId: 'hold-1',
+      vehicleId: 'vehicle-1',
+      customerName: 'Jane Smith',
+      startsBefore: false,
+      endsAfter: false,
+      overdue: false,
+      row: 0,
+    });
+  });
+
+  it('cuts a hold that started before the week at its first day', () => {
+    const [bar] = calendarBars([entry({ pickupAt: '2026-12-18T02:00:00.000Z' })], WINDOW);
+    expect(bar).toMatchObject({ startPercent: 0, startsBefore: true });
+  });
+
+  it('cuts a hold that runs past the week at its last day', () => {
+    const [bar] = calendarBars([entry({ returnAt: '2027-01-02T02:00:00.000Z' })], WINDOW);
+    expect(bar).toMatchObject({ endPercent: 100, endsAfter: true });
+  });
+
+  it('puts holds that overlap on one bike (a clash staff accepted) on separate rows', () => {
+    const bars = calendarBars(
+      [
+        entry(),
+        entry({ holdId: 'hold-2', pickupAt: '2026-12-21T02:00:00.000Z' }),
+        entry({
+          holdId: 'hold-3',
+          pickupAt: '2026-12-23T02:00:00.000Z',
+          returnAt: '2026-12-24T02:00:00.000Z',
+        }),
+        entry({ holdId: 'hold-4', vehicleId: 'vehicle-2' }),
+      ],
+      WINDOW,
+    );
+    expect(bars.map((bar) => [bar.holdId, bar.row])).toEqual([
+      ['hold-1', 0],
+      ['hold-2', 1],
+      ['hold-3', 0],
+      ['hold-4', 0],
+    ]);
+  });
+});

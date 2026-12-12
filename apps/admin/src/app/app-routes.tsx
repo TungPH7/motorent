@@ -1,6 +1,7 @@
 import { Navigate, Route, Routes } from 'react-router';
 import { LoginPage } from '~/features/auth/components/login-page/login-page';
 import { RequireAuth } from '~/features/auth/components/require-auth/require-auth';
+import { CalendarPage } from '~/features/calendar/components/calendar-page/calendar-page';
 import { CustomerFormPage } from '~/features/customers/components/customer-form-page/customer-form-page';
 import { CustomersPage } from '~/features/customers/components/customers-page/customers-page';
 import { HoldFormPage } from '~/features/holds/components/hold-form-page/hold-form-page';
@@ -25,6 +26,14 @@ export function AppRoutes() {
       <Route path="/login" element={<LoginPage />} />
       <Route element={<AuthenticatedLayout />}>
         <Route index element={<HomeRoute />} />
+        <Route
+          path="calendar"
+          element={
+            <RequireAuth>
+              <CalendarPage />
+            </RequireAuth>
+          }
+        />
         <Route
           path="holds"
           element={

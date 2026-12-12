@@ -43,6 +43,7 @@
   --color-good-fill: #74d192;
   --color-warn: #744e00;
   --color-warn-fill: #f5c463;
+  --color-on-warn: #3b2800;
   --color-bad: #a8302a;
   --color-bad-fill: #f28a80;
   --color-line: #14161e1a;
@@ -115,6 +116,10 @@
   --size-bottom-bar: 64px;
   /* Narrowest "more" list of the phone bar. */
   --size-more-menu: 200px;
+  --size-calendar-bar: 28px;
+  --size-calendar-bar-min: 12px;
+  /* A lane fits one bar row and its padding; more rows grow it. */
+  --size-calendar-lane: calc(var(--size-calendar-bar) + var(--space-6) * 2);
 
   /* Layout */
   --gap: 16px;
@@ -161,6 +166,7 @@ html[data-mode='dark'] {
   --color-good-fill: #5fc483;
   --color-warn: #f3cd7e;
   --color-warn-fill: #e4b759;
+  --color-on-warn: #3b2800;
   --color-bad: #f6a59c;
   --color-bad-fill: #e98278;
   --color-line: #ffffff1a;

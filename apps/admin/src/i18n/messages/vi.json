@@ -433,5 +433,16 @@
       "HELD": "Đang giữ"
     },
     "noCancelReason": "Không ghi lý do."
+  },
+  "calendar": {
+    "title": "Lịch xe",
+    "subtitle": "Xe nào đã có khách giữ trong tuần. Chạm chỗ trống để giữ xe ngày đó.",
+    "previousWeek": "Tuần trước",
+    "nextWeek": "Tuần sau",
+    "today": "Hôm nay",
+    "days": "Các ngày trong tuần",
+    "holdOn": "Giữ xe ngày {date}",
+    "noVehicles": "Chưa có xe",
+    "addVehicle": "Thêm xe ở trang Xe"
   }
 }

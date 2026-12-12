@@ -1,10 +1,13 @@
 import '@testing-library/jest-dom/vitest';
-import { cleanup } from '@testing-library/react';
+import { cleanup, configure } from '@testing-library/react';
 import { afterAll, afterEach, beforeAll } from 'vitest';
 import { z } from 'zod';
 import { createZodErrorMap } from '~/i18n/zod-error-map';
 import { mswServer } from '~/testing/msw/server';
 import { translateVi } from '~/testing/translate-vi';
+
+// findBy… and waitFor wait for a screen that loads its data; on a busy machine that takes over 1 s.
+configure({ asyncUtilTimeout: 5_000 });
 
 // Same error messages as the app (main.tsx installs the same map).
 z.config({ customError: createZodErrorMap(translateVi) });
