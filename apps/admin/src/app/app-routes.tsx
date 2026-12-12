@@ -6,6 +6,7 @@ import { ContractFormPage } from '~/features/contracts/components/contract-form-
 import { ContractPage } from '~/features/contracts/components/contract-page/contract-page';
 import { ContractsPage } from '~/features/contracts/components/contracts-page/contracts-page';
 import { ExtensionPage } from '~/features/contracts/components/extension-page/extension-page';
+import { ReturnPage } from '~/features/contracts/components/return-page/return-page';
 import { SwapPage } from '~/features/contracts/components/swap-page/swap-page';
 import { CustomerFormPage } from '~/features/customers/components/customer-form-page/customer-form-page';
 import { CustomersPage } from '~/features/customers/components/customers-page/customers-page';
@@ -92,6 +93,14 @@ export function AppRoutes() {
           element={
             <RequireAuth>
               <ExtensionPage />
+            </RequireAuth>
+          }
+        />
+        <Route
+          path="contracts/:id/return"
+          element={
+            <RequireAuth>
+              <ReturnPage />
             </RequireAuth>
           }
         />
