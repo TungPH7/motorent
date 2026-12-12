@@ -1,4 +1,4 @@
-import { Prisma } from '../generated/prisma/client';
+import { Prisma, type HoldStatus, type TechnicalStatus } from '../generated/prisma/client';
 
 interface ActiveFlag {
   isActive: boolean;
@@ -43,4 +43,39 @@ export function lockForRetire(
   id: string,
 ): Promise<ActiveFlag | null> {
   return lockRow(tx, table, id, 'FOR UPDATE');
+}
+
+/**
+ * Locks a vehicle before a hold is put on it, so two members of staff holding the same bike at once
+ * are checked one after the other and the second sees the first's hold.
+ */
+export async function lockVehicle(
+  tx: Prisma.TransactionClient,
+  vehicleId: string,
+): Promise<{ isActive: boolean; technicalStatus: TechnicalStatus; locationId: string } | null> {
+  const rows = await tx.$queryRaw<
+    { is_active: boolean; technical_status: TechnicalStatus; location_id: string }[]
+  >(
+    Prisma.sql`SELECT is_active, technical_status, location_id FROM vehicles WHERE id = ${vehicleId} FOR UPDATE`,
+  );
+  const row = rows[0];
+  return row
+    ? {
+        isActive: row.is_active,
+        technicalStatus: row.technical_status,
+        locationId: row.location_id,
+      }
+    : null;
+}
+
+/** Locks a hold before it changes, so an edit and a cancel never interleave. */
+export async function lockHold(
+  tx: Prisma.TransactionClient,
+  holdId: string,
+): Promise<{ status: HoldStatus } | null> {
+  const rows = await tx.$queryRaw<{ status: HoldStatus }[]>(
+    Prisma.sql`SELECT status FROM holds WHERE id = ${holdId} FOR UPDATE`,
+  );
+  const row = rows[0];
+  return row ? { status: row.status } : null;
 }

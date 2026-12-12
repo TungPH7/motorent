@@ -13,7 +13,7 @@ import { formResolver, type WithEmptyNumbers } from '~/lib/forms/form-resolver';
 import { errorMessage } from '~/lib/http/error-message';
 import { appendToList, replaceInList } from '~/lib/query/list-cache';
 import { feeItemsApi } from '../api/fee-items-api';
-import { FEE_ITEMS_QUERY_KEY } from './settings-query';
+import { FEE_ITEMS_QUERY_KEY } from '~/lib/settings/settings-query';
 
 export type FeeItemFormValues = WithEmptyNumbers<CreateFeeItemRequest>;
 

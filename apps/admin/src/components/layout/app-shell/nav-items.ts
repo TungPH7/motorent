@@ -1,18 +1,44 @@
 import type { Role } from '@motorent/contracts/roles';
-import { Bike, House, Settings, Users, type LucideIcon } from 'lucide-react';
+import {
+  Bike,
+  CalendarDays,
+  Contact,
+  House,
+  NotebookPen,
+  Settings,
+  Users,
+  type LucideIcon,
+} from 'lucide-react';
 
 export interface NavItem {
   to: string;
   /** Key under `nav` in the messages. */
-  labelKey: 'home' | 'fleet' | 'users' | 'settings';
+  labelKey: 'home' | 'calendar' | 'holds' | 'customers' | 'fleet' | 'users' | 'settings';
   icon: LucideIcon;
   allowed: readonly Role[];
+  /** On a phone: in the bottom bar (four at most), or in the "more" list. */
+  phone: 'bar' | 'more';
 }
 
-/** Main navigation, in order. Later plans add their screens here. */
+/** Main navigation, in order. Later plans add their screens here, most of them under "more". */
 export const NAV_ITEMS: readonly NavItem[] = [
-  { to: '/', labelKey: 'home', icon: House, allowed: ['OWNER', 'STAFF'] },
-  { to: '/fleet', labelKey: 'fleet', icon: Bike, allowed: ['OWNER', 'STAFF'] },
-  { to: '/users', labelKey: 'users', icon: Users, allowed: ['OWNER'] },
-  { to: '/settings', labelKey: 'settings', icon: Settings, allowed: ['OWNER'] },
+  { to: '/', labelKey: 'home', icon: House, allowed: ['OWNER', 'STAFF'], phone: 'bar' },
+  {
+    to: '/calendar',
+    labelKey: 'calendar',
+    icon: CalendarDays,
+    allowed: ['OWNER', 'STAFF'],
+    phone: 'bar',
+  },
+  { to: '/holds', labelKey: 'holds', icon: NotebookPen, allowed: ['OWNER', 'STAFF'], phone: 'bar' },
+  {
+    to: '/customers',
+    labelKey: 'customers',
+    icon: Contact,
+    allowed: ['OWNER', 'STAFF'],
+    phone: 'bar',
+  },
+  { to: '/fleet', labelKey: 'fleet', icon: Bike, allowed: ['OWNER', 'STAFF'], phone: 'more' },
+  { to: '/users', labelKey: 'users', icon: Users, allowed: ['OWNER'], phone: 'more' },
+  { to: '/settings', labelKey: 'settings', icon: Settings, allowed: ['OWNER'], phone: 'more' },
 ];

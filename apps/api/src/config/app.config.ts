@@ -13,6 +13,8 @@ export interface AppConfig {
   throttleTtl: number;
   throttleLimit: number;
   loginThrottleLimit: number;
+  /** Empty when the shop has no Google Routes key yet. */
+  googleRoutesApiKey: string;
 }
 
 /**
@@ -33,4 +35,5 @@ export const appConfig = registerAs('app', (): AppConfig => ({
   throttleTtl: Number(process.env.THROTTLE_TTL ?? 60_000),
   throttleLimit: Number(process.env.THROTTLE_LIMIT ?? 100),
   loginThrottleLimit: Number(process.env.LOGIN_THROTTLE_LIMIT ?? DEFAULT_LOGIN_THROTTLE_LIMIT),
+  googleRoutesApiKey: process.env.GOOGLE_ROUTES_API_KEY ?? '',
 }));

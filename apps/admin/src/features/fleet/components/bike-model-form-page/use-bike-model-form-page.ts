@@ -1,5 +1,5 @@
 import { useParams } from 'react-router';
-import { useFleet } from '../../model/fleet-query';
+import { useFleet } from '~/lib/fleet/fleet-query';
 
 /** /fleet/models/new adds a model; /fleet/models/:id edits one from the cached fleet. */
 export function useBikeModelFormPage() {

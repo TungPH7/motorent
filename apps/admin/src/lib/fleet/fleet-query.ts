@@ -1,6 +1,6 @@
 import type { BikeModel, FleetResponse, Vehicle } from '@motorent/contracts/fleet';
 import { useQuery, type QueryClient } from '@tanstack/react-query';
-import { fleetApi } from '../api/fleet-api';
+import { fleetApi } from './fleet-api';
 
 export const FLEET_QUERY_KEY = ['fleet'] as const;
 

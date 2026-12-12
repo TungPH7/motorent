@@ -19,8 +19,11 @@ import {
   LOGIN_THROTTLER,
 } from './modules/auth/login-throttle';
 import { CaslModule } from './modules/authz/casl.module';
+import { CustomersModule } from './modules/customers/customers.module';
+import { DeliveryModule } from './modules/delivery/delivery.module';
 import { FeeItemsModule } from './modules/fee-items/fee-items.module';
 import { FleetModule } from './modules/fleet/fleet.module';
+import { HoldsModule } from './modules/holds/holds.module';
 import { LocationsModule } from './modules/locations/locations.module';
 import { PoliciesGuard } from './modules/authz/policies.guard';
 import { SettingsModule } from './modules/settings/settings.module';
@@ -65,6 +68,9 @@ import { LoggingModule } from './observability/logging.module';
     FeeItemsModule,
     SettingsModule,
     FleetModule,
+    CustomersModule,
+    HoldsModule,
+    DeliveryModule,
   ],
   providers: [
     { provide: APP_FILTER, useClass: AllExceptionsFilter },

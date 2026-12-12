@@ -3,7 +3,7 @@ import { useSession } from '~/features/auth/model/use-session';
 import { useDynamicTranslations } from '~/i18n/use-dynamic-translations';
 import { errorMessage } from '~/lib/http/error-message';
 import { useLocations } from '~/lib/locations/use-locations';
-import { useFleet } from '../../model/fleet-query';
+import { useFleet } from '~/lib/fleet/fleet-query';
 import { groupFleet } from '../../model/group-fleet';
 
 /** Location names are only worth showing once the shop has two locations in use (spec §6.3.1). */

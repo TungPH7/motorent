@@ -13,6 +13,13 @@ export const AUDIT_ACTIONS = [
   'FEE_ITEM_CREATED',
   'FEE_ITEM_UPDATED',
   'SETTINGS_UPDATED',
+  'CUSTOMER_CREATED',
+  'CUSTOMER_UPDATED',
+  'DRIVER_CREATED',
+  'DRIVER_UPDATED',
+  'HOLD_CREATED',
+  'HOLD_UPDATED',
+  'HOLD_CANCELLED',
 ] as const;
 
 export type AuditAction = (typeof AUDIT_ACTIONS)[number];
@@ -24,6 +31,9 @@ export const AUDIT_ENTITY_TYPES = [
   'Vehicle',
   'FeeItem',
   'ShopSettings',
+  'Customer',
+  'Driver',
+  'Hold',
 ] as const;
 
 export type AuditEntityType = (typeof AUDIT_ENTITY_TYPES)[number];

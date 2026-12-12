@@ -1,0 +1,27 @@
+.page {
+  display: grid;
+  gap: var(--space-18);
+  max-width: calc(var(--size-form-max) * 2);
+}
+
+.form {
+  display: grid;
+  gap: var(--gap);
+}
+
+.fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, calc(var(--size-card-min) / 1.4)), 1fr));
+  gap: var(--space-16);
+  align-items: start;
+}
+
+.actions {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.icon {
+  width: var(--size-icon-sm);
+  height: var(--size-icon-sm);
+}

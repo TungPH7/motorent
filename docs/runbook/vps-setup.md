@@ -95,7 +95,8 @@ Hai file, owner `motorent`, chmod 600. Không bao giờ commit.
 - mật khẩu Postgres, lặp lại trong `DATABASE_URL`;
 - `JWT_ACCESS_SECRET`: `openssl rand -base64 48`;
 - `COOKIE_SECURE=true`;
-- `IMAGE_REGISTRY=ghcr.io/<tài khoản GitHub, chữ thường>`.
+- `IMAGE_REGISTRY=ghcr.io/<tài khoản GitHub, chữ thường>`;
+- `GOOGLE_ROUTES_API_KEY`: để trống được, xem mục 12.
 
 `/opt/motorent/.env.backup`, tạo từ `infra/env.backup.example`. Chỉ script sao lưu đọc file này. Khóa AWS nằm riêng để container api không nhận được nó.
 
@@ -204,3 +205,26 @@ unset RESET_PASSWORD
 ```
 
 Kết quả đúng: `Password of "<tên>" reset; every session signed out`. Mọi thiết bị đang đăng nhập bằng tài khoản đó phải đăng nhập lại, và nhật ký thao tác có một dòng `USER_PASSWORD_RESET`.
+
+## 12. Khóa Google Routes (không bắt buộc)
+
+A2 dùng Google Routes API để tính quãng đường giao xe theo đường thật (spec §6.3.2). Chưa có khóa thì A2 báo "chưa tính được quãng đường", nhân viên nhập km bằng tay, đơn giữ vẫn lưu được.
+
+Chi phí: A2 gọi SKU Compute Routes Essentials, có 10.000 lượt miễn phí mỗi tháng; tiệm chỉ dùng vài chục lượt. api chỉ gửi hai địa chỉ (cơ sở và nơi giao), và mỗi IP gọi tối đa 10 lượt mỗi phút.
+
+1. Tạo một project trên Google Cloud Console, rồi gắn một tài khoản thanh toán (Google bắt buộc, dù dùng trong hạn mức miễn phí).
+2. Billing → Budgets & alerts: đặt ngân sách 1 USD mỗi tháng, gửi cảnh báo qua email ở 50% và 100%.
+3. APIs & Services → Library: bật **Routes API**.
+4. APIs & Services → Credentials → Create credentials → API key, rồi sửa khóa đó:
+   - Application restrictions: **IP addresses**, chỉ IP của VPS;
+   - API restrictions: chỉ **Routes API**.
+5. Ghi khóa vào `GOOGLE_ROUTES_API_KEY` trong `/opt/motorent/.env.production`, rồi khởi động lại api:
+
+   ```bash
+   cd /opt/motorent/current/infra
+   export ENV_FILE=/opt/motorent/.env.production IMAGE_TAG="$(cat /opt/motorent/current-tag)"
+   set -a; source "$ENV_FILE"; set +a
+   docker compose -p motorent -f compose.yaml up -d --wait api
+   ```
+
+Kết quả đúng: trong A2, form đơn giữ → bật "Giao tận nơi" → gõ một địa chỉ ở Đà Nẵng → "Tính quãng đường" điền số km.

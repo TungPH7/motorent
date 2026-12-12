@@ -1,6 +1,8 @@
 import type { SessionUser } from '@motorent/contracts/auth';
+import type { Customer, Driver } from '@motorent/contracts/customers';
 import type { ProblemDetails } from '@motorent/contracts/errors';
 import type { FeeItem } from '@motorent/contracts/fee-items';
+import type { Hold } from '@motorent/contracts/holds';
 import type { BikeModel, Vehicle } from '@motorent/contracts/fleet';
 import type { Location } from '@motorent/contracts/locations';
 import { WEEKDAYS, type ShopSettings } from '@motorent/contracts/settings';
@@ -125,6 +127,69 @@ export function vehicleFixture(overrides: Partial<Vehicle> = {}): Vehicle {
     odometerKm: 1_200,
     technicalStatus: 'AVAILABLE',
     isActive: true,
+    createdAt: CREATED_AT,
+    updatedAt: CREATED_AT,
+    ...overrides,
+  };
+}
+
+/** A made-up guest (the repo is public): British passport, WhatsApp on the phone. */
+export function customerFixture(overrides: Partial<Customer> = {}): Customer {
+  return {
+    id: 'customer-1',
+    fullName: 'Jane Smith',
+    phone: '+84 905 123 456',
+    phoneHasWhatsApp: true,
+    nationality: 'GB',
+    documentType: 'PASSPORT',
+    documentNumber: 'B1234567',
+    hotel: 'Khách sạn Biển Xanh',
+    emergencyContact: '',
+    createdAt: CREATED_AT,
+    updatedAt: CREATED_AT,
+    ...overrides,
+  };
+}
+
+export function driverFixture(overrides: Partial<Driver> = {}): Driver {
+  return {
+    id: 'driver-1',
+    customerId: 'customer-1',
+    fullName: 'Jane Smith',
+    licenseClass: 'A1',
+    licenseNumber: '790123456789',
+    licenseIssuedOn: '2019-04-02',
+    createdAt: CREATED_AT,
+    updatedAt: CREATED_AT,
+    ...overrides,
+  };
+}
+
+/** Jane Smith holds the Lead from 08:00 on Monday 21 Dec to 08:00 on Thursday 24 Dec (shop time). */
+export function holdFixture(overrides: Partial<Hold> = {}): Hold {
+  return {
+    id: 'hold-1',
+    status: 'HELD',
+    vehicle: {
+      id: 'vehicle-1',
+      plate: '43B1-234.56',
+      bikeModelId: 'model-1',
+      bikeModelName: 'Honda Lead',
+      technicalStatus: 'AVAILABLE',
+    },
+    customer: {
+      id: 'customer-1',
+      fullName: 'Jane Smith',
+      phone: '+84 905 123 456',
+      phoneHasWhatsApp: true,
+    },
+    pickupAt: '2026-12-21T01:00:00.000Z',
+    returnAt: '2026-12-24T01:00:00.000Z',
+    delivery: null,
+    note: '',
+    cancelReason: null,
+    overdue: false,
+    createdBy: { id: 'u-staff', displayName: 'Lan' },
     createdAt: CREATED_AT,
     updatedAt: CREATED_AT,
     ...overrides,

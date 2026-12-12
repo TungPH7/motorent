@@ -140,6 +140,39 @@
   opacity: 1;
 }
 
+/* Wide screens: every item sits in the dock, so the "more" button and its list never show. */
+.moreItem,
+.moreMenu {
+  display: none;
+}
+
+.moreMenu {
+  position: absolute;
+  inset-inline-end: 0;
+  inset-block-end: calc(100% + var(--space-8));
+  min-width: var(--size-more-menu);
+  margin: 0;
+  padding: var(--space-6);
+  border-radius: var(--radius-control);
+  background: var(--color-surface-glass-thick);
+  box-shadow: var(--shadow-depth), var(--shadow-drop);
+  backdrop-filter: blur(var(--blur)) saturate(var(--saturate));
+  -webkit-backdrop-filter: blur(var(--blur)) saturate(var(--saturate));
+  list-style: none;
+}
+
+.moreLink {
+  display: flex;
+  align-items: center;
+  gap: var(--space-10);
+  min-height: var(--size-control);
+  padding-inline: var(--space-12);
+  border-radius: var(--radius-control);
+  color: var(--color-text);
+  font-weight: var(--font-weight-semibold);
+  text-decoration: none;
+}
+
 .main {
   padding-block-start: var(--space-24);
 }
@@ -180,6 +213,26 @@
     border-radius: var(--radius-control);
   }
 
+  .phone-more {
+    display: none;
+  }
+
+  .moreItem,
+  .moreMenu {
+    display: block;
+  }
+
+  .dockLink {
+    border: 0;
+    background: none;
+    font: inherit;
+    cursor: pointer;
+  }
+
+  .dockLink.active {
+    background: var(--lens);
+  }
+
   .dockLabel {
     position: static;
     padding: 0;
@@ -192,7 +245,8 @@
 }
 
 @media (hover: hover) {
-  .dockLink:hover {
+  .dockLink:hover,
+  .moreLink:hover {
     background: var(--color-well);
   }
 }

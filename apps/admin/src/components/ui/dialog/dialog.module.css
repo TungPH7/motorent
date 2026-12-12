@@ -1,0 +1,21 @@
+.dialog {
+  width: min(100% - var(--space-36), var(--size-form-max));
+  padding: var(--space-24);
+  border: 0;
+  border-radius: var(--radius-tile);
+  background: var(--color-surface-glass-thick);
+  box-shadow: var(--shadow-depth), var(--shadow-drop);
+  color: inherit;
+}
+
+.dialog::backdrop {
+  background: var(--color-backdrop);
+  backdrop-filter: blur(var(--blur));
+  -webkit-backdrop-filter: blur(var(--blur));
+}
+
+.title {
+  margin: 0 0 var(--space-12);
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-semibold);
+}

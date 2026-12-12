@@ -1,8 +1,8 @@
 import { useQuery } from '@tanstack/react-query';
 import { useDynamicTranslations } from '~/i18n/use-dynamic-translations';
 import { errorMessage } from '~/lib/http/error-message';
-import { settingsApi } from '../../api/settings-api';
-import { SHOP_SETTINGS_QUERY_KEY } from '../../model/settings-query';
+import { settingsApi } from '~/lib/settings/settings-api';
+import { SHOP_SETTINGS_QUERY_KEY } from '~/lib/settings/settings-query';
 
 export function useSettingsPage() {
   const t = useDynamicTranslations();

@@ -1,0 +1,43 @@
+.page {
+  display: grid;
+  gap: var(--space-18);
+  max-width: calc(var(--size-form-max) * 2);
+}
+
+.form,
+.fieldset {
+  display: grid;
+  gap: var(--gap);
+}
+
+.fieldset {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, calc(var(--size-card-min) / 1.4)), 1fr));
+  gap: var(--space-16);
+  align-items: start;
+}
+
+.muted {
+  margin: 0;
+  color: var(--color-muted);
+}
+
+.error {
+  display: flex;
+  align-items: center;
+  gap: var(--space-12);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--space-8);
+}

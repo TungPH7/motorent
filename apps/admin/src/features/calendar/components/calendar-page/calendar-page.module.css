@@ -1,0 +1,180 @@
+.page {
+  display: grid;
+  gap: var(--space-18);
+}
+
+.icon {
+  width: var(--size-icon-sm);
+  height: var(--size-icon-sm);
+}
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-12);
+}
+
+.range {
+  margin: 0;
+  font-weight: var(--font-weight-semibold);
+  font-variant-numeric: tabular-nums;
+}
+
+.nav {
+  display: flex;
+  gap: var(--space-4);
+}
+
+.error,
+.empty {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-12);
+}
+
+.board {
+  display: grid;
+  gap: var(--space-14);
+  padding: var(--space-14);
+  border-radius: var(--radius-tile);
+  background: var(--color-surface-glass);
+  box-shadow: var(--shadow-depth), var(--shadow-drop);
+  backdrop-filter: blur(var(--blur)) saturate(var(--saturate));
+  -webkit-backdrop-filter: blur(var(--blur)) saturate(var(--saturate));
+}
+
+/* One column per day, as many as the week shown. */
+.days,
+.spots {
+  display: grid;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+}
+
+.days {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.day {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-2);
+  padding-block: var(--space-4);
+  border-radius: var(--radius-tip);
+  color: var(--color-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.day[aria-current='date'] {
+  background: var(--color-well);
+  color: var(--accent-text);
+}
+
+.weekday {
+  font-size: var(--font-size-2xs);
+  font-weight: var(--font-weight-bold);
+  text-transform: uppercase;
+}
+
+.date {
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-semibold);
+}
+
+.vehicle {
+  display: grid;
+  gap: var(--space-6);
+}
+
+.vehicleName {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-8);
+  margin: 0;
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-semibold);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Empty spots and bars share one area: the bars sit on top, a tap between them reaches a spot. */
+.lane {
+  display: grid;
+  overflow: hidden;
+  border-radius: var(--radius-tip);
+  background: var(--color-well);
+}
+
+.spots,
+.bars {
+  grid-area: 1 / 1;
+}
+
+.spot {
+  min-height: var(--size-calendar-lane);
+  border-inline-start: var(--size-hairline) solid var(--color-line);
+}
+
+.spot:first-child {
+  border-inline-start: 0;
+}
+
+.spot[data-today] {
+  background: var(--color-line);
+}
+
+.spot:focus-visible,
+.bar:focus-visible {
+  outline: var(--size-focus-ring) solid var(--accent-line);
+  outline-offset: calc(var(--size-focus-ring) * -1);
+}
+
+.bars {
+  display: grid;
+  grid-auto-rows: var(--size-calendar-bar);
+  align-content: start;
+  gap: var(--space-4);
+  padding-block: var(--space-6);
+  pointer-events: none;
+}
+
+.bar {
+  display: flex;
+  grid-column: 1;
+  align-items: center;
+  min-width: var(--size-calendar-bar-min);
+  padding-inline: var(--space-6);
+  border-radius: var(--radius-tip);
+  background: var(--accent);
+  color: var(--on-accent);
+  font-size: var(--font-size-2xs);
+  font-weight: var(--font-weight-semibold);
+  text-decoration: none;
+  pointer-events: auto;
+}
+
+.bar[data-tone='warn'] {
+  background: var(--color-warn-fill);
+  color: var(--color-on-warn);
+}
+
+.bar[data-starts-before] {
+  border-start-start-radius: 0;
+  border-end-start-radius: 0;
+}
+
+.bar[data-ends-after] {
+  border-start-end-radius: 0;
+  border-end-end-radius: 0;
+}
+
+.barText {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

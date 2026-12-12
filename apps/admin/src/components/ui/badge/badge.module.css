@@ -1,6 +1,7 @@
 .badge {
   display: inline-flex;
   align-items: center;
+  gap: var(--space-4);
   padding: var(--space-2) var(--space-8);
   border-radius: var(--radius-control);
   font-size: var(--font-size-2xs);

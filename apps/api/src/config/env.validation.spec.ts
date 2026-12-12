@@ -25,7 +25,13 @@ describe('validateEnv', () => {
       COOKIE_SECURE: true,
       TRUST_PROXY: 'loopback,uniquelocal',
       LOGIN_THROTTLE_LIMIT: 5,
+      GOOGLE_ROUTES_API_KEY: '',
     });
+  });
+
+  it('starts without a Google Routes key, and reads one when set', () => {
+    expect(validateEnv(BASE).GOOGLE_ROUTES_API_KEY).toBe('');
+    expect(validateEnv({ ...BASE, GOOGLE_ROUTES_API_KEY: 'k' }).GOOGLE_ROUTES_API_KEY).toBe('k');
   });
 
   it('reads COOKIE_SECURE=false as false', () => {

@@ -8,13 +8,13 @@ import {
   type Vehicle,
 } from '@motorent/contracts/fleet';
 import { isUniqueViolation, notFound } from '../../common/errors/http-errors';
+import { fromCalendarDate } from '../../common/lib/calendar-date';
 import { PrismaService } from '../../database/prisma.service';
 import { AuditService } from '../audit/audit.service';
 import { shareReferences } from '../../database/reference-locks';
 import {
   assertActiveReferences,
   assertReferencesExist,
-  fromCalendarDate,
   plateTaken,
   toBikeModel,
   toVehicle,

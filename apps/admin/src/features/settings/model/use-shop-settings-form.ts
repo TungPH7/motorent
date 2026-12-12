@@ -14,9 +14,9 @@ import { useDynamicTranslations } from '~/i18n/use-dynamic-translations';
 import { applyServerErrors } from '~/lib/forms/apply-server-errors';
 import { formResolver, type WithEmptyNumbers } from '~/lib/forms/form-resolver';
 import { errorMessage } from '~/lib/http/error-message';
-import { settingsApi } from '../api/settings-api';
-import { defaultOpeningHours } from './default-opening-hours';
-import { SHOP_SETTINGS_QUERY_KEY } from './settings-query';
+import { settingsApi } from '~/lib/settings/settings-api';
+import { defaultOpeningHours } from '~/lib/settings/default-opening-hours';
+import { SHOP_SETTINGS_QUERY_KEY } from '~/lib/settings/settings-query';
 
 /** The settings as the form holds them: hours always present, delivery numbers possibly empty. */
 export type ShopSettingsFormValues = Omit<
