@@ -11,24 +11,12 @@ import { useToast } from '~/components/ui/toast/use-toast';
 import { useDynamicTranslations } from '~/i18n/use-dynamic-translations';
 import { customersApi } from '~/lib/customers/customers-api';
 import { putCustomer } from '~/lib/customers/customers-query';
+import { EMPTY_CUSTOMER, type CustomerFormValues } from '~/lib/customers/empty-customer';
 import { applyServerErrors } from '~/lib/forms/apply-server-errors';
 import { formResolver } from '~/lib/forms/form-resolver';
 import { errorMessage } from '~/lib/http/error-message';
 
-export type CustomerFormValues = CreateCustomerRequest;
 export type CustomerForm = UseFormReturn<CustomerFormValues, unknown, CreateCustomerRequest>;
-
-/** A guest the shop knows nothing about yet. */
-export const EMPTY_CUSTOMER: CustomerFormValues = {
-  fullName: '',
-  phone: '',
-  phoneHasWhatsApp: false,
-  nationality: null,
-  documentType: null,
-  documentNumber: null,
-  hotel: '',
-  emergencyContact: '',
-};
 
 /** The fields the form edits; a detail also carries drivers, which have their own card. */
 function toFormValues(customer: Customer): CustomerFormValues {

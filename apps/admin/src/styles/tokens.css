@@ -48,6 +48,7 @@
   --color-line: #14161e1a;
   --color-line-strong: #14161e2e;
   --color-well: #1e202812;
+  --color-backdrop: #1e202847;
   --color-surface-2: #ffffff9e;
   --color-surface-glass: #ffffff61;
   --color-surface-glass-chrome: #ffffff4d;
@@ -165,6 +166,7 @@ html[data-mode='dark'] {
   --color-line: #ffffff1a;
   --color-line-strong: #ffffff2e;
   --color-well: #c8c8d71a;
+  --color-backdrop: #0000008c;
   --color-surface-2: #ffffff14;
   --color-surface-glass: #1e1e226b;
   --color-surface-glass-chrome: #2020245c;

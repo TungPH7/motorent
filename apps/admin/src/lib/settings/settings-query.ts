@@ -1,2 +1,10 @@
+import { useQuery } from '@tanstack/react-query';
+import { settingsApi } from './settings-api';
+
 export const SHOP_SETTINGS_QUERY_KEY = ['settings'] as const;
 export const FEE_ITEMS_QUERY_KEY = ['fee-items'] as const;
+
+/** The shop's settings (GET /settings): staff read them too, for opening hours and delivery fees. */
+export function useShopSettings() {
+  return useQuery({ queryKey: SHOP_SETTINGS_QUERY_KEY, queryFn: settingsApi.get });
+}

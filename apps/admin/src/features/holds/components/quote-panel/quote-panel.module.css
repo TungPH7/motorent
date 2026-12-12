@@ -1,0 +1,39 @@
+.rows {
+  display: grid;
+  gap: var(--space-8);
+  margin: 0;
+}
+
+.row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-12);
+}
+
+.row dd {
+  margin: 0;
+}
+
+.amount {
+  font-variant-numeric: tabular-nums;
+  font-weight: var(--font-weight-semibold);
+  white-space: nowrap;
+}
+
+.total {
+  padding-top: var(--space-8);
+  border-top: var(--size-hairline) solid var(--color-line);
+  font-size: var(--font-size-lg);
+}
+
+.detail,
+.note {
+  margin: 0;
+  color: var(--color-muted);
+  font-size: var(--font-size-sm);
+}
+
+.note {
+  margin-top: var(--space-12);
+}

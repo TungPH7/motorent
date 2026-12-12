@@ -88,6 +88,15 @@ describe('CustomerFormPage', () => {
     expect(await screen.findByRole('heading', { name: 'Tom Baker' })).toBeInTheDocument();
   });
 
+  it("links to the guest's holds", async () => {
+    serve();
+    renderAt('/customers/customer-1');
+    expect(await screen.findByRole('link', { name: label('holds') })).toHaveAttribute(
+      'href',
+      '/holds?customerId=customer-1',
+    );
+  });
+
   it('shows a passport already on file under the document number', async () => {
     serve();
     renderAt('/customers/customer-1');

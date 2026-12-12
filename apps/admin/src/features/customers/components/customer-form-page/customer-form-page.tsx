@@ -1,4 +1,6 @@
+import { NotebookPen } from 'lucide-react';
 import { useTranslations } from 'use-intl';
+import { ButtonLink } from '~/components/ui/button/button-link';
 import { PageHeader } from '~/components/ui/page-header/page-header';
 import { DriversCard } from '../drivers-card/drivers-card';
 import { CustomerForm } from './customer-form';
@@ -14,6 +16,14 @@ export function CustomerFormPage() {
       <PageHeader
         title={customer?.fullName ?? t('customers.createTitle')}
         back={{ to: '/customers', label: t('customers.back') }}
+        actions={
+          customer && (
+            <ButtonLink variant="ghost" to={`/holds?customerId=${encodeURIComponent(customer.id)}`}>
+              <NotebookPen aria-hidden="true" className={styles.icon} />
+              {t('customers.holds')}
+            </ButtonLink>
+          )
+        }
       />
       {isLoading && <p role="status">{t('common.loading')}</p>}
       {notFound && <p role="alert">{t('customers.notFound')}</p>}

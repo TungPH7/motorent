@@ -4,8 +4,8 @@ import { useState } from 'react';
 import { useToast } from '~/components/ui/toast/use-toast';
 import { useDynamicTranslations } from '~/i18n/use-dynamic-translations';
 import { errorMessage } from '~/lib/http/error-message';
-import { fleetApi } from '../api/fleet-api';
-import { putVehicle } from './fleet-query';
+import { fleetApi } from '~/lib/fleet/fleet-api';
+import { putVehicle } from '~/lib/fleet/fleet-query';
 
 /** The maintenance switch staff may use (spec §6.3.4); the owner has it too. */
 export function useTechnicalStatus(vehicle: Vehicle) {

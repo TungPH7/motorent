@@ -20,3 +20,8 @@
   display: flex;
   justify-content: flex-end;
 }
+
+.icon {
+  width: var(--size-icon-sm);
+  height: var(--size-icon-sm);
+}

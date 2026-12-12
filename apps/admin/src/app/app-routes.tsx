@@ -3,6 +3,8 @@ import { LoginPage } from '~/features/auth/components/login-page/login-page';
 import { RequireAuth } from '~/features/auth/components/require-auth/require-auth';
 import { CustomerFormPage } from '~/features/customers/components/customer-form-page/customer-form-page';
 import { CustomersPage } from '~/features/customers/components/customers-page/customers-page';
+import { HoldFormPage } from '~/features/holds/components/hold-form-page/hold-form-page';
+import { HoldsPage } from '~/features/holds/components/holds-page/holds-page';
 import { BikeModelFormPage } from '~/features/fleet/components/bike-model-form-page/bike-model-form-page';
 import { FleetPage } from '~/features/fleet/components/fleet-page/fleet-page';
 import { VehicleFormPage } from '~/features/fleet/components/vehicle-form-page/vehicle-form-page';
@@ -23,6 +25,30 @@ export function AppRoutes() {
       <Route path="/login" element={<LoginPage />} />
       <Route element={<AuthenticatedLayout />}>
         <Route index element={<HomeRoute />} />
+        <Route
+          path="holds"
+          element={
+            <RequireAuth>
+              <HoldsPage />
+            </RequireAuth>
+          }
+        />
+        <Route
+          path="holds/new"
+          element={
+            <RequireAuth>
+              <HoldFormPage />
+            </RequireAuth>
+          }
+        />
+        <Route
+          path="holds/:id"
+          element={
+            <RequireAuth>
+              <HoldFormPage />
+            </RequireAuth>
+          }
+        />
         <Route
           path="customers"
           element={

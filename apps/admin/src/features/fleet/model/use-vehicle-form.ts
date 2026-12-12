@@ -15,8 +15,8 @@ import { applyServerErrors } from '~/lib/forms/apply-server-errors';
 import { formResolver, type WithEmptyNumbers } from '~/lib/forms/form-resolver';
 import { errorMessage } from '~/lib/http/error-message';
 import { withoutKeys } from '~/lib/object/without-keys';
-import { fleetApi } from '../api/fleet-api';
-import { putVehicle } from './fleet-query';
+import { fleetApi } from '~/lib/fleet/fleet-api';
+import { putVehicle } from '~/lib/fleet/fleet-query';
 
 /**
  * Every field of a vehicle: a new one sends all but `isActive`, an edit all but `technicalStatus`,

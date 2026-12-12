@@ -2,7 +2,7 @@ import { useMemo } from 'react';
 import { useParams } from 'react-router';
 import { useSession } from '~/features/auth/model/use-session';
 import { useLocations } from '~/lib/locations/use-locations';
-import { useFleet } from '../../model/fleet-query';
+import { useFleet } from '~/lib/fleet/fleet-query';
 import { choicesFor, type VehicleFormChoices } from '../../model/use-vehicle-form';
 
 /**

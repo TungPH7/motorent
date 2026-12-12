@@ -14,8 +14,8 @@ import { applyServerErrors } from '~/lib/forms/apply-server-errors';
 import { formResolver, type WithEmptyNumbers } from '~/lib/forms/form-resolver';
 import { errorMessage } from '~/lib/http/error-message';
 import { withoutKeys } from '~/lib/object/without-keys';
-import { fleetApi } from '../api/fleet-api';
-import { putBikeModel } from './fleet-query';
+import { fleetApi } from '~/lib/fleet/fleet-api';
+import { putBikeModel } from '~/lib/fleet/fleet-query';
 
 export type BikeModelFormValues = WithEmptyNumbers<UpdateBikeModelRequest>;
 export type BikeModelForm = UseFormReturn<BikeModelFormValues, unknown, UpdateBikeModelRequest>;
