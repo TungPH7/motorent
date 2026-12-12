@@ -22,6 +22,7 @@ import { CaslModule } from './modules/authz/casl.module';
 import { CustomersModule } from './modules/customers/customers.module';
 import { FeeItemsModule } from './modules/fee-items/fee-items.module';
 import { FleetModule } from './modules/fleet/fleet.module';
+import { HoldsModule } from './modules/holds/holds.module';
 import { LocationsModule } from './modules/locations/locations.module';
 import { PoliciesGuard } from './modules/authz/policies.guard';
 import { SettingsModule } from './modules/settings/settings.module';
@@ -67,6 +68,7 @@ import { LoggingModule } from './observability/logging.module';
     SettingsModule,
     FleetModule,
     CustomersModule,
+    HoldsModule,
   ],
   providers: [
     { provide: APP_FILTER, useClass: AllExceptionsFilter },
