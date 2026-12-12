@@ -14,10 +14,13 @@ export interface DeliveryFieldsProps {
   form: RentalForm;
   /** The location of the vehicle chosen: where the delivery starts. */
   locationId: string | null;
+  /** A delivery to the guest, or the shop fetching the bike back at the return; same fee rule. */
+  purpose?: 'delivery' | 'pickup';
 }
 
-export function DeliveryFields({ form, locationId }: DeliveryFieldsProps) {
+export function DeliveryFields({ form, locationId, purpose = 'delivery' }: DeliveryFieldsProps) {
   const t = useTranslations();
+  const pickup = purpose === 'pickup';
   const delivery = useDeliveryFields(form, locationId);
   const { errors } = form.formState;
   return (
@@ -27,7 +30,7 @@ export function DeliveryFields({ form, locationId }: DeliveryFieldsProps) {
         name="deliveryOn"
         render={({ field }) => (
           <SwitchField
-            label={t('holds.deliveryOn')}
+            label={pickup ? t('delivery.pickup.on') : t('holds.deliveryOn')}
             name={field.name}
             ref={field.ref}
             checked={field.value}
@@ -39,7 +42,7 @@ export function DeliveryFields({ form, locationId }: DeliveryFieldsProps) {
       {delivery.deliveryOn && (
         <>
           <TextField
-            label={t('holds.address')}
+            label={pickup ? t('delivery.pickup.address') : t('holds.address')}
             autoComplete="off"
             error={errors.delivery?.address?.message}
             {...form.register('delivery.address', { onChange: delivery.forgetEstimate })}

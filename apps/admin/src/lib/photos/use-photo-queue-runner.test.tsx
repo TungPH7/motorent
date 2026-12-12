@@ -21,6 +21,7 @@ const OWNER = 'contract-1';
 const BEFORE_RETRY = { timeout: 2_000 };
 const photo = (clientId: string): NewQueuedPhoto => ({
   clientId,
+  ownerType: 'CONTRACT',
   kind: 'ODOMETER',
   ownerId: OWNER,
   bytes: new Uint8Array([0xff, 0xd8, 0xff]).buffer,

@@ -42,7 +42,7 @@ export function BikeModelPhotos({ modelId, modelName }: BikeModelPhotosProps) {
           </li>
         ))}
       </ul>
-      <PhotoButton kind="BIKE_MODEL" ownerId={modelId} label={t('add')} />
+      <PhotoButton kind="BIKE_MODEL" ownerType="BIKE_MODEL" ownerId={modelId} label={t('add')} />
     </Card>
   );
 }

@@ -110,7 +110,13 @@
     "ADJUSTMENT_REASON_REQUIRED": "Số trên giấy khác giá niêm yết: hãy ghi lý do.",
     "UNLICENSED_NOT_ACKNOWLEDGED": "Có người lái không đủ bằng: cần khách ký cam kết.",
     "PHOTO_INVALID": "Tệp này không phải ảnh JPEG. Hãy chụp lại.",
-    "PHOTO_TOO_LARGE": "Ảnh quá lớn. Hãy chụp lại."
+    "PHOTO_TOO_LARGE": "Ảnh quá lớn. Hãy chụp lại.",
+    "CONTRACT_NOT_ACTIVE": "Hợp đồng đã trả xe, không sửa hay thêm phụ lục được nữa.",
+    "EXTENSION_NOT_LATER": "Giờ trả mới phải sau giờ trả hiện tại.",
+    "SWAP_SAME_VEHICLE": "Khách đang dùng chính xe này; hãy chọn xe khác.",
+    "TIME_OUT_OF_RANGE": "Giờ này trước lúc giao xe, hoặc sau bây giờ.",
+    "ODOMETER_BELOW_HANDOVER": "Số km nhỏ hơn lúc giao xe.",
+    "FEE_ITEM_INACTIVE": "Có mục trong bảng phí không còn dùng; hãy bỏ mục đó."
   },
   "validation": {
     "tooShort": "Cần ít nhất {minimum} ký tự.",
@@ -488,11 +494,20 @@
       "ODOMETER": "Đồng hồ km",
       "DRIVER_LICENSE": "Bằng lái hoặc IDP",
       "BIKE_MODEL": "Ảnh dòng xe",
-      "DAMAGE": "Chỗ hư hỏng",
-      "MESSAGE": "Tin nhắn với khách"
+      "DAMAGE": "Ảnh hư hỏng",
+      "MESSAGE": "Ảnh tin nhắn với khách"
     },
     "viewTitle": "{kind}, ảnh {n}",
-    "open": "Mở ảnh {n}"
+    "open": "Mở ảnh {n}",
+    "owners": {
+      "CONTRACT": "Ảnh giao xe",
+      "RETURN": "Ảnh trả xe",
+      "SWAP_OLD": "Ảnh xe nhận về",
+      "SWAP_NEW": "Ảnh xe giao mới",
+      "EXTENSION": "Ảnh tin nhắn gia hạn",
+      "DRIVER": "Ảnh bằng lái",
+      "BIKE_MODEL": "Ảnh dòng xe"
+    }
   },
   "contracts": {
     "title": "Hợp đồng",
@@ -637,6 +652,12 @@
       "CASH": "Tiền mặt",
       "TRANSFER": "Chuyển khoản",
       "DEPOSIT": "Trừ vào cọc"
+    }
+  },
+  "delivery": {
+    "pickup": {
+      "on": "Tới lấy xe",
+      "address": "Địa chỉ lấy xe"
     }
   }
 }

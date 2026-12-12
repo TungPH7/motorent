@@ -2,7 +2,6 @@ import { describe, expect, it } from 'vitest';
 import {
   missingPhotoKinds,
   PHOTO_KINDS_BY_OWNER,
-  photoOwnerTypeOf,
   photoUploadFieldsSchema,
   REQUIRED_PHOTO_KINDS,
 } from './photos.js';
@@ -29,12 +28,6 @@ describe('photos', () => {
     expect(PHOTO_KINDS_BY_OWNER.RETURN).toContain('DAMAGE');
     expect(PHOTO_KINDS_BY_OWNER.SWAP_NEW).not.toContain('DAMAGE');
     expect(PHOTO_KINDS_BY_OWNER.EXTENSION).toEqual(['MESSAGE']);
-  });
-
-  it('files a licence under its rider and a model photo under its model', () => {
-    expect(photoOwnerTypeOf('DRIVER_LICENSE')).toBe('DRIVER');
-    expect(photoOwnerTypeOf('BIKE_MODEL')).toBe('BIKE_MODEL');
-    expect(photoOwnerTypeOf('ODOMETER')).toBe('CONTRACT');
   });
 
   it('takes only the kinds of the occasion a photo is sent for', () => {

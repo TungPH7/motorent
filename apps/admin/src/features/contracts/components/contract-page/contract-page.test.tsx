@@ -1,5 +1,5 @@
 import type { Contract } from '@motorent/contracts/contracts';
-import { REQUIRED_CONTRACT_PHOTO_KINDS, type Photo } from '@motorent/contracts/photos';
+import { REQUIRED_PHOTO_KINDS, type Photo } from '@motorent/contracts/photos';
 import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { HttpResponse, http } from 'msw';
@@ -125,7 +125,7 @@ describe('ContractPage', () => {
     renderPage();
     const checklist = await screen.findByRole('list', { name: label('photosCard') });
     const rows = within(checklist).getAllByRole('listitem');
-    expect(rows).toHaveLength(REQUIRED_CONTRACT_PHOTO_KINDS.length);
+    expect(rows).toHaveLength(REQUIRED_PHOTO_KINDS.CONTRACT.length);
     const odometer = rows.find((row) => row.textContent?.includes(kindLabel('ODOMETER')));
     expect(odometer).toBeDefined();
     if (!odometer) return;

@@ -8,6 +8,7 @@ const TIMEOUT_MS = 20;
 
 const queued = (clientId: string) => ({
   clientId,
+  ownerType: 'RETURN' as const,
   kind: 'ODOMETER' as const,
   ownerId: 'contract-1',
   bytes: new Uint8Array([0xff, 0xd8, 0xff]).buffer,
@@ -28,7 +29,7 @@ describe('photosApi.upload', () => {
       }),
     );
     await expect(photosApi.upload(queued('sent'))).rejects.toMatchObject({ status: 400 });
-    expect(body).toMatch(/name="ownerType"\r\n\r\nCONTRACT\r\n/);
+    expect(body).toMatch(/name="ownerType"\r\n\r\nRETURN\r\n/);
   });
 
   it('gives up on an upload that hangs, as on a dropped network, so the queue tries again', async () => {

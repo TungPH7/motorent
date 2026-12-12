@@ -35,8 +35,8 @@ export const PHOTO_OWNER_TYPES = [
 export type PhotoOwnerType = (typeof PHOTO_OWNER_TYPES)[number];
 export const photoOwnerTypeSchema = z.enum(PHOTO_OWNER_TYPES);
 
-/** The photos a contract needs: its pages, the ID document, four sides of the bike, the odometer. */
-export const REQUIRED_CONTRACT_PHOTO_KINDS = [
+/** The photos a handover needs: its pages, the ID document, four sides of the bike, the odometer. */
+const HANDOVER_PHOTO_KINDS = [
   'CONTRACT_PAGE',
   'IDENTITY_DOCUMENT',
   'VEHICLE_FRONT',
@@ -45,13 +45,6 @@ export const REQUIRED_CONTRACT_PHOTO_KINDS = [
   'VEHICLE_RIGHT',
   'ODOMETER',
 ] as const satisfies readonly PhotoKind[];
-
-/** A licence is kept with its rider for later rentals; a model photo with its model. */
-export function photoOwnerTypeOf(kind: PhotoKind): PhotoOwnerType {
-  if (kind === 'DRIVER_LICENSE') return 'DRIVER';
-  if (kind === 'BIKE_MODEL') return 'BIKE_MODEL';
-  return 'CONTRACT';
-}
 
 const BIKE_SIDES = [
   'VEHICLE_FRONT',
@@ -63,7 +56,7 @@ const BIKE_SIDES = [
 
 /** The photos each occasion takes, required ones first. */
 export const PHOTO_KINDS_BY_OWNER: Record<PhotoOwnerType, readonly PhotoKind[]> = {
-  CONTRACT: REQUIRED_CONTRACT_PHOTO_KINDS,
+  CONTRACT: HANDOVER_PHOTO_KINDS,
   RETURN: [...BIKE_SIDES, 'DAMAGE'],
   SWAP_OLD: [...BIKE_SIDES, 'DAMAGE'],
   SWAP_NEW: BIKE_SIDES,
@@ -74,7 +67,7 @@ export const PHOTO_KINDS_BY_OWNER: Record<PhotoOwnerType, readonly PhotoKind[]> 
 
 /** The photos an occasion is not complete without (§6.3.3; returns and swaps like a handover). */
 export const REQUIRED_PHOTO_KINDS: Record<PhotoOwnerType, readonly PhotoKind[]> = {
-  CONTRACT: REQUIRED_CONTRACT_PHOTO_KINDS,
+  CONTRACT: HANDOVER_PHOTO_KINDS,
   RETURN: BIKE_SIDES,
   SWAP_OLD: BIKE_SIDES,
   SWAP_NEW: BIKE_SIDES,

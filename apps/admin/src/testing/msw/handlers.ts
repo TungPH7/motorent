@@ -4,7 +4,7 @@ import type { ProblemDetails } from '@motorent/contracts/errors';
 import type { FeeItem } from '@motorent/contracts/fee-items';
 import type { Hold } from '@motorent/contracts/holds';
 import type { Contract } from '@motorent/contracts/contracts';
-import { REQUIRED_CONTRACT_PHOTO_KINDS, type Photo } from '@motorent/contracts/photos';
+import { REQUIRED_PHOTO_KINDS, type Photo } from '@motorent/contracts/photos';
 import type { BikeModel, Vehicle } from '@motorent/contracts/fleet';
 import type { Location } from '@motorent/contracts/locations';
 import { WEEKDAYS, type ShopSettings } from '@motorent/contracts/settings';
@@ -266,7 +266,7 @@ export function contractFixture(overrides: Partial<Contract> = {}): Contract {
     guarantee: 'DOCUMENT_PHOTO_AND_DEPOSIT',
     holdId: 'hold-1',
     note: '',
-    missingPhotoKinds: [...REQUIRED_CONTRACT_PHOTO_KINDS],
+    missingPhotoKinds: [...REQUIRED_PHOTO_KINDS.CONTRACT],
     overdue: false,
     createdBy: { id: 'u-staff', displayName: 'Lan' },
     createdAt: CREATED_AT,

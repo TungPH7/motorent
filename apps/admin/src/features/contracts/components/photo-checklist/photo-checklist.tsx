@@ -1,22 +1,30 @@
-import type { Contract } from '@motorent/contracts/contracts';
 import { CircleAlert, CloudUpload } from 'lucide-react';
 import { useTranslations } from 'use-intl';
 import { Badge } from '~/components/ui/badge/badge';
 import { Button } from '~/components/ui/button/button';
 import { PhotoButton } from '~/components/ui/photo-button/photo-button';
-import { DriverLicencePhotos } from './driver-licence-photos';
 import styles from './photo-checklist.module.css';
 import { PhotoViewer } from './photo-viewer';
-import { usePhotoChecklist } from './use-photo-checklist';
+import { usePhotoChecklist, type PhotoChecklistOwner } from './use-photo-checklist';
 
-/** The photos a contract needs (§6.3.3), one row each: take, see what is in, what is waiting. */
-export function PhotoChecklist({ contract }: { contract: Contract }) {
+export interface PhotoChecklistProps extends PhotoChecklistOwner {
+  /** Names the list; the occasion's name when left out. */
+  title?: string;
+}
+
+/**
+ * The photos of one occasion (§6.3.3), one row per kind: take, see what is in, what is waiting.
+ * The handover, the return, both sides of a swap and an extension each have their own.
+ */
+export function PhotoChecklist({ title, ...owner }: PhotoChecklistProps) {
   const t = useTranslations();
-  const list = usePhotoChecklist(contract);
+  const list = usePhotoChecklist(owner);
   const viewingTitle = list.viewing === null ? '' : t(`photos.kinds.${list.viewing.kind}`);
   return (
     <div className={styles.checklist}>
-      <p className={styles.hint}>{t('contracts.page.photosHint')}</p>
+      {owner.ownerType === 'CONTRACT' && (
+        <p className={styles.hint}>{t('contracts.page.photosHint')}</p>
+      )}
       {list.waiting > 0 && (
         <p role="status" className={styles.waiting}>
           <CloudUpload aria-hidden="true" className={styles.icon} />
@@ -30,7 +38,7 @@ export function PhotoChecklist({ contract }: { contract: Contract }) {
           )}
         </p>
       )}
-      <ul aria-label={t('contracts.page.photosCard')} className={styles.rows}>
+      <ul aria-label={title ?? t(`photos.owners.${owner.ownerType}`)} className={styles.rows}>
         {list.rows.map((row) => (
           <li key={row.kind} className={styles.row}>
             <div className={styles.rowHead}>
@@ -68,22 +76,13 @@ export function PhotoChecklist({ contract }: { contract: Contract }) {
             ))}
             <PhotoButton
               kind={row.kind}
-              ownerId={contract.id}
+              ownerType={owner.ownerType}
+              ownerId={owner.ownerId}
               label={t(`photos.kinds.${row.kind}`)}
             />
           </li>
         ))}
       </ul>
-      {contract.drivers.length > 0 && (
-        <>
-          <h3 className={styles.subtitle}>{t('contracts.page.licencePhotos')}</h3>
-          <ul aria-label={t('contracts.page.licencePhotos')} className={styles.rows}>
-            {contract.drivers.map((rider) => (
-              <DriverLicencePhotos key={rider.id} rider={rider} />
-            ))}
-          </ul>
-        </>
-      )}
       <PhotoViewer photo={list.viewing} title={viewingTitle} onClose={list.closeView} />
     </div>
   );

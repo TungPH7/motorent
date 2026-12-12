@@ -8,6 +8,7 @@ import { Card } from '~/components/ui/card/card';
 import { PageHeader } from '~/components/ui/page-header/page-header';
 import { ContractCorrectionForm } from '../contract-correction-form/contract-correction-form';
 import { PaymentDialog } from '../payment-dialog/payment-dialog';
+import { DriverLicencePhotos } from '../photo-checklist/driver-licence-photos';
 import { PhotoChecklist } from '../photo-checklist/photo-checklist';
 import styles from './contract-page.module.css';
 import { useContractPage } from './use-contract-page';
@@ -91,7 +92,13 @@ export function ContractPage() {
           </Card>
 
           <Card title={t('contracts.page.photosCard')}>
-            <PhotoChecklist contract={contract} />
+            <PhotoChecklist
+              ownerType="CONTRACT"
+              ownerId={contract.id}
+              missingKinds={contract.missingPhotoKinds}
+              title={t('contracts.page.photosCard')}
+            />
+            <DriverLicencePhotos riders={contract.drivers} />
           </Card>
 
           <Card
