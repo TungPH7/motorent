@@ -206,6 +206,7 @@ describe('ContractPage', () => {
     await user.click(screen.getByRole('button', { name: label('saveCorrection') }));
     await waitFor(() => expect(sentTo(sent, '/contracts')).toHaveLength(1));
     expect(sentTo(sent, '/contracts')[0]?.body).toEqual({
+      updatedAt: contractFixture().updatedAt,
       paperRentVnd: 400_000,
       paperDeliveryFeeVnd: 0,
       adjustmentReason: 'Khách quen',

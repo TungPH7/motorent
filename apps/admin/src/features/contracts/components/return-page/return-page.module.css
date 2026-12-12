@@ -49,6 +49,12 @@
   font-size: var(--font-size-sm);
 }
 
+.alert {
+  margin: 0;
+  color: var(--color-bad);
+  font-size: var(--font-size-sm);
+}
+
 .strong {
   font-weight: var(--font-weight-semibold);
 }

@@ -7,6 +7,7 @@ import {
   type ContractListQuery,
   type ContractListResponse,
   type CreateContractRequest,
+  type PriceAdjustment,
   type RecordPaymentRequest,
   type UpdateContractRequest,
 } from '@motorent/contracts/contracts';
@@ -17,7 +18,7 @@ import { Clock } from '../../common/clock/clock';
 import { isUniqueViolation, notFound } from '../../common/errors/http-errors';
 import { findConflicts } from '../../common/schedule/find-conflicts';
 import { PrismaService } from '../../database/prisma.service';
-import { lockHold, lockVehicle } from '../../database/reference-locks';
+import { lockContract, lockHold, lockVehicle } from '../../database/reference-locks';
 import type { Prisma } from '../../generated/prisma/client';
 import { AuditService } from '../audit/audit.service';
 import { citedDistance } from '../../common/schedule/cited-distance';
@@ -31,6 +32,7 @@ import { SettingsService } from '../settings/settings.service';
 import {
   adjustmentReasonRequired,
   CONTRACT_INCLUDE,
+  contractChanged,
   contractNotActive,
   firstVehicleId,
   customerDocumentRequired,
@@ -277,8 +279,12 @@ export class ContractsService {
   async update(actorId: string, id: string, input: UpdateContractRequest): Promise<Contract> {
     try {
       return await this.prisma.$transaction(async (tx) => {
+        // Locked as addenda and returns lock it: none of them interleaves with a correction.
+        if (!(await lockContract(tx, id))) throw notFound('No such contract.');
         const current = await this.read(tx, id);
         if (current.status !== 'ACTIVE') throw contractNotActive();
+        // A form opened before an addendum would write the old totals back: it must read again.
+        if (Date.parse(input.updatedAt) !== Date.parse(current.updatedAt)) throw contractChanged();
         const model = await tx.bikeModel.findFirstOrThrow({
           where: { vehicles: { some: { id: current.vehicle.id } } },
         });
@@ -313,21 +319,11 @@ export class ContractsService {
         if (handoverAdjustments.length > 0 && input.adjustmentReason === '') {
           throw adjustmentReasonRequired();
         }
-        await tx.priceAdjustment.deleteMany({
-          where: { contractId: id, extensionId: null, line: { in: ['RENT', 'DELIVERY'] } },
+        await this.correctHandoverAdjustments(tx, actorId, id, {
+          lines: handoverAdjustments,
+          reason: input.adjustmentReason,
         });
-        await tx.priceAdjustment.createMany({
-          data: handoverAdjustments.map((adjustment) => ({
-            ...adjustment,
-            contractId: id,
-            reason: input.adjustmentReason,
-            createdById: actorId,
-          })),
-        });
-        await tx.depositMovement.updateMany({
-          where: { contractId: id, kind: 'RECEIVED' },
-          data: { amountVnd: input.deposit.amountVnd, method: input.deposit.method },
-        });
+        await this.correctDeposit(tx, actorId, id, input.deposit);
         await tx.contract.update({
           where: { id },
           data: {
@@ -386,7 +382,8 @@ export class ContractsService {
    */
   recordPayment(actorId: string, id: string, input: RecordPaymentRequest): Promise<Contract> {
     return this.prisma.$transaction(async (tx) => {
-      await this.read(tx, id);
+      // Locked as a return locks it: a payment never lands between its reading and its writing.
+      if (!(await lockContract(tx, id))) throw notFound('No such contract.');
       const payment = await tx.payment.create({
         data: {
           contractId: id,
@@ -410,6 +407,64 @@ export class ContractsService {
       });
       return this.read(tx, id);
     });
+  }
+
+  /**
+   * The handover's discount and surcharge lines follow corrected paper amounts. Lines that stay the
+   * same are kept, so who gave a discount and when stays on record (§6.3.2: the owner's list).
+   */
+  private async correctHandoverAdjustments(
+    tx: Prisma.TransactionClient,
+    actorId: string,
+    contractId: string,
+    next: { lines: readonly PriceAdjustment[]; reason: string },
+  ): Promise<void> {
+    const where = {
+      contractId,
+      extensionId: null,
+      line: { in: ['RENT' as const, 'DELIVERY' as const] },
+    };
+    const saved = await tx.priceAdjustment.findMany({ where });
+    const keyOf = (line: { line: string; kind: string; amountVnd: number; reason: string }) =>
+      `${line.line}:${line.kind}:${line.amountVnd.toString()}:${line.reason}`;
+    const before = saved.map(keyOf).sort();
+    const after = next.lines.map((line) => keyOf({ ...line, reason: next.reason })).sort();
+    if (before.length === after.length && before.every((key, index) => key === after[index]))
+      return;
+    await tx.priceAdjustment.deleteMany({ where });
+    await tx.priceAdjustment.createMany({
+      data: next.lines.map((line) => ({
+        ...line,
+        contractId,
+        reason: next.reason,
+        createdById: actorId,
+      })),
+    });
+  }
+
+  /** The deposit taken at handover, corrected; one forgotten then (0) is taken now. */
+  private async correctDeposit(
+    tx: Prisma.TransactionClient,
+    actorId: string,
+    contractId: string,
+    deposit: UpdateContractRequest['deposit'],
+  ): Promise<void> {
+    const where = { contractId, kind: 'RECEIVED' as const };
+    const { count } = await tx.depositMovement.updateMany({
+      where,
+      data: { amountVnd: deposit.amountVnd, method: deposit.method },
+    });
+    if (count === 0 && deposit.amountVnd > 0) {
+      await tx.depositMovement.create({
+        data: {
+          ...where,
+          amountVnd: deposit.amountVnd,
+          method: deposit.method,
+          byId: actorId,
+          at: this.clock.now(),
+        },
+      });
+    }
   }
 
   /** One contract as the api answers it, read inside the caller's transaction. */

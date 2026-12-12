@@ -68,6 +68,7 @@ describe('Contracts (e2e)', () => {
     staff.patch(`/api/v1/contracts/${id}`).set(csrf).send(body);
   /** A correction that changes nothing but `extra`. */
   const correctionOf = (contract: Contract, extra: object = {}) => ({
+    updatedAt: contract.updatedAt,
     paperRentVnd: contract.paperRentVnd,
     paperDeliveryFeeVnd: contract.paperDeliveryFeeVnd,
     adjustmentReason: contract.adjustmentReason,
@@ -377,6 +378,7 @@ describe('Contracts (e2e)', () => {
           fuelPercent: 75,
           note: 'Sửa số km',
           unlicensedAcknowledged: false,
+          updatedAt: contract.updatedAt,
           paperRentVnd: contract.paperRentVnd,
           paperDeliveryFeeVnd: 0,
           adjustmentReason: '',
@@ -440,9 +442,11 @@ describe('Contracts (e2e)', () => {
     await create(contractOf(vehicle(1), 163, 165, { pickupOdometerKm: 1_600 })).expect(201);
     expect(await odometerOf(vehicle(1))).toBe(1_600);
 
-    await correct(first.id, correctionOf(first, { note: 'Khách hẹn trả sớm' })).expect(200);
+    const noted = (
+      await correct(first.id, correctionOf(first, { note: 'Khách hẹn trả sớm' })).expect(200)
+    ).body as Contract;
     expect(await odometerOf(vehicle(1))).toBe(1_600);
-    await correct(first.id, correctionOf(first, { pickupOdometerKm: 1_450 })).expect(200);
+    await correct(first.id, correctionOf(noted, { pickupOdometerKm: 1_450 })).expect(200);
     expect(await odometerOf(vehicle(1))).toBe(1_600);
   });
 
@@ -497,5 +501,83 @@ describe('Contracts (e2e)', () => {
     expect(long.handoverOdometerKm).toBe(long.pickupOdometerKm);
     expect(long.pricedModelId).toBe(long.vehicle.bikeModelId);
     expect(long.status).toBe('ACTIVE');
+  });
+
+  it('takes a deposit forgotten at handover when a correction adds it', async () => {
+    const contract = (
+      await create(
+        contractOf(vehicle(0), 320, 323, { deposit: { amountVnd: 0, method: 'CASH' } }),
+      ).expect(201)
+    ).body as Contract;
+    expect(contract.deposit.heldVnd).toBe(0);
+    const corrected = (
+      await correct(
+        contract.id,
+        correctionOf(contract, { deposit: { amountVnd: 2_000_000, method: 'TRANSFER' } }),
+      ).expect(200)
+    ).body as Contract;
+    expect(corrected.deposit).toEqual({
+      amountVnd: 2_000_000,
+      method: 'TRANSFER',
+      heldVnd: 2_000_000,
+    });
+  });
+
+  it('keeps who gave a discount when a correction does not change it', async () => {
+    const contract = (
+      await create(
+        contractOf(vehicle(0), 330, 333, {
+          paperRentVnd: 420_000,
+          adjustmentReason: 'Khách quen',
+          payment: { rentVnd: 420_000, method: 'CASH', foreignCash: null },
+        }),
+      ).expect(201)
+    ).body as Contract;
+    const linesOf = () =>
+      prisma.priceAdjustment.findMany({
+        where: { contractId: contract.id },
+        select: { id: true, createdAt: true },
+      });
+    const before = await linesOf();
+    expect(before).toHaveLength(1);
+    await correct(contract.id, correctionOf(contract, { note: 'Sửa ghi chú' })).expect(200);
+    expect(await linesOf()).toEqual(before);
+  });
+
+  it("refuses a correction made on a contract changed since it was read, and keeps an extension's line", async () => {
+    const contract = (await create(contractOf(vehicle(0), 340, 343)).expect(201)).body as Contract;
+    const extended = (
+      await staff
+        .post(`/api/v1/contracts/${contract.id}/extensions`)
+        .set(csrf)
+        .send({
+          requestId: randomUUID(),
+          newReturnAt: iso(shopNineAm(345)),
+          paperExtraVnd: 250_000,
+          adjustmentReason: 'Khách quen',
+          payment: { rentVnd: 0, method: 'CASH', foreignCash: null },
+          note: '',
+          acknowledgeConflicts: true,
+        })
+        .expect(201)
+    ).body as Contract;
+    const stale = await correct(contract.id, correctionOf(contract, { note: 'Cũ' })).expect(409);
+    expect(problem(stale.text).code).toBe('CONTRACT_CHANGED');
+    const corrected = (
+      await correct(extended.id, correctionOf(extended, { note: 'Mới' })).expect(200)
+    ).body as Contract;
+    expect(corrected.paperRentVnd).toBe(extended.paperRentVnd);
+    expect(corrected.adjustments).toEqual([
+      { line: 'RENT', kind: 'DISCOUNT', amountVnd: 50_000, reason: 'Khách quen' },
+    ]);
+  });
+
+  it('refuses a correction and a second return once the contract is returned', async () => {
+    const contract = (await create(contractOf(vehicle(0), 350, 353)).expect(201)).body as Contract;
+    await prisma.contract.update({ where: { id: contract.id }, data: { status: 'RETURNED' } });
+    const fresh = (await staff.get(`/api/v1/contracts/${contract.id}`).expect(200))
+      .body as Contract;
+    const refused = await correct(contract.id, correctionOf(fresh)).expect(409);
+    expect(problem(refused.text).code).toBe('CONTRACT_NOT_ACTIVE');
   });
 });

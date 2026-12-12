@@ -130,6 +130,40 @@ describe('ReturnPage', () => {
     expect(screen.getByLabelText(translateVi('contracts.method'))).toBeInTheDocument();
   });
 
+  it('says on the page when an item of the fee table is chosen twice', async () => {
+    const sent = serve();
+    renderPage();
+    const user = userEvent.setup();
+    await startReturn(user, ON_TIME);
+    for (const index of [0, 1]) {
+      await user.click(screen.getByRole('button', { name: label('addFee') }));
+      await user.selectOptions(
+        screen.getAllByLabelText(label('feeItem'))[index] as HTMLElement,
+        'fee-helmet',
+      );
+    }
+    await save(user);
+    expect(await screen.findByText(translateVi('validation.feeItemsRepeated'))).toBeInTheDocument();
+    expect(sent).toHaveLength(0);
+  });
+
+  it('sends no foreign cash once the guest no longer pays on top', async () => {
+    const sent = serve();
+    renderPage();
+    const user = userEvent.setup();
+    await startReturn(user, ON_TIME);
+    await user.click(screen.getByRole('button', { name: label('addDamage') }));
+    await user.type(screen.getByLabelText(label('damage')), 'Vỡ đèn');
+    await user.type(screen.getByLabelText(label('damageAmount')), '2500000');
+    await user.click(
+      await screen.findByRole('switch', { name: translateVi('contracts.foreignOn') }),
+    );
+    await user.click(screen.getByRole('button', { name: label('removeLine') }));
+    await save(user);
+    await waitFor(() => expect(sent).toHaveLength(1));
+    expect(sent[0]).toMatchObject({ damages: [], payment: { method: 'CASH', foreignCash: null } });
+  });
+
   it('refunds rent only with a reason', async () => {
     const sent = serve();
     renderPage();

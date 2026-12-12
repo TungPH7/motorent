@@ -312,6 +312,12 @@ export function useReturnForm(
 
   const follow = useFollowing(form);
   const { listedLateFeeVnd, listedPickupFeeVnd } = figures;
+  // The payment fields hide once the guest pays nothing on top: a hidden foreign amount left on
+  // would block the save with nothing on screen to fix.
+  const paysOnTop = figures.settlement.guestPaysVnd > 0;
+  useEffect(() => {
+    if (!paysOnTop && form.getValues('foreignOn')) form.setValue('foreignOn', false);
+  }, [paysOnTop, form]);
   useEffect(() => follow('paperLateFeeVnd', listedLateFeeVnd), [follow, listedLateFeeVnd]);
   useEffect(() => follow('paperPickupFeeVnd', listedPickupFeeVnd), [follow, listedPickupFeeVnd]);
 

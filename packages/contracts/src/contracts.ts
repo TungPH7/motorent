@@ -327,6 +327,8 @@ export type CreateContractRequest = z.infer<typeof createContractRequestSchema>;
 
 /** What staff may correct after saving: nothing that moves the schedule or the money (§6.3.4). */
 export const updateContractRequestSchema = z.strictObject({
+  /** When the contract the form shows was last changed: a contract changed since is refused. */
+  updatedAt: timestampSchema,
   /** The paper amounts, mistyped at handover: the adjustments of the handover follow them. */
   paperRentVnd: vndSchema,
   paperDeliveryFeeVnd: vndSchema,

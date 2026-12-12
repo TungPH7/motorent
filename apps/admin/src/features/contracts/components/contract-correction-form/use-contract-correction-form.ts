@@ -16,11 +16,14 @@ import { useCustomer } from '~/lib/customers/customers-query';
 import { applyServerErrors } from '~/lib/forms/apply-server-errors';
 import { formResolver } from '~/lib/forms/form-resolver';
 import { renameFieldErrors } from '~/lib/forms/rename-field-errors';
+import { ApiError } from '~/lib/http/api-error';
 import { errorMessage } from '~/lib/http/error-message';
 import { contractsApi } from '../../api/contracts-api';
-import { putContract } from '../../model/contracts-query';
+import { contractDetailKey, putContract } from '../../model/contracts-query';
 
 export interface CorrectionFormValues {
+  /** When the contract shown was last changed: the api refuses a correction of an older one. */
+  updatedAt: string;
   paperRentVnd: number | null;
   paperDeliveryFeeVnd: number | null;
   adjustmentReason: string;
@@ -39,6 +42,7 @@ export interface CorrectionFormValues {
 
 const correctionFormSchema = z
   .object({
+    updatedAt: z.string(),
     paperRentVnd: z.number(),
     paperDeliveryFeeVnd: z.number(),
     adjustmentReason: z.string(),
@@ -55,6 +59,7 @@ const correctionFormSchema = z
     unlicensedAcknowledged: z.boolean(),
   })
   .transform((values) => ({
+    updatedAt: values.updatedAt,
     paperRentVnd: values.paperRentVnd,
     paperDeliveryFeeVnd: values.paperDeliveryFeeVnd,
     adjustmentReason: values.adjustmentReason,
@@ -91,6 +96,7 @@ export function useContractCorrectionForm(contract: Contract, onDone: () => void
   const queryClient = useQueryClient();
   const customer = useCustomer(contract.customer.id);
   const [initial] = useState<CorrectionFormValues>(() => ({
+    updatedAt: contract.updatedAt,
     paperRentVnd: contract.paperRentVnd,
     paperDeliveryFeeVnd: contract.paperDeliveryFeeVnd,
     adjustmentReason: contract.adjustmentReason,
@@ -136,6 +142,11 @@ export function useContractCorrectionForm(contract: Contract, onDone: () => void
     } catch (error) {
       if (!applyServerErrors(form, renameFieldErrors(error, FORM_FIELD_OF), t)) {
         toast.show(errorMessage(t, error), 'error');
+      }
+      // Changed elsewhere since the form opened: read it again, and correct from there.
+      if (error instanceof ApiError && error.code === 'CONTRACT_CHANGED') {
+        await queryClient.invalidateQueries({ queryKey: contractDetailKey(contract.id) });
+        onDone();
       }
     }
   });

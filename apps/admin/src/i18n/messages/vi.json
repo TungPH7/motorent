@@ -116,7 +116,8 @@
     "SWAP_SAME_VEHICLE": "Khách đang dùng chính xe này; hãy chọn xe khác.",
     "TIME_OUT_OF_RANGE": "Giờ này trước lúc giao xe, hoặc sau bây giờ.",
     "ODOMETER_BELOW_HANDOVER": "Số km nhỏ hơn lúc giao xe.",
-    "FEE_ITEM_INACTIVE": "Có mục trong bảng phí không còn dùng; hãy bỏ mục đó."
+    "FEE_ITEM_INACTIVE": "Có mục trong bảng phí không còn dùng; hãy bỏ mục đó.",
+    "CONTRACT_CHANGED": "Hợp đồng vừa được sửa ở nơi khác. Đã tải lại; hãy sửa lại từ bản mới."
   },
   "validation": {
     "tooShort": "Cần ít nhất {minimum} ký tự.",
@@ -680,7 +681,7 @@
       "depositRefunded": "Hoàn cọc {amount, number} đ · {method}",
       "category": "Khoản thu",
       "giveBack": "Trả lại hoặc sửa sai",
-      "giveBackHint": "Số tiền ghi âm; ghi chú là lý do.",
+      "giveBackHint": "Số tiền ghi âm; ghi chú là lý do. Muốn giảm tiền thuê cho khách thì sửa tiền thuê trên giấy.",
       "correctionMoney": "Tiền trên giấy và tiền cọc",
       "correctionReason": "Lý do khác giá niêm yết"
     },

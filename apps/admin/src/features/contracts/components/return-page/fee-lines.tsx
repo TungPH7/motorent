@@ -20,8 +20,15 @@ export function FeeLines({ form, feeTable }: { form: ReturnForm; feeTable: reado
   const fees = useFieldArray({ control: form.control, name: 'feeItems' });
   const damages = useFieldArray({ control: form.control, name: 'damages' });
   const { errors } = form.formState;
+  // A rule over all the lines (an item chosen twice, one no longer used) is said above them.
+  const linesError = errors.feeItems?.root?.message ?? errors.feeItems?.message;
   return (
     <div className={styles.fields}>
+      {linesError !== undefined && (
+        <p role="alert" className={styles.alert}>
+          {linesError}
+        </p>
+      )}
       {fees.fields.map((line, index) => (
         <div key={line.id} className={styles.line}>
           <SelectField

@@ -296,6 +296,8 @@ describe('Contract returns (e2e)', () => {
       { category: 'RENT', amountVnd: -100_000, method: 'CASH' },
     ]);
     expect(returned.rentPaidVnd).toBe(350_000);
+    // The return settled the rent: what was given back is not owed again.
+    expect(returned.rentOwingVnd).toBe(0);
   });
 
   it('charges the rent of a started period still unpaid', async () => {

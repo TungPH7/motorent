@@ -151,7 +151,8 @@ export function toContract(
       receivedBy: payment.receivedBy,
     })),
     rentPaidVnd,
-    rentOwingVnd: Math.max(0, rentDue - rentPaidVnd),
+    // A return settles the rent (what was owing came out of the deposit): nothing is owed after.
+    rentOwingVnd: row.return === null ? Math.max(0, rentDue - rentPaidVnd) : 0,
     handoverOdometerKm: handoverOdometerKm(row),
     extensions: row.extensions.map((extension) => ({
       id: extension.id,
@@ -234,6 +235,14 @@ function toContractReturn(
     createdAt: row.createdAt.toISOString(),
     missingPhotoKinds: missingPhotoKinds('RETURN', photoKinds),
   };
+}
+
+/** 409: someone changed the contract since the correction form read it; read it again. */
+export function contractChanged(): ConflictException {
+  return new ConflictException({
+    code: ERROR_CODES.CONTRACT_CHANGED,
+    message: 'The contract changed since it was read.',
+  });
 }
 
 /** 409: the bike is back; the contract takes no more addenda, returns or corrections. */
