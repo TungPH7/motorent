@@ -17,6 +17,7 @@ const row: HoldWithRelations = {
   status: 'HELD',
   cancelReason: null,
   cancelledAt: null,
+  contractId: null,
   createdAt: new Date('2026-12-12T02:00:00.000Z'),
   updatedAt: new Date('2026-12-12T02:00:00.000Z'),
   vehicle: {

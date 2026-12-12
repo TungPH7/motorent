@@ -1,0 +1,353 @@
+import { Injectable } from '@nestjs/common';
+import {
+  licenseCovers,
+  paperNumberKey,
+  priceAdjustments,
+  type Contract,
+  type ContractListQuery,
+  type ContractListResponse,
+  type CreateContractRequest,
+  type RecordPaymentRequest,
+  type UpdateContractRequest,
+} from '@motorent/contracts/contracts';
+import { deliveryFee } from '@motorent/contracts/delivery-fee';
+import { holdDurationMinutes } from '@motorent/contracts/holds';
+import { rentalPrice } from '@motorent/contracts/pricing';
+import { Clock } from '../../common/clock/clock';
+import { isUniqueViolation, notFound } from '../../common/errors/http-errors';
+import { findConflicts } from '../../common/schedule/find-conflicts';
+import { PrismaService } from '../../database/prisma.service';
+import { lockHold, lockVehicle } from '../../database/reference-locks';
+import type { Prisma } from '../../generated/prisma/client';
+import { AuditService } from '../audit/audit.service';
+import {
+  citedDistance,
+  holdClosed,
+  scheduleConflict,
+  vehicleInactive,
+} from '../holds/schedule.rules';
+import { SettingsService } from '../settings/settings.service';
+import {
+  adjustmentReasonRequired,
+  CONTRACT_INCLUDE,
+  customerDocumentRequired,
+  driversNotOfCustomer,
+  paperNumberTaken,
+  paymentTooHigh,
+  photoKindsByContract,
+  toContract,
+  unlicensedNotAcknowledged,
+} from './contracts.rules';
+
+/** A contract's riders, checked against the guest, and whether any lacks the model's licence. */
+interface CheckedRiders {
+  unlicensed: boolean;
+}
+
+@Injectable()
+export class ContractsService {
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly audit: AuditService,
+    private readonly settings: SettingsService,
+    private readonly clock: Clock,
+  ) {}
+
+  /** Rentals under way, the next return first; optionally of one guest. */
+  async list(query: ContractListQuery): Promise<ContractListResponse> {
+    const rows = await this.prisma.contract.findMany({
+      where: {
+        status: query.status,
+        ...(query.customerId === undefined ? {} : { customerId: query.customerId }),
+      },
+      include: CONTRACT_INCLUDE,
+      orderBy: { returnAt: 'asc' },
+    });
+    const kinds = await photoKindsByContract(
+      this.prisma,
+      rows.map((row) => row.id),
+    );
+    const now = this.clock.now();
+    return { data: rows.map((row) => toContract(row, kinds.get(row.id) ?? [], now)) };
+  }
+
+  get(id: string): Promise<Contract> {
+    return this.read(this.prisma, id);
+  }
+
+  /**
+   * Enters a paper contract at handover, in one transaction: the bike row is locked first, so a
+   * second rental or hold of it waits and then sees this one. Prices are worked out here, never
+   * taken from the client; the paper amounts and their differences are recorded beside them.
+   */
+  async create(actorId: string, input: CreateContractRequest): Promise<Contract> {
+    const settings = await this.settings.get();
+    try {
+      return await this.prisma.$transaction(async (tx) => {
+        const vehicle = await lockVehicle(tx, input.vehicleId);
+        if (!vehicle) throw notFound('No such vehicle.');
+        if (!vehicle.isActive) throw vehicleInactive();
+        if (input.holdId !== null) {
+          const hold = await lockHold(tx, input.holdId);
+          if (!hold) throw notFound('No such hold.');
+          if (hold.status !== 'HELD') throw holdClosed();
+        }
+        const customer = await tx.customer.findUnique({
+          where: { id: input.customerId },
+          select: { documentType: true, documentNumber: true },
+        });
+        if (!customer) throw notFound('No such customer.');
+        if (customer.documentType === null || customer.documentNumber === null) {
+          throw customerDocumentRequired();
+        }
+        const model = await tx.bikeModel.findFirstOrThrow({
+          where: { vehicles: { some: { id: input.vehicleId } } },
+        });
+        const riders = await this.checkRiders(
+          tx,
+          input.customerId,
+          input.driverIds,
+          model.licenseClass,
+        );
+        if (riders.unlicensed && !input.unlicensedAcknowledged) throw unlicensedNotAcknowledged();
+
+        const now = this.clock.now();
+        const conflicts = await findConflicts(
+          tx,
+          {
+            vehicleId: input.vehicleId,
+            pickupAt: new Date(input.pickupAt),
+            returnAt: new Date(input.returnAt),
+            excludeHoldId: input.holdId,
+            excludeContractId: null,
+          },
+          now,
+        );
+        if (conflicts.length > 0 && !input.acknowledgeConflicts) throw scheduleConflict();
+
+        const routedDistanceMeters = await citedDistance(tx, input.delivery, vehicle.locationId);
+        const listed = {
+          rentVnd: rentalPrice(model, holdDurationMinutes(input.pickupAt, input.returnAt)).totalVnd,
+          deliveryFeeVnd:
+            input.delivery === null
+              ? 0
+              : deliveryFee(settings.delivery, input.delivery.distanceMeters),
+        };
+        const adjustments = priceAdjustments(listed, {
+          rentVnd: input.paperRentVnd,
+          deliveryFeeVnd: input.paperDeliveryFeeVnd,
+        });
+        if (adjustments.length > 0 && input.adjustmentReason === '')
+          throw adjustmentReasonRequired();
+        if (input.payment.rentVnd > input.paperRentVnd) throw paymentTooHigh();
+
+        const foreign = input.payment.foreignCash;
+        const created = await tx.contract.create({
+          data: {
+            paperNumber: input.paperNumber,
+            paperNumberKey: paperNumberKey(input.paperNumber),
+            locationId: vehicle.locationId,
+            customerId: input.customerId,
+            vehicleId: input.vehicleId,
+            createdById: actorId,
+            pickupAt: new Date(input.pickupAt),
+            returnAt: new Date(input.returnAt),
+            deliveryAddress: input.delivery?.address ?? null,
+            deliveryDistanceMeters: input.delivery?.distanceMeters ?? null,
+            deliveryRoutedDistanceMeters: input.delivery === null ? null : routedDistanceMeters,
+            deliveryEstimateId: input.delivery?.estimateId ?? null,
+            listedRentVnd: listed.rentVnd,
+            listedDeliveryFeeVnd: listed.deliveryFeeVnd,
+            paperRentVnd: input.paperRentVnd,
+            paperDeliveryFeeVnd: input.paperDeliveryFeeVnd,
+            adjustmentReason: input.adjustmentReason,
+            helmets: input.itemsGiven.helmets,
+            raincoats: input.itemsGiven.raincoats,
+            registrationCopy: input.itemsGiven.registrationCopy,
+            pickupOdometerKm: input.pickupOdometerKm,
+            fuelPercent: input.fuelPercent,
+            unlicensedDriver: riders.unlicensed,
+            note: input.note,
+            drivers: { create: input.driverIds.map((driverId) => ({ driverId })) },
+            adjustments: {
+              create: adjustments.map((adjustment) => ({
+                ...adjustment,
+                reason: input.adjustmentReason,
+                createdById: actorId,
+              })),
+            },
+            payments: {
+              create: [
+                ...(input.paperDeliveryFeeVnd > 0
+                  ? [{ category: 'DELIVERY' as const, amountVnd: input.paperDeliveryFeeVnd }]
+                  : []),
+                ...(input.payment.rentVnd > 0
+                  ? [
+                      {
+                        category: 'RENT' as const,
+                        amountVnd: input.payment.rentVnd,
+                        foreignCurrency: foreign?.currency ?? null,
+                        foreignAmount: foreign?.amount ?? null,
+                      },
+                    ]
+                  : []),
+              ].map((payment) => ({
+                ...payment,
+                method: input.payment.method,
+                receivedById: actorId,
+                receivedAt: now,
+              })),
+            },
+            deposits:
+              input.deposit.amountVnd > 0
+                ? {
+                    create: {
+                      kind: 'RECEIVED',
+                      amountVnd: input.deposit.amountVnd,
+                      method: input.deposit.method,
+                      byId: actorId,
+                      at: now,
+                    },
+                  }
+                : {},
+          },
+        });
+        await tx.vehicle.update({
+          where: { id: input.vehicleId },
+          data: { odometerKm: input.pickupOdometerKm },
+        });
+        if (input.holdId !== null) {
+          await tx.hold.update({
+            where: { id: input.holdId },
+            data: { status: 'CONVERTED', contractId: created.id },
+          });
+          await this.audit.record(tx, {
+            actorId,
+            action: 'HOLD_CONVERTED',
+            entityType: 'Hold',
+            entityId: input.holdId,
+            before: { status: 'HELD' },
+            after: { status: 'CONVERTED', contractId: created.id },
+          });
+        }
+        const contract = await this.read(tx, created.id);
+        await this.audit.record(tx, {
+          actorId,
+          action: 'CONTRACT_CREATED',
+          entityType: 'Contract',
+          entityId: contract.id,
+          before: null,
+          after: contract,
+        });
+        return contract;
+      });
+    } catch (error) {
+      if (isUniqueViolation(error)) throw paperNumberTaken();
+      throw error;
+    }
+  }
+
+  /** Corrects what was mistyped; never the schedule or the money (§6.3.4). Logged before and after. */
+  async update(actorId: string, id: string, input: UpdateContractRequest): Promise<Contract> {
+    try {
+      return await this.prisma.$transaction(async (tx) => {
+        const current = await this.read(tx, id);
+        const model = await tx.bikeModel.findFirstOrThrow({
+          where: { vehicles: { some: { id: current.vehicle.id } } },
+        });
+        const riders = await this.checkRiders(
+          tx,
+          current.customer.id,
+          input.driverIds,
+          model.licenseClass,
+        );
+        await tx.contract.update({
+          where: { id },
+          data: {
+            paperNumber: input.paperNumber,
+            paperNumberKey: paperNumberKey(input.paperNumber),
+            helmets: input.itemsGiven.helmets,
+            raincoats: input.itemsGiven.raincoats,
+            registrationCopy: input.itemsGiven.registrationCopy,
+            pickupOdometerKm: input.pickupOdometerKm,
+            fuelPercent: input.fuelPercent,
+            note: input.note,
+            unlicensedDriver: current.unlicensedDriver || riders.unlicensed,
+            drivers: {
+              deleteMany: {},
+              create: input.driverIds.map((driverId) => ({ driverId })),
+            },
+          },
+        });
+        await tx.vehicle.update({
+          where: { id: current.vehicle.id },
+          data: { odometerKm: input.pickupOdometerKm },
+        });
+        const contract = await this.read(tx, id);
+        await this.audit.record(tx, {
+          actorId,
+          action: 'CONTRACT_UPDATED',
+          entityType: 'Contract',
+          entityId: id,
+          before: current,
+          after: contract,
+        });
+        return contract;
+      });
+    } catch (error) {
+      if (isUniqueViolation(error)) throw paperNumberTaken();
+      throw error;
+    }
+  }
+
+  /** A later payment, such as the next 30-day period of a long rental. */
+  recordPayment(actorId: string, id: string, input: RecordPaymentRequest): Promise<Contract> {
+    return this.prisma.$transaction(async (tx) => {
+      await this.read(tx, id);
+      const payment = await tx.payment.create({
+        data: {
+          contractId: id,
+          category: input.category,
+          amountVnd: input.amountVnd,
+          method: input.method,
+          foreignCurrency: input.foreignCash?.currency ?? null,
+          foreignAmount: input.foreignCash?.amount ?? null,
+          note: input.note,
+          receivedById: actorId,
+          receivedAt: this.clock.now(),
+        },
+      });
+      await this.audit.record(tx, {
+        actorId,
+        action: 'PAYMENT_RECORDED',
+        entityType: 'Payment',
+        entityId: payment.id,
+        before: null,
+        after: { contractId: id, ...input },
+      });
+      return this.read(tx, id);
+    });
+  }
+
+  private async read(db: Prisma.TransactionClient, id: string): Promise<Contract> {
+    const row = await db.contract.findUnique({ where: { id }, include: CONTRACT_INCLUDE });
+    if (!row) throw notFound('No such contract.');
+    const kinds = await photoKindsByContract(db, [id]);
+    return toContract(row, kinds.get(id) ?? [], this.clock.now());
+  }
+
+  /** Every rider must be one of the guest's; returns whether any lacks the model's licence. */
+  private async checkRiders(
+    tx: Prisma.TransactionClient,
+    customerId: string,
+    driverIds: readonly string[],
+    required: Parameters<typeof licenseCovers>[1],
+  ): Promise<CheckedRiders> {
+    const drivers = await tx.driver.findMany({
+      where: { id: { in: [...driverIds] }, customerId },
+      select: { licenseClass: true },
+    });
+    if (drivers.length !== driverIds.length) throw driversNotOfCustomer();
+    return { unlicensed: drivers.some((driver) => !licenseCovers(driver.licenseClass, required)) };
+  }
+}

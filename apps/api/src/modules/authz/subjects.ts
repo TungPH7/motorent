@@ -14,6 +14,9 @@ export type AppSubject =
   | 'Hold'
   /** Asking the distance service for a road distance (it may cost money beyond the free tier). */
   | 'DeliveryEstimate'
+  | 'Contract'
+  | 'Payment'
+  | 'Photo'
   | 'all';
 
 /** Shop data every signed-in member of staff may read. */
@@ -25,9 +28,12 @@ export const STAFF_READABLE_SUBJECTS = [
   'ShopSettings',
 ] as const satisfies readonly AppSubject[];
 
-/** What staff record while taking an enquiry: they find or add the guest and hold a bike. */
+/** What staff record: they find or add the guest, hold a bike, enter the contract and its photos. */
 export const STAFF_EDITABLE_SUBJECTS = [
   'Customer',
   'Driver',
   'Hold',
+  'Contract',
+  'Payment',
+  'Photo',
 ] as const satisfies readonly AppSubject[];

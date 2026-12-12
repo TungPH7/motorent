@@ -4,12 +4,7 @@ import {
   UnprocessableEntityException,
 } from '@nestjs/common';
 import { ERROR_CODES } from '@motorent/contracts/errors';
-import {
-  holdIsOverdue,
-  type Hold,
-  type HoldDeliveryInput,
-  type ScheduleConflict,
-} from '@motorent/contracts/holds';
+import { holdIsOverdue, type Hold, type HoldDeliveryInput } from '@motorent/contracts/holds';
 import { Prisma } from '../../generated/prisma/client';
 
 /** What a hold is read with: the bike and its model, the guest, and who took it. */
@@ -28,51 +23,6 @@ export const HOLD_INCLUDE = {
 } satisfies Prisma.HoldInclude;
 
 export type HoldWithRelations = Prisma.HoldGetPayload<{ include: typeof HOLD_INCLUDE }>;
-
-export interface ScheduleQuery {
-  vehicleId: string;
-  pickupAt: Date;
-  returnAt: Date;
-  /** The hold being edited, which never clashes with itself. */
-  excludeHoldId: string | null;
-}
-
-/**
- * Why the bike may not be free over the time asked: other holds still held over any part of it (the
- * same rule as `intervalsOverlap`), and maintenance. Plan 4 adds contracts here.
- */
-export async function findConflicts(
-  tx: Prisma.TransactionClient,
-  query: ScheduleQuery,
-): Promise<ScheduleConflict[]> {
-  const [holds, vehicle] = await Promise.all([
-    tx.hold.findMany({
-      where: {
-        vehicleId: query.vehicleId,
-        status: 'HELD',
-        pickupAt: { lt: query.returnAt },
-        returnAt: { gt: query.pickupAt },
-        ...(query.excludeHoldId === null ? {} : { id: { not: query.excludeHoldId } }),
-      },
-      include: { customer: { select: { fullName: true } } },
-      orderBy: { pickupAt: 'asc' },
-    }),
-    tx.vehicle.findUnique({
-      where: { id: query.vehicleId },
-      select: { technicalStatus: true },
-    }),
-  ]);
-  return [
-    ...holds.map((hold): ScheduleConflict => ({
-      kind: 'HOLD',
-      holdId: hold.id,
-      customerName: hold.customer.fullName,
-      pickupAt: hold.pickupAt.toISOString(),
-      returnAt: hold.returnAt.toISOString(),
-    })),
-    ...(vehicle?.technicalStatus === 'IN_MAINTENANCE' ? [{ kind: 'MAINTENANCE' as const }] : []),
-  ];
-}
 
 export function toHold(row: HoldWithRelations, now: Date): Hold {
   const pickupAt = row.pickupAt.toISOString();
@@ -98,8 +48,7 @@ export function toHold(row: HoldWithRelations, now: Date): Hold {
             routedDistanceMeters: row.routedDistanceMeters,
             estimateId: row.deliveryEstimateId,
           },
-    // Holds become contracts in plan 4 task 3, which stores the link; none has one before.
-    contractId: null,
+    contractId: row.contractId,
     note: row.note,
     cancelReason: row.cancelReason,
     overdue: holdIsOverdue({ status: row.status, pickupAt }, now),

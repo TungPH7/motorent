@@ -130,7 +130,11 @@ export const customerSchema = z.object({
 });
 export type Customer = z.infer<typeof customerSchema>;
 
-export const customerDetailSchema = customerSchema.extend({ drivers: z.array(driverSchema) });
+/** A customer with their riders and how many contracts they have had (§6.3.1). */
+export const customerDetailSchema = customerSchema.extend({
+  drivers: z.array(driverSchema),
+  rentalCount: z.int().min(0),
+});
 export type CustomerDetail = z.infer<typeof customerDetailSchema>;
 
 /** Most customers a search returns: enough to pick from on a phone. */

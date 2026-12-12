@@ -31,6 +31,11 @@ model User {
   auditLogs    AuditLog[]
   holds        Hold[]
   estimates    DeliveryEstimate[]
+  contracts    Contract[]
+  adjustments  PriceAdjustment[]
+  payments     Payment[]
+  deposits     DepositMovement[]
+  photos       Photo[]
   createdAt    DateTime           @default(now()) @map("created_at")
   updatedAt    DateTime           @updatedAt @map("updated_at")
 
@@ -106,6 +111,7 @@ model Location {
   isActive  Boolean            @default(true) @map("is_active")
   vehicles  Vehicle[]
   estimates DeliveryEstimate[]
+  contracts Contract[]
   createdAt DateTime           @default(now()) @map("created_at")
   updatedAt DateTime           @updatedAt @map("updated_at")
 
@@ -155,6 +161,7 @@ model Vehicle {
   technicalStatus   TechnicalStatus   @default(AVAILABLE) @map("technical_status")
   isActive          Boolean           @default(true) @map("is_active")
   holds             Hold[]
+  contracts         Contract[]
   createdAt         DateTime          @default(now()) @map("created_at")
   updatedAt         DateTime          @updatedAt @map("updated_at")
 
@@ -222,6 +229,7 @@ model Customer {
   emergencyContact String        @default("") @map("emergency_contact")
   drivers          Driver[]
   holds            Hold[]
+  contracts        Contract[]
   createdAt        DateTime      @default(now()) @map("created_at")
   updatedAt        DateTime      @updatedAt @map("updated_at")
 
@@ -234,15 +242,16 @@ model Customer {
 
 /// Who rides the bike, which need not be the renter. Licence photos come with S3 in plan 4.
 model Driver {
-  id              String       @id @default(cuid())
-  customerId      String       @map("customer_id")
-  customer        Customer     @relation(fields: [customerId], references: [id], onDelete: Restrict)
-  fullName        String       @map("full_name")
-  licenseClass    LicenseClass @map("license_class")
-  licenseNumber   String?      @map("license_number")
-  licenseIssuedOn DateTime?    @map("license_issued_on") @db.Date
-  createdAt       DateTime     @default(now()) @map("created_at")
-  updatedAt       DateTime     @updatedAt @map("updated_at")
+  id              String           @id @default(cuid())
+  customerId      String           @map("customer_id")
+  customer        Customer         @relation(fields: [customerId], references: [id], onDelete: Restrict)
+  fullName        String           @map("full_name")
+  licenseClass    LicenseClass     @map("license_class")
+  licenseNumber   String?          @map("license_number")
+  licenseIssuedOn DateTime?        @map("license_issued_on") @db.Date
+  contracts       ContractDriver[]
+  createdAt       DateTime         @default(now()) @map("created_at")
+  updatedAt       DateTime         @updatedAt @map("updated_at")
 
   @@index([customerId])
   @@map("drivers")
@@ -271,6 +280,9 @@ model Hold {
   status                 HoldStatus        @default(HELD)
   cancelReason           String?           @map("cancel_reason")
   cancelledAt            DateTime?         @map("cancelled_at")
+  /// The contract the hold became.
+  contractId             String?           @unique @map("contract_id")
+  contract               Contract?         @relation(fields: [contractId], references: [id], onDelete: Restrict)
   createdAt              DateTime          @default(now()) @map("created_at")
   updatedAt              DateTime          @updatedAt @map("updated_at")
 
@@ -282,15 +294,208 @@ model Hold {
 
 /// A road distance the service gave for one address, kept so a hold can cite it.
 model DeliveryEstimate {
-  id             String   @id @default(cuid())
-  locationId     String   @map("location_id")
-  location       Location @relation(fields: [locationId], references: [id], onDelete: Restrict)
+  id             String     @id @default(cuid())
+  locationId     String     @map("location_id")
+  location       Location   @relation(fields: [locationId], references: [id], onDelete: Restrict)
   address        String
-  distanceMeters Int      @map("distance_meters")
-  createdById    String   @map("created_by_id")
-  createdBy      User     @relation(fields: [createdById], references: [id], onDelete: Restrict)
+  distanceMeters Int        @map("distance_meters")
+  createdById    String     @map("created_by_id")
+  createdBy      User       @relation(fields: [createdById], references: [id], onDelete: Restrict)
   holds          Hold[]
-  createdAt      DateTime @default(now()) @map("created_at")
+  contracts      Contract[]
+  createdAt      DateTime   @default(now()) @map("created_at")
 
   @@map("delivery_estimates")
+}
+
+// ===== Contracts (plan 4) =====
+
+enum ContractStatus {
+  ACTIVE
+}
+
+enum PaymentMethod {
+  CASH
+  TRANSFER
+}
+
+enum PaymentCategory {
+  RENT
+  DELIVERY
+}
+
+enum AdjustmentKind {
+  DISCOUNT
+  SURCHARGE
+}
+
+enum AdjustmentLine {
+  RENT
+  DELIVERY
+}
+
+enum GuaranteeType {
+  DOCUMENT_PHOTO_AND_DEPOSIT
+}
+
+enum DepositMovementKind {
+  RECEIVED
+}
+
+/// A paper contract entered at handover: one bike, its riders, the listed and the paper prices.
+model Contract {
+  id                           String            @id @default(cuid())
+  paperNumber                  String            @map("paper_number")
+  /// Letters and digits of the paper number only: "a 0123" and "A-0123" are one contract.
+  paperNumberKey               String            @unique @map("paper_number_key")
+  status                       ContractStatus    @default(ACTIVE)
+  locationId                   String            @map("location_id")
+  location                     Location          @relation(fields: [locationId], references: [id], onDelete: Restrict)
+  customerId                   String            @map("customer_id")
+  customer                     Customer          @relation(fields: [customerId], references: [id], onDelete: Restrict)
+  vehicleId                    String            @map("vehicle_id")
+  vehicle                      Vehicle           @relation(fields: [vehicleId], references: [id], onDelete: Restrict)
+  createdById                  String            @map("created_by_id")
+  createdBy                    User              @relation(fields: [createdById], references: [id], onDelete: Restrict)
+  pickupAt                     DateTime          @map("pickup_at")
+  returnAt                     DateTime          @map("return_at")
+  deliveryAddress              String?           @map("delivery_address")
+  deliveryDistanceMeters       Int?              @map("delivery_distance_meters")
+  deliveryRoutedDistanceMeters Int?              @map("delivery_routed_distance_meters")
+  deliveryEstimateId           String?           @map("delivery_estimate_id")
+  deliveryEstimate             DeliveryEstimate? @relation(fields: [deliveryEstimateId], references: [id], onDelete: Restrict)
+  listedRentVnd                Int               @map("listed_rent_vnd")
+  listedDeliveryFeeVnd         Int               @map("listed_delivery_fee_vnd")
+  paperRentVnd                 Int               @map("paper_rent_vnd")
+  paperDeliveryFeeVnd          Int               @map("paper_delivery_fee_vnd")
+  adjustmentReason             String            @default("") @map("adjustment_reason")
+  helmets                      Int
+  raincoats                    Int
+  registrationCopy             Boolean           @map("registration_copy")
+  pickupOdometerKm             Int               @map("pickup_odometer_km")
+  fuelPercent                  Int               @map("fuel_percent")
+  /// A rider lacks the licence the model needs; the guest signed the undertaking.
+  unlicensedDriver             Boolean           @map("unlicensed_driver")
+  guarantee                    GuaranteeType     @default(DOCUMENT_PHOTO_AND_DEPOSIT)
+  note                         String            @default("")
+  drivers                      ContractDriver[]
+  adjustments                  PriceAdjustment[]
+  payments                     Payment[]
+  deposits                     DepositMovement[]
+  hold                         Hold?
+  createdAt                    DateTime          @default(now()) @map("created_at")
+  updatedAt                    DateTime          @updatedAt @map("updated_at")
+
+  @@index([vehicleId, pickupAt])
+  @@index([status, returnAt])
+  @@index([customerId])
+  @@map("contracts")
+}
+
+model ContractDriver {
+  contractId String   @map("contract_id")
+  contract   Contract @relation(fields: [contractId], references: [id], onDelete: Cascade)
+  driverId   String   @map("driver_id")
+  driver     Driver   @relation(fields: [driverId], references: [id], onDelete: Restrict)
+
+  @@id([contractId, driverId])
+  @@index([driverId])
+  @@map("contract_drivers")
+}
+
+/// The paper below (discount) or above (surcharge) the listed price, with its reason (§6.3.2).
+model PriceAdjustment {
+  id          String         @id @default(cuid())
+  contractId  String         @map("contract_id")
+  contract    Contract       @relation(fields: [contractId], references: [id], onDelete: Restrict)
+  line        AdjustmentLine
+  kind        AdjustmentKind
+  /// Always positive; `kind` says which way.
+  amountVnd   Int            @map("amount_vnd")
+  reason      String
+  createdById String         @map("created_by_id")
+  createdBy   User           @relation(fields: [createdById], references: [id], onDelete: Restrict)
+  createdAt   DateTime       @default(now()) @map("created_at")
+
+  @@index([contractId])
+  @@index([createdById, createdAt])
+  @@map("price_adjustments")
+}
+
+/// Money taken for a contract; a transfer is only recorded, it reaches the owner's account (§6.3.2).
+model Payment {
+  id              String          @id @default(cuid())
+  contractId      String          @map("contract_id")
+  contract        Contract        @relation(fields: [contractId], references: [id], onDelete: Restrict)
+  category        PaymentCategory
+  amountVnd       Int             @map("amount_vnd")
+  method          PaymentMethod
+  /// Foreign cash the guest handed over, counted as `amountVnd`.
+  foreignCurrency String?         @map("foreign_currency")
+  foreignAmount   Decimal?        @map("foreign_amount") @db.Decimal(12, 2)
+  note            String          @default("")
+  receivedById    String          @map("received_by_id")
+  receivedBy      User            @relation(fields: [receivedById], references: [id], onDelete: Restrict)
+  receivedAt      DateTime        @default(now()) @map("received_at")
+
+  @@index([contractId])
+  @@index([receivedAt])
+  @@map("payments")
+}
+
+/// The deposit, kept apart from revenue (§6.3.1). Plan 5 adds refunds and deductions.
+model DepositMovement {
+  id         String              @id @default(cuid())
+  contractId String              @map("contract_id")
+  contract   Contract            @relation(fields: [contractId], references: [id], onDelete: Restrict)
+  kind       DepositMovementKind
+  amountVnd  Int                 @map("amount_vnd")
+  method     PaymentMethod
+  byId       String              @map("by_id")
+  by         User                @relation(fields: [byId], references: [id], onDelete: Restrict)
+  at         DateTime            @default(now())
+
+  @@index([contractId])
+  @@map("deposit_movements")
+}
+
+// ===== Photos (plan 4) =====
+
+enum PhotoKind {
+  CONTRACT_PAGE
+  IDENTITY_DOCUMENT
+  VEHICLE_FRONT
+  VEHICLE_REAR
+  VEHICLE_LEFT
+  VEHICLE_RIGHT
+  ODOMETER
+  DRIVER_LICENSE
+  BIKE_MODEL
+}
+
+enum PhotoOwnerType {
+  CONTRACT
+  DRIVER
+  BIKE_MODEL
+}
+
+/// A photo in S3; never changed or removed (§6.3.1). Only model photos can be hidden.
+model Photo {
+  id           String         @id @default(cuid())
+  /// Made on the phone; the same upload sent again returns this photo.
+  clientId     String         @unique @map("client_id")
+  kind         PhotoKind
+  ownerType    PhotoOwnerType @map("owner_type")
+  /// The contract, rider or model the photo belongs to (checked by the api, kind by kind).
+  ownerId      String         @map("owner_id")
+  storageKey   String         @unique @map("storage_key")
+  /// From the photo's EXIF when it had one.
+  takenAt      DateTime?      @map("taken_at")
+  receivedAt   DateTime       @default(now()) @map("received_at")
+  uploadedById String         @map("uploaded_by_id")
+  uploadedBy   User           @relation(fields: [uploadedById], references: [id], onDelete: Restrict)
+  hidden       Boolean        @default(false)
+
+  @@index([ownerType, ownerId])
+  @@map("photos")
 }

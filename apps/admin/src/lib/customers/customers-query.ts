@@ -15,11 +15,12 @@ export function useCustomer(id: string | undefined) {
   });
 }
 
-/** A saved customer: its detail keeps the drivers, and every search is asked again. */
+/** A saved customer: its detail keeps the drivers and rental count, every search is asked again. */
 export function putCustomer(client: QueryClient, saved: Customer): void {
   client.setQueryData<CustomerDetail>(customerDetailKey(saved.id), (old) => ({
     ...saved,
     drivers: old?.drivers ?? [],
+    rentalCount: old?.rentalCount ?? 0,
   }));
   void client.invalidateQueries({ queryKey: [...CUSTOMERS_QUERY_KEY, 'search'] });
 }

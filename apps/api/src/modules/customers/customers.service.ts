@@ -42,10 +42,17 @@ export class CustomersService {
   async get(id: string): Promise<CustomerDetail> {
     const row = await this.prisma.customer.findUnique({
       where: { id },
-      include: { drivers: { orderBy: { createdAt: 'asc' } } },
+      include: {
+        drivers: { orderBy: { createdAt: 'asc' } },
+        _count: { select: { contracts: true } },
+      },
     });
     if (!row) throw notFound('No such customer.');
-    return { ...toCustomer(row), drivers: row.drivers.map(toDriver) };
+    return {
+      ...toCustomer(row),
+      drivers: row.drivers.map(toDriver),
+      rentalCount: row._count.contracts,
+    };
   }
 
   async create(actorId: string, input: CreateCustomerRequest): Promise<Customer> {
