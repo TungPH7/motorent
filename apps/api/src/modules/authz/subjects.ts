@@ -23,6 +23,8 @@ export type AppSubject =
   | 'ContractBook'
   /** "Đã xem" on an alert that does not go away by itself (owner). */
   | 'AlertAcknowledgement'
+  /** Revenue, its lists and exports: the owner's only (§6.3.4: staff see no revenue or reports). */
+  | 'Revenue'
   | 'all';
 
 /** Shop data every signed-in member of staff may read. */

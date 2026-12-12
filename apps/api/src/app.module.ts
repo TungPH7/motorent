@@ -30,6 +30,7 @@ import { FleetModule } from './modules/fleet/fleet.module';
 import { HoldsModule } from './modules/holds/holds.module';
 import { LocationsModule } from './modules/locations/locations.module';
 import { PoliciesGuard } from './modules/authz/policies.guard';
+import { RevenueModule } from './modules/revenue/revenue.module';
 import { SettingsModule } from './modules/settings/settings.module';
 import { TodayModule } from './modules/today/today.module';
 import { UsersModule } from './modules/users/users.module';
@@ -81,6 +82,7 @@ import { LoggingModule } from './observability/logging.module';
     TodayModule,
     CashModule,
     AlertsModule,
+    RevenueModule,
   ],
   providers: [
     { provide: APP_FILTER, useClass: AllExceptionsFilter },
