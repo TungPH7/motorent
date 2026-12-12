@@ -2,6 +2,7 @@ import type { Role } from '@motorent/contracts/roles';
 import {
   Bike,
   CalendarDays,
+  ChartColumn,
   Contact,
   FileSignature,
   House,
@@ -23,6 +24,7 @@ export interface NavItem {
     | 'customers'
     | 'fleet'
     | 'cash'
+    | 'revenue'
     | 'users'
     | 'settings';
   icon: LucideIcon;
@@ -58,6 +60,7 @@ export const NAV_ITEMS: readonly NavItem[] = [
   },
   { to: '/fleet', labelKey: 'fleet', icon: Bike, allowed: ['OWNER', 'STAFF'], phone: 'more' },
   { to: '/cash', labelKey: 'cash', icon: Wallet, allowed: ['OWNER', 'STAFF'], phone: 'more' },
+  { to: '/revenue', labelKey: 'revenue', icon: ChartColumn, allowed: ['OWNER'], phone: 'more' },
   { to: '/users', labelKey: 'users', icon: Users, allowed: ['OWNER'], phone: 'more' },
   { to: '/settings', labelKey: 'settings', icon: Settings, allowed: ['OWNER'], phone: 'more' },
 ];

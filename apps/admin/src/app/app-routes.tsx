@@ -8,6 +8,7 @@ import { ContractPage } from '~/features/contracts/components/contract-page/cont
 import { ContractsPage } from '~/features/contracts/components/contracts-page/contracts-page';
 import { ExtensionPage } from '~/features/contracts/components/extension-page/extension-page';
 import { ReturnPage } from '~/features/contracts/components/return-page/return-page';
+import { RevenuePage } from '~/features/revenue/components/revenue-page/revenue-page';
 import { SwapPage } from '~/features/contracts/components/swap-page/swap-page';
 import { CustomerFormPage } from '~/features/customers/components/customer-form-page/customer-form-page';
 import { CustomersPage } from '~/features/customers/components/customers-page/customers-page';
@@ -207,6 +208,14 @@ export function AppRoutes() {
           element={
             <RequireAuth>
               <CashPage />
+            </RequireAuth>
+          }
+        />
+        <Route
+          path="revenue"
+          element={
+            <RequireAuth roles={['OWNER']}>
+              <RevenuePage />
             </RequireAuth>
           }
         />

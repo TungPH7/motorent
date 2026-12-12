@@ -1,0 +1,43 @@
+.page {
+  display: grid;
+  gap: var(--space-8);
+}
+
+.controls,
+.exports {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-6);
+  align-items: end;
+}
+
+.total {
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-semibold);
+}
+
+.muted {
+  color: var(--color-muted);
+}
+
+.table {
+  width: 100%;
+  max-width: var(--size-form-max);
+  border-collapse: collapse;
+}
+
+.table th,
+.table td {
+  padding: var(--space-4) 0;
+  border-bottom: var(--size-hairline) solid var(--color-line);
+  text-align: start;
+}
+
+.table td {
+  text-align: end;
+}
+
+.caption {
+  font-weight: var(--font-weight-semibold);
+  text-align: start;
+}

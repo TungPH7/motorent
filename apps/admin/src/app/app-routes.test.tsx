@@ -105,4 +105,13 @@ describe('AppRoutes', () => {
       await screen.findByRole('heading', { name: translateVi('cash.title') }),
     ).toBeInTheDocument();
   });
+
+  it('keeps staff out of revenue, in the navigation too', async () => {
+    mswServer.use(signedInAs(staffUser));
+    renderWithProviders(<AppRoutes />, { route: '/revenue' });
+    expect(
+      await screen.findByRole('heading', { name: translateVi('forbidden.title') }),
+    ).toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: translateVi('nav.revenue') })).toBeNull();
+  });
 });

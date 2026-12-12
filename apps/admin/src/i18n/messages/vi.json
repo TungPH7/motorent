@@ -28,7 +28,8 @@
     "more": "Thêm",
     "moreLabel": "Các mục khác",
     "contracts": "Hợp đồng",
-    "cash": "Tiền cuối ngày"
+    "cash": "Tiền cuối ngày",
+    "revenue": "Doanh thu"
   },
   "shell": {
     "skipToContent": "Bỏ qua tới nội dung",
@@ -903,5 +904,61 @@
     "lastNumber": "Số cuối",
     "add": "Thêm cuốn",
     "added": "Đã thêm cuốn."
+  },
+  "revenue": {
+    "title": "Doanh thu",
+    "subtitle": "Tiền thực thu theo ngày thu: tiền mặt, chuyển khoản và phần cọc bị trừ, trừ các khoản trả lại.",
+    "view": "Xem theo",
+    "views": {
+      "DAY": "Ngày",
+      "MONTH": "Tháng",
+      "YEAR": "Năm"
+    },
+    "month": "Tháng",
+    "year": "Năm",
+    "total": "Tổng doanh thu: {amount}",
+    "deposits": "Tiền cọc trong kỳ (không tính vào doanh thu): nhận {received}, trừ {deducted}, hoàn {refunded}.",
+    "byPeriod": "Doanh thu theo kỳ",
+    "periodColumn": {
+      "DAY": "Ngày",
+      "MONTH": "Tháng",
+      "YEAR": "Năm"
+    },
+    "columns": {
+      "total": "Tổng",
+      "cash": "Tiền mặt",
+      "transfer": "Chuyển khoản",
+      "deposit": "Trừ vào cọc"
+    },
+    "byVehicle": "Theo xe",
+    "byStaff": "Theo người thu",
+    "exportPayments": "Xuất CSV khoản thu",
+    "exportAdjustments": "Xuất CSV giảm giá, phụ thu, trả lại",
+    "adjustments": "Giảm giá, phụ thu, trả lại",
+    "adjustmentsStaff": "Nhân viên",
+    "anyStaff": "Mọi nhân viên",
+    "noAdjustments": "Không có dòng nào trong kỳ.",
+    "kinds": {
+      "DISCOUNT": "Giảm giá",
+      "SURCHARGE": "Phụ thu",
+      "GIVE_BACK": "Trả lại"
+    },
+    "csv": {
+      "time": "Giờ",
+      "paperNumber": "Số hợp đồng",
+      "customer": "Khách",
+      "plate": "Biển số",
+      "category": "Khoản",
+      "method": "Hình thức",
+      "amount": "Số tiền (VND)",
+      "foreignCurrency": "Ngoại tệ",
+      "foreignAmount": "Số ngoại tệ",
+      "staff": "Người làm",
+      "note": "Ghi chú",
+      "kind": "Loại",
+      "reason": "Lý do",
+      "paymentsFile": "khoan-thu-{period}.csv",
+      "adjustmentsFile": "giam-gia-phu-thu-tra-lai-{period}.csv"
+    }
   }
 }
