@@ -57,3 +57,11 @@
 .submit {
   width: 100%;
 }
+
+.notice {
+  padding: var(--space-12) var(--space-14);
+  border-radius: var(--radius-stage);
+  background: var(--color-surface-2);
+  color: var(--color-muted);
+  font-size: var(--font-size-sm);
+}

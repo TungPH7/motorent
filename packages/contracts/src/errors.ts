@@ -13,6 +13,12 @@ export const ERROR_CODES = {
   CONFLICT: 'CONFLICT',
   CONFLICT_USERNAME_TAKEN: 'CONFLICT_USERNAME_TAKEN',
   OWNER_REQUIRED: 'OWNER_REQUIRED',
+  /** Another vehicle already has this plate, however it was typed. */
+  CONFLICT_PLATE_TAKEN: 'CONFLICT_PLATE_TAKEN',
+  /** A vehicle cannot be put on a model or location that is no longer in use. */
+  REFERENCE_INACTIVE: 'REFERENCE_INACTIVE',
+  /** A model or location still has vehicles in use, so it cannot be retired. */
+  IN_USE: 'IN_USE',
   RATE_LIMITED: 'RATE_LIMITED',
   INTERNAL_ERROR: 'INTERNAL_ERROR',
 } as const;

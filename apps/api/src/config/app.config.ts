@@ -1,4 +1,5 @@
 import { registerAs } from '@nestjs/config';
+import { DEFAULT_LOGIN_THROTTLE_LIMIT } from '../modules/auth/login-throttle';
 
 /** Typed "app" config namespace. Values were validated by validateEnv at boot. */
 export interface AppConfig {
@@ -11,6 +12,7 @@ export interface AppConfig {
   trustProxy: string[];
   throttleTtl: number;
   throttleLimit: number;
+  loginThrottleLimit: number;
 }
 
 /**
@@ -30,4 +32,5 @@ export const appConfig = registerAs('app', (): AppConfig => ({
     .filter((part) => part.length > 0),
   throttleTtl: Number(process.env.THROTTLE_TTL ?? 60_000),
   throttleLimit: Number(process.env.THROTTLE_LIMIT ?? 100),
+  loginThrottleLimit: Number(process.env.LOGIN_THROTTLE_LIMIT ?? DEFAULT_LOGIN_THROTTLE_LIMIT),
 }));

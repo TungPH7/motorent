@@ -9,6 +9,8 @@
   border-radius: var(--radius-control);
   font-size: var(--font-size-md);
   font-weight: var(--font-weight-semibold);
+  /* ButtonLink renders an <a>: a button is never underlined. */
+  text-decoration: none;
   cursor: pointer;
   transition:
     background-color var(--duration-fast) var(--ease-ui),
@@ -22,7 +24,7 @@
 
 .button:disabled {
   cursor: not-allowed;
-  opacity: 0.55;
+  opacity: var(--opacity-dimmed);
 }
 
 .button[aria-busy='true'] {

@@ -12,8 +12,18 @@ import { PrismaModule } from './database/prisma.module';
 import { HealthModule } from './health/health.module';
 import { AuditModule } from './modules/audit/audit.module';
 import { AuthModule } from './modules/auth/auth.module';
+import {
+  DEFAULT_LOGIN_THROTTLE_LIMIT,
+  isLoginRateLimited,
+  LOGIN_THROTTLE_TTL_MS,
+  LOGIN_THROTTLER,
+} from './modules/auth/login-throttle';
 import { CaslModule } from './modules/authz/casl.module';
+import { FeeItemsModule } from './modules/fee-items/fee-items.module';
+import { FleetModule } from './modules/fleet/fleet.module';
+import { LocationsModule } from './modules/locations/locations.module';
 import { PoliciesGuard } from './modules/authz/policies.guard';
+import { SettingsModule } from './modules/settings/settings.module';
 import { UsersModule } from './modules/users/users.module';
 import { LoggingModule } from './observability/logging.module';
 
@@ -25,7 +35,7 @@ import { LoggingModule } from './observability/logging.module';
       validate: validateEnv,
       load: [appConfig],
     }),
-    // Global rate limit, in memory (one api replica).
+    // Rate limits, in memory (one api replica): every route, and sign-in on its own.
     ThrottlerModule.forRootAsync({
       inject: [ConfigService],
       useFactory: (config: ConfigService) => ({
@@ -33,6 +43,12 @@ import { LoggingModule } from './observability/logging.module';
           {
             ttl: config.get<number>('app.throttleTtl', 60_000),
             limit: config.get<number>('app.throttleLimit', 100),
+          },
+          {
+            name: LOGIN_THROTTLER,
+            ttl: LOGIN_THROTTLE_TTL_MS,
+            limit: config.get<number>('app.loginThrottleLimit', DEFAULT_LOGIN_THROTTLE_LIMIT),
+            skipIf: (context) => !isLoginRateLimited(context),
           },
         ],
       }),
@@ -45,6 +61,10 @@ import { LoggingModule } from './observability/logging.module';
     AuditModule,
     AuthModule,
     UsersModule,
+    LocationsModule,
+    FeeItemsModule,
+    SettingsModule,
+    FleetModule,
   ],
   providers: [
     { provide: APP_FILTER, useClass: AllExceptionsFilter },

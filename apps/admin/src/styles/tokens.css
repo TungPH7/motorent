@@ -109,6 +109,8 @@
   --size-focus-ring: 2px;
   --size-hairline: 1px;
   --size-form-max: 420px;
+  /* Narrowest card in a grid of cards. */
+  --size-card-min: 280px;
   --size-bottom-bar: 64px;
 
   /* Layout */
@@ -118,6 +120,9 @@
   --gutter: clamp(16px, 1.6vw, 28px);
   --app-max: 1840px;
   --top-offset: 12px;
+
+  /* Opacity of what is off or retired */
+  --opacity-dimmed: 0.55;
 
   /* Layers */
   --z-raised: 1;

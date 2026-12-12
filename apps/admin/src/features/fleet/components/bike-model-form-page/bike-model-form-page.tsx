@@ -1,0 +1,23 @@
+import { useTranslations } from 'use-intl';
+import { PageHeader } from '~/components/ui/page-header/page-header';
+import { BikeModelForm } from './bike-model-form';
+import styles from './bike-model-form-page.module.css';
+import { useBikeModelFormPage } from './use-bike-model-form-page';
+
+/** ADM-FLEET02: add or edit a bike model (owner only). */
+export function BikeModelFormPage() {
+  const t = useTranslations('fleet');
+  const tc = useTranslations('common');
+  const { mode, model, isLoading } = useBikeModelFormPage();
+  return (
+    <section className={styles.page}>
+      <PageHeader
+        title={mode === 'create' ? t('createModelTitle') : t('editModelTitle')}
+        back={{ to: '/fleet', label: t('back') }}
+      />
+      {isLoading && <p role="status">{tc('loading')}</p>}
+      {mode === 'edit' && !isLoading && !model && <p role="alert">{t('modelNotFound')}</p>}
+      {(mode === 'create' || model) && <BikeModelForm key={model?.id ?? 'new'} model={model} />}
+    </section>
+  );
+}

@@ -10,7 +10,7 @@ import { useLoginPage } from './use-login-page';
 /** ADM-AUTH01: sign in with username and password. */
 export function LoginPage() {
   const t = useTranslations('auth');
-  const { form, onSubmit, formError, isSubmitting, redirectTo } = useLoginPage();
+  const { form, onSubmit, formError, isSubmitting, redirectTo, sessionExpired } = useLoginPage();
   const { errors } = form.formState;
   if (redirectTo !== null) {
     return <Navigate to={redirectTo} replace />;
@@ -24,6 +24,11 @@ export function LoginPage() {
         <img src={logoUrl} alt="" className={styles.logo} />
         <h1 className={styles.title}>{t('title')}</h1>
         <p className={styles.subtitle}>{t('subtitle')}</p>
+        {sessionExpired && (
+          <p role="status" className={styles.notice}>
+            {t('sessionExpired')}
+          </p>
+        )}
         <form className={styles.form} onSubmit={(event) => void onSubmit(event)} noValidate>
           <TextField
             label={t('username')}

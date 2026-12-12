@@ -6,7 +6,7 @@ Mỗi lần merge vào `main` sẽ chạy kiểm tra, rồi sao lưu database, c
 
 ## Checklist
 
-- [ ] CI trên GitHub: lint, typecheck, test, e2e của api, build image, e2e trên stack Docker
+- [x] CI trên GitHub: lint, typecheck, test, e2e của api, build image, e2e trên stack Docker
 - [x] Image Docker và Compose, có giới hạn bộ nhớ
 - [x] Script triển khai, sao lưu, kiểm tra khôi phục, smoke test; `shellcheck` sạch
 - [ ] VPS: user triển khai, mạng `motorent-edge`, site Caddy, cron sao lưu (cần DNS, VPS, AWS)

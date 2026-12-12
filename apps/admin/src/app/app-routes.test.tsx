@@ -1,9 +1,17 @@
 import { screen } from '@testing-library/react';
 import { HttpResponse, http } from 'msw';
 import { describe, expect, it } from 'vitest';
-import { apiUrl, ownerUser, problem, signedInAs } from '~/testing/msw/handlers';
+import {
+  apiUrl,
+  ownerUser,
+  problem,
+  shopSettingsFixture,
+  signedInAs,
+  staffUser,
+} from '~/testing/msw/handlers';
 import { mswServer } from '~/testing/msw/server';
 import { renderWithProviders } from '~/testing/render-with-providers';
+import { translateVi } from '~/testing/translate-vi';
 import { AppRoutes } from './app-routes';
 
 describe('AppRoutes', () => {
@@ -58,5 +66,30 @@ describe('AppRoutes', () => {
     );
     renderWithProviders(<AppRoutes />, { route: '/users' });
     expect(await screen.findByRole('heading', { name: 'Đăng nhập' })).toBeInTheDocument();
+    expect(screen.getByText(translateVi('auth.sessionExpired'))).toBeInTheDocument();
+  });
+
+  it('shows settings to the owner, in the navigation too', async () => {
+    mswServer.use(
+      signedInAs(ownerUser),
+      http.get(apiUrl('/settings'), () => HttpResponse.json(shopSettingsFixture)),
+    );
+    renderWithProviders(<AppRoutes />, { route: '/settings' });
+    expect(
+      await screen.findByRole('heading', { name: translateVi('settings.title') }),
+    ).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: translateVi('nav.settings') })).toHaveAttribute(
+      'href',
+      '/settings',
+    );
+  });
+
+  it('keeps staff out of settings', async () => {
+    mswServer.use(signedInAs(staffUser));
+    renderWithProviders(<AppRoutes />, { route: '/settings/fees' });
+    expect(
+      await screen.findByRole('heading', { name: translateVi('forbidden.title') }),
+    ).toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: translateVi('nav.settings') })).toBeNull();
   });
 });

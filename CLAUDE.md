@@ -8,7 +8,7 @@ Hệ thống cho một tiệm cho thuê xe máy ở Đà Nẵng, gồm ba phần
 
 Hai package dùng chung:
 
-- `packages/contracts`: schema zod.
+- `packages/contracts`: schema zod và quy tắc tính tiền dùng chung (giá thuê, phí trả trễ, phí giao).
 - `packages/brand`: font và logo.
 
 - **Thiết kế (đã duyệt):** `docs/superpowers/specs/2026-12-11-motorent-design.md`

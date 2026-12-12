@@ -5,11 +5,11 @@ import { LOG_REDACT_PATHS } from './log-redaction';
 import { resolveRequestId } from './request-id';
 
 /**
- * Structured logging (JSON) bằng Pino — xem convention/14.
- * - correlation id: đọc `x-request-id` (hoặc sinh mới), trả lại trong response header.
+ * Structured JSON logs with Pino.
+ * - correlation id: reads `x-request-id` (or makes one) and returns it in the response header.
  * - redact: secrets and session tokens never reach the log (see log-redaction.ts).
- * - pino-pretty CHỈ khi dev + chạy trong terminal (TTY) → tránh worker-thread của
- *   transport làm treo jest/CI (non-TTY → log JSON thô, không spawn worker).
+ * - pino-pretty only in development in a terminal (TTY): its worker thread would hang Jest and CI,
+ *   which get raw JSON instead.
  */
 @Module({
   imports: [

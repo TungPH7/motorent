@@ -11,7 +11,6 @@ import {
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { ApiCookieAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
-import { Throttle } from '@nestjs/throttler';
 import { loginRequestSchema, type LoginRequest, type SessionUser } from '@motorent/contracts/auth';
 import { ERROR_CODES } from '@motorent/contracts/errors';
 import type { Request, Response } from 'express';
@@ -25,7 +24,8 @@ import {
   setAuthCookies,
   type AuthCookieSettings,
 } from './auth-cookies';
-import { LOGIN_THROTTLE, REFRESH_COOKIE } from './auth.constants';
+import { REFRESH_COOKIE } from './auth.constants';
+import { LoginRateLimited } from './login-throttle';
 import { AuthService } from './auth.service';
 import type { AuthUser } from './types/jwt-payload';
 
@@ -50,7 +50,7 @@ export class AuthController {
   }
 
   @Public()
-  @Throttle(LOGIN_THROTTLE)
+  @LoginRateLimited()
   @Post('login')
   @HttpCode(HttpStatus.OK)
   @ApiOperation({ summary: 'Sign in on this device; sets the session cookies.' })

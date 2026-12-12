@@ -24,6 +24,7 @@ describe('validateEnv', () => {
       REFRESH_GRACE_SECONDS: 30,
       COOKIE_SECURE: true,
       TRUST_PROXY: 'loopback,uniquelocal',
+      LOGIN_THROTTLE_LIMIT: 5,
     });
   });
 
@@ -40,6 +41,16 @@ describe('validateEnv', () => {
   it('throws when the access secret is shorter than 32 characters', () => {
     expect(() => validateEnv({ ...BASE, JWT_ACCESS_SECRET: 'a'.repeat(31) })).toThrow(
       /JWT_ACCESS_SECRET/,
+    );
+  });
+
+  it('reads LOGIN_THROTTLE_LIMIT and keeps it within 1–100', () => {
+    expect(validateEnv({ ...BASE, LOGIN_THROTTLE_LIMIT: '30' }).LOGIN_THROTTLE_LIMIT).toBe(30);
+    expect(() => validateEnv({ ...BASE, LOGIN_THROTTLE_LIMIT: '0' })).toThrow(
+      /LOGIN_THROTTLE_LIMIT/,
+    );
+    expect(() => validateEnv({ ...BASE, LOGIN_THROTTLE_LIMIT: '101' })).toThrow(
+      /LOGIN_THROTTLE_LIMIT/,
     );
   });
 

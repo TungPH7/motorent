@@ -12,6 +12,7 @@ import {
   validateSync,
 } from 'class-validator';
 import { DURATION_PATTERN } from '../common/lib/duration';
+import { DEFAULT_LOGIN_THROTTLE_LIMIT } from '../modules/auth/login-throttle';
 
 /** Valid values of NODE_ENV. */
 export enum NodeEnv {
@@ -102,6 +103,12 @@ export class EnvironmentVariables {
   @IsInt()
   @Min(1)
   THROTTLE_LIMIT: number = 100;
+
+  /** Sign-in attempts per IP per minute; keep the default in production. */
+  @IsInt()
+  @Min(1)
+  @Max(100)
+  LOGIN_THROTTLE_LIMIT: number = DEFAULT_LOGIN_THROTTLE_LIMIT;
 }
 
 /**

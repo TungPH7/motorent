@@ -4,9 +4,8 @@ import { PrismaPg } from '@prisma/adapter-pg';
 import { PrismaClient } from '../generated/prisma/client';
 
 /**
- * Bọc PrismaClient thành provider của Nest — xem convention/09.
- * Prisma 7 dùng query compiler + **driver adapter** (@prisma/adapter-pg) để kết nối
- * (không còn query-engine binary runtime). Connection string đọc qua ConfigService.
+ * PrismaClient as a Nest provider. Prisma 7 connects through a driver adapter (@prisma/adapter-pg) and
+ * its query compiler, with no query-engine binary at runtime. The connection string comes from ConfigService.
  */
 @Injectable()
 export class PrismaService extends PrismaClient implements OnModuleInit, OnModuleDestroy {
@@ -23,7 +22,7 @@ export class PrismaService extends PrismaClient implements OnModuleInit, OnModul
   }
 
   async onModuleDestroy(): Promise<void> {
-    // đóng pool khi app tắt / test teardown (tránh rò kết nối)
+    // Close the pool when the app or a test shuts down (no leaked connections).
     await this.$disconnect();
   }
 }

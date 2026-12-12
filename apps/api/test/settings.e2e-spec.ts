@@ -1,0 +1,159 @@
+import type { NestExpressApplication } from '@nestjs/platform-express';
+import { WEEKDAYS } from '@motorent/contracts/settings';
+import { PrismaService } from '../src/database/prisma.service';
+import { createTestApp, csrf, loginAgent } from './support/http';
+import { seedUser } from './support/seed-user';
+
+type Agent = Awaited<ReturnType<typeof loginAgent>>;
+
+const week = WEEKDAYS.map((day) => ({
+  day,
+  closed: day === 'SUN',
+  opensAt: '07:30',
+  closesAt: '21:00',
+}));
+
+const settings = {
+  shopName: 'Tiệm xe Sông Hàn',
+  shortName: 'Sông Hàn',
+  phone: '0905 000 000',
+  address: '1 Bạch Đằng, Đà Nẵng',
+  email: 'shop@example.com',
+  openingHours: week,
+  delivery: { freeDistanceMeters: 3_000, feePerKmVnd: 20_000 },
+};
+
+describe('Shop settings, locations and fee items (e2e)', () => {
+  let app: NestExpressApplication;
+  let prisma: PrismaService;
+  let owner: Agent;
+  let staff: Agent;
+
+  beforeAll(async () => {
+    app = await createTestApp();
+    prisma = app.get(PrismaService);
+    await seedUser(prisma, { username: 'chu', password: 'owner-password-1', role: 'OWNER' });
+    await seedUser(prisma, { username: 'hoa', password: 'staff-password-1', role: 'STAFF' });
+    owner = await loginAgent(app, 'chu', 'owner-password-1');
+    staff = await loginAgent(app, 'hoa', 'staff-password-1');
+  });
+
+  afterAll(async () => {
+    await app.close();
+  });
+
+  const auditRow = (action: string, entityId?: string) =>
+    prisma.auditLog.findFirst({ where: { action, ...(entityId ? { entityId } : {}) } });
+
+  it('starts with the delivery rule of the spec and no shop name', async () => {
+    const res = await owner.get('/api/v1/settings').expect(200);
+    expect(res.body).toEqual({
+      shopName: '',
+      shortName: '',
+      phone: '',
+      address: '',
+      email: '',
+      openingHours: null,
+      delivery: { freeDistanceMeters: 2_000, feePerKmVnd: 15_000 },
+    });
+  });
+
+  it('lets the owner change the settings, with an audit row', async () => {
+    const res = await owner.put('/api/v1/settings').set(csrf).send(settings).expect(200);
+    expect(res.body).toEqual(settings);
+    expect((await owner.get('/api/v1/settings').expect(200)).body).toEqual(settings);
+    const audit = await auditRow('SETTINGS_UPDATED');
+    expect(audit).toMatchObject({
+      entityType: 'ShopSettings',
+      before: { shopName: '', delivery: { feePerKmVnd: 15_000 } },
+      after: { shopName: 'Tiệm xe Sông Hàn', delivery: { feePerKmVnd: 20_000 } },
+    });
+  });
+
+  it('rejects opening hours that close before they open, naming the field', async () => {
+    const hours = week.map((d, i) => (i === 0 ? { ...d, closesAt: '06:00' } : d));
+    const res = await owner
+      .put('/api/v1/settings')
+      .set(csrf)
+      .send({ ...settings, openingHours: hours })
+      .expect(400);
+    const body = JSON.parse(res.text) as { code: string; errors: { field?: string }[] };
+    expect(body.code).toBe('VALIDATION_FAILED');
+    expect(body.errors.map((e) => e.field)).toContain('openingHours.0.closesAt');
+  });
+
+  it('lets staff read everything here but change nothing', async () => {
+    await staff.get('/api/v1/settings').expect(200);
+    await staff.get('/api/v1/locations').expect(200);
+    await staff.get('/api/v1/fee-items').expect(200);
+    for (const res of [
+      await staff.put('/api/v1/settings').set(csrf).send(settings),
+      await staff.post('/api/v1/locations').set(csrf).send({ name: 'Cơ sở 2', address: 'x' }),
+      await staff.post('/api/v1/fee-items').set(csrf).send({ name: 'Mất mũ', amountVnd: 150_000 }),
+    ]) {
+      expect(res.status).toBe(403);
+      expect(JSON.parse(res.text)).toMatchObject({ code: 'FORBIDDEN' });
+    }
+  });
+
+  it('creates and updates locations, with audit rows', async () => {
+    const created = await owner
+      .post('/api/v1/locations')
+      .set(csrf)
+      .send({ name: ' Cơ sở 1 ', address: '1 Bạch Đằng' })
+      .expect(201);
+    const location = created.body as { id: string };
+    expect(location).toMatchObject({ name: 'Cơ sở 1', address: '1 Bạch Đằng', isActive: true });
+
+    await owner
+      .patch(`/api/v1/locations/${location.id}`)
+      .set(csrf)
+      .send({ name: 'Cơ sở Bạch Đằng', address: '1 Bạch Đằng', isActive: true })
+      .expect(200);
+    const list = await owner.get('/api/v1/locations').expect(200);
+    expect(list.body).toMatchObject({ data: [{ id: location.id, name: 'Cơ sở Bạch Đằng' }] });
+    expect(await auditRow('LOCATION_CREATED', location.id)).toMatchObject({ before: null });
+    expect(await auditRow('LOCATION_UPDATED', location.id)).toMatchObject({
+      before: { name: 'Cơ sở 1' },
+      after: { name: 'Cơ sở Bạch Đằng' },
+    });
+  });
+
+  it('creates, updates and retires fee items, with audit rows', async () => {
+    const created = await owner
+      .post('/api/v1/fee-items')
+      .set(csrf)
+      .send({ name: 'Mất mũ bảo hiểm', amountVnd: 150_000 })
+      .expect(201);
+    const item = created.body as { id: string };
+    await owner
+      .patch(`/api/v1/fee-items/${item.id}`)
+      .set(csrf)
+      .send({ name: 'Mất mũ bảo hiểm', amountVnd: 200_000, isActive: false })
+      .expect(200);
+    const list = await owner.get('/api/v1/fee-items').expect(200);
+    expect(list.body).toMatchObject({
+      data: [{ id: item.id, amountVnd: 200_000, isActive: false }],
+    });
+    expect(await auditRow('FEE_ITEM_CREATED', item.id)).not.toBeNull();
+    expect(await auditRow('FEE_ITEM_UPDATED', item.id)).toMatchObject({
+      before: { amountVnd: 150_000, isActive: true },
+      after: { amountVnd: 200_000, isActive: false },
+    });
+  });
+
+  it('answers 404 NOT_FOUND for an unknown location or fee item', async () => {
+    for (const path of ['/api/v1/locations/nope', '/api/v1/fee-items/nope']) {
+      const res = await owner
+        .patch(path)
+        .set(csrf)
+        .send(
+          path.includes('locations')
+            ? { name: 'x', address: 'y', isActive: true }
+            : { name: 'x', amountVnd: 1, isActive: true },
+        );
+      expect(res.status).toBe(404);
+      expect(JSON.parse(res.text)).toMatchObject({ code: 'NOT_FOUND' });
+    }
+  });
+});
