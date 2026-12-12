@@ -17,6 +17,8 @@ export type AppSubject =
   | 'Contract'
   | 'Payment'
   | 'Photo'
+  /** A drawer counted and handed in; only the owner confirms one (update). */
+  | 'CashClosing'
   | 'all';
 
 /** Shop data every signed-in member of staff may read. */

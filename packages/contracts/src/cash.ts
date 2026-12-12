@@ -4,7 +4,6 @@ import {
   PAYMENT_CATEGORIES,
   type DepositMovementKind,
   type LedgerMethod,
-  type PaymentMethod,
 } from './contracts.js';
 import { timestampSchema } from './dates.js';
 import { entityIdSchema, personRefSchema } from './ids.js';
@@ -27,7 +26,8 @@ export interface CashPaymentInput {
 export interface CashDepositInput {
   kind: DepositMovementKind;
   amountVnd: number;
-  method: PaymentMethod;
+  /** As stored: deposits are only ever cash or transfer. */
+  method: LedgerMethod;
 }
 
 export interface ForeignCash {
