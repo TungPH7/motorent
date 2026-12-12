@@ -429,36 +429,16 @@ Phần **Interfaces** dưới đây mô tả toàn bộ những gì `packages/co
     ).toMatchObject({ deductedVnd: 0, depositRefundVnd: 2_000_000, guestGetsBackVnd: 2_100_000 });
     ```
 
-  - **Schema:**
-    - `recordPaymentRequestSchema`: số âm với ghi chú `''` thì lỗi ở `note`; số âm với ghi chú `'Nhập thừa'` thì qua; số 0 thì lỗi.
+  - **Schema request** (của Task 1):
     - `returnContractRequestSchema`: `rentRefund` có lý do rỗng thì lỗi; `feeItems` trùng id thì lỗi; số lượng 11 thì lỗi.
     - `swapVehicleRequestSchema`: lý do rỗng thì lỗi.
-  - `photos.test.ts`:
-
-    ```ts
-    expect(missingPhotoKinds('RETURN', ['VEHICLE_FRONT'])).toEqual([
-      'VEHICLE_REAR',
-      'VEHICLE_LEFT',
-      'VEHICLE_RIGHT',
-      'ODOMETER',
-    ]);
-    expect(REQUIRED_PHOTO_KINDS.EXTENSION).toEqual([]);
-    expect(
-      photoUploadFieldsSchema.safeParse({ ...fields, ownerType: 'EXTENSION', kind: 'ODOMETER' })
-        .success,
-    ).toBe(false);
-    expect(
-      photoUploadFieldsSchema.safeParse({ ...fields, ownerType: 'RETURN', kind: 'DAMAGE' }).success,
-    ).toBe(true);
-    ```
-
-  - `holds.test.ts`: request kiểm lịch không có `contractId` thì giá trị là `null`.
+    - `extendContractRequestSchema`: `requestId` không phải uuid thì lỗi.
 - [ ] **Step 3: Chạy test.** Lệnh: `cd packages/contracts && pnpm test`. Expected: FAIL vì các hàm và schema chưa có.
 - [ ] **Step 4: Cài đặt** theo Interfaces.
   - `rentDueVnd`: số kỳ đã bắt đầu `k = floor(max(0, elapsed) / (30 × DAY)) + 1`; phần thời gian được tính = `min(duration, k × 30 × DAY)`; tiền = `roundToThousand(paper × phần đó / duration)`, riêng khi phần đó bằng cả `duration` thì trả đúng `paper`.
-  - Sửa các chỗ đang dùng hai tên bị bỏ (`photoOwnerTypeOf`, `REQUIRED_CONTRACT_PHOTO_KINDS`) trong api và admin. Cách nhanh nhất: chạy `pnpm -r typecheck` để liệt kê.
-- [ ] **Step 5: Chạy lại.** Lệnh: `cd packages/contracts && pnpm test && pnpm build`. Expected: PASS. Sau đó chạy `pnpm -r typecheck`; Expected: chỉ còn lỗi ở những chỗ Task 2 và Task 6 sẽ sửa, hoặc không còn lỗi.
-- [ ] **Step 6: Commit** — `feat(contracts): rent due by period, extension quote, segments, return settlement, photo occasions`
+  - `firstPeriodRentVnd` giữ tên và kết quả cũ; các test của kế hoạch 4 vẫn phải qua.
+- [ ] **Step 5: Chạy lại.** Lệnh: `cd packages/contracts && pnpm test && pnpm build`. Expected: PASS. Sau đó `pnpm -r typecheck`: Expected không có lỗi, vì Task 1 chỉ thêm.
+- [ ] **Step 6: Commit** — `feat(contracts): rent due by period, extension quote, rental segments, return settlement`
 
 ---
 
@@ -469,6 +449,8 @@ Phần **Interfaces** dưới đây mô tả toàn bộ những gì `packages/co
 - Modify: `apps/api/prisma/schema.prisma`; Create: `apps/api/prisma/migrations/<ts>_addenda_returns/migration.sql`
 - Create: `apps/api/src/common/schedule/photo-kinds.ts` (thay `photo-kinds-by-contract.ts`)
 - Modify: `apps/api/src/modules/contracts/{contracts.rules.ts, contracts.service.ts, contracts.controller.ts, payments.controller.ts}`, `apps/api/src/modules/holds/holds.service.ts` (chỉ đổi import)
+- Modify: `packages/contracts/src/{contracts.ts, contracts.test.ts, photos.ts, photos.test.ts}`: các phần đánh dấu "(Task 2)" ở Interfaces của Task 1
+- Modify (chỉ để compile và hiện nhãn): `apps/admin/src/testing/msw/handlers.ts` (fixture có các trường mới), `apps/admin/src/i18n/messages/vi.json` (`contracts.categories.*`, `contracts.ledgerMethods.*`, `photos.kinds.DAMAGE`, `photos.kinds.MESSAGE`), chỗ gọi `missingPhotoKinds`
 - Test: `apps/api/test/contracts.e2e-spec.ts`
 
 **Interfaces:**
@@ -508,7 +490,11 @@ Phần **Interfaces** dưới đây mô tả toàn bộ những gì `packages/co
   - `recordPayment`: nhận số âm; hợp đồng đã trả vẫn ghi được.
   - `list`: lọc theo `status`. Với `RETURNED` thì sắp theo giờ trả, mới nhất trước, tối đa 50 dòng (như đơn đã đóng ở kế hoạch 3).
 
-- [ ] **Step 1: Viết test e2e** trong `contracts.e2e-spec.ts`:
+- [ ] **Step 1: Viết test.**
+  - `packages/contracts`:
+    - `recordPaymentRequestSchema`: số âm với ghi chú `''` thì lỗi ở `note`; số âm với ghi chú `'Nhập thừa'` thì qua; số 0 thì lỗi; loại `LATE_FEE` thì qua.
+    - `photos.test.ts`: `missingPhotoKinds('RETURN', ['VEHICLE_FRONT'])` là `['VEHICLE_REAR', 'VEHICLE_LEFT', 'VEHICLE_RIGHT', 'ODOMETER']`; `REQUIRED_PHOTO_KINDS.EXTENSION` là `[]`; `PHOTO_KINDS_BY_OWNER.SWAP_NEW` không có `DAMAGE`.
+  - E2e trong `contracts.e2e-spec.ts`:
   - **"corrects the paper amounts and the deposit with a reason, and logs it":**
     - PATCH `paperRentVnd: 420_000` với lý do rỗng: `422 ADJUSTMENT_REASON_REQUIRED`.
     - Có lý do `'Khách quen'`: `adjustments` là `[{ line: 'RENT', kind: 'DISCOUNT', amountVnd: 30_000 }]`.
@@ -522,13 +508,13 @@ Phần **Interfaces** dưới đây mô tả toàn bộ những gì `packages/co
     - `deposit.heldVnd` là `2_000_000`;
     - `handoverOdometerKm` bằng `pickupOdometerKm`;
     - `pricedModelId` là dòng của xe.
-- [ ] **Step 2: Chạy.** Lệnh: `cd apps/api && LOG_LEVEL=silent pnpm test:e2e -- contracts`. Expected: FAIL.
+- [ ] **Step 2: Chạy.** Lệnh: `cd packages/contracts && pnpm test`, rồi `cd apps/api && LOG_LEVEL=silent pnpm test:e2e -- contracts`. Expected: FAIL.
 - [ ] **Step 3: Cài đặt schema Prisma và migration.**
   - Tạo bằng `pnpm exec prisma migrate diff --from-config-datasource --to-schema prisma/schema.prisma --script > …`.
   - Sửa tay `priced_model_id`: thêm cột nullable trước, `UPDATE contracts c SET priced_model_id = v.bike_model_id FROM vehicles v WHERE v.id = c.vehicle_id`, rồi mới `SET NOT NULL`.
   - Chạy `prisma migrate deploy` và `prisma generate`.
 - [ ] **Step 4: Cài đặt** phần đọc hợp đồng, sửa tiền, khoản điều chỉnh âm và danh sách theo Interfaces.
-- [ ] **Step 5: Chạy lại.** Lệnh: `cd apps/api && pnpm lint && pnpm typecheck && pnpm test && LOG_LEVEL=silent pnpm test:e2e`. Expected: PASS. Các e2e của kế hoạch 4 cũng phải qua.
+- [ ] **Step 5: Chạy lại.** Lệnh: `cd packages/contracts && pnpm test && pnpm build`; `cd apps/api && pnpm lint && pnpm typecheck && pnpm test && LOG_LEVEL=silent pnpm test:e2e`; `cd apps/admin && pnpm typecheck && pnpm test`. Expected: PASS. Các e2e của kế hoạch 4 cũng phải qua.
 - [ ] **Step 6: Commit** — `feat(api): addenda and return tables, money corrections, deposit held and rent owing`
 
 ---
@@ -539,6 +525,7 @@ Phần **Interfaces** dưới đây mô tả toàn bộ những gì `packages/co
 
 - Create: `apps/api/src/modules/contracts/{extensions.service.ts, swaps.service.ts}`
 - Modify: `apps/api/src/modules/contracts/{contracts.controller.ts, contracts.module.ts, contracts.rules.ts}`, `apps/api/src/common/schedule/find-conflicts.ts` (+ `.spec.ts`), `apps/api/src/modules/holds/{holds.service.ts, holds.controller.ts}`
+- Modify: `packages/contracts/src/{holds.ts, holds.test.ts, calendar.ts}` (phần "(Task 3)"), `apps/admin/src/testing/msw/handlers.ts` (mục lịch có `segment`, `returned`)
 - Test: `apps/api/test/addenda.e2e-spec.ts`
 
 **Interfaces:**
@@ -602,6 +589,7 @@ Phần **Interfaces** dưới đây mô tả toàn bộ những gì `packages/co
       - Cùng xe: `SWAP_SAME_VEHICLE`. Giờ trước lúc giao: `TIME_OUT_OF_RANGE`.
       - Hợp đồng `RETURNED`, tạo trực tiếp bằng Prisma trong test: 409 `CONTRACT_NOT_ACTIVE`.
   - `find-conflicts.spec.ts`: một hợp đồng có đổi xe chỉ chiếm xe cũ trước giờ đổi.
+  - `holds.test.ts`: request kiểm lịch không có `contractId` thì giá trị là `null`.
 - [ ] **Step 2: Chạy.** Lệnh: `cd apps/api && LOG_LEVEL=silent pnpm test:e2e -- addenda`. Expected: FAIL (404).
 - [ ] **Step 3: Cài đặt** theo Interfaces.
 - [ ] **Step 4: Chạy lại.** Lệnh: `cd apps/api && pnpm test && LOG_LEVEL=silent pnpm test:e2e`. Expected: PASS; e2e của đơn giữ và hợp đồng không đổi.
@@ -692,11 +680,13 @@ Phần **Interfaces** dưới đây mô tả toàn bộ những gì `packages/co
 **Files:**
 
 - Modify: `apps/api/src/modules/photos/{photos.service.ts, photos.rules.ts, photos.controller.ts}`, `apps/api/src/modules/contracts/{contracts.rules.ts, contracts.service.ts}`, `apps/api/src/common/schedule/photo-kinds.ts`
+- Modify: `packages/contracts/src/{photos.ts, photos.test.ts}`: `photoUploadFieldsSchema` thêm `ownerType`
 - Test: `apps/api/test/photos.e2e-spec.ts`
 
 **Interfaces:**
 
-- Consumes: Task 1 (`photoUploadFieldsSchema` có `ownerType`, `REQUIRED_PHOTO_KINDS`) và Task 2.
+- Consumes: Task 2 (`REQUIRED_PHOTO_KINDS`, `PHOTO_KINDS_BY_OWNER`).
+- `photoUploadFieldsSchema` thêm `ownerType`; loại ảnh không thuộc dịp đó thì lỗi ở `kind`, key `photoKindNotAllowed`.
 - **`storageKeyFor(ownerType, ownerId, clientId)`:** tiền tố theo dịp là `contracts`, `returns`, `swaps-old`, `swaps-new`, `extensions`, `drivers`, `bike-models`. Mọi dịp đều ở bucket riêng tư, trừ `BIKE_MODEL`.
 - **`assertOwnerExists(ownerType, ownerId)`:**
   - `CONTRACT` và `RETURN` → hợp đồng;
@@ -706,7 +696,9 @@ Phần **Interfaces** dưới đây mô tả toàn bộ những gì `packages/co
 - **Đọc hợp đồng:** điền `missingPhotoKinds` (giao xe), `return.missingPhotoKinds`, `swaps[].missingOldPhotoKinds` và `missingNewPhotoKinds` bằng `photoKindsByOwner`.
 - **Lịch:** `missingPhotos` = còn thiếu ảnh ở bất kỳ dịp nào.
 
-- [ ] **Step 1: Viết test** trong `photos.e2e-spec.ts`. Các test cũ gửi thêm `ownerType`.
+- [ ] **Step 1: Viết test.**
+  - `photos.test.ts`: `{ ownerType: 'EXTENSION', kind: 'ODOMETER' }` thì lỗi; `{ ownerType: 'RETURN', kind: 'DAMAGE' }` thì qua.
+  - `photos.e2e-spec.ts` (các test cũ gửi thêm `ownerType`):
   - **"takes return photos for a contract and lists them apart from the handover ones":**
     - Gửi ảnh `RETURN`/`VEHICLE_FRONT`: 201.
     - `GET /photos?ownerType=RETURN&ownerId=…` có 1 ảnh; `ownerType=CONTRACT` vẫn 0.
@@ -732,6 +724,7 @@ Phần **Interfaces** dưới đây mô tả toàn bộ những gì `packages/co
 - Modify: `apps/admin/src/components/ui/photo-button/*`, `apps/admin/src/components/rental/delivery-fields/*`
 - Modify: `apps/admin/src/features/contracts/components/photo-checklist/*`, `apps/admin/src/features/contracts/api/contracts-api.ts`
 - Modify: `apps/admin/src/i18n/messages/vi.json`, `apps/admin/src/testing/msw/handlers.ts`
+- Modify: `packages/contracts/src/photos.ts`: bỏ `photoOwnerTypeOf` và `REQUIRED_CONTRACT_PHOTO_KINDS` khi admin không còn dùng
 
 **Interfaces:**
 
