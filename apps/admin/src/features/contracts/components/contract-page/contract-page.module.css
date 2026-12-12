@@ -70,7 +70,7 @@
   gap: var(--space-4);
   margin: var(--space-12) 0 0;
   padding: var(--space-10) var(--space-14);
-  border-radius: var(--radius-control);
+  border-radius: var(--radius-inner);
   background: var(--color-well);
   list-style: none;
   font-weight: var(--font-weight-semibold);

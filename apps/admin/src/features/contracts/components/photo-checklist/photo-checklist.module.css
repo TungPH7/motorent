@@ -21,7 +21,7 @@
 
 .waiting {
   padding: var(--space-10) var(--space-14);
-  border-radius: var(--radius-control);
+  border-radius: var(--radius-inner);
   background: var(--color-well);
 }
 
@@ -42,7 +42,7 @@
   display: grid;
   gap: var(--space-10);
   padding: var(--space-12) var(--space-14);
-  border-radius: var(--radius-control);
+  border-radius: var(--radius-inner);
   background: var(--color-well);
 }
 
@@ -85,7 +85,7 @@
   max-width: 100%;
   max-height: var(--size-photo-view-max);
   margin-inline: auto;
-  border-radius: var(--radius-control);
+  border-radius: var(--radius-stage);
 }
 
 .viewerActions {

@@ -27,7 +27,7 @@
   display: block;
   width: 100%;
   aspect-ratio: 4 / 3;
-  border-radius: var(--radius-control);
+  border-radius: var(--radius-stage);
   object-fit: cover;
   background: var(--color-well);
 }
