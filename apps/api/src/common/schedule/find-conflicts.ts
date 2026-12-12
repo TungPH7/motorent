@@ -68,7 +68,9 @@ export function shownUntil(
   return rental.returnAt.toISOString();
 }
 
-const SWAP_POINT = { select: { swappedAt: true, fromVehicleId: true, toVehicleId: true } } as const;
+const SWAP_POINT = {
+  select: { id: true, swappedAt: true, fromVehicleId: true, toVehicleId: true },
+} as const;
 
 /** What the schedule reads of a rental: its swaps and its real return. */
 export const SCHEDULED_RENTAL_INCLUDE = {

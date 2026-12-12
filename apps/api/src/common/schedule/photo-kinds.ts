@@ -1,4 +1,4 @@
-import type { PhotoKind, PhotoOwnerType } from '@motorent/contracts/photos';
+import { missingPhotoKinds, type PhotoKind, type PhotoOwnerType } from '@motorent/contracts/photos';
 import type { Prisma } from '../../generated/prisma/client';
 
 /** The kinds of the photos already on the server for each owner asked, of one occasion. */
@@ -57,3 +57,17 @@ export async function contractPhotoKinds(
 }
 
 export const NO_PHOTOS: ContractPhotoKinds = { handover: [], return: [], swaps: new Map() };
+
+/** Some required photo of the rental is not on the server yet: at handover, a swap or the return. */
+export function photosMissing(contract: { return: unknown }, kinds: ContractPhotoKinds): boolean {
+  const swaps = [...kinds.swaps.values()];
+  return (
+    missingPhotoKinds('CONTRACT', kinds.handover).length > 0 ||
+    swaps.some(
+      (swap) =>
+        missingPhotoKinds('SWAP_OLD', swap.old).length > 0 ||
+        missingPhotoKinds('SWAP_NEW', swap.new).length > 0,
+    ) ||
+    (contract.return !== null && missingPhotoKinds('RETURN', kinds.return).length > 0)
+  );
+}

@@ -23,14 +23,13 @@ import { lockHold, lockVehicle } from '../../database/reference-locks';
 import type { Prisma } from '../../generated/prisma/client';
 import { AuditService } from '../audit/audit.service';
 import { citedDistance } from '../../common/schedule/cited-distance';
-import { photoKindsByOwner } from '../../common/schedule/photo-kinds';
+import { contractPhotoKinds, NO_PHOTOS, photosMissing } from '../../common/schedule/photo-kinds';
 import {
   holdClosed,
   scheduleConflict,
   vehicleInactive,
 } from '../../common/schedule/schedule-errors';
 import { contractIsOverdue } from '@motorent/contracts/contracts';
-import { missingPhotoKinds } from '@motorent/contracts/photos';
 import { HOLD_INCLUDE, toHold } from './schedule.rules';
 
 /** Cancelled or converted holds only grow; the list shows the latest of them. */
@@ -210,8 +209,8 @@ export class HoldsService {
         Date.parse(segment.from) < to.getTime() &&
         Date.parse(segment.until) > from.getTime(),
     );
-    const photoKinds = await photoKindsByOwner(this.prisma, 'CONTRACT', [
-      ...new Set(shown.map(({ contract }) => contract.id)),
+    const photoKinds = await contractPhotoKinds(this.prisma, [
+      ...new Map(shown.map(({ contract }) => [contract.id, contract])).values(),
     ]);
     return {
       vehicles: vehicles.map((vehicle) => ({
@@ -246,8 +245,7 @@ export class HoldsService {
               { status: contract.status, returnAt: contract.returnAt.toISOString() },
               now,
             ),
-          missingPhotos:
-            missingPhotoKinds('CONTRACT', photoKinds.get(contract.id) ?? []).length > 0,
+          missingPhotos: photosMissing(contract, photoKinds.get(contract.id) ?? NO_PHOTOS),
           returned: contract.return !== null,
           segment: index,
         })),

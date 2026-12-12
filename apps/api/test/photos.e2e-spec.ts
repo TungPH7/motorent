@@ -2,7 +2,7 @@ import type { NestExpressApplication } from '@nestjs/platform-express';
 import type { CalendarResponse } from '@motorent/contracts/calendar';
 import type { Contract } from '@motorent/contracts/contracts';
 import {
-  REQUIRED_CONTRACT_PHOTO_KINDS,
+  REQUIRED_PHOTO_KINDS,
   type Photo,
   type PhotoListResponse,
   type PhotoView,
@@ -19,6 +19,11 @@ type Agent = Awaited<ReturnType<typeof loginAgent>>;
 type Problem = { code: string; errors?: { field?: string }[] };
 
 const HOUR_MS = 3_600_000;
+/** The occasion the old tests' photos belong to, by kind. */
+const OWNER_OF_KIND: Record<string, string> = {
+  DRIVER_LICENSE: 'DRIVER',
+  BIKE_MODEL: 'BIKE_MODEL',
+};
 
 describe('Photos (e2e, S3Mock)', () => {
   let app: NestExpressApplication;
@@ -32,19 +37,63 @@ describe('Photos (e2e, S3Mock)', () => {
 
   const upload = (
     agent: Agent,
-    fields: { kind: string; ownerId: string; clientId?: string; takenAt?: string },
+    fields: {
+      kind: string;
+      ownerId: string;
+      ownerType?: string;
+      clientId?: string;
+      takenAt?: string;
+    },
     file: Buffer = jpegBytes(),
   ) =>
     agent
       .post('/api/v1/photos')
       .set(csrf)
       .field('clientId', fields.clientId ?? randomUUID())
+      .field('ownerType', fields.ownerType ?? OWNER_OF_KIND[fields.kind] ?? 'CONTRACT')
       .field('kind', fields.kind)
       .field('ownerId', fields.ownerId)
       .field('takenAt', fields.takenAt ?? '')
       .attach('file', file, { filename: 'photo.jpg', contentType: 'image/jpeg' });
-  const contract = async () =>
-    (await staff.get(`/api/v1/contracts/${contractId}`).expect(200)).body as Contract;
+  const contract = async (id = contractId) =>
+    (await staff.get(`/api/v1/contracts/${id}`).expect(200)).body as Contract;
+  const listOf = async (ownerType: string, ownerId: string) =>
+    (
+      (await staff.get('/api/v1/photos').query({ ownerType, ownerId }).expect(200))
+        .body as PhotoListResponse
+    ).data;
+  /** A one-day rental picked up two hours ago, on the fleet's bike `index`. */
+  const rentNow = async (index: number) => {
+    const pickupAt = new Date(Date.now() - 2 * HOUR_MS);
+    return (
+      await staff
+        .post('/api/v1/contracts')
+        .set(csrf)
+        .send({
+          requestId: randomUUID(),
+          holdId: null,
+          paperNumber: `P-010${index.toString()}`,
+          customerId: fleet.customerId,
+          driverIds: [driverId],
+          vehicleId: fleet.vehicleIds[index],
+          pickupAt: pickupAt.toISOString(),
+          returnAt: new Date(pickupAt.getTime() + 24 * HOUR_MS).toISOString(),
+          delivery: null,
+          paperRentVnd: 150_000,
+          paperDeliveryFeeVnd: 0,
+          adjustmentReason: '',
+          deposit: { amountVnd: 0, method: 'CASH' },
+          payment: { rentVnd: 150_000, method: 'CASH', foreignCash: null },
+          itemsGiven: { helmets: 1, raincoats: 0, registrationCopy: false },
+          pickupOdometerKm: 200,
+          fuelPercent: 100,
+          unlicensedAcknowledged: true,
+          note: '',
+          acknowledgeConflicts: false,
+        })
+        .expect(201)
+    ).body as Contract;
+  };
 
   beforeAll(async () => {
     s3 = await startS3Mock();
@@ -55,7 +104,7 @@ describe('Photos (e2e, S3Mock)', () => {
     await seedUser(prisma, { username: 'hoa', password: 'staff-password-1', role: 'STAFF' });
     owner = await loginAgent(app, 'chu', 'owner-password-1');
     staff = await loginAgent(app, 'hoa', 'staff-password-1');
-    fleet = await seedFleet(prisma, ['43B1-300.01']);
+    fleet = await seedFleet(prisma, ['43B1-300.01', '43B1-300.02', '43B1-300.03', '43B1-300.04']);
     await prisma.customer.update({
       where: { id: fleet.customerId },
       data: { documentType: 'PASSPORT', documentNumber: 'B1234567', documentKey: 'B1234567' },
@@ -200,7 +249,7 @@ describe('Photos (e2e, S3Mock)', () => {
   });
 
   it('completes the contract once every required photo is in, on the calendar too', async () => {
-    for (const kind of REQUIRED_CONTRACT_PHOTO_KINDS) {
+    for (const kind of REQUIRED_PHOTO_KINDS.CONTRACT) {
       await upload(staff, { kind, ownerId: contractId }).expect((res) => {
         expect([200, 201]).toContain(res.status);
       });
@@ -225,6 +274,95 @@ describe('Photos (e2e, S3Mock)', () => {
         .query({ ownerType: 'CONTRACT', ownerId: contractId })
         .expect(200)
     ).body as PhotoListResponse;
-    expect(listed.data.length).toBeGreaterThanOrEqual(REQUIRED_CONTRACT_PHOTO_KINDS.length);
+    expect(listed.data.length).toBeGreaterThanOrEqual(REQUIRED_PHOTO_KINDS.CONTRACT.length);
+  });
+
+  it('takes return photos for a contract and lists them apart from the handover ones', async () => {
+    const rental = await rentNow(1);
+    const photo = (
+      await upload(staff, {
+        ownerType: 'RETURN',
+        kind: 'VEHICLE_FRONT',
+        ownerId: rental.id,
+      }).expect(201)
+    ).body as Photo;
+    expect(photo).toMatchObject({ ownerType: 'RETURN', ownerId: rental.id });
+    expect(await listOf('RETURN', rental.id)).toHaveLength(1);
+    expect(await listOf('CONTRACT', rental.id)).toHaveLength(0);
+    const row = await prisma.photo.findUniqueOrThrow({ where: { id: photo.id } });
+    expect(row.storageKey.startsWith(`returns/${rental.id}/`)).toBe(true);
+  });
+
+  it('refuses a kind that does not belong to the occasion, and an owner of another type', async () => {
+    const wrongKind = await upload(staff, {
+      ownerType: 'EXTENSION',
+      kind: 'ODOMETER',
+      ownerId: contractId,
+    }).expect(400);
+    expect((JSON.parse(wrongKind.text) as Problem).errors?.[0]?.field).toBe('kind');
+    await upload(staff, { ownerType: 'SWAP_OLD', kind: 'ODOMETER', ownerId: contractId }).expect(
+      404,
+    );
+  });
+
+  it('lists what a returned contract and a swap still miss', async () => {
+    const rental = await rentNow(2);
+    const swapped = (
+      await staff
+        .post(`/api/v1/contracts/${rental.id}/swaps`)
+        .set(csrf)
+        .send({
+          requestId: randomUUID(),
+          toVehicleId: fleet.vehicleIds[3],
+          swappedAt: new Date(Date.now() - HOUR_MS).toISOString(),
+          fromOdometerKm: 210,
+          fromFuelPercent: 75,
+          toOdometerKm: 400,
+          toFuelPercent: 100,
+          reason: 'Thủng lốp',
+          sendOldToMaintenance: false,
+          unlicensedAcknowledged: true,
+          acknowledgeConflicts: false,
+        })
+        .expect(201)
+    ).body as Contract;
+    expect(swapped.swaps[0]?.missingNewPhotoKinds).toHaveLength(5);
+    await upload(staff, {
+      ownerType: 'SWAP_NEW',
+      kind: 'ODOMETER',
+      ownerId: swapped.swaps[0]?.id ?? '',
+    }).expect(201);
+    expect((await contract(rental.id)).swaps[0]?.missingNewPhotoKinds).toHaveLength(4);
+    await staff
+      .post(`/api/v1/contracts/${rental.id}/return`)
+      .set(csrf)
+      .send({
+        requestId: randomUUID(),
+        returnedAt: new Date(Date.now() - 60_000).toISOString(),
+        odometerKm: 420,
+        fuelPercent: 75,
+        itemsBack: { helmets: 1, raincoats: 0, registrationCopy: false },
+        condition: '',
+        pickup: null,
+        paperPickupFeeVnd: 0,
+        paperLateFeeVnd: 0,
+        adjustmentReason: '',
+        feeItems: [],
+        damages: [],
+        rentRefund: null,
+        depositRefundMethod: 'CASH',
+        payment: { method: 'CASH', foreignCash: null },
+        note: '',
+      })
+      .expect(201);
+    await upload(staff, { ownerType: 'RETURN', kind: 'VEHICLE_FRONT', ownerId: rental.id }).expect(
+      201,
+    );
+    expect((await contract(rental.id)).return?.missingPhotoKinds).toEqual([
+      'VEHICLE_REAR',
+      'VEHICLE_LEFT',
+      'VEHICLE_RIGHT',
+      'ODOMETER',
+    ]);
   });
 });

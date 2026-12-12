@@ -99,14 +99,22 @@ export const PHOTO_LONG_EDGE_PX = 1600;
 export const PHOTO_VIEW_SECONDS = 300;
 
 /** The text fields sent with a photo upload (multipart). */
-export const photoUploadFieldsSchema = z.strictObject({
-  /** Made on the phone; sending the same photo again returns the one already saved. */
-  clientId: z.uuid(),
-  kind: photoKindSchema,
-  ownerId: entityIdSchema,
-  /** From the photo's EXIF, when it has one; a form field arrives as '' when empty. */
-  takenAt: z.preprocess((value) => (value === '' ? null : value), timestampSchema.nullable()),
-});
+export const photoUploadFieldsSchema = z
+  .strictObject({
+    /** Made on the phone; sending the same photo again returns the one already saved. */
+    clientId: z.uuid(),
+    /** The occasion: which record the photo belongs to, and so which kinds it may be. */
+    ownerType: photoOwnerTypeSchema,
+    kind: photoKindSchema,
+    ownerId: entityIdSchema,
+    /** From the photo's EXIF, when it has one; a form field arrives as '' when empty. */
+    takenAt: z.preprocess((value) => (value === '' ? null : value), timestampSchema.nullable()),
+  })
+  .superRefine((fields, ctx) => {
+    if (!PHOTO_KINDS_BY_OWNER[fields.ownerType].includes(fields.kind)) {
+      ctx.addIssue({ code: 'custom', path: ['kind'], params: { key: 'photoKindNotAllowed' } });
+    }
+  });
 export type PhotoUploadFields = z.infer<typeof photoUploadFieldsSchema>;
 
 export const photoSchema = z.object({

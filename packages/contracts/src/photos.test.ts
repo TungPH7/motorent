@@ -37,9 +37,27 @@ describe('photos', () => {
     expect(photoOwnerTypeOf('ODOMETER')).toBe('CONTRACT');
   });
 
+  it('takes only the kinds of the occasion a photo is sent for', () => {
+    const fields = {
+      clientId: '3b241101-e2bb-4255-8caf-4136c566a962',
+      ownerId: 'ccontract1',
+      takenAt: '',
+    };
+    const refused = photoUploadFieldsSchema.safeParse({
+      ...fields,
+      ownerType: 'EXTENSION',
+      kind: 'ODOMETER',
+    });
+    expect(refused.error?.issues[0]?.path).toEqual(['kind']);
+    expect(
+      photoUploadFieldsSchema.safeParse({ ...fields, ownerType: 'RETURN', kind: 'DAMAGE' }).success,
+    ).toBe(true);
+  });
+
   it('reads an empty capture time as unknown', () => {
     const fields = photoUploadFieldsSchema.parse({
       clientId: '3b241101-e2bb-4255-8caf-4136c566a962',
+      ownerType: 'CONTRACT',
       kind: 'ODOMETER',
       ownerId: 'ccontract1',
       takenAt: '',
