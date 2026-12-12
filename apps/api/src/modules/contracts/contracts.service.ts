@@ -1,5 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import {
+  CONTRACT_LIST_LIMIT,
   licenseCovers,
   paperNumberKey,
   priceAdjustments,
@@ -13,6 +14,7 @@ import {
 } from '@motorent/contracts/contracts';
 import { deliveryFee } from '@motorent/contracts/delivery-fee';
 import { holdDurationMinutes } from '@motorent/contracts/holds';
+import { addCalendarDays, shopDayStart } from '@motorent/contracts/shop-time';
 import { rentalPrice } from '@motorent/contracts/pricing';
 import { Clock } from '../../common/clock/clock';
 import { isUniqueViolation, notFound } from '../../common/errors/http-errors';
@@ -23,6 +25,8 @@ import type { Prisma } from '../../generated/prisma/client';
 import { AuditService } from '../audit/audit.service';
 import { citedDistance } from '../../common/schedule/cited-distance';
 import { contractPhotoKinds, NO_PHOTOS } from '../../common/schedule/photo-kinds';
+import { takeLimited } from '../../common/lib/take-limited';
+import { customerSearchWhere } from '../customers/customers.rules';
 import {
   holdClosed,
   scheduleConflict,
@@ -43,9 +47,47 @@ import {
   unlicensedNotAcknowledged,
 } from './contracts.rules';
 
+/** The filters of the contract list, each one a condition all rows meet. */
+function contractListWhere(query: ContractListQuery, now: Date): Prisma.ContractWhereInput[] {
+  const where: Prisma.ContractWhereInput[] = [];
+  if (query.status !== 'ALL') where.push({ status: query.status });
+  if (query.customerId !== undefined) where.push({ customerId: query.customerId });
+  if (query.createdById !== undefined) where.push({ createdById: query.createdById });
+  if (query.vehicleId !== undefined) {
+    const vehicleId = query.vehicleId;
+    where.push({
+      OR: [
+        { vehicleId },
+        { swaps: { some: { OR: [{ fromVehicleId: vehicleId }, { toVehicleId: vehicleId }] } } },
+      ],
+    });
+  }
+  if (query.from !== undefined) {
+    // The rental ends at its real return, or is still out: up to its return time or now.
+    const start = shopDayStart(query.from);
+    where.push({
+      OR: [
+        { status: 'RETURNED', return: { is: { returnedAt: { gte: start } } } },
+        start <= now ? { status: 'ACTIVE' } : { status: 'ACTIVE', returnAt: { gte: start } },
+      ],
+    });
+  }
+  if (query.to !== undefined) {
+    where.push({ pickupAt: { lt: shopDayStart(addCalendarDays(query.to, 1)) } });
+  }
+  if (query.q !== '') {
+    const key = paperNumberKey(query.q);
+    where.push({
+      OR: [
+        { customer: customerSearchWhere(query.q) },
+        ...(key === '' ? [] : [{ paperNumberKey: { contains: key } }]),
+      ],
+    });
+  }
+  return where;
+}
+
 /** A contract's riders, checked against the guest: the ones short of the model's licence. */
-/** Returned rentals only grow; the list shows the latest of them. */
-const RETURNED_LIST_LIMIT = 50;
 
 interface CheckedRiders {
   lackingIds: string[];
@@ -67,25 +109,28 @@ export class ContractsService {
   ) {}
 
   /**
-   * Rentals under way, the next return first; or returned ones, the latest return first and only
-   * the last ${RETURNED_LIST_LIMIT} (the list only grows). Optionally of one guest.
+   * Contracts for the list and the lookup (§6.10: who rented which bike to whom): under way the
+   * next return first, returned the latest return first, all of them the latest pick-up first.
+   * At most ${CONTRACT_LIST_LIMIT}; `truncated` says more matched.
    */
   async list(query: ContractListQuery): Promise<ContractListResponse> {
-    const returned = query.status === 'RETURNED';
-    const rows = await this.prisma.contract.findMany({
-      where: {
-        ...(query.status === 'ALL' ? {} : { status: query.status }),
-        ...(query.customerId === undefined ? {} : { customerId: query.customerId }),
-      },
-      include: CONTRACT_INCLUDE,
-      orderBy: returned ? { return: { returnedAt: 'desc' } } : { returnAt: 'asc' },
-      ...(returned ? { take: RETURNED_LIST_LIMIT } : {}),
-    });
-    const kinds = await contractPhotoKinds(this.prisma, rows);
     const now = this.clock.now();
+    const rows = await this.prisma.contract.findMany({
+      where: { AND: contractListWhere(query, now) },
+      include: CONTRACT_INCLUDE,
+      orderBy:
+        query.status === 'ACTIVE'
+          ? [{ returnAt: 'asc' }, { id: 'asc' }]
+          : query.status === 'RETURNED'
+            ? [{ return: { returnedAt: 'desc' } }, { id: 'asc' }]
+            : [{ pickupAt: 'desc' }, { id: 'asc' }],
+      take: CONTRACT_LIST_LIMIT + 1,
+    });
+    const { data, truncated } = takeLimited(rows, CONTRACT_LIST_LIMIT);
+    const kinds = await contractPhotoKinds(this.prisma, data);
     return {
-      data: rows.map((row) => toContract(row, kinds.get(row.id) ?? NO_PHOTOS, now)),
-      truncated: false,
+      data: data.map((row) => toContract(row, kinds.get(row.id) ?? NO_PHOTOS, now)),
+      truncated,
     };
   }
 

@@ -29,6 +29,7 @@ import { HoldsModule } from './modules/holds/holds.module';
 import { LocationsModule } from './modules/locations/locations.module';
 import { PoliciesGuard } from './modules/authz/policies.guard';
 import { SettingsModule } from './modules/settings/settings.module';
+import { TodayModule } from './modules/today/today.module';
 import { UsersModule } from './modules/users/users.module';
 import { LoggingModule } from './observability/logging.module';
 
@@ -75,6 +76,7 @@ import { LoggingModule } from './observability/logging.module';
     PhotosModule,
     HoldsModule,
     DeliveryModule,
+    TodayModule,
   ],
   providers: [
     { provide: APP_FILTER, useClass: AllExceptionsFilter },

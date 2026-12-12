@@ -580,4 +580,87 @@ describe('Contracts (e2e)', () => {
     const refused = await correct(contract.id, correctionOf(fresh)).expect(409);
     expect(problem(refused.text).code).toBe('CONTRACT_NOT_ACTIVE');
   });
+
+  it('looks contracts up by staff, bike, dates and text, across statuses', async () => {
+    await seedUser(prisma, { username: 'tra', password: 'staff-password-1', role: 'STAFF' });
+    const other = await loginAgent(app, 'tra', 'staff-password-1');
+    const mine = (await create(contractOf(vehicle(2), 400, 403)).expect(201)).body as Contract;
+    const theirs = (
+      await other
+        .post('/api/v1/contracts')
+        .set(csrf)
+        .send(contractOf(vehicle(2), 410, 413))
+        .expect(201)
+    ).body as Contract;
+    const swapped = (await create(contractOf(vehicle(3), -2, 3)).expect(201)).body as Contract;
+    await staff
+      .post(`/api/v1/contracts/${swapped.id}/swaps`)
+      .set(csrf)
+      .send({
+        requestId: randomUUID(),
+        toVehicleId: bigModelVehicleId,
+        swappedAt: iso(new Date(Math.floor(Date.now() / 60_000) * 60_000 - 60_000)),
+        fromOdometerKm: 1_300,
+        fromFuelPercent: 50,
+        toOdometerKm: 50,
+        toFuelPercent: 100,
+        reason: 'Xe hỏng',
+        sendOldToMaintenance: false,
+        unlicensedAcknowledged: false,
+        acknowledgeConflicts: true,
+      })
+      .expect(201);
+    const ids = async (query: string) =>
+      (
+        (await staff.get(`/api/v1/contracts?${query}`).expect(200)).body as ContractListResponse
+      ).data.map((contract) => contract.id);
+    const meId = (await prisma.user.findUniqueOrThrow({ where: { username: 'hoa' } })).id;
+
+    expect(await ids(`createdById=${meId}&status=ALL`)).toContain(mine.id);
+    expect(await ids(`createdById=${meId}&status=ALL`)).not.toContain(theirs.id);
+    expect(await ids(`vehicleId=${vehicle(3)}&status=ALL`)).toContain(swapped.id);
+    const day = (offset: number) => iso(shopNineAm(offset)).slice(0, 10);
+    expect(await ids(`from=${day(401)}&to=${day(401)}`)).toContain(mine.id);
+    expect(await ids(`from=${day(405)}&to=${day(406)}`)).not.toContain(mine.id);
+    expect(await ids(`q=${encodeURIComponent(mine.paperNumber.toLowerCase())}`)).toContain(mine.id);
+    const phone = (await prisma.customer.findUniqueOrThrow({ where: { id: fleet.customerId } }))
+      .phone;
+    expect(await ids(`q=${phone.slice(-4)}&status=ALL`)).toContain(mine.id);
+
+    await prisma.contract.update({ where: { id: theirs.id }, data: { status: 'RETURNED' } });
+    const all = await ids('status=ALL');
+    expect(all).toEqual(expect.arrayContaining([mine.id, theirs.id]));
+    const list = (await staff.get('/api/v1/contracts?status=ALL').expect(200))
+      .body as ContractListResponse;
+    expect(list.truncated).toBe(false);
+  });
+
+  it('marks a returned contract whose return photos are missing', async () => {
+    const contract = (await create(contractOf(vehicle(0), -6, -4)).expect(201)).body as Contract;
+    const returned = (
+      await staff
+        .post(`/api/v1/contracts/${contract.id}/return`)
+        .set(csrf)
+        .send({
+          requestId: randomUUID(),
+          returnedAt: iso(new Date(Math.floor(Date.now() / 60_000) * 60_000 - 60_000)),
+          odometerKm: 1_300,
+          fuelPercent: 50,
+          itemsBack: { helmets: 2, raincoats: 1, registrationCopy: true },
+          condition: '',
+          pickup: null,
+          paperPickupFeeVnd: 0,
+          paperLateFeeVnd: 0,
+          adjustmentReason: 'Miễn phí trễ',
+          feeItems: [],
+          damages: [],
+          rentRefund: null,
+          depositRefundMethod: 'CASH',
+          payment: { method: 'CASH', foreignCash: null },
+          note: '',
+        })
+        .expect(201)
+    ).body as Contract;
+    expect(returned.photosComplete).toBe(false);
+  });
 });
