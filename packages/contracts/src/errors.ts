@@ -31,6 +31,18 @@ export const ERROR_CODES = {
   ADDRESS_NOT_FOUND: 'ADDRESS_NOT_FOUND',
   /** Another contract already has this paper number, however it was typed. */
   CONFLICT_PAPER_NUMBER_TAKEN: 'CONFLICT_PAPER_NUMBER_TAKEN',
+  /** The drawer moved (a payment, a deposit) since the count was read: read it again. */
+  CASH_CHANGED: 'CASH_CHANGED',
+  /** A count that differs from what was expected needs a note. */
+  CASH_NOTE_REQUIRED: 'CASH_NOTE_REQUIRED',
+  /** A book with the same letters already covers some of these numbers. */
+  CONTRACT_BOOK_OVERLAP: 'CONTRACT_BOOK_OVERLAP',
+  /** A contract was entered with this number: it cannot be voided. */
+  PAPER_NUMBER_USED: 'PAPER_NUMBER_USED',
+  /** The number is not in this book. */
+  PAPER_NUMBER_OUTSIDE_BOOK: 'PAPER_NUMBER_OUTSIDE_BOOK',
+  /** The sheet with this number was voided: no contract can carry it. */
+  PAPER_NUMBER_VOIDED: 'PAPER_NUMBER_VOIDED',
   /** A contract needs the guest's passport or ID card on file. */
   CUSTOMER_DOCUMENT_REQUIRED: 'CUSTOMER_DOCUMENT_REQUIRED',
   /** The paper amount differs from the listed price and no reason was given. */

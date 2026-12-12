@@ -1,8 +1,10 @@
+import { SHOP_TIME_ZONE } from '@motorent/contracts/shop-time';
+
 /** Language of the admin. The shop works in Vietnamese; other languages are a later decision. */
 export const LOCALE = 'vi';
 
 /** Every date and time in the admin is shown in the shop's time zone (Da Nang). */
-export const TIME_ZONE = 'Asia/Ho_Chi_Minh';
+export const TIME_ZONE = SHOP_TIME_ZONE;
 
 /** localStorage key of the light/dark choice; public/theme-init.js reads the same key. */
 export const COLOR_MODE_STORAGE_KEY = 'motorent-admin:mode';

@@ -117,7 +117,13 @@
     "TIME_OUT_OF_RANGE": "Giờ này trước lúc giao xe, hoặc sau bây giờ.",
     "ODOMETER_BELOW_HANDOVER": "Số km nhỏ hơn lúc giao xe.",
     "FEE_ITEM_INACTIVE": "Có mục trong bảng phí không còn dùng; hãy bỏ mục đó.",
-    "CONTRACT_CHANGED": "Hợp đồng vừa được sửa ở nơi khác. Đã tải lại; hãy sửa lại từ bản mới."
+    "CONTRACT_CHANGED": "Hợp đồng vừa được sửa ở nơi khác. Đã tải lại; hãy sửa lại từ bản mới.",
+    "CASH_CHANGED": "Số tiền trong két vừa thay đổi (có khoản thu hoặc tiền cọc mới). Đã tải lại số mới, hãy đếm lại.",
+    "CASH_NOTE_REQUIRED": "Số đếm khác số dự kiến: ghi lý do.",
+    "CONTRACT_BOOK_OVERLAP": "Đã có một cuốn cùng chữ đầu chứa một phần các số này.",
+    "PAPER_NUMBER_USED": "Số này đã có hợp đồng, không hủy được.",
+    "PAPER_NUMBER_OUTSIDE_BOOK": "Số này không thuộc cuốn đang chọn.",
+    "PAPER_NUMBER_VOIDED": "Tờ hợp đồng mang số này đã bị hủy."
   },
   "validation": {
     "tooShort": "Cần ít nhất {minimum} ký tự.",
@@ -165,7 +171,13 @@
     "foreignOnRefund": "Tiền trả lại khách không ghi ngoại tệ.",
     "photoKindNotAllowed": "Loại ảnh này không thuộc dịp đang chụp.",
     "extensionNotLater": "Giờ trả mới phải sau giờ trả hiện tại.",
-    "refundTooHigh": "Hoàn nhiều hơn số tiền thuê đã thu."
+    "refundTooHigh": "Hoàn nhiều hơn số tiền thuê đã thu.",
+    "periodShape": "Kỳ không đúng dạng.",
+    "rangeBackwards": "Ngày kết thúc phải từ ngày bắt đầu trở đi.",
+    "rangeTooLong": "Mỗi lần xuất tối đa 366 ngày.",
+    "bookPrefixLetters": "Chữ đầu chỉ gồm chữ cái.",
+    "bookBackwards": "Số cuối phải từ số đầu trở đi.",
+    "bookTooLong": "Một cuốn tối đa 10.000 tờ."
   },
   "forbidden": {
     "title": "Không có quyền",

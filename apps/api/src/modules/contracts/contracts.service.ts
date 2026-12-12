@@ -74,7 +74,7 @@ export class ContractsService {
     const returned = query.status === 'RETURNED';
     const rows = await this.prisma.contract.findMany({
       where: {
-        status: query.status,
+        ...(query.status === 'ALL' ? {} : { status: query.status }),
         ...(query.customerId === undefined ? {} : { customerId: query.customerId }),
       },
       include: CONTRACT_INCLUDE,
@@ -83,7 +83,10 @@ export class ContractsService {
     });
     const kinds = await contractPhotoKinds(this.prisma, rows);
     const now = this.clock.now();
-    return { data: rows.map((row) => toContract(row, kinds.get(row.id) ?? NO_PHOTOS, now)) };
+    return {
+      data: rows.map((row) => toContract(row, kinds.get(row.id) ?? NO_PHOTOS, now)),
+      truncated: false,
+    };
   }
 
   get(id: string): Promise<Contract> {

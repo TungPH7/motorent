@@ -268,6 +268,7 @@ export function contractFixture(overrides: Partial<Contract> = {}): Contract {
     note: '',
     missingPhotoKinds: [...REQUIRED_PHOTO_KINDS.CONTRACT],
     overdue: false,
+    photosComplete: false,
     createdBy: { id: 'u-staff', displayName: 'Lan' },
     createdAt: CREATED_AT,
     updatedAt: CREATED_AT,

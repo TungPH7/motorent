@@ -17,6 +17,7 @@ describe('ContractsPage', () => {
       signedInAs(staffUser),
       http.get(apiUrl('/contracts'), () =>
         HttpResponse.json({
+          truncated: false,
           data: [
             contractFixture({ overdue: true }),
             contractFixture({
@@ -49,6 +50,7 @@ describe('ContractsPage', () => {
         const status = new URL(request.url).searchParams.get('status') ?? 'ACTIVE';
         asked.push(status);
         return HttpResponse.json({
+          truncated: false,
           data:
             status === 'RETURNED'
               ? [
