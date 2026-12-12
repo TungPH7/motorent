@@ -1,4 +1,5 @@
 import {
+  licenseCovers,
   updateContractRequestSchema,
   type Contract,
   type UpdateContractRequest,
@@ -26,6 +27,7 @@ export interface CorrectionFormValues {
   pickupOdometerKm: number | null;
   fuelPercent: number;
   note: string;
+  unlicensedAcknowledged: boolean;
 }
 
 const correctionFormSchema = z
@@ -38,6 +40,7 @@ const correctionFormSchema = z
     pickupOdometerKm: z.number(),
     fuelPercent: z.number(),
     note: z.string(),
+    unlicensedAcknowledged: z.boolean(),
   })
   .transform((values) => ({
     paperNumber: values.paperNumber,
@@ -50,6 +53,7 @@ const correctionFormSchema = z
     pickupOdometerKm: values.pickupOdometerKm,
     fuelPercent: values.fuelPercent,
     note: values.note,
+    unlicensedAcknowledged: values.unlicensedAcknowledged,
   }))
   .pipe(updateContractRequestSchema);
 
@@ -59,7 +63,10 @@ const FORM_FIELD_OF: Record<string, keyof CorrectionFormValues> = {
   'itemsGiven.raincoats': 'raincoats',
 };
 
-/** Corrects what was mistyped, never the times, the bike or the money; logged by the api. */
+/**
+ * Corrects what was mistyped, never the times, the bike or the money; logged by the api. A rider
+ * added here without the bike's licence needs the guest's signed undertaking, as at handover.
+ */
 export function useContractCorrectionForm(contract: Contract, onDone: () => void) {
   const t = useDynamicTranslations();
   const toast = useToast();
@@ -74,6 +81,7 @@ export function useContractCorrectionForm(contract: Contract, onDone: () => void
     pickupOdometerKm: contract.pickupOdometerKm,
     fuelPercent: contract.fuelPercent,
     note: contract.note,
+    unlicensedAcknowledged: false,
   }));
   const form = useForm<CorrectionFormValues, unknown, UpdateContractRequest>({
     resolver: formResolver<CorrectionFormValues, UpdateContractRequest>(correctionFormSchema),
@@ -82,7 +90,22 @@ export function useContractCorrectionForm(contract: Contract, onDone: () => void
   const mutation = useMutation({
     mutationFn: (body: UpdateContractRequest) => contractsApi.update(contract.id, body),
   });
+  const driverIds = useWatch({ control: form.control, name: 'driverIds' });
+  const onPaper = new Set(contract.drivers.map((driver) => driver.id));
+  const lacking = (customer.data?.drivers ?? []).filter(
+    (driver) =>
+      driverIds.includes(driver.id) &&
+      !onPaper.has(driver.id) &&
+      !licenseCovers(driver.licenseClass, contract.vehicle.licenseClass),
+  );
   const onSubmit = form.handleSubmit(async (body) => {
+    if (lacking.length > 0 && !body.unlicensedAcknowledged) {
+      form.setError('unlicensedAcknowledged', {
+        type: 'manual',
+        message: t('contracts.unlicensedRequired'),
+      });
+      return;
+    }
     try {
       putContract(queryClient, await mutation.mutateAsync(body));
       toast.show(t('contracts.page.corrected'), 'info');
@@ -97,6 +120,7 @@ export function useContractCorrectionForm(contract: Contract, onDone: () => void
   return {
     form,
     customer: customer.data,
+    lacking,
     fuelText: t(`contracts.fuelLevels.${fuelPercent}`),
     onSubmit,
     isSubmitting: mutation.isPending,

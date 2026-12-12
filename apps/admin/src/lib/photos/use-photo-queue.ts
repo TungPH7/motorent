@@ -3,6 +3,7 @@ import {
   discardQueuedPhoto,
   isFlushingPhotoQueue,
   retryQueuedPhoto,
+  sendQueuedPhotosNow,
   subscribePhotoQueue,
 } from './photo-queue';
 import { allQueuedPhotos, type QueuedPhoto } from './photo-queue-store';
@@ -32,6 +33,7 @@ export function usePhotoQueue(ownerId?: string) {
     failed: photos.filter((photo) => photo.failure !== null),
     isSending,
     retry: retryQueuedPhoto,
+    sendNow: sendQueuedPhotosNow,
     discard: discardQueuedPhoto,
   };
 }

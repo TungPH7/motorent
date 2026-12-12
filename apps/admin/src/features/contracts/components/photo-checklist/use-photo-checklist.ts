@@ -27,6 +27,7 @@ export function usePhotoChecklist(contract: Contract) {
     })),
     waiting: queue.pending.length,
     isSending: queue.isSending,
+    sendNow: queue.sendNow,
     discard: (clientId: string) => void queue.discard(clientId),
     viewing,
     view: setViewing,

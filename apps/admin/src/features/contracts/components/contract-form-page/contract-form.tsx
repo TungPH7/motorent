@@ -1,7 +1,11 @@
-import { FUEL_PERCENT_MAX, MAX_ITEMS_GIVEN, PAYMENT_METHODS } from '@motorent/contracts/contracts';
+import {
+  FUEL_PERCENT_MAX,
+  MAX_ITEMS_GIVEN,
+  PAYMENT_METHODS,
+  RENT_PERIOD_DAYS,
+} from '@motorent/contracts/contracts';
 import type { FleetResponse } from '@motorent/contracts/fleet';
 import type { ShopSettings } from '@motorent/contracts/settings';
-import { TriangleAlert } from 'lucide-react';
 import { Controller } from 'react-hook-form';
 import { useTranslations } from 'use-intl';
 import { ConflictWarning } from '~/components/rental/conflict-warning/conflict-warning';
@@ -9,7 +13,6 @@ import { CustomerPicker } from '~/components/rental/customer-picker/customer-pic
 import { DeliveryFields } from '~/components/rental/delivery-fields/delivery-fields';
 import { Button } from '~/components/ui/button/button';
 import { Card } from '~/components/ui/card/card';
-import { CheckboxField } from '~/components/ui/checkbox-field/checkbox-field';
 import { DateTimeField } from '~/components/ui/date-time-field/date-time-field';
 import { MoneyField } from '~/components/ui/money-field/money-field';
 import { NumberField } from '~/components/ui/number-field/number-field';
@@ -22,6 +25,7 @@ import { FUEL_STEP_PERCENT, type ContractStart } from '../../model/contract-form
 import { useContractForm } from '../../model/use-contract-form';
 import { DocumentFields } from '../document-fields/document-fields';
 import { DriversPicker } from '../drivers-picker/drivers-picker';
+import { RiderUndertaking } from '../rider-undertaking/rider-undertaking';
 import styles from './contract-form-page.module.css';
 import { useContractFormView } from './use-contract-form-view';
 
@@ -228,7 +232,9 @@ export function ContractForm({ start, fleet, settings }: ContractFormProps) {
               <MoneyField
                 label={t('contracts.rentPaid')}
                 hint={
-                  contract.longRental ? t('contracts.firstPeriodHint', { days: 30 }) : undefined
+                  contract.longRental
+                    ? t('contracts.firstPeriodHint', { days: RENT_PERIOD_DAYS })
+                    : undefined
                 }
                 name={field.name}
                 ref={field.ref}
@@ -384,22 +390,11 @@ export function ContractForm({ start, fleet, settings }: ContractFormProps) {
 
       {lacking.length > 0 && model && (
         <Card title={t('contracts.undertakingCard')}>
-          <ul className={styles.warning}>
-            {lacking.map((driver) => (
-              <li key={driver.id}>
-                <TriangleAlert aria-hidden="true" className={styles.icon} />
-                {t('contracts.unlicensedRider', {
-                  name: driver.fullName,
-                  held: driver.licenseClass,
-                  needed: model.licenseClass,
-                })}
-              </li>
-            ))}
-          </ul>
-          <CheckboxField
-            label={t('contracts.unlicensedAcknowledged')}
+          <RiderUndertaking
+            lacking={lacking}
+            needed={model.licenseClass}
             error={errors.unlicensedAcknowledged?.message}
-            {...form.register('unlicensedAcknowledged')}
+            registration={form.register('unlicensedAcknowledged')}
           />
         </Card>
       )}

@@ -18,3 +18,5 @@ export const PHOTO_JPEG_QUALITY = 0.82;
 
 /** Waits before sending a photo again after the network or the api failed; the last one repeats. */
 export const PHOTO_RETRY_DELAYS_MS = [5_000, 15_000, 60_000, 300_000] as const;
+/** An upload with no answer by then counts as a dropped network: the queue tries again. */
+export const PHOTO_UPLOAD_TIMEOUT_MS = 60_000;

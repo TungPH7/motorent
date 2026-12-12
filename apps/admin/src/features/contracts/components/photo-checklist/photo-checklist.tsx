@@ -23,6 +23,11 @@ export function PhotoChecklist({ contract }: { contract: Contract }) {
           {list.isSending
             ? t('contracts.page.sending')
             : t('contracts.page.waiting', { count: list.waiting })}
+          {!list.isSending && (
+            <Button variant="ghost" size="sm" onClick={list.sendNow}>
+              {t('contracts.page.sendNow')}
+            </Button>
+          )}
         </p>
       )}
       <ul aria-label={t('contracts.page.photosCard')} className={styles.rows}>

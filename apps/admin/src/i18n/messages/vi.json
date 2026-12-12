@@ -13,7 +13,8 @@
     "active": "Đang dùng",
     "inactive": "Ngừng dùng",
     "activeOf": "Đang dùng: {name}",
-    "editOf": "Sửa {name}"
+    "editOf": "Sửa {name}",
+    "checkFields": "Chưa lưu được: hãy xem các ô báo lỗi."
   },
   "nav": {
     "label": "Điều hướng chính",
@@ -620,7 +621,8 @@
       "handoverCard": "Biên bản giao xe",
       "items": "{helmets} mũ, {raincoats} áo mưa{copy, select, yes {, có bản sao đăng ký} other {}}",
       "km": "{km, number} km",
-      "itemsGiven": "Đồ giao kèm"
+      "itemsGiven": "Đồ giao kèm",
+      "sendNow": "Gửi ngay"
     }
   }
 }

@@ -8,6 +8,7 @@ import { SwitchField } from '~/components/ui/switch-field/switch-field';
 import { TextField } from '~/components/ui/text-field/text-field';
 import { FUEL_STEP_PERCENT } from '../../model/contract-form-values';
 import { DriversPicker } from '../drivers-picker/drivers-picker';
+import { RiderUndertaking } from '../rider-undertaking/rider-undertaking';
 import styles from './contract-correction-form.module.css';
 import { useContractCorrectionForm } from './use-contract-correction-form';
 
@@ -18,7 +19,7 @@ export interface ContractCorrectionFormProps {
 
 export function ContractCorrectionForm({ contract, onDone }: ContractCorrectionFormProps) {
   const t = useTranslations();
-  const { form, customer, fuelText, onSubmit, isSubmitting } = useContractCorrectionForm(
+  const { form, customer, lacking, fuelText, onSubmit, isSubmitting } = useContractCorrectionForm(
     contract,
     onDone,
   );
@@ -44,6 +45,14 @@ export function ContractCorrectionForm({ contract, onDone }: ContractCorrectionF
               error={errors.driverIds ? t('contracts.pickDrivers') : undefined}
             />
           )}
+        />
+      )}
+      {lacking.length > 0 && (
+        <RiderUndertaking
+          lacking={lacking}
+          needed={contract.vehicle.licenseClass}
+          error={errors.unlicensedAcknowledged?.message}
+          registration={form.register('unlicensedAcknowledged')}
         />
       )}
       <div className={styles.fields}>

@@ -28,6 +28,7 @@ import { ContractFormPage } from './contract-form-page';
 const label = (key: string, values?: Record<string, string | number>) =>
   translateVi(`contracts.${key}`, values);
 const DAY_MS = 24 * 3_600_000;
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 
 interface Sent {
   path: string;
@@ -135,6 +136,49 @@ describe('ContractFormPage', () => {
       pickupOdometerKm: 1_200,
       unlicensedAcknowledged: false,
     });
+  });
+
+  it('sends the same request id again after a lost answer, so the contract is entered once', async () => {
+    let answers = 0;
+    const sent = serve({
+      created: () => {
+        answers += 1;
+        return answers === 1
+          ? HttpResponse.error()
+          : HttpResponse.json(contractFixture(), { status: 201 });
+      },
+    });
+    renderAt('/contracts/new?holdId=hold-1');
+    const user = userEvent.setup();
+    await fillPaperNumber(user);
+    await waitFor(() => expect(screen.getByRole('checkbox', { name: /Jane Smith/ })).toBeChecked());
+    await waitFor(() => expect(screen.getByLabelText(label('paperRent'))).toHaveValue('450.000'));
+    await save(user);
+    await waitFor(() => expect(sentTo(sent, '/contracts')).toHaveLength(1));
+    await save(user);
+    expect(await screen.findByTestId('location')).toHaveTextContent('/contracts/contract-1');
+    const [first, again] = sentTo(sent, '/contracts').map(
+      (item) => (item.body as { requestId?: unknown }).requestId,
+    );
+    expect(first).toMatch(UUID);
+    expect(again).toBe(first);
+  });
+
+  it('shows an amount only the api rules refuse at its own field, and says the form needs a look', async () => {
+    const sent = serve();
+    renderAt('/contracts/new?holdId=hold-1');
+    const user = userEvent.setup();
+    await fillPaperNumber(user);
+    await waitFor(() => expect(screen.getByRole('checkbox', { name: /Jane Smith/ })).toBeChecked());
+    await waitFor(() => expect(screen.getByLabelText(label('paperRent'))).toHaveValue('450.000'));
+    await user.click(screen.getByRole('switch', { name: label('foreignOn') }));
+    await user.type(screen.getByLabelText(label('foreignCurrency')), 'IDR');
+    const foreign = screen.getByLabelText(label('foreignAmount'));
+    await user.type(foreign, '200000000');
+    await save(user);
+    await waitFor(() => expect(foreign).toHaveAttribute('aria-invalid', 'true'));
+    expect(await screen.findByText(translateVi('common.checkFields'))).toBeInTheDocument();
+    expect(sentTo(sent, '/contracts')).toHaveLength(0);
   });
 
   it('takes the first 30 days of a long rental at pick-up', async () => {

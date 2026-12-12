@@ -9,6 +9,8 @@ export interface ApiFetchInit<T> {
   body?: unknown;
   /** Parses the response body; without it the body is returned unchecked. */
   schema?: z.ZodType<T>;
+  /** Ends the request (a timeout); it then fails as a dropped network does (status 0). */
+  signal?: AbortSignal;
 }
 
 /** Requests whose 401 is an answer, not an expired access token. */
@@ -35,7 +37,12 @@ function encode(body: unknown): BodyInit | null {
   return body instanceof FormData ? body : JSON.stringify(body);
 }
 
-function send(path: string, method: string, body: unknown): Promise<Response> {
+function send(
+  path: string,
+  method: string,
+  body: unknown,
+  signal?: AbortSignal,
+): Promise<Response> {
   const headers = new Headers({ Accept: 'application/json' });
   if (method !== 'GET') headers.set(CSRF_HEADER, CSRF_HEADER_VALUE);
   if (body !== undefined && !(body instanceof FormData)) {
@@ -46,6 +53,7 @@ function send(path: string, method: string, body: unknown): Promise<Response> {
     headers,
     credentials: 'same-origin',
     body: encode(body),
+    signal: signal ?? null,
   }).catch((cause: unknown) => {
     throw new ApiError(0, 'NETWORK', [], { cause });
   });
@@ -106,14 +114,14 @@ async function readBody<T>(response: Response, schema: z.ZodType<T> | undefined)
 export async function apiFetch<T>(path: string, init: ApiFetchInit<T> = {}): Promise<T> {
   const method = init.method ?? 'GET';
   const generation = refreshGeneration;
-  let response = await send(path, method, init.body);
+  let response = await send(path, method, init.body, init.signal);
 
   if (response.status === 401 && !NO_REFRESH_PATHS.has(path)) {
     const error = await toApiError(response);
     if (error.code !== ERROR_CODES.AUTH_REQUIRED) throw error;
     const renewed = generation !== refreshGeneration || (await refreshOnce());
     if (!renewed) throw error;
-    response = await send(path, method, init.body);
+    response = await send(path, method, init.body, init.signal);
   }
 
   if (!response.ok) throw await toApiError(response);

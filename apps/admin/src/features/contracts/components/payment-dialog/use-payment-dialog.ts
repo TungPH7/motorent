@@ -12,6 +12,7 @@ import { useToast } from '~/components/ui/toast/use-toast';
 import { useDynamicTranslations } from '~/i18n/use-dynamic-translations';
 import { applyServerErrors } from '~/lib/forms/apply-server-errors';
 import { formResolver } from '~/lib/forms/form-resolver';
+import { renameFieldErrors } from '~/lib/forms/rename-field-errors';
 import { errorMessage } from '~/lib/http/error-message';
 import { contractsApi } from '../../api/contracts-api';
 import { putContract } from '../../model/contracts-query';
@@ -63,13 +64,22 @@ const paymentFormSchema = z
   }))
   .pipe(recordPaymentRequestSchema);
 
+/** The request's names of the fields that the dialog names otherwise. */
+const FORM_FIELD_OF: Record<string, string> = {
+  'foreignCash.currency': 'foreignCurrency',
+  'foreignCash.amount': 'foreignAmount',
+};
+
 /** A later payment of rent, such as the next 30-day period (§6.3.2). */
 export function usePaymentDialog(contract: Contract, onDone: () => void) {
   const t = useDynamicTranslations();
   const toast = useToast();
   const queryClient = useQueryClient();
   const form = useForm<PaymentFormValues, unknown, RecordPaymentRequest>({
-    resolver: formResolver<PaymentFormValues, RecordPaymentRequest>(paymentFormSchema),
+    resolver: formResolver<PaymentFormValues, RecordPaymentRequest>(
+      paymentFormSchema,
+      FORM_FIELD_OF,
+    ),
     defaultValues: EMPTY,
   });
   const foreignOn = useWatch({ control: form.control, name: 'foreignOn' });
@@ -83,7 +93,9 @@ export function usePaymentDialog(contract: Contract, onDone: () => void) {
       form.reset(EMPTY);
       onDone();
     } catch (error) {
-      if (!applyServerErrors(form, error, t)) toast.show(errorMessage(t, error), 'error');
+      if (!applyServerErrors(form, renameFieldErrors(error, FORM_FIELD_OF), t)) {
+        toast.show(errorMessage(t, error), 'error');
+      }
     }
   });
   return { form, foreignOn, onSubmit, isSubmitting: mutation.isPending };

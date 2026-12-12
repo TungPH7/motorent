@@ -40,7 +40,7 @@ interface Sent {
   body: unknown;
 }
 
-function serve() {
+function serve(riders = [driverFixture()]) {
   const sent: Sent[] = [];
   let contract: Contract = contractFixture();
   const photos: Photo[] = [];
@@ -48,7 +48,7 @@ function serve() {
     signedInAs(staffUser),
     http.get(apiUrl('/contracts/:id'), () => HttpResponse.json(contract)),
     http.get(apiUrl('/customers/:id'), () =>
-      HttpResponse.json({ ...customerFixture(), drivers: [driverFixture()], rentalCount: 1 }),
+      HttpResponse.json({ ...customerFixture(), drivers: riders, rentalCount: 1 }),
     ),
     http.get(apiUrl('/photos'), ({ request }) => {
       const ownerId = new URL(request.url).searchParams.get('ownerId');
@@ -141,6 +141,24 @@ describe('ContractPage', () => {
     expect(within(odometer).getByText(label('photoCount', { count: 1 }))).toBeInTheDocument();
   });
 
+  it('sends a waiting photo at once when staff tap "Gửi ngay"', async () => {
+    const sent = serve();
+    mswServer.use(
+      http.post(apiUrl('/photos'), () => HttpResponse.json({ code: 'UNKNOWN' }, { status: 503 }), {
+        once: true,
+      }),
+    );
+    renderPage();
+    const odometer = await screen.findByLabelText(kindLabel('ODOMETER'));
+    fireEvent.change(odometer, {
+      target: { files: [new File([new Uint8Array([0xff, 0xd8, 0xff])], 'km.jpg')] },
+    });
+    const sendNow = await screen.findByRole('button', { name: label('sendNow') });
+    fireEvent.click(sendNow);
+    // Well before the queue's own retry (5 s).
+    await waitFor(() => expect(sentTo(sent, '/photos')).toHaveLength(1), { timeout: 2_000 });
+  });
+
   it('takes the next payment', async () => {
     const sent = serve();
     renderPage();
@@ -157,6 +175,24 @@ describe('ContractPage', () => {
       foreignCash: null,
       note: '',
     });
+  });
+
+  it('shows a foreign amount the request rules refuse at its own field in the payment dialog', async () => {
+    const sent = serve();
+    renderPage();
+    const user = userEvent.setup();
+    await user.click(await screen.findByRole('button', { name: label('recordPayment') }));
+    const dialog = screen.getByRole('dialog');
+    await user.type(within(dialog).getByLabelText(label('amount')), '100000');
+    await user.click(
+      within(dialog).getByRole('switch', { name: translateVi('contracts.foreignOn') }),
+    );
+    await user.type(within(dialog).getByLabelText(translateVi('contracts.foreignCurrency')), 'IDR');
+    const foreign = within(dialog).getByLabelText(translateVi('contracts.foreignAmount'));
+    await user.type(foreign, '200000000');
+    await user.click(within(dialog).getByRole('button', { name: label('savePayment') }));
+    await waitFor(() => expect(foreign).toHaveAttribute('aria-invalid', 'true'));
+    expect(sentTo(sent, '/payments')).toHaveLength(0);
   });
 
   it('corrects a typo, sending only what may change', async () => {
@@ -176,6 +212,30 @@ describe('ContractPage', () => {
       pickupOdometerKm: 1_300,
       fuelPercent: 50,
       note: '',
+      unlicensedAcknowledged: false,
+    });
+  });
+
+  it('asks for the signed undertaking when a correction adds a rider without the licence', async () => {
+    const tom = driverFixture({ id: 'driver-2', fullName: 'Tom Smith', licenseClass: 'NONE' });
+    const sent = serve([driverFixture(), tom]);
+    renderPage();
+    const user = userEvent.setup();
+    await user.click(await screen.findByRole('button', { name: label('correct') }));
+    await user.click(await screen.findByRole('checkbox', { name: /Tom Smith/ }));
+    await user.click(screen.getByRole('button', { name: label('saveCorrection') }));
+    expect(
+      await screen.findByText(translateVi('contracts.unlicensedRequired')),
+    ).toBeInTheDocument();
+    expect(sentTo(sent, '/contracts')).toHaveLength(0);
+    await user.click(
+      screen.getByRole('checkbox', { name: translateVi('contracts.unlicensedAcknowledged') }),
+    );
+    await user.click(screen.getByRole('button', { name: label('saveCorrection') }));
+    await waitFor(() => expect(sentTo(sent, '/contracts')).toHaveLength(1));
+    expect(sentTo(sent, '/contracts')[0]?.body).toMatchObject({
+      driverIds: ['driver-1', 'driver-2'],
+      unlicensedAcknowledged: true,
     });
   });
 

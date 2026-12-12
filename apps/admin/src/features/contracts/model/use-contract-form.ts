@@ -42,14 +42,18 @@ interface PendingClash {
   conflicts: ScheduleConflict[];
 }
 
-/** The api's names of the fields that the form names otherwise. */
+/** The request's names of the fields that the form names otherwise (api and request schema). */
 const FORM_FIELD_OF: Record<string, string> = {
   customerId: 'customer',
   'payment.rentVnd': 'rentPaidVnd',
   'payment.method': 'paymentMethod',
+  'payment.foreignCash.currency': 'foreignCurrency',
+  'payment.foreignCash.amount': 'foreignAmount',
   'deposit.amountVnd': 'depositVnd',
+  'deposit.method': 'depositMethod',
   'itemsGiven.helmets': 'helmets',
   'itemsGiven.raincoats': 'raincoats',
+  'itemsGiven.registrationCopy': 'registrationCopy',
 };
 
 /**
@@ -70,7 +74,10 @@ export function useContractForm(
   const [initial] = useState(() => contractFormValues(start, new Date()));
   const [clash, setClash] = useState<PendingClash | null>(null);
   const form: ContractForm = useForm({
-    resolver: formResolver<ContractFormValues, CreateContractRequest>(contractFormSchema),
+    resolver: formResolver<ContractFormValues, CreateContractRequest>(
+      contractFormSchema,
+      FORM_FIELD_OF,
+    ),
     defaultValues: initial,
   });
   const mutation = useMutation({ mutationFn: contractsApi.create });
@@ -102,9 +109,13 @@ export function useContractForm(
   const minutes =
     pickupAt !== null && returnAt !== null ? holdDurationMinutes(pickupAt, returnAt) : 0;
 
+  /** A long form on a phone: the field in error may be off screen, so say it as well. */
+  const checkFields = () => toast.show(t('common.checkFields'), 'error');
+
   const fail = (error: unknown) => {
     const named = renameFieldErrors(error, FORM_FIELD_OF);
-    if (!applyServerErrors(form, named, t)) toast.show(errorMessage(t, error), 'error');
+    if (applyServerErrors(form, named, t)) checkFields();
+    else toast.show(errorMessage(t, error), 'error');
   };
 
   const showClashes = async (body: CreateContractRequest): Promise<boolean> => {
@@ -167,7 +178,7 @@ export function useContractForm(
       return;
     }
     await save(body);
-  });
+  }, checkFields);
 
   const saveAnyway = async () => {
     if (!clash) return;

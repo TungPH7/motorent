@@ -13,8 +13,11 @@ export type NewQueuedPhoto = Pick<
   'clientId' | 'kind' | 'ownerId' | 'bytes' | 'takenAt'
 >;
 
-/** `enqueued`: a photo was added (send it); `changed`: anything else (read the queue again). */
-export type PhotoQueueEvent = 'enqueued' | 'changed';
+/**
+ * `enqueued`: a photo was added (send it); `send-now`: staff asked to send what waits, whatever
+ * its wait; `changed`: anything else (read the queue again).
+ */
+export type PhotoQueueEvent = 'enqueued' | 'send-now' | 'changed';
 
 const listeners = new Set<(event: PhotoQueueEvent) => void>();
 let flushing: Promise<void> | null = null;
@@ -26,6 +29,11 @@ export function subscribePhotoQueue(listener: (event: PhotoQueueEvent) => void):
 
 function notify(event: PhotoQueueEvent): void {
   for (const listener of listeners) listener(event);
+}
+
+/** Staff tapped "Gửi ngay": the runner sends every waiting photo now. */
+export function sendQueuedPhotosNow(): void {
+  notify('send-now');
 }
 
 export function isFlushingPhotoQueue(): boolean {

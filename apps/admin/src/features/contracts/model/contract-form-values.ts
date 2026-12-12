@@ -20,6 +20,8 @@ import { addShopDays, fromShopInput, toShopInput } from '~/lib/time/shop-time';
 
 /** The paper contract as staff type it, in the order of the paper (docs/hop-dong/mau-hop-dong.md). */
 export interface ContractFormValues extends RentalSlice {
+  /** Made once with the form: a save sent again after a lost answer finds the contract saved. */
+  requestId: string;
   holdId: string | null;
   paperNumber: string;
   customer: CustomerChoice | null;
@@ -61,6 +63,7 @@ const count = z.number().int().min(0).max(MAX_ITEMS_GIVEN);
 /** Checks the form under its own field names, then gives the request the api checks again. */
 export const contractFormSchema = z
   .object({
+    requestId: z.string(),
     holdId: entityIdSchema.nullable(),
     paperNumber: z.string(),
     customer: z.object({ id: entityIdSchema }),
@@ -105,6 +108,7 @@ export const contractFormSchema = z
     }
   })
   .transform((values) => ({
+    requestId: values.requestId,
     holdId: values.holdId,
     paperNumber: values.paperNumber,
     customerId: values.customer.id,
@@ -165,6 +169,7 @@ export function contractFormValues(start: ContractStart, now: Date): ContractFor
   const pickupAt = hold?.pickupAt ?? nowToTheMinute(now);
   const customer = hold?.customer ?? sameGuestAs?.customer ?? null;
   return {
+    requestId: crypto.randomUUID(),
     holdId: hold?.id ?? null,
     paperNumber: '',
     customer: customer && { id: customer.id, fullName: customer.fullName, phone: customer.phone },
