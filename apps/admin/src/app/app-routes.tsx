@@ -5,6 +5,8 @@ import { CalendarPage } from '~/features/calendar/components/calendar-page/calen
 import { ContractFormPage } from '~/features/contracts/components/contract-form-page/contract-form-page';
 import { ContractPage } from '~/features/contracts/components/contract-page/contract-page';
 import { ContractsPage } from '~/features/contracts/components/contracts-page/contracts-page';
+import { ExtensionPage } from '~/features/contracts/components/extension-page/extension-page';
+import { SwapPage } from '~/features/contracts/components/swap-page/swap-page';
 import { CustomerFormPage } from '~/features/customers/components/customer-form-page/customer-form-page';
 import { CustomersPage } from '~/features/customers/components/customers-page/customers-page';
 import { HoldFormPage } from '~/features/holds/components/hold-form-page/hold-form-page';
@@ -82,6 +84,22 @@ export function AppRoutes() {
           element={
             <RequireAuth>
               <ContractPage />
+            </RequireAuth>
+          }
+        />
+        <Route
+          path="contracts/:id/extend"
+          element={
+            <RequireAuth>
+              <ExtensionPage />
+            </RequireAuth>
+          }
+        />
+        <Route
+          path="contracts/:id/swap"
+          element={
+            <RequireAuth>
+              <SwapPage />
             </RequireAuth>
           }
         />

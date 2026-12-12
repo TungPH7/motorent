@@ -1,0 +1,28 @@
+.page {
+  display: grid;
+  gap: var(--space-18);
+  max-width: var(--size-form-max);
+}
+
+.form {
+  display: grid;
+  gap: var(--gap);
+}
+
+.fields {
+  display: grid;
+  gap: var(--space-16);
+}
+
+.error {
+  display: flex;
+  align-items: center;
+  gap: var(--space-12);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--space-8);
+}

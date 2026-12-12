@@ -157,7 +157,14 @@
     "foreignAmountCents": "Tối đa 2 chữ số thập phân.",
     "paymentTooHigh": "Không thu nhiều hơn tiền thuê ghi trên giấy.",
     "currencyCode": "Ghi mã 3 chữ cái, ví dụ USD.",
-    "onlyModelPhotosHide": "Chỉ ẩn được ảnh dòng xe."
+    "onlyModelPhotosHide": "Chỉ ẩn được ảnh dòng xe.",
+    "feeItemsRepeated": "Mỗi mục bảng phí chỉ chọn một lần.",
+    "reasonRequired": "Hãy ghi lý do.",
+    "notZero": "Số tiền phải khác 0.",
+    "foreignOnRefund": "Tiền trả lại khách không ghi ngoại tệ.",
+    "photoKindNotAllowed": "Loại ảnh này không thuộc dịp đang chụp.",
+    "extensionNotLater": "Giờ trả mới phải sau giờ trả hiện tại.",
+    "refundTooHigh": "Hoàn nhiều hơn số tiền thuê đã thu."
   },
   "forbidden": {
     "title": "Không có quyền",
@@ -652,6 +659,44 @@
       "CASH": "Tiền mặt",
       "TRANSFER": "Chuyển khoản",
       "DEPOSIT": "Trừ vào cọc"
+    },
+    "extend": {
+      "title": "Gia hạn hợp đồng {paperNumber}",
+      "back": "Về hợp đồng",
+      "timesCard": "Giờ trả",
+      "currentReturn": "Giờ trả hiện tại: {time}",
+      "newReturnAt": "Giờ trả mới",
+      "moneyCard": "Tiền thêm",
+      "listedExtra": "Giá niêm yết thêm: {amount, number} đ",
+      "listedNeedsTime": "Chọn giờ trả mới để A2 tính giá niêm yết thêm.",
+      "paperExtra": "Tiền thêm trên giấy",
+      "reason": "Lý do khác giá niêm yết",
+      "rentNow": "Thu ngay",
+      "rentNowHint": "Tiền thuê tới hết kỳ đang chạy, trừ số đã thu.",
+      "note": "Ghi chú",
+      "submit": "Lưu phụ lục gia hạn",
+      "saveAnyway": "Vẫn gia hạn",
+      "saved": "Đã gia hạn tới {time}."
+    },
+    "swap": {
+      "title": "Đổi xe cho hợp đồng {paperNumber}",
+      "back": "Về hợp đồng",
+      "bikeCard": "Xe mới",
+      "toVehicle": "Xe mới",
+      "chooseVehicle": "Chọn xe",
+      "vehicleOption": "{plate} · {model}",
+      "swappedAt": "Giờ đổi",
+      "oldCard": "Xe nhận về ({plate})",
+      "fromOdometer": "Số km xe cũ",
+      "fromOdometerHint": "Không nhỏ hơn lúc giao: {km, number} km.",
+      "newCard": "Xe giao mới",
+      "toOdometer": "Số km xe mới",
+      "reasonCard": "Lý do",
+      "reason": "Lý do đổi xe",
+      "maintenance": "Đưa xe cũ vào bảo dưỡng",
+      "submit": "Lưu phụ lục đổi xe",
+      "saveAnyway": "Vẫn đổi xe",
+      "saved": "Đã đổi sang xe {plate}."
     }
   },
   "delivery": {
