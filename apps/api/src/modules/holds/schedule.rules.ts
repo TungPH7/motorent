@@ -1,10 +1,4 @@
-import {
-  BadRequestException,
-  ConflictException,
-  UnprocessableEntityException,
-} from '@nestjs/common';
-import { ERROR_CODES } from '@motorent/contracts/errors';
-import { holdIsOverdue, type Hold, type HoldDeliveryInput } from '@motorent/contracts/holds';
+import { holdIsOverdue, type Hold } from '@motorent/contracts/holds';
 import { Prisma } from '../../generated/prisma/client';
 
 /** What a hold is read with: the bike and its model, the guest, and who took it. */
@@ -56,46 +50,4 @@ export function toHold(row: HoldWithRelations, now: Date): Hold {
     createdAt: row.createdAt.toISOString(),
     updatedAt: row.updatedAt.toISOString(),
   };
-}
-
-export function scheduleConflict(): ConflictException {
-  return new ConflictException({
-    code: ERROR_CODES.SCHEDULE_CONFLICT,
-    message: 'The bike is not free over this time; confirm to hold it anyway.',
-  });
-}
-
-export function holdClosed(): ConflictException {
-  return new ConflictException({
-    code: ERROR_CODES.HOLD_CLOSED,
-    message: 'The hold is cancelled or already a contract.',
-  });
-}
-
-export function vehicleInactive(): UnprocessableEntityException {
-  return new UnprocessableEntityException({
-    code: ERROR_CODES.REFERENCE_INACTIVE,
-    message: 'The vehicle is no longer in use.',
-    errors: [{ field: 'vehicleId', message: ERROR_CODES.REFERENCE_INACTIVE }],
-  });
-}
-
-/**
- * The service distance of the estimate a delivery cites. The estimate must be for this address and
- * measured from the location of the bike; the client's own number is never taken as the service's.
- */
-export async function citedDistance(
-  tx: Prisma.TransactionClient,
-  delivery: HoldDeliveryInput | null,
-  locationId: string,
-): Promise<number | null> {
-  if (delivery === null || delivery.estimateId === null) return null;
-  const estimate = await tx.deliveryEstimate.findUnique({ where: { id: delivery.estimateId } });
-  if (!estimate || estimate.locationId !== locationId || estimate.address !== delivery.address) {
-    throw new BadRequestException({
-      code: ERROR_CODES.VALIDATION_FAILED,
-      errors: [{ field: 'delivery.estimateId', message: 'estimateMismatch' }],
-    });
-  }
-  return estimate.distanceMeters;
 }

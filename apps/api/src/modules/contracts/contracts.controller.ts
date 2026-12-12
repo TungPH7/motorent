@@ -1,5 +1,6 @@
-import { Body, Controller, Get, Param, Patch, Post, Query } from '@nestjs/common';
+import { Body, Controller, Get, HttpStatus, Param, Patch, Post, Query, Res } from '@nestjs/common';
 import { ApiCookieAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
+import type { Response } from 'express';
 import {
   contractListQuerySchema,
   createContractRequestSchema,
@@ -44,14 +45,18 @@ export class ContractsController {
   @CheckPolicies((ability) => ability.can(Action.Create, 'Contract'))
   @ApiOperation({
     summary:
-      'Enter a paper contract; 409 SCHEDULE_CONFLICT unless a clash was confirmed, ' +
+      'Enter a paper contract (201); the same requestId again returns it (200). ' +
+      '409 SCHEDULE_CONFLICT unless a clash was confirmed, ' +
       '422 when a reason, the guest document or the rider undertaking is missing.',
   })
-  create(
+  async create(
     @CurrentUser() actor: AuthUser,
     @Body(new ZodValidationPipe(createContractRequestSchema)) body: CreateContractRequest,
+    @Res({ passthrough: true }) response: Response,
   ): Promise<Contract> {
-    return this.contracts.create(actor.userId, body);
+    const saved = await this.contracts.create(actor.userId, body);
+    response.status(saved.created ? HttpStatus.CREATED : HttpStatus.OK);
+    return saved.contract;
   }
 
   @Patch(':id')

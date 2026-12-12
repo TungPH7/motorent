@@ -20,12 +20,13 @@ import { PrismaService } from '../../database/prisma.service';
 import { lockHold, lockVehicle } from '../../database/reference-locks';
 import type { Prisma } from '../../generated/prisma/client';
 import { AuditService } from '../audit/audit.service';
+import { citedDistance } from '../../common/schedule/cited-distance';
+import { photoKindsByContract } from '../../common/schedule/photo-kinds-by-contract';
 import {
-  citedDistance,
   holdClosed,
   scheduleConflict,
   vehicleInactive,
-} from '../holds/schedule.rules';
+} from '../../common/schedule/schedule-errors';
 import { SettingsService } from '../settings/settings.service';
 import {
   adjustmentReasonRequired,
@@ -34,14 +35,19 @@ import {
   driversNotOfCustomer,
   paperNumberTaken,
   paymentTooHigh,
-  photoKindsByContract,
   toContract,
   unlicensedNotAcknowledged,
 } from './contracts.rules';
 
-/** A contract's riders, checked against the guest, and whether any lacks the model's licence. */
+/** A contract's riders, checked against the guest: the ones short of the model's licence. */
 interface CheckedRiders {
-  unlicensed: boolean;
+  lackingIds: string[];
+}
+
+/** A contract, and whether this request made it (false: the same request came again). */
+export interface SavedContract {
+  contract: Contract;
+  created: boolean;
 }
 
 @Injectable()
@@ -80,10 +86,12 @@ export class ContractsService {
    * second rental or hold of it waits and then sees this one. Prices are worked out here, never
    * taken from the client; the paper amounts and their differences are recorded beside them.
    */
-  async create(actorId: string, input: CreateContractRequest): Promise<Contract> {
+  async create(actorId: string, input: CreateContractRequest): Promise<SavedContract> {
+    const saved = await this.findByRequestId(input.requestId);
+    if (saved) return { contract: saved, created: false };
     const settings = await this.settings.get();
     try {
-      return await this.prisma.$transaction(async (tx) => {
+      const contract = await this.prisma.$transaction(async (tx) => {
         const vehicle = await lockVehicle(tx, input.vehicleId);
         if (!vehicle) throw notFound('No such vehicle.');
         if (!vehicle.isActive) throw vehicleInactive();
@@ -109,7 +117,9 @@ export class ContractsService {
           input.driverIds,
           model.licenseClass,
         );
-        if (riders.unlicensed && !input.unlicensedAcknowledged) throw unlicensedNotAcknowledged();
+        if (riders.lackingIds.length > 0 && !input.unlicensedAcknowledged) {
+          throw unlicensedNotAcknowledged();
+        }
 
         const now = this.clock.now();
         const conflicts = await findConflicts(
@@ -144,6 +154,7 @@ export class ContractsService {
         const foreign = input.payment.foreignCash;
         const created = await tx.contract.create({
           data: {
+            requestId: input.requestId,
             paperNumber: input.paperNumber,
             paperNumberKey: paperNumberKey(input.paperNumber),
             locationId: vehicle.locationId,
@@ -166,7 +177,7 @@ export class ContractsService {
             registrationCopy: input.itemsGiven.registrationCopy,
             pickupOdometerKm: input.pickupOdometerKm,
             fuelPercent: input.fuelPercent,
-            unlicensedDriver: riders.unlicensed,
+            unlicensedDriver: riders.lackingIds.length > 0,
             note: input.note,
             drivers: { create: input.driverIds.map((driverId) => ({ driverId })) },
             adjustments: {
@@ -241,9 +252,13 @@ export class ContractsService {
         });
         return contract;
       });
+      return { contract, created: true };
     } catch (error) {
-      if (isUniqueViolation(error)) throw paperNumberTaken();
-      throw error;
+      if (!isUniqueViolation(error)) throw error;
+      // The same request arrived twice at once: the other one saved it.
+      const raced = await this.findByRequestId(input.requestId);
+      if (raced) return { contract: raced, created: false };
+      throw paperNumberTaken();
     }
   }
 
@@ -261,6 +276,10 @@ export class ContractsService {
           input.driverIds,
           model.licenseClass,
         );
+        // Riders on the paper already were signed for at handover; one added now needs it too.
+        const before = new Set(current.drivers.map((driver) => driver.id));
+        const added = riders.lackingIds.filter((driverId) => !before.has(driverId));
+        if (added.length > 0 && !input.unlicensedAcknowledged) throw unlicensedNotAcknowledged();
         await tx.contract.update({
           where: { id },
           data: {
@@ -272,17 +291,21 @@ export class ContractsService {
             pickupOdometerKm: input.pickupOdometerKm,
             fuelPercent: input.fuelPercent,
             note: input.note,
-            unlicensedDriver: current.unlicensedDriver || riders.unlicensed,
+            unlicensedDriver: current.unlicensedDriver || riders.lackingIds.length > 0,
             drivers: {
               deleteMany: {},
               create: input.driverIds.map((driverId) => ({ driverId })),
             },
           },
         });
-        await tx.vehicle.update({
-          where: { id: current.vehicle.id },
-          data: { odometerKm: input.pickupOdometerKm },
-        });
+        // The bike's odometer is the last handover's: a corrected km moves it only while no later
+        // rental of the bike has moved it since.
+        if (input.pickupOdometerKm !== current.pickupOdometerKm) {
+          await tx.vehicle.updateMany({
+            where: { id: current.vehicle.id, odometerKm: current.pickupOdometerKm },
+            data: { odometerKm: input.pickupOdometerKm },
+          });
+        }
         const contract = await this.read(tx, id);
         await this.audit.record(tx, {
           actorId,
@@ -336,7 +359,7 @@ export class ContractsService {
     return toContract(row, kinds.get(id) ?? [], this.clock.now());
   }
 
-  /** Every rider must be one of the guest's; returns whether any lacks the model's licence. */
+  /** Every rider must be one of the guest's; returns the ones short of the model's licence. */
   private async checkRiders(
     tx: Prisma.TransactionClient,
     customerId: string,
@@ -345,9 +368,21 @@ export class ContractsService {
   ): Promise<CheckedRiders> {
     const drivers = await tx.driver.findMany({
       where: { id: { in: [...driverIds] }, customerId },
-      select: { licenseClass: true },
+      select: { id: true, licenseClass: true },
     });
     if (drivers.length !== driverIds.length) throw driversNotOfCustomer();
-    return { unlicensed: drivers.some((driver) => !licenseCovers(driver.licenseClass, required)) };
+    return {
+      lackingIds: drivers
+        .filter((driver) => !licenseCovers(driver.licenseClass, required))
+        .map((driver) => driver.id),
+    };
+  }
+
+  private async findByRequestId(requestId: string): Promise<Contract | null> {
+    const row = await this.prisma.contract.findUnique({
+      where: { requestId },
+      select: { id: true },
+    });
+    return row ? this.read(this.prisma, row.id) : null;
   }
 }

@@ -100,8 +100,8 @@ export function contractIsOverdue(
 const CENTS = 100;
 /** Floating-point slack when checking that an amount has at most two decimals. */
 const CENT_TOLERANCE = 1e-6;
-/** Far above any cash a guest carries: a larger number is a typo. */
-const MAX_FOREIGN_AMOUNT = 1_000_000;
+/** Far above any cash a guest carries, even in currencies counted in millions (IDR): a typo. */
+const MAX_FOREIGN_AMOUNT = 100_000_000;
 
 /** Foreign cash a guest paid, noted beside the VND amount it was counted as (§6.3.2). */
 export const foreignCashSchema = z.strictObject({
@@ -143,6 +143,11 @@ const noteSchema = z.string().trim().max(500);
 /** A contract as the paper has it, entered at handover (§6.3.3). */
 export const createContractRequestSchema = z
   .strictObject({
+    /**
+     * Made once by the form: the same request sent again (its answer was lost on a weak network)
+     * returns the contract already saved instead of a second one.
+     */
+    requestId: z.uuid(),
     /** The hold it comes from; that hold becomes "converted". */
     holdId: entityIdSchema.nullable(),
     paperNumber: paperNumberSchema,
@@ -182,6 +187,8 @@ export const updateContractRequestSchema = z.strictObject({
   pickupOdometerKm: odometerSchema,
   fuelPercent: fuelPercentSchema,
   note: noteSchema,
+  /** The guest signed the undertaking for a rider added here without a valid licence. */
+  unlicensedAcknowledged: z.boolean(),
 });
 export type UpdateContractRequest = z.infer<typeof updateContractRequestSchema>;
 

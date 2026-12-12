@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto';
 import type { NestExpressApplication } from '@nestjs/platform-express';
 import type { CalendarResponse } from '@motorent/contracts/calendar';
 import type { Contract, ContractListResponse } from '@motorent/contracts/contracts';
@@ -36,6 +37,7 @@ describe('Contracts (e2e)', () => {
 
   const vehicle = (index: number) => fleet.vehicleIds[index] ?? '';
   const contractOf = (vehicleId: string, fromDay: number, toDay: number, extra: object = {}) => ({
+    requestId: randomUUID(),
     holdId: null,
     paperNumber: `T-${(paperSeq += 1).toString().padStart(4, '0')}`,
     customerId: fleet.customerId,
@@ -62,6 +64,21 @@ describe('Contracts (e2e)', () => {
   const auditRow = (action: string, entityId: string) =>
     prisma.auditLog.findFirst({ where: { action, entityId }, orderBy: { createdAt: 'desc' } });
   const create = (body: object) => staff.post('/api/v1/contracts').set(csrf).send(body);
+  const correct = (id: string, body: object) =>
+    staff.patch(`/api/v1/contracts/${id}`).set(csrf).send(body);
+  /** A correction that changes nothing but `extra`. */
+  const correctionOf = (contract: Contract, extra: object = {}) => ({
+    paperNumber: contract.paperNumber,
+    driverIds: contract.drivers.map((driver) => driver.id),
+    itemsGiven: contract.itemsGiven,
+    pickupOdometerKm: contract.pickupOdometerKm,
+    fuelPercent: contract.fuelPercent,
+    note: contract.note,
+    unlicensedAcknowledged: false,
+    ...extra,
+  });
+  const odometerOf = async (vehicleId: string) =>
+    (await prisma.vehicle.findUniqueOrThrow({ where: { id: vehicleId } })).odometerKm;
 
   beforeAll(async () => {
     app = await createTestApp();
@@ -355,6 +372,7 @@ describe('Contracts (e2e)', () => {
           pickupOdometerKm: 1_300,
           fuelPercent: 75,
           note: 'Sửa số km',
+          unlicensedAcknowledged: false,
         })
         .expect(200)
     ).body as Contract;
@@ -373,5 +391,50 @@ describe('Contracts (e2e)', () => {
     const guest = (await staff.get(`/api/v1/customers/${fleet.customerId}`).expect(200))
       .body as CustomerDetail;
     expect(guest.rentalCount).toBe(list.data.length);
+  });
+
+  it('returns the contract already saved when the same request comes again after a lost answer', async () => {
+    const body = contractOf(vehicle(0), 140, 142);
+    const first = (await create(body).expect(201)).body as Contract;
+    const again = (await create(body).expect(200)).body as Contract;
+    expect(again.id).toBe(first.id);
+    expect(await prisma.contract.count({ where: { paperNumber: body.paperNumber } })).toBe(1);
+    expect(await prisma.payment.count({ where: { contractId: first.id } })).toBe(
+      first.payments.length,
+    );
+  });
+
+  it('asks for the undertaking when a correction adds a rider short of the licence', async () => {
+    const contract = (
+      await create(
+        contractOf(bigModelVehicleId, 150, 152, {
+          paperRentVnd: 500_000,
+          payment: { rentVnd: 500_000, method: 'CASH', foreignCash: null },
+        }),
+      ).expect(201)
+    ).body as Contract;
+    expect(contract.unlicensedDriver).toBe(false);
+    const withTom = correctionOf(contract, { driverIds: [riderA, riderA1] });
+    const refused = await correct(contract.id, withTom).expect(422);
+    expect(problem(refused.text).code).toBe('UNLICENSED_NOT_ACKNOWLEDGED');
+    const saved = (
+      await correct(contract.id, { ...withTom, unlicensedAcknowledged: true }).expect(200)
+    ).body as Contract;
+    expect(saved.unlicensedDriver).toBe(true);
+    // Riders already signed for need no new undertaking.
+    await correct(contract.id, correctionOf(saved, { note: 'Ghi chú' })).expect(200);
+  });
+
+  it('moves the bike odometer only when a correction changes the km of the latest rental', async () => {
+    const first = (
+      await create(contractOf(vehicle(1), 160, 162, { pickupOdometerKm: 1_400 })).expect(201)
+    ).body as Contract;
+    await create(contractOf(vehicle(1), 163, 165, { pickupOdometerKm: 1_600 })).expect(201);
+    expect(await odometerOf(vehicle(1))).toBe(1_600);
+
+    await correct(first.id, correctionOf(first, { note: 'Khách hẹn trả sớm' })).expect(200);
+    expect(await odometerOf(vehicle(1))).toBe(1_600);
+    await correct(first.id, correctionOf(first, { pickupOdometerKm: 1_450 })).expect(200);
+    expect(await odometerOf(vehicle(1))).toBe(1_600);
   });
 });

@@ -345,6 +345,9 @@ enum DepositMovementKind {
 /// A paper contract entered at handover: one bike, its riders, the listed and the paper prices.
 model Contract {
   id                           String            @id @default(cuid())
+  /// The form's own id for the save: sent again after a lost answer, it finds this contract.
+  /// Null only for contracts entered before it existed.
+  requestId                    String?           @unique @map("request_id") @db.Uuid
   paperNumber                  String            @map("paper_number")
   /// Letters and digits of the paper number only: "a 0123" and "A-0123" are one contract.
   paperNumberKey               String            @unique @map("paper_number_key")

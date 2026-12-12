@@ -17,17 +17,16 @@ import { PrismaService } from '../../database/prisma.service';
 import { lockHold, lockVehicle } from '../../database/reference-locks';
 import type { Prisma } from '../../generated/prisma/client';
 import { AuditService } from '../audit/audit.service';
-import { photoKindsByContract } from '../contracts/contracts.rules';
-import { contractIsOverdue } from '@motorent/contracts/contracts';
-import { missingPhotoKinds } from '@motorent/contracts/photos';
+import { citedDistance } from '../../common/schedule/cited-distance';
+import { photoKindsByContract } from '../../common/schedule/photo-kinds-by-contract';
 import {
-  citedDistance,
-  HOLD_INCLUDE,
   holdClosed,
   scheduleConflict,
-  toHold,
   vehicleInactive,
-} from './schedule.rules';
+} from '../../common/schedule/schedule-errors';
+import { contractIsOverdue } from '@motorent/contracts/contracts';
+import { missingPhotoKinds } from '@motorent/contracts/photos';
+import { HOLD_INCLUDE, toHold } from './schedule.rules';
 
 /** Cancelled or converted holds only grow; the list shows the latest of them. */
 const CLOSED_HOLDS_LIMIT = 50;

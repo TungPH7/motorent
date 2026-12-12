@@ -11,6 +11,7 @@ import { MINUTES_PER_DAY } from './pricing.js';
 
 // 20/12 09:00 → 23/12 09:00 in Da Nang (UTC+7).
 const contract = {
+  requestId: '6f1c8a52-3b0e-4c2a-9d4e-0a7b5c3e2f11',
   holdId: null,
   paperNumber: 'A-0123',
   customerId: 'ccustomer1',
@@ -112,6 +113,18 @@ describe('contract request', () => {
       }),
     ).toBe(false);
     expect(fails({ paperNumber: ' - ' })).toBe(true);
+  });
+
+  it('needs the id the form made once, so a request sent again is known', () => {
+    expect(fails({ requestId: undefined })).toBe(true);
+    expect(fails({ requestId: 'not-a-uuid' })).toBe(true);
+  });
+
+  it('takes the cash of currencies counted in millions, such as rupiah', () => {
+    const rupiah = { currency: 'IDR', amount: 5_000_000 };
+    expect(fails({ payment: { rentVnd: 2_500_000, method: 'CASH', foreignCash: rupiah } })).toBe(
+      false,
+    );
   });
 
   it('refuses a return before the pick-up, as a hold does', () => {

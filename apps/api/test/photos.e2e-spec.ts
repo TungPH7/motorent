@@ -70,6 +70,7 @@ describe('Photos (e2e, S3Mock)', () => {
       .post('/api/v1/contracts')
       .set(csrf)
       .send({
+        requestId: randomUUID(),
         holdId: null,
         paperNumber: 'P-0001',
         customerId: fleet.customerId,
