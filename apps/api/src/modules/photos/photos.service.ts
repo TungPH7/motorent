@@ -1,0 +1,185 @@
+import { Injectable } from '@nestjs/common';
+import {
+  PHOTO_VIEW_SECONDS,
+  photoOwnerTypeOf,
+  type Photo,
+  type PhotoListQuery,
+  type PhotoListResponse,
+  type PhotoOwnerType,
+  type PhotoUploadFields,
+  type PhotoView,
+} from '@motorent/contracts/photos';
+import { Clock } from '../../common/clock/clock';
+import { isUniqueViolation, notFound } from '../../common/errors/http-errors';
+import { PrismaService } from '../../database/prisma.service';
+import { AuditService } from '../audit/audit.service';
+import type { AuthUser } from '../auth/types/jwt-payload';
+import { Action, CaslAbilityFactory } from '../authz/casl-ability.factory';
+import { StorageService } from '../storage/storage.service';
+import {
+  isJpeg,
+  isPublicOwner,
+  onlyModelPhotosHide,
+  ownerOnly,
+  PHOTO_INCLUDE,
+  photoInvalid,
+  storageKeyFor,
+  toPhoto,
+} from './photos.rules';
+
+const JPEG_CONTENT_TYPE = 'image/jpeg';
+
+/** A photo saved, and whether this request saved it (or it was already there). */
+export interface SavedPhoto {
+  photo: Photo;
+  created: boolean;
+}
+
+@Injectable()
+export class PhotosService {
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly audit: AuditService,
+    private readonly storage: StorageService,
+    private readonly abilities: CaslAbilityFactory,
+    private readonly clock: Clock,
+  ) {}
+
+  /**
+   * Saves a photo sent from the phone's queue. The same `clientId` sent again (the network dropped
+   * after the first save) returns the photo already saved. The object is put in S3 before the row
+   * exists, so a row never points at a missing photo.
+   */
+  async upload(
+    actor: AuthUser,
+    fields: PhotoUploadFields,
+    file: Buffer | undefined,
+  ): Promise<SavedPhoto> {
+    const saved = await this.findByClientId(fields.clientId);
+    if (saved) return { photo: saved, created: false };
+    if (file === undefined || !isJpeg(file)) throw photoInvalid();
+    const ownerType = photoOwnerTypeOf(fields.kind);
+    if (ownerType === 'BIKE_MODEL' && !this.canManageModels(actor)) throw ownerOnly();
+    await this.assertOwnerExists(ownerType, fields.ownerId);
+
+    const storageKey = storageKeyFor(ownerType, fields.ownerId, fields.clientId);
+    if (isPublicOwner(ownerType)) await this.storage.putPublic(storageKey, file, JPEG_CONTENT_TYPE);
+    else await this.storage.putPrivate(storageKey, file, JPEG_CONTENT_TYPE);
+
+    try {
+      const photo = await this.prisma.$transaction(async (tx) => {
+        const row = await tx.photo.create({
+          data: {
+            clientId: fields.clientId,
+            kind: fields.kind,
+            ownerType,
+            ownerId: fields.ownerId,
+            storageKey,
+            takenAt: fields.takenAt === null ? null : new Date(fields.takenAt),
+            receivedAt: this.clock.now(),
+            uploadedById: actor.userId,
+          },
+          include: PHOTO_INCLUDE,
+        });
+        const created = toPhoto(row);
+        await this.audit.record(tx, {
+          actorId: actor.userId,
+          action: 'PHOTO_UPLOADED',
+          entityType: 'Photo',
+          entityId: created.id,
+          before: null,
+          after: created,
+        });
+        return created;
+      });
+      return { photo, created: true };
+    } catch (error) {
+      // The same photo arrived twice at once: the other request saved it (same key, same bytes).
+      const raced = isUniqueViolation(error) ? await this.findByClientId(fields.clientId) : null;
+      if (raced) return { photo: raced, created: false };
+      throw error;
+    }
+  }
+
+  /** The photos of one contract, rider or model; hidden model photos only for the owner. */
+  async list(actor: AuthUser, query: PhotoListQuery): Promise<PhotoListResponse> {
+    const showHidden = query.ownerType === 'BIKE_MODEL' && this.canManageModels(actor);
+    const rows = await this.prisma.photo.findMany({
+      where: {
+        ownerType: query.ownerType,
+        ownerId: query.ownerId,
+        ...(showHidden ? {} : { hidden: false }),
+      },
+      include: PHOTO_INCLUDE,
+      orderBy: { receivedAt: 'asc' },
+    });
+    return { data: rows.map(toPhoto) };
+  }
+
+  /**
+   * Where to load a photo: a link signed for a few minutes for a private one, logged with who
+   * asked (§6.8); the public address for a model photo.
+   */
+  async view(actor: AuthUser, id: string): Promise<PhotoView> {
+    const row = await this.prisma.photo.findUnique({ where: { id } });
+    if (!row) throw notFound('No such photo.');
+    if (isPublicOwner(row.ownerType)) {
+      return { url: this.storage.publicUrl(row.storageKey), expiresAt: null };
+    }
+    const now = this.clock.now();
+    const url = await this.storage.privateViewUrl(row.storageKey, PHOTO_VIEW_SECONDS);
+    await this.audit.record(this.prisma, {
+      actorId: actor.userId,
+      action: 'PHOTO_VIEWED',
+      entityType: 'Photo',
+      entityId: id,
+      before: null,
+      after: { kind: row.kind, ownerType: row.ownerType, ownerId: row.ownerId },
+    });
+    return { url, expiresAt: new Date(now.getTime() + PHOTO_VIEW_SECONDS * 1000).toISOString() };
+  }
+
+  /** Hides a model photo from the site; evidence photos are never changed (§6.3.1). */
+  hide(actor: AuthUser, id: string): Promise<Photo> {
+    return this.prisma.$transaction(async (tx) => {
+      const current = await tx.photo.findUnique({ where: { id }, include: PHOTO_INCLUDE });
+      if (!current) throw notFound('No such photo.');
+      if (current.ownerType !== 'BIKE_MODEL') throw onlyModelPhotosHide();
+      const row = await tx.photo.update({
+        where: { id },
+        data: { hidden: true },
+        include: PHOTO_INCLUDE,
+      });
+      const photo = toPhoto(row);
+      await this.audit.record(tx, {
+        actorId: actor.userId,
+        action: 'PHOTO_HIDDEN',
+        entityType: 'Photo',
+        entityId: id,
+        before: toPhoto(current),
+        after: photo,
+      });
+      return photo;
+    });
+  }
+
+  private async findByClientId(clientId: string): Promise<Photo | null> {
+    const row = await this.prisma.photo.findUnique({ where: { clientId }, include: PHOTO_INCLUDE });
+    return row ? toPhoto(row) : null;
+  }
+
+  private canManageModels(actor: AuthUser): boolean {
+    return this.abilities.createForUser(actor).can(Action.Update, 'BikeModel');
+  }
+
+  private async assertOwnerExists(ownerType: PhotoOwnerType, ownerId: string): Promise<void> {
+    const where = { where: { id: ownerId }, select: { id: true } } as const;
+    const found =
+      ownerType === 'CONTRACT'
+        ? await this.prisma.contract.findUnique(where)
+        : ownerType === 'DRIVER'
+          ? await this.prisma.driver.findUnique(where)
+          : await this.prisma.bikeModel.findUnique(where);
+    if (!found) throw notFound('No such record for this photo.');
+  }
+}
