@@ -11,7 +11,7 @@ Mỗi kế hoạch cho ra phần mềm chạy được. Kế hoạch sau chỉ v
 | 1   | [Nền móng](../../superpowers/plans/2026-12-12-phase-1a-01-nen-mong.md)                             | Đăng nhập, tài khoản, nhật ký thao tác (phần ghi), triển khai, sao lưu                                                           | Đang làm   |
 | 2   | [Xe, giá và cài đặt](../../superpowers/plans/2026-12-12-phase-1a-02-xe-gia-cai-dat.md)             | Cơ sở, dòng xe, xe, 4 mức giá và hàm tính giá, bảng phí, phí giao, cài đặt tiệm                                                  | Xong       |
 | 3   | [Khách, đơn giữ, lịch xe](../../superpowers/plans/2026-12-12-phase-1a-03-khach-don-giu-lich-xe.md) | Khách, người lái, đơn giữ (cảnh báo trùng lịch, đánh dấu quá giờ), lịch xe                                                       | Xong       |
-| 4   | Hợp đồng và ảnh                                                                                    | Nhập hợp đồng từ giấy, ảnh bắt buộc (S3 riêng tư, hàng chờ khi mạng yếu), tiền cọc, khoản thu, giảm giá, phụ thu                 | Chưa làm   |
+| 4   | [Hợp đồng và ảnh](../../superpowers/plans/2026-12-12-phase-1a-04-hop-dong-anh.md)                  | Nhập hợp đồng từ giấy, ảnh bắt buộc (S3 riêng tư, hàng chờ khi mạng yếu), tiền cọc, khoản thu, giảm giá, phụ thu                 | Xong       |
 | 5   | Gia hạn, đổi xe, trả xe                                                                            | Các phụ lục, biên bản trả xe, khấu trừ cọc, hoàn tiền                                                                            | Chưa làm   |
 | 6   | Kiểm soát và hoàn thiện                                                                            | Hôm nay, doanh thu và CSV, tiền cuối ngày, cảnh báo, tra cứu, phạt nguội, xem nhật ký, hiệu ứng Vitrea, việc trước khi dùng thật | Chưa làm   |
 
@@ -25,6 +25,14 @@ Mỗi kế hoạch cho ra phần mềm chạy được. Kế hoạch sau chỉ v
 | [F1a.04](F1a.04-cai-dat-tiem.md)        | Cài đặt tiệm                     | Xong       |
 | [F1a.05](F1a.05-khach-hang.md)          | Khách hàng                       | Xong       |
 | [F1a.06](F1a.06-don-giu-lich-xe.md)     | Đơn giữ và lịch xe               | Xong       |
+| [F1a.07](F1a.07-hop-dong.md)            | Hợp đồng                         | Xong       |
+| [F1a.08](F1a.08-anh.md)                 | Ảnh                              | Xong       |
+
+## Ngoài code
+
+| Việc                                                         | Trạng thái            |
+| ------------------------------------------------------------ | --------------------- |
+| [Mẫu hợp đồng giấy](../../hop-dong/mau-hop-dong.md) song ngữ | Bản nháp, chờ luật sư |
 
 ## Điều kiện dùng thật
 
