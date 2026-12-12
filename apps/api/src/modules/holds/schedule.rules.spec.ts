@@ -12,6 +12,7 @@ const row: HoldWithRelations = {
   deliveryAddress: null,
   deliveryDistanceMeters: null,
   routedDistanceMeters: null,
+  deliveryEstimateId: null,
   note: '',
   status: 'HELD',
   cancelReason: null,
@@ -50,11 +51,13 @@ describe('toHold', () => {
       deliveryAddress: '12 Võ Nguyên Giáp',
       deliveryDistanceMeters: 5_000,
       routedDistanceMeters: 3_400,
+      deliveryEstimateId: 'cestimate1',
     };
     expect(toHold(delivered, pickupAt).delivery).toEqual({
       address: '12 Võ Nguyên Giáp',
       distanceMeters: 5_000,
       routedDistanceMeters: 3_400,
+      estimateId: 'cestimate1',
     });
   });
 });

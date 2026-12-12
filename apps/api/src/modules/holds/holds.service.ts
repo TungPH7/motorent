@@ -234,6 +234,7 @@ export class HoldsService {
       deliveryAddress: input.delivery?.address ?? null,
       deliveryDistanceMeters: input.delivery?.distanceMeters ?? null,
       routedDistanceMeters: input.delivery === null ? null : routedDistanceMeters,
+      deliveryEstimateId: input.delivery?.estimateId ?? null,
       note: input.note,
     };
   }

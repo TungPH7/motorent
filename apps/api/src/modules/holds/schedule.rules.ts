@@ -96,6 +96,7 @@ export function toHold(row: HoldWithRelations, now: Date): Hold {
             address: row.deliveryAddress,
             distanceMeters: row.deliveryDistanceMeters ?? 0,
             routedDistanceMeters: row.routedDistanceMeters,
+            estimateId: row.deliveryEstimateId,
           },
     note: row.note,
     cancelReason: row.cancelReason,

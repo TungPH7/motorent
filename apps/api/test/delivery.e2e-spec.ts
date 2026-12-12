@@ -98,6 +98,7 @@ describe('Delivery distance (e2e)', () => {
       address: HOTEL,
       distanceMeters: 3_400,
       routedDistanceMeters: 3_400,
+      estimateId: estimate.id,
     });
   });
 
@@ -113,12 +114,32 @@ describe('Delivery distance (e2e)', () => {
       address: HOTEL,
       distanceMeters: 5_000,
       routedDistanceMeters: 3_400,
+      estimateId: estimate.id,
     });
     const row = await prisma.auditLog.findFirst({
       where: { action: 'HOLD_CREATED', entityId: hold.id },
     });
     expect(row?.after).toMatchObject({
       delivery: { distanceMeters: 5_000, routedDistanceMeters: 3_400 },
+    });
+  });
+
+  it('keeps the service distance when a hold citing it is edited', async () => {
+    const body = holdWith(3, { address: HOTEL, distanceMeters: 3_400, estimateId: estimate.id });
+    const hold = (await staff.post('/api/v1/holds').set(csrf).send(body).expect(201)).body as Hold;
+    expect(hold.delivery?.estimateId).toBe(estimate.id);
+    const edited = (
+      await staff
+        .patch(`/api/v1/holds/${hold.id}`)
+        .set(csrf)
+        .send({ ...body, note: 'Giao trước 9 giờ' })
+        .expect(200)
+    ).body as Hold;
+    expect(edited.delivery).toEqual({
+      address: HOTEL,
+      distanceMeters: 3_400,
+      routedDistanceMeters: 3_400,
+      estimateId: estimate.id,
     });
   });
 
@@ -203,6 +224,7 @@ describe('Delivery distance without a Google key (e2e)', () => {
       address: HOTEL,
       distanceMeters: 3_400,
       routedDistanceMeters: null,
+      estimateId: null,
     });
   });
 });

@@ -250,26 +250,29 @@ model Driver {
 
 /// A bike kept for a guest over a stretch of time, made by staff (no online booking).
 model Hold {
-  id                     String     @id @default(cuid())
-  vehicleId              String     @map("vehicle_id")
-  vehicle                Vehicle    @relation(fields: [vehicleId], references: [id], onDelete: Restrict)
-  customerId             String     @map("customer_id")
-  customer               Customer   @relation(fields: [customerId], references: [id], onDelete: Restrict)
-  createdById            String     @map("created_by_id")
-  createdBy              User       @relation(fields: [createdById], references: [id], onDelete: Restrict)
-  pickupAt               DateTime   @map("pickup_at")
-  returnAt               DateTime   @map("return_at")
-  deliveryAddress        String?    @map("delivery_address")
+  id                     String            @id @default(cuid())
+  vehicleId              String            @map("vehicle_id")
+  vehicle                Vehicle           @relation(fields: [vehicleId], references: [id], onDelete: Restrict)
+  customerId             String            @map("customer_id")
+  customer               Customer          @relation(fields: [customerId], references: [id], onDelete: Restrict)
+  createdById            String            @map("created_by_id")
+  createdBy              User              @relation(fields: [createdById], references: [id], onDelete: Restrict)
+  pickupAt               DateTime          @map("pickup_at")
+  returnAt               DateTime          @map("return_at")
+  deliveryAddress        String?           @map("delivery_address")
   /// The distance the delivery fee is charged on.
-  deliveryDistanceMeters Int?       @map("delivery_distance_meters")
+  deliveryDistanceMeters Int?              @map("delivery_distance_meters")
   /// The distance service's answer; differs from the one above when staff typed over it.
-  routedDistanceMeters   Int?       @map("routed_distance_meters")
-  note                   String     @default("")
-  status                 HoldStatus @default(HELD)
-  cancelReason           String?    @map("cancel_reason")
-  cancelledAt            DateTime?  @map("cancelled_at")
-  createdAt              DateTime   @default(now()) @map("created_at")
-  updatedAt              DateTime   @updatedAt @map("updated_at")
+  routedDistanceMeters   Int?              @map("routed_distance_meters")
+  /// The estimate that answer comes from; an edit cites it again to keep the answer.
+  deliveryEstimateId     String?           @map("delivery_estimate_id")
+  deliveryEstimate       DeliveryEstimate? @relation(fields: [deliveryEstimateId], references: [id], onDelete: Restrict)
+  note                   String            @default("")
+  status                 HoldStatus        @default(HELD)
+  cancelReason           String?           @map("cancel_reason")
+  cancelledAt            DateTime?         @map("cancelled_at")
+  createdAt              DateTime          @default(now()) @map("created_at")
+  updatedAt              DateTime          @updatedAt @map("updated_at")
 
   @@index([vehicleId, pickupAt])
   @@index([status, pickupAt])
@@ -286,6 +289,7 @@ model DeliveryEstimate {
   distanceMeters Int      @map("distance_meters")
   createdById    String   @map("created_by_id")
   createdBy      User     @relation(fields: [createdById], references: [id], onDelete: Restrict)
+  holds          Hold[]
   createdAt      DateTime @default(now()) @map("created_at")
 
   @@map("delivery_estimates")

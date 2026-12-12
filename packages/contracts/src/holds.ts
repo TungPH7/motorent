@@ -126,6 +126,8 @@ export const holdSchema = z.object({
       distanceMeters: z.int(),
       /** The service's distance; differs from `distanceMeters` when staff typed over it. */
       routedDistanceMeters: z.int().nullable(),
+      /** The estimate the hold cites; an edit sends it back to keep the service's distance. */
+      estimateId: entityIdSchema.nullable(),
     })
     .nullable(),
   note: z.string(),
