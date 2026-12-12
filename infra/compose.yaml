@@ -71,6 +71,8 @@ services:
     environment:
       # The edge network is shared with other stacks, so the api is reached by its unique alias.
       API_UPSTREAM: motorent-api:3000
+      # Where photos load from (CSP img-src): the two S3 buckets, space separated (runbook §13).
+      PHOTO_ORIGINS: ${PHOTO_ORIGINS:-}
     depends_on:
       api:
         condition: service_healthy

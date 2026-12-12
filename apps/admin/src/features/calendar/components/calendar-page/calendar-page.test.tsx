@@ -52,6 +52,16 @@ function serve({ vehicles = true } = {}) {
             overdue: false,
           },
           {
+            kind: 'CONTRACT',
+            contractId: 'contract-1',
+            vehicleId: 'vehicle-1',
+            customerName: 'Ana Lima',
+            pickupAt: at(from, -48),
+            returnAt: at(from, -24),
+            overdue: true,
+            missingPhotos: true,
+          },
+          {
             kind: 'HOLD',
             holdId: 'hold-2',
             vehicleId: 'vehicle-2',
@@ -90,6 +100,22 @@ describe('CalendarPage', () => {
     expect(within(maintenance).getByRole('link', { name: /Tom Baker/ })).toHaveAttribute(
       'data-tone',
       'warn',
+    );
+  });
+
+  it('shows a late rental as busy until now, marked by more than colour', async () => {
+    serve();
+    renderCalendar();
+    const lane = await screen.findByRole('group', { name: /43B1-234\.56/ });
+    const ana = within(lane).getByRole('link', { name: /Ana Lima/ });
+    expect(ana).toHaveAttribute('href', '/contracts/contract-1');
+    expect(ana).toHaveAttribute('data-kind', 'CONTRACT');
+    expect(ana).toHaveAttribute('data-tone', 'warn');
+    expect(within(ana).getByText(translateVi('contracts.overdue'))).toBeInTheDocument();
+    expect(within(ana).getByText(translateVi('calendar.missingPhotos'))).toBeInTheDocument();
+    expect(within(lane).getByRole('link', { name: /Jane Smith/ })).toHaveAttribute(
+      'data-kind',
+      'HOLD',
     );
   });
 

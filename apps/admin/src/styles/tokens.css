@@ -37,6 +37,8 @@
   --accent-text: #c0111f;
   --accent-line: #e11d2e;
   --accent-pressed: #c0111f;
+  /* A light wash of the accent behind accent text: a hold bar on the calendar. */
+  --accent-soft: #fde4e6;
   --color-info: #1d5cb0;
   --color-info-fill: #8fbef7;
   --color-good: #1d6638;
@@ -107,6 +109,10 @@
   --size-control-sm: 32px;
   --size-icon: 18px;
   --size-icon-sm: 16px;
+  --size-icon-xs: 12px;
+  /* A photo opened over the page leaves its title and close button in view. */
+  --size-photo-view-max: 70vh;
+  --size-photo-thumb: 140px;
   --size-logo: 32px;
   --size-focus-ring: 2px;
   --size-hairline: 1px;
@@ -160,6 +166,7 @@ html[data-mode='dark'] {
   --on-accent: #ffffff;
   --accent-text: #ff5a6a;
   --accent-line: #ff5a6a;
+  --accent-soft: #3d1419;
   --color-info: #a9cdfc;
   --color-info-fill: #7aaef0;
   --color-good: #8fdca8;

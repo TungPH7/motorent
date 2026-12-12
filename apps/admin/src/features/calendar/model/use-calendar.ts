@@ -37,7 +37,12 @@ export function useCalendar() {
     return { date, at, isToday: date === today };
   });
   const bars = query.data
-    ? calendarBars(query.data.entries, { start: start.getTime(), end: end.getTime() })
+    ? calendarBars(
+        query.data.entries,
+        { start: start.getTime(), end: end.getTime() },
+        // A late rental is drawn up to when the calendar was read.
+        query.dataUpdatedAt,
+      )
     : [];
   return {
     days,

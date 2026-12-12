@@ -312,7 +312,18 @@
     "editVehicleTitle": "Sửa xe",
     "vehicleSaved": "Đã lưu xe {plate}.",
     "vehicleNotFound": "Không tìm thấy xe này.",
-    "previewDaysHeader": "Thời gian thuê"
+    "previewDaysHeader": "Thời gian thuê",
+    "photos": {
+      "title": "Ảnh",
+      "hint": "Ảnh đầu tiên đang hiện là ảnh bìa trên trang web.",
+      "add": "Thêm ảnh",
+      "alt": "{name}, ảnh {n}",
+      "hide": "Ẩn khỏi trang web",
+      "hidden": "Đã ẩn",
+      "cover": "Ảnh bìa",
+      "empty": "Chưa có ảnh nào.",
+      "saved": "Đã ẩn ảnh."
+    }
   },
   "customers": {
     "title": "Khách",
@@ -344,7 +355,9 @@
     "emergencyContact": "Người liên hệ khẩn cấp",
     "emergencyContactHint": "Tên và số điện thoại.",
     "saved": "Đã lưu khách {name}.",
-    "holds": "Đơn giữ của khách"
+    "holds": "Đơn giữ của khách",
+    "rentalCount": "Đã thuê {count, plural, =0 {chưa lần nào} other {# lần}}",
+    "contracts": "Hợp đồng của khách"
   },
   "drivers": {
     "title": "Người lái",
@@ -458,11 +471,25 @@
     "days": "Các ngày trong tuần",
     "holdOn": "Giữ xe ngày {date}",
     "noVehicles": "Chưa có xe",
-    "addVehicle": "Thêm xe ở trang Xe"
+    "addVehicle": "Thêm xe ở trang Xe",
+    "missingPhotos": "Thiếu ảnh"
   },
   "photos": {
     "compressing": "Đang nén ảnh…",
-    "unreadable": "Không đọc được ảnh này. Hãy chụp lại."
+    "unreadable": "Không đọc được ảnh này. Hãy chụp lại.",
+    "kinds": {
+      "CONTRACT_PAGE": "Các mặt hợp đồng",
+      "IDENTITY_DOCUMENT": "Hộ chiếu hoặc CCCD",
+      "VEHICLE_FRONT": "Xe phía trước",
+      "VEHICLE_REAR": "Xe phía sau",
+      "VEHICLE_LEFT": "Xe bên trái",
+      "VEHICLE_RIGHT": "Xe bên phải",
+      "ODOMETER": "Đồng hồ km",
+      "DRIVER_LICENSE": "Bằng lái hoặc IDP",
+      "BIKE_MODEL": "Ảnh dòng xe"
+    },
+    "viewTitle": "{kind}, ảnh {n}",
+    "open": "Mở ảnh {n}"
   },
   "contracts": {
     "title": "Hợp đồng",
@@ -546,6 +573,54 @@
     "submit": "Lưu hợp đồng",
     "saveAnyway": "Vẫn lập hợp đồng",
     "created": "Đã lưu hợp đồng của {name}.",
-    "notFound": "Không tìm thấy hợp đồng này."
+    "notFound": "Không tìm thấy hợp đồng này.",
+    "page": {
+      "info": "Thông tin hợp đồng",
+      "period": "Thời gian thuê",
+      "riders": "Người lái",
+      "location": "Cơ sở",
+      "deliveryTo": "Giao tới {address}, {km, number} km",
+      "noDelivery": "Khách nhận xe tại tiệm",
+      "createdBy": "Lập bởi {name}",
+      "photosCard": "Ảnh bắt buộc",
+      "photosHint": "Đủ các ảnh dưới đây thì hợp đồng mới hoàn tất.",
+      "photoMissing": "Chưa có",
+      "photoCount": "{count} ảnh",
+      "pendingCount": "{count} ảnh chờ gửi",
+      "sending": "Đang gửi ảnh…",
+      "waiting": "Còn {count} ảnh chưa gửi. Giữ trang này mở cho tới khi gửi xong.",
+      "failed": "Ảnh không gửi được: {reason}",
+      "discard": "Bỏ ảnh",
+      "licencePhotos": "Ảnh bằng lái (nếu có)",
+      "moneyCard": "Tiền",
+      "listedRent": "Giá thuê niêm yết",
+      "paperRent": "Tiền thuê trên giấy",
+      "listedDeliveryFee": "Phí giao niêm yết",
+      "paperDeliveryFee": "Phí giao trên giấy",
+      "adjustmentWithReason": "{line}: {reason}",
+      "payments": "Đã thu",
+      "paymentOf": "{category, select, RENT {Tiền thuê} other {Phí giao}} · {method, select, CASH {tiền mặt} other {chuyển khoản}}",
+      "paymentMeta": "{time} · {name}",
+      "foreign": "Nhận {amount, number} {currency}",
+      "deposit": "Tiền cọc",
+      "depositOf": "{amount, number} đ · {method, select, CASH {tiền mặt} other {chuyển khoản}}",
+      "recordPayment": "Thu tiền",
+      "paymentTitle": "Thu thêm tiền thuê",
+      "amount": "Số tiền",
+      "paymentNote": "Ghi chú",
+      "paymentNoteHint": "Ví dụ: kỳ 30 ngày thứ hai.",
+      "savePayment": "Ghi khoản thu",
+      "paymentSaved": "Đã ghi khoản thu.",
+      "correct": "Sửa chỗ nhập sai",
+      "correctTitle": "Sửa chỗ nhập sai",
+      "correctHint": "Giờ, xe và tiền không sửa ở đây: đó là phụ lục.",
+      "saveCorrection": "Lưu chỗ sửa",
+      "corrected": "Đã lưu chỗ sửa.",
+      "sameGuest": "Thêm xe cho cùng khách",
+      "handoverCard": "Biên bản giao xe",
+      "items": "{helmets} mũ, {raincoats} áo mưa{copy, select, yes {, có bản sao đăng ký} other {}}",
+      "km": "{km, number} km",
+      "itemsGiven": "Đồ giao kèm"
+    }
   }
 }

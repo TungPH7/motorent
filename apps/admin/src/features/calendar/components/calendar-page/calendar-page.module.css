@@ -158,9 +158,24 @@
   pointer-events: auto;
 }
 
+/* A hold is a promise: outlined. A rental under way is the bike gone: filled. */
+.bar[data-kind='HOLD'] {
+  border: var(--size-hairline) solid var(--accent-line);
+  background: var(--accent-soft);
+  color: var(--accent-text);
+}
+
 .bar[data-tone='warn'] {
+  border-color: var(--color-warn);
   background: var(--color-warn-fill);
   color: var(--color-on-warn);
+}
+
+.barIcon {
+  flex: none;
+  width: var(--size-icon-xs);
+  height: var(--size-icon-xs);
+  margin-inline-end: var(--space-4);
 }
 
 .bar[data-starts-before] {

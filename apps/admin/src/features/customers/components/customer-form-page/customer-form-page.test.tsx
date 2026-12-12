@@ -97,6 +97,18 @@ describe('CustomerFormPage', () => {
     );
   });
 
+  it('says how often the guest rented, with a link to their contracts', async () => {
+    serve({ ...customerFixture(), drivers: [], rentalCount: 2 });
+    renderAt('/customers/customer-1');
+    expect(
+      await screen.findByText(translateVi('customers.rentalCount', { count: 2 })),
+    ).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: translateVi('customers.contracts') })).toHaveAttribute(
+      'href',
+      '/contracts?customerId=customer-1',
+    );
+  });
+
   it('shows a passport already on file under the document number', async () => {
     serve();
     renderAt('/customers/customer-1');

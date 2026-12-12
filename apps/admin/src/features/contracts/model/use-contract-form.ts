@@ -18,6 +18,7 @@ import { useDynamicTranslations } from '~/i18n/use-dynamic-translations';
 import { useCustomer } from '~/lib/customers/customers-query';
 import { applyServerErrors } from '~/lib/forms/apply-server-errors';
 import { formResolver } from '~/lib/forms/form-resolver';
+import { renameFieldErrors } from '~/lib/forms/rename-field-errors';
 import { holdsApi } from '~/lib/holds/holds-api';
 import { ApiError } from '~/lib/http/api-error';
 import { errorMessage } from '~/lib/http/error-message';
@@ -50,21 +51,6 @@ const FORM_FIELD_OF: Record<string, string> = {
   'itemsGiven.helmets': 'helmets',
   'itemsGiven.raincoats': 'raincoats',
 };
-
-function withFormFields(error: unknown): unknown {
-  if (!(error instanceof ApiError)) return error;
-  return new ApiError(
-    error.status,
-    error.code,
-    error.fieldErrors.map((fieldError) => ({
-      ...fieldError,
-      field:
-        fieldError.field === undefined
-          ? undefined
-          : (FORM_FIELD_OF[fieldError.field] ?? fieldError.field),
-    })),
-  );
-}
 
 /**
  * ADM-RENT03: enters the paper contract at handover. The listed price comes from the shared rules;
@@ -117,7 +103,7 @@ export function useContractForm(
     pickupAt !== null && returnAt !== null ? holdDurationMinutes(pickupAt, returnAt) : 0;
 
   const fail = (error: unknown) => {
-    const named = withFormFields(error);
+    const named = renameFieldErrors(error, FORM_FIELD_OF);
     if (!applyServerErrors(form, named, t)) toast.show(errorMessage(t, error), 'error');
   };
 
