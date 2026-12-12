@@ -1,7 +1,6 @@
 import {
-  updateVehicleRequestSchema,
+  createVehicleRequestSchema,
   type BikeModel,
-  type UpdateVehicleRequest,
   type Vehicle,
 } from '@motorent/contracts/fleet';
 import type { Location } from '@motorent/contracts/locations';
@@ -9,6 +8,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useMemo } from 'react';
 import { useForm, type UseFormReturn } from 'react-hook-form';
 import { useNavigate } from 'react-router';
+import { z } from 'zod';
 import { useToast } from '~/components/ui/toast/use-toast';
 import { useDynamicTranslations } from '~/i18n/use-dynamic-translations';
 import { applyServerErrors } from '~/lib/forms/apply-server-errors';
@@ -18,11 +18,18 @@ import { withoutKeys } from '~/lib/object/without-keys';
 import { fleetApi } from '../api/fleet-api';
 import { putVehicle } from './fleet-query';
 
+/**
+ * Every field of a vehicle: a new one sends all but `isActive`, an edit all but `technicalStatus`,
+ * which only the maintenance switch changes once the vehicle exists.
+ */
+const vehicleFormSchema = createVehicleRequestSchema.safeExtend({ isActive: z.boolean() });
+type VehicleFormOutput = z.infer<typeof vehicleFormSchema>;
+
 /** A date input left empty is null until it is filled. */
-export type VehicleFormValues = Omit<WithEmptyNumbers<UpdateVehicleRequest>, 'purchasedOn'> & {
+export type VehicleFormValues = Omit<WithEmptyNumbers<VehicleFormOutput>, 'purchasedOn'> & {
   purchasedOn: string | null;
 };
-export type VehicleForm = UseFormReturn<VehicleFormValues, unknown, UpdateVehicleRequest>;
+export type VehicleForm = UseFormReturn<VehicleFormValues, unknown, VehicleFormOutput>;
 
 export interface VehicleFormChoices {
   /** Models a vehicle can be put on: those in use, plus the vehicle's own if it was retired. */
@@ -66,13 +73,15 @@ export function useVehicleForm(vehicle: Vehicle | undefined, choices: VehicleFor
     [vehicle, choices],
   );
   const form: VehicleForm = useForm({
-    resolver: formResolver<VehicleFormValues, UpdateVehicleRequest>(updateVehicleRequestSchema),
+    resolver: formResolver<VehicleFormValues, VehicleFormOutput>(vehicleFormSchema),
     values,
+    // A status saved by the switch refreshes the vehicle; what the owner was typing stays.
+    resetOptions: { keepDirtyValues: true },
   });
   const mutation = useMutation({
-    mutationFn: (body: UpdateVehicleRequest) =>
+    mutationFn: (body: VehicleFormOutput) =>
       vehicle
-        ? fleetApi.updateVehicle(vehicle.id, body)
+        ? fleetApi.updateVehicle(vehicle.id, withoutKeys(body, 'technicalStatus'))
         : fleetApi.createVehicle(withoutKeys(body, 'isActive')),
   });
 

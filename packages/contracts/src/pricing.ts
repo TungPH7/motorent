@@ -46,7 +46,8 @@ function tierFor(days: number): PriceTier {
 function tierRate(plan: RatePlan, tier: PriceTier): TierRate {
   switch (tier) {
     case 'DAY':
-      return { rate: plan.dayVnd, denominator: 1, capVnd: plan.weekVnd };
+      // The schema keeps month ≥ week; the min keeps a longer rental from costing less for any plan.
+      return { rate: plan.dayVnd, denominator: 1, capVnd: Math.min(plan.weekVnd, plan.monthVnd) };
     case 'WEEK':
       return { rate: plan.weekVnd, denominator: WEEK_TIER_FROM_DAYS, capVnd: plan.monthVnd };
     case 'MONTH':

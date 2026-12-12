@@ -47,6 +47,13 @@ const vehicleOf = (bikeModelId: string, locationId: string) => ({
   technicalStatus: 'AVAILABLE',
 });
 
+/** A full update of a vehicle: everything but the technical status, which has its own switch. */
+const vehicleEditOf = (bikeModelId: string, locationId: string, isActive: boolean) => {
+  const edit: Record<string, unknown> = { ...vehicleOf(bikeModelId, locationId), isActive };
+  delete edit.technicalStatus;
+  return edit;
+};
+
 describe('Fleet (e2e)', () => {
   let app: NestExpressApplication;
   let prisma: PrismaService;
@@ -182,7 +189,7 @@ describe('Fleet (e2e)', () => {
       await staff
         .patch(`/api/v1/vehicles/${vehicle.id}`)
         .set(csrf)
-        .send({ ...vehicleOf(leadId, locationId), isActive: true }),
+        .send(vehicleEditOf(leadId, locationId, true)),
       await staff
         .patch(`/api/v1/bike-models/${leadId}`)
         .set(csrf)
@@ -191,6 +198,25 @@ describe('Fleet (e2e)', () => {
       expect(attempt.status).toBe(403);
       expect(problem(attempt.text).code).toBe('FORBIDDEN');
     }
+    // The owner then saves the vehicle (new km) from a form opened before: the flag stays.
+    const saved = await owner
+      .patch(`/api/v1/vehicles/${vehicle.id}`)
+      .set(csrf)
+      .send({ ...vehicleEditOf(leadId, locationId, true), odometerKm: 1_300 })
+      .expect(200);
+    expect(saved.body).toMatchObject({ odometerKm: 1_300, technicalStatus: 'IN_MAINTENANCE' });
+  });
+
+  it('refuses a month price under the week price, on the monthVnd field', async () => {
+    const res = await owner
+      .post('/api/v1/bike-models')
+      .set(csrf)
+      .send({ ...lead, name: 'Lead giá lạ', monthVnd: 800_000 })
+      .expect(400);
+    expect(problem(res.text)).toMatchObject({
+      code: 'VALIDATION_FAILED',
+      errors: [{ field: 'monthVnd' }],
+    });
   });
 
   it('refuses to retire a model or a location with a vehicle in use, until the vehicle is retired', async () => {
@@ -211,7 +237,7 @@ describe('Fleet (e2e)', () => {
     await owner
       .patch(`/api/v1/vehicles/${vehicle.id}`)
       .set(csrf)
-      .send({ ...vehicleOf(leadId, locationId), isActive: false })
+      .send(vehicleEditOf(leadId, locationId, false))
       .expect(200);
     expect(await auditRow('VEHICLE_UPDATED', vehicle.id)).toMatchObject({
       before: { isActive: true },
@@ -228,12 +254,12 @@ describe('Fleet (e2e)', () => {
     await owner
       .patch(`/api/v1/vehicles/${vehicle.id}`)
       .set(csrf)
-      .send({ ...vehicleOf(leadId, locationId), odometerKm: 5_000, isActive: false })
+      .send({ ...vehicleEditOf(leadId, locationId, false), odometerKm: 5_000 })
       .expect(200);
     const res = await owner
       .patch(`/api/v1/vehicles/${vehicle.id}`)
       .set(csrf)
-      .send({ ...vehicleOf(leadId, locationId), isActive: true })
+      .send(vehicleEditOf(leadId, locationId, true))
       .expect(422);
     expect(problem(res.text)).toMatchObject({
       code: 'REFERENCE_INACTIVE',

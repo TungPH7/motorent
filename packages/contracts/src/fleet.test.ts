@@ -6,6 +6,7 @@ import {
   plateKey,
   plateSchema,
   updateBikeModelRequestSchema,
+  updateVehicleRequestSchema,
 } from './fleet.js';
 
 /** The `params.key` of every custom issue, which the UI translates as `validation.<key>`. */
@@ -113,6 +114,19 @@ describe('bike model', () => {
     expect(createBikeModelRequestSchema.safeParse({ ...lead, depositVnd: 0 }).success).toBe(true);
   });
 
+  it('needs a month price at least the week price', () => {
+    const result = createBikeModelRequestSchema.safeParse({ ...lead, monthVnd: 800_000 });
+    expect(issueKeys(result)).toEqual(['monthBelowWeek']);
+    expect(result.error?.issues[0]?.path).toEqual(['monthVnd']);
+    expect(createBikeModelRequestSchema.safeParse({ ...lead, monthVnd: 900_000 }).success).toBe(
+      true,
+    );
+    expect(
+      updateBikeModelRequestSchema.safeParse({ ...lead, monthVnd: 800_000, isActive: true })
+        .success,
+    ).toBe(false);
+  });
+
   it('rejects unknown fields, and an update must say whether the model is in use', () => {
     expect(createBikeModelRequestSchema.safeParse({ ...lead, color: 'red' }).success).toBe(false);
     expect(updateBikeModelRequestSchema.safeParse(lead).success).toBe(false);
@@ -124,6 +138,15 @@ describe('vehicle', () => {
   it('accepts a vehicle and normalises its plate', () => {
     expect(createVehicleRequestSchema.parse({ ...vehicle, plate: '43b1-234.56' }).plate).toBe(
       '43B1-234.56',
+    );
+  });
+
+  it('leaves the technical status out of a full update: only its own switch changes it', () => {
+    const edit: Record<string, unknown> = { ...vehicle, isActive: true };
+    delete edit.technicalStatus;
+    expect(updateVehicleRequestSchema.safeParse(edit).success).toBe(true);
+    expect(updateVehicleRequestSchema.safeParse({ ...vehicle, isActive: true }).success).toBe(
+      false,
     );
   });
 

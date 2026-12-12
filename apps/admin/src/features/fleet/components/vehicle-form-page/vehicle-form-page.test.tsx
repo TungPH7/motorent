@@ -1,5 +1,5 @@
 import type { Location } from '@motorent/contracts/locations';
-import { fireEvent, screen } from '@testing-library/react';
+import { fireEvent, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { HttpResponse, http } from 'msw';
 import { Route, Routes } from 'react-router';
@@ -99,6 +99,49 @@ describe('VehicleFormPage', () => {
       'href',
       '/settings/locations',
     );
+  });
+
+  it('lets the owner flag maintenance at once, and never sends the status with the form', async () => {
+    let current = vehicleFixture();
+    const statuses: unknown[] = [];
+    const saves: Record<string, unknown>[] = [];
+    mswServer.use(
+      signedInAs(ownerUser),
+      http.get(apiUrl('/fleet'), () =>
+        HttpResponse.json({ bikeModels: [bikeModelFixture()], vehicles: [current] }),
+      ),
+      http.get(apiUrl('/locations'), () => HttpResponse.json({ data: [locationFixture()] })),
+      http.patch(apiUrl('/vehicles/vehicle-1/technical-status'), async ({ request }) => {
+        const body = (await request.json()) as { technicalStatus: 'IN_MAINTENANCE' };
+        statuses.push(body);
+        current = vehicleFixture({ ...current, ...body });
+        return HttpResponse.json(current);
+      }),
+      http.patch(apiUrl('/vehicles/vehicle-1'), async ({ request }) => {
+        const body = (await request.json()) as Record<string, unknown>;
+        saves.push(body);
+        return HttpResponse.json(vehicleFixture({ ...current, ...body }));
+      }),
+    );
+    renderWithProviders(
+      <Routes>
+        <Route path="/fleet/vehicles/:id" element={<VehicleFormPage />} />
+        <Route path="/fleet" element={<LocationProbe />} />
+      </Routes>,
+      { route: '/fleet/vehicles/vehicle-1' },
+    );
+    const color = await screen.findByLabelText(label('color'));
+    await userEvent.setup().clear(color);
+    await userEvent.setup().type(color, 'Đỏ');
+    expect(screen.queryByLabelText(label('technicalStatus'))).toBeNull();
+    fireEvent.click(screen.getByRole('switch', { name: label('inMaintenance') }));
+    await waitFor(() => expect(statuses).toEqual([{ technicalStatus: 'IN_MAINTENANCE' }]));
+    // The saved status reaches the form without wiping what the owner was typing.
+    expect(screen.getByLabelText(label('color'))).toHaveValue('Đỏ');
+    await userEvent.setup().click(screen.getByRole('button', { name: translateVi('common.save') }));
+    await waitFor(() => expect(saves).toHaveLength(1));
+    expect(saves[0]).toMatchObject({ color: 'Đỏ', isActive: true });
+    expect(saves[0]).not.toHaveProperty('technicalStatus');
   });
 
   it('shows a plate already taken under the plate field', async () => {

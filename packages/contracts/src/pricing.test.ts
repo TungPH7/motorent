@@ -68,6 +68,43 @@ describe('rentalPrice', () => {
     }
   });
 
+  it('never charges less for a longer rental, whatever four prices it is given', () => {
+    // Reviewer's case: a month price under the week price made 7 days cheaper than 6 days 23 hours.
+    const monthBelowWeek = {
+      dayVnd: 150_000,
+      weekVnd: 900_000,
+      monthVnd: 800_000,
+      hourVnd: 30_000,
+    };
+    expect(rentalPrice(monthBelowWeek, 7 * day).totalVnd).toBeGreaterThanOrEqual(
+      rentalPrice(monthBelowWeek, 6 * day + 23 * 60).totalVnd,
+    );
+    // Random price sets from a fixed seed, every hour over 40 days.
+    let seed = 20_261_212;
+    const nextPrice = () => {
+      seed = (seed * 1_103_515_245 + 12_345) % 2_147_483_648;
+      return 1_000 * (1 + (seed % 3_000));
+    };
+    for (let set = 0; set < 300; set += 1) {
+      const plan = {
+        dayVnd: nextPrice(),
+        weekVnd: nextPrice(),
+        monthVnd: nextPrice(),
+        hourVnd: nextPrice(),
+      };
+      let previous = 0;
+      for (let minutes = 60; minutes <= 40 * day; minutes += 60) {
+        const { totalVnd } = rentalPrice(plan, minutes);
+        if (totalVnd < previous) {
+          expect.fail(
+            `${JSON.stringify(plan)}: ${minutes} min costs ${totalVnd}, less than ${previous}`,
+          );
+        }
+        previous = totalVnd;
+      }
+    }
+  });
+
   it('rejects negative, fractional or longer-than-a-year durations', () => {
     expect(() => rentalPrice(lead, -1)).toThrow(RangeError);
     expect(() => rentalPrice(lead, 1.5)).toThrow(RangeError);

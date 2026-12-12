@@ -9,6 +9,7 @@ import { SelectField } from '~/components/ui/select-field/select-field';
 import { SwitchField } from '~/components/ui/switch-field/switch-field';
 import { TextField } from '~/components/ui/text-field/text-field';
 import { useVehicleForm, type VehicleFormChoices } from '../../model/use-vehicle-form';
+import { MaintenanceSwitch } from '../maintenance-switch/maintenance-switch';
 import styles from './vehicle-form-page.module.css';
 
 /** An empty date input means "no date". */
@@ -111,17 +112,22 @@ export function VehicleForm({ vehicle, choices }: VehicleFormProps) {
               />
             )}
           />
-          <SelectField
-            label={t('fleet.technicalStatus')}
-            error={errors.technicalStatus?.message}
-            {...form.register('technicalStatus')}
-          >
-            {TECHNICAL_STATUSES.map((status) => (
-              <option key={status} value={status}>
-                {t(`fleet.statuses.${status}`)}
-              </option>
-            ))}
-          </SelectField>
+          {/* A new vehicle may start in maintenance; afterwards the status has its own switch. */}
+          {vehicle ? (
+            <MaintenanceSwitch vehicle={vehicle} />
+          ) : (
+            <SelectField
+              label={t('fleet.technicalStatus')}
+              error={errors.technicalStatus?.message}
+              {...form.register('technicalStatus')}
+            >
+              {TECHNICAL_STATUSES.map((status) => (
+                <option key={status} value={status}>
+                  {t(`fleet.statuses.${status}`)}
+                </option>
+              ))}
+            </SelectField>
+          )}
           {vehicle && (
             <Controller
               control={form.control}

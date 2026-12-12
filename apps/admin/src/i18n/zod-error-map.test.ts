@@ -46,7 +46,7 @@ describe('createZodErrorMap', () => {
     expect(openingHoursSchema.safeParse(hours).error?.issues[0]?.message).toBe(
       'Giờ đóng cửa phải sau giờ mở cửa.',
     );
-    const evo = bikeModelInputSchema.safeParse({
+    const evo = {
       name: 'Evo',
       type: 'ELECTRIC',
       licenseClass: 'NONE',
@@ -62,8 +62,14 @@ describe('createZodErrorMap', () => {
       monthVnd: 1,
       hourVnd: 1,
       depositVnd: 1,
-    });
-    expect(evo.error?.issues[0]?.message).toBe('Xe điện cần công suất (W).');
+    };
+    expect(bikeModelInputSchema.safeParse(evo).error?.issues[0]?.message).toBe(
+      'Xe điện cần công suất (W).',
+    );
+    const cheapMonth = { ...evo, motorWatts: 1_500, weekVnd: 900_000, monthVnd: 800_000 };
+    expect(bikeModelInputSchema.safeParse(cheapMonth).error?.issues[0]?.message).toBe(
+      'Giá tháng không được thấp hơn giá tuần.',
+    );
   });
 
   it('names an unknown option', () => {

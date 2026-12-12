@@ -20,8 +20,8 @@ import {
   toVehicle,
 } from './fleet.rules';
 
-/** The columns of a vehicle as written from a request. */
-function toData(input: CreateVehicleRequest) {
+/** The columns the owner's vehicle form writes; the technical status is left to its switch. */
+function toData(input: Omit<CreateVehicleRequest, 'technicalStatus'>) {
   return {
     plate: input.plate,
     plateKey: plateKey(input.plate),
@@ -32,7 +32,6 @@ function toData(input: CreateVehicleRequest) {
     purchaseCondition: input.purchaseCondition,
     warrantyUntil: input.warrantyUntil === null ? null : fromCalendarDate(input.warrantyUntil),
     odometerKm: input.odometerKm,
-    technicalStatus: input.technicalStatus,
   };
 }
 
@@ -57,7 +56,11 @@ export class VehiclesService {
       return await this.prisma.$transaction(async (tx) => {
         const refs = await shareReferences(tx, input.bikeModelId, input.locationId);
         assertActiveReferences(refs.model, refs.location);
-        const vehicle = toVehicle(await tx.vehicle.create({ data: toData(input) }));
+        const vehicle = toVehicle(
+          await tx.vehicle.create({
+            data: { ...toData(input), technicalStatus: input.technicalStatus },
+          }),
+        );
         await this.audit.record(tx, {
           actorId,
           action: 'VEHICLE_CREATED',

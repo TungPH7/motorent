@@ -115,7 +115,8 @@
     "fuelNeedsCc": "Xe xăng cần dung tích (cc).",
     "fuelHasNoWatts": "Xe xăng không có công suất (W).",
     "rangeOnlyElectric": "Chỉ xe điện mới có quãng đường mỗi lần sạc.",
-    "warrantyBeforePurchase": "Hạn bảo hành phải sau ngày mua."
+    "warrantyBeforePurchase": "Hạn bảo hành phải sau ngày mua.",
+    "monthBelowWeek": "Giá tháng không được thấp hơn giá tuần."
   },
   "forbidden": {
     "title": "Không có quyền",

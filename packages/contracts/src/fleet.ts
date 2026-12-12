@@ -89,14 +89,27 @@ function checkSpecs(model: BikeModelSpecs, ctx: z.RefinementCtx): void {
   if (model.rangeKm !== null) issue('rangeKm', 'rangeOnlyElectric');
 }
 
-export const bikeModelInputSchema = z.strictObject(bikeModelShape).superRefine(checkSpecs);
+type BikeModelPrices = Pick<z.infer<z.ZodObject<typeof bikeModelShape>>, 'weekVnd' | 'monthVnd'>;
+
+/** A month under the week price would make 7 days cheaper than 6 (spec §6.3.2: never less for longer). */
+function checkPrices(model: BikeModelPrices, ctx: z.RefinementCtx): void {
+  if (model.monthVnd < model.weekVnd) {
+    ctx.addIssue({ code: 'custom', path: ['monthVnd'], params: { key: 'monthBelowWeek' } });
+  }
+}
+
+export const bikeModelInputSchema = z
+  .strictObject(bikeModelShape)
+  .superRefine(checkSpecs)
+  .superRefine(checkPrices);
 export const createBikeModelRequestSchema = bikeModelInputSchema;
 export type CreateBikeModelRequest = z.infer<typeof createBikeModelRequestSchema>;
 
 /** A full replacement of the model (the form always sends every field), plus whether it is in use. */
 export const updateBikeModelRequestSchema = z
   .strictObject({ ...bikeModelShape, isActive: z.boolean() })
-  .superRefine(checkSpecs);
+  .superRefine(checkSpecs)
+  .superRefine(checkPrices);
 export type UpdateBikeModelRequest = z.infer<typeof updateBikeModelRequestSchema>;
 
 export const bikeModelSchema = z.object({
@@ -108,7 +121,8 @@ export const bikeModelSchema = z.object({
 });
 export type BikeModel = z.infer<typeof bikeModelSchema>;
 
-const vehicleShape = {
+/** What the owner's vehicle form replaces; the technical status has its own switch. */
+const vehicleEditShape = {
   plate: plateSchema,
   bikeModelId: entityIdSchema,
   locationId: entityIdSchema,
@@ -117,8 +131,9 @@ const vehicleShape = {
   purchaseCondition: purchaseConditionSchema,
   warrantyUntil: calendarDateSchema.nullable(),
   odometerKm: z.int().min(0).max(SPEC_LIMITS.odometerKm),
-  technicalStatus: technicalStatusSchema,
 };
+
+const vehicleShape = { ...vehicleEditShape, technicalStatus: technicalStatusSchema };
 
 function checkWarranty(
   vehicle: { purchasedOn: string; warrantyUntil: string | null },
@@ -138,9 +153,12 @@ export const vehicleInputSchema = z.strictObject(vehicleShape).superRefine(check
 export const createVehicleRequestSchema = vehicleInputSchema;
 export type CreateVehicleRequest = z.infer<typeof createVehicleRequestSchema>;
 
-/** A full replacement; `isActive: false` is a vehicle sold or retired. */
+/**
+ * A full replacement, but for the technical status: staff flag maintenance with their own switch,
+ * and an owner's form opened before must not undo it. `isActive: false` is a vehicle sold or retired.
+ */
 export const updateVehicleRequestSchema = z
-  .strictObject({ ...vehicleShape, isActive: z.boolean() })
+  .strictObject({ ...vehicleEditShape, isActive: z.boolean() })
   .superRefine(checkWarranty);
 export type UpdateVehicleRequest = z.infer<typeof updateVehicleRequestSchema>;
 
