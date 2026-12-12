@@ -102,6 +102,8 @@ test('owner sets up the shop and its fleet; staff flag maintenance and stay out 
   await page.getByLabel('Tên đăng nhập', { exact: true }).fill(staffUsername);
   await page.getByLabel('Mật khẩu', { exact: true }).fill(staffPassword);
   await page.getByRole('button', { name: 'Đăng nhập' }).click();
+  // On a phone the fleet sits under "Thêm".
+  await page.getByRole('button', { name: 'Thêm', exact: true }).click();
   await page.getByRole('link', { name: 'Xe', exact: true }).click();
   await expect(page.getByRole('link', { name: 'Thêm xe' })).toHaveCount(0);
   await page

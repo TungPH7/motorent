@@ -55,7 +55,7 @@ export function CustomersPage() {
               <span className={styles.phone}>
                 {customer.phone}
                 {customer.phoneHasWhatsApp && (
-                  <Badge tone="good" className={styles.whatsapp}>
+                  <Badge tone="good">
                     <MessageCircle aria-hidden="true" className={styles.badgeIcon} />
                     {t('customers.whatsapp')}
                   </Badge>

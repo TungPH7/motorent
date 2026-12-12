@@ -67,7 +67,3 @@
     transform: translateY(calc(var(--space-2) * -1));
   }
 }
-
-.whatsapp {
-  gap: var(--space-4);
-}
