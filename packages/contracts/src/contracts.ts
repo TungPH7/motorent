@@ -154,11 +154,11 @@ export interface ReturnCharge {
   note: string;
 }
 
-export interface Settlement {
+export interface Settlement<C extends ReturnCharge = ReturnCharge> {
   /** Charges, or their parts, taken from the deposit. */
-  deducted: ReturnCharge[];
+  deducted: C[];
   /** What the deposit did not cover: the guest pays it now. */
-  paid: ReturnCharge[];
+  paid: C[];
   deductedVnd: number;
   depositRefundVnd: number;
   guestPaysVnd: number;
@@ -173,14 +173,14 @@ const sumOf = (charges: readonly ReturnCharge[]) =>
  * Settles a return: the charges come out of the deposit first, in their order; what it does not
  * cover the guest pays; the rest of the deposit, and any rent refund, goes back to the guest.
  */
-export function settleReturn(input: {
-  charges: readonly ReturnCharge[];
+export function settleReturn<C extends ReturnCharge>(input: {
+  charges: readonly C[];
   rentRefundVnd: number;
   depositHeldVnd: number;
-}): Settlement {
+}): Settlement<C> {
   let left = Math.max(0, input.depositHeldVnd);
-  const deducted: ReturnCharge[] = [];
-  const paid: ReturnCharge[] = [];
+  const deducted: C[] = [];
+  const paid: C[] = [];
   for (const charge of input.charges) {
     const fromDeposit = Math.min(left, charge.amountVnd);
     if (fromDeposit > 0) deducted.push({ ...charge, amountVnd: fromDeposit });
@@ -213,21 +213,26 @@ export interface PriceAdjustment {
 
 /** One adjustment per line where the paper differs from the listed price. */
 export function priceAdjustments(listed: AmountPair, paper: AmountPair): PriceAdjustment[] {
-  const lines: [AdjustmentLine, number, number][] = [
-    ['RENT', listed.rentVnd, paper.rentVnd],
-    ['DELIVERY', listed.deliveryFeeVnd, paper.deliveryFeeVnd],
+  return [
+    ...lineAdjustment('RENT', listed.rentVnd, paper.rentVnd),
+    ...lineAdjustment('DELIVERY', listed.deliveryFeeVnd, paper.deliveryFeeVnd),
   ];
-  return lines.flatMap(([line, listedVnd, paperVnd]) =>
-    paperVnd === listedVnd
-      ? []
-      : [
-          {
-            line,
-            kind: paperVnd < listedVnd ? 'DISCOUNT' : 'SURCHARGE',
-            amountVnd: Math.abs(paperVnd - listedVnd),
-          },
-        ],
-  );
+}
+
+/** One line's paper amount against its listed one: none when equal, else a discount or surcharge. */
+export function lineAdjustment(
+  line: AdjustmentLine,
+  listedVnd: number,
+  paperVnd: number,
+): PriceAdjustment[] {
+  if (paperVnd === listedVnd) return [];
+  return [
+    {
+      line,
+      kind: paperVnd < listedVnd ? 'DISCOUNT' : 'SURCHARGE',
+      amountVnd: Math.abs(paperVnd - listedVnd),
+    },
+  ];
 }
 
 /** An active contract past its expected return: the bike is still out (§6.3.4 alerts read this). */

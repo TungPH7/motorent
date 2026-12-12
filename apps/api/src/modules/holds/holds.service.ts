@@ -11,7 +11,12 @@ import {
   type HoldListResponse,
 } from '@motorent/contracts/holds';
 import { Clock } from '../../common/clock/clock';
-import { findConflicts, rentalSegments, shownUntil } from '../../common/schedule/find-conflicts';
+import {
+  findConflicts,
+  rentalSegments,
+  SCHEDULED_RENTAL_INCLUDE,
+  shownUntil,
+} from '../../common/schedule/find-conflicts';
 import { notFound } from '../../common/errors/http-errors';
 import { PrismaService } from '../../database/prisma.service';
 import { lockHold, lockVehicle } from '../../database/reference-locks';
@@ -180,14 +185,11 @@ export class HoldsService {
         orderBy: { pickupAt: 'asc' },
       }),
       this.prisma.contract.findMany({
-        where: { status: 'ACTIVE', pickupAt: { lt: to } },
-        include: {
-          customer: { select: { fullName: true } },
-          swaps: {
-            select: { swappedAt: true, fromVehicleId: true, toVehicleId: true },
-            orderBy: { swappedAt: 'asc' },
-          },
+        where: {
+          pickupAt: { lt: to },
+          OR: [{ status: 'ACTIVE' }, { status: 'RETURNED', return: { returnedAt: { gt: from } } }],
         },
+        include: SCHEDULED_RENTAL_INCLUDE,
         orderBy: { pickupAt: 'asc' },
       }),
     ]);
@@ -237,7 +239,7 @@ export class HoldsService {
           vehicleId: segment.vehicleId,
           customerName: contract.customer.fullName,
           pickupAt: segment.from,
-          returnAt: shownUntil(segment, isLast, contract.returnAt),
+          returnAt: shownUntil(segment, isLast, contract),
           overdue:
             isLast &&
             contractIsOverdue(
@@ -246,7 +248,7 @@ export class HoldsService {
             ),
           missingPhotos:
             missingPhotoKinds('CONTRACT', photoKinds.get(contract.id) ?? []).length > 0,
-          returned: false,
+          returned: contract.return !== null,
           segment: index,
         })),
       ],

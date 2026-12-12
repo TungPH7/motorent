@@ -5,6 +5,7 @@ import {
   contractListQuerySchema,
   createContractRequestSchema,
   extendContractRequestSchema,
+  returnContractRequestSchema,
   swapVehicleRequestSchema,
   updateContractRequestSchema,
   type Contract,
@@ -12,6 +13,7 @@ import {
   type ContractListResponse,
   type CreateContractRequest,
   type ExtendContractRequest,
+  type ReturnContractRequest,
   type SwapVehicleRequest,
   type UpdateContractRequest,
 } from '@motorent/contracts/contracts';
@@ -22,6 +24,7 @@ import { Action } from '../authz/casl-ability.factory';
 import { CheckPolicies } from '../authz/check-policies.decorator';
 import { ContractsService, type SavedContract } from './contracts.service';
 import { ExtensionsService } from './extensions.service';
+import { ReturnsService } from './returns.service';
 import { SwapsService } from './swaps.service';
 
 /** 201 for a new record, 200 when the same request was saved before. */
@@ -32,7 +35,7 @@ function answer(saved: SavedContract, response: Response): Contract {
 
 /**
  * Contracts (ADM-RENT01–06): the paper contract entered at handover, its addenda (an extension, a
- * bike swap), owner and staff.
+ * bike swap) and its return record, owner and staff.
  */
 @ApiTags('Contracts')
 @ApiCookieAuth()
@@ -42,6 +45,7 @@ export class ContractsController {
     private readonly contracts: ContractsService,
     private readonly extensions: ExtensionsService,
     private readonly swaps: SwapsService,
+    private readonly returns: ReturnsService,
   ) {}
 
   @Get()
@@ -123,5 +127,22 @@ export class ContractsController {
     @Res({ passthrough: true }) response: Response,
   ): Promise<Contract> {
     return answer(await this.swaps.swap(actor.userId, id, body), response);
+  }
+
+  @Post(':id/return')
+  @CheckPolicies((ability) => ability.can(Action.Update, 'Contract'))
+  @ApiOperation({
+    summary:
+      'Take the bike back: fees from the deposit, the rest refunded (201); the same requestId ' +
+      'again returns it (200). 409 CONTRACT_NOT_ACTIVE, 422 TIME_OUT_OF_RANGE, ' +
+      'ODOMETER_BELOW_HANDOVER, FEE_ITEM_INACTIVE or a missing reason.',
+  })
+  async takeBack(
+    @CurrentUser() actor: AuthUser,
+    @Param('id') id: string,
+    @Body(new ZodValidationPipe(returnContractRequestSchema)) body: ReturnContractRequest,
+    @Res({ passthrough: true }) response: Response,
+  ): Promise<Contract> {
+    return answer(await this.returns.return(actor.userId, id, body), response);
   }
 }

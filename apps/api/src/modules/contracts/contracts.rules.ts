@@ -30,9 +30,10 @@ export const CONTRACT_INCLUDE = {
       bikeModel: { select: { name: true, licenseClass: true } },
     },
   },
-  adjustments: { orderBy: { createdAt: 'asc' } },
-  payments: { include: { receivedBy: PERSON }, orderBy: { receivedAt: 'asc' } },
-  deposits: { include: { by: PERSON }, orderBy: { at: 'asc' } },
+  // Rows saved together share their time; the ids (cuid, made in order) keep the order they were saved.
+  adjustments: { orderBy: [{ createdAt: 'asc' }, { id: 'asc' }] },
+  payments: { include: { receivedBy: PERSON }, orderBy: [{ receivedAt: 'asc' }, { id: 'asc' }] },
+  deposits: { include: { by: PERSON }, orderBy: [{ at: 'asc' }, { id: 'asc' }] },
   extensions: { include: { createdBy: PERSON }, orderBy: { createdAt: 'asc' } },
   swaps: {
     include: {
@@ -335,3 +336,14 @@ export async function ridersLacking(
     .filter((driver) => !licenseCovers(driver.licenseClass, required))
     .map((driver) => driver.id);
 }
+
+export const feeItemInactive = () =>
+  refusedAt(ERROR_CODES.FEE_ITEM_INACTIVE, 'feeItems', 'A fee table item is no longer in use.');
+
+/** More rent given back than the guest has paid. */
+export const refundTooHigh = () =>
+  new UnprocessableEntityException({
+    code: ERROR_CODES.VALIDATION_FAILED,
+    message: 'More rent given back than was paid.',
+    errors: [{ field: 'rentRefund.amountVnd', message: 'refundTooHigh' }],
+  });

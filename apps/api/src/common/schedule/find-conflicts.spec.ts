@@ -18,6 +18,7 @@ describe('segmentsOnVehicle', () => {
   const swapped = {
     pickupAt: new Date('2026-12-20T02:00:00.000Z'),
     returnAt: new Date('2026-12-23T02:00:00.000Z'),
+    return: null,
     vehicleId: 'vehicle-2',
     swaps: [
       {
