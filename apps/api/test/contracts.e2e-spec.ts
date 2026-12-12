@@ -544,6 +544,63 @@ describe('Contracts (e2e)', () => {
     expect(await linesOf()).toEqual(before);
   });
 
+  it('keeps the lines a correction leaves alone, and their reason follows the new one', async () => {
+    const contract = (
+      await create(
+        contractOf(vehicle(1), 370, 373, {
+          delivery: { address: 'Khách sạn Biển Xanh', distanceMeters: 3_400, estimateId: null },
+          paperDeliveryFeeVnd: 15_000,
+          paperRentVnd: 420_000,
+          adjustmentReason: 'Khách quen',
+          payment: { rentVnd: 420_000, method: 'CASH', foreignCash: null },
+        }),
+      ).expect(201)
+    ).body as Contract;
+    const rentLine = () =>
+      prisma.priceAdjustment.findFirstOrThrow({
+        where: { contractId: contract.id, line: 'RENT' },
+        select: { id: true, createdAt: true, reason: true },
+      });
+    const rent = await rentLine();
+    const cheaper = (
+      await correct(contract.id, correctionOf(contract, { paperDeliveryFeeVnd: 10_000 })).expect(
+        200,
+      )
+    ).body as Contract;
+    expect(await rentLine()).toEqual(rent);
+    const reworded = (
+      await correct(
+        contract.id,
+        correctionOf(cheaper, { adjustmentReason: 'Khách quen, ở lâu' }),
+      ).expect(200)
+    ).body as Contract;
+    expect(await rentLine()).toEqual({ ...rent, reason: 'Khách quen, ở lâu' });
+    expect(reworded.adjustments.map((line) => [line.line, line.amountVnd]).sort()).toEqual([
+      ['DELIVERY', 5_000],
+      ['RENT', 30_000],
+    ]);
+  });
+
+  it('shares foreign cash over the delivery fee and the rent it paid', async () => {
+    const contract = (
+      await create(
+        contractOf(vehicle(1), 380, 383, {
+          delivery: { address: 'Khách sạn Biển Xanh', distanceMeters: 3_400, estimateId: null },
+          paperDeliveryFeeVnd: 15_000,
+          payment: {
+            rentVnd: 450_000,
+            method: 'CASH',
+            foreignCash: { currency: 'USD', amount: 20 },
+          },
+        }),
+      ).expect(201)
+    ).body as Contract;
+    const parts = contract.payments.map((payment) => payment.foreignCash);
+    expect(parts).toHaveLength(2);
+    expect(parts.every((part) => part?.currency === 'USD')).toBe(true);
+    expect(parts.reduce((sum, part) => sum + Math.round((part?.amount ?? 0) * 100), 0)).toBe(2_000);
+  });
+
   it("refuses a correction made on a contract changed since it was read, and keeps an extension's line", async () => {
     const contract = (await create(contractOf(vehicle(0), 340, 343)).expect(201)).body as Contract;
     const extended = (

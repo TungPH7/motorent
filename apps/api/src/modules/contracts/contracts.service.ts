@@ -12,6 +12,7 @@ import {
   type RecordPaymentRequest,
   type UpdateContractRequest,
 } from '@motorent/contracts/contracts';
+import { splitForeignCash } from '@motorent/contracts/cash';
 import { deliveryFee } from '@motorent/contracts/delivery-fee';
 import { holdDurationMinutes } from '@motorent/contracts/holds';
 import { addCalendarDays, shopDayStart } from '@motorent/contracts/shop-time';
@@ -211,6 +212,33 @@ export class ContractsService {
         if (input.payment.rentVnd > input.paperRentVnd) throw paymentTooHigh();
 
         const foreign = input.payment.foreignCash;
+        const lines = [
+          ...(input.paperDeliveryFeeVnd > 0
+            ? [{ category: 'DELIVERY' as const, amountVnd: input.paperDeliveryFeeVnd }]
+            : []),
+          ...(input.payment.rentVnd > 0
+            ? [{ category: 'RENT' as const, amountVnd: input.payment.rentVnd }]
+            : []),
+        ];
+        // Foreign cash pays the delivery fee and the rent together: each line carries its share.
+        const foreignParts =
+          foreign === null
+            ? []
+            : splitForeignCash(
+                foreign.amount,
+                lines.map((line) => line.amountVnd),
+              );
+        const handoverPayments = lines.map((line, index) => {
+          const part = foreignParts[index] ?? 0;
+          return {
+            ...line,
+            method: input.payment.method,
+            foreignCurrency: foreign === null || part === 0 ? null : foreign.currency,
+            foreignAmount: foreign === null || part === 0 ? null : part,
+            receivedById: actorId,
+            receivedAt: now,
+          };
+        });
         const created = await tx.contract.create({
           data: {
             requestId: input.requestId,
@@ -249,28 +277,7 @@ export class ContractsService {
                 createdById: actorId,
               })),
             },
-            payments: {
-              create: [
-                ...(input.paperDeliveryFeeVnd > 0
-                  ? [{ category: 'DELIVERY' as const, amountVnd: input.paperDeliveryFeeVnd }]
-                  : []),
-                ...(input.payment.rentVnd > 0
-                  ? [
-                      {
-                        category: 'RENT' as const,
-                        amountVnd: input.payment.rentVnd,
-                        foreignCurrency: foreign?.currency ?? null,
-                        foreignAmount: foreign?.amount ?? null,
-                      },
-                    ]
-                  : []),
-              ].map((payment) => ({
-                ...payment,
-                method: input.payment.method,
-                receivedById: actorId,
-                receivedAt: now,
-              })),
-            },
+            payments: { create: handoverPayments },
             deposits:
               input.deposit.amountVnd > 0
                 ? {
@@ -465,8 +472,9 @@ export class ContractsService {
   }
 
   /**
-   * The handover's discount and surcharge lines follow corrected paper amounts. Lines that stay the
-   * same are kept, so who gave a discount and when stays on record (§6.3.2: the owner's list).
+   * The handover's discount and surcharge lines follow corrected paper amounts. A line the
+   * correction leaves as it was (same line, kind and amount) keeps who gave it and when, and only
+   * takes the new reason; the others go, and new ones are the corrector's (§6.3.2: the owner's list).
    */
   private async correctHandoverAdjustments(
     tx: Prisma.TransactionClient,
@@ -479,22 +487,42 @@ export class ContractsService {
       extensionId: null,
       line: { in: ['RENT' as const, 'DELIVERY' as const] },
     };
-    const saved = await tx.priceAdjustment.findMany({ where });
-    const keyOf = (line: { line: string; kind: string; amountVnd: number; reason: string }) =>
-      `${line.line}:${line.kind}:${line.amountVnd.toString()}:${line.reason}`;
-    const before = saved.map(keyOf).sort();
-    const after = next.lines.map((line) => keyOf({ ...line, reason: next.reason })).sort();
-    if (before.length === after.length && before.every((key, index) => key === after[index]))
-      return;
-    await tx.priceAdjustment.deleteMany({ where });
-    await tx.priceAdjustment.createMany({
-      data: next.lines.map((line) => ({
-        ...line,
-        contractId,
-        reason: next.reason,
-        createdById: actorId,
-      })),
-    });
+    const saved = await tx.priceAdjustment.findMany({ where, orderBy: { id: 'asc' } });
+    const keyOf = (line: { line: string; kind: string; amountVnd: number }) =>
+      `${line.line}:${line.kind}:${line.amountVnd.toString()}`;
+    const unmatched = [...saved];
+    const created: PriceAdjustment[] = [];
+    const reworded: string[] = [];
+    for (const line of next.lines) {
+      const at = unmatched.findIndex((row) => keyOf(row) === keyOf(line));
+      if (at === -1) {
+        created.push(line);
+        continue;
+      }
+      const [kept] = unmatched.splice(at, 1);
+      if (kept !== undefined && kept.reason !== next.reason) reworded.push(kept.id);
+    }
+    if (unmatched.length > 0) {
+      await tx.priceAdjustment.deleteMany({
+        where: { id: { in: unmatched.map((row) => row.id) } },
+      });
+    }
+    if (reworded.length > 0) {
+      await tx.priceAdjustment.updateMany({
+        where: { id: { in: reworded } },
+        data: { reason: next.reason },
+      });
+    }
+    if (created.length > 0) {
+      await tx.priceAdjustment.createMany({
+        data: created.map((line) => ({
+          ...line,
+          contractId,
+          reason: next.reason,
+          createdById: actorId,
+        })),
+      });
+    }
   }
 
   /** The deposit taken at handover, corrected; one forgotten then (0) is taken now. */

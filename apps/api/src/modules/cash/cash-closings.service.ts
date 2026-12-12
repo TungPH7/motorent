@@ -34,6 +34,7 @@ export interface CashActor {
 const CLOSING_INCLUDE = {
   user: { select: { id: true, displayName: true } },
   confirmedBy: { select: { id: true, displayName: true } },
+  closedBy: { select: { id: true, displayName: true } },
 } satisfies Prisma.CashClosingInclude;
 type ClosingRow = Prisma.CashClosingGetPayload<{ include: typeof CLOSING_INCLUDE }>;
 
@@ -52,8 +53,10 @@ function toClosing(row: ClosingRow): CashClosing {
       expectedVnd: row.expectedVnd,
       foreignCash: row.foreignCash as unknown as ForeignCash[],
     },
+    receivedFromOwnerVnd: row.receivedFromOwnerVnd,
     countedVnd: row.countedVnd,
     differenceVnd: row.differenceVnd,
+    closedBy: row.closedBy,
     note: row.note,
     submittedAt: row.submittedAt.toISOString(),
     confirmedBy: row.confirmedBy,
@@ -115,52 +118,61 @@ export class CashClosingsService {
   }
 
   /**
-   * Closes the person's drawer at now. The figures they saw must still hold, a count off them
-   * needs a note, and the same request again is the same closing.
+   * Closes a drawer at now: one's own, or, for the owner, that of someone who cannot (gone, away).
+   * The figures seen must still hold; the drawer holds them plus the cash the owner handed over,
+   * a count off that needs a note, and the same request again is the same closing.
    */
   submit(
     actor: CashActor,
     input: SubmitCashClosingRequest,
   ): Promise<{ created: boolean; closing: CashClosing }> {
     return this.prisma.$transaction(async (tx) => {
+      const userId = input.userId ?? actor.id;
+      if (userId !== actor.id && actor.role !== 'OWNER') throw forbidden();
       // One closing of a person at a time: lock their user row.
-      await tx.$queryRaw(Prisma.sql`SELECT id FROM users WHERE id = ${actor.id} FOR UPDATE`);
+      const found = await tx.$queryRaw<{ id: string }[]>(
+        Prisma.sql`SELECT id FROM users WHERE id = ${userId} FOR UPDATE`,
+      );
+      if (found.length === 0) throw notFound('No such user.');
       const saved = await tx.cashClosing.findUnique({
         where: { requestId: input.requestId },
         include: CLOSING_INCLUDE,
       });
       if (saved !== null) {
-        if (saved.userId !== actor.id) throw forbidden();
+        if (saved.closedById !== actor.id) throw forbidden();
         return { created: false, closing: toClosing(saved) };
       }
       const now = this.clock.now();
-      const period = await this.openPeriod(tx, actor.id, now);
+      const period = await this.openPeriod(tx, userId, now);
       if (period.figures.expectedVnd !== input.expectedVnd) {
         throw new ConflictException({
           code: ERROR_CODES.CASH_CHANGED,
           message: 'The drawer moved since it was read.',
         });
       }
-      if (closingNeedsNote(input.expectedVnd, input.countedVnd, input.note)) {
+      const heldVnd = input.expectedVnd + input.receivedFromOwnerVnd;
+      if (closingNeedsNote(heldVnd, input.countedVnd, input.note)) {
         throw new UnprocessableEntityException({
           code: ERROR_CODES.CASH_NOTE_REQUIRED,
           message: 'A count off the expected figure needs a note.',
           errors: [{ field: 'note', message: ERROR_CODES.CASH_NOTE_REQUIRED }],
         });
       }
+      // The owner hands their own drawer to themselves, and counts one they close for someone.
       const owner = actor.role === 'OWNER';
       const row = await tx.cashClosing.create({
         data: {
           requestId: input.requestId,
-          userId: actor.id,
+          userId,
+          closedById: actor.id,
           fromAt: period.from === null ? null : new Date(period.from),
           untilAt: now,
           ...figureColumns(period.figures),
+          receivedFromOwnerVnd: input.receivedFromOwnerVnd,
           countedVnd: input.countedVnd,
-          differenceVnd: input.countedVnd - input.expectedVnd,
+          differenceVnd: input.countedVnd - heldVnd,
           note: input.note,
           submittedAt: now,
-          // The owner hands their drawer to themselves.
           ...(owner ? { confirmedById: actor.id, confirmedAt: now } : {}),
         },
         include: CLOSING_INCLUDE,

@@ -89,6 +89,31 @@ describe('Cash closings (e2e)', () => {
       }).expect(201)
     ).body as CashClosing;
   };
+  /** The bike back now, everything in order unless `extra` says otherwise. */
+  const returnBike = (agent: Agent, contract: Contract, extra: object = {}) =>
+    agent
+      .post(`/api/v1/contracts/${contract.id}/return`)
+      .set(csrf)
+      .send({
+        requestId: randomUUID(),
+        returnedAt: iso(minuteNow()),
+        odometerKm: 1_300,
+        fuelPercent: 100,
+        itemsBack: { helmets: 1, raincoats: 0, registrationCopy: true },
+        condition: '',
+        pickup: null,
+        paperPickupFeeVnd: 0,
+        paperLateFeeVnd: 0,
+        adjustmentReason: '',
+        feeItems: [],
+        damages: [],
+        rentRefund: null,
+        depositRefundMethod: 'CASH',
+        payment: { method: 'CASH', foreignCash: null },
+        note: '',
+        ...extra,
+      })
+      .expect(201);
   const userIdOf = async (username: string) =>
     (await prisma.user.findUniqueOrThrow({ where: { username } })).id;
 
@@ -99,7 +124,7 @@ describe('Cash closings (e2e)', () => {
     owner = await loginAgent(app, 'chu', 'owner-password-1');
     fleet = await seedFleet(
       prisma,
-      Array.from({ length: 8 }, (_, index) => `43K1-100.0${index.toString()}`),
+      Array.from({ length: 12 }, (_, index) => `43K1-100.${index.toString().padStart(2, '0')}`),
     );
     await prisma.customer.update({
       where: { id: fleet.customerId },
@@ -265,5 +290,69 @@ describe('Cash closings (e2e)', () => {
     expect(period.figures.cashPaymentsVnd).toBe(-50_000);
     expect(period.figures.depositsRefundedVnd).toBe(DEPOSIT_VND);
     expect(period.figures.expectedVnd).toBe(-50_000 - DEPOSIT_VND);
+  });
+
+  it('balances a refund paid from cash the owner handed over', async () => {
+    const { agent, contract } = await staffWithRental('kha');
+    await closeAt(agent);
+    await returnBike(agent, contract);
+    const period = await current(agent);
+    expect(period.figures.expectedVnd).toBe(-DEPOSIT_VND);
+    const closing = { expectedVnd: -DEPOSIT_VND, countedVnd: 0, note: '' };
+    const short = await submit(agent, { requestId: randomUUID(), ...closing }).expect(422);
+    expect(problem(short.text).code).toBe('CASH_NOTE_REQUIRED');
+    const balanced = (
+      await submit(agent, {
+        requestId: randomUUID(),
+        ...closing,
+        receivedFromOwnerVnd: DEPOSIT_VND,
+      }).expect(201)
+    ).body as CashClosing;
+    expect(balanced).toMatchObject({ receivedFromOwnerVnd: DEPOSIT_VND, differenceVnd: 0 });
+  });
+
+  it('counts foreign cash paying several return charges as foreign cash only', async () => {
+    const { agent, contract } = await staffWithRental('vinh');
+    await closeAt(agent);
+    // The deposit covers 2.000.000 đ of the lamp; the rest of it and the mirror come to 400.000 đ.
+    await returnBike(agent, contract, {
+      damages: [
+        { description: 'Vỡ đèn', amountVnd: DEPOSIT_VND + 100_000 },
+        { description: 'Gãy gương', amountVnd: 300_000 },
+      ],
+      payment: { method: 'CASH', foreignCash: { currency: 'USD', amount: 20 } },
+    });
+    const { figures } = await current(agent);
+    expect(figures.cashPaymentsVnd).toBe(0);
+    expect(figures.foreignCash).toEqual([
+      { currency: 'USD', amount: '20.00', countedAsVnd: 400_000 },
+    ]);
+  });
+
+  it("lets the owner close the drawer of someone gone, and staff no one else's", async () => {
+    const { agent } = await staffWithRental('nghia');
+    const goneId = await userIdOf('nghia');
+    const ownerId = await userIdOf('chu');
+    await submit(agent, {
+      requestId: randomUUID(),
+      expectedVnd: 0,
+      countedVnd: 0,
+      note: '',
+      userId: ownerId,
+    }).expect(403);
+    const period = await current(owner, goneId);
+    const closing = (
+      await submit(owner, {
+        requestId: randomUUID(),
+        expectedVnd: period.figures.expectedVnd,
+        countedVnd: period.figures.expectedVnd,
+        note: '',
+        userId: goneId,
+      }).expect(201)
+    ).body as CashClosing;
+    expect(closing.user.id).toBe(goneId);
+    expect(closing.closedBy.id).toBe(ownerId);
+    expect(closing.confirmedAt).not.toBeNull();
+    expect((await current(agent)).figures.expectedVnd).toBe(0);
   });
 });

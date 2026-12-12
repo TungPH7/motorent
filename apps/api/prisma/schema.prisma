@@ -41,6 +41,7 @@ model User {
   returns           ContractReturn[]
   cashClosings      CashClosing[]          @relation("CashClosingUser")
   confirmedClosings CashClosing[]          @relation("CashClosingConfirmer")
+  countedClosings   CashClosing[]          @relation("CashClosingCloser")
   contractBooks     ContractBook[]         @relation("ContractBookCreator")
   voidedNumbers     VoidedPaperNumber[]    @relation("PaperNumberVoider")
   acknowledgements  AlertAcknowledgement[] @relation("AlertAcknowledger")
@@ -637,27 +638,33 @@ model ContractReturn {
 /// A person's drawer counted and handed in (§6.3.4): every cash movement of theirs after their
 /// previous closing, up to `untilAt`. The figures are kept as they were at the closing.
 model CashClosing {
-  id                  String    @id @default(cuid())
+  id                   String    @id @default(cuid())
   /// The form's own id for the closing: sent again after a lost answer, it finds this closing.
-  requestId           String    @unique @map("request_id") @db.Uuid
-  userId              String    @map("user_id")
-  user                User      @relation("CashClosingUser", fields: [userId], references: [id], onDelete: Restrict)
+  requestId            String    @unique @map("request_id") @db.Uuid
+  userId               String    @map("user_id")
+  user                 User      @relation("CashClosingUser", fields: [userId], references: [id], onDelete: Restrict)
   /// The end of the person's previous closing; null for their first.
-  fromAt              DateTime? @map("from_at")
-  untilAt             DateTime  @map("until_at")
-  cashPaymentsVnd     Int       @map("cash_payments_vnd")
-  depositsReceivedVnd Int       @map("deposits_received_vnd")
-  depositsRefundedVnd Int       @map("deposits_refunded_vnd")
-  expectedVnd         Int       @map("expected_vnd")
+  fromAt               DateTime? @map("from_at")
+  untilAt              DateTime  @map("until_at")
+  cashPaymentsVnd      Int       @map("cash_payments_vnd")
+  depositsReceivedVnd  Int       @map("deposits_received_vnd")
+  depositsRefundedVnd  Int       @map("deposits_refunded_vnd")
+  expectedVnd          Int       @map("expected_vnd")
   /// Foreign cash counted apart: [{ currency, amount, countedAsVnd }].
-  foreignCash         Json      @map("foreign_cash")
-  countedVnd          Int       @map("counted_vnd")
-  differenceVnd       Int       @map("difference_vnd")
-  note                String    @default("")
-  submittedAt         DateTime  @map("submitted_at")
-  confirmedById       String?   @map("confirmed_by_id")
-  confirmedBy         User?     @relation("CashClosingConfirmer", fields: [confirmedById], references: [id], onDelete: Restrict)
-  confirmedAt         DateTime? @map("confirmed_at")
+  foreignCash          Json      @map("foreign_cash")
+  /// Cash the owner handed the person in the period (change for refunds).
+  receivedFromOwnerVnd Int       @default(0) @map("received_from_owner_vnd")
+  countedVnd           Int       @map("counted_vnd")
+  /// Counted less (expected plus what the owner handed over).
+  differenceVnd        Int       @map("difference_vnd")
+  note                 String    @default("")
+  /// Who counted: the person, or the owner closing for someone gone.
+  closedById           String    @map("closed_by_id")
+  closedBy             User      @relation("CashClosingCloser", fields: [closedById], references: [id], onDelete: Restrict)
+  submittedAt          DateTime  @map("submitted_at")
+  confirmedById        String?   @map("confirmed_by_id")
+  confirmedBy          User?     @relation("CashClosingConfirmer", fields: [confirmedById], references: [id], onDelete: Restrict)
+  confirmedAt          DateTime? @map("confirmed_at")
 
   @@index([userId, untilAt])
   @@index([confirmedAt])

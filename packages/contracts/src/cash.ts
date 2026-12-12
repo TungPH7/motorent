@@ -104,6 +104,28 @@ export function cashExpectation(
   };
 }
 
+/**
+ * Foreign cash that pays several lines at once (a delivery fee and the rent, the charges of a
+ * return), shared out by each line's VND to the cent; the cents left go to the largest shares.
+ * Each line then carries its own part, so the drawer counts all of it as foreign cash.
+ */
+export function splitForeignCash(amount: number, lineVnds: readonly number[]): number[] {
+  const cents = Math.round(amount * CENTS_PER_UNIT);
+  const total = lineVnds.reduce((sum, vnd) => sum + Math.max(vnd, 0), 0);
+  if (total === 0) return lineVnds.map((_, index) => (index === 0 ? amount : 0));
+  const shares = lineVnds.map((vnd, index) => {
+    const exact = (cents * Math.max(vnd, 0)) / total;
+    return { index, cents: Math.floor(exact), rest: exact - Math.floor(exact) };
+  });
+  let left = cents - shares.reduce((sum, share) => sum + share.cents, 0);
+  for (const share of [...shares].sort((a, b) => b.rest - a.rest || a.index - b.index)) {
+    if (left === 0) break;
+    share.cents += 1;
+    left -= 1;
+  }
+  return shares.map((share) => share.cents / CENTS_PER_UNIT);
+}
+
 /** A count that differs from what was expected needs a word on why. */
 export function closingNeedsNote(expectedVnd: number, countedVnd: number, note: string): boolean {
   return countedVnd !== expectedVnd && note.trim() === '';
@@ -117,7 +139,14 @@ export const submitCashClosingRequestSchema = z.strictObject({
   /** What the person saw expected: a different figure now means the drawer moved meanwhile. */
   expectedVnd: signedVndSchema,
   countedVnd: vndSchema,
+  /**
+   * Cash the owner handed the person in the period (change for refunds): the drawer holds it on
+   * top of what was expected.
+   */
+  receivedFromOwnerVnd: vndSchema.default(0),
   note: z.string().trim().max(CASH_NOTE_MAX_LENGTH),
+  /** The owner closes the drawer of someone who cannot (gone, or away); none: one's own. */
+  userId: entityIdSchema.optional(),
 });
 export type SubmitCashClosingRequest = z.infer<typeof submitCashClosingRequestSchema>;
 
@@ -178,8 +207,12 @@ export const cashClosingSchema = z.object({
   from: timestampSchema.nullable(),
   until: timestampSchema,
   figures: cashFiguresSchema,
+  receivedFromOwnerVnd: vndSchema,
   countedVnd: vndSchema,
+  /** Counted less (expected plus what the owner handed over). */
   differenceVnd: signedVndSchema,
+  /** Who counted: the person, or the owner closing for them. */
+  closedBy: personRefSchema,
   note: z.string(),
   submittedAt: timestampSchema,
   confirmedBy: personRefSchema.nullable(),
