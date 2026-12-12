@@ -20,17 +20,19 @@ enum Role {
 
 /// An A2 account. `passwordHash` is argon2 and never leaves the api.
 model User {
-  id           String     @id @default(cuid())
-  username     String     @unique
-  displayName  String     @map("display_name")
-  passwordHash String     @map("password_hash")
+  id           String             @id @default(cuid())
+  username     String             @unique
+  displayName  String             @map("display_name")
+  passwordHash String             @map("password_hash")
   role         Role
-  isActive     Boolean    @default(true) @map("is_active")
-  lastLoginAt  DateTime?  @map("last_login_at")
+  isActive     Boolean            @default(true) @map("is_active")
+  lastLoginAt  DateTime?          @map("last_login_at")
   sessions     Session[]
   auditLogs    AuditLog[]
-  createdAt    DateTime   @default(now()) @map("created_at")
-  updatedAt    DateTime   @updatedAt @map("updated_at")
+  holds        Hold[]
+  estimates    DeliveryEstimate[]
+  createdAt    DateTime           @default(now()) @map("created_at")
+  updatedAt    DateTime           @updatedAt @map("updated_at")
 
   @@map("users")
 }
@@ -98,13 +100,14 @@ enum PurchaseCondition {
 
 /// A shop location; in Phase 1 also the pick-up point deliveries are measured from.
 model Location {
-  id        String    @id @default(cuid())
+  id        String             @id @default(cuid())
   name      String
   address   String
-  isActive  Boolean   @default(true) @map("is_active")
+  isActive  Boolean            @default(true) @map("is_active")
   vehicles  Vehicle[]
-  createdAt DateTime  @default(now()) @map("created_at")
-  updatedAt DateTime  @updatedAt @map("updated_at")
+  estimates DeliveryEstimate[]
+  createdAt DateTime           @default(now()) @map("created_at")
+  updatedAt DateTime           @updatedAt @map("updated_at")
 
   @@map("locations")
 }
@@ -151,6 +154,7 @@ model Vehicle {
   odometerKm        Int               @map("odometer_km")
   technicalStatus   TechnicalStatus   @default(AVAILABLE) @map("technical_status")
   isActive          Boolean           @default(true) @map("is_active")
+  holds             Hold[]
   createdAt         DateTime          @default(now()) @map("created_at")
   updatedAt         DateTime          @updatedAt @map("updated_at")
 
@@ -185,4 +189,104 @@ model ShopSettings {
   updatedAt           DateTime @updatedAt @map("updated_at")
 
   @@map("shop_settings")
+}
+
+// --- Customers, holds and the vehicle calendar (Phase 1a plan 3, spec §6.3.1) ---
+
+enum DocumentType {
+  PASSPORT
+  NATIONAL_ID
+}
+
+enum HoldStatus {
+  HELD
+  CONVERTED
+  CANCELLED
+}
+
+/// A renter. Only the name and phone are needed to hold a bike; the contract asks for the rest.
+model Customer {
+  id               String        @id @default(cuid())
+  fullName         String        @map("full_name")
+  phone            String
+  /// Digits of the phone only, for search: "+84 905 123 456" is "84905123456".
+  phoneKey         String        @map("phone_key")
+  phoneHasWhatsApp Boolean       @default(false) @map("phone_has_whatsapp")
+  /// ISO 3166-1 alpha-2.
+  nationality      String?
+  documentType     DocumentType? @map("document_type")
+  documentNumber   String?       @map("document_number")
+  /// Letters and digits of the document number only: "b 123-4567" and "B1234567" are one document.
+  documentKey      String?       @map("document_key")
+  hotel            String        @default("")
+  emergencyContact String        @default("") @map("emergency_contact")
+  drivers          Driver[]
+  holds            Hold[]
+  createdAt        DateTime      @default(now()) @map("created_at")
+  updatedAt        DateTime      @updatedAt @map("updated_at")
+
+  // Postgres treats NULLs as distinct, so many customers may have no document yet.
+  @@unique([documentType, documentKey])
+  @@index([phoneKey])
+  @@index([updatedAt])
+  @@map("customers")
+}
+
+/// Who rides the bike, which need not be the renter. Licence photos come with S3 in plan 4.
+model Driver {
+  id              String       @id @default(cuid())
+  customerId      String       @map("customer_id")
+  customer        Customer     @relation(fields: [customerId], references: [id], onDelete: Restrict)
+  fullName        String       @map("full_name")
+  licenseClass    LicenseClass @map("license_class")
+  licenseNumber   String?      @map("license_number")
+  licenseIssuedOn DateTime?    @map("license_issued_on") @db.Date
+  createdAt       DateTime     @default(now()) @map("created_at")
+  updatedAt       DateTime     @updatedAt @map("updated_at")
+
+  @@index([customerId])
+  @@map("drivers")
+}
+
+/// A bike kept for a guest over a stretch of time, made by staff (no online booking).
+model Hold {
+  id                     String     @id @default(cuid())
+  vehicleId              String     @map("vehicle_id")
+  vehicle                Vehicle    @relation(fields: [vehicleId], references: [id], onDelete: Restrict)
+  customerId             String     @map("customer_id")
+  customer               Customer   @relation(fields: [customerId], references: [id], onDelete: Restrict)
+  createdById            String     @map("created_by_id")
+  createdBy              User       @relation(fields: [createdById], references: [id], onDelete: Restrict)
+  pickupAt               DateTime   @map("pickup_at")
+  returnAt               DateTime   @map("return_at")
+  deliveryAddress        String?    @map("delivery_address")
+  /// The distance the delivery fee is charged on.
+  deliveryDistanceMeters Int?       @map("delivery_distance_meters")
+  /// The distance service's answer; differs from the one above when staff typed over it.
+  routedDistanceMeters   Int?       @map("routed_distance_meters")
+  note                   String     @default("")
+  status                 HoldStatus @default(HELD)
+  cancelReason           String?    @map("cancel_reason")
+  cancelledAt            DateTime?  @map("cancelled_at")
+  createdAt              DateTime   @default(now()) @map("created_at")
+  updatedAt              DateTime   @updatedAt @map("updated_at")
+
+  @@index([vehicleId, pickupAt])
+  @@index([status, pickupAt])
+  @@index([customerId])
+  @@map("holds")
+}
+
+/// A road distance the service gave for one address, kept so a hold can cite it.
+model DeliveryEstimate {
+  id             String   @id @default(cuid())
+  locationId     String   @map("location_id")
+  location       Location @relation(fields: [locationId], references: [id], onDelete: Restrict)
+  address        String
+  distanceMeters Int      @map("distance_meters")
+  createdById    String   @map("created_by_id")
+  createdBy      User     @relation(fields: [createdById], references: [id], onDelete: Restrict)
+  createdAt      DateTime @default(now()) @map("created_at")
+
+  @@map("delivery_estimates")
 }

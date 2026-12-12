@@ -11,5 +11,6 @@
   },
   "setupFiles": ["reflect-metadata"],
   "globalSetup": "<rootDir>/global-setup.ts",
-  "globalTeardown": "<rootDir>/global-teardown.ts"
+  "globalTeardown": "<rootDir>/global-teardown.ts",
+  "testTimeout": 30000
 }

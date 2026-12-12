@@ -42,6 +42,25 @@ describe('CaslAbilityFactory', () => {
     expect(ability.can(Action.Read, 'User')).toBe(false);
   });
 
+  it('lets staff take enquiries: customers, drivers, holds and delivery distances', () => {
+    const ability = factory.createForUser(user('STAFF'));
+    for (const subject of ['Customer', 'Driver', 'Hold'] as const) {
+      expect(ability.can(Action.Read, subject)).toBe(true);
+      expect(ability.can(Action.Create, subject)).toBe(true);
+      expect(ability.can(Action.Update, subject)).toBe(true);
+      expect(ability.can(Action.Delete, subject)).toBe(false);
+    }
+    expect(ability.can(Action.Create, 'DeliveryEstimate')).toBe(true);
+    expect(ability.can(Action.Update, 'BikeModel')).toBe(false);
+  });
+
+  it('gives a role other than owner and staff no rights at all', () => {
+    const ability = factory.createForUser({ ...user('STAFF'), role: 'WRITER' as AuthUser['role'] });
+    expect(ability.can(Action.Read, 'Vehicle')).toBe(false);
+    expect(ability.can(Action.Create, 'Hold')).toBe(false);
+    expect(ability.can(Action.Update, 'VehicleTechnicalStatus')).toBe(false);
+  });
+
   it('lets the owner manage the fleet and shop settings', () => {
     const ability = factory.createForUser(user('OWNER'));
     expect(ability.can(Action.Update, 'BikeModel')).toBe(true);

@@ -46,15 +46,22 @@ async function createIsolatedDatabase(): Promise<string> {
   return url.toString();
 }
 
+/** A provider swapped for a stand-in, e.g. the distance service, which must not call Google. */
+export interface ProviderOverride {
+  provide: unknown;
+  useValue: unknown;
+}
+
 /**
  * Builds the app exactly as main.ts does (minus the Pino logger swap), on a database of its own.
- * `beforeInit` runs after configureApp, e.g. to mount Swagger.
+ * `beforeInit` runs after configureApp, e.g. to mount Swagger; `overrides` replace providers.
  */
 export async function createTestApp(
   beforeInit?: (app: NestExpressApplication) => void,
+  overrides: readonly ProviderOverride[] = [],
 ): Promise<NestExpressApplication> {
   const databaseUrl = await createIsolatedDatabase();
-  const moduleRef = await Test.createTestingModule({ imports: [AppModule] })
+  let builder = Test.createTestingModule({ imports: [AppModule] })
     .overrideProvider(PrismaService)
     .useFactory({
       factory: (config: ConfigService) =>
@@ -63,8 +70,11 @@ export async function createTestApp(
             key === 'DATABASE_URL' ? databaseUrl : config.getOrThrow(key),
         } as ConfigService),
       inject: [ConfigService],
-    })
-    .compile();
+    });
+  for (const override of overrides) {
+    builder = builder.overrideProvider(override.provide).useValue(override.useValue);
+  }
+  const moduleRef = await builder.compile();
   const app = moduleRef.createNestApplication<NestExpressApplication>();
   configureApp(app);
   beforeInit?.(app);

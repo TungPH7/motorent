@@ -3,7 +3,8 @@ import type {
   BikeModel as BikeModelRow,
   Vehicle as VehicleRow,
 } from '../../generated/prisma/client';
-import { assertActiveReferences, fromCalendarDate, toBikeModel, toVehicle } from './fleet.rules';
+import { fromCalendarDate } from '../../common/lib/calendar-date';
+import { assertActiveReferences, toBikeModel, toVehicle } from './fleet.rules';
 
 const active = { isActive: true };
 const retired = { isActive: false };

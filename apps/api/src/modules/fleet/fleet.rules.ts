@@ -2,6 +2,7 @@ import { ConflictException, UnprocessableEntityException } from '@nestjs/common'
 import { ERROR_CODES } from '@motorent/contracts/errors';
 import type { BikeModel, Vehicle } from '@motorent/contracts/fleet';
 import { notFound } from '../../common/errors/http-errors';
+import { toCalendarDate } from '../../common/lib/calendar-date';
 import type {
   BikeModel as BikeModelRow,
   Vehicle as VehicleRow,
@@ -9,15 +10,6 @@ import type {
 
 interface Reference {
   isActive: boolean;
-}
-
-/** A `YYYY-MM-DD` day as the Date Prisma stores in a `@db.Date` column (UTC midnight). */
-export function fromCalendarDate(value: string): Date {
-  return new Date(`${value}T00:00:00.000Z`);
-}
-
-export function toCalendarDate(value: Date): string {
-  return value.toISOString().slice(0, 10);
 }
 
 /** The model and the location a vehicle points at must exist. */
