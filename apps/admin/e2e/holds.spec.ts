@@ -21,6 +21,9 @@ function shopDay(days: number): string {
   );
 }
 
+/** 09:00 shop time as the list shows it: "09:00", or "9:00" where the browser's locale data drops the zero; never London's "2:00". */
+const NINE_AM = /(?<!\d)0?9:00/;
+
 const escapeRegExp = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 const vnd = (text: string | null) => Number((text ?? '').replace(/\D/g, ''));
 
@@ -123,7 +126,7 @@ test('owner holds a bike with delivery, accepts a clash, and cancels from the ca
   await page.getByRole('button', { name: 'Giữ xe', exact: true }).click();
   await expect(page).toHaveURL(/\/holds$/);
   const annaHold = page.getByRole('link', { name: new RegExp(escapeRegExp(anna)) });
-  await expect(annaHold).toContainText('09:00');
+  await expect(annaHold).toContainText(NINE_AM);
   await expect(annaHold).toContainText('Giao xe');
 
   // A second guest on the same bike at the same time: staff see whose hold it clashes with.
@@ -177,7 +180,7 @@ test.describe('on a laptop set to London time', () => {
     await page.getByRole('button', { name: 'Giữ xe', exact: true }).click();
     await expect(page).toHaveURL(/\/holds$/);
     const hold = page.getByRole('link', { name: new RegExp(escapeRegExp(guest)) });
-    await expect(hold).toContainText('09:00');
+    await expect(hold).toContainText(NINE_AM);
     await hold.click();
     await expect(page.getByLabel('Giờ nhận', { exact: true })).toHaveValue(`${day}T09:00`);
   });
