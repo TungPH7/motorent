@@ -19,6 +19,16 @@ export const ERROR_CODES = {
   REFERENCE_INACTIVE: 'REFERENCE_INACTIVE',
   /** A model or location still has vehicles in use, so it cannot be retired. */
   IN_USE: 'IN_USE',
+  /** Another customer already has this document, however it was typed. */
+  CONFLICT_DOCUMENT_TAKEN: 'CONFLICT_DOCUMENT_TAKEN',
+  /** The bike is held over the same time (or in maintenance) and staff did not confirm. */
+  SCHEDULE_CONFLICT: 'SCHEDULE_CONFLICT',
+  /** A cancelled or converted hold cannot change any more. */
+  HOLD_CLOSED: 'HOLD_CLOSED',
+  /** The distance service is not set up, or did not answer. */
+  DISTANCE_UNAVAILABLE: 'DISTANCE_UNAVAILABLE',
+  /** The distance service found no road to the address. */
+  ADDRESS_NOT_FOUND: 'ADDRESS_NOT_FOUND',
   RATE_LIMITED: 'RATE_LIMITED',
   INTERNAL_ERROR: 'INTERNAL_ERROR',
 } as const;
