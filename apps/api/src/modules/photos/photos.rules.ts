@@ -16,6 +16,11 @@ export function isJpeg(bytes: Buffer): boolean {
 
 const PREFIX_BY_OWNER: Record<PhotoOwnerType, string> = {
   CONTRACT: 'contracts',
+  RETURN: 'returns',
+  // Both sides of a swap sit under the swap; the phone's id tells the photos apart.
+  SWAP_OLD: 'swaps',
+  SWAP_NEW: 'swaps',
+  EXTENSION: 'extensions',
   DRIVER: 'drivers',
   BIKE_MODEL: 'bike-models',
 };

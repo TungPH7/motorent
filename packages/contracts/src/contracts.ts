@@ -4,12 +4,12 @@ import { timestampSchema } from './dates.js';
 import { LICENSE_CLASSES, SPEC_LIMITS, licenseClassSchema, type LicenseClass } from './fleet.js';
 import { checkTimes, deliveryInputSchema, deliverySchema, holdDurationMinutes } from './holds.js';
 import { entityIdSchema } from './ids.js';
-import { roundToThousand, vndSchema } from './money.js';
+import { MAX_VND, roundToThousand, vndSchema } from './money.js';
 import { photoKindSchema } from './photos.js';
 import { MINUTES_PER_DAY, rentalPrice, type RatePlan } from './pricing.js';
 
-/** A contract under way. Plan 5 adds the return. */
-export const CONTRACT_STATUSES = ['ACTIVE'] as const;
+/** A rental under way, or one whose bike is back (its return record saved). */
+export const CONTRACT_STATUSES = ['ACTIVE', 'RETURNED'] as const;
 export type ContractStatus = (typeof CONTRACT_STATUSES)[number];
 export const contractStatusSchema = z.enum(CONTRACT_STATUSES);
 
@@ -18,15 +18,23 @@ export const PAYMENT_METHODS = ['CASH', 'TRANSFER'] as const;
 export type PaymentMethod = (typeof PAYMENT_METHODS)[number];
 export const paymentMethodSchema = z.enum(PAYMENT_METHODS);
 
-/** What a payment is for. Plan 5 adds late fees, damage and refunds. */
-export const PAYMENT_CATEGORIES = ['RENT', 'DELIVERY'] as const;
+/** What a payment is for (§6.3.1); a refund is a negative payment with its reason. */
+export const PAYMENT_CATEGORIES = ['RENT', 'DELIVERY', 'LATE_FEE', 'PICKUP', 'DAMAGE'] as const;
 export type PaymentCategory = (typeof PAYMENT_CATEGORIES)[number];
 export const paymentCategorySchema = z.enum(PAYMENT_CATEGORIES);
+
+/** How a payment came in: as staff take money, or taken from the guest's deposit at the return. */
+export const LEDGER_METHODS = ['CASH', 'TRANSFER', 'DEPOSIT'] as const;
+export type LedgerMethod = (typeof LEDGER_METHODS)[number];
+
+/** The deposit is kept apart from revenue: taken, partly kept for charges, given back (§6.3.1). */
+export const DEPOSIT_MOVEMENT_KINDS = ['RECEIVED', 'DEDUCTED', 'REFUNDED'] as const;
+export type DepositMovementKind = (typeof DEPOSIT_MOVEMENT_KINDS)[number];
 
 /** The paper below the listed price is a discount, above it a surcharge (§6.3.2). */
 export const ADJUSTMENT_KINDS = ['DISCOUNT', 'SURCHARGE'] as const;
 export type AdjustmentKind = (typeof ADJUSTMENT_KINDS)[number];
-export const ADJUSTMENT_LINES = ['RENT', 'DELIVERY'] as const;
+export const ADJUSTMENT_LINES = ['RENT', 'DELIVERY', 'LATE_FEE', 'PICKUP'] as const;
 export type AdjustmentLine = (typeof ADJUSTMENT_LINES)[number];
 
 /** What secures a rental; one kind for now (§6.3.1). */
@@ -314,6 +322,11 @@ export type CreateContractRequest = z.infer<typeof createContractRequestSchema>;
 
 /** What staff may correct after saving: nothing that moves the schedule or the money (§6.3.4). */
 export const updateContractRequestSchema = z.strictObject({
+  /** The paper amounts, mistyped at handover: the adjustments of the handover follow them. */
+  paperRentVnd: vndSchema,
+  paperDeliveryFeeVnd: vndSchema,
+  adjustmentReason: z.string().trim().max(200),
+  deposit: z.strictObject({ amountVnd: vndSchema, method: paymentMethodSchema }),
   paperNumber: paperNumberSchema,
   driverIds: driverIdsSchema,
   itemsGiven: itemsGivenSchema,
@@ -325,14 +338,31 @@ export const updateContractRequestSchema = z.strictObject({
 });
 export type UpdateContractRequest = z.infer<typeof updateContractRequestSchema>;
 
-/** A later payment, such as the next 30-day period of a long rental. */
-export const recordPaymentRequestSchema = z.strictObject({
-  category: z.literal('RENT'),
-  amountVnd: vndSchema.min(1),
-  method: paymentMethodSchema,
-  foreignCash: foreignCashSchema.nullable(),
-  note: noteSchema,
-});
+/**
+ * A later payment, such as the next 30-day period of a long rental; or money given back or a
+ * mistyped payment taken back, as a negative amount whose note is the reason (§6.3.1, §6.3.4).
+ */
+export const recordPaymentRequestSchema = z
+  .strictObject({
+    category: paymentCategorySchema,
+    amountVnd: z
+      .int()
+      .min(-MAX_VND)
+      .max(MAX_VND)
+      .refine((amount) => amount !== 0, { params: { key: 'notZero' } }),
+    method: paymentMethodSchema,
+    foreignCash: foreignCashSchema.nullable(),
+    note: noteSchema,
+  })
+  .superRefine((payment, ctx) => {
+    if (payment.amountVnd >= 0) return;
+    if (payment.note === '') {
+      ctx.addIssue({ code: 'custom', path: ['note'], params: { key: 'reasonRequired' } });
+    }
+    if (payment.foreignCash !== null) {
+      ctx.addIssue({ code: 'custom', path: ['foreignCash'], params: { key: 'foreignOnRefund' } });
+    }
+  });
 export type RecordPaymentRequest = z.infer<typeof recordPaymentRequestSchema>;
 
 /** How far a phone's clock may run ahead of the server's for a time "now" (a swap, a return). */
@@ -430,13 +460,66 @@ export const paymentSchema = z.object({
   id: entityIdSchema,
   category: paymentCategorySchema,
   amountVnd: z.int(),
-  method: paymentMethodSchema,
+  method: z.enum(LEDGER_METHODS),
   foreignCash: foreignCashSchema.nullable(),
   note: z.string(),
   receivedAt: timestampSchema,
   receivedBy: personRefSchema,
 });
 export type Payment = z.infer<typeof paymentSchema>;
+
+const missingKindsSchema = z.array(photoKindSchema);
+
+export const contractExtensionSchema = z.object({
+  id: entityIdSchema,
+  previousReturnAt: timestampSchema,
+  newReturnAt: timestampSchema,
+  listedExtraVnd: z.int(),
+  paperExtraVnd: z.int(),
+  note: z.string(),
+  createdBy: personRefSchema,
+  createdAt: timestampSchema,
+});
+export type ContractExtension = z.infer<typeof contractExtensionSchema>;
+
+const plateRefSchema = z.object({ id: entityIdSchema, plate: z.string() });
+
+export const vehicleSwapSchema = z.object({
+  id: entityIdSchema,
+  fromVehicle: plateRefSchema,
+  toVehicle: plateRefSchema,
+  swappedAt: timestampSchema,
+  fromOdometerKm: z.int(),
+  fromFuelPercent: z.int(),
+  toOdometerKm: z.int(),
+  toFuelPercent: z.int(),
+  reason: z.string(),
+  createdBy: personRefSchema,
+  createdAt: timestampSchema,
+  /** Required photos of the bike taken back, and of the bike handed over, not on the server yet. */
+  missingOldPhotoKinds: missingKindsSchema,
+  missingNewPhotoKinds: missingKindsSchema,
+});
+export type VehicleSwap = z.infer<typeof vehicleSwapSchema>;
+
+export const contractReturnSchema = z.object({
+  returnedAt: timestampSchema,
+  odometerKm: z.int(),
+  fuelPercent: z.int(),
+  itemsBack: itemsGivenSchema,
+  condition: z.string(),
+  pickup: deliverySchema.nullable(),
+  listedLateFeeVnd: z.int(),
+  paperLateFeeVnd: z.int(),
+  listedPickupFeeVnd: z.int(),
+  paperPickupFeeVnd: z.int(),
+  depositRefundVnd: z.int(),
+  depositRefundMethod: paymentMethodSchema,
+  createdBy: personRefSchema,
+  createdAt: timestampSchema,
+  missingPhotoKinds: missingKindsSchema,
+});
+export type ContractReturn = z.infer<typeof contractReturnSchema>;
 
 export const contractSchema = z.object({
   id: entityIdSchema,
@@ -467,6 +550,10 @@ export const contractSchema = z.object({
   listedDeliveryFeeVnd: z.int(),
   paperRentVnd: z.int(),
   paperDeliveryFeeVnd: z.int(),
+  /** The reason given for the handover's adjustments; '' when there are none. */
+  adjustmentReason: z.string(),
+  /** The model whose prices the rental keeps, even after a bike swap. */
+  pricedModelId: entityIdSchema,
   adjustments: z.array(
     z.object({
       line: z.enum(ADJUSTMENT_LINES),
@@ -475,8 +562,27 @@ export const contractSchema = z.object({
       reason: z.string(),
     }),
   ),
-  deposit: z.object({ amountVnd: z.int(), method: paymentMethodSchema }),
+  /** Taken at handover; `heldVnd` is what the shop still holds after deductions and refunds. */
+  deposit: z.object({ amountVnd: z.int(), method: paymentMethodSchema, heldVnd: z.int() }),
+  depositMovements: z.array(
+    z.object({
+      kind: z.enum(DEPOSIT_MOVEMENT_KINDS),
+      amountVnd: z.int(),
+      method: paymentMethodSchema,
+      at: timestampSchema,
+      by: personRefSchema,
+    }),
+  ),
   payments: z.array(paymentSchema),
+  /** Rent payments taken, less any given back. */
+  rentPaidVnd: z.int(),
+  /** Rent of the periods started by now (or by the return) not paid yet. */
+  rentOwingVnd: z.int(),
+  /** The odometer when the bike the guest has now was handed over. */
+  handoverOdometerKm: z.int(),
+  extensions: z.array(contractExtensionSchema),
+  swaps: z.array(vehicleSwapSchema),
+  return: contractReturnSchema.nullable(),
   itemsGiven: itemsGivenSchema,
   pickupOdometerKm: z.int(),
   fuelPercent: z.int(),

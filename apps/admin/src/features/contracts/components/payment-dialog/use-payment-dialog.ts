@@ -53,8 +53,8 @@ const paymentFormSchema = z
       ctx.addIssue({ code: 'custom', path: ['foreignAmount'], params: { key: 'required' } });
     }
   })
-  .transform((values) => ({
-    category: 'RENT' as const,
+  .transform((values): RecordPaymentRequest => ({
+    category: 'RENT',
     amountVnd: values.amountVnd,
     method: values.method,
     foreignCash: values.foreignOn

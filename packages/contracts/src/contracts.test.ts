@@ -9,6 +9,7 @@ import {
   licenseCovers,
   paperNumberKey,
   priceAdjustments,
+  recordPaymentRequestSchema,
   rentDueVnd,
   returnContractRequestSchema,
   settleReturn,
@@ -340,5 +341,32 @@ describe('addendum and return requests', () => {
     expect(
       extendContractRequestSchema.safeParse({ ...extension, requestId: 'not-a-uuid' }).success,
     ).toBe(false);
+  });
+});
+
+describe('payments after handover', () => {
+  const back = {
+    category: 'RENT',
+    amountVnd: -50_000,
+    method: 'CASH',
+    foreignCash: null,
+    note: '',
+  };
+
+  it('takes a correction back as a negative amount, only with a reason', () => {
+    const refused = recordPaymentRequestSchema.safeParse(back);
+    expect(refused.success).toBe(false);
+    expect(refused.error?.issues[0]?.path).toEqual(['note']);
+    expect(recordPaymentRequestSchema.safeParse({ ...back, note: 'Nhập thừa' }).success).toBe(true);
+    expect(recordPaymentRequestSchema.safeParse({ ...back, amountVnd: 0, note: 'x' }).success).toBe(
+      false,
+    );
+  });
+
+  it('takes the charges a return adds, such as a late fee', () => {
+    expect(
+      recordPaymentRequestSchema.safeParse({ ...back, category: 'LATE_FEE', amountVnd: 60_000 })
+        .success,
+    ).toBe(true);
   });
 });

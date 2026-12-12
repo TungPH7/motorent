@@ -1,15 +1,34 @@
 import { describe, expect, it } from 'vitest';
-import { missingPhotoKinds, photoOwnerTypeOf, photoUploadFieldsSchema } from './photos.js';
+import {
+  missingPhotoKinds,
+  PHOTO_KINDS_BY_OWNER,
+  photoOwnerTypeOf,
+  photoUploadFieldsSchema,
+  REQUIRED_PHOTO_KINDS,
+} from './photos.js';
 
 describe('photos', () => {
   it('lists the required photos still missing, in checklist order', () => {
-    expect(missingPhotoKinds(['ODOMETER', 'CONTRACT_PAGE'])).toEqual([
+    expect(missingPhotoKinds('CONTRACT', ['ODOMETER', 'CONTRACT_PAGE'])).toEqual([
       'IDENTITY_DOCUMENT',
       'VEHICLE_FRONT',
       'VEHICLE_REAR',
       'VEHICLE_LEFT',
       'VEHICLE_RIGHT',
     ]);
+  });
+
+  it('asks four sides and the odometer at a return and a swap, nothing for an extension', () => {
+    expect(missingPhotoKinds('RETURN', ['VEHICLE_FRONT'])).toEqual([
+      'VEHICLE_REAR',
+      'VEHICLE_LEFT',
+      'VEHICLE_RIGHT',
+      'ODOMETER',
+    ]);
+    expect(REQUIRED_PHOTO_KINDS.EXTENSION).toEqual([]);
+    expect(PHOTO_KINDS_BY_OWNER.RETURN).toContain('DAMAGE');
+    expect(PHOTO_KINDS_BY_OWNER.SWAP_NEW).not.toContain('DAMAGE');
+    expect(PHOTO_KINDS_BY_OWNER.EXTENSION).toEqual(['MESSAGE']);
   });
 
   it('files a licence under its rider and a model photo under its model', () => {

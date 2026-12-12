@@ -13,12 +13,25 @@ export const PHOTO_KINDS = [
   'ODOMETER',
   'DRIVER_LICENSE',
   'BIKE_MODEL',
+  'DAMAGE',
+  'MESSAGE',
 ] as const;
 export type PhotoKind = (typeof PHOTO_KINDS)[number];
 export const photoKindSchema = z.enum(PHOTO_KINDS);
 
-/** The record a photo belongs to. */
-export const PHOTO_OWNER_TYPES = ['CONTRACT', 'DRIVER', 'BIKE_MODEL'] as const;
+/**
+ * The occasion a photo is taken at, and so the record it belongs to: the handover and the return
+ * (a contract), each side of a bike swap and an extension (an addendum), a rider, a model.
+ */
+export const PHOTO_OWNER_TYPES = [
+  'CONTRACT',
+  'RETURN',
+  'SWAP_OLD',
+  'SWAP_NEW',
+  'EXTENSION',
+  'DRIVER',
+  'BIKE_MODEL',
+] as const;
 export type PhotoOwnerType = (typeof PHOTO_OWNER_TYPES)[number];
 export const photoOwnerTypeSchema = z.enum(PHOTO_OWNER_TYPES);
 
@@ -40,9 +53,42 @@ export function photoOwnerTypeOf(kind: PhotoKind): PhotoOwnerType {
   return 'CONTRACT';
 }
 
-/** The required kinds not among `present`, in checklist order. */
-export function missingPhotoKinds(present: readonly PhotoKind[]): PhotoKind[] {
-  return REQUIRED_CONTRACT_PHOTO_KINDS.filter((kind) => !present.includes(kind));
+const BIKE_SIDES = [
+  'VEHICLE_FRONT',
+  'VEHICLE_REAR',
+  'VEHICLE_LEFT',
+  'VEHICLE_RIGHT',
+  'ODOMETER',
+] as const satisfies readonly PhotoKind[];
+
+/** The photos each occasion takes, required ones first. */
+export const PHOTO_KINDS_BY_OWNER: Record<PhotoOwnerType, readonly PhotoKind[]> = {
+  CONTRACT: REQUIRED_CONTRACT_PHOTO_KINDS,
+  RETURN: [...BIKE_SIDES, 'DAMAGE'],
+  SWAP_OLD: [...BIKE_SIDES, 'DAMAGE'],
+  SWAP_NEW: BIKE_SIDES,
+  EXTENSION: ['MESSAGE'],
+  DRIVER: ['DRIVER_LICENSE'],
+  BIKE_MODEL: ['BIKE_MODEL'],
+};
+
+/** The photos an occasion is not complete without (§6.3.3; returns and swaps like a handover). */
+export const REQUIRED_PHOTO_KINDS: Record<PhotoOwnerType, readonly PhotoKind[]> = {
+  CONTRACT: REQUIRED_CONTRACT_PHOTO_KINDS,
+  RETURN: BIKE_SIDES,
+  SWAP_OLD: BIKE_SIDES,
+  SWAP_NEW: BIKE_SIDES,
+  EXTENSION: [],
+  DRIVER: [],
+  BIKE_MODEL: [],
+};
+
+/** The required kinds of an occasion not among `present`, in checklist order. */
+export function missingPhotoKinds(
+  ownerType: PhotoOwnerType,
+  present: readonly PhotoKind[],
+): PhotoKind[] {
+  return REQUIRED_PHOTO_KINDS[ownerType].filter((kind) => !present.includes(kind));
 }
 
 /** A photo compressed on the phone is far below this; anything larger is not one. */

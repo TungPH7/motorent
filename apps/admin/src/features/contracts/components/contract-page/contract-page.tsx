@@ -146,8 +146,8 @@ export function ContractPage() {
                   <span className={styles.paymentMain}>
                     <span>
                       {t('contracts.page.paymentOf', {
-                        category: payment.category,
-                        method: payment.method,
+                        category: t(`contracts.categories.${payment.category}`),
+                        method: t(`contracts.ledgerMethods.${payment.method}`),
                       })}
                     </span>
                     <strong>{t('common.vnd', { amount: payment.amountVnd })}</strong>

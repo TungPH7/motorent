@@ -206,6 +206,10 @@ describe('ContractPage', () => {
     await user.click(screen.getByRole('button', { name: label('saveCorrection') }));
     await waitFor(() => expect(sentTo(sent, '/contracts')).toHaveLength(1));
     expect(sentTo(sent, '/contracts')[0]?.body).toEqual({
+      paperRentVnd: 400_000,
+      paperDeliveryFeeVnd: 0,
+      adjustmentReason: 'Khách quen',
+      deposit: { amountVnd: 2_000_000, method: 'CASH' },
       paperNumber: 'A-0123',
       driverIds: ['driver-1'],
       itemsGiven: { helmets: 2, raincoats: 1, registrationCopy: true },

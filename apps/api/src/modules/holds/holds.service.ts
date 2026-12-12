@@ -18,7 +18,7 @@ import { lockHold, lockVehicle } from '../../database/reference-locks';
 import type { Prisma } from '../../generated/prisma/client';
 import { AuditService } from '../audit/audit.service';
 import { citedDistance } from '../../common/schedule/cited-distance';
-import { photoKindsByContract } from '../../common/schedule/photo-kinds-by-contract';
+import { photoKindsByOwner } from '../../common/schedule/photo-kinds';
 import {
   holdClosed,
   scheduleConflict,
@@ -186,8 +186,9 @@ export class HoldsService {
       }),
     ]);
     const shown = contracts.filter((contract) => contractBusyUntil(contract.returnAt, now) > from);
-    const photoKinds = await photoKindsByContract(
+    const photoKinds = await photoKindsByOwner(
       this.prisma,
+      'CONTRACT',
       shown.map((contract) => contract.id),
     );
     return {
@@ -220,7 +221,8 @@ export class HoldsService {
             pickupAt: contract.pickupAt.toISOString(),
             returnAt,
             overdue: contractIsOverdue({ status: contract.status, returnAt }, now),
-            missingPhotos: missingPhotoKinds(photoKinds.get(contract.id) ?? []).length > 0,
+            missingPhotos:
+              missingPhotoKinds('CONTRACT', photoKinds.get(contract.id) ?? []).length > 0,
           };
         }),
       ],

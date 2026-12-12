@@ -20,13 +20,13 @@ enum Role {
 
 /// An A2 account. `passwordHash` is argon2 and never leaves the api.
 model User {
-  id           String             @id @default(cuid())
-  username     String             @unique
-  displayName  String             @map("display_name")
-  passwordHash String             @map("password_hash")
+  id           String              @id @default(cuid())
+  username     String              @unique
+  displayName  String              @map("display_name")
+  passwordHash String              @map("password_hash")
   role         Role
-  isActive     Boolean            @default(true) @map("is_active")
-  lastLoginAt  DateTime?          @map("last_login_at")
+  isActive     Boolean             @default(true) @map("is_active")
+  lastLoginAt  DateTime?           @map("last_login_at")
   sessions     Session[]
   auditLogs    AuditLog[]
   holds        Hold[]
@@ -36,8 +36,11 @@ model User {
   payments     Payment[]
   deposits     DepositMovement[]
   photos       Photo[]
-  createdAt    DateTime           @default(now()) @map("created_at")
-  updatedAt    DateTime           @updatedAt @map("updated_at")
+  extensions   ContractExtension[]
+  swaps        VehicleSwap[]
+  returns      ContractReturn[]
+  createdAt    DateTime            @default(now()) @map("created_at")
+  updatedAt    DateTime            @updatedAt @map("updated_at")
 
   @@map("users")
 }
@@ -120,26 +123,28 @@ model Location {
 
 /// A bike model with its four prices and deposit, in whole VND.
 model BikeModel {
-  id            String       @id @default(cuid())
-  name          String
-  type          VehicleType
-  licenseClass  LicenseClass @map("license_class")
-  engineCc      Int?         @map("engine_cc")
-  motorWatts    Int?         @map("motor_watts")
-  topSpeedKmh   Int?         @map("top_speed_kmh")
-  storageLiters Int?         @map("storage_liters")
-  seatHeightMm  Int?         @map("seat_height_mm")
-  weightKg      Int?         @map("weight_kg")
-  rangeKm       Int?         @map("range_km")
-  dayVnd        Int          @map("day_vnd")
-  weekVnd       Int          @map("week_vnd")
-  monthVnd      Int          @map("month_vnd")
-  hourVnd       Int          @map("hour_vnd")
-  depositVnd    Int          @map("deposit_vnd")
-  isActive      Boolean      @default(true) @map("is_active")
-  vehicles      Vehicle[]
-  createdAt     DateTime     @default(now()) @map("created_at")
-  updatedAt     DateTime     @updatedAt @map("updated_at")
+  id              String       @id @default(cuid())
+  name            String
+  type            VehicleType
+  licenseClass    LicenseClass @map("license_class")
+  engineCc        Int?         @map("engine_cc")
+  motorWatts      Int?         @map("motor_watts")
+  topSpeedKmh     Int?         @map("top_speed_kmh")
+  storageLiters   Int?         @map("storage_liters")
+  seatHeightMm    Int?         @map("seat_height_mm")
+  weightKg        Int?         @map("weight_kg")
+  rangeKm         Int?         @map("range_km")
+  dayVnd          Int          @map("day_vnd")
+  weekVnd         Int          @map("week_vnd")
+  monthVnd        Int          @map("month_vnd")
+  hourVnd         Int          @map("hour_vnd")
+  depositVnd      Int          @map("deposit_vnd")
+  isActive        Boolean      @default(true) @map("is_active")
+  vehicles        Vehicle[]
+  /// Rentals priced by this model, whatever bike they end on.
+  pricedContracts Contract[]
+  createdAt       DateTime     @default(now()) @map("created_at")
+  updatedAt       DateTime     @updatedAt @map("updated_at")
 
   @@map("bike_models")
 }
@@ -162,6 +167,8 @@ model Vehicle {
   isActive          Boolean           @default(true) @map("is_active")
   holds             Hold[]
   contracts         Contract[]
+  swapsFrom         VehicleSwap[]     @relation("SwapFrom")
+  swapsTo           VehicleSwap[]     @relation("SwapTo")
   createdAt         DateTime          @default(now()) @map("created_at")
   updatedAt         DateTime          @updatedAt @map("updated_at")
 
@@ -172,12 +179,13 @@ model Vehicle {
 
 /// One line of the owner's fee table (lost helmet, lost key…).
 model FeeItem {
-  id        String   @id @default(cuid())
+  id        String    @id @default(cuid())
   name      String
-  amountVnd Int      @map("amount_vnd")
-  isActive  Boolean  @default(true) @map("is_active")
-  createdAt DateTime @default(now()) @map("created_at")
-  updatedAt DateTime @updatedAt @map("updated_at")
+  amountVnd Int       @map("amount_vnd")
+  isActive  Boolean   @default(true) @map("is_active")
+  payments  Payment[]
+  createdAt DateTime  @default(now()) @map("created_at")
+  updatedAt DateTime  @updatedAt @map("updated_at")
 
   @@map("fee_items")
 }
@@ -294,16 +302,17 @@ model Hold {
 
 /// A road distance the service gave for one address, kept so a hold can cite it.
 model DeliveryEstimate {
-  id             String     @id @default(cuid())
-  locationId     String     @map("location_id")
-  location       Location   @relation(fields: [locationId], references: [id], onDelete: Restrict)
+  id             String           @id @default(cuid())
+  locationId     String           @map("location_id")
+  location       Location         @relation(fields: [locationId], references: [id], onDelete: Restrict)
   address        String
-  distanceMeters Int        @map("distance_meters")
-  createdById    String     @map("created_by_id")
-  createdBy      User       @relation(fields: [createdById], references: [id], onDelete: Restrict)
+  distanceMeters Int              @map("distance_meters")
+  createdById    String           @map("created_by_id")
+  createdBy      User             @relation(fields: [createdById], references: [id], onDelete: Restrict)
   holds          Hold[]
   contracts      Contract[]
-  createdAt      DateTime   @default(now()) @map("created_at")
+  returns        ContractReturn[]
+  createdAt      DateTime         @default(now()) @map("created_at")
 
   @@map("delivery_estimates")
 }
@@ -312,16 +321,22 @@ model DeliveryEstimate {
 
 enum ContractStatus {
   ACTIVE
+  RETURNED
 }
 
 enum PaymentMethod {
   CASH
   TRANSFER
+  /// Taken from the guest's deposit at the return; only payments use it, never the deposit.
+  DEPOSIT
 }
 
 enum PaymentCategory {
   RENT
   DELIVERY
+  LATE_FEE
+  PICKUP
+  DAMAGE
 }
 
 enum AdjustmentKind {
@@ -332,6 +347,8 @@ enum AdjustmentKind {
 enum AdjustmentLine {
   RENT
   DELIVERY
+  LATE_FEE
+  PICKUP
 }
 
 enum GuaranteeType {
@@ -340,54 +357,63 @@ enum GuaranteeType {
 
 enum DepositMovementKind {
   RECEIVED
+  DEDUCTED
+  REFUNDED
 }
 
 /// A paper contract entered at handover: one bike, its riders, the listed and the paper prices.
 model Contract {
-  id                           String            @id @default(cuid())
+  id                           String              @id @default(cuid())
   /// The form's own id for the save: sent again after a lost answer, it finds this contract.
   /// Null only for contracts entered before it existed.
-  requestId                    String?           @unique @map("request_id") @db.Uuid
-  paperNumber                  String            @map("paper_number")
+  requestId                    String?             @unique @map("request_id") @db.Uuid
+  paperNumber                  String              @map("paper_number")
   /// Letters and digits of the paper number only: "a 0123" and "A-0123" are one contract.
-  paperNumberKey               String            @unique @map("paper_number_key")
-  status                       ContractStatus    @default(ACTIVE)
-  locationId                   String            @map("location_id")
-  location                     Location          @relation(fields: [locationId], references: [id], onDelete: Restrict)
-  customerId                   String            @map("customer_id")
-  customer                     Customer          @relation(fields: [customerId], references: [id], onDelete: Restrict)
-  vehicleId                    String            @map("vehicle_id")
-  vehicle                      Vehicle           @relation(fields: [vehicleId], references: [id], onDelete: Restrict)
-  createdById                  String            @map("created_by_id")
-  createdBy                    User              @relation(fields: [createdById], references: [id], onDelete: Restrict)
-  pickupAt                     DateTime          @map("pickup_at")
-  returnAt                     DateTime          @map("return_at")
-  deliveryAddress              String?           @map("delivery_address")
-  deliveryDistanceMeters       Int?              @map("delivery_distance_meters")
-  deliveryRoutedDistanceMeters Int?              @map("delivery_routed_distance_meters")
-  deliveryEstimateId           String?           @map("delivery_estimate_id")
-  deliveryEstimate             DeliveryEstimate? @relation(fields: [deliveryEstimateId], references: [id], onDelete: Restrict)
-  listedRentVnd                Int               @map("listed_rent_vnd")
-  listedDeliveryFeeVnd         Int               @map("listed_delivery_fee_vnd")
-  paperRentVnd                 Int               @map("paper_rent_vnd")
-  paperDeliveryFeeVnd          Int               @map("paper_delivery_fee_vnd")
-  adjustmentReason             String            @default("") @map("adjustment_reason")
+  paperNumberKey               String              @unique @map("paper_number_key")
+  status                       ContractStatus      @default(ACTIVE)
+  locationId                   String              @map("location_id")
+  location                     Location            @relation(fields: [locationId], references: [id], onDelete: Restrict)
+  customerId                   String              @map("customer_id")
+  customer                     Customer            @relation(fields: [customerId], references: [id], onDelete: Restrict)
+  /// The bike the guest has now; a swap moves it (VehicleSwap keeps the earlier ones).
+  vehicleId                    String              @map("vehicle_id")
+  vehicle                      Vehicle             @relation(fields: [vehicleId], references: [id], onDelete: Restrict)
+  /// The model whose prices the rental keeps: the first bike's, even after a swap.
+  pricedModelId                String              @map("priced_model_id")
+  pricedModel                  BikeModel           @relation(fields: [pricedModelId], references: [id], onDelete: Restrict)
+  createdById                  String              @map("created_by_id")
+  createdBy                    User                @relation(fields: [createdById], references: [id], onDelete: Restrict)
+  pickupAt                     DateTime            @map("pickup_at")
+  returnAt                     DateTime            @map("return_at")
+  deliveryAddress              String?             @map("delivery_address")
+  deliveryDistanceMeters       Int?                @map("delivery_distance_meters")
+  deliveryRoutedDistanceMeters Int?                @map("delivery_routed_distance_meters")
+  deliveryEstimateId           String?             @map("delivery_estimate_id")
+  deliveryEstimate             DeliveryEstimate?   @relation(fields: [deliveryEstimateId], references: [id], onDelete: Restrict)
+  listedRentVnd                Int                 @map("listed_rent_vnd")
+  listedDeliveryFeeVnd         Int                 @map("listed_delivery_fee_vnd")
+  paperRentVnd                 Int                 @map("paper_rent_vnd")
+  paperDeliveryFeeVnd          Int                 @map("paper_delivery_fee_vnd")
+  adjustmentReason             String              @default("") @map("adjustment_reason")
   helmets                      Int
   raincoats                    Int
-  registrationCopy             Boolean           @map("registration_copy")
-  pickupOdometerKm             Int               @map("pickup_odometer_km")
-  fuelPercent                  Int               @map("fuel_percent")
+  registrationCopy             Boolean             @map("registration_copy")
+  pickupOdometerKm             Int                 @map("pickup_odometer_km")
+  fuelPercent                  Int                 @map("fuel_percent")
   /// A rider lacks the licence the model needs; the guest signed the undertaking.
-  unlicensedDriver             Boolean           @map("unlicensed_driver")
-  guarantee                    GuaranteeType     @default(DOCUMENT_PHOTO_AND_DEPOSIT)
-  note                         String            @default("")
+  unlicensedDriver             Boolean             @map("unlicensed_driver")
+  guarantee                    GuaranteeType       @default(DOCUMENT_PHOTO_AND_DEPOSIT)
+  note                         String              @default("")
   drivers                      ContractDriver[]
   adjustments                  PriceAdjustment[]
   payments                     Payment[]
   deposits                     DepositMovement[]
+  extensions                   ContractExtension[]
+  swaps                        VehicleSwap[]
+  return                       ContractReturn?
   hold                         Hold?
-  createdAt                    DateTime          @default(now()) @map("created_at")
-  updatedAt                    DateTime          @updatedAt @map("updated_at")
+  createdAt                    DateTime            @default(now()) @map("created_at")
+  updatedAt                    DateTime            @updatedAt @map("updated_at")
 
   @@index([vehicleId, pickupAt])
   @@index([status, returnAt])
@@ -408,17 +434,20 @@ model ContractDriver {
 
 /// The paper below (discount) or above (surcharge) the listed price, with its reason (§6.3.2).
 model PriceAdjustment {
-  id          String         @id @default(cuid())
-  contractId  String         @map("contract_id")
-  contract    Contract       @relation(fields: [contractId], references: [id], onDelete: Restrict)
+  id          String             @id @default(cuid())
+  contractId  String             @map("contract_id")
+  contract    Contract           @relation(fields: [contractId], references: [id], onDelete: Restrict)
   line        AdjustmentLine
   kind        AdjustmentKind
   /// Always positive; `kind` says which way.
-  amountVnd   Int            @map("amount_vnd")
+  amountVnd   Int                @map("amount_vnd")
   reason      String
-  createdById String         @map("created_by_id")
-  createdBy   User           @relation(fields: [createdById], references: [id], onDelete: Restrict)
-  createdAt   DateTime       @default(now()) @map("created_at")
+  /// The extension the line belongs to; null for the handover's and the return's lines.
+  extensionId String?            @map("extension_id")
+  extension   ContractExtension? @relation(fields: [extensionId], references: [id], onDelete: Restrict)
+  createdById String             @map("created_by_id")
+  createdBy   User               @relation(fields: [createdById], references: [id], onDelete: Restrict)
+  createdAt   DateTime           @default(now()) @map("created_at")
 
   @@index([contractId])
   @@index([createdById, createdAt])
@@ -437,6 +466,9 @@ model Payment {
   foreignCurrency String?         @map("foreign_currency")
   foreignAmount   Decimal?        @map("foreign_amount") @db.Decimal(12, 2)
   note            String          @default("")
+  /// The fee table line charged, for a DAMAGE payment from the table (its name is in the note).
+  feeItemId       String?         @map("fee_item_id")
+  feeItem         FeeItem?        @relation(fields: [feeItemId], references: [id], onDelete: Restrict)
   receivedById    String          @map("received_by_id")
   receivedBy      User            @relation(fields: [receivedById], references: [id], onDelete: Restrict)
   receivedAt      DateTime        @default(now()) @map("received_at")
@@ -474,10 +506,16 @@ enum PhotoKind {
   ODOMETER
   DRIVER_LICENSE
   BIKE_MODEL
+  DAMAGE
+  MESSAGE
 }
 
 enum PhotoOwnerType {
   CONTRACT
+  RETURN
+  SWAP_OLD
+  SWAP_NEW
+  EXTENSION
   DRIVER
   BIKE_MODEL
 }
@@ -501,4 +539,83 @@ model Photo {
 
   @@index([ownerType, ownerId])
   @@map("photos")
+}
+
+/// An addendum moving the return later (§6.3.1); the contract keeps the new totals.
+model ContractExtension {
+  id               String            @id @default(cuid())
+  /// The form's own id for the save: sent again after a lost answer, it finds this addendum.
+  requestId        String            @unique @map("request_id") @db.Uuid
+  contractId       String            @map("contract_id")
+  contract         Contract          @relation(fields: [contractId], references: [id], onDelete: Restrict)
+  previousReturnAt DateTime          @map("previous_return_at")
+  newReturnAt      DateTime          @map("new_return_at")
+  listedExtraVnd   Int               @map("listed_extra_vnd")
+  paperExtraVnd    Int               @map("paper_extra_vnd")
+  note             String            @default("")
+  adjustments      PriceAdjustment[]
+  createdById      String            @map("created_by_id")
+  createdBy        User              @relation(fields: [createdById], references: [id], onDelete: Restrict)
+  createdAt        DateTime          @default(now()) @map("created_at")
+
+  @@index([contractId])
+  @@map("contract_extensions")
+}
+
+/// An addendum handing over another bike for the rest of the rental (§6.3.1).
+model VehicleSwap {
+  id              String   @id @default(cuid())
+  requestId       String   @unique @map("request_id") @db.Uuid
+  contractId      String   @map("contract_id")
+  contract        Contract @relation(fields: [contractId], references: [id], onDelete: Restrict)
+  fromVehicleId   String   @map("from_vehicle_id")
+  fromVehicle     Vehicle  @relation("SwapFrom", fields: [fromVehicleId], references: [id], onDelete: Restrict)
+  toVehicleId     String   @map("to_vehicle_id")
+  toVehicle       Vehicle  @relation("SwapTo", fields: [toVehicleId], references: [id], onDelete: Restrict)
+  swappedAt       DateTime @map("swapped_at")
+  fromOdometerKm  Int      @map("from_odometer_km")
+  fromFuelPercent Int      @map("from_fuel_percent")
+  toOdometerKm    Int      @map("to_odometer_km")
+  toFuelPercent   Int      @map("to_fuel_percent")
+  reason          String
+  createdById     String   @map("created_by_id")
+  createdBy       User     @relation(fields: [createdById], references: [id], onDelete: Restrict)
+  createdAt       DateTime @default(now()) @map("created_at")
+
+  @@index([contractId])
+  @@index([fromVehicleId])
+  @@index([toVehicleId])
+  @@map("vehicle_swaps")
+}
+
+/// The return record of a contract, as the paper has it (docs/hop-dong/mau-hop-dong.md, part 3).
+model ContractReturn {
+  id                         String            @id @default(cuid())
+  requestId                  String            @unique @map("request_id") @db.Uuid
+  contractId                 String            @unique @map("contract_id")
+  contract                   Contract          @relation(fields: [contractId], references: [id], onDelete: Restrict)
+  returnedAt                 DateTime          @map("returned_at")
+  odometerKm                 Int               @map("odometer_km")
+  fuelPercent                Int               @map("fuel_percent")
+  helmetsBack                Int               @map("helmets_back")
+  raincoatsBack              Int               @map("raincoats_back")
+  registrationCopyBack       Boolean           @map("registration_copy_back")
+  condition                  String            @default("")
+  pickupAddress              String?           @map("pickup_address")
+  pickupDistanceMeters       Int?              @map("pickup_distance_meters")
+  pickupRoutedDistanceMeters Int?              @map("pickup_routed_distance_meters")
+  pickupEstimateId           String?           @map("pickup_estimate_id")
+  pickupEstimate             DeliveryEstimate? @relation(fields: [pickupEstimateId], references: [id], onDelete: Restrict)
+  listedLateFeeVnd           Int               @map("listed_late_fee_vnd")
+  paperLateFeeVnd            Int               @map("paper_late_fee_vnd")
+  listedPickupFeeVnd         Int               @map("listed_pickup_fee_vnd")
+  paperPickupFeeVnd          Int               @map("paper_pickup_fee_vnd")
+  depositRefundVnd           Int               @map("deposit_refund_vnd")
+  depositRefundMethod        PaymentMethod     @map("deposit_refund_method")
+  createdById                String            @map("created_by_id")
+  createdBy                  User              @relation(fields: [createdById], references: [id], onDelete: Restrict)
+  createdAt                  DateTime          @default(now()) @map("created_at")
+
+  @@index([returnedAt])
+  @@map("contract_returns")
 }

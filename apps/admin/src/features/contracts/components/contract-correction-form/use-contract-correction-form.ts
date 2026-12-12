@@ -1,7 +1,9 @@
 import {
   licenseCovers,
+  PAYMENT_METHODS,
   updateContractRequestSchema,
   type Contract,
+  type PaymentMethod,
   type UpdateContractRequest,
 } from '@motorent/contracts/contracts';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
@@ -19,6 +21,11 @@ import { contractsApi } from '../../api/contracts-api';
 import { putContract } from '../../model/contracts-query';
 
 export interface CorrectionFormValues {
+  paperRentVnd: number | null;
+  paperDeliveryFeeVnd: number | null;
+  adjustmentReason: string;
+  depositVnd: number | null;
+  depositMethod: PaymentMethod;
   paperNumber: string;
   driverIds: string[];
   helmets: number | null;
@@ -32,6 +39,11 @@ export interface CorrectionFormValues {
 
 const correctionFormSchema = z
   .object({
+    paperRentVnd: z.number(),
+    paperDeliveryFeeVnd: z.number(),
+    adjustmentReason: z.string(),
+    depositVnd: z.number(),
+    depositMethod: z.enum(PAYMENT_METHODS),
     paperNumber: z.string(),
     driverIds: z.array(z.string()),
     helmets: z.number(),
@@ -43,6 +55,10 @@ const correctionFormSchema = z
     unlicensedAcknowledged: z.boolean(),
   })
   .transform((values) => ({
+    paperRentVnd: values.paperRentVnd,
+    paperDeliveryFeeVnd: values.paperDeliveryFeeVnd,
+    adjustmentReason: values.adjustmentReason,
+    deposit: { amountVnd: values.depositVnd, method: values.depositMethod },
     paperNumber: values.paperNumber,
     driverIds: values.driverIds,
     itemsGiven: {
@@ -59,6 +75,8 @@ const correctionFormSchema = z
 
 /** The api's names of the fields that the form names otherwise. */
 const FORM_FIELD_OF: Record<string, keyof CorrectionFormValues> = {
+  'deposit.amountVnd': 'depositVnd',
+  'deposit.method': 'depositMethod',
   'itemsGiven.helmets': 'helmets',
   'itemsGiven.raincoats': 'raincoats',
 };
@@ -73,6 +91,11 @@ export function useContractCorrectionForm(contract: Contract, onDone: () => void
   const queryClient = useQueryClient();
   const customer = useCustomer(contract.customer.id);
   const [initial] = useState<CorrectionFormValues>(() => ({
+    paperRentVnd: contract.paperRentVnd,
+    paperDeliveryFeeVnd: contract.paperDeliveryFeeVnd,
+    adjustmentReason: contract.adjustmentReason,
+    depositVnd: contract.deposit.amountVnd,
+    depositMethod: contract.deposit.method,
     paperNumber: contract.paperNumber,
     driverIds: contract.drivers.map((driver) => driver.id),
     helmets: contract.itemsGiven.helmets,

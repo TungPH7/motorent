@@ -21,7 +21,7 @@ import { lockHold, lockVehicle } from '../../database/reference-locks';
 import type { Prisma } from '../../generated/prisma/client';
 import { AuditService } from '../audit/audit.service';
 import { citedDistance } from '../../common/schedule/cited-distance';
-import { photoKindsByContract } from '../../common/schedule/photo-kinds-by-contract';
+import { contractPhotoKinds, NO_PHOTOS } from '../../common/schedule/photo-kinds';
 import {
   holdClosed,
   scheduleConflict,
@@ -31,6 +31,8 @@ import { SettingsService } from '../settings/settings.service';
 import {
   adjustmentReasonRequired,
   CONTRACT_INCLUDE,
+  contractNotActive,
+  firstVehicleId,
   customerDocumentRequired,
   driversNotOfCustomer,
   paperNumberTaken,
@@ -40,6 +42,9 @@ import {
 } from './contracts.rules';
 
 /** A contract's riders, checked against the guest: the ones short of the model's licence. */
+/** Returned rentals only grow; the list shows the latest of them. */
+const RETURNED_LIST_LIMIT = 50;
+
 interface CheckedRiders {
   lackingIds: string[];
 }
@@ -59,22 +64,24 @@ export class ContractsService {
     private readonly clock: Clock,
   ) {}
 
-  /** Rentals under way, the next return first; optionally of one guest. */
+  /**
+   * Rentals under way, the next return first; or returned ones, the latest return first and only
+   * the last ${RETURNED_LIST_LIMIT} (the list only grows). Optionally of one guest.
+   */
   async list(query: ContractListQuery): Promise<ContractListResponse> {
+    const returned = query.status === 'RETURNED';
     const rows = await this.prisma.contract.findMany({
       where: {
         status: query.status,
         ...(query.customerId === undefined ? {} : { customerId: query.customerId }),
       },
       include: CONTRACT_INCLUDE,
-      orderBy: { returnAt: 'asc' },
+      orderBy: returned ? { return: { returnedAt: 'desc' } } : { returnAt: 'asc' },
+      ...(returned ? { take: RETURNED_LIST_LIMIT } : {}),
     });
-    const kinds = await photoKindsByContract(
-      this.prisma,
-      rows.map((row) => row.id),
-    );
+    const kinds = await contractPhotoKinds(this.prisma, rows);
     const now = this.clock.now();
-    return { data: rows.map((row) => toContract(row, kinds.get(row.id) ?? [], now)) };
+    return { data: rows.map((row) => toContract(row, kinds.get(row.id) ?? NO_PHOTOS, now)) };
   }
 
   get(id: string): Promise<Contract> {
@@ -160,6 +167,7 @@ export class ContractsService {
             locationId: vehicle.locationId,
             customerId: input.customerId,
             vehicleId: input.vehicleId,
+            pricedModelId: model.id,
             createdById: actorId,
             pickupAt: new Date(input.pickupAt),
             returnAt: new Date(input.returnAt),
@@ -267,6 +275,7 @@ export class ContractsService {
     try {
       return await this.prisma.$transaction(async (tx) => {
         const current = await this.read(tx, id);
+        if (current.status !== 'ACTIVE') throw contractNotActive();
         const model = await tx.bikeModel.findFirstOrThrow({
           where: { vehicles: { some: { id: current.vehicle.id } } },
         });
@@ -280,9 +289,48 @@ export class ContractsService {
         const before = new Set(current.drivers.map((driver) => driver.id));
         const added = riders.lackingIds.filter((driverId) => !before.has(driverId));
         if (added.length > 0 && !input.unlicensedAcknowledged) throw unlicensedNotAcknowledged();
+        // The handover's own adjustments follow corrected paper amounts; an extension keeps its own.
+        const extensionExtra = current.extensions.reduce(
+          (total, extension) => ({
+            listed: total.listed + extension.listedExtraVnd,
+            paper: total.paper + extension.paperExtraVnd,
+          }),
+          { listed: 0, paper: 0 },
+        );
+        const handoverAdjustments = priceAdjustments(
+          {
+            rentVnd: current.listedRentVnd - extensionExtra.listed,
+            deliveryFeeVnd: current.listedDeliveryFeeVnd,
+          },
+          {
+            rentVnd: input.paperRentVnd - extensionExtra.paper,
+            deliveryFeeVnd: input.paperDeliveryFeeVnd,
+          },
+        );
+        if (handoverAdjustments.length > 0 && input.adjustmentReason === '') {
+          throw adjustmentReasonRequired();
+        }
+        await tx.priceAdjustment.deleteMany({
+          where: { contractId: id, extensionId: null, line: { in: ['RENT', 'DELIVERY'] } },
+        });
+        await tx.priceAdjustment.createMany({
+          data: handoverAdjustments.map((adjustment) => ({
+            ...adjustment,
+            contractId: id,
+            reason: input.adjustmentReason,
+            createdById: actorId,
+          })),
+        });
+        await tx.depositMovement.updateMany({
+          where: { contractId: id, kind: 'RECEIVED' },
+          data: { amountVnd: input.deposit.amountVnd, method: input.deposit.method },
+        });
         await tx.contract.update({
           where: { id },
           data: {
+            paperRentVnd: input.paperRentVnd,
+            paperDeliveryFeeVnd: input.paperDeliveryFeeVnd,
+            adjustmentReason: input.adjustmentReason,
             paperNumber: input.paperNumber,
             paperNumberKey: paperNumberKey(input.paperNumber),
             helmets: input.itemsGiven.helmets,
@@ -302,7 +350,13 @@ export class ContractsService {
         // rental of the bike has moved it since.
         if (input.pickupOdometerKm !== current.pickupOdometerKm) {
           await tx.vehicle.updateMany({
-            where: { id: current.vehicle.id, odometerKm: current.pickupOdometerKm },
+            where: {
+              id: firstVehicleId({
+                vehicleId: current.vehicle.id,
+                swaps: current.swaps.map((swap) => ({ fromVehicleId: swap.fromVehicle.id })),
+              }),
+              odometerKm: current.pickupOdometerKm,
+            },
             data: { odometerKm: input.pickupOdometerKm },
           });
         }
@@ -323,7 +377,10 @@ export class ContractsService {
     }
   }
 
-  /** A later payment, such as the next 30-day period of a long rental. */
+  /**
+   * A later payment, such as the next 30-day period of a long rental; or money given back, as a
+   * negative amount with its reason. A returned contract still takes one (a correction).
+   */
   recordPayment(actorId: string, id: string, input: RecordPaymentRequest): Promise<Contract> {
     return this.prisma.$transaction(async (tx) => {
       await this.read(tx, id);
@@ -355,8 +412,8 @@ export class ContractsService {
   private async read(db: Prisma.TransactionClient, id: string): Promise<Contract> {
     const row = await db.contract.findUnique({ where: { id }, include: CONTRACT_INCLUDE });
     if (!row) throw notFound('No such contract.');
-    const kinds = await photoKindsByContract(db, [id]);
-    return toContract(row, kinds.get(id) ?? [], this.clock.now());
+    const kinds = await contractPhotoKinds(db, [row]);
+    return toContract(row, kinds.get(id) ?? NO_PHOTOS, this.clock.now());
   }
 
   /** Every rider must be one of the guest's; returns the ones short of the model's licence. */

@@ -487,7 +487,9 @@
       "VEHICLE_RIGHT": "Xe bên phải",
       "ODOMETER": "Đồng hồ km",
       "DRIVER_LICENSE": "Bằng lái hoặc IDP",
-      "BIKE_MODEL": "Ảnh dòng xe"
+      "BIKE_MODEL": "Ảnh dòng xe",
+      "DAMAGE": "Chỗ hư hỏng",
+      "MESSAGE": "Tin nhắn với khách"
     },
     "viewTitle": "{kind}, ảnh {n}",
     "open": "Mở ảnh {n}"
@@ -533,7 +535,7 @@
     "reasonSurcharge": "Lý do phụ thu",
     "reasonBoth": "Lý do giảm giá, phụ thu",
     "reasonRequired": "Số trên giấy khác giá niêm yết: hãy ghi lý do.",
-    "adjustment": "{kind, select, DISCOUNT {Giảm} other {Thu thêm}} {amount, number} đ {line, select, RENT {tiền thuê} other {phí giao}}",
+    "adjustment": "{kind, select, DISCOUNT {Giảm} other {Thu thêm}} {amount, number} đ {line, select, RENT {tiền thuê} DELIVERY {phí giao} LATE_FEE {phí trả trễ} other {phí tới lấy xe}}",
     "paymentCard": "Thu lúc giao xe",
     "rentPaid": "Tiền thuê thu ngay",
     "firstPeriodHint": "Thuê từ {days} ngày: thu trước kỳ {days} ngày đầu. Các kỳ sau thu ở trang hợp đồng.",
@@ -600,7 +602,7 @@
       "paperDeliveryFee": "Phí giao trên giấy",
       "adjustmentWithReason": "{line}: {reason}",
       "payments": "Đã thu",
-      "paymentOf": "{category, select, RENT {Tiền thuê} other {Phí giao}} · {method, select, CASH {tiền mặt} other {chuyển khoản}}",
+      "paymentOf": "{category} · {method}",
       "paymentMeta": "{time} · {name}",
       "foreign": "Nhận {amount, number} {currency}",
       "deposit": "Tiền cọc",
@@ -623,6 +625,18 @@
       "km": "{km, number} km",
       "itemsGiven": "Đồ giao kèm",
       "sendNow": "Gửi ngay"
+    },
+    "categories": {
+      "RENT": "Tiền thuê",
+      "DELIVERY": "Phí giao",
+      "LATE_FEE": "Phí trả trễ",
+      "PICKUP": "Phí tới lấy xe",
+      "DAMAGE": "Hư hỏng, mất mát"
+    },
+    "ledgerMethods": {
+      "CASH": "Tiền mặt",
+      "TRANSFER": "Chuyển khoản",
+      "DEPOSIT": "Trừ vào cọc"
     }
   }
 }
