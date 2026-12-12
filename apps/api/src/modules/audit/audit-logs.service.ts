@@ -84,46 +84,138 @@ export class AuditLogsService {
     };
   }
 
-  /** A readable name for each record shown, one query per kind of record. */
+  /** A readable name for each record shown: one query per kind of record on the page. */
   private async labels(
     rows: readonly { entityType: string; entityId: string }[],
   ): Promise<Map<string, string>> {
     const idsOf = (type: AuditEntityType) => [
       ...new Set(rows.filter((row) => row.entityType === type).map((row) => row.entityId)),
     ];
-    const [contracts, customers, holds, vehicles, users, payments] = await Promise.all([
-      this.prisma.contract.findMany({
-        where: { id: { in: idsOf('Contract') } },
-        select: { id: true, paperNumber: true },
-      }),
-      this.prisma.customer.findMany({
-        where: { id: { in: idsOf('Customer') } },
-        select: { id: true, fullName: true },
-      }),
-      this.prisma.hold.findMany({
-        where: { id: { in: idsOf('Hold') } },
-        select: { id: true, customer: { select: { fullName: true } } },
-      }),
-      this.prisma.vehicle.findMany({
-        where: { id: { in: idsOf('Vehicle') } },
-        select: { id: true, plate: true },
-      }),
-      this.prisma.user.findMany({
-        where: { id: { in: idsOf('User') } },
-        select: { id: true, displayName: true },
-      }),
-      this.prisma.payment.findMany({
-        where: { id: { in: idsOf('Payment') } },
-        select: { id: true, contract: { select: { paperNumber: true } } },
-      }),
+    const db = this.prisma;
+    const named = async (
+      type: AuditEntityType,
+      find: (ids: string[]) => Promise<{ id: string; label: string }[]>,
+    ): Promise<(readonly [string, string])[]> => {
+      const ids = idsOf(type);
+      if (ids.length === 0) return [];
+      return (await find(ids)).map((row) => [`${type}:${row.id}`, row.label] as const);
+    };
+    const paperOf = (row: { id: string; contract: { paperNumber: string } }) => ({
+      id: row.id,
+      label: row.contract.paperNumber,
+    });
+    const contract = { select: { paperNumber: true } } as const;
+    const groups = await Promise.all([
+      named('Contract', async (ids) =>
+        (
+          await db.contract.findMany({
+            where: { id: { in: ids } },
+            select: { id: true, paperNumber: true },
+          })
+        ).map((row) => ({ id: row.id, label: row.paperNumber })),
+      ),
+      named('Customer', async (ids) =>
+        (
+          await db.customer.findMany({
+            where: { id: { in: ids } },
+            select: { id: true, fullName: true },
+          })
+        ).map((row) => ({ id: row.id, label: row.fullName })),
+      ),
+      named('Driver', async (ids) =>
+        (
+          await db.driver.findMany({
+            where: { id: { in: ids } },
+            select: { id: true, fullName: true },
+          })
+        ).map((row) => ({ id: row.id, label: row.fullName })),
+      ),
+      named('Hold', async (ids) =>
+        (
+          await db.hold.findMany({
+            where: { id: { in: ids } },
+            select: { id: true, customer: { select: { fullName: true } } },
+          })
+        ).map((row) => ({ id: row.id, label: row.customer.fullName })),
+      ),
+      named('Vehicle', async (ids) =>
+        (
+          await db.vehicle.findMany({
+            where: { id: { in: ids } },
+            select: { id: true, plate: true },
+          })
+        ).map((row) => ({ id: row.id, label: row.plate })),
+      ),
+      named('BikeModel', async (ids) =>
+        (
+          await db.bikeModel.findMany({
+            where: { id: { in: ids } },
+            select: { id: true, name: true },
+          })
+        ).map((row) => ({ id: row.id, label: row.name })),
+      ),
+      named('Location', async (ids) =>
+        (
+          await db.location.findMany({
+            where: { id: { in: ids } },
+            select: { id: true, name: true },
+          })
+        ).map((row) => ({ id: row.id, label: row.name })),
+      ),
+      named('FeeItem', async (ids) =>
+        (
+          await db.feeItem.findMany({
+            where: { id: { in: ids } },
+            select: { id: true, name: true },
+          })
+        ).map((row) => ({ id: row.id, label: row.name })),
+      ),
+      named('User', async (ids) =>
+        (
+          await db.user.findMany({
+            where: { id: { in: ids } },
+            select: { id: true, displayName: true },
+          })
+        ).map((row) => ({ id: row.id, label: row.displayName })),
+      ),
+      named('Payment', async (ids) =>
+        (
+          await db.payment.findMany({ where: { id: { in: ids } }, select: { id: true, contract } })
+        ).map(paperOf),
+      ),
+      named('ContractExtension', async (ids) =>
+        (
+          await db.contractExtension.findMany({
+            where: { id: { in: ids } },
+            select: { id: true, contract },
+          })
+        ).map(paperOf),
+      ),
+      named('VehicleSwap', async (ids) =>
+        (
+          await db.vehicleSwap.findMany({
+            where: { id: { in: ids } },
+            select: { id: true, contract },
+          })
+        ).map(paperOf),
+      ),
+      named('ContractReturn', async (ids) =>
+        (
+          await db.contractReturn.findMany({
+            where: { id: { in: ids } },
+            select: { id: true, contract },
+          })
+        ).map(paperOf),
+      ),
+      named('CashClosing', async (ids) =>
+        (
+          await db.cashClosing.findMany({
+            where: { id: { in: ids } },
+            select: { id: true, user: { select: { displayName: true } } },
+          })
+        ).map((row) => ({ id: row.id, label: row.user.displayName })),
+      ),
     ]);
-    return new Map<string, string>([
-      ...contracts.map((row) => [`Contract:${row.id}`, row.paperNumber] as const),
-      ...customers.map((row) => [`Customer:${row.id}`, row.fullName] as const),
-      ...holds.map((row) => [`Hold:${row.id}`, row.customer.fullName] as const),
-      ...vehicles.map((row) => [`Vehicle:${row.id}`, row.plate] as const),
-      ...users.map((row) => [`User:${row.id}`, row.displayName] as const),
-      ...payments.map((row) => [`Payment:${row.id}`, row.contract.paperNumber] as const),
-    ]);
+    return new Map(groups.flat());
   }
 }

@@ -145,4 +145,58 @@ describe('Audit log (e2e)', () => {
   it('keeps the log from staff', async () => {
     await staff.get('/api/v1/audit-logs').expect(403);
   });
+
+  it('names riders, models, locations, addenda and closings', async () => {
+    await prisma.auditLog.createMany({
+      data: [
+        { actorId: staffId, action: 'DRIVER_UPDATED', entityType: 'Driver', entityId: rider },
+        {
+          actorId: staffId,
+          action: 'BIKE_MODEL_UPDATED',
+          entityType: 'BikeModel',
+          entityId: fleet.bikeModelId,
+        },
+        {
+          actorId: staffId,
+          action: 'LOCATION_UPDATED',
+          entityType: 'Location',
+          entityId: fleet.locationId,
+        },
+      ],
+    });
+    await staff
+      .post(`/api/v1/contracts/${contract.id}/extensions`)
+      .set(csrf)
+      .send({
+        requestId: randomUUID(),
+        newReturnAt: iso(new Date(new Date(contract.returnAt).getTime() + 2 * DAY_MS)),
+        paperExtraVnd: 300_000,
+        adjustmentReason: '',
+        payment: { rentVnd: 300_000, method: 'CASH', foreignCash: null },
+        note: '',
+        acknowledgeConflicts: true,
+      })
+      .expect(201);
+    const drawer = (await staff.get('/api/v1/cash-closings/current').expect(200)).body as {
+      figures: { expectedVnd: number };
+    };
+    await staff
+      .post('/api/v1/cash-closings')
+      .set(csrf)
+      .send({
+        requestId: randomUUID(),
+        expectedVnd: drawer.figures.expectedVnd,
+        countedVnd: drawer.figures.expectedVnd,
+        note: '',
+      })
+      .expect(201);
+
+    const labelOf = async (entityType: string) =>
+      (await page(`entityType=${entityType}`)).data[0]?.label;
+    expect(await labelOf('Driver')).toBe('Ian Moss');
+    expect(await labelOf('BikeModel')).toBe('Honda Lead');
+    expect(await labelOf('Location')).toBe('Cơ sở 1');
+    expect(await labelOf('ContractExtension')).toBe('N-0001');
+    expect(await labelOf('CashClosing')).toBe('xuan');
+  });
 });
