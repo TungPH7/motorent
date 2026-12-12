@@ -119,6 +119,8 @@
   --size-form-max: 420px;
   /* Narrowest card in a grid of cards. */
   --size-card-min: 280px;
+  /* Narrowest field in a row of filter fields. */
+  --size-field-min: 180px;
   --size-bottom-bar: 64px;
   /* Narrowest "more" list of the phone bar. */
   --size-more-menu: 200px;

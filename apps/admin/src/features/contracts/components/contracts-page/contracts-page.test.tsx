@@ -1,8 +1,16 @@
-import { screen, within } from '@testing-library/react';
+import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { HttpResponse, http } from 'msw';
 import { describe, expect, it } from 'vitest';
-import { apiUrl, contractFixture, signedInAs, staffUser } from '~/testing/msw/handlers';
+import {
+  apiUrl,
+  bikeModelFixture,
+  contractFixture,
+  ownerUser,
+  signedInAs,
+  staffUser,
+  vehicleFixture,
+} from '~/testing/msw/handlers';
 import { mswServer } from '~/testing/msw/server';
 import { renderWithProviders } from '~/testing/render-with-providers';
 import { translateVi } from '~/testing/translate-vi';
@@ -72,5 +80,113 @@ describe('ContractsPage', () => {
       '/contracts/contract-9',
     );
     expect(asked).toContain('RETURNED');
+  });
+
+  it('looks contracts up by staff, bike, dates and text, kept in the address bar', async () => {
+    const asked: URL[] = [];
+    mswServer.use(
+      signedInAs(ownerUser),
+      http.get(apiUrl('/contracts'), ({ request }) => {
+        asked.push(new URL(request.url));
+        return HttpResponse.json({ truncated: false, data: [contractFixture()] });
+      }),
+      http.get(apiUrl('/users'), () =>
+        HttpResponse.json({
+          data: [
+            {
+              id: 'u-staff',
+              username: 'lan',
+              displayName: 'Lan',
+              role: 'STAFF',
+              isActive: true,
+              lastLoginAt: null,
+              createdAt: '2026-12-01T00:00:00.000Z',
+            },
+          ],
+        }),
+      ),
+      http.get(apiUrl('/fleet'), () =>
+        HttpResponse.json({ bikeModels: [bikeModelFixture()], vehicles: [vehicleFixture()] }),
+      ),
+    );
+    const view = renderWithProviders(<ContractsPage />, { route: '/contracts' });
+    const user = userEvent.setup();
+    await screen.findByRole('link', { name: /Jane Smith/ });
+    await user.click(screen.getByRole('link', { name: label('tabs.ALL') }));
+    await user.selectOptions(await screen.findByLabelText(label('filters.staff')), 'u-staff');
+    await user.selectOptions(
+      await screen.findByLabelText(label('filters.vehicle')),
+      vehicleFixture().id,
+    );
+    await user.type(screen.getByLabelText(label('filters.from')), '2026-12-01');
+    await user.type(screen.getByLabelText(label('filters.to')), '2026-12-31');
+    await user.type(screen.getByLabelText(label('filters.q')), 'a-0123');
+    await user.click(screen.getByRole('button', { name: label('filters.search') }));
+    await waitFor(() => {
+      const last = asked.at(-1);
+      expect(Object.fromEntries(last?.searchParams ?? [])).toEqual({
+        status: 'ALL',
+        createdById: 'u-staff',
+        vehicleId: vehicleFixture().id,
+        from: '2026-12-01',
+        to: '2026-12-31',
+        q: 'a-0123',
+      });
+    });
+    const search = asked.at(-1)?.search ?? '';
+    view.unmount();
+    renderWithProviders(<ContractsPage />, { route: `/contracts${search}` });
+    expect(await screen.findByLabelText(label('filters.q'))).toHaveValue('a-0123');
+    expect(screen.getByLabelText(label('filters.from'))).toHaveValue('2026-12-01');
+  });
+
+  it('says when the list was cut', async () => {
+    mswServer.use(
+      signedInAs(staffUser),
+      http.get(apiUrl('/contracts'), () =>
+        HttpResponse.json({ truncated: true, data: [contractFixture()] }),
+      ),
+    );
+    renderWithProviders(<ContractsPage />, { route: '/contracts' });
+    expect(await screen.findByText(label('truncated'))).toBeInTheDocument();
+  });
+
+  it('shows the real return time and the missing photos of a returned contract', async () => {
+    mswServer.use(
+      signedInAs(staffUser),
+      http.get(apiUrl('/contracts'), () =>
+        HttpResponse.json({
+          truncated: false,
+          data: [
+            contractFixture({
+              status: 'RETURNED',
+              missingPhotoKinds: [],
+              photosComplete: false,
+              return: {
+                returnedAt: '2026-12-24T07:30:00.000Z',
+                odometerKm: 1_400,
+                fuelPercent: 50,
+                itemsBack: { helmets: 1, raincoats: 1, registrationCopy: true },
+                condition: '',
+                pickup: null,
+                listedLateFeeVnd: 0,
+                paperLateFeeVnd: 0,
+                listedPickupFeeVnd: 0,
+                paperPickupFeeVnd: 0,
+                depositRefundVnd: 2_000_000,
+                depositRefundMethod: 'CASH',
+                createdBy: { id: 'u-staff', displayName: 'Lan' },
+                createdAt: '2026-12-24T07:30:00.000Z',
+                missingPhotoKinds: ['ODOMETER'],
+              },
+            }),
+          ],
+        }),
+      ),
+    );
+    renderWithProviders(<ContractsPage />, { route: '/contracts?status=RETURNED' });
+    const jane = await screen.findByRole('link', { name: /Jane Smith/ });
+    expect(within(jane).getByText(label('photosIncomplete'))).toBeInTheDocument();
+    expect(within(jane).getByText(/14:30/)).toBeInTheDocument();
   });
 });

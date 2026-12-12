@@ -38,7 +38,37 @@
   },
   "home": {
     "title": "Hôm nay",
-    "greeting": "Chào {name}. Màn hình Hôm nay sẽ có ở kế hoạch 6."
+    "greeting": "Chào {name}.",
+    "pickups": "Xe sắp giao",
+    "returns": "Xe sắp trả",
+    "groups": {
+      "LATE_PICKUP": "Quá giờ nhận",
+      "LATE_RETURN": "Trả trễ",
+      "TODAY": "Hôm nay",
+      "TOMORROW": "Ngày mai"
+    },
+    "nothingDue": "Hôm nay và ngày mai không có xe giao hay trả.",
+    "returnBike": "Trả xe",
+    "delivery": "Giao tận nơi: {address}",
+    "rentals": "Đang cho thuê {active, number} xe, trong đó {unlicensed, number} hợp đồng có người lái không đủ bằng.",
+    "alerts": {
+      "title": "Cần xử lý",
+      "open": "Mở",
+      "seen": "Đã xem",
+      "seenTitle": "Đã xem km không khớp",
+      "seenNote": "Ghi chú",
+      "seenSave": "Lưu",
+      "seenDone": "Đã ghi là đã xem.",
+      "noPrefix": "không chữ đầu",
+      "PHOTOS_MISSING": "Hợp đồng {number} còn thiếu {count, number} ảnh {occasion, select, CONTRACT {lúc giao xe} RETURN {lúc trả xe} other {lúc đổi xe}}.",
+      "ODOMETER_MISMATCH": "Km không khớp {occasion, select, HANDOVER {lúc giao} other {lúc đổi xe}}, hợp đồng {number} ({plate}): A2 đang ghi {recorded, number} km, giấy ghi {entered, number} km.",
+      "PAPER_NUMBER_MISSING": "Cuốn {book} còn thiếu số {numbers}{more, plural, =0 {} other { và # số khác}}.",
+      "CASH_NOT_CLOSED": "{name} chưa chốt tiền mặt từ {since}.",
+      "CASH_TO_CONFIRM": "{name} đã chốt {counted}, chờ chủ tiệm xác nhận.",
+      "differs": "Lệch {difference}.",
+      "BACKUP_STALE": "Sao lưu chưa chạy từ {since}. Xem sổ tay sao lưu.",
+      "BACKUP_NONE": "Chưa có bản sao lưu nào. Xem sổ tay sao lưu."
+    }
   },
   "auth": {
     "title": "Đăng nhập",
@@ -540,7 +570,8 @@
     "empty": "Chưa có xe nào đang cho thuê.",
     "tabs": {
       "ACTIVE": "Đang thuê",
-      "RETURNED": "Đã trả"
+      "RETURNED": "Đã trả",
+      "ALL": "Tất cả"
     },
     "number": "Số {number}",
     "overdue": "Quá giờ trả",
@@ -803,7 +834,21 @@
       "saved": "Đã lưu biên bản trả xe."
     },
     "tabsLabel": "Trạng thái hợp đồng",
-    "emptyReturned": "Chưa có hợp đồng nào đã trả."
+    "emptyReturned": "Chưa có hợp đồng nào đã trả.",
+    "filters": {
+      "title": "Tra cứu hợp đồng",
+      "q": "Khách hoặc số hợp đồng",
+      "staff": "Nhân viên lập",
+      "anyStaff": "Mọi nhân viên",
+      "vehicle": "Xe",
+      "anyVehicle": "Mọi xe",
+      "from": "Từ ngày",
+      "to": "Đến ngày",
+      "search": "Tìm",
+      "clear": "Bỏ lọc"
+    },
+    "truncated": "Chỉ hiện 200 hợp đồng mới nhất. Thu hẹp bộ lọc để thấy hết.",
+    "photosIncomplete": "Thiếu ảnh"
   },
   "delivery": {
     "pickup": {

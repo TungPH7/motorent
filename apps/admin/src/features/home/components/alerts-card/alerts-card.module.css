@@ -1,0 +1,49 @@
+.card {
+  display: grid;
+  gap: var(--space-6);
+  padding: var(--space-8);
+  border: var(--size-hairline) solid var(--color-line);
+  border-radius: var(--radius-card);
+  background: var(--color-surface-glass);
+}
+
+.title {
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-semibold);
+}
+
+.list {
+  display: grid;
+  gap: var(--space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.item {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-4);
+  align-items: center;
+  justify-content: space-between;
+}
+
+.actions {
+  display: flex;
+  gap: var(--space-4);
+  align-items: center;
+}
+
+.link {
+  color: var(--accent-text);
+  font-weight: var(--font-weight-semibold);
+}
+
+.link:focus-visible {
+  outline: var(--size-focus-ring) solid var(--accent-line);
+}
+
+.form {
+  display: grid;
+  gap: var(--space-6);
+}
