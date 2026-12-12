@@ -48,7 +48,8 @@ const toBoolean = ({ obj, key }: { obj: Record<string, unknown>; key: string }):
 
 /**
  * Environment variables (single source of truth).
- * Fields with a default are optional; fields without one (DATABASE_URL, JWT_ACCESS_SECRET) fail the boot when missing.
+ * Fields with a default are optional; fields without one (DATABASE_URL, JWT_ACCESS_SECRET, the S3
+ * buckets) fail the boot when missing.
  */
 export class EnvironmentVariables {
   @IsEnum(NodeEnv)
@@ -113,6 +114,39 @@ export class EnvironmentVariables {
   /** Google Routes API key for delivery distances; empty: staff type the distance in. */
   @IsString()
   GOOGLE_ROUTES_API_KEY: string = '';
+
+  /** Region of the two photo buckets (Singapore). */
+  @IsString()
+  @IsNotEmpty()
+  S3_REGION: string = 'ap-southeast-1';
+
+  /** Where the api reaches S3; empty in production (AWS), the S3Mock service on a dev machine. */
+  @IsString()
+  S3_ENDPOINT: string = '';
+
+  /** Host the browser opens signed links on; empty: the same as S3_ENDPOINT. */
+  @IsString()
+  S3_BROWSER_ENDPOINT: string = '';
+
+  /** Path-style addresses (bucket in the path), needed by S3Mock. */
+  @Transform(toBoolean)
+  @IsBoolean()
+  S3_FORCE_PATH_STYLE: boolean = false;
+
+  /** Photos of documents, contracts and bike condition: never public (§6.8). */
+  @IsString()
+  @IsNotEmpty()
+  S3_PRIVATE_BUCKET: string;
+
+  /** Photos of bike models, read by the public site. */
+  @IsString()
+  @IsNotEmpty()
+  S3_PUBLIC_BUCKET: string;
+
+  /** Public address of the public bucket, e.g. https://<bucket>.s3.ap-southeast-1.amazonaws.com. */
+  @IsString()
+  @IsNotEmpty()
+  S3_PUBLIC_BASE_URL: string;
 }
 
 /**

@@ -4,6 +4,9 @@ import { validateEnv } from './env.validation';
 const BASE = {
   DATABASE_URL: 'postgresql://u:p@localhost:5433/db?schema=public',
   JWT_ACCESS_SECRET: 'a'.repeat(32),
+  S3_PRIVATE_BUCKET: 'motorent-private',
+  S3_PUBLIC_BUCKET: 'motorent-public',
+  S3_PUBLIC_BASE_URL: 'https://motorent-public.s3.ap-southeast-1.amazonaws.com',
 };
 
 describe('validateEnv', () => {
@@ -26,8 +29,21 @@ describe('validateEnv', () => {
       TRUST_PROXY: 'loopback,uniquelocal',
       LOGIN_THROTTLE_LIMIT: 5,
       GOOGLE_ROUTES_API_KEY: '',
+      S3_REGION: 'ap-southeast-1',
+      S3_ENDPOINT: '',
+      S3_BROWSER_ENDPOINT: '',
+      S3_FORCE_PATH_STYLE: false,
     });
   });
+
+  it.each(['S3_PRIVATE_BUCKET', 'S3_PUBLIC_BUCKET', 'S3_PUBLIC_BASE_URL'])(
+    'does not start without %s: photos would have nowhere to go',
+    (name) => {
+      const env: Record<string, unknown> = { ...BASE };
+      delete env[name];
+      expect(() => validateEnv(env)).toThrow(name);
+    },
+  );
 
   it('starts without a Google Routes key, and reads one when set', () => {
     expect(validateEnv(BASE).GOOGLE_ROUTES_API_KEY).toBe('');

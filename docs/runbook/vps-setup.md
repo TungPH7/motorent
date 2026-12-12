@@ -96,7 +96,8 @@ Hai file, owner `motorent`, chmod 600. Không bao giờ commit.
 - `JWT_ACCESS_SECRET`: `openssl rand -base64 48`;
 - `COOKIE_SECURE=true`;
 - `IMAGE_REGISTRY=ghcr.io/<tài khoản GitHub, chữ thường>`;
-- `GOOGLE_ROUTES_API_KEY`: để trống được, xem mục 12.
+- `GOOGLE_ROUTES_API_KEY`: để trống được, xem mục 12;
+- các biến `S3_*` và khóa AWS của user ảnh (`AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`): bắt buộc, xem mục 13. Đây là khóa riêng cho ảnh, không phải khóa sao lưu.
 
 `/opt/motorent/.env.backup`, tạo từ `infra/env.backup.example`. Chỉ script sao lưu đọc file này. Khóa AWS nằm riêng để container api không nhận được nó.
 
@@ -228,3 +229,62 @@ Chi phí: A2 gọi SKU Compute Routes Essentials, có 10.000 lượt miễn phí
    ```
 
 Kết quả đúng: trong A2, form đơn giữ → bật "Giao tận nơi" → gõ một địa chỉ ở Đà Nẵng → "Tính quãng đường" điền số km.
+
+## 13. Hai bucket S3 cho ảnh
+
+Ảnh nằm ở hai bucket tại Singapore (`ap-southeast-1`), spec §6.8:
+
+- **bucket riêng tư:** ảnh giấy tờ, hợp đồng và tình trạng xe; ảnh bằng lái;
+- **bucket công khai:** ảnh dòng xe cho trang web (A1).
+
+Api nhận ảnh qua chính nó rồi ghi lên S3. Ảnh riêng tư chỉ mở được qua link ký có hạn 5 phút, sau khi api đã kiểm quyền và ghi nhật ký người xem. Không bucket nào cần CORS.
+
+1. **Bucket riêng tư**, ví dụ `motorent-photos-private-<hậu tố>`:
+   - Block Public Access: bật cả 4 ô;
+   - Default encryption: SSE-S3;
+   - không bật CORS, không có bucket policy cho công khai.
+2. **Bucket công khai**, ví dụ `motorent-photos-public-<hậu tố>`:
+   - Block Public Access: tắt hai ô về bucket policy (giữ hai ô về ACL);
+   - Default encryption: SSE-S3;
+   - bucket policy cho mọi người đọc prefix `bike-models/`:
+
+     ```json
+     {
+       "Version": "2012-10-17",
+       "Statement": [
+         {
+           "Effect": "Allow",
+           "Principal": "*",
+           "Action": "s3:GetObject",
+           "Resource": "arn:aws:s3:::<bucket công khai>/bike-models/*"
+         }
+       ]
+     }
+     ```
+
+3. **IAM user** `motorent-api-photos`, chỉ có access key, với policy:
+
+   ```json
+   {
+     "Version": "2012-10-17",
+     "Statement": [
+       {
+         "Effect": "Allow",
+         "Action": ["s3:PutObject", "s3:GetObject"],
+         "Resource": ["arn:aws:s3:::<bucket riêng tư>/*", "arn:aws:s3:::<bucket công khai>/*"]
+       }
+     ]
+   }
+   ```
+
+4. Điền vào `/opt/motorent/.env.production`:
+   - `S3_PRIVATE_BUCKET`, `S3_PUBLIC_BUCKET`;
+   - `S3_PUBLIC_BASE_URL=https://<bucket công khai>.s3.ap-southeast-1.amazonaws.com`;
+   - `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY` của user trên;
+   - để trống `S3_ENDPOINT` và `S3_BROWSER_ENDPOINT`;
+   - `PHOTO_ORIGINS` (CSP của A2, được thêm cùng màn hình hợp đồng): origin của hai bucket, cách nhau bằng dấu cách.
+5. Khởi động lại api như ở mục 12.
+
+Kết quả đúng: trong A2, mở một hợp đồng, chụp ảnh đồng hồ km. Ảnh lên server và mở được. Mở link đó sau 5 phút thì S3 trả `AccessDenied`.
+
+Ước tính khoảng 1 GB ảnh mỗi năm (§6.8). Thời hạn lưu và cách xóa ảnh giấy tờ còn chờ luật sư (§9).
