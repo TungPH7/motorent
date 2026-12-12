@@ -96,6 +96,7 @@ export async function addVehicle(
 export async function addStaff(
   page: Page,
   run: string,
+  displayName = 'Mai',
 ): Promise<{ username: string; password: string }> {
   const username = `mai-${run}`;
   const password = `${username}-password`;
@@ -103,7 +104,7 @@ export async function addStaff(
   // The account form has a username field too: wait until it replaced the sign-in form.
   await expect(page.getByRole('heading', { name: 'Thêm tài khoản' })).toBeVisible();
   await page.getByLabel('Tên đăng nhập', { exact: true }).fill(username);
-  await page.getByLabel('Tên hiển thị', { exact: true }).fill('Mai');
+  await page.getByLabel('Tên hiển thị', { exact: true }).fill(displayName);
   await page.getByLabel('Mật khẩu', { exact: true }).fill(password);
   await page.getByLabel('Vai trò', { exact: true }).selectOption({ label: 'Nhân viên' });
   await page.getByRole('button', { name: 'Lưu' }).click();
@@ -178,6 +179,8 @@ export async function makeContract(
     plate: string;
     pickupAt: string;
     returnAt: string;
+    /** The km written on the paper; the bike's own by default. */
+    pickupKm?: number;
   },
 ) {
   await page.goto('/contracts/new');
@@ -198,6 +201,9 @@ export async function makeContract(
   await vehicle.selectOption(value ?? '');
   await page.getByLabel('Giờ nhận', { exact: true }).fill(contract.pickupAt);
   await page.getByLabel('Giờ trả dự kiến', { exact: true }).fill(contract.returnAt);
+  if (contract.pickupKm !== undefined) {
+    await page.getByLabel('Số km lúc giao', { exact: true }).fill(String(contract.pickupKm));
+  }
   await page.getByRole('checkbox', { name: 'Khách đã ký cam kết tự chịu trách nhiệm' }).check();
   await expect(page.getByLabel('Tiền cọc', { exact: true })).toHaveValue('2.000.000');
   await page.getByRole('button', { name: 'Lưu hợp đồng' }).click();
