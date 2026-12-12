@@ -6,6 +6,7 @@ import {
   documentKey,
   phoneKey,
   phoneSearchKey,
+  phoneTailKey,
 } from './customers.js';
 import { issuesOf } from './testing/issues.js';
 
@@ -50,6 +51,12 @@ describe('customer keys', () => {
   it('finds a number saved with +84 from the way it is dialled at home', () => {
     expect(phoneKey('+84 905 123 456')).toContain(phoneSearchKey('0905 123'));
     expect(phoneSearchKey('+84905')).toBe('84905');
+  });
+
+  it('finds a number saved as dialled at home from its international form', () => {
+    expect(phoneKey('0905 123 456')).toContain(phoneTailKey('+84 90 512 34 56'));
+    expect(phoneKey('07700 900123')).toContain(phoneTailKey('+44 7700 900123'));
+    expect(phoneTailKey('0905 123')).toBeNull();
   });
 });
 

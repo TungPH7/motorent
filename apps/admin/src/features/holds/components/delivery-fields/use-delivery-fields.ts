@@ -1,5 +1,6 @@
 import { METERS_PER_KM } from '@motorent/contracts/delivery-fee';
 import { useMutation } from '@tanstack/react-query';
+import { useEffect, useRef } from 'react';
 import { useWatch } from 'react-hook-form';
 import { useFormatter } from 'use-intl';
 import { useDynamicTranslations } from '~/i18n/use-dynamic-translations';
@@ -29,8 +30,14 @@ export function useDeliveryFields(form: HoldForm, locationId: string | null) {
     ],
   });
   const mutation = useMutation({ mutationFn: deliveryApi.estimate });
+  /** Counts the estimates asked; an answer to an older one (address or location changed since) is dropped. */
+  const asked = useRef(0);
+  useEffect(() => {
+    asked.current += 1;
+  }, [locationId]);
 
   const forgetEstimate = () => {
+    asked.current += 1;
     form.setValue('delivery.estimateId', null);
     form.setValue('delivery.routedMeters', null);
     mutation.reset();
@@ -38,8 +45,11 @@ export function useDeliveryFields(form: HoldForm, locationId: string | null) {
 
   const estimate = async () => {
     if (locationId === null) return;
+    asked.current += 1;
+    const ticket = asked.current;
     try {
       const result = await mutation.mutateAsync({ locationId, address });
+      if (ticket !== asked.current) return;
       form.setValue('delivery.distanceMeters', result.distanceMeters, { shouldDirty: true });
       form.setValue('delivery.estimateId', result.id);
       form.setValue('delivery.routedMeters', result.distanceMeters);

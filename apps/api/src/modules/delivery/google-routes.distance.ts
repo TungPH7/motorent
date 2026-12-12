@@ -58,7 +58,16 @@ export class GoogleRoutesDistanceService extends DistanceService {
       this.logger.warn(`Google Routes answered ${response.status}`);
       throw new DistanceUnavailableError();
     }
-    const body = (await response.json()) as ComputeRoutesResponse;
+    let body: ComputeRoutesResponse;
+    try {
+      body = (await response.json()) as ComputeRoutesResponse;
+    } catch (error) {
+      // A body cut off by the timeout, or not JSON: as good as no answer.
+      this.logger.warn(
+        `Google Routes sent an unreadable answer: ${error instanceof Error ? error.name : 'unknown'}`,
+      );
+      throw new DistanceUnavailableError();
+    }
     const meters = body.routes?.[0]?.distanceMeters;
     if (meters === undefined) throw new AddressNotFoundError();
     return meters;

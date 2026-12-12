@@ -273,6 +273,109 @@ describe('HoldFormPage', () => {
     expect(checks).toBe(2);
   });
 
+  it('forgets a clash once the times change, and checks the new times', async () => {
+    const sent = serve({
+      conflicts: {
+        conflicts: [
+          {
+            kind: 'HOLD',
+            holdId: 'hold-7',
+            customerName: 'Tom Baker',
+            pickupAt: '2026-12-21T03:00:00.000Z',
+            returnAt: '2026-12-23T03:00:00.000Z',
+          },
+        ],
+      },
+    });
+    renderAt('/holds/new?date=2026-12-21&vehicleId=vehicle-1');
+    const user = userEvent.setup();
+    await pickJane(user);
+    await save(user);
+    expect(await screen.findByRole('alert')).toHaveTextContent('Tom Baker');
+    fireEvent.change(screen.getByLabelText(label('pickupAt')), {
+      target: { value: '2026-12-21T12:00' },
+    });
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+    await save(user);
+    await screen.findByRole('alert');
+    expect(sentTo(sent, '/holds/check')[1]?.body).toMatchObject({
+      pickupAt: '2026-12-21T05:00:00.000Z',
+    });
+    expect(sentTo(sent, '/holds')).toHaveLength(0);
+  });
+
+  it('ignores a distance that comes back after the address was changed', async () => {
+    let answer: () => void = () => undefined;
+    const answered = new Promise<void>((resolve) => {
+      answer = resolve;
+    });
+    const sent = serve({
+      estimate: async () => {
+        await answered;
+        return HttpResponse.json({
+          id: 'estimate-1',
+          locationId: 'loc-1',
+          address: HOTEL,
+          distanceMeters: 3_400,
+          createdAt: '2026-12-20T00:00:00.000Z',
+        });
+      },
+    });
+    renderAt('/holds/new?date=2026-12-21&vehicleId=vehicle-1');
+    const user = userEvent.setup();
+    await pickJane(user);
+    await user.click(screen.getByLabelText(label('deliveryOn')));
+    await user.type(screen.getByLabelText(label('address')), HOTEL);
+    await user.click(screen.getByRole('button', { name: label('estimate') }));
+    await waitFor(() => expect(sentTo(sent, '/delivery/estimate')).toHaveLength(1));
+    await user.type(screen.getByLabelText(label('address')), ', phòng 12');
+    answer();
+    await new Promise((resolve) => setTimeout(resolve, 50));
+    expect(screen.getByLabelText(label('distance'))).toHaveValue('');
+    await user.type(screen.getByLabelText(label('distance')), '4');
+    await save(user);
+    await screen.findByTestId('location');
+    expect(sentTo(sent, '/holds')[0]?.body).toMatchObject({
+      delivery: { address: `${HOTEL}, phòng 12`, distanceMeters: 4_000, estimateId: null },
+    });
+  });
+
+  it('drops a distance the api no longer accepts for the hold, and says why', async () => {
+    serve();
+    const patched: unknown[] = [];
+    mswServer.use(
+      http.get(apiUrl('/holds/:id'), () =>
+        HttpResponse.json(
+          holdFixture({
+            delivery: {
+              address: HOTEL,
+              distanceMeters: 3_400,
+              routedDistanceMeters: 3_400,
+              estimateId: 'estimate-1',
+            },
+          }),
+        ),
+      ),
+      http.patch(apiUrl('/holds/:id'), async ({ request }) => {
+        patched.push(await request.json());
+        return patched.length === 1
+          ? problem(400, 'VALIDATION_FAILED', {
+              errors: [{ field: 'delivery.estimateId', message: 'estimateMismatch' }],
+            })
+          : HttpResponse.json(holdFixture());
+      }),
+    );
+    renderAt('/holds/hold-1');
+    const user = userEvent.setup();
+    await user.click(await screen.findByRole('button', { name: translateVi('common.save') }));
+    expect(await screen.findByText(translateVi('validation.estimateMismatch'))).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: translateVi('common.save') }));
+    await screen.findByTestId('location');
+    expect(patched[1]).toMatchObject({
+      delivery: { address: HOTEL, distanceMeters: 3_400, estimateId: null },
+    });
+  });
+
   it('adds a new guest without leaving the hold, and picks them', async () => {
     const sent = serve();
     renderAt('/holds/new?date=2026-12-21&vehicleId=vehicle-1');

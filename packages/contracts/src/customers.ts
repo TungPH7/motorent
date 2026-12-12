@@ -26,6 +26,21 @@ export function phoneSearchKey(query: string): string {
   return phoneKey(query).replace(/^0+/, '');
 }
 
+/**
+ * Digits a number keeps whatever prefix it is dialled with: Vietnam's mobile numbers have nine
+ * after the "0" or "+84", and the last nine of a longer number are just as telling.
+ */
+export const PHONE_TAIL_DIGITS = 9;
+
+/**
+ * The last nine digits of a longer search, so "+84 90 512 34 56" (as a message shows it) finds a
+ * number saved as "0905 123 456"; null when the search is not that long.
+ */
+export function phoneTailKey(query: string): string | null {
+  const digits = phoneKey(query);
+  return digits.length > PHONE_TAIL_DIGITS ? digits.slice(-PHONE_TAIL_DIGITS) : null;
+}
+
 const customerShape = {
   fullName: z.string().trim().min(1).max(120),
   phone: z

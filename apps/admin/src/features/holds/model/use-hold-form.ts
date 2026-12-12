@@ -2,7 +2,7 @@ import type { FleetResponse } from '@motorent/contracts/fleet';
 import type { CreateHoldRequest, Hold } from '@motorent/contracts/holds';
 import type { ShopSettings } from '@motorent/contracts/settings';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useForm, type UseFormReturn } from 'react-hook-form';
 import { useNavigate } from 'react-router';
 import { useToast } from '~/components/ui/toast/use-toast';
@@ -50,6 +50,13 @@ export function useHoldForm(
       hold ? holdsApi.update(hold.id, body) : holdsApi.create(body),
   });
 
+  // A clash is about the values it was checked with: once staff change any, they save (and the
+  // api checks) again, so "hold anyway" never saves values other than those on screen.
+  useEffect(
+    () => form.subscribe({ formState: { values: true }, callback: () => setClash(null) }),
+    [form],
+  );
+
   /** Asks for clashes; returns true when there were some (and shows them). */
   const showClashes = async (body: CreateHoldRequest): Promise<boolean> => {
     const { conflicts } = await holdsApi.check({
@@ -64,6 +71,15 @@ export function useHoldForm(
   };
 
   const fail = (error: unknown) => {
+    // The cited estimate no longer fits the hold (its vehicle moved to another location): drop
+    // it, so the next save keeps the km on screen; the message under the button says why.
+    if (
+      error instanceof ApiError &&
+      error.fieldErrors.some((fieldError) => fieldError.field === 'delivery.estimateId')
+    ) {
+      form.setValue('delivery.estimateId', null);
+      form.setValue('delivery.routedMeters', null);
+    }
     if (!applyServerErrors(form, error, t)) toast.show(errorMessage(t, error), 'error');
   };
 

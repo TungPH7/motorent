@@ -61,6 +61,11 @@ export function DeliveryFields({ form, locationId }: DeliveryFieldsProps) {
                 {delivery.estimateError}
               </p>
             )}
+            {errors.delivery?.estimateId?.message !== undefined && (
+              <p role="alert" className={styles.error}>
+                {errors.delivery.estimateId.message}
+              </p>
+            )}
           </div>
           <Controller
             control={form.control}

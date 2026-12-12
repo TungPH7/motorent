@@ -136,7 +136,7 @@
     "holdTooLong": "Một đơn giữ dài tối đa 366 ngày.",
     "calendarRangeEmpty": "Khoảng thời gian trống.",
     "calendarRangeTooLong": "Lịch chỉ xem được tối đa 62 ngày một lần.",
-    "estimateMismatch": "Quãng đường đã tính không khớp với địa chỉ này. Hãy tính lại."
+    "estimateMismatch": "Quãng đường đã tính không còn khớp với đơn này. Hãy tính lại, hoặc lưu lại để dùng số km đang có."
   },
   "forbidden": {
     "title": "Không có quyền",

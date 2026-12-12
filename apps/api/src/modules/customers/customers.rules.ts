@@ -3,6 +3,7 @@ import type { CountryCode } from '@motorent/contracts/countries';
 import {
   documentKey,
   phoneSearchKey,
+  phoneTailKey,
   type Customer,
   type Driver,
 } from '@motorent/contracts/customers';
@@ -21,11 +22,13 @@ const MIN_KEY_SEARCH_LENGTH = 3;
 export function customerSearchWhere(q: string): Prisma.CustomerWhereInput {
   if (q === '') return {};
   const phone = phoneSearchKey(q);
+  const phoneTail = phoneTailKey(q);
   const document = documentKey(q);
   return {
     OR: [
       { fullName: { contains: q, mode: 'insensitive' } },
       ...(phone.length >= MIN_KEY_SEARCH_LENGTH ? [{ phoneKey: { contains: phone } }] : []),
+      ...(phoneTail === null ? [] : [{ phoneKey: { contains: phoneTail } }]),
       ...(document.length >= MIN_KEY_SEARCH_LENGTH
         ? [{ documentKey: { contains: document } }]
         : []),

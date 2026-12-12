@@ -49,6 +49,14 @@ describe('GoogleRoutesDistanceService', () => {
     });
   });
 
+  it('is unavailable, not a server error, when Routes answers a body it cannot read', async () => {
+    const fetchFn: typeof fetch = () => Promise.resolve(new Response('<html>', { status: 200 }));
+    const service = new GoogleRoutesDistanceService('test-key', fetchFn);
+    await expect(service.roadDistanceMeters(SHOP, HOTEL)).rejects.toBeInstanceOf(
+      DistanceUnavailableError,
+    );
+  });
+
   it('says the address was not found when Routes finds no road to it', async () => {
     const { fetchFn } = fakeFetch({ body: {} });
     const service = new GoogleRoutesDistanceService('test-key', fetchFn);

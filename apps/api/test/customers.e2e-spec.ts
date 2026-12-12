@@ -114,6 +114,15 @@ describe('Customers (e2e)', () => {
     expect(await search('')).toEqual(expect.arrayContaining(['Jane Smith', 'Tom Baker']));
   });
 
+  it('finds a number saved as dialled at home from the +84 form a message shows', async () => {
+    await staff
+      .post('/api/v1/customers')
+      .set(csrf)
+      .send(nameAndPhone('Minh Anh', '0912 345 678'))
+      .expect(201);
+    expect(await search('+84 91 234 56 78')).toContain('Minh Anh');
+  });
+
   it('lets staff correct a guest, logging before and after, and keeps passports unique', async () => {
     const res = await staff
       .put(`/api/v1/customers/${janeId}`)
