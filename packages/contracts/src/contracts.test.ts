@@ -1,11 +1,19 @@
 import { describe, expect, it } from 'vitest';
 import {
   contractIsOverdue,
+  contractSegments,
   createContractRequestSchema,
+  extendContractRequestSchema,
+  extensionQuote,
   firstPeriodRentVnd,
   licenseCovers,
   paperNumberKey,
   priceAdjustments,
+  rentDueVnd,
+  returnContractRequestSchema,
+  settleReturn,
+  swapVehicleRequestSchema,
+  type ReturnCharge,
 } from './contracts.js';
 import { MINUTES_PER_DAY } from './pricing.js';
 
@@ -129,5 +137,208 @@ describe('contract request', () => {
 
   it('refuses a return before the pick-up, as a hold does', () => {
     expect(fails({ returnAt: contract.pickupAt })).toBe(true);
+  });
+});
+
+const DAY = MINUTES_PER_DAY;
+const LEAD = { dayVnd: 150_000, weekVnd: 900_000, monthVnd: 2_500_000, hourVnd: 30_000 };
+const START_MS = Date.parse('2026-12-20T02:00:00.000Z');
+const dayAt = (days: number) => new Date(START_MS + days * DAY * 60_000).toISOString();
+const late = (amountVnd: number): ReturnCharge => ({ category: 'LATE_FEE', amountVnd, note: '' });
+const damage = (amountVnd: number, note: string): ReturnCharge => ({
+  category: 'DAMAGE',
+  amountVnd,
+  note,
+});
+
+describe('rent after handover', () => {
+  it('is due period by period: all of a short rental, each started 30 days of a long one', () => {
+    expect(rentDueVnd(450_000, 3 * DAY, 0)).toBe(450_000);
+    expect(rentDueVnd(3_750_000, 45 * DAY, 0)).toBe(2_500_000);
+    expect(rentDueVnd(3_750_000, 45 * DAY, 30 * DAY - 1)).toBe(2_500_000);
+    expect(rentDueVnd(3_750_000, 45 * DAY, 30 * DAY)).toBe(3_750_000);
+    expect(rentDueVnd(5_833_000, 70 * DAY, 31 * DAY)).toBe(5_000_000);
+    expect(firstPeriodRentVnd(3_750_000, 45 * DAY)).toBe(2_500_000);
+  });
+
+  it('quotes an extension at the price of the new total, never below what was listed', () => {
+    expect(
+      extensionQuote(LEAD, { pickupAt: dayAt(0), newReturnAt: dayAt(5), listedRentVnd: 450_000 }),
+    ).toEqual({ listedRentVnd: 750_000, listedExtraVnd: 300_000 });
+    // 25 days are capped at the month price; 32 days fall in the month tier.
+    expect(
+      extensionQuote(LEAD, {
+        pickupAt: dayAt(0),
+        newReturnAt: dayAt(32),
+        listedRentVnd: 2_500_000,
+      }),
+    ).toEqual({ listedRentVnd: 2_667_000, listedExtraVnd: 167_000 });
+  });
+});
+
+describe('rental segments', () => {
+  const swapped = {
+    pickupAt: '2026-12-20T02:00:00.000Z',
+    returnAt: '2026-12-23T02:00:00.000Z',
+    returnedAt: null,
+    vehicleId: 'vehicle-2',
+    swaps: [
+      {
+        swappedAt: '2026-12-21T05:00:00.000Z',
+        fromVehicleId: 'vehicle-1',
+        toVehicleId: 'vehicle-2',
+      },
+    ],
+  };
+
+  it('keeps each bike busy for its own part of a swapped rental', () => {
+    expect(contractSegments(swapped, new Date('2026-12-22T00:00:00.000Z'))).toEqual([
+      {
+        vehicleId: 'vehicle-1',
+        from: '2026-12-20T02:00:00.000Z',
+        until: '2026-12-21T05:00:00.000Z',
+      },
+      {
+        vehicleId: 'vehicle-2',
+        from: '2026-12-21T05:00:00.000Z',
+        until: '2026-12-23T02:00:00.000Z',
+      },
+    ]);
+  });
+
+  it('runs a late rental up to now, and a returned one up to its return', () => {
+    expect(contractSegments(swapped, new Date('2026-12-24T00:00:00.000Z')).at(-1)?.until).toBe(
+      '2026-12-24T00:00:00.000Z',
+    );
+    expect(
+      contractSegments(
+        { ...swapped, returnedAt: '2026-12-22T08:00:00.000Z' },
+        new Date('2026-12-24T00:00:00.000Z'),
+      ).at(-1)?.until,
+    ).toBe('2026-12-22T08:00:00.000Z');
+  });
+
+  it('is one segment on the bike of a rental that was never swapped', () => {
+    expect(
+      contractSegments({ ...swapped, swaps: [] }, new Date('2026-12-22T00:00:00.000Z')),
+    ).toEqual([
+      {
+        vehicleId: 'vehicle-2',
+        from: '2026-12-20T02:00:00.000Z',
+        until: '2026-12-23T02:00:00.000Z',
+      },
+    ]);
+  });
+});
+
+describe('return settlement', () => {
+  it('takes the charges from the deposit and gives the rest back', () => {
+    expect(
+      settleReturn({
+        charges: [late(60_000), damage(100_000, 'Mất mũ')],
+        rentRefundVnd: 0,
+        depositHeldVnd: 2_000_000,
+      }),
+    ).toMatchObject({
+      deductedVnd: 160_000,
+      depositRefundVnd: 1_840_000,
+      guestPaysVnd: 0,
+      guestGetsBackVnd: 1_840_000,
+      paid: [],
+    });
+  });
+
+  it('splits a charge the deposit does not cover: the rest is paid by the guest', () => {
+    expect(
+      settleReturn({
+        charges: [damage(2_500_000, 'Vỡ đèn')],
+        rentRefundVnd: 0,
+        depositHeldVnd: 2_000_000,
+      }),
+    ).toMatchObject({
+      deducted: [{ category: 'DAMAGE', amountVnd: 2_000_000 }],
+      paid: [{ category: 'DAMAGE', amountVnd: 500_000 }],
+      depositRefundVnd: 0,
+      guestPaysVnd: 500_000,
+    });
+  });
+
+  it('gives a rent refund back on top of the whole deposit', () => {
+    expect(
+      settleReturn({ charges: [], rentRefundVnd: 100_000, depositHeldVnd: 2_000_000 }),
+    ).toMatchObject({ deductedVnd: 0, depositRefundVnd: 2_000_000, guestGetsBackVnd: 2_100_000 });
+  });
+});
+
+describe('addendum and return requests', () => {
+  const UUID = '6f1c8a52-3b0e-4c2a-9d4e-0a7b5c3e2f11';
+  const returned = {
+    requestId: UUID,
+    returnedAt: '2026-12-23T02:00:00.000Z',
+    odometerKm: 1_400,
+    fuelPercent: 50,
+    itemsBack: { helmets: 2, raincoats: 1, registrationCopy: true },
+    condition: '',
+    pickup: null,
+    paperPickupFeeVnd: 0,
+    paperLateFeeVnd: 0,
+    adjustmentReason: '',
+    feeItems: [],
+    damages: [],
+    rentRefund: null,
+    depositRefundMethod: 'CASH',
+    payment: { method: 'CASH', foreignCash: null },
+    note: '',
+  };
+  const returnFails = (overrides: Record<string, unknown>) =>
+    !returnContractRequestSchema.safeParse({ ...returned, ...overrides }).success;
+
+  it('takes a return as the paper has it', () => {
+    expect(returnContractRequestSchema.safeParse(returned).success).toBe(true);
+  });
+
+  it('needs a reason for a rent refund, and one line per fee item of at most ten', () => {
+    expect(returnFails({ rentRefund: { amountVnd: 100_000, reason: ' ' } })).toBe(true);
+    expect(returnFails({ rentRefund: { amountVnd: 100_000, reason: 'Trả sớm' } })).toBe(false);
+    expect(
+      returnFails({
+        feeItems: [
+          { feeItemId: 'cfee1', quantity: 1 },
+          { feeItemId: 'cfee1', quantity: 2 },
+        ],
+      }),
+    ).toBe(true);
+    expect(returnFails({ feeItems: [{ feeItemId: 'cfee1', quantity: 11 }] })).toBe(true);
+  });
+
+  it('needs the reason of a swap, and the id the extension form made', () => {
+    const swap = {
+      requestId: UUID,
+      toVehicleId: 'cvehicle2',
+      swappedAt: '2026-12-21T05:00:00.000Z',
+      fromOdometerKm: 1_300,
+      fromFuelPercent: 50,
+      toOdometerKm: 5_000,
+      toFuelPercent: 100,
+      reason: ' ',
+      sendOldToMaintenance: true,
+      unlicensedAcknowledged: false,
+      acknowledgeConflicts: false,
+    };
+    expect(swapVehicleRequestSchema.safeParse(swap).success).toBe(false);
+    expect(swapVehicleRequestSchema.safeParse({ ...swap, reason: 'Xe hỏng' }).success).toBe(true);
+    const extension = {
+      requestId: UUID,
+      newReturnAt: '2026-12-25T02:00:00.000Z',
+      paperExtraVnd: 300_000,
+      adjustmentReason: '',
+      payment: { rentVnd: 300_000, method: 'CASH', foreignCash: null },
+      note: '',
+      acknowledgeConflicts: false,
+    };
+    expect(extendContractRequestSchema.safeParse(extension).success).toBe(true);
+    expect(
+      extendContractRequestSchema.safeParse({ ...extension, requestId: 'not-a-uuid' }).success,
+    ).toBe(false);
   });
 });

@@ -2,11 +2,11 @@ import { z } from 'zod';
 import { documentTypeSchema } from './customers.js';
 import { timestampSchema } from './dates.js';
 import { LICENSE_CLASSES, SPEC_LIMITS, licenseClassSchema, type LicenseClass } from './fleet.js';
-import { checkTimes, deliveryInputSchema, deliverySchema } from './holds.js';
+import { checkTimes, deliveryInputSchema, deliverySchema, holdDurationMinutes } from './holds.js';
 import { entityIdSchema } from './ids.js';
 import { roundToThousand, vndSchema } from './money.js';
 import { photoKindSchema } from './photos.js';
-import { MINUTES_PER_DAY } from './pricing.js';
+import { MINUTES_PER_DAY, rentalPrice, type RatePlan } from './pricing.js';
 
 /** A contract under way. Plan 5 adds the return. */
 export const CONTRACT_STATUSES = ['ACTIVE'] as const;
@@ -52,10 +52,143 @@ export function licenseCovers(held: LicenseClass, required: LicenseClass): boole
 export const RENT_PERIOD_DAYS = 30;
 const RENT_PERIOD_MINUTES = RENT_PERIOD_DAYS * MINUTES_PER_DAY;
 
+/**
+ * The rent due `elapsedMinutes` after pick-up (§6.3.2): the share of every 30-day period that has
+ * started, rounded to 1,000 đ; once the last period has started, all of it.
+ */
+export function rentDueVnd(
+  paperRentVnd: number,
+  durationMinutes: number,
+  elapsedMinutes: number,
+): number {
+  const started = Math.floor(Math.max(0, elapsedMinutes) / RENT_PERIOD_MINUTES) + 1;
+  const covered = Math.min(durationMinutes, started * RENT_PERIOD_MINUTES);
+  if (covered >= durationMinutes) return paperRentVnd;
+  return roundToThousand(paperRentVnd * covered, durationMinutes);
+}
+
 /** The rent taken at pick-up: all of it, or the first 30 days' share of a longer rental. */
 export function firstPeriodRentVnd(rentVnd: number, durationMinutes: number): number {
-  if (durationMinutes <= RENT_PERIOD_MINUTES) return rentVnd;
-  return roundToThousand(rentVnd * RENT_PERIOD_MINUTES, durationMinutes);
+  return rentDueVnd(rentVnd, durationMinutes, 0);
+}
+
+/**
+ * The listed price of an extension (§6.3.2): the whole rental priced again to its new return, less
+ * what was listed before. The price cap makes a longer rental never cheaper, so it is never below 0.
+ */
+export function extensionQuote(
+  plan: RatePlan,
+  input: { pickupAt: string; newReturnAt: string; listedRentVnd: number },
+): { listedRentVnd: number; listedExtraVnd: number } {
+  const listedRentVnd = rentalPrice(
+    plan,
+    holdDurationMinutes(input.pickupAt, input.newReturnAt),
+  ).totalVnd;
+  return { listedRentVnd, listedExtraVnd: Math.max(0, listedRentVnd - input.listedRentVnd) };
+}
+
+/** A bike swap as the schedule sees it. */
+export interface SwapPoint {
+  swappedAt: string;
+  fromVehicleId: string;
+  toVehicleId: string;
+}
+
+/** The time one bike of a rental is out with the guest. */
+export interface RentalSegment {
+  vehicleId: string;
+  from: string;
+  until: string;
+}
+
+const isoOf = (time: string | Date): string => new Date(time).toISOString();
+
+/**
+ * The bikes a rental keeps busy, one segment each: a swap ends the old bike's segment and starts the
+ * new one's. The last runs to the real return, or while the bike is not back, to its expected
+ * return or now, whichever is later.
+ */
+export function contractSegments(
+  contract: {
+    pickupAt: string;
+    returnAt: string;
+    returnedAt: string | null;
+    vehicleId: string;
+    swaps: readonly SwapPoint[];
+  },
+  now: Date,
+): RentalSegment[] {
+  const swaps = [...contract.swaps].sort(
+    (a, b) => Date.parse(a.swappedAt) - Date.parse(b.swappedAt),
+  );
+  const end =
+    contract.returnedAt ?? new Date(Math.max(Date.parse(contract.returnAt), now.getTime()));
+  const segments: RentalSegment[] = [];
+  let from = contract.pickupAt;
+  let vehicleId = swaps[0]?.fromVehicleId ?? contract.vehicleId;
+  for (const swap of swaps) {
+    segments.push({ vehicleId, from: isoOf(from), until: isoOf(swap.swappedAt) });
+    from = swap.swappedAt;
+    vehicleId = swap.toVehicleId;
+  }
+  segments.push({ vehicleId, from: isoOf(from), until: isoOf(end) });
+  return segments;
+}
+
+/** What a return may charge, in the order the deposit pays for it. */
+export const RETURN_CHARGE_CATEGORIES = ['RENT', 'LATE_FEE', 'PICKUP', 'DAMAGE'] as const;
+export type ReturnChargeCategory = (typeof RETURN_CHARGE_CATEGORIES)[number];
+
+export interface ReturnCharge {
+  category: ReturnChargeCategory;
+  /** Above 0. */
+  amountVnd: number;
+  note: string;
+}
+
+export interface Settlement {
+  /** Charges, or their parts, taken from the deposit. */
+  deducted: ReturnCharge[];
+  /** What the deposit did not cover: the guest pays it now. */
+  paid: ReturnCharge[];
+  deductedVnd: number;
+  depositRefundVnd: number;
+  guestPaysVnd: number;
+  /** The deposit left over and any rent refunded. */
+  guestGetsBackVnd: number;
+}
+
+const sumOf = (charges: readonly ReturnCharge[]) =>
+  charges.reduce((total, charge) => total + charge.amountVnd, 0);
+
+/**
+ * Settles a return: the charges come out of the deposit first, in their order; what it does not
+ * cover the guest pays; the rest of the deposit, and any rent refund, goes back to the guest.
+ */
+export function settleReturn(input: {
+  charges: readonly ReturnCharge[];
+  rentRefundVnd: number;
+  depositHeldVnd: number;
+}): Settlement {
+  let left = Math.max(0, input.depositHeldVnd);
+  const deducted: ReturnCharge[] = [];
+  const paid: ReturnCharge[] = [];
+  for (const charge of input.charges) {
+    const fromDeposit = Math.min(left, charge.amountVnd);
+    if (fromDeposit > 0) deducted.push({ ...charge, amountVnd: fromDeposit });
+    if (charge.amountVnd > fromDeposit) {
+      paid.push({ ...charge, amountVnd: charge.amountVnd - fromDeposit });
+    }
+    left -= fromDeposit;
+  }
+  return {
+    deducted,
+    paid,
+    deductedVnd: sumOf(deducted),
+    depositRefundVnd: left,
+    guestPaysVnd: sumOf(paid),
+    guestGetsBackVnd: left + input.rentRefundVnd,
+  };
 }
 
 export interface AmountPair {
@@ -201,6 +334,95 @@ export const recordPaymentRequestSchema = z.strictObject({
   note: noteSchema,
 });
 export type RecordPaymentRequest = z.infer<typeof recordPaymentRequestSchema>;
+
+/** How far a phone's clock may run ahead of the server's for a time "now" (a swap, a return). */
+export const CLOCK_SKEW_MINUTES = 5;
+export const MAX_FEE_ITEM_QUANTITY = 10;
+export const MAX_RETURN_FEE_LINES = 20;
+export const MAX_DAMAGE_LINES = 10;
+
+const reasonSchema = z.string().trim().min(1).max(200);
+const adjustmentReasonSchema = z.string().trim().max(200);
+
+/** A later return, written as an addendum to the paper contract (§6.3.1). */
+export const extendContractRequestSchema = z.strictObject({
+  /** Made once by the form: the same request again returns the contract already extended. */
+  requestId: z.uuid(),
+  newReturnAt: timestampSchema,
+  paperExtraVnd: vndSchema,
+  /** Required when the paper extra differs from the listed one; the api checks it. */
+  adjustmentReason: adjustmentReasonSchema,
+  payment: z.strictObject({
+    rentVnd: vndSchema,
+    method: paymentMethodSchema,
+    foreignCash: foreignCashSchema.nullable(),
+  }),
+  note: noteSchema,
+  acknowledgeConflicts: z.boolean(),
+});
+export type ExtendContractRequest = z.infer<typeof extendContractRequestSchema>;
+
+/** Another bike for the rest of the rental, the old one taken back (§6.3.1). */
+export const swapVehicleRequestSchema = z.strictObject({
+  requestId: z.uuid(),
+  toVehicleId: entityIdSchema,
+  swappedAt: timestampSchema,
+  fromOdometerKm: odometerSchema,
+  fromFuelPercent: fuelPercentSchema,
+  toOdometerKm: odometerSchema,
+  toFuelPercent: fuelPercentSchema,
+  reason: reasonSchema,
+  sendOldToMaintenance: z.boolean(),
+  unlicensedAcknowledged: z.boolean(),
+  acknowledgeConflicts: z.boolean(),
+});
+export type SwapVehicleRequest = z.infer<typeof swapVehicleRequestSchema>;
+
+/** The return record as the paper has it (docs/hop-dong/mau-hop-dong.md, part 3). */
+export const returnContractRequestSchema = z.strictObject({
+  requestId: z.uuid(),
+  returnedAt: timestampSchema,
+  odometerKm: odometerSchema,
+  fuelPercent: fuelPercentSchema,
+  itemsBack: itemsGivenSchema,
+  condition: z.string().trim().max(500),
+  /** The shop fetched the bike from the guest: same rule as a delivery. */
+  pickup: deliveryInputSchema.nullable(),
+  paperPickupFeeVnd: vndSchema,
+  paperLateFeeVnd: vndSchema,
+  /** Required when a paper fee differs from the listed one; the api checks it. */
+  adjustmentReason: adjustmentReasonSchema,
+  feeItems: z
+    .array(
+      z.strictObject({
+        feeItemId: entityIdSchema,
+        quantity: z.int().min(1).max(MAX_FEE_ITEM_QUANTITY),
+      }),
+    )
+    .max(MAX_RETURN_FEE_LINES)
+    .refine((lines) => new Set(lines.map((line) => line.feeItemId)).size === lines.length, {
+      params: { key: 'feeItemsRepeated' },
+    }),
+  damages: z
+    .array(
+      z.strictObject({
+        description: z.string().trim().min(1).max(120),
+        amountVnd: vndSchema.min(1),
+      }),
+    )
+    .max(MAX_DAMAGE_LINES),
+  /** Rent given back on an early return, only with the owner's agreement and a reason. */
+  rentRefund: z.strictObject({ amountVnd: vndSchema.min(1), reason: reasonSchema }).nullable(),
+  /** Cash at the counter, or a transfer the owner makes. */
+  depositRefundMethod: paymentMethodSchema,
+  /** How the guest pays what the deposit does not cover. */
+  payment: z.strictObject({
+    method: paymentMethodSchema,
+    foreignCash: foreignCashSchema.nullable(),
+  }),
+  note: noteSchema,
+});
+export type ReturnContractRequest = z.infer<typeof returnContractRequestSchema>;
 
 const personRefSchema = z.object({ id: entityIdSchema, displayName: z.string() });
 

@@ -117,7 +117,25 @@ Chữ ký bên thuê / Renter: `……` Nhân viên / Staff: `……`
 
 ## Phần 3. Biên bản trả xe / Return record
 
-Khung để trống; nội dung chốt ở kế hoạch 5 (trả xe). / Left blank; filled in by the return plan.
+A2 nhập theo đúng thứ tự các ô dưới đây. / A2 takes these fields in this order.
+
+| #   | Ô (VI)                                                         | Field (EN)                                                        |
+| --- | -------------------------------------------------------------- | ----------------------------------------------------------------- |
+| 1   | Giờ trả (giờ, ngày)                                            | Returned at (time, date)                                          |
+| 2   | Số km; mức xăng / pin: ☐ 0 ☐ ¼ ☐ ½ ☐ ¾ ☐ Đầy                   | Odometer (km); fuel / battery: ☐ 0 ☐ ¼ ☐ ½ ☐ ¾ ☐ Full             |
+| 3   | Đồ trả lại: số mũ, số áo mưa, ☐ bản sao đăng ký xe             | Items back: helmets, raincoats, ☐ copy of the registration        |
+| 4   | Tình trạng xe khi trả                                          | Condition at return                                               |
+| 5   | Tới lấy xe: địa chỉ, quãng đường (km), phí                     | Pick-up by the shop: address, distance (km), fee                  |
+| 6   | Phí trả trễ                                                    | Late return fee                                                   |
+| 7   | Các khoản theo bảng phí (mục, số lượng, tiền); hư hỏng khác    | Charges from the fee table (item, quantity, amount); other damage |
+| 8   | Hoàn tiền thuê (nếu tiệm đồng ý) và lý do                      | Rent refunded (if the shop agrees) and why                        |
+| 9   | Tổng trừ vào tiền cọc; bên thuê trả thêm                       | Total taken from the deposit; paid on top by the renter           |
+| 10  | Tiền cọc hoàn lại; ☐ tiền mặt tại quầy ☐ chủ tiệm chuyển khoản | Deposit returned; ☐ cash at the counter ☐ bank transfer by owner  |
+| 11  | Chữ ký                                                         | Signatures                                                        |
+
+Ảnh chụp lúc trả xe (4 góc xe, đồng hồ km, chỗ hư hỏng nếu có) là một phần của biên bản này. / Photos taken at the return (4 sides, odometer, any damage) are part of this record.
+
+Chữ ký bên thuê / Renter: `……` Nhân viên / Staff: `……`
 
 ---
 
@@ -129,3 +147,30 @@ Khung để trống; nội dung chốt ở kế hoạch 5 (trả xe). / Left bla
 4. **Phạt nguội / Traffic fines.** Phạt phát sinh trong thời gian thuê do bên thuê chịu, kể cả khi thông báo phạt tới sau khi trả xe. / Fines incurred during the rental are the renter's, even when the notice arrives after the return.
 5. **Ảnh giấy tờ / Photos of ID documents.** Tiệm chụp giấy tờ tùy thân để làm bằng chứng khi có sự cố. Ảnh được lưu mã hóa tại máy chủ ở Singapore và giữ trong `[thời hạn — chờ luật sư]` sau khi hợp đồng kết thúc, sau đó bị xóa. / The shop photographs ID documents as evidence in case of an incident. Photos are stored encrypted on servers in Singapore and kept for `[period — pending legal review]` after the agreement ends, then deleted.
 6. **Ngôn ngữ / Language.** Hợp đồng lập bằng tiếng Việt và tiếng Anh; khi hai bản khác nhau, bản tiếng Việt có giá trị. / This agreement is in Vietnamese and English; where they differ, the Vietnamese text prevails.
+
+---
+
+## Phần 5. Phụ lục / Addendum
+
+Mỗi phụ lục gắn với hợp đồng ở trên, không thay hợp đồng. / Each addendum belongs to the agreement above and does not replace it.
+
+Phụ lục số / Addendum no.: `……` Loại / Kind: ☐ Gia hạn / Extension ☐ Đổi xe / Bike swap
+
+**Gia hạn / Extension**
+
+| Ô (VI)               | Field (EN)           |
+| -------------------- | -------------------- |
+| Giờ trả cũ           | Previous return time |
+| Giờ trả mới          | New return time      |
+| Tiền thuê thêm       | Extra rent           |
+| Số đã thu, hình thức | Amount taken, method |
+
+**Đổi xe / Bike swap**
+
+| Ô (VI)                                       | Field (EN)                                  |
+| -------------------------------------------- | ------------------------------------------- |
+| Xe cũ: biển số, giờ nhận về, số km, mức xăng | Previous bike: plate, time back, km, fuel   |
+| Xe mới: biển số, giờ giao, số km, mức xăng   | New bike: plate, time handed over, km, fuel |
+| Lý do đổi xe                                 | Reason for the swap                         |
+
+Chữ ký bên thuê / Renter: `……` Nhân viên / Staff: `……`

@@ -27,6 +27,9 @@ export const AUDIT_ACTIONS = [
   'PHOTO_UPLOADED',
   'PHOTO_VIEWED',
   'PHOTO_HIDDEN',
+  'CONTRACT_EXTENDED',
+  'VEHICLE_SWAPPED',
+  'CONTRACT_RETURNED',
 ] as const;
 
 export type AuditAction = (typeof AUDIT_ACTIONS)[number];
@@ -44,6 +47,9 @@ export const AUDIT_ENTITY_TYPES = [
   'Contract',
   'Payment',
   'Photo',
+  'ContractExtension',
+  'VehicleSwap',
+  'ContractReturn',
 ] as const;
 
 export type AuditEntityType = (typeof AUDIT_ENTITY_TYPES)[number];

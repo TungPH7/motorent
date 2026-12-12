@@ -41,6 +41,18 @@ export const ERROR_CODES = {
   PHOTO_INVALID: 'PHOTO_INVALID',
   /** The upload is larger than a compressed photo can be. */
   PHOTO_TOO_LARGE: 'PHOTO_TOO_LARGE',
+  /** The contract is returned: no more addenda, returns or corrections. */
+  CONTRACT_NOT_ACTIVE: 'CONTRACT_NOT_ACTIVE',
+  /** An extension must move the return later. */
+  EXTENSION_NOT_LATER: 'EXTENSION_NOT_LATER',
+  /** A swap must hand over another bike than the one the guest has. */
+  SWAP_SAME_VEHICLE: 'SWAP_SAME_VEHICLE',
+  /** A swap or return time before the bike was handed over, or after now. */
+  TIME_OUT_OF_RANGE: 'TIME_OUT_OF_RANGE',
+  /** The odometer reads less than when this bike was handed over. */
+  ODOMETER_BELOW_HANDOVER: 'ODOMETER_BELOW_HANDOVER',
+  /** A fee table item the owner no longer uses. */
+  FEE_ITEM_INACTIVE: 'FEE_ITEM_INACTIVE',
   RATE_LIMITED: 'RATE_LIMITED',
   INTERNAL_ERROR: 'INTERNAL_ERROR',
 } as const;
