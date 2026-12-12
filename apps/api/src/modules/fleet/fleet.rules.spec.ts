@@ -48,6 +48,7 @@ describe('row mapping', () => {
       id: 'v1',
       plate: '43B1-234.56',
       plateKey: '43B123456',
+      activePlateKey: '43B123456',
       bikeModelId: 'm1',
       locationId: 'l1',
       color: 'Trắng',

@@ -158,7 +158,10 @@ model Vehicle {
   id                String            @id @default(cuid())
   plate             String
   /// Letters and digits of the plate only: "43b1 234.56" and "43B1-234.56" are one vehicle.
-  plateKey          String            @unique @map("plate_key")
+  /// A retired bike keeps its plate here, for fine lookups after the plate moved to a new bike.
+  plateKey          String            @map("plate_key")
+  /// `plateKey` while the bike is in use, null once retired: plates are unique among bikes in use.
+  activePlateKey    String?           @unique @map("active_plate_key")
   bikeModelId       String            @map("bike_model_id")
   bikeModel         BikeModel         @relation(fields: [bikeModelId], references: [id], onDelete: Restrict)
   locationId        String            @map("location_id")
@@ -179,6 +182,7 @@ model Vehicle {
 
   @@index([bikeModelId])
   @@index([locationId])
+  @@index([plateKey])
   @@map("vehicles")
 }
 
@@ -709,7 +713,7 @@ model AlertAcknowledgement {
 
 /// A database backup that reached S3, written by infra/scripts/backup-db.sh.
 model BackupRun {
-  id         String   @id @default(dbgenerated("gen_random_uuid()::text"))
+  id         String   @id @default(dbgenerated("(gen_random_uuid())::text"))
   label      String
   objectKey  String   @map("object_key")
   bytes      BigInt

@@ -34,6 +34,7 @@ export async function seedFleet(prisma: PrismaService, plates: string[]): Promis
       data: {
         plate,
         plateKey: plate.replace(/[^A-Z0-9]/gi, '').toUpperCase(),
+        activePlateKey: plate.replace(/[^A-Z0-9]/gi, '').toUpperCase(),
         bikeModelId: model.id,
         locationId: location.id,
         color: 'Trắng',
