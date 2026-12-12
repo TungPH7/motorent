@@ -1,6 +1,5 @@
-import { BadRequestException, Injectable } from '@nestjs/common';
+import { Injectable } from '@nestjs/common';
 import type { CalendarQuery, CalendarResponse } from '@motorent/contracts/calendar';
-import { ERROR_CODES } from '@motorent/contracts/errors';
 import {
   holdIsOverdue,
   type CancelHoldRequest,
@@ -18,6 +17,7 @@ import { lockHold, lockVehicle } from '../../database/reference-locks';
 import type { Prisma } from '../../generated/prisma/client';
 import { AuditService } from '../audit/audit.service';
 import {
+  citedDistance,
   findConflicts,
   HOLD_INCLUDE,
   holdClosed,
@@ -77,9 +77,9 @@ export class HoldsService {
 
   create(actorId: string, input: CreateHoldRequest): Promise<Hold> {
     return this.prisma.$transaction(async (tx) => {
-      await this.assertBookable(tx, input, null);
+      const routedDistanceMeters = await this.assertBookable(tx, input, null);
       const row = await tx.hold.create({
-        data: { ...this.toData(input), createdById: actorId },
+        data: { ...this.toData(input, routedDistanceMeters), createdById: actorId },
         include: HOLD_INCLUDE,
       });
       const hold = toHold(row, this.clock.now());
@@ -100,10 +100,10 @@ export class HoldsService {
     return this.prisma.$transaction(async (tx) => {
       await this.lockOpenHold(tx, id);
       const current = await tx.hold.findUniqueOrThrow({ where: { id }, include: HOLD_INCLUDE });
-      await this.assertBookable(tx, input, id);
+      const routedDistanceMeters = await this.assertBookable(tx, input, id);
       const row = await tx.hold.update({
         where: { id },
-        data: this.toData(input),
+        data: this.toData(input, routedDistanceMeters),
         include: HOLD_INCLUDE,
       });
       const now = this.clock.now();
@@ -199,13 +199,13 @@ export class HoldsService {
   /**
    * The bike must be in use and the guest must exist; a clash is refused unless staff confirmed it.
    * The vehicle row stays locked until the transaction ends, so a second hold on it waits and then
-   * sees this one.
+   * sees this one. Returns the service distance of the delivery estimate the hold cites, if any.
    */
   private async assertBookable(
     tx: Prisma.TransactionClient,
     input: CreateHoldRequest,
     holdId: string | null,
-  ): Promise<void> {
+  ): Promise<number | null> {
     const vehicle = await lockVehicle(tx, input.vehicleId);
     if (!vehicle) throw notFound('No such vehicle.');
     if (!vehicle.isActive) throw vehicleInactive();
@@ -214,12 +214,7 @@ export class HoldsService {
       select: { id: true },
     });
     if (!customer) throw notFound('No such customer.');
-    if (input.delivery !== null && input.delivery.estimateId !== null) {
-      throw new BadRequestException({
-        code: ERROR_CODES.VALIDATION_FAILED,
-        errors: [{ field: 'delivery.estimateId', message: 'custom' }],
-      });
-    }
+    const routedDistanceMeters = await citedDistance(tx, input.delivery, vehicle.locationId);
     const conflicts = await findConflicts(tx, {
       vehicleId: input.vehicleId,
       pickupAt: new Date(input.pickupAt),
@@ -227,9 +222,10 @@ export class HoldsService {
       excludeHoldId: holdId,
     });
     if (conflicts.length > 0 && !input.acknowledgeConflicts) throw scheduleConflict();
+    return routedDistanceMeters;
   }
 
-  private toData(input: CreateHoldRequest) {
+  private toData(input: CreateHoldRequest, routedDistanceMeters: number | null) {
     return {
       vehicleId: input.vehicleId,
       customerId: input.customerId,
@@ -237,7 +233,7 @@ export class HoldsService {
       returnAt: new Date(input.returnAt),
       deliveryAddress: input.delivery?.address ?? null,
       deliveryDistanceMeters: input.delivery?.distanceMeters ?? null,
-      routedDistanceMeters: null,
+      routedDistanceMeters: input.delivery === null ? null : routedDistanceMeters,
       note: input.note,
     };
   }

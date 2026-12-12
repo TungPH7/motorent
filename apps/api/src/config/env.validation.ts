@@ -109,6 +109,10 @@ export class EnvironmentVariables {
   @Min(1)
   @Max(100)
   LOGIN_THROTTLE_LIMIT: number = DEFAULT_LOGIN_THROTTLE_LIMIT;
+
+  /** Google Routes API key for delivery distances; empty: staff type the distance in. */
+  @IsString()
+  GOOGLE_ROUTES_API_KEY: string = '';
 }
 
 /**

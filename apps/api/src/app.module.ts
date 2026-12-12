@@ -20,6 +20,7 @@ import {
 } from './modules/auth/login-throttle';
 import { CaslModule } from './modules/authz/casl.module';
 import { CustomersModule } from './modules/customers/customers.module';
+import { DeliveryModule } from './modules/delivery/delivery.module';
 import { FeeItemsModule } from './modules/fee-items/fee-items.module';
 import { FleetModule } from './modules/fleet/fleet.module';
 import { HoldsModule } from './modules/holds/holds.module';
@@ -69,6 +70,7 @@ import { LoggingModule } from './observability/logging.module';
     FleetModule,
     CustomersModule,
     HoldsModule,
+    DeliveryModule,
   ],
   providers: [
     { provide: APP_FILTER, useClass: AllExceptionsFilter },

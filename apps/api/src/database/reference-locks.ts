@@ -52,12 +52,20 @@ export function lockForRetire(
 export async function lockVehicle(
   tx: Prisma.TransactionClient,
   vehicleId: string,
-): Promise<{ isActive: boolean; technicalStatus: TechnicalStatus } | null> {
-  const rows = await tx.$queryRaw<{ is_active: boolean; technical_status: TechnicalStatus }[]>(
-    Prisma.sql`SELECT is_active, technical_status FROM vehicles WHERE id = ${vehicleId} FOR UPDATE`,
+): Promise<{ isActive: boolean; technicalStatus: TechnicalStatus; locationId: string } | null> {
+  const rows = await tx.$queryRaw<
+    { is_active: boolean; technical_status: TechnicalStatus; location_id: string }[]
+  >(
+    Prisma.sql`SELECT is_active, technical_status, location_id FROM vehicles WHERE id = ${vehicleId} FOR UPDATE`,
   );
   const row = rows[0];
-  return row ? { isActive: row.is_active, technicalStatus: row.technical_status } : null;
+  return row
+    ? {
+        isActive: row.is_active,
+        technicalStatus: row.technical_status,
+        locationId: row.location_id,
+      }
+    : null;
 }
 
 /** Locks a hold before it changes, so an edit and a cancel never interleave. */
