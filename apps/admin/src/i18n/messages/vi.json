@@ -27,7 +27,8 @@
     "settings": "Cài đặt",
     "more": "Thêm",
     "moreLabel": "Các mục khác",
-    "contracts": "Hợp đồng"
+    "contracts": "Hợp đồng",
+    "cash": "Tiền cuối ngày"
   },
   "shell": {
     "skipToContent": "Bỏ qua tới nội dung",
@@ -253,7 +254,8 @@
     "more": "Cài đặt khác",
     "back": "Về Cài đặt",
     "feesHint": "Các khoản thu thêm, như mất mũ hay mất chìa khóa.",
-    "locationsHint": "Nơi để xe và nơi tính quãng đường giao xe."
+    "locationsHint": "Nơi để xe và nơi tính quãng đường giao xe.",
+    "booksHint": "Các cuốn hợp đồng in sẵn số; A2 báo số bị bỏ qua."
   },
   "fees": {
     "title": "Bảng phí",
@@ -855,5 +857,51 @@
       "on": "Tới lấy xe",
       "address": "Địa chỉ lấy xe"
     }
+  },
+  "cash": {
+    "title": "Tiền cuối ngày",
+    "subtitle": "Đếm tiền mặt trong két và chốt; chủ tiệm xác nhận khi nhận tiền.",
+    "drawer": "Két của tôi",
+    "sinceStart": "Mọi khoản tiền mặt từ trước tới giờ.",
+    "since": "Từ lần chốt lúc {when}.",
+    "cashPayments": "Tiền mặt đã thu",
+    "depositsReceived": "Cọc nhận bằng tiền mặt",
+    "depositsRefunded": "Cọc hoàn bằng tiền mặt",
+    "expected": "Số dự kiến trong két",
+    "foreignTitle": "Ngoại tệ, đếm riêng",
+    "foreign": "{amount} {currency} (đã tính {vnd})",
+    "counted": "Số tiền mặt đếm được",
+    "note": "Ghi chú",
+    "noteHint": "Số đếm khác số dự kiến: ghi lý do.",
+    "close": "Chốt tiền",
+    "closed": "Đã chốt tiền.",
+    "depositsHeld": "Cọc tiệm đang giữ: tiền mặt {cash}, chuyển khoản {transfer}.",
+    "closings": "Các lần chốt",
+    "noClosings": "Chưa có lần chốt nào.",
+    "closingLine": "Chốt lúc {when}: {counted}",
+    "difference": "Lệch {amount}",
+    "confirm": "Đã nhận tiền",
+    "confirmed": "Đã xác nhận",
+    "waiting": "Chờ chủ tiệm"
+  },
+  "books": {
+    "title": "Cuốn hợp đồng",
+    "subtitle": "Mỗi cuốn in sẵn số; số bị bỏ qua dưới số lớn nhất đã dùng sẽ được báo.",
+    "range": "Cuốn {prefix}{first, number, ::group-off}–{last, number, ::group-off}",
+    "used": "Đã dùng {count, number} tờ.",
+    "missing": "Còn thiếu: {numbers}",
+    "noneMissing": "Không thiếu số nào.",
+    "voidedLine": "Số {number, number, ::group-off} đã hủy: {reason}",
+    "voidNumber": "Số tờ hủy",
+    "voidReason": "Lý do hủy",
+    "void": "Hủy số",
+    "voided": "Đã hủy số {number, number, ::group-off}.",
+    "addTitle": "Thêm cuốn",
+    "prefix": "Chữ đầu",
+    "prefixHint": "Chữ in trước số, nếu có. Ví dụ T.",
+    "firstNumber": "Số đầu",
+    "lastNumber": "Số cuối",
+    "add": "Thêm cuốn",
+    "added": "Đã thêm cuốn."
   }
 }

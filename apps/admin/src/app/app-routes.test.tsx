@@ -92,4 +92,17 @@ describe('AppRoutes', () => {
     ).toBeInTheDocument();
     expect(screen.queryByRole('link', { name: translateVi('nav.settings') })).toBeNull();
   });
+
+  it('keeps staff out of the contract books, and lets them close their drawer', async () => {
+    mswServer.use(signedInAs(staffUser));
+    const view = renderWithProviders(<AppRoutes />, { route: '/settings/books' });
+    expect(
+      await screen.findByRole('heading', { name: translateVi('forbidden.title') }),
+    ).toBeInTheDocument();
+    view.unmount();
+    renderWithProviders(<AppRoutes />, { route: '/cash' });
+    expect(
+      await screen.findByRole('heading', { name: translateVi('cash.title') }),
+    ).toBeInTheDocument();
+  });
 });

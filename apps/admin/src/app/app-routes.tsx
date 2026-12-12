@@ -2,6 +2,7 @@ import { Navigate, Route, Routes } from 'react-router';
 import { LoginPage } from '~/features/auth/components/login-page/login-page';
 import { RequireAuth } from '~/features/auth/components/require-auth/require-auth';
 import { CalendarPage } from '~/features/calendar/components/calendar-page/calendar-page';
+import { CashPage } from '~/features/cash/components/cash-page/cash-page';
 import { ContractFormPage } from '~/features/contracts/components/contract-form-page/contract-form-page';
 import { ContractPage } from '~/features/contracts/components/contract-page/contract-page';
 import { ContractsPage } from '~/features/contracts/components/contracts-page/contracts-page';
@@ -15,6 +16,7 @@ import { HoldsPage } from '~/features/holds/components/holds-page/holds-page';
 import { BikeModelFormPage } from '~/features/fleet/components/bike-model-form-page/bike-model-form-page';
 import { FleetPage } from '~/features/fleet/components/fleet-page/fleet-page';
 import { VehicleFormPage } from '~/features/fleet/components/vehicle-form-page/vehicle-form-page';
+import { ContractBooksPage } from '~/features/settings/components/contract-books-page/contract-books-page';
 import { FeeItemsPage } from '~/features/settings/components/fee-items-page/fee-items-page';
 import { LocationsPage } from '~/features/settings/components/locations-page/locations-page';
 import { SettingsPage } from '~/features/settings/components/settings-page/settings-page';
@@ -197,6 +199,22 @@ export function AppRoutes() {
           element={
             <RequireAuth roles={['OWNER']}>
               <UserFormPage />
+            </RequireAuth>
+          }
+        />
+        <Route
+          path="cash"
+          element={
+            <RequireAuth>
+              <CashPage />
+            </RequireAuth>
+          }
+        />
+        <Route
+          path="settings/books"
+          element={
+            <RequireAuth roles={['OWNER']}>
+              <ContractBooksPage />
             </RequireAuth>
           }
         />
