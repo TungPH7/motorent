@@ -71,6 +71,49 @@ describe('AuditPage', () => {
     expect(screen.queryByText(new RegExp(translateVi('audit.fields.paperRentVnd')))).toBeNull();
   });
 
+  it('reads a change in plain words: no bookkeeping, shop times, yes and no', async () => {
+    mswServer.use(
+      signedInAs(ownerUser),
+      http.get(apiUrl('/audit-logs'), () =>
+        HttpResponse.json({
+          data: [
+            {
+              ...ENTRY,
+              action: 'CUSTOMER_UPDATED',
+              entityType: 'Customer',
+              before: {
+                updatedAt: '2026-12-12T03:00:00.000Z',
+                documentNumber: 'A',
+                phoneHasWhatsApp: false,
+                returnAt: '2026-12-12T03:00:00.000Z',
+              },
+              after: {
+                updatedAt: '2026-12-13T03:00:00.000Z',
+                documentNumber: 'B',
+                phoneHasWhatsApp: true,
+                returnAt: '2026-12-13T03:00:00.000Z',
+              },
+            },
+          ],
+          nextCursor: null,
+        }),
+      ),
+      http.get(apiUrl('/users'), () => HttpResponse.json({ data: [] })),
+    );
+    renderWithProviders(<AuditPage />, { route: '/audit' });
+    const user = userEvent.setup();
+    await user.click(await screen.findByRole('button', { name: label('showChanges') }));
+    const field = (key: string) => translateVi(`audit.fields.${key}`);
+    expect(screen.getByText(`${field('documentNumber')}: A → B`)).toBeInTheDocument();
+    expect(
+      screen.getByText(`${field('phoneHasWhatsApp')}: ${label('no')} → ${label('yes')}`),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText(`${field('returnAt')}: 10:00 12/12/26 → 10:00 13/12/26`),
+    ).toBeInTheDocument();
+    expect(screen.queryByText(/updatedAt/)).toBeNull();
+  });
+
   it('loads older entries', async () => {
     const asked = serve();
     renderWithProviders(<AuditPage />, { route: '/audit' });

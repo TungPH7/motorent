@@ -14,19 +14,15 @@ const ENTITY_PATHS: Partial<Record<AuditLogEntry['entityType'], string>> = {
   User: '/users',
 };
 
+/** Bookkeeping every record carries: never what a person changed. */
+const HIDDEN_FIELDS = new Set(['id', 'createdAt', 'updatedAt', 'requestId']);
+/** A moment as the api writes it (ISO, UTC). */
+const ISO_MOMENT = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2}(\.\d+)?)?Z$/;
+
 const asRecord = (value: unknown): Record<string, unknown> =>
   value !== null && typeof value === 'object' && !Array.isArray(value)
     ? (value as Record<string, unknown>)
     : {};
-
-/** A value as a short text: plain for strings and numbers, JSON for the rest. */
-function show(value: unknown): string {
-  if (value === undefined || value === null) return '—';
-  if (typeof value === 'string' || typeof value === 'number' || typeof value === 'boolean') {
-    return String(value);
-  }
-  return JSON.stringify(value);
-}
 
 /** One row of the log; opened, the fields that changed, old → new. */
 export function useAuditEntry(entry: AuditLogEntry) {
@@ -36,8 +32,18 @@ export function useAuditEntry(entry: AuditLogEntry) {
   const before = asRecord(entry.before);
   const after = asRecord(entry.after);
   const keys = [...new Set([...Object.keys(before), ...Object.keys(after)])].filter(
-    (key) => JSON.stringify(before[key]) !== JSON.stringify(after[key]),
+    (key) => !HIDDEN_FIELDS.has(key) && JSON.stringify(before[key]) !== JSON.stringify(after[key]),
   );
+  /** A value in the shop's words: its clock for moments, yes or no, grouped numbers. */
+  const show = (value: unknown): string => {
+    if (value === undefined || value === null || value === '') return '—';
+    if (typeof value === 'boolean') return t(value ? 'audit.yes' : 'audit.no');
+    if (typeof value === 'number') return format.number(value);
+    if (typeof value === 'string') {
+      return ISO_MOMENT.test(value) ? format.dateTime(new Date(value), SHORT_DATE_TIME) : value;
+    }
+    return JSON.stringify(value);
+  };
   const fieldLabel = (key: string) =>
     t.has(`audit.fields.${key}`) ? t(`audit.fields.${key}`) : key;
   const base = ENTITY_PATHS[entry.entityType];
