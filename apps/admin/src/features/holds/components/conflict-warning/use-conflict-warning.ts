@@ -2,7 +2,7 @@ import type { ScheduleConflict } from '@motorent/contracts/holds';
 import { useFormatter, useTranslations } from 'use-intl';
 import { SHORT_DATE_TIME } from '~/lib/format/date-time-formats';
 
-/** One line per clash: whose hold and when (shop time), or the vehicle's maintenance. */
+/** One line per clash: whose hold or rental and when (shop time), or the vehicle's maintenance. */
 export function useConflictWarning(conflicts: readonly ScheduleConflict[]) {
   const t = useTranslations('holds');
   const format = useFormatter();
@@ -10,8 +10,8 @@ export function useConflictWarning(conflicts: readonly ScheduleConflict[]) {
     conflict.kind === 'MAINTENANCE'
       ? { key: 'maintenance', text: t('conflictMaintenance') }
       : {
-          key: conflict.holdId,
-          text: t('conflictHold', {
+          key: conflict.kind === 'HOLD' ? conflict.holdId : conflict.contractId,
+          text: t(conflict.kind === 'HOLD' ? 'conflictHold' : 'conflictContract', {
             name: conflict.customerName,
             range: format.dateTimeRange(
               new Date(conflict.pickupAt),

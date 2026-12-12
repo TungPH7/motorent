@@ -29,6 +29,18 @@ export const ERROR_CODES = {
   DISTANCE_UNAVAILABLE: 'DISTANCE_UNAVAILABLE',
   /** The distance service found no road to the address. */
   ADDRESS_NOT_FOUND: 'ADDRESS_NOT_FOUND',
+  /** Another contract already has this paper number, however it was typed. */
+  CONFLICT_PAPER_NUMBER_TAKEN: 'CONFLICT_PAPER_NUMBER_TAKEN',
+  /** A contract needs the guest's passport or ID card on file. */
+  CUSTOMER_DOCUMENT_REQUIRED: 'CUSTOMER_DOCUMENT_REQUIRED',
+  /** The paper amount differs from the listed price and no reason was given. */
+  ADJUSTMENT_REASON_REQUIRED: 'ADJUSTMENT_REASON_REQUIRED',
+  /** A rider without a valid licence for the model, and no signed undertaking ticked. */
+  UNLICENSED_NOT_ACKNOWLEDGED: 'UNLICENSED_NOT_ACKNOWLEDGED',
+  /** The upload is not a JPEG photo. */
+  PHOTO_INVALID: 'PHOTO_INVALID',
+  /** The upload is larger than a compressed photo can be. */
+  PHOTO_TOO_LARGE: 'PHOTO_TOO_LARGE',
   RATE_LIMITED: 'RATE_LIMITED',
   INTERNAL_ERROR: 'INTERNAL_ERROR',
 } as const;

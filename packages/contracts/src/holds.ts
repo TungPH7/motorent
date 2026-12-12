@@ -33,7 +33,11 @@ export function holdDurationMinutes(pickupAt: string, returnAt: string): number 
   return Math.ceil((Date.parse(returnAt) - Date.parse(pickupAt)) / MS_PER_MINUTE);
 }
 
-function checkTimes(times: { pickupAt: string; returnAt: string }, ctx: z.RefinementCtx): void {
+/** A return after the pick-up, at most a year later: shared by holds and contracts. */
+export function checkTimes(
+  times: { pickupAt: string; returnAt: string },
+  ctx: z.RefinementCtx,
+): void {
   const issue = (key: string) =>
     ctx.addIssue({ code: 'custom', path: ['returnAt'], params: { key } });
   if (Date.parse(times.returnAt) <= Date.parse(times.pickupAt)) {
@@ -45,14 +49,17 @@ function checkTimes(times: { pickupAt: string; returnAt: string }, ctx: z.Refine
   }
 }
 
-export const holdDeliveryInputSchema = z.strictObject({
+/** Where a bike is delivered and how far it is, as staff enter it on a hold or a contract. */
+export const deliveryInputSchema = z.strictObject({
   address: z.string().trim().min(1).max(200),
   /** What the fee is charged on: the service's distance, or what staff typed over it. */
   distanceMeters: z.int().min(0).max(MAX_DELIVERY_METERS),
   /** The distance service's answer for this address, when staff asked for one. */
   estimateId: entityIdSchema.nullable(),
 });
-export type HoldDeliveryInput = z.infer<typeof holdDeliveryInputSchema>;
+export type DeliveryInput = z.infer<typeof deliveryInputSchema>;
+export const holdDeliveryInputSchema = deliveryInputSchema;
+export type HoldDeliveryInput = DeliveryInput;
 
 export const holdInputSchema = z
   .strictObject({
@@ -60,7 +67,7 @@ export const holdInputSchema = z
     customerId: entityIdSchema,
     pickupAt: timestampSchema,
     returnAt: timestampSchema,
-    delivery: holdDeliveryInputSchema.nullable(),
+    delivery: deliveryInputSchema.nullable(),
     note: z.string().trim().max(500),
     /** Staff saw the schedule warning and keep the bike anyway. */
     acknowledgeConflicts: z.boolean(),
@@ -86,11 +93,21 @@ export const holdCheckRequestSchema = z
   .superRefine(checkTimes);
 export type HoldCheckRequest = z.infer<typeof holdCheckRequestSchema>;
 
-/** Why a bike may not be free: another hold over the same time, or the bike is in maintenance. */
+/**
+ * Why a bike may not be free: another hold or a rental over the same time, or the bike is in
+ * maintenance.
+ */
 export const scheduleConflictSchema = z.discriminatedUnion('kind', [
   z.object({
     kind: z.literal('HOLD'),
     holdId: entityIdSchema,
+    customerName: z.string(),
+    pickupAt: timestampSchema,
+    returnAt: timestampSchema,
+  }),
+  z.object({
+    kind: z.literal('CONTRACT'),
+    contractId: entityIdSchema,
     customerName: z.string(),
     pickupAt: timestampSchema,
     returnAt: timestampSchema,
@@ -101,6 +118,17 @@ export type ScheduleConflict = z.infer<typeof scheduleConflictSchema>;
 
 export const holdCheckResponseSchema = z.object({ conflicts: z.array(scheduleConflictSchema) });
 export type HoldCheckResponse = z.infer<typeof holdCheckResponseSchema>;
+
+/** A delivery as a hold or a contract keeps it. */
+export const deliverySchema = z.object({
+  address: z.string(),
+  distanceMeters: z.int(),
+  /** The service's distance; differs from `distanceMeters` when staff typed over it. */
+  routedDistanceMeters: z.int().nullable(),
+  /** The estimate cited; an edit sends it back to keep the service's distance. */
+  estimateId: entityIdSchema.nullable(),
+});
+export type Delivery = z.infer<typeof deliverySchema>;
 
 export const holdSchema = z.object({
   id: entityIdSchema,
@@ -120,18 +148,11 @@ export const holdSchema = z.object({
   }),
   pickupAt: timestampSchema,
   returnAt: timestampSchema,
-  delivery: z
-    .object({
-      address: z.string(),
-      distanceMeters: z.int(),
-      /** The service's distance; differs from `distanceMeters` when staff typed over it. */
-      routedDistanceMeters: z.int().nullable(),
-      /** The estimate the hold cites; an edit sends it back to keep the service's distance. */
-      estimateId: entityIdSchema.nullable(),
-    })
-    .nullable(),
+  delivery: deliverySchema.nullable(),
   note: z.string(),
   cancelReason: z.string().nullable(),
+  /** The contract the hold became, once it did. */
+  contractId: entityIdSchema.nullable(),
   overdue: z.boolean(),
   createdBy: z.object({ id: entityIdSchema, displayName: z.string() }),
   createdAt: timestampSchema,

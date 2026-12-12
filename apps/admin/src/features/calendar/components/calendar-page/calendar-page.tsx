@@ -112,8 +112,8 @@ export function CalendarPage() {
                 <div className={styles.bars}>
                   {page.barsOf(vehicle.id).map((bar) => (
                     <Link
-                      key={bar.holdId}
-                      to={`/holds/${bar.holdId}`}
+                      key={bar.entryId}
+                      to={`/${bar.kind === 'HOLD' ? 'holds' : 'contracts'}/${bar.entryId}`}
                       className={styles.bar}
                       data-tone={bar.overdue ? 'warn' : 'neutral'}
                       data-starts-before={bar.startsBefore || undefined}

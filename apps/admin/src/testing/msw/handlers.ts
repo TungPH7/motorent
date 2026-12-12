@@ -188,6 +188,7 @@ export function holdFixture(overrides: Partial<Hold> = {}): Hold {
     delivery: null,
     note: '',
     cancelReason: null,
+    contractId: null,
     overdue: false,
     createdBy: { id: 'u-staff', displayName: 'Lan' },
     createdAt: CREATED_AT,

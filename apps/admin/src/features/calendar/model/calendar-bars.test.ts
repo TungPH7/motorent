@@ -8,7 +8,9 @@ const WINDOW = {
   end: Date.parse('2026-12-26T17:00:00.000Z'),
 };
 
-function entry(overrides: Partial<CalendarEntry> = {}): CalendarEntry {
+type HoldEntry = Extract<CalendarEntry, { kind: 'HOLD' }>;
+
+function entry(overrides: Partial<HoldEntry> = {}): HoldEntry {
   return {
     kind: 'HOLD',
     holdId: 'hold-1',
@@ -27,7 +29,9 @@ describe('calendarBars', () => {
     expect(bar?.startPercent).toBeCloseTo(5.36, 2);
     expect(bar?.endPercent).toBeCloseTo(48.21, 2);
     expect(bar).toMatchObject({
-      holdId: 'hold-1',
+      entryId: 'hold-1',
+      kind: 'HOLD',
+      missingPhotos: false,
       vehicleId: 'vehicle-1',
       customerName: 'Jane Smith',
       startsBefore: false,
@@ -61,7 +65,7 @@ describe('calendarBars', () => {
       ],
       WINDOW,
     );
-    expect(bars.map((bar) => [bar.holdId, bar.row])).toEqual([
+    expect(bars.map((bar) => [bar.entryId, bar.row])).toEqual([
       ['hold-1', 0],
       ['hold-2', 1],
       ['hold-3', 0],

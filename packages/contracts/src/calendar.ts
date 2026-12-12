@@ -25,7 +25,7 @@ export const calendarVehicleSchema = z.object({
 });
 export type CalendarVehicle = z.infer<typeof calendarVehicleSchema>;
 
-/** What occupies a bike for a while. Plan 4 adds contracts to this union. */
+/** What occupies a bike for a while: a hold, or a rental under way. */
 export const calendarEntrySchema = z.discriminatedUnion('kind', [
   z.object({
     kind: z.literal('HOLD'),
@@ -35,6 +35,18 @@ export const calendarEntrySchema = z.discriminatedUnion('kind', [
     pickupAt: timestampSchema,
     returnAt: timestampSchema,
     overdue: z.boolean(),
+  }),
+  z.object({
+    kind: z.literal('CONTRACT'),
+    contractId: entityIdSchema,
+    vehicleId: entityIdSchema,
+    customerName: z.string(),
+    pickupAt: timestampSchema,
+    returnAt: timestampSchema,
+    /** Past its return time and not returned yet. */
+    overdue: z.boolean(),
+    /** Some required photos are not on the server yet. */
+    missingPhotos: z.boolean(),
   }),
 ]);
 export type CalendarEntry = z.infer<typeof calendarEntrySchema>;

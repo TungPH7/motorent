@@ -432,7 +432,8 @@
       "CONVERTED": "Đơn đã thành hợp đồng",
       "HELD": "Đang giữ"
     },
-    "noCancelReason": "Không ghi lý do."
+    "noCancelReason": "Không ghi lý do.",
+    "conflictContract": "{name} đang thuê xe: {range}"
   },
   "calendar": {
     "title": "Lịch xe",

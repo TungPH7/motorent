@@ -98,6 +98,8 @@ export function toHold(row: HoldWithRelations, now: Date): Hold {
             routedDistanceMeters: row.routedDistanceMeters,
             estimateId: row.deliveryEstimateId,
           },
+    // Holds become contracts in plan 4 task 3, which stores the link; none has one before.
+    contractId: null,
     note: row.note,
     cancelReason: row.cancelReason,
     overdue: holdIsOverdue({ status: row.status, pickupAt }, now),
