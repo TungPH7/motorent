@@ -3,6 +3,8 @@ import { ConfigModule, ConfigService } from '@nestjs/config';
 import { APP_FILTER, APP_GUARD } from '@nestjs/core';
 import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
 import { ClockModule } from './common/clock/clock.module';
+import { AlertsModule } from './modules/alerts/alerts.module';
+import { CashModule } from './modules/cash/cash.module';
 import { AllExceptionsFilter } from './common/filters/all-exceptions.filter';
 import { CsrfHeaderGuard } from './common/guards/csrf-header.guard';
 import { JwtAuthGuard } from './common/guards/jwt-auth.guard';
@@ -27,8 +29,11 @@ import { FeeItemsModule } from './modules/fee-items/fee-items.module';
 import { FleetModule } from './modules/fleet/fleet.module';
 import { HoldsModule } from './modules/holds/holds.module';
 import { LocationsModule } from './modules/locations/locations.module';
+import { LookupModule } from './modules/lookup/lookup.module';
 import { PoliciesGuard } from './modules/authz/policies.guard';
+import { RevenueModule } from './modules/revenue/revenue.module';
 import { SettingsModule } from './modules/settings/settings.module';
+import { TodayModule } from './modules/today/today.module';
 import { UsersModule } from './modules/users/users.module';
 import { LoggingModule } from './observability/logging.module';
 
@@ -75,6 +80,11 @@ import { LoggingModule } from './observability/logging.module';
     PhotosModule,
     HoldsModule,
     DeliveryModule,
+    TodayModule,
+    CashModule,
+    AlertsModule,
+    RevenueModule,
+    LookupModule,
   ],
   providers: [
     { provide: APP_FILTER, useClass: AllExceptionsFilter },

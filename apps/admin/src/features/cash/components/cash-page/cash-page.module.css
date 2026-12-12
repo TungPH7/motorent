@@ -1,0 +1,45 @@
+.page,
+.section {
+  display: grid;
+  gap: var(--space-8);
+}
+
+.card {
+  display: grid;
+  gap: var(--space-6);
+  padding: var(--space-8);
+  border: var(--size-hairline) solid var(--color-line);
+  border-radius: var(--radius-card);
+  background: var(--color-surface-glass);
+}
+
+.heading {
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-semibold);
+}
+
+.figures {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  max-width: var(--size-form-max);
+  gap: var(--space-4) var(--space-8);
+  margin: 0;
+}
+
+.figures dd {
+  margin: 0;
+  text-align: end;
+}
+
+.strong {
+  font-weight: var(--font-weight-semibold);
+}
+
+.foreign {
+  margin: 0;
+  padding-inline-start: var(--space-8);
+}
+
+.muted {
+  color: var(--color-muted);
+}

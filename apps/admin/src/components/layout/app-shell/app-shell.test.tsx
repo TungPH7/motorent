@@ -81,7 +81,16 @@ describe('AppShell', () => {
       within(menu)
         .getAllByRole('link')
         .map((link) => link.textContent),
-    ).toEqual(['Hợp đồng', 'Xe', 'Người dùng', 'Cài đặt']);
+    ).toEqual([
+      'Hợp đồng',
+      'Xe',
+      'Tiền cuối ngày',
+      'Tra phạt nguội',
+      'Doanh thu',
+      'Nhật ký',
+      'Người dùng',
+      'Cài đặt',
+    ]);
     await userEvent.click(within(menu).getByRole('link', { name: 'Cài đặt' }));
     expect(screen.queryByRole('list', { name: 'Các mục khác' })).toBeNull();
 

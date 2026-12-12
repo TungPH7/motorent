@@ -2,12 +2,16 @@ import type { Role } from '@motorent/contracts/roles';
 import {
   Bike,
   CalendarDays,
+  ChartColumn,
   Contact,
   FileSignature,
+  History,
   House,
   NotebookPen,
+  ScanSearch,
   Settings,
   Users,
+  Wallet,
   type LucideIcon,
 } from 'lucide-react';
 
@@ -15,7 +19,18 @@ export interface NavItem {
   to: string;
   /** Key under `nav` in the messages. */
   labelKey:
-    'home' | 'calendar' | 'holds' | 'contracts' | 'customers' | 'fleet' | 'users' | 'settings';
+    | 'home'
+    | 'calendar'
+    | 'holds'
+    | 'contracts'
+    | 'customers'
+    | 'fleet'
+    | 'cash'
+    | 'lookup'
+    | 'revenue'
+    | 'audit'
+    | 'users'
+    | 'settings';
   icon: LucideIcon;
   allowed: readonly Role[];
   /** On a phone: in the bottom bar (four at most), or in the "more" list. */
@@ -48,6 +63,16 @@ export const NAV_ITEMS: readonly NavItem[] = [
     phone: 'bar',
   },
   { to: '/fleet', labelKey: 'fleet', icon: Bike, allowed: ['OWNER', 'STAFF'], phone: 'more' },
+  { to: '/cash', labelKey: 'cash', icon: Wallet, allowed: ['OWNER', 'STAFF'], phone: 'more' },
+  {
+    to: '/lookup/fine',
+    labelKey: 'lookup',
+    icon: ScanSearch,
+    allowed: ['OWNER', 'STAFF'],
+    phone: 'more',
+  },
+  { to: '/revenue', labelKey: 'revenue', icon: ChartColumn, allowed: ['OWNER'], phone: 'more' },
+  { to: '/audit', labelKey: 'audit', icon: History, allowed: ['OWNER'], phone: 'more' },
   { to: '/users', labelKey: 'users', icon: Users, allowed: ['OWNER'], phone: 'more' },
   { to: '/settings', labelKey: 'settings', icon: Settings, allowed: ['OWNER'], phone: 'more' },
 ];

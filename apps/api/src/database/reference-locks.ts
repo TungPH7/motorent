@@ -57,11 +57,21 @@ export function lockForRetire(
 export async function lockVehicle(
   tx: Prisma.TransactionClient,
   vehicleId: string,
-): Promise<{ isActive: boolean; technicalStatus: TechnicalStatus; locationId: string } | null> {
+): Promise<{
+  isActive: boolean;
+  technicalStatus: TechnicalStatus;
+  locationId: string;
+  odometerKm: number;
+} | null> {
   const rows = await tx.$queryRaw<
-    { is_active: boolean; technical_status: TechnicalStatus; location_id: string }[]
+    {
+      is_active: boolean;
+      technical_status: TechnicalStatus;
+      location_id: string;
+      odometer_km: number;
+    }[]
   >(
-    Prisma.sql`SELECT is_active, technical_status, location_id FROM vehicles WHERE id = ${vehicleId} FOR UPDATE`,
+    Prisma.sql`SELECT is_active, technical_status, location_id, odometer_km FROM vehicles WHERE id = ${vehicleId} FOR UPDATE`,
   );
   const row = rows[0];
   return row
@@ -69,6 +79,7 @@ export async function lockVehicle(
         isActive: row.is_active,
         technicalStatus: row.technical_status,
         locationId: row.location_id,
+        odometerKm: row.odometer_km,
       }
     : null;
 }

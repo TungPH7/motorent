@@ -4,9 +4,28 @@ import {
   type ShopSettings,
   type UpdateShopSettingsRequest,
 } from '@motorent/contracts/settings';
+import {
+  contractBookListSchema,
+  contractBookSchema,
+  type ContractBook,
+  type ContractBookList,
+  type CreateContractBookRequest,
+  type VoidPaperNumberRequest,
+} from '@motorent/contracts/alerts';
 import { apiFetch } from '~/lib/http/api-client';
 
 export const settingsApi = {
+  /** The printed books of paper contracts (owner): used, skipped and voided numbers. */
+  contractBooks: (): Promise<ContractBookList> =>
+    apiFetch('/contract-books', { schema: contractBookListSchema }),
+  createContractBook: (body: CreateContractBookRequest): Promise<ContractBook> =>
+    apiFetch('/contract-books', { method: 'POST', body, schema: contractBookSchema }),
+  voidPaperNumber: (bookId: string, body: VoidPaperNumberRequest): Promise<ContractBook> =>
+    apiFetch(`/contract-books/${encodeURIComponent(bookId)}/voids`, {
+      method: 'POST',
+      body,
+      schema: contractBookSchema,
+    }),
   get: (): Promise<ShopSettings> => apiFetch('/settings', { schema: shopSettingsSchema }),
   update: (body: UpdateShopSettingsRequest): Promise<ShopSettings> =>
     apiFetch('/settings', { method: 'PUT', body, schema: shopSettingsSchema }),

@@ -8,7 +8,7 @@ import {
 import { ERROR_CODES } from '@motorent/contracts/errors';
 import { holdDurationMinutes } from '@motorent/contracts/holds';
 import { missingPhotoKinds } from '@motorent/contracts/photos';
-import type { ContractPhotoKinds } from '../../common/schedule/photo-kinds';
+import { photosMissing, type ContractPhotoKinds } from '../../common/schedule/photo-kinds';
 import type { Prisma } from '../../generated/prisma/client';
 
 const PERSON = { select: { id: true, displayName: true } } as const;
@@ -196,6 +196,7 @@ export function toContract(
     note: row.note,
     missingPhotoKinds: missingPhotoKinds('CONTRACT', photoKinds.handover),
     overdue: contractIsOverdue({ status: row.status, returnAt }, now),
+    photosComplete: !photosMissing(row, photoKinds),
     createdBy: row.createdBy,
     createdAt: row.createdAt.toISOString(),
     updatedAt: row.updatedAt.toISOString(),

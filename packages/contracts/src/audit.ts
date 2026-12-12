@@ -1,3 +1,7 @@
+import { z } from 'zod';
+import { calendarDateSchema, timestampSchema } from './dates.js';
+import { entityIdSchema, personRefSchema } from './ids.js';
+
 /** What an audit log row records. Later plans append to both lists. */
 export const AUDIT_ACTIONS = [
   'USER_CREATED',
@@ -30,6 +34,11 @@ export const AUDIT_ACTIONS = [
   'CONTRACT_EXTENDED',
   'VEHICLE_SWAPPED',
   'CONTRACT_RETURNED',
+  'CASH_CLOSING_SUBMITTED',
+  'CASH_CLOSING_CONFIRMED',
+  'CONTRACT_BOOK_CREATED',
+  'PAPER_NUMBER_VOIDED',
+  'ALERT_ACKNOWLEDGED',
 ] as const;
 
 export type AuditAction = (typeof AUDIT_ACTIONS)[number];
@@ -50,6 +59,51 @@ export const AUDIT_ENTITY_TYPES = [
   'ContractExtension',
   'VehicleSwap',
   'ContractReturn',
+  'CashClosing',
+  'ContractBook',
+  'AlertAcknowledgement',
 ] as const;
 
 export type AuditEntityType = (typeof AUDIT_ENTITY_TYPES)[number];
+
+/** Rows of the log one page shows, newest first. */
+export const AUDIT_PAGE_SIZE = 50;
+const AUDIT_CURSOR_MAX_LENGTH = 200;
+
+export const auditLogQuerySchema = z
+  .object({
+    actorId: entityIdSchema.optional(),
+    entityType: z.enum(AUDIT_ENTITY_TYPES).optional(),
+    entityId: entityIdSchema.optional(),
+    action: z.enum(AUDIT_ACTIONS).optional(),
+    /** Shop days, both included. */
+    from: calendarDateSchema.optional(),
+    to: calendarDateSchema.optional(),
+    /** The page's cursor: rows older than the last one of the previous page. */
+    before: z.string().min(1).max(AUDIT_CURSOR_MAX_LENGTH).optional(),
+  })
+  .refine((query) => query.from === undefined || query.to === undefined || query.to >= query.from, {
+    path: ['to'],
+    params: { key: 'rangeBackwards' },
+  });
+export type AuditLogQuery = z.infer<typeof auditLogQuerySchema>;
+
+export const auditLogEntrySchema = z.object({
+  id: entityIdSchema,
+  action: z.enum(AUDIT_ACTIONS),
+  entityType: z.enum(AUDIT_ENTITY_TYPES),
+  entityId: entityIdSchema,
+  /** A readable name for the record (paper number, guest, plate, user), when there is one. */
+  label: z.string().nullable(),
+  actor: personRefSchema,
+  before: z.unknown(),
+  after: z.unknown(),
+  createdAt: timestampSchema,
+});
+export type AuditLogEntry = z.infer<typeof auditLogEntrySchema>;
+
+export const auditLogPageSchema = z.object({
+  data: z.array(auditLogEntrySchema),
+  nextCursor: z.string().nullable(),
+});
+export type AuditLogPage = z.infer<typeof auditLogPageSchema>;

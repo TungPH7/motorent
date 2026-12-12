@@ -1,5 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import {
+  CONTRACT_LIST_LIMIT,
   licenseCovers,
   paperNumberKey,
   priceAdjustments,
@@ -11,8 +12,10 @@ import {
   type RecordPaymentRequest,
   type UpdateContractRequest,
 } from '@motorent/contracts/contracts';
+import { splitForeignCash } from '@motorent/contracts/cash';
 import { deliveryFee } from '@motorent/contracts/delivery-fee';
 import { holdDurationMinutes } from '@motorent/contracts/holds';
+import { addCalendarDays, shopDayStart } from '@motorent/contracts/shop-time';
 import { rentalPrice } from '@motorent/contracts/pricing';
 import { Clock } from '../../common/clock/clock';
 import { isUniqueViolation, notFound } from '../../common/errors/http-errors';
@@ -23,6 +26,9 @@ import type { Prisma } from '../../generated/prisma/client';
 import { AuditService } from '../audit/audit.service';
 import { citedDistance } from '../../common/schedule/cited-distance';
 import { contractPhotoKinds, NO_PHOTOS } from '../../common/schedule/photo-kinds';
+import { takeLimited } from '../../common/lib/take-limited';
+import { customerSearchWhere } from '../customers/customers.rules';
+import { assertPaperNumberUsable } from '../../common/schedule/paper-books';
 import {
   holdClosed,
   scheduleConflict,
@@ -43,9 +49,47 @@ import {
   unlicensedNotAcknowledged,
 } from './contracts.rules';
 
+/** The filters of the contract list, each one a condition all rows meet. */
+function contractListWhere(query: ContractListQuery, now: Date): Prisma.ContractWhereInput[] {
+  const where: Prisma.ContractWhereInput[] = [];
+  if (query.status !== 'ALL') where.push({ status: query.status });
+  if (query.customerId !== undefined) where.push({ customerId: query.customerId });
+  if (query.createdById !== undefined) where.push({ createdById: query.createdById });
+  if (query.vehicleId !== undefined) {
+    const vehicleId = query.vehicleId;
+    where.push({
+      OR: [
+        { vehicleId },
+        { swaps: { some: { OR: [{ fromVehicleId: vehicleId }, { toVehicleId: vehicleId }] } } },
+      ],
+    });
+  }
+  if (query.from !== undefined) {
+    // The rental ends at its real return, or is still out: up to its return time or now.
+    const start = shopDayStart(query.from);
+    where.push({
+      OR: [
+        { status: 'RETURNED', return: { is: { returnedAt: { gte: start } } } },
+        start <= now ? { status: 'ACTIVE' } : { status: 'ACTIVE', returnAt: { gte: start } },
+      ],
+    });
+  }
+  if (query.to !== undefined) {
+    where.push({ pickupAt: { lt: shopDayStart(addCalendarDays(query.to, 1)) } });
+  }
+  if (query.q !== '') {
+    const key = paperNumberKey(query.q);
+    where.push({
+      OR: [
+        { customer: customerSearchWhere(query.q) },
+        ...(key === '' ? [] : [{ paperNumberKey: { contains: key } }]),
+      ],
+    });
+  }
+  return where;
+}
+
 /** A contract's riders, checked against the guest: the ones short of the model's licence. */
-/** Returned rentals only grow; the list shows the latest of them. */
-const RETURNED_LIST_LIMIT = 50;
 
 interface CheckedRiders {
   lackingIds: string[];
@@ -67,23 +111,29 @@ export class ContractsService {
   ) {}
 
   /**
-   * Rentals under way, the next return first; or returned ones, the latest return first and only
-   * the last ${RETURNED_LIST_LIMIT} (the list only grows). Optionally of one guest.
+   * Contracts for the list and the lookup (§6.10: who rented which bike to whom): under way the
+   * next return first, returned the latest return first, all of them the latest pick-up first.
+   * At most ${CONTRACT_LIST_LIMIT}; `truncated` says more matched.
    */
   async list(query: ContractListQuery): Promise<ContractListResponse> {
-    const returned = query.status === 'RETURNED';
-    const rows = await this.prisma.contract.findMany({
-      where: {
-        status: query.status,
-        ...(query.customerId === undefined ? {} : { customerId: query.customerId }),
-      },
-      include: CONTRACT_INCLUDE,
-      orderBy: returned ? { return: { returnedAt: 'desc' } } : { returnAt: 'asc' },
-      ...(returned ? { take: RETURNED_LIST_LIMIT } : {}),
-    });
-    const kinds = await contractPhotoKinds(this.prisma, rows);
     const now = this.clock.now();
-    return { data: rows.map((row) => toContract(row, kinds.get(row.id) ?? NO_PHOTOS, now)) };
+    const rows = await this.prisma.contract.findMany({
+      where: { AND: contractListWhere(query, now) },
+      include: CONTRACT_INCLUDE,
+      orderBy:
+        query.status === 'ACTIVE'
+          ? [{ returnAt: 'asc' }, { id: 'asc' }]
+          : query.status === 'RETURNED'
+            ? [{ return: { returnedAt: 'desc' } }, { id: 'asc' }]
+            : [{ pickupAt: 'desc' }, { id: 'asc' }],
+      take: CONTRACT_LIST_LIMIT + 1,
+    });
+    const { data, truncated } = takeLimited(rows, CONTRACT_LIST_LIMIT);
+    const kinds = await contractPhotoKinds(this.prisma, data);
+    return {
+      data: data.map((row) => toContract(row, kinds.get(row.id) ?? NO_PHOTOS, now)),
+      truncated,
+    };
   }
 
   get(id: string): Promise<Contract> {
@@ -104,6 +154,7 @@ export class ContractsService {
         const vehicle = await lockVehicle(tx, input.vehicleId);
         if (!vehicle) throw notFound('No such vehicle.');
         if (!vehicle.isActive) throw vehicleInactive();
+        await assertPaperNumberUsable(tx, paperNumberKey(input.paperNumber));
         if (input.holdId !== null) {
           const hold = await lockHold(tx, input.holdId);
           if (!hold) throw notFound('No such hold.');
@@ -161,11 +212,40 @@ export class ContractsService {
         if (input.payment.rentVnd > input.paperRentVnd) throw paymentTooHigh();
 
         const foreign = input.payment.foreignCash;
+        const lines = [
+          ...(input.paperDeliveryFeeVnd > 0
+            ? [{ category: 'DELIVERY' as const, amountVnd: input.paperDeliveryFeeVnd }]
+            : []),
+          ...(input.payment.rentVnd > 0
+            ? [{ category: 'RENT' as const, amountVnd: input.payment.rentVnd }]
+            : []),
+        ];
+        // Foreign cash pays the delivery fee and the rent together: each line carries its share.
+        const foreignParts =
+          foreign === null
+            ? []
+            : splitForeignCash(
+                foreign.amount,
+                lines.map((line) => line.amountVnd),
+              );
+        const handoverPayments = lines.map((line, index) => {
+          const part = foreignParts[index] ?? 0;
+          return {
+            ...line,
+            method: input.payment.method,
+            foreignCurrency: foreign === null || part === 0 ? null : foreign.currency,
+            foreignAmount: foreign === null || part === 0 ? null : part,
+            receivedById: actorId,
+            receivedAt: now,
+          };
+        });
         const created = await tx.contract.create({
           data: {
             requestId: input.requestId,
             paperNumber: input.paperNumber,
             paperNumberKey: paperNumberKey(input.paperNumber),
+            // What A2 held for the bike: a different km at handover is reported (§6.3.4).
+            priorOdometerKm: vehicle.odometerKm,
             locationId: vehicle.locationId,
             customerId: input.customerId,
             vehicleId: input.vehicleId,
@@ -197,28 +277,7 @@ export class ContractsService {
                 createdById: actorId,
               })),
             },
-            payments: {
-              create: [
-                ...(input.paperDeliveryFeeVnd > 0
-                  ? [{ category: 'DELIVERY' as const, amountVnd: input.paperDeliveryFeeVnd }]
-                  : []),
-                ...(input.payment.rentVnd > 0
-                  ? [
-                      {
-                        category: 'RENT' as const,
-                        amountVnd: input.payment.rentVnd,
-                        foreignCurrency: foreign?.currency ?? null,
-                        foreignAmount: foreign?.amount ?? null,
-                      },
-                    ]
-                  : []),
-              ].map((payment) => ({
-                ...payment,
-                method: input.payment.method,
-                receivedById: actorId,
-                receivedAt: now,
-              })),
-            },
+            payments: { create: handoverPayments },
             deposits:
               input.deposit.amountVnd > 0
                 ? {
@@ -323,6 +382,9 @@ export class ContractsService {
           lines: handoverAdjustments,
           reason: input.adjustmentReason,
         });
+        if (paperNumberKey(input.paperNumber) !== paperNumberKey(current.paperNumber)) {
+          await assertPaperNumberUsable(tx, paperNumberKey(input.paperNumber));
+        }
         await this.correctDeposit(tx, actorId, id, input.deposit);
         await tx.contract.update({
           where: { id },
@@ -410,8 +472,9 @@ export class ContractsService {
   }
 
   /**
-   * The handover's discount and surcharge lines follow corrected paper amounts. Lines that stay the
-   * same are kept, so who gave a discount and when stays on record (§6.3.2: the owner's list).
+   * The handover's discount and surcharge lines follow corrected paper amounts. A line the
+   * correction leaves as it was (same line, kind and amount) keeps who gave it and when, and only
+   * takes the new reason; the others go, and new ones are the corrector's (§6.3.2: the owner's list).
    */
   private async correctHandoverAdjustments(
     tx: Prisma.TransactionClient,
@@ -424,22 +487,42 @@ export class ContractsService {
       extensionId: null,
       line: { in: ['RENT' as const, 'DELIVERY' as const] },
     };
-    const saved = await tx.priceAdjustment.findMany({ where });
-    const keyOf = (line: { line: string; kind: string; amountVnd: number; reason: string }) =>
-      `${line.line}:${line.kind}:${line.amountVnd.toString()}:${line.reason}`;
-    const before = saved.map(keyOf).sort();
-    const after = next.lines.map((line) => keyOf({ ...line, reason: next.reason })).sort();
-    if (before.length === after.length && before.every((key, index) => key === after[index]))
-      return;
-    await tx.priceAdjustment.deleteMany({ where });
-    await tx.priceAdjustment.createMany({
-      data: next.lines.map((line) => ({
-        ...line,
-        contractId,
-        reason: next.reason,
-        createdById: actorId,
-      })),
-    });
+    const saved = await tx.priceAdjustment.findMany({ where, orderBy: { id: 'asc' } });
+    const keyOf = (line: { line: string; kind: string; amountVnd: number }) =>
+      `${line.line}:${line.kind}:${line.amountVnd.toString()}`;
+    const unmatched = [...saved];
+    const created: PriceAdjustment[] = [];
+    const reworded: string[] = [];
+    for (const line of next.lines) {
+      const at = unmatched.findIndex((row) => keyOf(row) === keyOf(line));
+      if (at === -1) {
+        created.push(line);
+        continue;
+      }
+      const [kept] = unmatched.splice(at, 1);
+      if (kept !== undefined && kept.reason !== next.reason) reworded.push(kept.id);
+    }
+    if (unmatched.length > 0) {
+      await tx.priceAdjustment.deleteMany({
+        where: { id: { in: unmatched.map((row) => row.id) } },
+      });
+    }
+    if (reworded.length > 0) {
+      await tx.priceAdjustment.updateMany({
+        where: { id: { in: reworded } },
+        data: { reason: next.reason },
+      });
+    }
+    if (created.length > 0) {
+      await tx.priceAdjustment.createMany({
+        data: created.map((line) => ({
+          ...line,
+          contractId,
+          reason: next.reason,
+          createdById: actorId,
+        })),
+      });
+    }
   }
 
   /** The deposit taken at handover, corrected; one forgotten then (0) is taken now. */

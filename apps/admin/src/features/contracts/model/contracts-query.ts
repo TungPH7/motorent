@@ -1,13 +1,13 @@
-import type { Contract, ContractStatus } from '@motorent/contracts/contracts';
+import type { Contract } from '@motorent/contracts/contracts';
 import { useQuery, type QueryClient } from '@tanstack/react-query';
 import { CONTRACTS_QUERY_KEY } from '~/lib/contracts/contracts-keys';
 import { customerDetailKey } from '~/lib/customers/customers-query';
 import { refreshSchedule } from '~/lib/holds/schedule-cache';
-import { contractsApi } from '../api/contracts-api';
+import { contractsApi, type ContractListFilter } from '../api/contracts-api';
 
 export const contractDetailKey = (id: string) => [...CONTRACTS_QUERY_KEY, 'detail', id] as const;
-const contractListKey = (customerId: string | undefined, status: ContractStatus) =>
-  [...CONTRACTS_QUERY_KEY, 'list', status, customerId ?? 'all'] as const;
+const contractListKey = (filter: ContractListFilter) =>
+  [...CONTRACTS_QUERY_KEY, 'list', filter] as const;
 
 export function useContract(id: string | undefined) {
   return useQuery({
@@ -17,10 +17,10 @@ export function useContract(id: string | undefined) {
   });
 }
 
-export function useContractList(customerId: string | undefined, status: ContractStatus) {
+export function useContractList(filter: ContractListFilter) {
   return useQuery({
-    queryKey: contractListKey(customerId, status),
-    queryFn: () => contractsApi.list(customerId, status),
+    queryKey: contractListKey(filter),
+    queryFn: () => contractsApi.list(filter),
   });
 }
 

@@ -1,0 +1,46 @@
+.page {
+  display: grid;
+  gap: var(--space-8);
+}
+
+.form {
+  display: grid;
+  gap: var(--space-6);
+  max-width: var(--size-form-max);
+}
+
+.list {
+  display: grid;
+  gap: var(--space-6);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.card {
+  display: grid;
+  gap: var(--space-4);
+  max-width: var(--size-form-max);
+  padding: var(--space-8);
+  border: var(--size-hairline) solid var(--color-line);
+  border-radius: var(--radius-card);
+  background: var(--color-surface-glass);
+}
+
+.card p {
+  margin: 0;
+}
+
+.name {
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-semibold);
+}
+
+.link {
+  color: var(--accent-text);
+  font-weight: var(--font-weight-semibold);
+}
+
+.muted {
+  color: var(--color-muted);
+}

@@ -9,6 +9,7 @@
 - **Định dạng:** `pg_dump -Fc`, khôi phục bằng `pg_restore`.
 - **Bảo vệ:** bucket riêng tư, mã hóa SSE-S3 (`AES256`); lifecycle xóa sau 30 ngày (spec §6.2).
 - **Log của cron:** `/var/log/motorent/backup.log`.
+- **Theo dõi:** tải lên xong, script ghi một dòng vào bảng `backup_runs`. Quá 26 giờ không có dòng mới thì trang Hôm nay của chủ tiệm báo sao lưu chưa chạy.
 
 Sao lưu tay, bằng user `motorent`:
 

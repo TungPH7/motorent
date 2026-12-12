@@ -1,0 +1,33 @@
+.row {
+  display: grid;
+  gap: var(--space-4);
+  justify-items: start;
+  padding: var(--space-6);
+  border-radius: var(--radius-card);
+  background: var(--color-well);
+}
+
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-4);
+  align-items: baseline;
+}
+
+.action {
+  font-weight: var(--font-weight-semibold);
+}
+
+.muted {
+  color: var(--color-muted);
+}
+
+.link {
+  color: var(--accent-text);
+}
+
+.changes {
+  margin: 0;
+  padding-inline-start: var(--space-8);
+  overflow-wrap: anywhere;
+}

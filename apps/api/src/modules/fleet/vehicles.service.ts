@@ -58,7 +58,12 @@ export class VehiclesService {
         assertActiveReferences(refs.model, refs.location);
         const vehicle = toVehicle(
           await tx.vehicle.create({
-            data: { ...toData(input), technicalStatus: input.technicalStatus },
+            data: {
+              ...toData(input),
+              // In use from the start: the plate is taken among bikes in use.
+              activePlateKey: plateKey(input.plate),
+              technicalStatus: input.technicalStatus,
+            },
           }),
         );
         await this.audit.record(tx, {
@@ -96,7 +101,12 @@ export class VehiclesService {
         const vehicle = toVehicle(
           await tx.vehicle.update({
             where: { id },
-            data: { ...toData(input), isActive: input.isActive },
+            data: {
+              ...toData(input),
+              isActive: input.isActive,
+              // A retired bike keeps its plate for fine lookups, but frees it for another bike.
+              activePlateKey: input.isActive ? plateKey(input.plate) : null,
+            },
           }),
         );
         await this.audit.record(tx, {

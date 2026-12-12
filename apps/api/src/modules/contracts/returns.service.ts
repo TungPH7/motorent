@@ -1,3 +1,4 @@
+import { splitForeignCash } from '@motorent/contracts/cash';
 import { Injectable } from '@nestjs/common';
 import {
   CLOCK_SKEW_MINUTES,
@@ -162,6 +163,20 @@ export class ReturnsService {
           ...settlement.paid.map((line) => ({ line, method: input.payment.method })),
         ];
         const firstPaid = settlement.deducted.length;
+        // Foreign cash pays what the deposit did not cover: each paid line carries its share.
+        const foreignParts =
+          foreign === null
+            ? []
+            : splitForeignCash(
+                foreign.amount,
+                settlement.paid.map((line) => line.amountVnd),
+              );
+        const foreignOf = (index: number) => {
+          const part = foreignParts[index - firstPaid] ?? 0;
+          return foreign === null || part === 0
+            ? { foreignCurrency: null, foreignAmount: null }
+            : { foreignCurrency: foreign.currency, foreignAmount: part };
+        };
         await tx.payment.createMany({
           data: [
             ...payments.map(({ line, method }, index) => ({
@@ -169,9 +184,7 @@ export class ReturnsService {
               category: line.category,
               amountVnd: line.amountVnd,
               method,
-              // Foreign cash is how the guest paid on top of the deposit: noted on that first line.
-              foreignCurrency: index === firstPaid ? (foreign?.currency ?? null) : null,
-              foreignAmount: index === firstPaid ? (foreign?.amount ?? null) : null,
+              ...foreignOf(index),
               note: line.note,
               feeItemId: line.feeItemId,
               receivedById: actorId,

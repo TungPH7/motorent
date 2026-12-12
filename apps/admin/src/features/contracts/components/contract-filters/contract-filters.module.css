@@ -1,0 +1,21 @@
+.form {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--size-field-min)), 1fr));
+  gap: var(--space-4);
+  align-items: end;
+}
+
+.wide {
+  grid-column: 1 / -1;
+}
+
+.actions {
+  display: flex;
+  gap: var(--space-4);
+  align-items: center;
+}
+
+.clear {
+  color: var(--accent-text);
+  font-size: var(--font-size-sm);
+}

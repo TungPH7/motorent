@@ -3,7 +3,7 @@ import {
   contractSchema,
   type Contract,
   type ContractListResponse,
-  type ContractStatus,
+  type ContractListStatus,
   type CreateContractRequest,
   type ExtendContractRequest,
   type RecordPaymentRequest,
@@ -13,22 +13,34 @@ import {
 } from '@motorent/contracts/contracts';
 import { apiFetch } from '~/lib/http/api-client';
 
+/** The lookup filters of the list (§6.10), as the api names them. */
+export const CONTRACT_FILTER_KEYS = [
+  'customerId',
+  'createdById',
+  'vehicleId',
+  'from',
+  'to',
+  'q',
+] as const;
+export type ContractFilterKey = (typeof CONTRACT_FILTER_KEYS)[number];
+
+export type ContractListFilter = { status: ContractListStatus } & Partial<
+  Record<ContractFilterKey, string>
+>;
+
 const contractPath = (id: string) => `/contracts/${encodeURIComponent(id)}`;
 
 /** Contracts entered from the paper at handover, their later payments and corrections. */
 export const contractsApi = {
-  /** Rentals under way, or returned ones; of one guest when `customerId` is given. */
-  list: (
-    customerId: string | undefined,
-    status: ContractStatus = 'ACTIVE',
-  ): Promise<ContractListResponse> =>
-    apiFetch(
-      `/contracts?${new URLSearchParams({
-        status,
-        ...(customerId === undefined ? {} : { customerId }),
-      }).toString()}`,
-      { schema: contractListResponseSchema },
-    ),
+  /** Contracts by status and the lookup filters; only the filters given are sent. */
+  list: (filter: ContractListFilter): Promise<ContractListResponse> => {
+    const query = new URLSearchParams({ status: filter.status });
+    for (const key of CONTRACT_FILTER_KEYS) {
+      const value = filter[key];
+      if (value !== undefined && value !== '') query.set(key, value);
+    }
+    return apiFetch(`/contracts?${query.toString()}`, { schema: contractListResponseSchema });
+  },
   get: (id: string): Promise<Contract> => apiFetch(contractPath(id), { schema: contractSchema }),
   create: (body: CreateContractRequest): Promise<Contract> =>
     apiFetch('/contracts', { method: 'POST', body, schema: contractSchema }),

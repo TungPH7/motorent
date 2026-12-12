@@ -286,4 +286,47 @@ describe('Fleet (e2e)', () => {
       expect(problem(res.text).code).toBe('NOT_FOUND');
     }
   });
+
+  it("takes a retired bike's plate for a new bike, but not back while in use", async () => {
+    const place = await prisma.location.create({
+      data: { name: 'Cơ sở biển số', address: '2 Bạch Đằng, Hải Châu, Đà Nẵng' },
+    });
+    const model = await prisma.bikeModel.create({
+      data: {
+        name: 'Honda Vision',
+        type: 'SCOOTER',
+        licenseClass: 'A1',
+        engineCc: 110,
+        dayVnd: 120_000,
+        weekVnd: 700_000,
+        monthVnd: 2_000_000,
+        hourVnd: 25_000,
+        depositVnd: 2_000_000,
+      },
+    });
+    const plate = '43B1-555.55';
+    const first = (
+      await owner
+        .post('/api/v1/vehicles')
+        .set(csrf)
+        .send({ ...vehicleOf(model.id, place.id), plate })
+        .expect(201)
+    ).body as Vehicle;
+    await owner
+      .patch(`/api/v1/vehicles/${first.id}`)
+      .set(csrf)
+      .send({ ...vehicleEditOf(model.id, place.id, false), plate })
+      .expect(200);
+    await owner
+      .post('/api/v1/vehicles')
+      .set(csrf)
+      .send({ ...vehicleOf(model.id, place.id), plate: '43b1 555.55' })
+      .expect(201);
+    const back = await owner
+      .patch(`/api/v1/vehicles/${first.id}`)
+      .set(csrf)
+      .send({ ...vehicleEditOf(model.id, place.id, true), plate })
+      .expect(409);
+    expect(problem(back.text).code).toBe('CONFLICT_PLATE_TAKEN');
+  });
 });

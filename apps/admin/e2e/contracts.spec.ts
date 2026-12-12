@@ -35,6 +35,8 @@ test('staff on a phone turn a hold into a contract and send its photos through a
   page,
   browserName,
 }) => {
+  // A hold, a contract and eight photos through a dropped network: it ran at 28–30 s of the 30.
+  test.slow();
   const run = runId(browserName);
   const guest = `Dana ${run}`;
 

@@ -12,6 +12,7 @@ import {
   customerFixture,
   driverFixture,
   photoFixture,
+  ownerUser,
   signedInAs,
   staffUser,
 } from '~/testing/msw/handlers';
@@ -441,5 +442,19 @@ describe('ContractPage', () => {
       paperRentVnd: 420_000,
       adjustmentReason: 'Giảm thêm',
     });
+  });
+
+  it('links the owner to the history of the contract, and staff not', async () => {
+    serve();
+    mswServer.use(signedInAs(ownerUser));
+    const view = renderPage();
+    expect(
+      await screen.findByRole('link', { name: translateVi('contracts.page.history') }),
+    ).toHaveAttribute('href', '/audit?entityType=Contract&entityId=contract-1');
+    view.unmount();
+    serve();
+    renderPage();
+    await screen.findByRole('link', { name: translateVi('contracts.page.extend') });
+    expect(screen.queryByRole('link', { name: translateVi('contracts.page.history') })).toBeNull();
   });
 });

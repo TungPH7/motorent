@@ -17,6 +17,14 @@ export type AppSubject =
   | 'Contract'
   | 'Payment'
   | 'Photo'
+  /** A drawer counted and handed in; only the owner confirms one (update). */
+  | 'CashClosing'
+  /** The printed books of paper contracts and their voided sheets (owner). */
+  | 'ContractBook'
+  /** "Đã xem" on an alert that does not go away by itself (owner). */
+  | 'AlertAcknowledgement'
+  /** Revenue, its lists and exports: the owner's only (§6.3.4: staff see no revenue or reports). */
+  | 'Revenue'
   | 'all';
 
 /** Shop data every signed-in member of staff may read. */

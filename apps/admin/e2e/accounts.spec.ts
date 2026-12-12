@@ -37,7 +37,7 @@ test('owner creates a staff account; staff cannot see accounts', async ({ page, 
   await page.getByLabel('Tên đăng nhập', { exact: true }).fill(`L${staffUsername.slice(1)} `);
   await page.getByLabel('Mật khẩu', { exact: true }).fill(staffPassword);
   await page.getByRole('button', { name: 'Đăng nhập' }).click();
-  await expect(page.getByRole('heading', { name: 'Hôm nay' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Hôm nay', level: 1 })).toBeVisible();
   await expect(page.getByRole('link', { name: 'Người dùng' })).toHaveCount(0);
 
   await page.goto('/users');

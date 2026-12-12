@@ -5,10 +5,11 @@ import { Badge } from '~/components/ui/badge/badge';
 import { Button } from '~/components/ui/button/button';
 import { ButtonLink } from '~/components/ui/button/button-link';
 import { PageHeader } from '~/components/ui/page-header/page-header';
+import { ContractFilters } from '../contract-filters/contract-filters';
 import styles from './contracts-page.module.css';
 import { useContractsPage } from './use-contracts-page';
 
-/** ADM-RENT01: bikes out with guests, the next return first, and what each still needs. */
+/** ADM-RENT01: bikes out with guests, returned ones, and the lookup of who rented what (§6.10). */
 export function ContractsPage() {
   const t = useTranslations('contracts');
   const tc = useTranslations('common');
@@ -37,6 +38,13 @@ export function ContractsPage() {
           </Link>
         ))}
       </nav>
+      <ContractFilters
+        current={page.lookup}
+        staffOptions={page.isOwner ? page.staffOptions : null}
+        vehicleOptions={page.vehicleOptions}
+        onApply={page.applyLookup}
+        clearHref={page.hasLookup ? page.clearHref : null}
+      />
       {page.filter && (
         <p className={styles.filter}>
           <span>{page.filter.text}</span>
@@ -54,6 +62,7 @@ export function ContractsPage() {
           </Button>
         </div>
       )}
+      {page.truncated && <p className={styles.filter}>{t('truncated')}</p>}
       {page.contracts?.length === 0 && (
         <p>{page.tab === 'RETURNED' ? t('emptyReturned') : t('empty')}</p>
       )}
@@ -71,11 +80,14 @@ export function ContractsPage() {
                 <span className={styles.number}>
                   {t('number', { number: contract.paperNumber })}
                 </span>
-                {(contract.overdue || missing > 0 || contract.unlicensedDriver) && (
+                {(contract.overdue || !contract.photosComplete || contract.unlicensedDriver) && (
                   <span className={styles.badges}>
                     {contract.overdue && <Badge tone="warn">{t('overdue')}</Badge>}
                     {missing > 0 && (
                       <Badge tone="bad">{t('missingPhotos', { count: missing })}</Badge>
+                    )}
+                    {missing === 0 && !contract.photosComplete && (
+                      <Badge tone="bad">{t('photosIncomplete')}</Badge>
                     )}
                     {contract.unlicensedDriver && <Badge tone="info">{t('unlicensed')}</Badge>}
                   </span>

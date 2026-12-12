@@ -29,6 +29,8 @@ export class CaslAbilityFactory {
       can(Action.Update, 'VehicleTechnicalStatus');
       can([Action.Create, Action.Read, Action.Update], [...STAFF_EDITABLE_SUBJECTS]);
       can(Action.Create, 'DeliveryEstimate');
+      // Staff close their own drawer and read their closings; confirming one is the owner's.
+      can([Action.Create, Action.Read], 'CashClosing');
     }
     return build();
   }

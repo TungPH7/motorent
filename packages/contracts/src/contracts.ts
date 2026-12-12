@@ -1,9 +1,9 @@
 import { z } from 'zod';
 import { documentTypeSchema } from './customers.js';
-import { timestampSchema } from './dates.js';
+import { calendarDateSchema, timestampSchema } from './dates.js';
 import { LICENSE_CLASSES, SPEC_LIMITS, licenseClassSchema, type LicenseClass } from './fleet.js';
 import { checkTimes, deliveryInputSchema, deliverySchema, holdDurationMinutes } from './holds.js';
-import { entityIdSchema } from './ids.js';
+import { entityIdSchema, personRefSchema } from './ids.js';
 import { MAX_VND, roundToThousand, vndSchema } from './money.js';
 import { photoKindSchema } from './photos.js';
 import { MINUTES_PER_DAY, rentalPrice, type RatePlan } from './pricing.js';
@@ -461,8 +461,6 @@ export const returnContractRequestSchema = z.strictObject({
 });
 export type ReturnContractRequest = z.infer<typeof returnContractRequestSchema>;
 
-const personRefSchema = z.object({ id: entityIdSchema, displayName: z.string() });
-
 export const paymentSchema = z.object({
   id: entityIdSchema,
   category: paymentCategorySchema,
@@ -601,17 +599,43 @@ export const contractSchema = z.object({
   missingPhotoKinds: z.array(photoKindSchema),
   /** Past its return time and not returned. */
   overdue: z.boolean(),
+  /** Every required photo of every occasion (handover, return, swaps) is on the server. */
+  photosComplete: z.boolean(),
   createdBy: personRefSchema,
   createdAt: timestampSchema,
   updatedAt: timestampSchema,
 });
 export type Contract = z.infer<typeof contractSchema>;
 
-export const contractListQuerySchema = z.object({
-  status: contractStatusSchema.default('ACTIVE'),
-  customerId: entityIdSchema.optional(),
-});
+/** Most contracts a list or a lookup returns, newest pick-up first. */
+export const CONTRACT_LIST_LIMIT = 200;
+export const CONTRACT_QUERY_MAX_LENGTH = 60;
+export const CONTRACT_LIST_STATUSES = [...CONTRACT_STATUSES, 'ALL'] as const;
+export type ContractListStatus = (typeof CONTRACT_LIST_STATUSES)[number];
+
+export const contractListQuerySchema = z
+  .object({
+    status: z.enum(CONTRACT_LIST_STATUSES).default('ACTIVE'),
+    customerId: entityIdSchema.optional(),
+    /** Who entered it. */
+    createdById: entityIdSchema.optional(),
+    /** A bike it was on, before or after a swap. */
+    vehicleId: entityIdSchema.optional(),
+    /** Shop days the rental touches, both included. */
+    from: calendarDateSchema.optional(),
+    to: calendarDateSchema.optional(),
+    /** The guest's name, phone or document, or the paper number. */
+    q: z.string().trim().max(CONTRACT_QUERY_MAX_LENGTH).default(''),
+  })
+  .refine((query) => query.from === undefined || query.to === undefined || query.to >= query.from, {
+    path: ['to'],
+    params: { key: 'rangeBackwards' },
+  });
 export type ContractListQuery = z.infer<typeof contractListQuerySchema>;
 
-export const contractListResponseSchema = z.object({ data: z.array(contractSchema) });
+export const contractListResponseSchema = z.object({
+  data: z.array(contractSchema),
+  /** More contracts matched than the list holds: narrow the filters. */
+  truncated: z.boolean(),
+});
 export type ContractListResponse = z.infer<typeof contractListResponseSchema>;
