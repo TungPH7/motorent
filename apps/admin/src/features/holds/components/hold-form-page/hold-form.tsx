@@ -4,6 +4,7 @@ import type { ShopSettings } from '@motorent/contracts/settings';
 import { Controller } from 'react-hook-form';
 import { useTranslations } from 'use-intl';
 import { Button } from '~/components/ui/button/button';
+import { ButtonLink } from '~/components/ui/button/button-link';
 import { Card } from '~/components/ui/card/card';
 import { DateTimeField } from '~/components/ui/date-time-field/date-time-field';
 import { SelectField } from '~/components/ui/select-field/select-field';
@@ -11,10 +12,11 @@ import { TextField } from '~/components/ui/text-field/text-field';
 import type { NewHoldDefaults } from '../../model/hold-form-values';
 import { useHoldForm } from '../../model/use-hold-form';
 import { CancelHoldDialog } from '../cancel-hold-dialog/cancel-hold-dialog';
-import { ConflictWarning } from '../conflict-warning/conflict-warning';
-import { CustomerPicker } from '../customer-picker/customer-picker';
-import { DeliveryFields } from '../delivery-fields/delivery-fields';
-import { QuotePanel } from '../quote-panel/quote-panel';
+import { ConflictWarning } from '~/components/rental/conflict-warning/conflict-warning';
+import { CustomerPicker } from '~/components/rental/customer-picker/customer-picker';
+import { DeliveryFields } from '~/components/rental/delivery-fields/delivery-fields';
+import { QuotePanel } from '~/components/rental/quote-panel/quote-panel';
+import { asRentalForm } from '~/lib/rental/rental-form';
 import styles from './hold-form-page.module.css';
 import { useHoldFormView } from './use-hold-form-view';
 
@@ -102,7 +104,7 @@ export function HoldForm({ hold, fleet, settings, defaults }: HoldFormProps) {
             </div>
           </Card>
           <Card title={t('holds.deliveryCard')}>
-            <DeliveryFields form={form} locationId={view.locationId} />
+            <DeliveryFields form={asRentalForm(form)} locationId={view.locationId} />
           </Card>
           <QuotePanel quote={view.quote} />
           <Card title={t('holds.noteCard')}>
@@ -129,6 +131,14 @@ export function HoldForm({ hold, fleet, settings, defaults }: HoldFormProps) {
               <Button variant="ghost" type="button" onClick={view.openCancel}>
                 {t('holds.cancelHold')}
               </Button>
+            )}
+            {hold && (
+              <ButtonLink
+                variant="ghost"
+                to={`/contracts/new?holdId=${encodeURIComponent(hold.id)}`}
+              >
+                {t('contracts.fromHold')}
+              </ButtonLink>
             )}
             <Button variant="accent" type="submit" loading={isSubmitting}>
               {hold ? t('common.save') : t('holds.submitCreate')}

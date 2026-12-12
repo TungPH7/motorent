@@ -6,12 +6,12 @@ import { Button } from '~/components/ui/button/button';
 import { NumberField } from '~/components/ui/number-field/number-field';
 import { SwitchField } from '~/components/ui/switch-field/switch-field';
 import { TextField } from '~/components/ui/text-field/text-field';
-import type { HoldForm } from '../../model/use-hold-form';
+import type { RentalForm } from '~/lib/rental/rental-form';
 import styles from './delivery-fields.module.css';
 import { DISTANCE_KM_DECIMALS, useDeliveryFields } from './use-delivery-fields';
 
 export interface DeliveryFieldsProps {
-  form: HoldForm;
+  form: RentalForm;
   /** The location of the vehicle chosen: where the delivery starts. */
   locationId: string | null;
 }

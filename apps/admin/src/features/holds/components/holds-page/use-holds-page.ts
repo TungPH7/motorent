@@ -5,7 +5,7 @@ import { useDynamicTranslations } from '~/i18n/use-dynamic-translations';
 import { useCustomer } from '~/lib/customers/customers-query';
 import { SHORT_DATE_TIME } from '~/lib/format/date-time-formats';
 import { errorMessage } from '~/lib/http/error-message';
-import { useHoldList } from '../../model/holds-query';
+import { useHoldList } from '~/lib/holds/holds-query';
 
 /** The tabs of the list: holds still open, and those cancelled. */
 export const HOLD_TABS = ['HELD', 'CANCELLED'] as const satisfies readonly HoldStatus[];

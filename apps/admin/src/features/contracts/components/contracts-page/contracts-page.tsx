@@ -1,0 +1,76 @@
+import { Plus } from 'lucide-react';
+import { Link } from 'react-router';
+import { useTranslations } from 'use-intl';
+import { Badge } from '~/components/ui/badge/badge';
+import { Button } from '~/components/ui/button/button';
+import { ButtonLink } from '~/components/ui/button/button-link';
+import { PageHeader } from '~/components/ui/page-header/page-header';
+import styles from './contracts-page.module.css';
+import { useContractsPage } from './use-contracts-page';
+
+/** ADM-RENT01: bikes out with guests, the next return first, and what each still needs. */
+export function ContractsPage() {
+  const t = useTranslations('contracts');
+  const tc = useTranslations('common');
+  const page = useContractsPage();
+  return (
+    <section className={styles.page}>
+      <PageHeader
+        title={t('title')}
+        subtitle={t('subtitle')}
+        actions={
+          <ButtonLink variant="accent" to="/contracts/new">
+            <Plus aria-hidden="true" className={styles.icon} />
+            {t('create')}
+          </ButtonLink>
+        }
+      />
+      {page.filter && (
+        <p className={styles.filter}>
+          <span>{page.filter.text}</span>
+          <Link to={page.filter.clearHref} className={styles.clear}>
+            {t('allCustomers')}
+          </Link>
+        </p>
+      )}
+      {page.isLoading && <p role="status">{tc('loading')}</p>}
+      {page.errorText !== null && (
+        <div role="alert" className={styles.error}>
+          <p>{page.errorText}</p>
+          <Button variant="ghost" size="sm" onClick={page.retry}>
+            {tc('retry')}
+          </Button>
+        </div>
+      )}
+      {page.contracts?.length === 0 && <p>{t('empty')}</p>}
+      <ul className={styles.list}>
+        {page.contracts?.map((contract) => {
+          const missing = contract.missingPhotoKinds.length;
+          return (
+            <li key={contract.id}>
+              <Link to={`/contracts/${contract.id}`} className={styles.card}>
+                <span className={styles.name}>{contract.customer.fullName}</span>
+                <span className={styles.vehicle}>
+                  {contract.vehicle.plate} · {contract.vehicle.bikeModelName}
+                </span>
+                <span className={styles.when}>{page.timeRange(contract)}</span>
+                <span className={styles.number}>
+                  {t('number', { number: contract.paperNumber })}
+                </span>
+                {(contract.overdue || missing > 0 || contract.unlicensedDriver) && (
+                  <span className={styles.badges}>
+                    {contract.overdue && <Badge tone="warn">{t('overdue')}</Badge>}
+                    {missing > 0 && (
+                      <Badge tone="bad">{t('missingPhotos', { count: missing })}</Badge>
+                    )}
+                    {contract.unlicensedDriver && <Badge tone="info">{t('unlicensed')}</Badge>}
+                  </span>
+                )}
+              </Link>
+            </li>
+          );
+        })}
+      </ul>
+    </section>
+  );
+}

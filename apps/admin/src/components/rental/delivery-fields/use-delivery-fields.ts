@@ -5,18 +5,18 @@ import { useWatch } from 'react-hook-form';
 import { useFormatter } from 'use-intl';
 import { useDynamicTranslations } from '~/i18n/use-dynamic-translations';
 import { errorMessage } from '~/lib/http/error-message';
-import { deliveryApi } from '../../api/delivery-api';
-import type { HoldForm } from '../../model/use-hold-form';
+import { deliveryApi } from '~/lib/delivery/delivery-api';
+import type { RentalForm } from '~/lib/rental/rental-form';
 
 /** Decimals of a distance typed in km (stored in metres, as the settings keep them). */
 export const DISTANCE_KM_DECIMALS = 1;
 
 /**
  * Delivery address and distance. "Work out the distance" asks the service once, when pressed; the
- * answer fills the km and is cited by the hold, until the address changes. Without an answer
+ * answer fills the km and is cited by the hold or contract, until the address changes. Without an answer
  * staff type the km themselves.
  */
-export function useDeliveryFields(form: HoldForm, locationId: string | null) {
+export function useDeliveryFields(form: RentalForm, locationId: string | null) {
   const t = useDynamicTranslations();
   const format = useFormatter();
   const [deliveryOn, address, distanceMeters, estimateId, routedMeters] = useWatch({

@@ -14,10 +14,10 @@ import { useCustomerSearch } from '~/lib/customers/use-customer-search';
 import { applyServerErrors } from '~/lib/forms/apply-server-errors';
 import { formResolver } from '~/lib/forms/form-resolver';
 import { errorMessage } from '~/lib/http/error-message';
-import type { HoldCustomerChoice } from '../../model/hold-form-values';
+import type { CustomerChoice } from '~/lib/rental/rental-form';
 
 /** Finds a guest as staff type, or adds one with just a name and a phone. */
-export function useCustomerPicker(onPick: (customer: HoldCustomerChoice) => void) {
+export function useCustomerPicker(onPick: (customer: CustomerChoice) => void) {
   const t = useDynamicTranslations();
   const toast = useToast();
   const queryClient = useQueryClient();
@@ -30,7 +30,7 @@ export function useCustomerPicker(onPick: (customer: HoldCustomerChoice) => void
   });
   const mutation = useMutation({ mutationFn: customersApi.create });
 
-  const pick = (customer: HoldCustomerChoice) => {
+  const pick = (customer: CustomerChoice) => {
     setQ('');
     setAdding(false);
     newCustomer.reset();

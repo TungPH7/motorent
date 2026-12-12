@@ -3,6 +3,7 @@ import {
   Bike,
   CalendarDays,
   Contact,
+  FileSignature,
   House,
   NotebookPen,
   Settings,
@@ -13,7 +14,8 @@ import {
 export interface NavItem {
   to: string;
   /** Key under `nav` in the messages. */
-  labelKey: 'home' | 'calendar' | 'holds' | 'customers' | 'fleet' | 'users' | 'settings';
+  labelKey:
+    'home' | 'calendar' | 'holds' | 'contracts' | 'customers' | 'fleet' | 'users' | 'settings';
   icon: LucideIcon;
   allowed: readonly Role[];
   /** On a phone: in the bottom bar (four at most), or in the "more" list. */
@@ -31,6 +33,13 @@ export const NAV_ITEMS: readonly NavItem[] = [
     phone: 'bar',
   },
   { to: '/holds', labelKey: 'holds', icon: NotebookPen, allowed: ['OWNER', 'STAFF'], phone: 'bar' },
+  {
+    to: '/contracts',
+    labelKey: 'contracts',
+    icon: FileSignature,
+    allowed: ['OWNER', 'STAFF'],
+    phone: 'more',
+  },
   {
     to: '/customers',
     labelKey: 'customers',

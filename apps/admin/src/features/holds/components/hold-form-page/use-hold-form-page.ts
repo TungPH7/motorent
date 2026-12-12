@@ -3,7 +3,7 @@ import { useDynamicTranslations } from '~/i18n/use-dynamic-translations';
 import { useFleet } from '~/lib/fleet/fleet-query';
 import { errorMessage } from '~/lib/http/error-message';
 import { useShopSettings } from '~/lib/settings/settings-query';
-import { useHold } from '../../model/holds-query';
+import { useHold } from '~/lib/holds/holds-query';
 
 /** /holds/new (the calendar sends `?vehicleId=&date=`) or /holds/:id, once fleet and settings are in. */
 export function useHoldFormPage() {

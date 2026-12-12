@@ -12,7 +12,7 @@ import {
   type RentalPrice,
 } from '@motorent/contracts/pricing';
 import { useWatch } from 'react-hook-form';
-import type { HoldForm } from '../../model/use-hold-form';
+import type { RentalForm } from '~/lib/rental/rental-form';
 
 export interface Quote {
   rent: RentalPrice;
@@ -25,7 +25,7 @@ const MAX_HOLD_MINUTES = MAX_RENTAL_DAYS * MINUTES_PER_DAY;
 
 /** The listed price of what is being typed: the shared pricing and delivery rules, as the api has them. */
 export function useQuote(
-  form: HoldForm,
+  form: RentalForm,
   vehicles: readonly Vehicle[],
   bikeModels: readonly BikeModel[],
   rule: DeliveryRule,

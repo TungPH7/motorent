@@ -14,7 +14,7 @@ import { applyServerErrors } from '~/lib/forms/apply-server-errors';
 import { formResolver } from '~/lib/forms/form-resolver';
 import { errorMessage } from '~/lib/http/error-message';
 import { withoutKeys } from '~/lib/object/without-keys';
-import { driversApi } from '../api/drivers-api';
+import { driversApi } from '~/lib/customers/drivers-api';
 
 export type DriverFormValues = CreateDriverRequest;
 export type DriverForm = UseFormReturn<DriverFormValues, unknown, CreateDriverRequest>;

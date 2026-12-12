@@ -3,7 +3,7 @@ import { Plus, UserCheck } from 'lucide-react';
 import { useTranslations } from 'use-intl';
 import { Button } from '~/components/ui/button/button';
 import { Card } from '~/components/ui/card/card';
-import { DriverForm } from './driver-form';
+import { DriverForm } from '~/components/rental/driver-form/driver-form';
 import styles from './drivers-card.module.css';
 import { useDriversCard } from './use-drivers-card';
 

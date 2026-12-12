@@ -3,6 +3,8 @@ import type { Customer, Driver } from '@motorent/contracts/customers';
 import type { ProblemDetails } from '@motorent/contracts/errors';
 import type { FeeItem } from '@motorent/contracts/fee-items';
 import type { Hold } from '@motorent/contracts/holds';
+import type { Contract } from '@motorent/contracts/contracts';
+import { REQUIRED_CONTRACT_PHOTO_KINDS, type Photo } from '@motorent/contracts/photos';
 import type { BikeModel, Vehicle } from '@motorent/contracts/fleet';
 import type { Location } from '@motorent/contracts/locations';
 import { WEEKDAYS, type ShopSettings } from '@motorent/contracts/settings';
@@ -193,6 +195,80 @@ export function holdFixture(overrides: Partial<Hold> = {}): Hold {
     createdBy: { id: 'u-staff', displayName: 'Lan' },
     createdAt: CREATED_AT,
     updatedAt: CREATED_AT,
+    ...overrides,
+  };
+}
+
+/** Jane's rental of the Lead from her hold: 3 days, paper 50.000 đ below the listed price. */
+export function contractFixture(overrides: Partial<Contract> = {}): Contract {
+  return {
+    id: 'contract-1',
+    paperNumber: 'A-0123',
+    status: 'ACTIVE',
+    location: { id: 'loc-1', name: 'Cơ sở 1' },
+    customer: {
+      id: 'customer-1',
+      fullName: 'Jane Smith',
+      phone: '+84 905 123 456',
+      documentType: 'PASSPORT',
+      documentNumber: 'B1234567',
+    },
+    drivers: [{ id: 'driver-1', fullName: 'Jane Smith', licenseClass: 'A1' }],
+    vehicle: {
+      id: 'vehicle-1',
+      plate: '43B1-234.56',
+      bikeModelId: 'model-1',
+      bikeModelName: 'Honda Lead',
+      licenseClass: 'A1',
+    },
+    pickupAt: '2026-12-21T01:00:00.000Z',
+    returnAt: '2026-12-24T01:00:00.000Z',
+    delivery: null,
+    listedRentVnd: 450_000,
+    listedDeliveryFeeVnd: 0,
+    paperRentVnd: 400_000,
+    paperDeliveryFeeVnd: 0,
+    adjustments: [{ line: 'RENT', kind: 'DISCOUNT', amountVnd: 50_000, reason: 'Khách quen' }],
+    deposit: { amountVnd: 2_000_000, method: 'CASH' },
+    payments: [
+      {
+        id: 'payment-1',
+        category: 'RENT',
+        amountVnd: 400_000,
+        method: 'CASH',
+        foreignCash: null,
+        note: '',
+        receivedAt: CREATED_AT,
+        receivedBy: { id: 'u-staff', displayName: 'Lan' },
+      },
+    ],
+    itemsGiven: { helmets: 2, raincoats: 1, registrationCopy: true },
+    pickupOdometerKm: 1_250,
+    fuelPercent: 50,
+    unlicensedDriver: false,
+    guarantee: 'DOCUMENT_PHOTO_AND_DEPOSIT',
+    holdId: 'hold-1',
+    note: '',
+    missingPhotoKinds: [...REQUIRED_CONTRACT_PHOTO_KINDS],
+    overdue: false,
+    createdBy: { id: 'u-staff', displayName: 'Lan' },
+    createdAt: CREATED_AT,
+    updatedAt: CREATED_AT,
+    ...overrides,
+  };
+}
+
+export function photoFixture(overrides: Partial<Photo> = {}): Photo {
+  return {
+    id: 'photo-1',
+    clientId: '3b241101-e2bb-4255-8caf-4136c566a962',
+    kind: 'ODOMETER',
+    ownerType: 'CONTRACT',
+    ownerId: 'contract-1',
+    takenAt: null,
+    receivedAt: CREATED_AT,
+    uploadedBy: { id: 'u-staff', displayName: 'Lan' },
+    hidden: false,
     ...overrides,
   };
 }

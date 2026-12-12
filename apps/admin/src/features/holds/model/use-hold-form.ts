@@ -11,7 +11,7 @@ import { applyServerErrors } from '~/lib/forms/apply-server-errors';
 import { formResolver } from '~/lib/forms/form-resolver';
 import { ApiError } from '~/lib/http/api-error';
 import { errorMessage } from '~/lib/http/error-message';
-import { holdsApi } from '../api/holds-api';
+import { holdsApi } from '~/lib/holds/holds-api';
 import {
   holdFormSchema,
   holdFormValues,
@@ -20,7 +20,7 @@ import {
   type NewHoldDefaults,
   type PendingClash,
 } from './hold-form-values';
-import { putHold } from './holds-query';
+import { putHold } from '~/lib/holds/holds-query';
 
 export type HoldForm = UseFormReturn<HoldFormValues, unknown, CreateHoldRequest>;
 

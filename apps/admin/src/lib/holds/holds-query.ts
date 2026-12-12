@@ -1,7 +1,7 @@
 import type { Hold, HoldStatus } from '@motorent/contracts/holds';
 import { useQuery, type QueryClient } from '@tanstack/react-query';
 import { HOLDS_QUERY_KEY, refreshSchedule } from '~/lib/holds/schedule-cache';
-import { holdsApi } from '../api/holds-api';
+import { holdsApi } from '~/lib/holds/holds-api';
 
 const holdListKey = (status: HoldStatus, customerId: string | undefined) =>
   [...HOLDS_QUERY_KEY, 'list', status, customerId ?? null] as const;

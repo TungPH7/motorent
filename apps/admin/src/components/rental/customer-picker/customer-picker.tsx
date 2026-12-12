@@ -4,13 +4,13 @@ import { useTranslations } from 'use-intl';
 import { Button } from '~/components/ui/button/button';
 import { SwitchField } from '~/components/ui/switch-field/switch-field';
 import { TextField } from '~/components/ui/text-field/text-field';
-import type { HoldCustomerChoice } from '../../model/hold-form-values';
+import type { CustomerChoice } from '~/lib/rental/rental-form';
 import styles from './customer-picker.module.css';
 import { useCustomerPicker } from './use-customer-picker';
 
 export interface CustomerPickerProps {
-  value: HoldCustomerChoice | null;
-  onChange: (customer: HoldCustomerChoice | null) => void;
+  value: CustomerChoice | null;
+  onChange: (customer: CustomerChoice | null) => void;
   error?: string | undefined;
 }
 

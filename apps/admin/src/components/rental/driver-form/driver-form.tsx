@@ -4,8 +4,8 @@ import { Button } from '~/components/ui/button/button';
 import { DateField } from '~/components/ui/date-field/date-field';
 import { SelectField } from '~/components/ui/select-field/select-field';
 import { TextField } from '~/components/ui/text-field/text-field';
-import { useDriverForm, type DriverDraft } from '../../model/use-driver-form';
-import styles from './drivers-card.module.css';
+import styles from './driver-form.module.css';
+import { useDriverForm, type DriverDraft } from './use-driver-form';
 
 /** An empty text or date means "none". */
 const blankAsNull = (value: string | null) =>

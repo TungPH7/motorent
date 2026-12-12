@@ -10,10 +10,18 @@ export interface ConflictWarningProps {
   onHoldAnyway: () => void;
   onRevise: () => void;
   busy: boolean;
+  /** The button that saves despite the clash; "Vẫn giữ xe" by default. */
+  confirmLabel?: string | undefined;
 }
 
 /** The bike is taken for part of that time: staff decide, the shop may still want the hold. */
-export function ConflictWarning({ conflicts, onHoldAnyway, onRevise, busy }: ConflictWarningProps) {
+export function ConflictWarning({
+  conflicts,
+  onHoldAnyway,
+  onRevise,
+  busy,
+  confirmLabel,
+}: ConflictWarningProps) {
   const t = useTranslations('holds');
   const lines = useConflictWarning(conflicts);
   return (
@@ -32,7 +40,7 @@ export function ConflictWarning({ conflicts, onHoldAnyway, onRevise, busy }: Con
           {t('revise')}
         </Button>
         <Button variant="danger" type="button" loading={busy} onClick={onHoldAnyway}>
-          {t('holdAnyway')}
+          {confirmLabel ?? t('holdAnyway')}
         </Button>
       </div>
     </div>

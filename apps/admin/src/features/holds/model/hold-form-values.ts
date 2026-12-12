@@ -8,32 +8,21 @@ import {
 import { entityIdSchema } from '@motorent/contracts/ids';
 import type { ShopSettings } from '@motorent/contracts/settings';
 import { z } from 'zod';
+import {
+  deliveryValuesOf,
+  EMPTY_DELIVERY,
+  type CustomerChoice,
+  type DeliveryValues,
+} from '~/lib/rental/rental-form';
 import { defaultHoldTimes } from './default-hold-times';
 
-/** The guest a hold is for, as the picker shows them. */
-export interface HoldCustomerChoice {
-  id: string;
-  fullName: string;
-  phone: string;
-}
-
-export interface HoldDeliveryValues {
-  address: string;
-  /** Metres; null while empty. */
-  distanceMeters: number | null;
-  /** The estimate the distance came from; dropped when the address changes. */
-  estimateId: string | null;
-  /** The service's distance of that estimate, to tell a distance typed over it. */
-  routedMeters: number | null;
-}
-
 export interface HoldFormValues {
-  customer: HoldCustomerChoice | null;
+  customer: CustomerChoice | null;
   vehicleId: string;
   pickupAt: string | null;
   returnAt: string | null;
   deliveryOn: boolean;
-  delivery: HoldDeliveryValues;
+  delivery: DeliveryValues;
   note: string;
 }
 
@@ -42,13 +31,6 @@ export interface PendingClash {
   body: CreateHoldRequest;
   conflicts: ScheduleConflict[];
 }
-
-const EMPTY_DELIVERY: HoldDeliveryValues = {
-  address: '',
-  distanceMeters: null,
-  estimateId: null,
-  routedMeters: null,
-};
 
 /** Checks the form, then gives the request the api checks again (holdInputSchema). */
 export const holdFormSchema = z
@@ -100,21 +82,12 @@ export function holdFormValues(
   now: Date,
 ): HoldFormValues {
   if (hold) {
-    const { delivery } = hold;
     return {
       customer: hold.customer,
       vehicleId: hold.vehicle.id,
       pickupAt: hold.pickupAt,
       returnAt: hold.returnAt,
-      deliveryOn: delivery !== null,
-      delivery: delivery
-        ? {
-            address: delivery.address,
-            distanceMeters: delivery.distanceMeters,
-            estimateId: delivery.estimateId,
-            routedMeters: delivery.estimateId === null ? null : delivery.routedDistanceMeters,
-          }
-        : EMPTY_DELIVERY,
+      ...deliveryValuesOf(hold.delivery),
       note: hold.note,
     };
   }
