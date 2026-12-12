@@ -7,11 +7,23 @@ import styles from './closing-form.module.css';
 import { useClosingForm } from './use-closing-form';
 
 /** The person counts their drawer and hands it in (§6.3.4). */
-export function ClosingForm({ period }: { period: CashPeriod }) {
+export function ClosingForm({
+  period,
+  userId,
+}: {
+  period: CashPeriod;
+  userId: string | undefined;
+}) {
   const t = useTranslations('cash');
-  const form = useClosingForm(period);
+  const form = useClosingForm(period, userId);
   return (
     <form className={styles.form} onSubmit={form.onSubmit} noValidate>
+      <MoneyField
+        label={t('fromOwner')}
+        hint={t('fromOwnerHint')}
+        value={form.fromOwner}
+        onChange={form.setFromOwner}
+      />
       <MoneyField
         label={t('counted')}
         value={form.counted}

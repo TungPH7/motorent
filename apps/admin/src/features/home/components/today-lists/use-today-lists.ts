@@ -1,9 +1,8 @@
 import type { Contract } from '@motorent/contracts/contracts';
 import type { Hold } from '@motorent/contracts/holds';
-import { useState } from 'react';
 import { useFormatter } from 'use-intl';
 import { SHORT_DATE_TIME } from '~/lib/format/date-time-formats';
-import { addShopDays, shopDate } from '~/lib/time/shop-time';
+import { shopDate } from '~/lib/time/shop-time';
 import { useToday } from '../../model/home-query';
 
 /** When something is due: already late, later today, or tomorrow. */
@@ -32,8 +31,9 @@ function groupBy<T>(items: readonly T[], timeOf: (item: T) => string, now: numbe
 export function useTodayLists() {
   const format = useFormatter();
   const query = useToday();
-  // Read once: the page refreshes its data every few minutes and the groups follow it.
-  const [now] = useState(() => Date.now());
+  // The moment the lists were last read: each refresh (every few minutes, or on coming back to
+  // the page) groups them again, so a page left open moves a due return to late.
+  const now = query.dataUpdatedAt;
   const pickups = query.data?.pickups ?? [];
   const returns = query.data?.returns ?? [];
   return {
@@ -44,7 +44,6 @@ export function useTodayLists() {
     nothingDue: query.isSuccess && pickups.length === 0 && returns.length === 0,
     pickups: groupBy<Hold>(pickups, (hold) => hold.pickupAt, now),
     returns: groupBy<Contract>(returns, (contract) => contract.returnAt, now),
-    tomorrowDate: shopDate(addShopDays(new Date(now), 1)),
     time: (iso: string) => format.dateTime(new Date(iso), SHORT_DATE_TIME),
   };
 }

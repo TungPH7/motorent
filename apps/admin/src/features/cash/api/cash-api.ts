@@ -13,8 +13,14 @@ import { apiFetch } from '~/lib/http/api-client';
 
 /** Tiền cuối ngày (ADM-CASH01): each person's drawer, their closings, the owner's confirmation. */
 export const cashApi = {
-  current: (): Promise<CashPeriod> =>
-    apiFetch('/cash-closings/current', { schema: cashPeriodSchema }),
+  /** One's own drawer, or, for the owner, someone else's. */
+  current: (userId?: string): Promise<CashPeriod> =>
+    apiFetch(
+      userId === undefined
+        ? '/cash-closings/current'
+        : `/cash-closings/current?${new URLSearchParams({ userId }).toString()}`,
+      { schema: cashPeriodSchema },
+    ),
   depositsHeld: (): Promise<DepositsHeld> =>
     apiFetch('/cash-closings/deposits-held', { schema: depositsHeldSchema }),
   list: (): Promise<CashClosingList> =>

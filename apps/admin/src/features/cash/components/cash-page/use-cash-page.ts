@@ -1,32 +1,39 @@
-import { useFormatter } from 'use-intl';
+import { useState } from 'react';
 import { useSession } from '~/features/auth/model/use-session';
 import { useDynamicTranslations } from '~/i18n/use-dynamic-translations';
-import { SHORT_DATE_TIME } from '~/lib/format/date-time-formats';
 import { errorMessage } from '~/lib/http/error-message';
+import { useUserOptions } from '~/lib/users/users-query';
 import { useCashPeriod, useDepositsHeld } from '../../model/cash-query';
+import { useCashFormat } from '../../model/use-cash-format';
 
-const FOREIGN_DIGITS = 2;
-
-/** Tiền cuối ngày (ADM-CASH01): my drawer since my last closing, and the shop's deposits. */
+/**
+ * Tiền cuối ngày (ADM-CASH01): my drawer since my last closing, and the shop's deposits. The owner
+ * can open someone else's drawer, to close it for a person who cannot (gone, or away).
+ */
 export function useCashPage() {
   const t = useDynamicTranslations();
-  const format = useFormatter();
   const { user } = useSession();
-  const period = useCashPeriod();
+  const isOwner = user?.role === 'OWNER';
+  const [whose, setWhose] = useState('');
+  const people = useUserOptions(isOwner);
+  const userId = whose === '' || whose === user?.id ? undefined : whose;
+  const period = useCashPeriod(userId);
   const held = useDepositsHeld();
   return {
-    isOwner: user?.role === 'OWNER',
+    isOwner,
+    whose: whose === '' ? (user?.id ?? '') : whose,
+    setWhose,
+    /** Set when the owner looks at someone else's drawer. */
+    userId,
+    people: (people.data?.data ?? []).map((person) => ({
+      id: person.id,
+      name: person.displayName,
+    })),
     period: period.data,
     held: held.data,
     isLoading: period.isPending,
     errorText: period.isError ? errorMessage(t, period.error) : null,
     retry: () => void period.refetch(),
-    vnd: (amount: number) => t('common.vnd', { amount }),
-    foreign: (amount: string) =>
-      format.number(Number(amount), {
-        minimumFractionDigits: FOREIGN_DIGITS,
-        maximumFractionDigits: FOREIGN_DIGITS,
-      }),
-    when: (iso: string) => format.dateTime(new Date(iso), SHORT_DATE_TIME),
+    ...useCashFormat(),
   };
 }

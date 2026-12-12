@@ -45,21 +45,38 @@ const CLOSING: CashClosing = {
   from: null,
   until: '2026-12-13T12:00:00.000Z',
   figures: PERIOD.figures,
+  receivedFromOwnerVnd: 0,
   countedVnd: 2_440_000,
   differenceVnd: -10_000,
   note: 'Thiếu 10k',
+  closedBy: lan,
   submittedAt: '2026-12-13T12:00:00.000Z',
   confirmedBy: null,
   confirmedAt: null,
 };
 
-function serve(closings: CashClosing[] = []) {
-  const reads = { current: 0 };
+const account = (user: { id: string; displayName: string }, role: 'OWNER' | 'STAFF') => ({
+  ...user,
+  username: user.id,
+  role,
+  isActive: true,
+  lastLoginAt: null,
+  createdAt: '2026-12-01T00:00:00.000Z',
+});
+
+function serve(closings: CashClosing[] = [], period: CashPeriod = PERIOD) {
+  const reads = { current: 0, userIds: [] as (string | null)[] };
   mswServer.use(
-    http.get(apiUrl('/cash-closings/current'), () => {
+    http.get(apiUrl('/cash-closings/current'), ({ request }) => {
       reads.current += 1;
-      return HttpResponse.json(PERIOD);
+      reads.userIds.push(new URL(request.url).searchParams.get('userId'));
+      return HttpResponse.json(period);
     }),
+    http.get(apiUrl('/users'), () =>
+      HttpResponse.json({
+        data: [account(ownerUser, 'OWNER'), account(lan, 'STAFF')],
+      }),
+    ),
     http.get(apiUrl('/cash-closings/deposits-held'), () =>
       HttpResponse.json({ cashVnd: 2_000_000, transferVnd: 1_000_000 }),
     ),
@@ -145,5 +162,80 @@ describe('CashPage', () => {
     renderWithProviders(<CashPage />);
     await screen.findByText(/Thiếu 10k/);
     expect(screen.queryByRole('button', { name: label('confirm') })).toBeNull();
+  });
+
+  it('counts the cash the owner handed over for refunds', async () => {
+    mswServer.use(signedInAs(staffUser));
+    serve([], {
+      ...PERIOD,
+      figures: {
+        cashPaymentsVnd: 0,
+        depositsReceivedVnd: 0,
+        depositsRefundedVnd: 2_000_000,
+        expectedVnd: -2_000_000,
+        foreignCash: [],
+      },
+    });
+    const sent: unknown[] = [];
+    mswServer.use(
+      http.post(apiUrl('/cash-closings'), async ({ request }) => {
+        sent.push(await request.json());
+        return HttpResponse.json(CLOSING, { status: 201 });
+      }),
+    );
+    renderWithProviders(<CashPage />);
+    const user = userEvent.setup();
+    await user.type(await screen.findByLabelText(label('fromOwner')), '2000000');
+    await user.type(screen.getByLabelText(label('counted')), '0');
+    await user.click(screen.getByRole('button', { name: label('close') }));
+    await waitFor(() => expect(sent).toHaveLength(1));
+    expect(sent[0]).toMatchObject({
+      expectedVnd: -2_000_000,
+      receivedFromOwnerVnd: 2_000_000,
+      countedVnd: 0,
+      note: '',
+    });
+  });
+
+  it("lets the owner count someone else's drawer", async () => {
+    mswServer.use(signedInAs(ownerUser));
+    const reads = serve();
+    const sent: unknown[] = [];
+    mswServer.use(
+      http.post(apiUrl('/cash-closings'), async ({ request }) => {
+        sent.push(await request.json());
+        return HttpResponse.json(CLOSING, { status: 201 });
+      }),
+    );
+    renderWithProviders(<CashPage />);
+    const user = userEvent.setup();
+    await screen.findByRole('option', { name: 'Lan' });
+    await user.selectOptions(screen.getByLabelText(label('whose')), 'u-staff');
+    await waitFor(() => expect(reads.userIds).toContain('u-staff'));
+    await user.type(await screen.findByLabelText(label('counted')), '2450000');
+    await user.click(screen.getByRole('button', { name: label('close') }));
+    await waitFor(() => expect(sent).toHaveLength(1));
+    expect(sent[0]).toMatchObject({ userId: 'u-staff', countedVnd: 2_450_000 });
+  });
+
+  it('shows on each closing what the drawer should have held, foreign cash too', async () => {
+    mswServer.use(signedInAs(ownerUser));
+    serve([{ ...CLOSING, receivedFromOwnerVnd: 100_000, closedBy: ownerUser }]);
+    renderWithProviders(<CashPage />);
+    const row = (await screen.findByText(/Thiếu 10k/)).closest('li');
+    if (row === null) throw new Error('no closing row');
+    expect(
+      within(row).getByText(
+        label('heldLine', { held: '2.550.000 đ', expected: '2.450.000 đ', fromOwner: '100.000 đ' }),
+      ),
+    ).toBeInTheDocument();
+    expect(
+      within(row).getByText(
+        label('foreign', { amount: '20,00', currency: 'USD', vnd: '500.000 đ' }),
+      ),
+    ).toBeInTheDocument();
+    expect(
+      within(row).getByText(label('closedBy', { name: ownerUser.displayName })),
+    ).toBeInTheDocument();
   });
 });

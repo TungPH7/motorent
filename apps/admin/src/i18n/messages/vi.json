@@ -876,7 +876,7 @@
     "foreign": "{amount} {currency} (đã tính {vnd})",
     "counted": "Số tiền mặt đếm được",
     "note": "Ghi chú",
-    "noteHint": "Số đếm khác số dự kiến: ghi lý do.",
+    "noteHint": "Số đếm khác số két phải có: ghi lý do.",
     "close": "Chốt tiền",
     "closed": "Đã chốt tiền.",
     "depositsHeld": "Cọc tiệm đang giữ: tiền mặt {cash}, chuyển khoản {transfer}.",
@@ -886,7 +886,14 @@
     "difference": "Lệch {amount}",
     "confirm": "Đã nhận tiền",
     "confirmed": "Đã xác nhận",
-    "waiting": "Chờ chủ tiệm"
+    "waiting": "Chờ chủ tiệm",
+    "whose": "Két của",
+    "drawerOf": "Két của {name}",
+    "fromOwner": "Tiền nhận từ chủ tiệm",
+    "fromOwnerHint": "Tiền chủ tiệm đưa để hoàn cọc hay thối tiền trong kỳ, nếu có.",
+    "expectedLine": "Dự kiến {expected}.",
+    "heldLine": "Két phải có {held}: dự kiến {expected}, nhận từ chủ tiệm {fromOwner}.",
+    "closedBy": "Do {name} đếm và chốt hộ."
   },
   "books": {
     "title": "Cuốn hợp đồng",

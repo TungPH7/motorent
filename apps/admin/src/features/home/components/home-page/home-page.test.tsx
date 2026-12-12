@@ -70,6 +70,23 @@ describe('HomePage', () => {
     expect(returnLink).toHaveAttribute('href', '/contracts/late/return');
   });
 
+  it('moves a return to late when the page, left open, reloads after its time', async () => {
+    mswServer.use(signedInAs(staffUser));
+    // Due back at 11:00 in Da Nang.
+    serve({ returns: [contractFixture({ id: 'due', returnAt: '2026-12-13T04:00:00.000Z' })] });
+    renderWithProviders(<HomePage displayName="Lan" userRole="STAFF" />);
+    const returns = await screen.findByRole('region', { name: label('returns') });
+    expect(
+      within(returns).getByRole('heading', { name: label('groups.TODAY') }),
+    ).toBeInTheDocument();
+    // 12:00: the counter's screen comes back into view and the lists reload.
+    vi.setSystemTime(new Date('2026-12-13T05:00:00.000Z'));
+    window.dispatchEvent(new Event('visibilitychange'));
+    expect(
+      await within(returns).findByRole('heading', { name: label('groups.LATE_RETURN') }),
+    ).toBeInTheDocument();
+  });
+
   it('says so when nothing is due', async () => {
     mswServer.use(signedInAs(staffUser));
     serve({});

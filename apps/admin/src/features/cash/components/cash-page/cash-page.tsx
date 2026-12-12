@@ -1,6 +1,7 @@
 import { useTranslations } from 'use-intl';
 import { Button } from '~/components/ui/button/button';
 import { PageHeader } from '~/components/ui/page-header/page-header';
+import { SelectField } from '~/components/ui/select-field/select-field';
 import { ClosingForm } from '../closing-form/closing-form';
 import { ClosingsList } from '../closings-list/closings-list';
 import styles from './cash-page.module.css';
@@ -15,6 +16,19 @@ export function CashPage() {
   return (
     <section className={styles.page}>
       <PageHeader title={t('title')} subtitle={t('subtitle')} />
+      {page.isOwner && page.people.length > 0 && (
+        <SelectField
+          label={t('whose')}
+          value={page.whose}
+          onChange={(event) => page.setWhose(event.target.value)}
+        >
+          {page.people.map((person) => (
+            <option key={person.id} value={person.id}>
+              {person.name}
+            </option>
+          ))}
+        </SelectField>
+      )}
       {page.isLoading && <p role="status">{tc('loading')}</p>}
       {page.errorText !== null && (
         <div role="alert">
@@ -27,7 +41,9 @@ export function CashPage() {
       {page.period !== undefined && figures !== undefined && (
         <section aria-labelledby="cash-drawer" className={styles.card}>
           <h2 id="cash-drawer" className={styles.heading}>
-            {t('drawer')}
+            {page.userId === undefined
+              ? t('drawer')
+              : t('drawerOf', { name: page.period.user.displayName })}
           </h2>
           <p className={styles.muted}>
             {page.period.from === null
@@ -47,17 +63,11 @@ export function CashPage() {
           {figures.foreignCash.length > 0 && (
             <ul className={styles.foreign} aria-label={t('foreignTitle')}>
               {figures.foreignCash.map((cash) => (
-                <li key={cash.currency}>
-                  {t('foreign', {
-                    amount: page.foreign(cash.amount),
-                    currency: cash.currency,
-                    vnd: page.vnd(cash.countedAsVnd),
-                  })}
-                </li>
+                <li key={cash.currency}>{page.foreign(cash)}</li>
               ))}
             </ul>
           )}
-          <ClosingForm period={page.period} />
+          <ClosingForm key={page.whose} period={page.period} userId={page.userId} />
         </section>
       )}
       {page.held !== undefined && (

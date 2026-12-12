@@ -23,6 +23,23 @@ export function ClosingsList({ isOwner }: { isOwner: boolean }) {
                 counted: tc('vnd', { amount: closing.countedVnd }),
               })}
             </span>
+            <span>
+              {closing.receivedFromOwnerVnd === 0
+                ? t('expectedLine', { expected: list.vnd(closing.figures.expectedVnd) })
+                : t('heldLine', {
+                    held: list.vnd(closing.figures.expectedVnd + closing.receivedFromOwnerVnd),
+                    expected: list.vnd(closing.figures.expectedVnd),
+                    fromOwner: list.vnd(closing.receivedFromOwnerVnd),
+                  })}
+            </span>
+            {closing.figures.foreignCash.map((cash) => (
+              <span key={cash.currency}>{list.foreign(cash)}</span>
+            ))}
+            {closing.closedBy.id !== closing.user.id && (
+              <span className={styles.muted}>
+                {t('closedBy', { name: closing.closedBy.displayName })}
+              </span>
+            )}
             {closing.differenceVnd !== 0 && (
               <span className={styles.differs}>
                 {t('difference', { amount: tc('vnd', { amount: closing.differenceVnd }) })}

@@ -6,8 +6,12 @@ const CURRENT_KEY = [...CASH_QUERY_KEY, 'current'] as const;
 const HELD_KEY = [...CASH_QUERY_KEY, 'held'] as const;
 const CLOSINGS_KEY = [...CASH_QUERY_KEY, 'closings'] as const;
 
-export function useCashPeriod() {
-  return useQuery({ queryKey: CURRENT_KEY, queryFn: cashApi.current });
+/** One's own drawer (no id), or the one the owner picked. */
+export function useCashPeriod(userId: string | undefined) {
+  return useQuery({
+    queryKey: [...CURRENT_KEY, userId ?? 'mine'],
+    queryFn: () => cashApi.current(userId),
+  });
 }
 
 export function useDepositsHeld() {
