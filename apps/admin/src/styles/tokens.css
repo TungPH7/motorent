@@ -112,6 +112,8 @@
   /* Narrowest card in a grid of cards. */
   --size-card-min: 280px;
   --size-bottom-bar: 64px;
+  /* Narrowest "more" list of the phone bar. */
+  --size-more-menu: 200px;
 
   /* Layout */
   --gap: 16px;

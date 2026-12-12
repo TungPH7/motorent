@@ -44,6 +44,8 @@ export default defineConfig({
     environment: 'jsdom',
     setupFiles: ['./vitest.setup.ts'],
     include: ['src/**/*.test.{ts,tsx}'],
+    // Not the shop's zone: every test shows the screens never depend on the device's clock zone.
+    env: { TZ: 'America/New_York' },
     css: { modules: { classNameStrategy: 'non-scoped' } },
   },
 });

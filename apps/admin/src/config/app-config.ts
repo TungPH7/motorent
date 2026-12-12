@@ -9,3 +9,6 @@ export const COLOR_MODE_STORAGE_KEY = 'motorent-admin:mode';
 
 /** How long a toast stays on screen. */
 export const TOAST_DURATION_MS = 4000;
+
+/** A search waits this long after the last key before it asks the api. */
+export const SEARCH_DEBOUNCE_MS = 300;

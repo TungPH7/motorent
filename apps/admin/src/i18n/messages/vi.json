@@ -18,9 +18,14 @@
   "nav": {
     "label": "Điều hướng chính",
     "home": "Hôm nay",
+    "calendar": "Lịch xe",
+    "holds": "Đơn giữ",
+    "customers": "Khách",
     "fleet": "Xe",
     "users": "Người dùng",
-    "settings": "Cài đặt"
+    "settings": "Cài đặt",
+    "more": "Thêm",
+    "moreLabel": "Các mục khác"
   },
   "shell": {
     "skipToContent": "Bỏ qua tới nội dung",
@@ -91,6 +96,11 @@
     "CONFLICT_PLATE_TAKEN": "Biển số này đã có xe khác dùng.",
     "REFERENCE_INACTIVE": "Dòng xe hoặc cơ sở này đã ngừng dùng.",
     "IN_USE": "Còn xe đang dùng nên chưa ngừng dùng được.",
+    "CONFLICT_DOCUMENT_TAKEN": "Đã có khách khác dùng số giấy tờ này. Hãy tìm khách đó.",
+    "SCHEDULE_CONFLICT": "Xe đã có người giữ trong khoảng giờ này.",
+    "HOLD_CLOSED": "Đơn giữ này đã hủy hoặc đã thành hợp đồng.",
+    "DISTANCE_UNAVAILABLE": "Chưa tính được quãng đường. Hãy nhập số km.",
+    "ADDRESS_NOT_FOUND": "Không tìm thấy đường tới địa chỉ này. Kiểm tra địa chỉ hoặc nhập số km.",
     "NETWORK": "Không kết nối được máy chủ. Kiểm tra mạng rồi thử lại.",
     "UNKNOWN": "Đã có lỗi. Hãy thử lại."
   },
@@ -116,7 +126,17 @@
     "fuelHasNoWatts": "Xe xăng không có công suất (W).",
     "rangeOnlyElectric": "Chỉ xe điện mới có quãng đường mỗi lần sạc.",
     "warrantyBeforePurchase": "Hạn bảo hành phải sau ngày mua.",
-    "monthBelowWeek": "Giá tháng không được thấp hơn giá tuần."
+    "monthBelowWeek": "Giá tháng không được thấp hơn giá tuần.",
+    "phoneNeedsDigits": "Số điện thoại cần ít nhất 6 chữ số.",
+    "documentIncomplete": "Cần cả loại giấy tờ và số giấy tờ.",
+    "noLicenseHasNoDetails": "Không có bằng thì không có số bằng hay ngày cấp.",
+    "licenseNeedsNumber": "Cần số bằng lái.",
+    "licenseNeedsIssueDate": "Cần ngày cấp bằng lái.",
+    "returnBeforePickup": "Giờ trả phải sau giờ nhận.",
+    "holdTooLong": "Một đơn giữ dài tối đa 366 ngày.",
+    "calendarRangeEmpty": "Khoảng thời gian trống.",
+    "calendarRangeTooLong": "Lịch chỉ xem được tối đa 62 ngày một lần.",
+    "estimateMismatch": "Quãng đường đã tính không khớp với địa chỉ này. Hãy tính lại."
   },
   "forbidden": {
     "title": "Không có quyền",
@@ -279,5 +299,58 @@
     "vehicleSaved": "Đã lưu xe {plate}.",
     "vehicleNotFound": "Không tìm thấy xe này.",
     "previewDaysHeader": "Thời gian thuê"
+  },
+  "customers": {
+    "title": "Khách",
+    "subtitle": "Tìm khách cũ trước khi thêm khách mới.",
+    "create": "Thêm khách",
+    "createTitle": "Thêm khách",
+    "back": "Về danh sách khách",
+    "notFound": "Không tìm thấy khách này.",
+    "search": "Tìm khách",
+    "searchHint": "Tên, số điện thoại hoặc số giấy tờ.",
+    "empty": "Chưa có khách nào.",
+    "noMatch": "Không tìm thấy khách nào.",
+    "guest": "Thông tin khách",
+    "fullName": "Họ tên",
+    "phone": "Số điện thoại",
+    "phoneHint": "Ghi cả mã nước, ví dụ +44 7700 900123.",
+    "phoneHasWhatsApp": "Số này có WhatsApp",
+    "whatsapp": "WhatsApp",
+    "nationality": "Quốc tịch",
+    "unknown": "Chưa rõ",
+    "documentType": "Giấy tờ",
+    "noDocument": "Chưa có",
+    "documentTypes": {
+      "PASSPORT": "Hộ chiếu",
+      "NATIONAL_ID": "CCCD"
+    },
+    "documentNumber": "Số giấy tờ",
+    "hotel": "Khách sạn ở Đà Nẵng",
+    "emergencyContact": "Người liên hệ khẩn cấp",
+    "emergencyContactHint": "Tên và số điện thoại.",
+    "saved": "Đã lưu khách {name}."
+  },
+  "drivers": {
+    "title": "Người lái",
+    "empty": "Chưa có người lái nào.",
+    "add": "Thêm người lái",
+    "selfDrive": "Khách tự lái",
+    "formTitle": "Người lái",
+    "fullName": "Họ tên người lái",
+    "licenseClass": "Bằng lái",
+    "licenseClasses": {
+      "NONE": "Không có bằng",
+      "A1": "Bằng hạng A1",
+      "A": "Bằng hạng A"
+    },
+    "licenseNumber": "Số bằng",
+    "licenseIssuedOn": "Ngày cấp",
+    "issuedOn": "Cấp ngày {date}",
+    "edit": "Sửa",
+    "editOf": "Sửa người lái {name}",
+    "save": "Lưu người lái",
+    "cancel": "Hủy",
+    "saved": "Đã lưu người lái {name}."
   }
 }

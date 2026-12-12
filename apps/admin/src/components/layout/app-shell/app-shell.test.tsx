@@ -1,5 +1,5 @@
 import type { SessionUser } from '@motorent/contracts/auth';
-import { screen } from '@testing-library/react';
+import { screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 import { renderWithProviders } from '~/testing/render-with-providers';
@@ -41,6 +41,53 @@ describe('AppShell', () => {
     expect(screen.getByRole('main')).toHaveTextContent('Nội dung');
     await userEvent.click(screen.getByRole('button', { name: 'Đăng xuất' }));
     expect(onLogout).toHaveBeenCalledTimes(1);
+  });
+
+  it('keeps four screens in the phone bar and the rest under "Thêm"', async () => {
+    renderWithProviders(
+      <AppShell user={user('STAFF')} onLogout={vi.fn()}>
+        x
+      </AppShell>,
+    );
+    const nav = screen.getByRole('navigation', { name: 'Điều hướng chính' });
+    const bar = within(nav)
+      .getAllByRole('listitem')
+      .filter((item) => item.dataset.phone === 'bar');
+    expect(bar.map((item) => item.textContent)).toEqual(['Hôm nay', 'Lịch xe', 'Đơn giữ', 'Khách']);
+
+    const more = within(nav).getByRole('button', { name: 'Thêm' });
+    expect(more).toHaveAttribute('aria-expanded', 'false');
+    await userEvent.click(more);
+    expect(more).toHaveAttribute('aria-expanded', 'true');
+    const menu = screen.getByRole('list', { name: 'Các mục khác' });
+    expect(within(menu).getByRole('link', { name: 'Xe' })).toBeInTheDocument();
+    expect(within(menu).queryByRole('link', { name: 'Cài đặt' })).toBeNull();
+
+    await userEvent.keyboard('{Escape}');
+    expect(screen.queryByRole('list', { name: 'Các mục khác' })).toBeNull();
+    expect(more).toHaveFocus();
+  });
+
+  it('closes the "Thêm" list when a screen is picked or the page is tapped elsewhere', async () => {
+    renderWithProviders(
+      <AppShell user={user('OWNER')} onLogout={vi.fn()}>
+        <p>Nội dung</p>
+      </AppShell>,
+    );
+    const more = screen.getByRole('button', { name: 'Thêm' });
+    await userEvent.click(more);
+    const menu = screen.getByRole('list', { name: 'Các mục khác' });
+    expect(
+      within(menu)
+        .getAllByRole('link')
+        .map((link) => link.textContent),
+    ).toEqual(['Xe', 'Người dùng', 'Cài đặt']);
+    await userEvent.click(within(menu).getByRole('link', { name: 'Cài đặt' }));
+    expect(screen.queryByRole('list', { name: 'Các mục khác' })).toBeNull();
+
+    await userEvent.click(more);
+    await userEvent.click(screen.getByText('Nội dung'));
+    expect(screen.queryByRole('list', { name: 'Các mục khác' })).toBeNull();
   });
 
   it('marks the current page in the navigation', () => {
