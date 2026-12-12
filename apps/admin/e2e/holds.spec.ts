@@ -53,7 +53,8 @@ async function addBike(page: Page, run: string, series: string): Promise<{ model
   await page.getByRole('button', { name: 'Lưu' }).click();
   await expect(page).toHaveURL(/\/fleet$/);
 
-  await page.getByRole('link', { name: 'Thêm xe' }).click();
+  // Straight to the form: the fleet list holds every earlier run's bikes and only grows.
+  await page.goto('/fleet/vehicles/new');
   await page
     .getByLabel('Biển số', { exact: true })
     .fill(`${series} ${digits.slice(0, 3)}.${digits.slice(3)}`);
