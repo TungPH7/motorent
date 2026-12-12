@@ -58,7 +58,7 @@ export function VehicleForm({ vehicle, choices }: VehicleFormProps) {
               {...form.register('locationId')}
             >
               <option value="" disabled>
-                {t('fleet.location')}
+                {t('fleet.chooseLocation')}
               </option>
               {choices.locations.map((location) => (
                 <option key={location.id} value={location.id}>

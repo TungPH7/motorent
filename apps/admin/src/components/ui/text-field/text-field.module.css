@@ -1,5 +1,7 @@
 .field {
   display: grid;
+  /* In a row of fields, a hint under one must not stretch the controls of the others. */
+  align-content: start;
   gap: var(--space-6);
 }
 

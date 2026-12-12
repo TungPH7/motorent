@@ -34,6 +34,8 @@
 
 .input {
   flex: 1;
+  /* No intrinsic width (size=20): the unit and the column decide, so the box never overflows. */
+  width: 0;
   min-width: 0;
   min-height: var(--size-control);
   border: 0;
@@ -42,6 +44,10 @@
   font: inherit;
   font-variant-numeric: tabular-nums;
   text-align: end;
+}
+
+/* Beats the global :focus-visible ring: the box draws it (see .box:focus-within). */
+.input:focus-visible {
   outline: none;
 }
 

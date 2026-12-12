@@ -9,8 +9,6 @@ test('owner sets up the shop and its fleet; staff flag maintenance and stay out 
   page,
   browserName,
 }) => {
-  // The whole first week of the shop in one run: WebKit on Windows needs most of the default 30 s.
-  test.slow();
   const ownerPassword = requiredEnv('E2E_OWNER_PASSWORD');
   // Both browsers share one database that outlives the run: every name and plate is the run's own.
   const run = `${browserName}-${Date.now().toString(36)}`;
@@ -27,6 +25,11 @@ test('owner sets up the shop and its fleet; staff flag maintenance and stay out 
   await page.getByLabel('Mật khẩu', { exact: true }).fill(ownerPassword);
   await page.getByRole('button', { name: 'Đăng nhập' }).click();
   await expect(page.getByRole('heading', { name: 'Cài đặt' })).toBeVisible();
+  // A field with a hint under it does not stretch the fields beside it.
+  const nameHeight = (await page.getByLabel('Tên tiệm', { exact: true }).boundingBox())?.height;
+  const shortNameHeight = (await page.getByLabel('Tên ngắn', { exact: true }).boundingBox())
+    ?.height;
+  expect(nameHeight).toBe(shortNameHeight);
 
   // Delivery: 20.000 đ per km past the free distance.
   const feePerKm = page.getByLabel('Tiền mỗi km', { exact: true });
@@ -45,11 +48,22 @@ test('owner sets up the shop and its fleet; staff flag maintenance and stay out 
   await page.goto('/fleet/models/new');
   await page.getByLabel('Tên dòng xe', { exact: true }).fill(modelName);
   await page.getByLabel('Dung tích', { exact: true }).fill('125');
+  // A number field with a long unit stays inside its grid column.
+  const overflow = await page.getByLabel('Tốc độ tối đa', { exact: true }).evaluate((input) => {
+    const field = input.parentElement?.parentElement;
+    const box = input.parentElement;
+    if (!field || !box) return Number.NaN;
+    return box.getBoundingClientRect().right - field.getBoundingClientRect().right;
+  });
+  expect(overflow).toBeLessThanOrEqual(0);
   await page.getByLabel('Giá ngày', { exact: true }).fill('150000');
   await page.getByLabel('Giá tuần', { exact: true }).fill('900000');
   await page.getByLabel('Giá tháng', { exact: true }).fill('2500000');
   await page.getByLabel('Giá giờ', { exact: true }).fill('30000');
-  await page.getByLabel('Tiền cọc', { exact: true }).fill('2000000');
+  const deposit = page.getByLabel('Tiền cọc', { exact: true });
+  await deposit.fill('2000000');
+  // The box around a money field draws the focus ring; the bare input inside draws none.
+  await expect(deposit).toHaveCSS('outline-style', 'none');
   await expect(page.getByRole('row', { name: /^10 ngày / })).toContainText('1.286.000 đ');
   await expect(page.getByRole('row', { name: /^20 ngày / })).toContainText('đã áp trần giá');
   await page.getByRole('button', { name: 'Lưu' }).click();

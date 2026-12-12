@@ -85,7 +85,10 @@ describe('VehicleFormPage', () => {
   it('asks for the location when there are two', async () => {
     serve([locationFixture(), locationFixture({ id: 'loc-2', name: 'Cơ sở 2' })]);
     renderNew();
-    expect(await screen.findByLabelText(label('location'))).toBeInTheDocument();
+    const location = await screen.findByLabelText(label('location'));
+    // Nothing is picked for the owner, and the field says so in words of its own.
+    expect(location).toHaveValue('');
+    expect(screen.getByRole('option', { name: label('chooseLocation') })).toBeDisabled();
   });
 
   it('sends the owner to add a location first when there is none', async () => {
