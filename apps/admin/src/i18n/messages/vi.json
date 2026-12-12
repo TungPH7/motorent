@@ -474,7 +474,8 @@
       "HELD": "Đang giữ"
     },
     "noCancelReason": "Không ghi lý do.",
-    "conflictContract": "{name} đang thuê xe: {range}"
+    "conflictContract": "{name} đang thuê xe: {range}",
+    "viewContract": "Xem hợp đồng"
   },
   "calendar": {
     "title": "Lịch xe",
@@ -525,7 +526,8 @@
     "back": "Về danh sách hợp đồng",
     "empty": "Chưa có xe nào đang cho thuê.",
     "tabs": {
-      "ACTIVE": "Đang thuê"
+      "ACTIVE": "Đang thuê",
+      "RETURNED": "Đã trả"
     },
     "number": "Số {number}",
     "overdue": "Quá giờ trả",
@@ -638,7 +640,7 @@
       "paymentSaved": "Đã ghi khoản thu.",
       "correct": "Sửa chỗ nhập sai",
       "correctTitle": "Sửa chỗ nhập sai",
-      "correctHint": "Giờ, xe và tiền không sửa ở đây: đó là phụ lục.",
+      "correctHint": "Giờ và xe không sửa ở đây: đó là phụ lục.",
       "saveCorrection": "Lưu chỗ sửa",
       "corrected": "Đã lưu chỗ sửa.",
       "sameGuest": "Thêm xe cho cùng khách",
@@ -646,7 +648,41 @@
       "items": "{helmets} mũ, {raincoats} áo mưa{copy, select, yes {, có bản sao đăng ký} other {}}",
       "km": "{km, number} km",
       "itemsGiven": "Đồ giao kèm",
-      "sendNow": "Gửi ngay"
+      "sendNow": "Gửi ngay",
+      "extend": "Gia hạn",
+      "swap": "Đổi xe",
+      "takeBack": "Trả xe",
+      "returned": "Đã trả",
+      "rentPaid": "Đã thu tiền thuê",
+      "rentOwing": "Đến hạn chưa thu: {amount, number} đ",
+      "givenBack": "Trả lại · {category} · {method}",
+      "depositMethodOf": "Hình thức nhận cọc",
+      "held": "Đang giữ {amount, number} đ",
+      "depositMovements": "Tiền cọc nhận, trừ, hoàn",
+      "movement": "{kind, select, RECEIVED {Nhận cọc} DEDUCTED {Trừ vào cọc} other {Hoàn cọc}} · {method}",
+      "addendaCard": "Phụ lục",
+      "extensionOf": "Gia hạn: {from} → {to}",
+      "extraOf": "Tiền thêm: niêm yết {listed, number} đ, trên giấy {paper, number} đ",
+      "swapOf": "Đổi xe: {from} → {to}",
+      "swapAt": "Lúc đổi: {time}",
+      "swapOld": "Xe nhận về: {km, number} km, {fuel}",
+      "swapNew": "Xe giao mới: {km, number} km, {fuel}",
+      "swapReason": "Lý do: {reason}",
+      "madeBy": "{name} · {time}",
+      "returnCard": "Biên bản trả xe",
+      "returnedAt": "Giờ trả",
+      "returnKm": "Số km lúc trả",
+      "itemsBack": "Đồ trả lại",
+      "condition": "Tình trạng",
+      "pickupFrom": "Tới lấy xe",
+      "lateFee": "Phí trả trễ",
+      "lateFeeOf": "Niêm yết {listed, number} đ, trên giấy {paper, number} đ",
+      "depositRefunded": "Hoàn cọc {amount, number} đ · {method}",
+      "category": "Khoản thu",
+      "giveBack": "Trả lại hoặc sửa sai",
+      "giveBackHint": "Số tiền ghi âm; ghi chú là lý do.",
+      "correctionMoney": "Tiền trên giấy và tiền cọc",
+      "correctionReason": "Lý do khác giá niêm yết"
     },
     "categories": {
       "RENT": "Tiền thuê",
@@ -752,7 +788,9 @@
       "note": "Ghi chú",
       "submit": "Lưu biên bản trả xe",
       "saved": "Đã lưu biên bản trả xe."
-    }
+    },
+    "tabsLabel": "Trạng thái hợp đồng",
+    "emptyReturned": "Chưa có hợp đồng nào đã trả."
   },
   "delivery": {
     "pickup": {

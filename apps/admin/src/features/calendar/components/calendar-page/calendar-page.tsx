@@ -113,9 +113,10 @@ export function CalendarPage() {
                   {page.barsOf(vehicle.id).map((bar) => (
                     <Link
                       key={bar.entryId}
-                      to={`/${bar.kind === 'HOLD' ? 'holds' : 'contracts'}/${bar.entryId}`}
+                      to={`/${bar.kind === 'HOLD' ? 'holds' : 'contracts'}/${bar.linkId}`}
                       className={styles.bar}
                       data-kind={bar.kind}
+                      data-status={bar.returned ? 'RETURNED' : undefined}
                       data-tone={bar.overdue ? 'warn' : 'neutral'}
                       data-starts-before={bar.startsBefore || undefined}
                       data-ends-after={bar.endsAfter || undefined}

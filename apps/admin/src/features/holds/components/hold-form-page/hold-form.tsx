@@ -38,9 +38,15 @@ export function HoldForm({ hold, fleet, settings, defaults }: HoldFormProps) {
       <form className={styles.form} onSubmit={(event) => void onSubmit(event)} noValidate>
         {hold && view.closed && (
           <Card title={t(`holds.closed.${hold.status}`)}>
-            <p className={styles.muted}>
-              {hold.cancelReason ? hold.cancelReason : t('holds.noCancelReason')}
-            </p>
+            {hold.status === 'CONVERTED' && hold.contractId !== null ? (
+              <ButtonLink variant="ghost" to={`/contracts/${hold.contractId}`}>
+                {t('holds.viewContract')}
+              </ButtonLink>
+            ) : (
+              <p className={styles.muted}>
+                {hold.cancelReason ? hold.cancelReason : t('holds.noCancelReason')}
+              </p>
+            )}
           </Card>
         )}
         <fieldset className={styles.fieldset} disabled={view.closed}>

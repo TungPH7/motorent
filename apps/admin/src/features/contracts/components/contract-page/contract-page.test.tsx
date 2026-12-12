@@ -40,9 +40,9 @@ interface Sent {
   body: unknown;
 }
 
-function serve(riders = [driverFixture()]) {
+function serve(riders = [driverFixture()], start: Contract = contractFixture()) {
   const sent: Sent[] = [];
-  let contract: Contract = contractFixture();
+  let contract: Contract = start;
   const photos: Photo[] = [];
   mswServer.use(
     signedInAs(staffUser),
@@ -250,5 +250,189 @@ describe('ContractPage', () => {
       'href',
       '/contracts/new?fromContract=contract-1',
     );
+  });
+
+  it('offers extend, swap and return on a rental under way, and none once returned', async () => {
+    serve();
+    const { unmount } = renderPage();
+    expect(await screen.findByRole('link', { name: label('extend') })).toHaveAttribute(
+      'href',
+      '/contracts/contract-1/extend',
+    );
+    expect(screen.getByRole('link', { name: label('swap') })).toHaveAttribute(
+      'href',
+      '/contracts/contract-1/swap',
+    );
+    expect(screen.getByRole('link', { name: label('takeBack') })).toHaveAttribute(
+      'href',
+      '/contracts/contract-1/return',
+    );
+    unmount();
+    serve([driverFixture()], contractFixture({ status: 'RETURNED' }));
+    renderPage();
+    expect(await screen.findByText(label('returned'))).toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: label('extend') })).not.toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: label('takeBack') })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: label('correct') })).not.toBeInTheDocument();
+  });
+
+  it('shows the deposit method and what is held, and takes the rent owing', async () => {
+    serve(
+      [driverFixture()],
+      contractFixture({
+        deposit: { amountVnd: 2_000_000, method: 'TRANSFER', heldVnd: 2_000_000 },
+        rentOwingVnd: 1_250_000,
+      }),
+    );
+    renderPage();
+    const heading = await screen.findByRole('heading', { name: label('moneyCard') });
+    const money = heading.closest('section');
+    if (!money) throw new Error('no money card');
+    expect(within(money).getByText(translateVi('contracts.methods.TRANSFER'))).toBeInTheDocument();
+    expect(within(money).getByText(label('held', { amount: 2_000_000 }))).toBeInTheDocument();
+    expect(within(money).getByText(label('rentOwing', { amount: 1_250_000 }))).toBeInTheDocument();
+    const user = userEvent.setup();
+    await user.click(within(money).getByRole('button', { name: label('recordPayment') }));
+    expect(within(screen.getByRole('dialog')).getByLabelText(label('amount'))).toHaveValue(
+      '1.250.000',
+    );
+  });
+
+  it('lists an extension and a swap with their photos', async () => {
+    serve(
+      [driverFixture()],
+      contractFixture({
+        extensions: [
+          {
+            id: 'extension-1',
+            previousReturnAt: '2026-12-24T01:00:00.000Z',
+            newReturnAt: '2026-12-26T01:00:00.000Z',
+            listedExtraVnd: 300_000,
+            paperExtraVnd: 300_000,
+            note: '',
+            createdBy: { id: 'u-staff', displayName: 'Lan' },
+            createdAt: '2026-12-22T03:00:00.000Z',
+          },
+        ],
+        swaps: [
+          {
+            id: 'swap-1',
+            fromVehicle: { id: 'vehicle-1', plate: '43B1-234.56' },
+            toVehicle: { id: 'vehicle-2', plate: '43B1-222.22' },
+            swappedAt: '2026-12-22T05:00:00.000Z',
+            fromOdometerKm: 1_300,
+            fromFuelPercent: 25,
+            toOdometerKm: 5_000,
+            toFuelPercent: 100,
+            reason: 'Xe chết máy',
+            createdBy: { id: 'u-staff', displayName: 'Lan' },
+            createdAt: '2026-12-22T05:00:00.000Z',
+            missingOldPhotoKinds: ['VEHICLE_FRONT'],
+            missingNewPhotoKinds: [],
+          },
+        ],
+      }),
+    );
+    renderPage();
+    const heading = await screen.findByRole('heading', { name: label('addendaCard') });
+    const addenda = heading.closest('section');
+    if (!addenda) throw new Error('no addenda card');
+    expect(
+      within(addenda).getByText(label('extraOf', { listed: 300_000, paper: 300_000 })),
+    ).toBeInTheDocument();
+    expect(within(addenda).getByText(/43B1-222\.22/)).toBeInTheDocument();
+    expect(within(addenda).getByText(/Xe chết máy/)).toBeInTheDocument();
+    for (const owner of ['EXTENSION', 'SWAP_OLD', 'SWAP_NEW']) {
+      expect(
+        within(addenda).getByRole('list', { name: translateVi(`photos.owners.${owner}`) }),
+      ).toBeInTheDocument();
+    }
+  });
+
+  it('shows the return record with its deposit refund', async () => {
+    serve(
+      [driverFixture()],
+      contractFixture({
+        status: 'RETURNED',
+        return: {
+          returnedAt: '2026-12-24T04:00:00.000Z',
+          odometerKm: 1_400,
+          fuelPercent: 50,
+          itemsBack: { helmets: 1, raincoats: 1, registrationCopy: true },
+          condition: 'Trầy nhẹ',
+          pickup: null,
+          listedLateFeeVnd: 90_000,
+          paperLateFeeVnd: 90_000,
+          listedPickupFeeVnd: 0,
+          paperPickupFeeVnd: 0,
+          depositRefundVnd: 1_810_000,
+          depositRefundMethod: 'CASH',
+          createdBy: { id: 'u-staff', displayName: 'Lan' },
+          createdAt: '2026-12-24T04:00:00.000Z',
+          missingPhotoKinds: [],
+        },
+      }),
+    );
+    renderPage();
+    const heading = await screen.findByRole('heading', { name: label('returnCard') });
+    const card = heading.closest('section');
+    if (!card) throw new Error('no return card');
+    expect(
+      within(card).getByText(
+        label('depositRefunded', {
+          amount: 1_810_000,
+          method: translateVi('contracts.return.refundMethods.CASH'),
+        }),
+      ),
+    ).toBeInTheDocument();
+    expect(within(card).getByText(/Trầy nhẹ/)).toBeInTheDocument();
+    expect(
+      within(card).getByRole('list', { name: translateVi('photos.owners.RETURN') }),
+    ).toBeInTheDocument();
+  });
+
+  it('records a correction back with a reason as a negative amount', async () => {
+    const sent = serve();
+    renderPage();
+    const user = userEvent.setup();
+    await user.click(await screen.findByRole('button', { name: label('recordPayment') }));
+    const dialog = screen.getByRole('dialog');
+    await user.selectOptions(within(dialog).getByLabelText(label('category')), 'RENT');
+    await user.click(within(dialog).getByRole('switch', { name: label('giveBack') }));
+    await user.type(within(dialog).getByLabelText(label('amount')), '50000');
+    await user.click(within(dialog).getByRole('button', { name: label('savePayment') }));
+    expect(
+      await within(dialog).findByText(translateVi('validation.reasonRequired')),
+    ).toBeInTheDocument();
+    expect(sentTo(sent, '/payments')).toHaveLength(0);
+    await user.type(within(dialog).getByLabelText(label('paymentNote')), 'Nhập thừa');
+    await user.click(within(dialog).getByRole('button', { name: label('savePayment') }));
+    await waitFor(() => expect(sentTo(sent, '/payments')).toHaveLength(1));
+    expect(sentTo(sent, '/payments')[0]?.body).toEqual({
+      category: 'RENT',
+      amountVnd: -50_000,
+      method: 'CASH',
+      foreignCash: null,
+      note: 'Nhập thừa',
+    });
+  });
+
+  it('corrects the paper rent with a reason', async () => {
+    const sent = serve();
+    renderPage();
+    const user = userEvent.setup();
+    await user.click(await screen.findByRole('button', { name: label('correct') }));
+    const rent = screen.getByLabelText(translateVi('contracts.paperRent'));
+    await user.clear(rent);
+    await user.type(rent, '420000');
+    const reason = screen.getByLabelText(label('correctionReason'));
+    await user.clear(reason);
+    await user.type(reason, 'Giảm thêm');
+    await user.click(screen.getByRole('button', { name: label('saveCorrection') }));
+    await waitFor(() => expect(sentTo(sent, '/contracts')).toHaveLength(1));
+    expect(sentTo(sent, '/contracts')[0]?.body).toMatchObject({
+      paperRentVnd: 420_000,
+      adjustmentReason: 'Giảm thêm',
+    });
   });
 });

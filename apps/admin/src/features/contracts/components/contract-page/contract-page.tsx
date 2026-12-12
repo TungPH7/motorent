@@ -1,19 +1,25 @@
 import { METERS_PER_KM } from '@motorent/contracts/delivery-fee';
-import { Plus } from 'lucide-react';
+import { ArrowLeftRight, CalendarPlus, Plus, Undo2 } from 'lucide-react';
 import { useTranslations } from 'use-intl';
 import { Badge } from '~/components/ui/badge/badge';
 import { Button } from '~/components/ui/button/button';
 import { ButtonLink } from '~/components/ui/button/button-link';
 import { Card } from '~/components/ui/card/card';
 import { PageHeader } from '~/components/ui/page-header/page-header';
+import { AddendaCard } from '../addenda-card/addenda-card';
 import { ContractCorrectionForm } from '../contract-correction-form/contract-correction-form';
+import { MoneyCard } from '../money-card/money-card';
 import { PaymentDialog } from '../payment-dialog/payment-dialog';
 import { DriverLicencePhotos } from '../photo-checklist/driver-licence-photos';
 import { PhotoChecklist } from '../photo-checklist/photo-checklist';
+import { ReturnCard } from '../return-card/return-card';
 import styles from './contract-page.module.css';
 import { useContractPage } from './use-contract-page';
 
-/** ADM-RENT02: a rental under way — its photos, money and handover record. */
+/**
+ * ADM-RENT02: a rental — its photos, money, handover record, addenda and return. A rental under
+ * way can be extended, swapped to another bike or taken back; a returned one is read only.
+ */
 export function ContractPage() {
   const t = useTranslations();
   const page = useContractPage();
@@ -28,13 +34,31 @@ export function ContractPage() {
         back={{ to: '/contracts', label: t('contracts.back') }}
         actions={
           contract && (
-            <ButtonLink
-              variant="ghost"
-              to={`/contracts/new?fromContract=${encodeURIComponent(contract.id)}`}
-            >
-              <Plus aria-hidden="true" className={styles.icon} />
-              {t('contracts.page.sameGuest')}
-            </ButtonLink>
+            <>
+              {page.active && (
+                <>
+                  <ButtonLink variant="ghost" to={`/contracts/${contract.id}/extend`}>
+                    <CalendarPlus aria-hidden="true" className={styles.icon} />
+                    {t('contracts.page.extend')}
+                  </ButtonLink>
+                  <ButtonLink variant="ghost" to={`/contracts/${contract.id}/swap`}>
+                    <ArrowLeftRight aria-hidden="true" className={styles.icon} />
+                    {t('contracts.page.swap')}
+                  </ButtonLink>
+                  <ButtonLink variant="accent" to={`/contracts/${contract.id}/return`}>
+                    <Undo2 aria-hidden="true" className={styles.icon} />
+                    {t('contracts.page.takeBack')}
+                  </ButtonLink>
+                </>
+              )}
+              <ButtonLink
+                variant="ghost"
+                to={`/contracts/new?fromContract=${encodeURIComponent(contract.id)}`}
+              >
+                <Plus aria-hidden="true" className={styles.icon} />
+                {t('contracts.page.sameGuest')}
+              </ButtonLink>
+            </>
           )
         }
       />
@@ -50,8 +74,9 @@ export function ContractPage() {
       )}
       {contract && (
         <>
-          {(contract.overdue || contract.unlicensedDriver) && (
+          {(contract.overdue || contract.unlicensedDriver || !page.active) && (
             <p className={styles.badges}>
+              {!page.active && <Badge tone="neutral">{t('contracts.page.returned')}</Badge>}
               {contract.overdue && <Badge tone="warn">{t('contracts.overdue')}</Badge>}
               {contract.unlicensedDriver && <Badge tone="info">{t('contracts.unlicensed')}</Badge>}
             </p>
@@ -101,89 +126,12 @@ export function ContractPage() {
             <DriverLicencePhotos riders={contract.drivers} />
           </Card>
 
-          <Card
-            title={t('contracts.page.moneyCard')}
-            actions={
-              <Button variant="ghost" size="sm" onClick={page.openPayment}>
-                {t('contracts.page.recordPayment')}
-              </Button>
-            }
-          >
-            <dl className={styles.money}>
-              <div className={styles.line}>
-                <dt>{t('contracts.page.listedRent')}</dt>
-                <dd>{t('common.vnd', { amount: contract.listedRentVnd })}</dd>
-              </div>
-              <div className={styles.line}>
-                <dt>{t('contracts.page.paperRent')}</dt>
-                <dd>{t('common.vnd', { amount: contract.paperRentVnd })}</dd>
-              </div>
-              {contract.delivery && (
-                <>
-                  <div className={styles.line}>
-                    <dt>{t('contracts.page.listedDeliveryFee')}</dt>
-                    <dd>{t('common.vnd', { amount: contract.listedDeliveryFeeVnd })}</dd>
-                  </div>
-                  <div className={styles.line}>
-                    <dt>{t('contracts.page.paperDeliveryFee')}</dt>
-                    <dd>{t('common.vnd', { amount: contract.paperDeliveryFeeVnd })}</dd>
-                  </div>
-                </>
-              )}
-            </dl>
-            {contract.adjustments.length > 0 && (
-              <ul className={styles.adjustments}>
-                {contract.adjustments.map((adjustment) => (
-                  <li key={`${adjustment.line}-${adjustment.kind}`}>
-                    {t('contracts.adjustment', {
-                      kind: adjustment.kind,
-                      amount: adjustment.amountVnd,
-                      line: adjustment.line,
-                    })}
-                    {' — '}
-                    <span className={styles.reason}>{adjustment.reason}</span>
-                  </li>
-                ))}
-              </ul>
-            )}
-            <h3 className={styles.subtitle}>{t('contracts.page.payments')}</h3>
-            <ul className={styles.payments}>
-              {contract.payments.map((payment) => (
-                <li key={payment.id} className={styles.payment}>
-                  <span className={styles.paymentMain}>
-                    <span>
-                      {t('contracts.page.paymentOf', {
-                        category: t(`contracts.categories.${payment.category}`),
-                        method: t(`contracts.ledgerMethods.${payment.method}`),
-                      })}
-                    </span>
-                    <strong>{t('common.vnd', { amount: payment.amountVnd })}</strong>
-                  </span>
-                  <span className={styles.meta}>
-                    {t('contracts.page.paymentMeta', {
-                      time: page.at(payment.receivedAt),
-                      name: payment.receivedBy.displayName,
-                    })}
-                    {payment.foreignCash &&
-                      ` · ${t('contracts.page.foreign', {
-                        amount: payment.foreignCash.amount,
-                        currency: payment.foreignCash.currency,
-                      })}`}
-                    {payment.note !== '' && ` · ${payment.note}`}
-                  </span>
-                </li>
-              ))}
-            </ul>
-            <p className={styles.line}>
-              <span>{t('contracts.page.deposit')}</span>
-              <strong>{t('common.vnd', { amount: contract.deposit.amountVnd })}</strong>
-            </p>
-            <p className={styles.meta}>{t('contracts.guarantee')}</p>
-          </Card>
+          <MoneyCard contract={contract} onRecordPayment={page.openPayment} />
 
           <Card
             title={t('contracts.page.handoverCard')}
             actions={
+              page.active &&
               !page.correcting && (
                 <Button variant="ghost" size="sm" onClick={page.startCorrection}>
                   {t('contracts.page.correct')}
@@ -222,6 +170,8 @@ export function ContractPage() {
               </dl>
             )}
           </Card>
+          <AddendaCard contract={contract} />
+          <ReturnCard contract={contract} />
           <PaymentDialog contract={contract} open={page.paying} onClose={page.closePayment} />
         </>
       )}

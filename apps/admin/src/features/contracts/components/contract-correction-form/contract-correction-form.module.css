@@ -23,3 +23,8 @@
   justify-content: flex-end;
   gap: var(--space-8);
 }
+
+.subtitle {
+  margin: var(--space-8) 0 0;
+  font-size: var(--font-size-md);
+}

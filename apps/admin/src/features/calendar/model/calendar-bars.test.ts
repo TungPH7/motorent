@@ -93,7 +93,7 @@ describe('calendarBars', () => {
     const now = Date.parse('2026-12-21T02:00:00.000Z');
     const bars = calendarBars([late, entry()], WINDOW, now);
     expect(bars.map((bar) => [bar.entryId, bar.kind, bar.row])).toEqual([
-      ['contract-1', 'CONTRACT', 0],
+      ['contract-1:0', 'CONTRACT', 0],
       ['hold-1', 'HOLD', 1],
     ]);
     expect(bars[0]).toMatchObject({ missingPhotos: true, startPercent: 0, startsBefore: true });

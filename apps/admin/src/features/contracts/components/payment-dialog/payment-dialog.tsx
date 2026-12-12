@@ -1,4 +1,4 @@
-import { PAYMENT_METHODS, type Contract } from '@motorent/contracts/contracts';
+import { PAYMENT_CATEGORIES, PAYMENT_METHODS, type Contract } from '@motorent/contracts/contracts';
 import { Controller } from 'react-hook-form';
 import { useTranslations } from 'use-intl';
 import { Button } from '~/components/ui/button/button';
@@ -21,11 +21,24 @@ export interface PaymentDialogProps {
 
 export function PaymentDialog({ contract, open, onClose }: PaymentDialogProps) {
   const t = useTranslations();
-  const { form, foreignOn, onSubmit, isSubmitting } = usePaymentDialog(contract, onClose);
+  const { form, foreignOn, giveBack, onSubmit, isSubmitting } = usePaymentDialog(
+    contract,
+    open,
+    onClose,
+  );
   const { errors } = form.formState;
   return (
     <Dialog open={open} onClose={onClose} title={t('contracts.page.paymentTitle')}>
       <form className={styles.form} onSubmit={(event) => void onSubmit(event)} noValidate>
+        <SelectField label={t('contracts.page.category')} {...form.register('category')}>
+          {PAYMENT_CATEGORIES.map((category) => (
+            <option key={category} value={category}>
+              {t(`contracts.categories.${category}`)}
+            </option>
+          ))}
+        </SelectField>
+        <SwitchField label={t('contracts.page.giveBack')} {...form.register('giveBack')} />
+        {giveBack && <p className={styles.hint}>{t('contracts.page.giveBackHint')}</p>}
         <Controller
           control={form.control}
           name="amountVnd"
@@ -48,8 +61,10 @@ export function PaymentDialog({ contract, open, onClose }: PaymentDialogProps) {
             </option>
           ))}
         </SelectField>
-        <SwitchField label={t('contracts.foreignOn')} {...form.register('foreignOn')} />
-        {foreignOn && (
+        {!giveBack && (
+          <SwitchField label={t('contracts.foreignOn')} {...form.register('foreignOn')} />
+        )}
+        {foreignOn && !giveBack && (
           <>
             <TextField
               label={t('contracts.foreignCurrency')}

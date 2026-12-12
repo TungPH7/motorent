@@ -3,6 +3,7 @@ import {
   contractSchema,
   type Contract,
   type ContractListResponse,
+  type ContractStatus,
   type CreateContractRequest,
   type ExtendContractRequest,
   type RecordPaymentRequest,
@@ -16,11 +17,16 @@ const contractPath = (id: string) => `/contracts/${encodeURIComponent(id)}`;
 
 /** Contracts entered from the paper at handover, their later payments and corrections. */
 export const contractsApi = {
-  list: (customerId: string | undefined): Promise<ContractListResponse> =>
+  /** Rentals under way, or returned ones; of one guest when `customerId` is given. */
+  list: (
+    customerId: string | undefined,
+    status: ContractStatus = 'ACTIVE',
+  ): Promise<ContractListResponse> =>
     apiFetch(
-      customerId === undefined
-        ? '/contracts'
-        : `/contracts?${new URLSearchParams({ customerId }).toString()}`,
+      `/contracts?${new URLSearchParams({
+        status,
+        ...(customerId === undefined ? {} : { customerId }),
+      }).toString()}`,
       { schema: contractListResponseSchema },
     ),
   get: (id: string): Promise<Contract> => apiFetch(contractPath(id), { schema: contractSchema }),

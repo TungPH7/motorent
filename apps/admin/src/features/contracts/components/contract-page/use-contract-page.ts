@@ -19,6 +19,8 @@ export function useContractPage() {
   const notFound = query.error instanceof ApiError && query.error.status === 404;
   return {
     contract: query.data,
+    /** Under way: addenda, a return and corrections are open; a returned rental is read only. */
+    active: query.data?.status === 'ACTIVE',
     isLoading: query.isPending,
     notFound,
     errorText: query.isError && !notFound ? errorMessage(t, query.error) : null,

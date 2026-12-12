@@ -10,9 +10,13 @@ export interface CalendarWindow {
 
 /** A hold or a rental as a bar on its vehicle's lane, placed by its share of the window. */
 export interface CalendarBar {
-  /** The hold's or the contract's id, as `kind` says. */
+  /** One bar: the hold's id, or the contract's with the segment (a swap makes two bars). */
   entryId: string;
+  /** The record the bar opens: the hold's or the contract's id, as `kind` says. */
+  linkId: string;
   kind: CalendarEntry['kind'];
+  /** A rental whose bike is back: drawn muted, up to its real return. */
+  returned: boolean;
   /** A contract whose required photos are not all on the server yet. */
   missingPhotos: boolean;
   vehicleId: string;
@@ -31,6 +35,9 @@ export interface CalendarBar {
 }
 
 const entryIdOf = (entry: CalendarEntry) =>
+  entry.kind === 'HOLD' ? entry.holdId : `${entry.contractId}:${entry.segment.toString()}`;
+
+const linkIdOf = (entry: CalendarEntry) =>
   entry.kind === 'HOLD' ? entry.holdId : entry.contractId;
 
 /** Where an entry ends on the calendar: a late rental keeps its bike until now (§6.3.1). */
@@ -73,7 +80,9 @@ export function calendarBars(
     const end = busyUntil(entry, now);
     return {
       entryId: entryIdOf(entry),
+      linkId: linkIdOf(entry),
       kind: entry.kind,
+      returned: entry.kind === 'CONTRACT' && entry.returned,
       missingPhotos: entry.kind === 'CONTRACT' && entry.missingPhotos,
       vehicleId: entry.vehicleId,
       startPercent: percentOf(start),

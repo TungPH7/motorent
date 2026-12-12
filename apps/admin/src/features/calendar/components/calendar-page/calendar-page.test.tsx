@@ -17,7 +17,7 @@ const HOUR_MS = 3_600_000;
 const at = (from: string, hours: number) =>
   new Date(Date.parse(from) + hours * HOUR_MS).toISOString();
 
-function serve({ vehicles = true } = {}) {
+function serve({ vehicles = true, extra = [] as object[] } = {}) {
   const asked: { from: string; to: string }[] = [];
   mswServer.use(
     signedInAs(staffUser),
@@ -72,11 +72,21 @@ function serve({ vehicles = true } = {}) {
             returnAt: at(from, 48 + 9),
             overdue: true,
           },
+          ...extra.map((entry) => ({ ...entry, ...shifted(entry, from) })),
         ],
       });
     }),
   );
   return asked;
+}
+
+/** Test entries give their times in hours from the window's start. */
+function shifted(entry: object, from: string) {
+  const hours = entry as { pickupHours?: number; returnHours?: number };
+  return {
+    pickupAt: at(from, hours.pickupHours ?? 0),
+    returnAt: at(from, hours.returnHours ?? 1),
+  };
 }
 
 function renderCalendar() {
@@ -165,5 +175,48 @@ describe('CalendarPage', () => {
       'href',
       '/fleet',
     );
+  });
+
+  it('draws each bike of a swapped rental, and a returned rental muted', async () => {
+    const contract = {
+      kind: 'CONTRACT',
+      contractId: 'contract-7',
+      customerName: 'Kim Lee',
+      overdue: false,
+      missingPhotos: false,
+      returned: false,
+    };
+    serve({
+      extra: [
+        { ...contract, vehicleId: 'vehicle-1', segment: 0, pickupHours: 30, returnHours: 40 },
+        { ...contract, vehicleId: 'vehicle-2', segment: 1, pickupHours: 40, returnHours: 70 },
+        {
+          ...contract,
+          contractId: 'contract-8',
+          customerName: 'Ben Carter',
+          vehicleId: 'vehicle-1',
+          segment: 0,
+          returned: true,
+          pickupHours: 80,
+          returnHours: 90,
+        },
+      ],
+    });
+    renderCalendar();
+    const first = await screen.findByRole('group', { name: /43B1-234\.56/ });
+    const second = screen.getByRole('group', { name: /43B1-999\.99/ });
+    expect(within(first).getByRole('link', { name: /Kim Lee/ })).toHaveAttribute(
+      'href',
+      '/contracts/contract-7',
+    );
+    expect(within(second).getByRole('link', { name: /Kim Lee/ })).toHaveAttribute(
+      'href',
+      '/contracts/contract-7',
+    );
+    expect(within(first).getByRole('link', { name: /Ben Carter/ })).toHaveAttribute(
+      'data-status',
+      'RETURNED',
+    );
+    expect(within(first).getByRole('link', { name: /Kim Lee/ })).not.toHaveAttribute('data-status');
   });
 });
