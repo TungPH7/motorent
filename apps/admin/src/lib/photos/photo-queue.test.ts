@@ -67,4 +67,14 @@ describe('photo queue', () => {
     );
     expect(nextAttemptIn(await allQueuedPhotos(), start)).toBeNull();
   });
+
+  it('sends every waiting photo at once when the network comes back, whatever its wait', async () => {
+    const start = new Date('2026-12-20T02:00:00.000Z');
+    await enqueuePhoto(photo('back'), start);
+    await flushPhotoQueue(() => Promise.reject(new ApiError(0, 'NETWORK')), start);
+    const send = vi.fn(() => Promise.resolve());
+    await flushPhotoQueue(send, new Date(start.getTime() + 1_000), { now: true });
+    expect(send).toHaveBeenCalledTimes(1);
+    expect(await allQueuedPhotos()).toEqual([]);
+  });
 });

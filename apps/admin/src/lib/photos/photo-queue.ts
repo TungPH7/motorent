@@ -55,9 +55,13 @@ function retryDelay(attempts: number): number {
   return PHOTO_RETRY_DELAYS_MS[index] ?? PHOTO_RETRY_DELAYS_MS[0];
 }
 
-async function sendDue(send: (photo: QueuedPhoto) => Promise<void>, now: Date): Promise<void> {
+async function sendDue(
+  send: (photo: QueuedPhoto) => Promise<void>,
+  now: Date,
+  all: boolean,
+): Promise<void> {
   const due = (await allQueuedPhotos()).filter(
-    (photo) => photo.failure === null && Date.parse(photo.nextAttemptAt) <= now.getTime(),
+    (photo) => photo.failure === null && (all || Date.parse(photo.nextAttemptAt) <= now.getTime()),
   );
   for (const photo of due) {
     try {
@@ -83,12 +87,16 @@ async function sendDue(send: (photo: QueuedPhoto) => Promise<void>, now: Date): 
   }
 }
 
-/** Sends the photos that are due, one after another; one run at a time. */
+/**
+ * Sends the photos that are due, one after another; one run at a time. `{ now: true }` sends every
+ * waiting photo whatever its wait: the network just came back.
+ */
 export function flushPhotoQueue(
   send: (photo: QueuedPhoto) => Promise<void>,
   now = new Date(),
+  options: { now?: boolean } = {},
 ): Promise<void> {
-  flushing ??= sendDue(send, now).finally(() => {
+  flushing ??= sendDue(send, now, options.now === true).finally(() => {
     flushing = null;
     notify('changed');
   });

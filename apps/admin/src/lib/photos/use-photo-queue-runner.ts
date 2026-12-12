@@ -20,9 +20,9 @@ export function usePhotoQueueRunner(): void {
       await photosApi.upload(photo);
       await afterPhotoSent(client, photo.ownerId);
     };
-    const flush = async () => {
+    const flush = async (everyPhoto = false) => {
       window.clearTimeout(timer);
-      await flushPhotoQueue(send);
+      await flushPhotoQueue(send, new Date(), { now: everyPhoto });
       if (stopped) return;
       const wait = nextAttemptIn(await allQueuedPhotos(), new Date());
       if (wait !== null) timer = window.setTimeout(() => void flush(), wait);
@@ -32,7 +32,7 @@ export function usePhotoQueueRunner(): void {
         waiting = photos.filter((photo) => photo.failure === null).length;
       });
     };
-    const onOnline = () => void flush();
+    const onOnline = () => void flush(true);
     const onLeave = (event: BeforeUnloadEvent) => {
       if (waiting > 0) event.preventDefault();
     };
