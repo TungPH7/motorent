@@ -34,3 +34,8 @@
   color: var(--color-faint);
   font-size: var(--font-size-sm);
 }
+
+.photos {
+  margin: var(--space-8) 0 0;
+  font-size: var(--font-size-sm);
+}

@@ -6,11 +6,12 @@ import styles from './addenda-card.module.css';
 import { useAddendaCard } from './use-addenda-card';
 
 /**
- * The addenda of a rental (part 5 of the paper), in the order they happened: each extension with
+ * The addenda of a rental (part 5 of the paper), in the order they were written: each extension with
  * its photo of the guest's message, each swap with the photos of both bikes.
  */
 export function AddendaCard({ contract }: { contract: Contract }) {
   const t = useTranslations('contracts.page');
+  const owners = useTranslations('photos.owners');
   const card = useAddendaCard(contract);
   if (card.addenda.length === 0) return null;
   return (
@@ -40,6 +41,7 @@ export function AddendaCard({ contract }: { contract: Contract }) {
                   time: card.at(addendum.extension.createdAt),
                 })}
               </p>
+              <h4 className={styles.photos}>{owners('EXTENSION')}</h4>
               <PhotoChecklist
                 ownerType="EXTENSION"
                 ownerId={addendum.extension.id}
@@ -76,11 +78,13 @@ export function AddendaCard({ contract }: { contract: Contract }) {
                   time: card.at(addendum.swap.createdAt),
                 })}
               </p>
+              <h4 className={styles.photos}>{owners('SWAP_OLD')}</h4>
               <PhotoChecklist
                 ownerType="SWAP_OLD"
                 ownerId={addendum.swap.id}
                 missingKinds={addendum.swap.missingOldPhotoKinds}
               />
+              <h4 className={styles.photos}>{owners('SWAP_NEW')}</h4>
               <PhotoChecklist
                 ownerType="SWAP_NEW"
                 ownerId={addendum.swap.id}

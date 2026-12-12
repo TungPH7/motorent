@@ -8,6 +8,7 @@ import { useReturnCard } from './use-return-card';
 /** The return record (part 3 of the paper), once the bike is back, with its photos. */
 export function ReturnCard({ contract }: { contract: Contract }) {
   const t = useTranslations('contracts.page');
+  const owners = useTranslations('photos.owners');
   const card = useReturnCard();
   const record = contract.return;
   if (record === null) return null;
@@ -52,6 +53,7 @@ export function ReturnCard({ contract }: { contract: Contract }) {
       <p className={styles.meta}>
         {t('madeBy', { name: record.createdBy.displayName, time: card.at(record.createdAt) })}
       </p>
+      <h4 className={styles.photos}>{owners('RETURN')}</h4>
       <PhotoChecklist
         ownerType="RETURN"
         ownerId={contract.id}

@@ -7,7 +7,7 @@ export type Addendum =
   | { kind: 'EXTENSION'; at: string; extension: ContractExtension }
   | { kind: 'SWAP'; at: string; swap: VehicleSwap };
 
-/** The addenda of a contract in the order they happened, and their words. */
+/** The addenda of a contract in the order they were written, and their words. */
 export function useAddendaCard(contract: Contract) {
   const t = useDynamicTranslations();
   const format = useFormatter();
@@ -17,7 +17,8 @@ export function useAddendaCard(contract: Contract) {
       at: extension.createdAt,
       extension,
     })),
-    ...contract.swaps.map((swap): Addendum => ({ kind: 'SWAP', at: swap.swappedAt, swap })),
+    // A swap's own time may be earlier than an addendum written before it: order by the writing.
+    ...contract.swaps.map((swap): Addendum => ({ kind: 'SWAP', at: swap.createdAt, swap })),
   ].sort((a, b) => Date.parse(a.at) - Date.parse(b.at));
   return {
     addenda,

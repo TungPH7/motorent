@@ -319,7 +319,8 @@ describe('ContractPage', () => {
             id: 'swap-1',
             fromVehicle: { id: 'vehicle-1', plate: '43B1-234.56' },
             toVehicle: { id: 'vehicle-2', plate: '43B1-222.22' },
-            swappedAt: '2026-12-22T05:00:00.000Z',
+            // Swapped before the extension was written, but written after it.
+            swappedAt: '2026-12-22T02:00:00.000Z',
             fromOdometerKm: 1_300,
             fromFuelPercent: 25,
             toOdometerKm: 5_000,
@@ -343,10 +344,15 @@ describe('ContractPage', () => {
     expect(within(addenda).getByText(/43B1-222\.22/)).toBeInTheDocument();
     expect(within(addenda).getByText(/Xe chết máy/)).toBeInTheDocument();
     for (const owner of ['EXTENSION', 'SWAP_OLD', 'SWAP_NEW']) {
-      expect(
-        within(addenda).getByRole('list', { name: translateVi(`photos.owners.${owner}`) }),
-      ).toBeInTheDocument();
+      const name = translateVi(`photos.owners.${owner}`);
+      expect(within(addenda).getByRole('list', { name })).toBeInTheDocument();
+      // Both sides of a swap look alike: each list says which bike it is for.
+      expect(within(addenda).getByRole('heading', { name })).toBeInTheDocument();
     }
+    // Addenda read in the order they were written.
+    const extension = within(addenda).getByText(/^Gia hạn:/);
+    const swap = within(addenda).getByText(/^Đổi xe:/);
+    expect(extension.compareDocumentPosition(swap) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
 
   it('shows the return record with its deposit refund', async () => {
