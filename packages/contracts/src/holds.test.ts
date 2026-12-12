@@ -113,3 +113,15 @@ describe('calendar query', () => {
     ]);
   });
 });
+
+describe('hold check request', () => {
+  it('checks for no contract unless one is named: a contract never clashes with itself', () => {
+    const parsed = holdCheckRequestSchema.parse({
+      vehicleId: 'cvehicle1',
+      pickupAt: '2026-12-20T02:00:00.000Z',
+      returnAt: '2026-12-22T02:00:00.000Z',
+      holdId: null,
+    });
+    expect(parsed.contractId).toBeNull();
+  });
+});

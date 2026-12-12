@@ -13,17 +13,30 @@ export const PHOTO_KINDS = [
   'ODOMETER',
   'DRIVER_LICENSE',
   'BIKE_MODEL',
+  'DAMAGE',
+  'MESSAGE',
 ] as const;
 export type PhotoKind = (typeof PHOTO_KINDS)[number];
 export const photoKindSchema = z.enum(PHOTO_KINDS);
 
-/** The record a photo belongs to. */
-export const PHOTO_OWNER_TYPES = ['CONTRACT', 'DRIVER', 'BIKE_MODEL'] as const;
+/**
+ * The occasion a photo is taken at, and so the record it belongs to: the handover and the return
+ * (a contract), each side of a bike swap and an extension (an addendum), a rider, a model.
+ */
+export const PHOTO_OWNER_TYPES = [
+  'CONTRACT',
+  'RETURN',
+  'SWAP_OLD',
+  'SWAP_NEW',
+  'EXTENSION',
+  'DRIVER',
+  'BIKE_MODEL',
+] as const;
 export type PhotoOwnerType = (typeof PHOTO_OWNER_TYPES)[number];
 export const photoOwnerTypeSchema = z.enum(PHOTO_OWNER_TYPES);
 
-/** The photos a contract needs: its pages, the ID document, four sides of the bike, the odometer. */
-export const REQUIRED_CONTRACT_PHOTO_KINDS = [
+/** The photos a handover needs: its pages, the ID document, four sides of the bike, the odometer. */
+const HANDOVER_PHOTO_KINDS = [
   'CONTRACT_PAGE',
   'IDENTITY_DOCUMENT',
   'VEHICLE_FRONT',
@@ -33,16 +46,42 @@ export const REQUIRED_CONTRACT_PHOTO_KINDS = [
   'ODOMETER',
 ] as const satisfies readonly PhotoKind[];
 
-/** A licence is kept with its rider for later rentals; a model photo with its model. */
-export function photoOwnerTypeOf(kind: PhotoKind): PhotoOwnerType {
-  if (kind === 'DRIVER_LICENSE') return 'DRIVER';
-  if (kind === 'BIKE_MODEL') return 'BIKE_MODEL';
-  return 'CONTRACT';
-}
+const BIKE_SIDES = [
+  'VEHICLE_FRONT',
+  'VEHICLE_REAR',
+  'VEHICLE_LEFT',
+  'VEHICLE_RIGHT',
+  'ODOMETER',
+] as const satisfies readonly PhotoKind[];
 
-/** The required kinds not among `present`, in checklist order. */
-export function missingPhotoKinds(present: readonly PhotoKind[]): PhotoKind[] {
-  return REQUIRED_CONTRACT_PHOTO_KINDS.filter((kind) => !present.includes(kind));
+/** The photos each occasion takes, required ones first. */
+export const PHOTO_KINDS_BY_OWNER: Record<PhotoOwnerType, readonly PhotoKind[]> = {
+  CONTRACT: HANDOVER_PHOTO_KINDS,
+  RETURN: [...BIKE_SIDES, 'DAMAGE'],
+  SWAP_OLD: [...BIKE_SIDES, 'DAMAGE'],
+  SWAP_NEW: BIKE_SIDES,
+  EXTENSION: ['MESSAGE'],
+  DRIVER: ['DRIVER_LICENSE'],
+  BIKE_MODEL: ['BIKE_MODEL'],
+};
+
+/** The photos an occasion is not complete without (§6.3.3; returns and swaps like a handover). */
+export const REQUIRED_PHOTO_KINDS: Record<PhotoOwnerType, readonly PhotoKind[]> = {
+  CONTRACT: HANDOVER_PHOTO_KINDS,
+  RETURN: BIKE_SIDES,
+  SWAP_OLD: BIKE_SIDES,
+  SWAP_NEW: BIKE_SIDES,
+  EXTENSION: [],
+  DRIVER: [],
+  BIKE_MODEL: [],
+};
+
+/** The required kinds of an occasion not among `present`, in checklist order. */
+export function missingPhotoKinds(
+  ownerType: PhotoOwnerType,
+  present: readonly PhotoKind[],
+): PhotoKind[] {
+  return REQUIRED_PHOTO_KINDS[ownerType].filter((kind) => !present.includes(kind));
 }
 
 /** A photo compressed on the phone is far below this; anything larger is not one. */
@@ -53,14 +92,22 @@ export const PHOTO_LONG_EDGE_PX = 1600;
 export const PHOTO_VIEW_SECONDS = 300;
 
 /** The text fields sent with a photo upload (multipart). */
-export const photoUploadFieldsSchema = z.strictObject({
-  /** Made on the phone; sending the same photo again returns the one already saved. */
-  clientId: z.uuid(),
-  kind: photoKindSchema,
-  ownerId: entityIdSchema,
-  /** From the photo's EXIF, when it has one; a form field arrives as '' when empty. */
-  takenAt: z.preprocess((value) => (value === '' ? null : value), timestampSchema.nullable()),
-});
+export const photoUploadFieldsSchema = z
+  .strictObject({
+    /** Made on the phone; sending the same photo again returns the one already saved. */
+    clientId: z.uuid(),
+    /** The occasion: which record the photo belongs to, and so which kinds it may be. */
+    ownerType: photoOwnerTypeSchema,
+    kind: photoKindSchema,
+    ownerId: entityIdSchema,
+    /** From the photo's EXIF, when it has one; a form field arrives as '' when empty. */
+    takenAt: z.preprocess((value) => (value === '' ? null : value), timestampSchema.nullable()),
+  })
+  .superRefine((fields, ctx) => {
+    if (!PHOTO_KINDS_BY_OWNER[fields.ownerType].includes(fields.kind)) {
+      ctx.addIssue({ code: 'custom', path: ['kind'], params: { key: 'photoKindNotAllowed' } });
+    }
+  });
 export type PhotoUploadFields = z.infer<typeof photoUploadFieldsSchema>;
 
 export const photoSchema = z.object({

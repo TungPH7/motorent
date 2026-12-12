@@ -1,4 +1,4 @@
-import type { PhotoKind } from '@motorent/contracts/photos';
+import type { PhotoKind, PhotoOwnerType } from '@motorent/contracts/photos';
 import { useState, type ChangeEvent } from 'react';
 import { useTranslations } from 'use-intl';
 import { useToast } from '~/components/ui/toast/use-toast';
@@ -7,7 +7,7 @@ import { enqueuePhoto } from '~/lib/photos/photo-queue';
 import { readTakenAt } from '~/lib/photos/read-taken-at';
 
 /** Takes the chosen photo: reads its capture time, compresses it, and queues it for sending. */
-export function usePhotoButton(kind: PhotoKind, ownerId: string) {
+export function usePhotoButton(kind: PhotoKind, ownerType: PhotoOwnerType, ownerId: string) {
   const t = useTranslations('photos');
   const toast = useToast();
   const [busy, setBusy] = useState(false);
@@ -19,6 +19,7 @@ export function usePhotoButton(kind: PhotoKind, ownerId: string) {
       const [takenAt, compressed] = await Promise.all([readTakenAt(file), compressPhoto(file)]);
       await enqueuePhoto({
         clientId: crypto.randomUUID(),
+        ownerType,
         kind,
         ownerId,
         bytes: await compressed.arrayBuffer(),

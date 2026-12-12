@@ -12,7 +12,7 @@ Mỗi kế hoạch cho ra phần mềm chạy được. Kế hoạch sau chỉ v
 | 2   | [Xe, giá và cài đặt](../../superpowers/plans/2026-12-12-phase-1a-02-xe-gia-cai-dat.md)             | Cơ sở, dòng xe, xe, 4 mức giá và hàm tính giá, bảng phí, phí giao, cài đặt tiệm                                                  | Xong       |
 | 3   | [Khách, đơn giữ, lịch xe](../../superpowers/plans/2026-12-12-phase-1a-03-khach-don-giu-lich-xe.md) | Khách, người lái, đơn giữ (cảnh báo trùng lịch, đánh dấu quá giờ), lịch xe                                                       | Xong       |
 | 4   | [Hợp đồng và ảnh](../../superpowers/plans/2026-12-12-phase-1a-04-hop-dong-anh.md)                  | Nhập hợp đồng từ giấy, ảnh bắt buộc (S3 riêng tư, hàng chờ khi mạng yếu), tiền cọc, khoản thu, giảm giá, phụ thu                 | Xong       |
-| 5   | Gia hạn, đổi xe, trả xe                                                                            | Các phụ lục, biên bản trả xe, khấu trừ cọc, hoàn tiền                                                                            | Chưa làm   |
+| 5   | [Gia hạn, đổi xe, trả xe](../../superpowers/plans/2026-12-12-phase-1a-05-gia-han-doi-xe-tra-xe.md) | Các phụ lục, biên bản trả xe, khấu trừ cọc, hoàn tiền                                                                            | Xong       |
 | 6   | Kiểm soát và hoàn thiện                                                                            | Hôm nay, doanh thu và CSV, tiền cuối ngày, cảnh báo, tra cứu, phạt nguội, xem nhật ký, hiệu ứng Vitrea, việc trước khi dùng thật | Chưa làm   |
 
 ## Tính năng
@@ -27,6 +27,8 @@ Mỗi kế hoạch cho ra phần mềm chạy được. Kế hoạch sau chỉ v
 | [F1a.06](F1a.06-don-giu-lich-xe.md)     | Đơn giữ và lịch xe               | Xong       |
 | [F1a.07](F1a.07-hop-dong.md)            | Hợp đồng                         | Xong       |
 | [F1a.08](F1a.08-anh.md)                 | Ảnh                              | Xong       |
+| [F1a.09](F1a.09-phu-luc.md)             | Phụ lục: gia hạn và đổi xe       | Xong       |
+| [F1a.10](F1a.10-tra-xe.md)              | Trả xe                           | Xong       |
 
 ## Ngoài code
 

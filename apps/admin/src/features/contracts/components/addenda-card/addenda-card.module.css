@@ -1,0 +1,41 @@
+.addenda {
+  display: grid;
+  gap: var(--space-18);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.addendum {
+  display: grid;
+  gap: var(--space-6);
+  padding-block-end: var(--space-16);
+  border-block-end: var(--size-hairline) solid var(--color-line);
+}
+
+.addendum:last-child {
+  padding-block-end: 0;
+  border-block-end: 0;
+}
+
+.title {
+  margin: 0;
+  font-weight: var(--font-weight-semibold);
+  font-variant-numeric: tabular-nums;
+}
+
+.line {
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.meta {
+  margin: 0 0 var(--space-8);
+  color: var(--color-faint);
+  font-size: var(--font-size-sm);
+}
+
+.photos {
+  margin: var(--space-8) 0 0;
+  font-size: var(--font-size-sm);
+}

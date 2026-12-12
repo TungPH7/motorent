@@ -16,6 +16,10 @@ export function isJpeg(bytes: Buffer): boolean {
 
 const PREFIX_BY_OWNER: Record<PhotoOwnerType, string> = {
   CONTRACT: 'contracts',
+  RETURN: 'returns',
+  SWAP_OLD: 'swaps-old',
+  SWAP_NEW: 'swaps-new',
+  EXTENSION: 'extensions',
   DRIVER: 'drivers',
   BIKE_MODEL: 'bike-models',
 };

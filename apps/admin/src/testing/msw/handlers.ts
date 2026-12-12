@@ -4,7 +4,7 @@ import type { ProblemDetails } from '@motorent/contracts/errors';
 import type { FeeItem } from '@motorent/contracts/fee-items';
 import type { Hold } from '@motorent/contracts/holds';
 import type { Contract } from '@motorent/contracts/contracts';
-import { REQUIRED_CONTRACT_PHOTO_KINDS, type Photo } from '@motorent/contracts/photos';
+import { REQUIRED_PHOTO_KINDS, type Photo } from '@motorent/contracts/photos';
 import type { BikeModel, Vehicle } from '@motorent/contracts/fleet';
 import type { Location } from '@motorent/contracts/locations';
 import { WEEKDAYS, type ShopSettings } from '@motorent/contracts/settings';
@@ -228,8 +228,19 @@ export function contractFixture(overrides: Partial<Contract> = {}): Contract {
     listedDeliveryFeeVnd: 0,
     paperRentVnd: 400_000,
     paperDeliveryFeeVnd: 0,
+    adjustmentReason: 'Khách quen',
+    pricedModelId: 'model-1',
     adjustments: [{ line: 'RENT', kind: 'DISCOUNT', amountVnd: 50_000, reason: 'Khách quen' }],
-    deposit: { amountVnd: 2_000_000, method: 'CASH' },
+    deposit: { amountVnd: 2_000_000, method: 'CASH', heldVnd: 2_000_000 },
+    depositMovements: [
+      {
+        kind: 'RECEIVED',
+        amountVnd: 2_000_000,
+        method: 'CASH',
+        at: CREATED_AT,
+        by: { id: 'u-staff', displayName: 'Lan' },
+      },
+    ],
     payments: [
       {
         id: 'payment-1',
@@ -242,6 +253,12 @@ export function contractFixture(overrides: Partial<Contract> = {}): Contract {
         receivedBy: { id: 'u-staff', displayName: 'Lan' },
       },
     ],
+    rentPaidVnd: 400_000,
+    rentOwingVnd: 0,
+    handoverOdometerKm: 1_250,
+    extensions: [],
+    swaps: [],
+    return: null,
     itemsGiven: { helmets: 2, raincoats: 1, registrationCopy: true },
     pickupOdometerKm: 1_250,
     fuelPercent: 50,
@@ -249,7 +266,7 @@ export function contractFixture(overrides: Partial<Contract> = {}): Contract {
     guarantee: 'DOCUMENT_PHOTO_AND_DEPOSIT',
     holdId: 'hold-1',
     note: '',
-    missingPhotoKinds: [...REQUIRED_CONTRACT_PHOTO_KINDS],
+    missingPhotoKinds: [...REQUIRED_PHOTO_KINDS.CONTRACT],
     overdue: false,
     createdBy: { id: 'u-staff', displayName: 'Lan' },
     createdAt: CREATED_AT,

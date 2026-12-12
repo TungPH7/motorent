@@ -89,9 +89,12 @@ export const holdCheckRequestSchema = z
     returnAt: timestampSchema,
     /** The hold being edited, which never clashes with itself. */
     holdId: entityIdSchema.nullable(),
+    /** The contract being extended or swapped, which never clashes with itself. */
+    contractId: entityIdSchema.nullable().default(null),
   })
   .superRefine(checkTimes);
-export type HoldCheckRequest = z.infer<typeof holdCheckRequestSchema>;
+export type HoldCheckRequest = z.input<typeof holdCheckRequestSchema>;
+export type ParsedHoldCheckRequest = z.output<typeof holdCheckRequestSchema>;
 
 /**
  * Why a bike may not be free: another hold or a rental over the same time, or the bike is in

@@ -431,4 +431,18 @@ describe('HoldFormPage', () => {
     expect(await screen.findByTestId('location')).toHaveTextContent('/holds');
     expect(sentTo(sent, '/holds/cancel')[0]?.body).toEqual({ reason: 'Khách đổi lịch' });
   });
+
+  it('links a converted hold to its contract', async () => {
+    serve();
+    mswServer.use(
+      http.get(apiUrl('/holds/:id'), () =>
+        HttpResponse.json(holdFixture({ status: 'CONVERTED', contractId: 'contract-1' })),
+      ),
+    );
+    renderAt('/holds/hold-1');
+    expect(await screen.findByRole('link', { name: label('viewContract') })).toHaveAttribute(
+      'href',
+      '/contracts/contract-1',
+    );
+  });
 });

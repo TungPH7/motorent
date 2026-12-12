@@ -1,7 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import {
   PHOTO_VIEW_SECONDS,
-  photoOwnerTypeOf,
   type Photo,
   type PhotoListQuery,
   type PhotoListResponse,
@@ -58,7 +57,7 @@ export class PhotosService {
     const saved = await this.findByClientId(fields.clientId);
     if (saved) return { photo: saved, created: false };
     if (file === undefined || !isJpeg(file)) throw photoInvalid();
-    const ownerType = photoOwnerTypeOf(fields.kind);
+    const ownerType = fields.ownerType;
     if (ownerType === 'BIKE_MODEL' && !this.canManageModels(actor)) throw ownerOnly();
     await this.assertOwnerExists(ownerType, fields.ownerId);
 
@@ -172,14 +171,21 @@ export class PhotosService {
     return this.abilities.createForUser(actor).can(Action.Update, 'BikeModel');
   }
 
+  /**
+   * The record a photo is filed under must exist: the contract for its handover and its return,
+   * the addendum for a swap or an extension, the rider, the model.
+   */
   private async assertOwnerExists(ownerType: PhotoOwnerType, ownerId: string): Promise<void> {
     const where = { where: { id: ownerId }, select: { id: true } } as const;
-    const found =
-      ownerType === 'CONTRACT'
-        ? await this.prisma.contract.findUnique(where)
-        : ownerType === 'DRIVER'
-          ? await this.prisma.driver.findUnique(where)
-          : await this.prisma.bikeModel.findUnique(where);
-    if (!found) throw notFound('No such record for this photo.');
+    const lookups: Record<PhotoOwnerType, () => Promise<{ id: string } | null>> = {
+      CONTRACT: () => this.prisma.contract.findUnique(where),
+      RETURN: () => this.prisma.contract.findUnique(where),
+      SWAP_OLD: () => this.prisma.vehicleSwap.findUnique(where),
+      SWAP_NEW: () => this.prisma.vehicleSwap.findUnique(where),
+      EXTENSION: () => this.prisma.contractExtension.findUnique(where),
+      DRIVER: () => this.prisma.driver.findUnique(where),
+      BIKE_MODEL: () => this.prisma.bikeModel.findUnique(where),
+    };
+    if (!(await lookups[ownerType]())) throw notFound('No such record for this photo.');
   }
 }

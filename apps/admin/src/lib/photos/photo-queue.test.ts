@@ -5,6 +5,7 @@ import { allQueuedPhotos } from './photo-queue-store';
 
 const photo = (clientId: string): NewQueuedPhoto => ({
   clientId,
+  ownerType: 'CONTRACT',
   kind: 'ODOMETER',
   ownerId: 'contract-1',
   bytes: new Uint8Array([0xff, 0xd8, 0xff]).buffer,

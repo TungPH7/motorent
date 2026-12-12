@@ -10,7 +10,7 @@ import {
 
 export type NewQueuedPhoto = Pick<
   QueuedPhoto,
-  'clientId' | 'kind' | 'ownerId' | 'bytes' | 'takenAt'
+  'clientId' | 'ownerType' | 'kind' | 'ownerId' | 'bytes' | 'takenAt'
 >;
 
 /**

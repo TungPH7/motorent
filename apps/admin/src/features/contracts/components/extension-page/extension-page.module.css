@@ -1,0 +1,39 @@
+.page {
+  display: grid;
+  gap: var(--space-18);
+  max-width: var(--size-form-max);
+}
+
+.form {
+  display: grid;
+  gap: var(--gap);
+}
+
+.fields {
+  display: grid;
+  gap: var(--space-16);
+}
+
+.current,
+.listed {
+  margin: 0;
+  font-size: var(--font-size-sm);
+  font-variant-numeric: tabular-nums;
+}
+
+.listed {
+  font-weight: var(--font-weight-semibold);
+}
+
+.error {
+  display: flex;
+  align-items: center;
+  gap: var(--space-12);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--space-8);
+}

@@ -25,6 +25,18 @@ export function ContractsPage() {
           </ButtonLink>
         }
       />
+      <nav aria-label={t('tabsLabel')} className={styles.tabs}>
+        {page.tabs.map(({ tab, href }) => (
+          <Link
+            key={tab}
+            to={href}
+            className={styles.tab}
+            aria-current={tab === page.tab ? 'page' : undefined}
+          >
+            {t(`tabs.${tab}`)}
+          </Link>
+        ))}
+      </nav>
       {page.filter && (
         <p className={styles.filter}>
           <span>{page.filter.text}</span>
@@ -42,7 +54,9 @@ export function ContractsPage() {
           </Button>
         </div>
       )}
-      {page.contracts?.length === 0 && <p>{t('empty')}</p>}
+      {page.contracts?.length === 0 && (
+        <p>{page.tab === 'RETURNED' ? t('emptyReturned') : t('empty')}</p>
+      )}
       <ul className={styles.list}>
         {page.contracts?.map((contract) => {
           const missing = contract.missingPhotoKinds.length;

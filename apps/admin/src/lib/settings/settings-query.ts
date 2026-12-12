@@ -8,3 +8,8 @@ export const FEE_ITEMS_QUERY_KEY = ['fee-items'] as const;
 export function useShopSettings() {
   return useQuery({ queryKey: SHOP_SETTINGS_QUERY_KEY, queryFn: settingsApi.get });
 }
+
+/** The fee table (GET /fee-items), the same list the owner edits in settings. */
+export function useFeeItems() {
+  return useQuery({ queryKey: FEE_ITEMS_QUERY_KEY, queryFn: settingsApi.feeItems });
+}

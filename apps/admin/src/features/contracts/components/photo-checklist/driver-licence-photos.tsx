@@ -7,7 +7,7 @@ import styles from './photo-checklist.module.css';
 type Rider = Contract['drivers'][number];
 
 /** A rider's licence or IDP, kept with the rider for later rentals; taken when they have one. */
-export function DriverLicencePhotos({ rider }: { rider: Rider }) {
+function RiderLicence({ rider }: { rider: Rider }) {
   const t = useTranslations();
   const photos = usePhotos('DRIVER', rider.id);
   const count = photos.data?.data.length ?? 0;
@@ -21,9 +21,26 @@ export function DriverLicencePhotos({ rider }: { rider: Rider }) {
       </div>
       <PhotoButton
         kind="DRIVER_LICENSE"
+        ownerType="DRIVER"
         ownerId={rider.id}
         label={`${t('photos.kinds.DRIVER_LICENSE')} · ${rider.fullName}`}
       />
     </li>
+  );
+}
+
+/** The licence photos of the riders on the paper, beside the handover photos. */
+export function DriverLicencePhotos({ riders }: { riders: readonly Rider[] }) {
+  const t = useTranslations();
+  if (riders.length === 0) return null;
+  return (
+    <>
+      <h3 className={styles.subtitle}>{t('contracts.page.licencePhotos')}</h3>
+      <ul aria-label={t('contracts.page.licencePhotos')} className={styles.rows}>
+        {riders.map((rider) => (
+          <RiderLicence key={rider.id} rider={rider} />
+        ))}
+      </ul>
+    </>
   );
 }

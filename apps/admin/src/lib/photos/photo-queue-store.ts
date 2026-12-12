@@ -1,9 +1,11 @@
-import type { PhotoKind } from '@motorent/contracts/photos';
+import type { PhotoKind, PhotoOwnerType } from '@motorent/contracts/photos';
 
 /** A compressed photo waiting on the phone until the api has it (§6.3.3, weak network). */
 export interface QueuedPhoto {
   /** Made on the phone; the api returns the saved photo when it sees this id again. */
   clientId: string;
+  /** The occasion: the handover, the return, a side of a swap, an extension, a rider, a model. */
+  ownerType: PhotoOwnerType;
   kind: PhotoKind;
   ownerId: string;
   /** The JPEG; bytes rather than a Blob, which some browsers stored badly in IndexedDB. */
@@ -18,7 +20,8 @@ export interface QueuedPhoto {
 }
 
 const DB_NAME = 'motorent-admin';
-const DB_VERSION = 1;
+/** 2: each photo names its occasion (`ownerType`). */
+const DB_VERSION = 2;
 const STORE = 'photo-uploads';
 
 function request<T>(run: IDBRequest<T>): Promise<T> {
@@ -28,10 +31,36 @@ function request<T>(run: IDBRequest<T>): Promise<T> {
   });
 }
 
+/** Before occasions a licence went with its rider, a model photo with its model, the rest with the contract. */
+function ownerTypeOfOldPhoto(kind: PhotoKind): PhotoOwnerType {
+  if (kind === 'DRIVER_LICENSE') return 'DRIVER';
+  if (kind === 'BIKE_MODEL') return 'BIKE_MODEL';
+  return 'CONTRACT';
+}
+
+/** Version 1 photos still waiting get their occasion, so none is lost across the update. */
+function addOccasions(store: IDBObjectStore): void {
+  const cursor = store.openCursor();
+  cursor.onsuccess = () => {
+    const current = cursor.result;
+    if (current === null) return;
+    const photo = current.value as Omit<QueuedPhoto, 'ownerType'> & { ownerType?: PhotoOwnerType };
+    if (photo.ownerType === undefined) {
+      current.update({ ...photo, ownerType: ownerTypeOfOldPhoto(photo.kind) });
+    }
+    current.continue();
+  };
+}
+
 function openDatabase(): Promise<IDBDatabase> {
   const opening = indexedDB.open(DB_NAME, DB_VERSION);
-  opening.onupgradeneeded = () => {
-    opening.result.createObjectStore(STORE, { keyPath: 'clientId' });
+  opening.onupgradeneeded = (event) => {
+    if (event.oldVersion < 1) {
+      opening.result.createObjectStore(STORE, { keyPath: 'clientId' });
+      return;
+    }
+    const upgrade = opening.transaction;
+    if (event.oldVersion < 2 && upgrade !== null) addOccasions(upgrade.objectStore(STORE));
   };
   return request(opening);
 }

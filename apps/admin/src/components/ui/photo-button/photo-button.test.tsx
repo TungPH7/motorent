@@ -10,7 +10,9 @@ vi.mock('~/lib/photos/compress-photo', () => ({
 
 describe('PhotoButton', () => {
   it('queues the chosen photo for its contract and kind', async () => {
-    renderWithProviders(<PhotoButton kind="ODOMETER" ownerId="contract-1" label="Đồng hồ km" />);
+    renderWithProviders(
+      <PhotoButton kind="ODOMETER" ownerType="CONTRACT" ownerId="contract-1" label="Đồng hồ km" />,
+    );
     const input = screen.getByLabelText('Đồng hồ km');
     expect(input).toHaveAttribute('accept', 'image/*');
     expect(input).toHaveAttribute('capture', 'environment');
@@ -19,7 +21,13 @@ describe('PhotoButton', () => {
     });
     await waitFor(async () => {
       expect(await allQueuedPhotos()).toMatchObject([
-        { kind: 'ODOMETER', ownerId: 'contract-1', attempts: 0, failure: null },
+        {
+          kind: 'ODOMETER',
+          ownerType: 'CONTRACT',
+          ownerId: 'contract-1',
+          attempts: 0,
+          failure: null,
+        },
       ]);
     });
   });

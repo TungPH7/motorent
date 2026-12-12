@@ -7,6 +7,7 @@ import {
   type ContractListQuery,
   type ContractListResponse,
   type CreateContractRequest,
+  type PriceAdjustment,
   type RecordPaymentRequest,
   type UpdateContractRequest,
 } from '@motorent/contracts/contracts';
@@ -17,11 +18,11 @@ import { Clock } from '../../common/clock/clock';
 import { isUniqueViolation, notFound } from '../../common/errors/http-errors';
 import { findConflicts } from '../../common/schedule/find-conflicts';
 import { PrismaService } from '../../database/prisma.service';
-import { lockHold, lockVehicle } from '../../database/reference-locks';
+import { lockContract, lockHold, lockVehicle } from '../../database/reference-locks';
 import type { Prisma } from '../../generated/prisma/client';
 import { AuditService } from '../audit/audit.service';
 import { citedDistance } from '../../common/schedule/cited-distance';
-import { photoKindsByContract } from '../../common/schedule/photo-kinds-by-contract';
+import { contractPhotoKinds, NO_PHOTOS } from '../../common/schedule/photo-kinds';
 import {
   holdClosed,
   scheduleConflict,
@@ -31,15 +32,21 @@ import { SettingsService } from '../settings/settings.service';
 import {
   adjustmentReasonRequired,
   CONTRACT_INCLUDE,
+  contractChanged,
+  contractNotActive,
+  firstVehicleId,
   customerDocumentRequired,
-  driversNotOfCustomer,
   paperNumberTaken,
   paymentTooHigh,
+  ridersLacking,
   toContract,
   unlicensedNotAcknowledged,
 } from './contracts.rules';
 
 /** A contract's riders, checked against the guest: the ones short of the model's licence. */
+/** Returned rentals only grow; the list shows the latest of them. */
+const RETURNED_LIST_LIMIT = 50;
+
 interface CheckedRiders {
   lackingIds: string[];
 }
@@ -59,22 +66,24 @@ export class ContractsService {
     private readonly clock: Clock,
   ) {}
 
-  /** Rentals under way, the next return first; optionally of one guest. */
+  /**
+   * Rentals under way, the next return first; or returned ones, the latest return first and only
+   * the last ${RETURNED_LIST_LIMIT} (the list only grows). Optionally of one guest.
+   */
   async list(query: ContractListQuery): Promise<ContractListResponse> {
+    const returned = query.status === 'RETURNED';
     const rows = await this.prisma.contract.findMany({
       where: {
         status: query.status,
         ...(query.customerId === undefined ? {} : { customerId: query.customerId }),
       },
       include: CONTRACT_INCLUDE,
-      orderBy: { returnAt: 'asc' },
+      orderBy: returned ? { return: { returnedAt: 'desc' } } : { returnAt: 'asc' },
+      ...(returned ? { take: RETURNED_LIST_LIMIT } : {}),
     });
-    const kinds = await photoKindsByContract(
-      this.prisma,
-      rows.map((row) => row.id),
-    );
+    const kinds = await contractPhotoKinds(this.prisma, rows);
     const now = this.clock.now();
-    return { data: rows.map((row) => toContract(row, kinds.get(row.id) ?? [], now)) };
+    return { data: rows.map((row) => toContract(row, kinds.get(row.id) ?? NO_PHOTOS, now)) };
   }
 
   get(id: string): Promise<Contract> {
@@ -160,6 +169,7 @@ export class ContractsService {
             locationId: vehicle.locationId,
             customerId: input.customerId,
             vehicleId: input.vehicleId,
+            pricedModelId: model.id,
             createdById: actorId,
             pickupAt: new Date(input.pickupAt),
             returnAt: new Date(input.returnAt),
@@ -262,11 +272,19 @@ export class ContractsService {
     }
   }
 
-  /** Corrects what was mistyped; never the schedule or the money (§6.3.4). Logged before and after. */
+  /**
+   * Corrects what was mistyped, the paper amounts and the deposit included (§6.3.4); never the
+   * schedule or the bike, which addenda change. Logged before and after.
+   */
   async update(actorId: string, id: string, input: UpdateContractRequest): Promise<Contract> {
     try {
       return await this.prisma.$transaction(async (tx) => {
+        // Locked as addenda and returns lock it: none of them interleaves with a correction.
+        if (!(await lockContract(tx, id))) throw notFound('No such contract.');
         const current = await this.read(tx, id);
+        if (current.status !== 'ACTIVE') throw contractNotActive();
+        // A form opened before an addendum would write the old totals back: it must read again.
+        if (Date.parse(input.updatedAt) !== Date.parse(current.updatedAt)) throw contractChanged();
         const model = await tx.bikeModel.findFirstOrThrow({
           where: { vehicles: { some: { id: current.vehicle.id } } },
         });
@@ -280,9 +298,38 @@ export class ContractsService {
         const before = new Set(current.drivers.map((driver) => driver.id));
         const added = riders.lackingIds.filter((driverId) => !before.has(driverId));
         if (added.length > 0 && !input.unlicensedAcknowledged) throw unlicensedNotAcknowledged();
+        // The handover's own adjustments follow corrected paper amounts; an extension keeps its own.
+        const extensionExtra = current.extensions.reduce(
+          (total, extension) => ({
+            listed: total.listed + extension.listedExtraVnd,
+            paper: total.paper + extension.paperExtraVnd,
+          }),
+          { listed: 0, paper: 0 },
+        );
+        const handoverAdjustments = priceAdjustments(
+          {
+            rentVnd: current.listedRentVnd - extensionExtra.listed,
+            deliveryFeeVnd: current.listedDeliveryFeeVnd,
+          },
+          {
+            rentVnd: input.paperRentVnd - extensionExtra.paper,
+            deliveryFeeVnd: input.paperDeliveryFeeVnd,
+          },
+        );
+        if (handoverAdjustments.length > 0 && input.adjustmentReason === '') {
+          throw adjustmentReasonRequired();
+        }
+        await this.correctHandoverAdjustments(tx, actorId, id, {
+          lines: handoverAdjustments,
+          reason: input.adjustmentReason,
+        });
+        await this.correctDeposit(tx, actorId, id, input.deposit);
         await tx.contract.update({
           where: { id },
           data: {
+            paperRentVnd: input.paperRentVnd,
+            paperDeliveryFeeVnd: input.paperDeliveryFeeVnd,
+            adjustmentReason: input.adjustmentReason,
             paperNumber: input.paperNumber,
             paperNumberKey: paperNumberKey(input.paperNumber),
             helmets: input.itemsGiven.helmets,
@@ -302,7 +349,13 @@ export class ContractsService {
         // rental of the bike has moved it since.
         if (input.pickupOdometerKm !== current.pickupOdometerKm) {
           await tx.vehicle.updateMany({
-            where: { id: current.vehicle.id, odometerKm: current.pickupOdometerKm },
+            where: {
+              id: firstVehicleId({
+                vehicleId: current.vehicle.id,
+                swaps: current.swaps.map((swap) => ({ fromVehicleId: swap.fromVehicle.id })),
+              }),
+              odometerKm: current.pickupOdometerKm,
+            },
             data: { odometerKm: input.pickupOdometerKm },
           });
         }
@@ -323,10 +376,14 @@ export class ContractsService {
     }
   }
 
-  /** A later payment, such as the next 30-day period of a long rental. */
+  /**
+   * A later payment, such as the next 30-day period of a long rental; or money given back, as a
+   * negative amount with its reason. A returned contract still takes one (a correction).
+   */
   recordPayment(actorId: string, id: string, input: RecordPaymentRequest): Promise<Contract> {
     return this.prisma.$transaction(async (tx) => {
-      await this.read(tx, id);
+      // Locked as a return locks it: a payment never lands between its reading and its writing.
+      if (!(await lockContract(tx, id))) throw notFound('No such contract.');
       const payment = await tx.payment.create({
         data: {
           contractId: id,
@@ -352,11 +409,70 @@ export class ContractsService {
     });
   }
 
-  private async read(db: Prisma.TransactionClient, id: string): Promise<Contract> {
+  /**
+   * The handover's discount and surcharge lines follow corrected paper amounts. Lines that stay the
+   * same are kept, so who gave a discount and when stays on record (§6.3.2: the owner's list).
+   */
+  private async correctHandoverAdjustments(
+    tx: Prisma.TransactionClient,
+    actorId: string,
+    contractId: string,
+    next: { lines: readonly PriceAdjustment[]; reason: string },
+  ): Promise<void> {
+    const where = {
+      contractId,
+      extensionId: null,
+      line: { in: ['RENT' as const, 'DELIVERY' as const] },
+    };
+    const saved = await tx.priceAdjustment.findMany({ where });
+    const keyOf = (line: { line: string; kind: string; amountVnd: number; reason: string }) =>
+      `${line.line}:${line.kind}:${line.amountVnd.toString()}:${line.reason}`;
+    const before = saved.map(keyOf).sort();
+    const after = next.lines.map((line) => keyOf({ ...line, reason: next.reason })).sort();
+    if (before.length === after.length && before.every((key, index) => key === after[index]))
+      return;
+    await tx.priceAdjustment.deleteMany({ where });
+    await tx.priceAdjustment.createMany({
+      data: next.lines.map((line) => ({
+        ...line,
+        contractId,
+        reason: next.reason,
+        createdById: actorId,
+      })),
+    });
+  }
+
+  /** The deposit taken at handover, corrected; one forgotten then (0) is taken now. */
+  private async correctDeposit(
+    tx: Prisma.TransactionClient,
+    actorId: string,
+    contractId: string,
+    deposit: UpdateContractRequest['deposit'],
+  ): Promise<void> {
+    const where = { contractId, kind: 'RECEIVED' as const };
+    const { count } = await tx.depositMovement.updateMany({
+      where,
+      data: { amountVnd: deposit.amountVnd, method: deposit.method },
+    });
+    if (count === 0 && deposit.amountVnd > 0) {
+      await tx.depositMovement.create({
+        data: {
+          ...where,
+          amountVnd: deposit.amountVnd,
+          method: deposit.method,
+          byId: actorId,
+          at: this.clock.now(),
+        },
+      });
+    }
+  }
+
+  /** One contract as the api answers it, read inside the caller's transaction. */
+  async read(db: Prisma.TransactionClient, id: string): Promise<Contract> {
     const row = await db.contract.findUnique({ where: { id }, include: CONTRACT_INCLUDE });
     if (!row) throw notFound('No such contract.');
-    const kinds = await photoKindsByContract(db, [id]);
-    return toContract(row, kinds.get(id) ?? [], this.clock.now());
+    const kinds = await contractPhotoKinds(db, [row]);
+    return toContract(row, kinds.get(id) ?? NO_PHOTOS, this.clock.now());
   }
 
   /** Every rider must be one of the guest's; returns the ones short of the model's licence. */
@@ -366,16 +482,7 @@ export class ContractsService {
     driverIds: readonly string[],
     required: Parameters<typeof licenseCovers>[1],
   ): Promise<CheckedRiders> {
-    const drivers = await tx.driver.findMany({
-      where: { id: { in: [...driverIds] }, customerId },
-      select: { id: true, licenseClass: true },
-    });
-    if (drivers.length !== driverIds.length) throw driversNotOfCustomer();
-    return {
-      lackingIds: drivers
-        .filter((driver) => !licenseCovers(driver.licenseClass, required))
-        .map((driver) => driver.id),
-    };
+    return { lackingIds: await ridersLacking(tx, customerId, driverIds, required) };
   }
 
   private async findByRequestId(requestId: string): Promise<Contract | null> {

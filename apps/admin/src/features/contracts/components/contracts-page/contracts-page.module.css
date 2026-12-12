@@ -87,3 +87,34 @@
     transform: translateY(calc(var(--space-2) * -1));
   }
 }
+
+.tabs {
+  display: flex;
+  gap: var(--space-4);
+  justify-self: start;
+  padding: var(--space-4);
+  border-radius: var(--radius-control);
+  background: var(--color-well);
+}
+
+.tab {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--size-control);
+  padding: 0 var(--space-16);
+  border-radius: var(--radius-control);
+  color: var(--color-muted);
+  font-weight: var(--font-weight-semibold);
+  text-decoration: none;
+}
+
+.tab[aria-current='page'] {
+  background: var(--color-surface-glass-thick);
+  box-shadow: var(--shadow-drop);
+  color: inherit;
+}
+
+.tab:focus-visible {
+  outline: var(--size-focus-ring) solid var(--accent-line);
+  outline-offset: var(--size-focus-ring);
+}

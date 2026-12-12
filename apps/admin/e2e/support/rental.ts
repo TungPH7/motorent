@@ -7,9 +7,21 @@ const DAY_MS = 86_400_000;
 const PLATE_DIGITS = 100_000;
 export const HOTEL = 'Khách sạn Biển Xanh, Sơn Trà, Đà Nẵng';
 
-/** Both browsers share one database that outlives the run: every name and plate is the run's own. */
+/** Letters of the random part of a run id. */
+const RUN_SUFFIX_LENGTH = 2;
+/** Short browser names keep a run id inside the shortest field it goes in (paper numbers, 20). */
+const BROWSER_TAGS: Record<string, string> = { chromium: 'cr', webkit: 'wk', firefox: 'ff' };
+
+/**
+ * Both browsers share one database that outlives the run: every name and plate is the run's own.
+ * Tests run side by side and may start in the same millisecond, so a random part tells them apart.
+ */
 export function runId(browserName: string): string {
-  return `${browserName}-${Date.now().toString(36)}`;
+  const suffix = Math.random()
+    .toString(36)
+    .slice(2, 2 + RUN_SUFFIX_LENGTH);
+  const tag = BROWSER_TAGS[browserName] ?? browserName.slice(0, 2);
+  return `${tag}-${Date.now().toString(36)}${suffix}`;
 }
 
 /** The shop's calendar day `days` from today, `YYYY-MM-DD` (Da Nang has no daylight saving). */
@@ -33,10 +45,9 @@ export async function addBike(
   page: Page,
   run: string,
   series: string,
-): Promise<{ modelName: string; modelPath: string }> {
+): Promise<{ modelName: string; modelPath: string; locationName: string; plate: string }> {
   const locationName = `Cơ sở ${run}`;
   const modelName = `Lead ${run}`;
-  const digits = String(Date.now() % PLATE_DIGITS).padStart(5, '0');
 
   await page.goto('/settings/locations');
   await page.getByLabel('Tên cơ sở', { exact: true }).fill(locationName);
@@ -56,21 +67,29 @@ export async function addBike(
   await expect(page).toHaveURL(/\/fleet$/);
   const modelPath =
     (await page.getByRole('link', { name: modelName, exact: true }).getAttribute('href')) ?? '';
+  const plate = await addVehicle(page, { modelName, locationName, series });
+  return { modelName, modelPath, locationName, plate };
+}
 
+/** One more vehicle of a model at a location, with a plate of its own; returns the plate. */
+export async function addVehicle(
+  page: Page,
+  bike: { modelName: string; locationName: string; series: string },
+): Promise<string> {
+  const digits = String(Date.now() % PLATE_DIGITS).padStart(5, '0');
+  const plate = `${bike.series} ${digits.slice(0, 3)}.${digits.slice(3)}`;
   // Straight to the form: the fleet list holds every earlier run's bikes and only grows.
   await page.goto('/fleet/vehicles/new');
-  await page
-    .getByLabel('Biển số', { exact: true })
-    .fill(`${series} ${digits.slice(0, 3)}.${digits.slice(3)}`);
-  await page.getByLabel('Dòng xe', { exact: true }).selectOption({ label: modelName });
+  await page.getByLabel('Biển số', { exact: true }).fill(plate);
+  await page.getByLabel('Dòng xe', { exact: true }).selectOption({ label: bike.modelName });
   const location = page.getByLabel('Cơ sở', { exact: true });
-  if ((await location.count()) > 0) await location.selectOption({ label: locationName });
+  if ((await location.count()) > 0) await location.selectOption({ label: bike.locationName });
   await page.getByLabel('Màu', { exact: true }).fill('Trắng');
   await page.getByLabel('Ngày mua', { exact: true }).fill('2026-11-02');
   await page.getByLabel('Số km hiện tại', { exact: true }).fill('1200');
   await page.getByRole('button', { name: 'Lưu' }).click();
   await expect(page).toHaveURL(/\/fleet$/);
-  return { modelName, modelPath };
+  return plate.toUpperCase();
 }
 
 /** A staff account of the run's own, made by the signed-in owner. */
@@ -128,4 +147,60 @@ export async function photoFile(page: Page) {
     { width: PHOTO_WIDTH, height: PHOTO_HEIGHT },
   );
   return { name: 'photo.jpg', mimeType: 'image/jpeg', buffer: Buffer.from(base64, 'base64') };
+}
+
+/** A time as the shop's time fields take it: `YYYY-MM-DDTHH:mm` in Da Nang. */
+export function shopInput(at: Date): string {
+  const parts = new Intl.DateTimeFormat('en-CA', {
+    timeZone: SHOP_TIME_ZONE,
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+    hour: '2-digit',
+    minute: '2-digit',
+    hourCycle: 'h23',
+  }).formatToParts(at);
+  const part = (type: Intl.DateTimeFormatPartTypes) =>
+    parts.find((item) => item.type === type)?.value ?? '';
+  return `${part('year')}-${part('month')}-${part('day')}T${part('hour')}:${part('minute')}`;
+}
+
+/**
+ * Enters a contract from the paper for a new guest who rides without a licence (the undertaking
+ * ticked), on the bike with `plate`, at the listed price; ends on the contract page.
+ */
+export async function makeContract(
+  page: Page,
+  contract: {
+    guest: string;
+    phone: string;
+    paperNumber: string;
+    plate: string;
+    pickupAt: string;
+    returnAt: string;
+  },
+) {
+  await page.goto('/contracts/new');
+  await expect(page.getByRole('heading', { name: 'Lập hợp đồng' })).toBeVisible();
+  await page.getByLabel('Số hợp đồng', { exact: true }).fill(contract.paperNumber);
+  await addGuest(page, contract.guest, contract.phone);
+  await page.getByLabel('Giấy tờ', { exact: true }).selectOption({ label: 'Hộ chiếu' });
+  await page.getByLabel('Số giấy tờ', { exact: true }).fill(`E${Date.now()}`);
+  await page.getByRole('button', { name: 'Lưu giấy tờ' }).click();
+  await expect(page.getByRole('button', { name: 'Lưu giấy tờ' })).toHaveCount(0);
+  await page.getByRole('button', { name: 'Khách tự lái' }).click();
+  await page.getByRole('button', { name: 'Lưu người lái' }).click();
+  await expect(
+    page.getByRole('checkbox', { name: new RegExp(escapeRegExp(contract.guest)) }),
+  ).toBeChecked();
+  const vehicle = page.getByLabel('Xe', { exact: true });
+  const value = await vehicle.locator('option', { hasText: contract.plate }).getAttribute('value');
+  await vehicle.selectOption(value ?? '');
+  await page.getByLabel('Giờ nhận', { exact: true }).fill(contract.pickupAt);
+  await page.getByLabel('Giờ trả dự kiến', { exact: true }).fill(contract.returnAt);
+  await page.getByRole('checkbox', { name: 'Khách đã ký cam kết tự chịu trách nhiệm' }).check();
+  await expect(page.getByLabel('Tiền cọc', { exact: true })).toHaveValue('2.000.000');
+  await page.getByRole('button', { name: 'Lưu hợp đồng' }).click();
+  await expect(page).toHaveURL(/\/contracts\/[^/]+$/);
+  await expect(page.getByRole('heading', { name: contract.guest })).toBeVisible();
 }

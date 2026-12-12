@@ -19,6 +19,7 @@ export const photosApi = {
   upload: (photo: QueuedPhoto, timeoutMs = PHOTO_UPLOAD_TIMEOUT_MS): Promise<Photo> => {
     const form = new FormData();
     form.set('clientId', photo.clientId);
+    form.set('ownerType', photo.ownerType);
     form.set('kind', photo.kind);
     form.set('ownerId', photo.ownerId);
     form.set('takenAt', photo.takenAt ?? '');

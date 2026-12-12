@@ -1,4 +1,9 @@
-import { Prisma, type HoldStatus, type TechnicalStatus } from '../generated/prisma/client';
+import {
+  Prisma,
+  type ContractStatus,
+  type HoldStatus,
+  type TechnicalStatus,
+} from '../generated/prisma/client';
 
 interface ActiveFlag {
   isActive: boolean;
@@ -75,6 +80,21 @@ export async function lockHold(
 ): Promise<{ status: HoldStatus } | null> {
   const rows = await tx.$queryRaw<{ status: HoldStatus }[]>(
     Prisma.sql`SELECT status FROM holds WHERE id = ${holdId} FOR UPDATE`,
+  );
+  const row = rows[0];
+  return row ? { status: row.status } : null;
+}
+
+/**
+ * Locks a contract before an addendum or its return, so two of them never interleave. Taken before
+ * any bike lock: nothing locks a bike and then a contract, so the order never deadlocks.
+ */
+export async function lockContract(
+  tx: Prisma.TransactionClient,
+  contractId: string,
+): Promise<{ status: ContractStatus } | null> {
+  const rows = await tx.$queryRaw<{ status: ContractStatus }[]>(
+    Prisma.sql`SELECT status FROM contracts WHERE id = ${contractId} FOR UPDATE`,
   );
   const row = rows[0];
   return row ? { status: row.status } : null;

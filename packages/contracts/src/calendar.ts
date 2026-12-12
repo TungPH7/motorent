@@ -25,7 +25,10 @@ export const calendarVehicleSchema = z.object({
 });
 export type CalendarVehicle = z.infer<typeof calendarVehicleSchema>;
 
-/** What occupies a bike for a while: a hold, or a rental under way. */
+/**
+ * What occupies a bike for a while: a hold, or one bike's part of a rental (its pick-up and return
+ * are that part's start and end).
+ */
 export const calendarEntrySchema = z.discriminatedUnion('kind', [
   z.object({
     kind: z.literal('HOLD'),
@@ -43,10 +46,14 @@ export const calendarEntrySchema = z.discriminatedUnion('kind', [
     customerName: z.string(),
     pickupAt: timestampSchema,
     returnAt: timestampSchema,
-    /** Past its return time and not returned yet. */
+    /** Past its return time and not returned yet; only the last segment of a rental. */
     overdue: z.boolean(),
     /** Some required photos are not on the server yet. */
     missingPhotos: z.boolean(),
+    /** The bike is back: the rental is shown up to its real return. */
+    returned: z.boolean(),
+    /** Which bike of the rental, from 0: a swap starts the next segment on the new bike. */
+    segment: z.int().min(0),
   }),
 ]);
 export type CalendarEntry = z.infer<typeof calendarEntrySchema>;

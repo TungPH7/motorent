@@ -1,4 +1,5 @@
 import {
+  PAYMENT_CATEGORIES,
   PAYMENT_METHODS,
   recordPaymentRequestSchema,
   type Contract,
@@ -6,6 +7,7 @@ import {
 } from '@motorent/contracts/contracts';
 import { MAX_VND } from '@motorent/contracts/money';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { useEffect } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
 import { z } from 'zod';
 import { useToast } from '~/components/ui/toast/use-toast';
@@ -18,6 +20,9 @@ import { contractsApi } from '../../api/contracts-api';
 import { putContract } from '../../model/contracts-query';
 
 export interface PaymentFormValues {
+  category: RecordPaymentRequest['category'];
+  /** Money given back, or a mistyped payment taken back: sent as a negative amount with a reason. */
+  giveBack: boolean;
   amountVnd: number | null;
   method: RecordPaymentRequest['method'];
   foreignOn: boolean;
@@ -27,6 +32,8 @@ export interface PaymentFormValues {
 }
 
 const EMPTY: PaymentFormValues = {
+  category: 'RENT',
+  giveBack: false,
   amountVnd: null,
   method: 'CASH',
   foreignOn: false,
@@ -37,6 +44,8 @@ const EMPTY: PaymentFormValues = {
 
 const paymentFormSchema = z
   .object({
+    category: z.enum(PAYMENT_CATEGORIES),
+    giveBack: z.boolean(),
     amountVnd: z.number().int().min(1).max(MAX_VND),
     method: z.enum(PAYMENT_METHODS),
     foreignOn: z.boolean(),
@@ -45,7 +54,10 @@ const paymentFormSchema = z
     note: z.string(),
   })
   .superRefine((values, ctx) => {
-    if (!values.foreignOn) return;
+    if (values.giveBack && values.note.trim() === '') {
+      ctx.addIssue({ code: 'custom', path: ['note'], params: { key: 'reasonRequired' } });
+    }
+    if (!values.foreignOn || values.giveBack) return;
     if (!/^[A-Z]{3}$/.test(values.foreignCurrency.trim().toUpperCase())) {
       ctx.addIssue({ code: 'custom', path: ['foreignCurrency'], params: { key: 'currencyCode' } });
     }
@@ -53,13 +65,17 @@ const paymentFormSchema = z
       ctx.addIssue({ code: 'custom', path: ['foreignAmount'], params: { key: 'required' } });
     }
   })
-  .transform((values) => ({
-    category: 'RENT' as const,
-    amountVnd: values.amountVnd,
+  .transform((values): RecordPaymentRequest => ({
+    category: values.category,
+    amountVnd: values.giveBack ? -values.amountVnd : values.amountVnd,
     method: values.method,
-    foreignCash: values.foreignOn
-      ? { currency: values.foreignCurrency.trim().toUpperCase(), amount: values.foreignAmount ?? 0 }
-      : null,
+    foreignCash:
+      values.foreignOn && !values.giveBack
+        ? {
+            currency: values.foreignCurrency.trim().toUpperCase(),
+            amount: values.foreignAmount ?? 0,
+          }
+        : null,
     note: values.note,
   }))
   .pipe(recordPaymentRequestSchema);
@@ -70,8 +86,11 @@ const FORM_FIELD_OF: Record<string, string> = {
   'foreignCash.amount': 'foreignAmount',
 };
 
-/** A later payment of rent, such as the next 30-day period (§6.3.2). */
-export function usePaymentDialog(contract: Contract, onDone: () => void) {
+/**
+ * A later payment, such as the next 30-day period (§6.3.2), filled in with the rent owing; or money
+ * given back, or a mistyped payment taken back, as a negative amount with its reason (§6.3.4).
+ */
+export function usePaymentDialog(contract: Contract, open: boolean, onDone: () => void) {
   const t = useDynamicTranslations();
   const toast = useToast();
   const queryClient = useQueryClient();
@@ -82,7 +101,15 @@ export function usePaymentDialog(contract: Contract, onDone: () => void) {
     ),
     defaultValues: EMPTY,
   });
-  const foreignOn = useWatch({ control: form.control, name: 'foreignOn' });
+  const [foreignOn, giveBack] = useWatch({
+    control: form.control,
+    name: ['foreignOn', 'giveBack'],
+  });
+  const owing = contract.rentOwingVnd;
+  // Each time the dialog opens it starts afresh, with the rent owing as the amount.
+  useEffect(() => {
+    if (open) form.reset({ ...EMPTY, amountVnd: owing > 0 ? owing : null });
+  }, [open, owing, form]);
   const mutation = useMutation({
     mutationFn: (body: RecordPaymentRequest) => contractsApi.recordPayment(contract.id, body),
   });
@@ -98,5 +125,5 @@ export function usePaymentDialog(contract: Contract, onDone: () => void) {
       }
     }
   });
-  return { form, foreignOn, onSubmit, isSubmitting: mutation.isPending };
+  return { form, foreignOn, giveBack, onSubmit, isSubmitting: mutation.isPending };
 }

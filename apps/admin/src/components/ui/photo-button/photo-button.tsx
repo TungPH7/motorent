@@ -1,4 +1,4 @@
-import type { PhotoKind } from '@motorent/contracts/photos';
+import type { PhotoKind, PhotoOwnerType } from '@motorent/contracts/photos';
 import { Camera } from 'lucide-react';
 import { useTranslations } from 'use-intl';
 import styles from './photo-button.module.css';
@@ -6,15 +6,17 @@ import { usePhotoButton } from './use-photo-button';
 
 export interface PhotoButtonProps {
   kind: PhotoKind;
+  /** The occasion the photo is taken at; with `ownerId`, the record it is filed under. */
+  ownerType: PhotoOwnerType;
   ownerId: string;
   /** What to photograph, e.g. "Đồng hồ km"; also the input's name for screen readers. */
   label: string;
 }
 
 /** Opens the back camera (a file picker on a laptop) and queues the photo for its record. */
-export function PhotoButton({ kind, ownerId, label }: PhotoButtonProps) {
+export function PhotoButton({ kind, ownerType, ownerId, label }: PhotoButtonProps) {
   const t = useTranslations('photos');
-  const { busy, onChange } = usePhotoButton(kind, ownerId);
+  const { busy, onChange } = usePhotoButton(kind, ownerType, ownerId);
   return (
     <label className={styles.button} aria-busy={busy || undefined}>
       <input

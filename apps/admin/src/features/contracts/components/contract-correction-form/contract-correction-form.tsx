@@ -1,7 +1,14 @@
-import { FUEL_PERCENT_MAX, MAX_ITEMS_GIVEN, type Contract } from '@motorent/contracts/contracts';
+import {
+  FUEL_PERCENT_MAX,
+  MAX_ITEMS_GIVEN,
+  PAYMENT_METHODS,
+  type Contract,
+} from '@motorent/contracts/contracts';
 import { Controller } from 'react-hook-form';
 import { useTranslations } from 'use-intl';
 import { Button } from '~/components/ui/button/button';
+import { MoneyField } from '~/components/ui/money-field/money-field';
+import { SelectField } from '~/components/ui/select-field/select-field';
 import { NumberField } from '~/components/ui/number-field/number-field';
 import { SliderField } from '~/components/ui/slider-field/slider-field';
 import { SwitchField } from '~/components/ui/switch-field/switch-field';
@@ -124,6 +131,69 @@ export function ContractCorrectionForm({ contract, onDone }: ContractCorrectionF
         />
       </div>
       <SwitchField label={t('contracts.registrationCopy')} {...form.register('registrationCopy')} />
+      <h3 className={styles.subtitle}>{t('contracts.page.correctionMoney')}</h3>
+      <div className={styles.fields}>
+        <Controller
+          control={form.control}
+          name="paperRentVnd"
+          render={({ field, fieldState }) => (
+            <MoneyField
+              label={t('contracts.paperRent')}
+              name={field.name}
+              ref={field.ref}
+              onBlur={field.onBlur}
+              value={field.value}
+              onChange={field.onChange}
+              error={fieldState.error?.message}
+            />
+          )}
+        />
+        {contract.delivery && (
+          <Controller
+            control={form.control}
+            name="paperDeliveryFeeVnd"
+            render={({ field, fieldState }) => (
+              <MoneyField
+                label={t('contracts.paperDeliveryFee')}
+                name={field.name}
+                ref={field.ref}
+                onBlur={field.onBlur}
+                value={field.value}
+                onChange={field.onChange}
+                error={fieldState.error?.message}
+              />
+            )}
+          />
+        )}
+        <Controller
+          control={form.control}
+          name="depositVnd"
+          render={({ field, fieldState }) => (
+            <MoneyField
+              label={t('contracts.deposit')}
+              name={field.name}
+              ref={field.ref}
+              onBlur={field.onBlur}
+              value={field.value}
+              onChange={field.onChange}
+              error={fieldState.error?.message}
+            />
+          )}
+        />
+        <SelectField label={t('contracts.depositMethod')} {...form.register('depositMethod')}>
+          {PAYMENT_METHODS.map((method) => (
+            <option key={method} value={method}>
+              {t(`contracts.methods.${method}`)}
+            </option>
+          ))}
+        </SelectField>
+      </div>
+      <TextField
+        label={t('contracts.page.correctionReason')}
+        autoComplete="off"
+        error={errors.adjustmentReason?.message}
+        {...form.register('adjustmentReason')}
+      />
       <TextField
         label={t('contracts.note')}
         autoComplete="off"

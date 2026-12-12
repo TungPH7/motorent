@@ -1,0 +1,78 @@
+.money {
+  display: grid;
+  gap: var(--space-8);
+  margin: 0;
+}
+
+.line {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-12);
+  margin: 0;
+}
+
+.line dd {
+  margin: 0;
+  font-weight: var(--font-weight-semibold);
+  font-variant-numeric: tabular-nums;
+}
+
+.owing,
+.held {
+  margin: var(--space-8) 0 0;
+  font-weight: var(--font-weight-semibold);
+  font-variant-numeric: tabular-nums;
+}
+
+.owing {
+  color: var(--color-warn);
+}
+
+.adjustments {
+  display: grid;
+  gap: var(--space-4);
+  margin: var(--space-12) 0 0;
+  padding: var(--space-10) var(--space-14);
+  border-radius: var(--radius-inner);
+  background: var(--color-well);
+  list-style: none;
+  font-weight: var(--font-weight-semibold);
+}
+
+.reason {
+  font-weight: var(--font-weight-regular);
+}
+
+.subtitle {
+  margin: var(--space-16) 0 var(--space-8);
+  font-size: var(--font-size-md);
+}
+
+.rows {
+  display: grid;
+  gap: var(--space-8);
+  margin: 0 0 var(--space-16);
+  padding: 0;
+  list-style: none;
+}
+
+.row {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.rowMain {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-12);
+}
+
+.rowMain strong {
+  font-variant-numeric: tabular-nums;
+}
+
+.meta {
+  margin: 0;
+  color: var(--color-faint);
+  font-size: var(--font-size-sm);
+}

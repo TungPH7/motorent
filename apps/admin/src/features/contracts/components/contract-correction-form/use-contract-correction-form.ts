@@ -1,7 +1,9 @@
 import {
   licenseCovers,
+  PAYMENT_METHODS,
   updateContractRequestSchema,
   type Contract,
+  type PaymentMethod,
   type UpdateContractRequest,
 } from '@motorent/contracts/contracts';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
@@ -14,11 +16,19 @@ import { useCustomer } from '~/lib/customers/customers-query';
 import { applyServerErrors } from '~/lib/forms/apply-server-errors';
 import { formResolver } from '~/lib/forms/form-resolver';
 import { renameFieldErrors } from '~/lib/forms/rename-field-errors';
+import { ApiError } from '~/lib/http/api-error';
 import { errorMessage } from '~/lib/http/error-message';
 import { contractsApi } from '../../api/contracts-api';
-import { putContract } from '../../model/contracts-query';
+import { contractDetailKey, putContract } from '../../model/contracts-query';
 
 export interface CorrectionFormValues {
+  /** When the contract shown was last changed: the api refuses a correction of an older one. */
+  updatedAt: string;
+  paperRentVnd: number | null;
+  paperDeliveryFeeVnd: number | null;
+  adjustmentReason: string;
+  depositVnd: number | null;
+  depositMethod: PaymentMethod;
   paperNumber: string;
   driverIds: string[];
   helmets: number | null;
@@ -32,6 +42,12 @@ export interface CorrectionFormValues {
 
 const correctionFormSchema = z
   .object({
+    updatedAt: z.string(),
+    paperRentVnd: z.number(),
+    paperDeliveryFeeVnd: z.number(),
+    adjustmentReason: z.string(),
+    depositVnd: z.number(),
+    depositMethod: z.enum(PAYMENT_METHODS),
     paperNumber: z.string(),
     driverIds: z.array(z.string()),
     helmets: z.number(),
@@ -43,6 +59,11 @@ const correctionFormSchema = z
     unlicensedAcknowledged: z.boolean(),
   })
   .transform((values) => ({
+    updatedAt: values.updatedAt,
+    paperRentVnd: values.paperRentVnd,
+    paperDeliveryFeeVnd: values.paperDeliveryFeeVnd,
+    adjustmentReason: values.adjustmentReason,
+    deposit: { amountVnd: values.depositVnd, method: values.depositMethod },
     paperNumber: values.paperNumber,
     driverIds: values.driverIds,
     itemsGiven: {
@@ -59,6 +80,8 @@ const correctionFormSchema = z
 
 /** The api's names of the fields that the form names otherwise. */
 const FORM_FIELD_OF: Record<string, keyof CorrectionFormValues> = {
+  'deposit.amountVnd': 'depositVnd',
+  'deposit.method': 'depositMethod',
   'itemsGiven.helmets': 'helmets',
   'itemsGiven.raincoats': 'raincoats',
 };
@@ -73,6 +96,12 @@ export function useContractCorrectionForm(contract: Contract, onDone: () => void
   const queryClient = useQueryClient();
   const customer = useCustomer(contract.customer.id);
   const [initial] = useState<CorrectionFormValues>(() => ({
+    updatedAt: contract.updatedAt,
+    paperRentVnd: contract.paperRentVnd,
+    paperDeliveryFeeVnd: contract.paperDeliveryFeeVnd,
+    adjustmentReason: contract.adjustmentReason,
+    depositVnd: contract.deposit.amountVnd,
+    depositMethod: contract.deposit.method,
     paperNumber: contract.paperNumber,
     driverIds: contract.drivers.map((driver) => driver.id),
     helmets: contract.itemsGiven.helmets,
@@ -113,6 +142,11 @@ export function useContractCorrectionForm(contract: Contract, onDone: () => void
     } catch (error) {
       if (!applyServerErrors(form, renameFieldErrors(error, FORM_FIELD_OF), t)) {
         toast.show(errorMessage(t, error), 'error');
+      }
+      // Changed elsewhere since the form opened: read it again, and correct from there.
+      if (error instanceof ApiError && error.code === 'CONTRACT_CHANGED') {
+        await queryClient.invalidateQueries({ queryKey: contractDetailKey(contract.id) });
+        onDone();
       }
     }
   });
