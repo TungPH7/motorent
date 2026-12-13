@@ -1,0 +1,79 @@
+import { z } from 'zod';
+import { modelAvailabilitySchema } from './availability.js';
+import { chatAppSchema } from './chat.js';
+import { timestampSchema } from './dates.js';
+import { licenseClassSchema, vehicleTypeSchema } from './fleet.js';
+import type { SiteLocale } from './locales.js';
+import { vndSchema } from './money.js';
+import { deliveryRuleSchema, openingHoursSchema } from './settings.js';
+import { slugSchema } from './slug.js';
+
+/** Currencies a price is shown in, next to VND, as an estimate (spec §6.6.5). */
+export const RATE_CURRENCIES = ['USD', 'EUR', 'KRW', 'JPY', 'CNY'] as const;
+export type RateCurrency = (typeof RATE_CURRENCIES)[number];
+
+/** Each language's estimate currency; Vietnamese shows VND alone. */
+export const ESTIMATE_CURRENCY: Record<SiteLocale, RateCurrency | null> = {
+  en: 'USD',
+  fr: 'EUR',
+  ko: 'KRW',
+  ja: 'JPY',
+  zh: 'CNY',
+  vi: null,
+};
+
+export const ratesSchema = z.object({
+  base: z.literal('VND'),
+  /** How much of each currency one dong buys. */
+  perVnd: z.record(z.enum(RATE_CURRENCIES), z.number().positive()),
+  fetchedAt: timestampSchema,
+});
+export type Rates = z.infer<typeof ratesSchema>;
+
+/** An app the owner switched on, and how to reach the shop there. */
+export const publicChatChannelSchema = z.object({ app: chatAppSchema, handle: z.string() });
+export type PublicChatChannel = z.infer<typeof publicChatChannelSchema>;
+
+/** Everything the site shows of the shop; nothing about guests, staff or money taken. */
+export const publicSiteSchema = z.object({
+  shopName: z.string(),
+  shortName: z.string(),
+  phone: z.string(),
+  address: z.string(),
+  email: z.string(),
+  openingHours: openingHoursSchema.nullable(),
+  delivery: deliveryRuleSchema,
+  chatChannels: z.array(publicChatChannelSchema),
+  wechatQrUrl: z.url().nullable(),
+  /** null until the first rates arrive. */
+  rates: ratesSchema.nullable(),
+});
+export type PublicSite = z.infer<typeof publicSiteSchema>;
+
+const specSchema = z.int().nullable();
+
+/** A model as the site lists it: specs, prices, photos and today's status; no plates, no ids. */
+export const publicBikeModelSchema = z.object({
+  slug: slugSchema,
+  name: z.string(),
+  type: vehicleTypeSchema,
+  licenseClass: licenseClassSchema,
+  engineCc: specSchema,
+  motorWatts: specSchema,
+  topSpeedKmh: specSchema,
+  storageLiters: specSchema,
+  seatHeightMm: specSchema,
+  weightKg: specSchema,
+  rangeKm: specSchema,
+  dayVnd: vndSchema,
+  weekVnd: vndSchema,
+  monthVnd: vndSchema,
+  hourVnd: vndSchema,
+  depositVnd: vndSchema,
+  photos: z.array(z.object({ url: z.url() })),
+  availability: modelAvailabilitySchema,
+});
+export type PublicBikeModel = z.infer<typeof publicBikeModelSchema>;
+
+export const publicBikeModelListSchema = z.object({ data: z.array(publicBikeModelSchema) });
+export type PublicBikeModelList = z.infer<typeof publicBikeModelListSchema>;
