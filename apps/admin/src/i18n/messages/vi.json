@@ -567,7 +567,8 @@
       "DRIVER_LICENSE": "Bằng lái hoặc IDP",
       "BIKE_MODEL": "Ảnh dòng xe",
       "DAMAGE": "Ảnh hư hỏng",
-      "MESSAGE": "Ảnh tin nhắn với khách"
+      "MESSAGE": "Ảnh tin nhắn với khách",
+      "WECHAT_QR": "Mã QR WeChat"
     },
     "viewTitle": "{kind}, ảnh {n}",
     "open": "Mở ảnh {n}",
@@ -578,7 +579,8 @@
       "SWAP_NEW": "Ảnh xe giao mới",
       "EXTENSION": "Ảnh tin nhắn gia hạn",
       "DRIVER": "Ảnh bằng lái",
-      "BIKE_MODEL": "Ảnh dòng xe"
+      "BIKE_MODEL": "Ảnh dòng xe",
+      "SHOP": "Tiệm"
     }
   },
   "contracts": {

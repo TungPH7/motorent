@@ -213,6 +213,9 @@ model ShopSettings {
   openingHours        Json?    @map("opening_hours")
   deliveryFreeMeters  Int      @map("delivery_free_meters")
   deliveryFeePerKmVnd Int      @map("delivery_fee_per_km_vnd")
+  /// Every chat app with its handle and switch; null until the owner saves them.
+  chatChannels        Json?    @map("chat_channels")
+  googleReviewUrl     String   @default("") @map("google_review_url")
   updatedAt           DateTime @updatedAt @map("updated_at")
 
   @@map("shop_settings")
@@ -534,6 +537,7 @@ enum PhotoKind {
   BIKE_MODEL
   DAMAGE
   MESSAGE
+  WECHAT_QR
 }
 
 enum PhotoOwnerType {
@@ -544,6 +548,7 @@ enum PhotoOwnerType {
   EXTENSION
   DRIVER
   BIKE_MODEL
+  SHOP
 }
 
 /// A photo in S3; never changed or removed (§6.3.1). Only model photos can be hidden.

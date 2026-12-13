@@ -1,9 +1,12 @@
 import { Injectable } from '@nestjs/common';
+import { CHAT_APPS, chatAppSchema, type ChatChannel } from '@motorent/contracts/chat';
 import {
   openingHoursSchema,
   type ShopSettings,
+  type UpdateChatSettingsRequest,
   type UpdateShopSettingsRequest,
 } from '@motorent/contracts/settings';
+import { z } from 'zod';
 import { isUniqueViolation } from '../../common/errors/http-errors';
 import { PrismaService } from '../../database/prisma.service';
 import { Prisma, type ShopSettings as ShopSettingsRow } from '../../generated/prisma/client';
@@ -11,6 +14,18 @@ import { AuditService } from '../audit/audit.service';
 import { DEFAULT_DELIVERY_RULE, SHOP_SETTINGS_ID } from './settings.defaults';
 
 type Db = Prisma.TransactionClient | PrismaService;
+
+const storedChannelsSchema = z
+  .array(z.object({ app: chatAppSchema, handle: z.string(), enabled: z.boolean() }))
+  .nullable();
+
+/** Every app in order: one never saved (or added since) starts switched off. */
+function toChatChannels(stored: Prisma.JsonValue): ChatChannel[] {
+  const channels = storedChannelsSchema.parse(stored) ?? [];
+  return CHAT_APPS.map(
+    (app) => channels.find((channel) => channel.app === app) ?? { app, handle: '', enabled: false },
+  );
+}
 
 export function toShopSettings(row: ShopSettingsRow): ShopSettings {
   return {
@@ -25,6 +40,8 @@ export function toShopSettings(row: ShopSettingsRow): ShopSettings {
       freeDistanceMeters: row.deliveryFreeMeters,
       feePerKmVnd: row.deliveryFeePerKmVnd,
     },
+    chatChannels: toChatChannels(row.chatChannels),
+    googleReviewUrl: row.googleReviewUrl,
   };
 }
 
@@ -60,21 +77,30 @@ export class SettingsService {
   }
 
   update(actorId: string, input: UpdateShopSettingsRequest): Promise<ShopSettings> {
+    return this.save(actorId, {
+      shopName: input.shopName,
+      shortName: input.shortName,
+      phone: input.phone,
+      address: input.address,
+      email: input.email,
+      openingHours: input.openingHours ?? Prisma.DbNull,
+      deliveryFreeMeters: input.delivery.freeDistanceMeters,
+      deliveryFeePerKmVnd: input.delivery.feePerKmVnd,
+    });
+  }
+
+  /** The chat section (ADM-SET05): handles come normalised from the request schema. */
+  updateChat(actorId: string, input: UpdateChatSettingsRequest): Promise<ShopSettings> {
+    return this.save(actorId, {
+      chatChannels: input.chatChannels,
+      googleReviewUrl: input.googleReviewUrl,
+    });
+  }
+
+  private save(actorId: string, data: Prisma.ShopSettingsUpdateInput): Promise<ShopSettings> {
     return this.prisma.$transaction(async (tx) => {
       const before = toShopSettings(await ensureRow(tx));
-      const row = await tx.shopSettings.update({
-        where: { id: SHOP_SETTINGS_ID },
-        data: {
-          shopName: input.shopName,
-          shortName: input.shortName,
-          phone: input.phone,
-          address: input.address,
-          email: input.email,
-          openingHours: input.openingHours ?? Prisma.DbNull,
-          deliveryFreeMeters: input.delivery.freeDistanceMeters,
-          deliveryFeePerKmVnd: input.delivery.feePerKmVnd,
-        },
-      });
+      const row = await tx.shopSettings.update({ where: { id: SHOP_SETTINGS_ID }, data });
       const after = toShopSettings(row);
       await this.audit.record(tx, {
         actorId,

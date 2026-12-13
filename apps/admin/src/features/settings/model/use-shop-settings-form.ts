@@ -33,8 +33,17 @@ export type ShopSettingsForm = UseFormReturn<
   UpdateShopSettingsRequest
 >;
 
+/** The fields PUT /settings takes; the chat settings have their own section and route. */
 export function toFormValues(settings: ShopSettings): ShopSettingsFormValues {
-  return { ...settings, openingHours: settings.openingHours ?? defaultOpeningHours() };
+  return {
+    shopName: settings.shopName,
+    shortName: settings.shortName,
+    phone: settings.phone,
+    address: settings.address,
+    email: settings.email,
+    openingHours: settings.openingHours ?? defaultOpeningHours(),
+    delivery: settings.delivery,
+  };
 }
 
 /** ADM-SET01: one form over the three cards; saving sends every setting (PUT /settings). */

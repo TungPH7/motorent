@@ -15,6 +15,7 @@ export const PHOTO_KINDS = [
   'BIKE_MODEL',
   'DAMAGE',
   'MESSAGE',
+  'WECHAT_QR',
 ] as const;
 export type PhotoKind = (typeof PHOTO_KINDS)[number];
 export const photoKindSchema = z.enum(PHOTO_KINDS);
@@ -31,9 +32,13 @@ export const PHOTO_OWNER_TYPES = [
   'EXTENSION',
   'DRIVER',
   'BIKE_MODEL',
+  'SHOP',
 ] as const;
 export type PhotoOwnerType = (typeof PHOTO_OWNER_TYPES)[number];
 export const photoOwnerTypeSchema = z.enum(PHOTO_OWNER_TYPES);
+
+/** The shop's own photos (its WeChat QR code) are filed under this one owner id. */
+export const SHOP_PHOTO_OWNER_ID = 'shop';
 
 /** The photos a handover needs: its pages, the ID document, four sides of the bike, the odometer. */
 const HANDOVER_PHOTO_KINDS = [
@@ -63,6 +68,7 @@ export const PHOTO_KINDS_BY_OWNER: Record<PhotoOwnerType, readonly PhotoKind[]> 
   EXTENSION: ['MESSAGE'],
   DRIVER: ['DRIVER_LICENSE'],
   BIKE_MODEL: ['BIKE_MODEL'],
+  SHOP: ['WECHAT_QR'],
 };
 
 /** The photos an occasion is not complete without (§6.3.3; returns and swaps like a handover). */
@@ -74,6 +80,7 @@ export const REQUIRED_PHOTO_KINDS: Record<PhotoOwnerType, readonly PhotoKind[]> 
   EXTENSION: [],
   DRIVER: [],
   BIKE_MODEL: [],
+  SHOP: [],
 };
 
 /** The required kinds of an occasion not among `present`, in checklist order. */

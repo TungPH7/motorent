@@ -1,8 +1,10 @@
 import { Body, Controller, Get, Put } from '@nestjs/common';
 import { ApiCookieAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 import {
+  updateChatSettingsRequestSchema,
   updateShopSettingsRequestSchema,
   type ShopSettings,
+  type UpdateChatSettingsRequest,
   type UpdateShopSettingsRequest,
 } from '@motorent/contracts/settings';
 import { CurrentUser } from '../../common/decorators/current-user.decorator';
@@ -34,5 +36,15 @@ export class SettingsController {
     @Body(new ZodValidationPipe(updateShopSettingsRequestSchema)) body: UpdateShopSettingsRequest,
   ): Promise<ShopSettings> {
     return this.settings.update(actor.userId, body);
+  }
+
+  @Put('chat')
+  @CheckPolicies((ability) => ability.can(Action.Update, 'ShopSettings'))
+  @ApiOperation({ summary: 'Replace the chat channels and the Google review link.' })
+  updateChat(
+    @CurrentUser() actor: AuthUser,
+    @Body(new ZodValidationPipe(updateChatSettingsRequestSchema)) body: UpdateChatSettingsRequest,
+  ): Promise<ShopSettings> {
+    return this.settings.updateChat(actor.userId, body);
   }
 }

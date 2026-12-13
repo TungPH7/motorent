@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { chatAppSchema, chatChannelsSchema } from './chat.js';
 import type { DeliveryRule } from './delivery-fee.js';
 import { vndSchema } from './money.js';
 
@@ -62,9 +63,35 @@ const shopSettingsShape = {
   delivery: deliveryRuleSchema,
 };
 
-export const shopSettingsSchema = z.object(shopSettingsShape);
+/** The shop's Google review page, asked of guests when they return the bike; https only. */
+export const googleReviewUrlSchema = z.union([
+  z.literal(''),
+  z.url({ protocol: /^https$/ }).max(500),
+]);
+
+/** A chat app as stored: switched off ones keep whatever handle was typed. */
+const storedChatChannelSchema = z.object({
+  app: chatAppSchema,
+  handle: z.string(),
+  enabled: z.boolean(),
+});
+
+export const shopSettingsSchema = z.object({
+  ...shopSettingsShape,
+  /** Every app, in CHAT_APPS order. */
+  chatChannels: z.array(storedChatChannelSchema),
+  googleReviewUrl: z.string(),
+});
 export type ShopSettings = z.infer<typeof shopSettingsSchema>;
 
-/** The settings form always sends everything. */
+/** The settings form always sends everything but the chat settings, which have their own. */
 export const updateShopSettingsRequestSchema = z.strictObject(shopSettingsShape);
 export type UpdateShopSettingsRequest = z.infer<typeof updateShopSettingsRequestSchema>;
+
+/** The chat section of the settings (ADM-SET05): every app, and the review link. */
+export const updateChatSettingsRequestSchema = z.strictObject({
+  chatChannels: chatChannelsSchema,
+  googleReviewUrl: googleReviewUrlSchema,
+});
+export type UpdateChatSettingsRequest = z.output<typeof updateChatSettingsRequestSchema>;
+export type ChatSettingsInput = z.input<typeof updateChatSettingsRequestSchema>;

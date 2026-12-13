@@ -1,7 +1,13 @@
 import { describe, expect, it } from 'vitest';
+import { CHAT_APPS } from './chat.js';
 import { createFeeItemRequestSchema } from './fee-items.js';
 import { createLocationRequestSchema } from './locations.js';
-import { type OpeningHours, shopSettingsSchema, WEEKDAYS } from './settings.js';
+import {
+  type OpeningHours,
+  updateChatSettingsRequestSchema,
+  updateShopSettingsRequestSchema,
+  WEEKDAYS,
+} from './settings.js';
 
 const week: OpeningHours = WEEKDAYS.map((day) => ({
   day,
@@ -22,13 +28,15 @@ const settings = {
 
 describe('shop settings', () => {
   it('accepts a full week, an empty email and no opening hours yet', () => {
-    expect(shopSettingsSchema.safeParse(settings).success).toBe(true);
-    expect(shopSettingsSchema.safeParse({ ...settings, openingHours: null }).success).toBe(true);
+    expect(updateShopSettingsRequestSchema.safeParse(settings).success).toBe(true);
+    expect(
+      updateShopSettingsRequestSchema.safeParse({ ...settings, openingHours: null }).success,
+    ).toBe(true);
   });
 
   it('rejects opening hours that close before they open, on that day only', () => {
     const hours = week.map((d, i) => (i === 2 ? { ...d, opensAt: '21:00', closesAt: '07:30' } : d));
-    const result = shopSettingsSchema.safeParse({ ...settings, openingHours: hours });
+    const result = updateShopSettingsRequestSchema.safeParse({ ...settings, openingHours: hours });
     expect(result.success).toBe(false);
     expect(result.error?.issues.map((issue) => issue.path.join('.'))).toEqual([
       'openingHours.2.closesAt',
@@ -39,26 +47,32 @@ describe('shop settings', () => {
     const hours = week.map((d) =>
       d.day === 'SUN' ? { ...d, opensAt: '21:00', closesAt: '07:30' } : d,
     );
-    expect(shopSettingsSchema.safeParse({ ...settings, openingHours: hours }).success).toBe(true);
+    expect(
+      updateShopSettingsRequestSchema.safeParse({ ...settings, openingHours: hours }).success,
+    ).toBe(true);
   });
 
   it('rejects a week of 6 days, days out of order, and an hour like 24:00', () => {
     expect(
-      shopSettingsSchema.safeParse({ ...settings, openingHours: week.slice(0, 6) }).success,
+      updateShopSettingsRequestSchema.safeParse({ ...settings, openingHours: week.slice(0, 6) })
+        .success,
     ).toBe(false);
     expect(
-      shopSettingsSchema.safeParse({ ...settings, openingHours: [...week].reverse() }).success,
+      updateShopSettingsRequestSchema.safeParse({ ...settings, openingHours: [...week].reverse() })
+        .success,
     ).toBe(false);
     const late = week.map((d) => ({ ...d, closesAt: '24:00' }));
-    expect(shopSettingsSchema.safeParse({ ...settings, openingHours: late }).success).toBe(false);
+    expect(
+      updateShopSettingsRequestSchema.safeParse({ ...settings, openingHours: late }).success,
+    ).toBe(false);
   });
 
   it('rejects a bad email and a negative delivery fee', () => {
-    expect(shopSettingsSchema.safeParse({ ...settings, email: 'not-an-email' }).success).toBe(
-      false,
-    );
     expect(
-      shopSettingsSchema.safeParse({
+      updateShopSettingsRequestSchema.safeParse({ ...settings, email: 'not-an-email' }).success,
+    ).toBe(false);
+    expect(
+      updateShopSettingsRequestSchema.safeParse({
         ...settings,
         delivery: { freeDistanceMeters: 2_000, feePerKmVnd: -1 },
       }).success,
@@ -83,5 +97,17 @@ describe('locations and fee items', () => {
     expect(createFeeItemRequestSchema.safeParse({ name: 'Mất mũ', amountVnd: 1.5 }).success).toBe(
       false,
     );
+  });
+});
+
+describe('chat settings', () => {
+  it('takes an https Google review link or none', () => {
+    const chatChannels = CHAT_APPS.map((app) => ({ app, handle: '', enabled: false }));
+    const parse = (googleReviewUrl: string) =>
+      updateChatSettingsRequestSchema.safeParse({ chatChannels, googleReviewUrl }).success;
+    expect(parse('')).toBe(true);
+    expect(parse('https://g.page/r/fake/review')).toBe(true);
+    expect(parse('http://g.page/r/fake/review')).toBe(false);
+    expect(parse('g.page/r/fake/review')).toBe(false);
   });
 });
