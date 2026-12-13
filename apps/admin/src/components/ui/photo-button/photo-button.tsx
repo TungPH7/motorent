@@ -16,7 +16,7 @@ export interface PhotoButtonProps {
 /** Opens the back camera (a file picker on a laptop) and queues the photo for its record. */
 export function PhotoButton({ kind, ownerType, ownerId, label }: PhotoButtonProps) {
   const t = useTranslations('photos');
-  const { busy, onChange } = usePhotoButton(kind, ownerType, ownerId);
+  const { busy, ready, onChange } = usePhotoButton(kind, ownerType, ownerId);
   return (
     <label className={styles.button} aria-busy={busy || undefined}>
       <input
@@ -24,7 +24,7 @@ export function PhotoButton({ kind, ownerType, ownerId, label }: PhotoButtonProp
         accept="image/*"
         capture="environment"
         className={styles.input}
-        disabled={busy}
+        disabled={busy || !ready}
         onChange={onChange}
       />
       <Camera aria-hidden className={styles.icon} />

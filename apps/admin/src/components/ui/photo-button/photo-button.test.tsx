@@ -1,6 +1,8 @@
 import { fireEvent, screen, waitFor } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import { allQueuedPhotos } from '~/lib/photos/photo-queue-store';
+import { signedInAs, staffUser } from '~/testing/msw/handlers';
+import { mswServer } from '~/testing/msw/server';
 import { renderWithProviders } from '~/testing/render-with-providers';
 import { PhotoButton } from './photo-button';
 
@@ -9,11 +11,13 @@ vi.mock('~/lib/photos/compress-photo', () => ({
 }));
 
 describe('PhotoButton', () => {
-  it('queues the chosen photo for its contract and kind', async () => {
+  it('queues the chosen photo for its contract and kind, under the name of who took it', async () => {
+    mswServer.use(signedInAs(staffUser));
     renderWithProviders(
       <PhotoButton kind="ODOMETER" ownerType="CONTRACT" ownerId="contract-1" label="Đồng hồ km" />,
     );
     const input = screen.getByLabelText('Đồng hồ km');
+    await waitFor(() => expect(input).toBeEnabled());
     expect(input).toHaveAttribute('accept', 'image/*');
     expect(input).toHaveAttribute('capture', 'environment');
     fireEvent.change(input, {
@@ -25,6 +29,7 @@ describe('PhotoButton', () => {
           kind: 'ODOMETER',
           ownerType: 'CONTRACT',
           ownerId: 'contract-1',
+          takenById: staffUser.id,
           attempts: 0,
           failure: null,
         },

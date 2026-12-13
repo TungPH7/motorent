@@ -16,6 +16,8 @@ import { allQueuedPhotos } from './photo-queue-store';
 import { usePhotos } from './photos-query';
 import { usePhotoQueueRunner } from './use-photo-queue-runner';
 
+/** The person signed in, who took the test photos. */
+const ME = 'u-staff';
 const OWNER = 'contract-1';
 /** Well before the queue's first wait (5 s): a send by then was not the scheduled retry. */
 const BEFORE_RETRY = { timeout: 2_000 };
@@ -26,16 +28,17 @@ const photo = (clientId: string): NewQueuedPhoto => ({
   ownerId: OWNER,
   bytes: new Uint8Array([0xff, 0xd8, 0xff]).buffer,
   takenAt: null,
+  takenById: ME,
 });
 
 function Runner() {
-  usePhotoQueueRunner();
+  usePhotoQueueRunner(ME);
   return null;
 }
 
 /** A contract page open beside the runner: its photo list refetches after each photo. */
 function RunnerWithList() {
-  usePhotoQueueRunner();
+  usePhotoQueueRunner(ME);
   usePhotos('CONTRACT', OWNER);
   return null;
 }
@@ -58,7 +61,7 @@ function servePhotos(answers: (() => Response)[] = []) {
 async function photoWaiting(clientId: string) {
   const now = new Date();
   await enqueuePhoto(photo(clientId), now);
-  await flushPhotoQueue(() => Promise.reject(new ApiError(0, 'NETWORK')), now);
+  await flushPhotoQueue(() => Promise.reject(new ApiError(0, 'NETWORK')), now, { takenById: ME });
 }
 
 const unavailable = () => HttpResponse.json({ code: 'UNKNOWN' }, { status: 503 });

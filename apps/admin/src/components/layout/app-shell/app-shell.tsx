@@ -27,7 +27,7 @@ export function AppShell({ user, onLogout, children }: AppShellProps) {
   const { navItems, moreItems } = useAppShell(user.role);
   const { open, menuId, buttonRef, areaRef, toggle, close } = useMoreMenu();
   // Photos taken on any screen keep sending while A2 is open.
-  usePhotoQueueRunner();
+  usePhotoQueueRunner(user.id);
   const linkClass = ({ isActive }: { isActive: boolean }) =>
     [styles.dockLink, isActive ? styles.active : ''].filter(Boolean).join(' ');
   return (

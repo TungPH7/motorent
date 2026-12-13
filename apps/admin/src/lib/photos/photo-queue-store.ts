@@ -11,6 +11,11 @@ export interface QueuedPhoto {
   /** The JPEG; bytes rather than a Blob, which some browsers stored badly in IndexedDB. */
   bytes: ArrayBuffer;
   takenAt: string | null;
+  /**
+   * Who took it: only they send it, so a photo never goes out under the next person's name.
+   * Missing on photos queued before this was kept: whoever is signed in sends those.
+   */
+  takenById?: string | null;
   queuedAt: string;
   /** When it may be sent (again); ISO. */
   nextAttemptAt: string;

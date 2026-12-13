@@ -75,6 +75,12 @@
     }
   },
   "auth": {
+    "logoutPending": {
+      "title": "Còn {count} ảnh chưa gửi",
+      "body": "Ảnh sẽ nằm lại trên điện thoại này và gửi khi bạn đăng nhập lại. Người khác đăng nhập trên máy này sẽ không gửi ảnh của bạn.",
+      "stay": "Ở lại",
+      "leave": "Vẫn đăng xuất"
+    },
     "title": "Đăng nhập",
     "subtitle": "Phần mềm vận hành của tiệm",
     "username": "Tên đăng nhập",

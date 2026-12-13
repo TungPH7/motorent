@@ -32,7 +32,7 @@ const kindLabel = (kind: string) => translateVi(`photos.kinds.${kind}`);
 
 /** AppShell runs the photo queue in the app; the page alone needs it here. */
 function PhotoQueue() {
-  usePhotoQueueRunner();
+  usePhotoQueueRunner(staffUser.id);
   return null;
 }
 
