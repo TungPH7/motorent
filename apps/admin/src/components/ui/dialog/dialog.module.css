@@ -19,3 +19,25 @@
   font-size: var(--font-size-lg);
   font-weight: var(--font-weight-semibold);
 }
+
+/* Opens by growing slightly into place; the backdrop fades in with it. */
+.dialog {
+  transition:
+    opacity var(--duration-base) var(--ease-expo-out),
+    scale var(--duration-base) var(--ease-expo-out);
+}
+
+.dialog::backdrop {
+  transition: opacity var(--duration-base) var(--ease-out);
+}
+
+@starting-style {
+  .dialog[open] {
+    opacity: 0;
+    scale: var(--motion-scale-enter);
+  }
+
+  .dialog[open]::backdrop {
+    opacity: 0;
+  }
+}

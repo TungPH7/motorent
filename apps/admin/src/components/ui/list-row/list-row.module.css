@@ -19,3 +19,35 @@
   align-items: center;
   gap: var(--space-12);
 }
+
+/* Rows rise in on a page's first paint, one after another. */
+.row {
+  animation: row-rise var(--duration-enter) var(--ease-expo-out) backwards;
+}
+
+:global(li):nth-child(2) > .row {
+  animation-delay: var(--stagger-item);
+}
+
+:global(li):nth-child(3) > .row {
+  animation-delay: calc(var(--stagger-item) * 2);
+}
+
+:global(li):nth-child(4) > .row {
+  animation-delay: calc(var(--stagger-item) * 3);
+}
+
+:global(li):nth-child(5) > .row {
+  animation-delay: calc(var(--stagger-item) * 4);
+}
+
+:global(li):nth-child(n + 6) > .row {
+  animation-delay: calc(var(--stagger-item) * 5);
+}
+
+@keyframes row-rise {
+  from {
+    opacity: 0;
+    translate: 0 var(--motion-rise-small);
+  }
+}

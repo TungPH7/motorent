@@ -23,6 +23,17 @@
   box-shadow: var(--shadow-drop);
   font-weight: var(--font-weight-semibold);
   pointer-events: auto;
+  /* Pops up from below; a transition, so a second toast never restarts the first. */
+  transition:
+    opacity var(--duration-base) var(--ease-expo-out),
+    translate var(--duration-base) var(--ease-back-out);
+}
+
+@starting-style {
+  .toast {
+    opacity: 0;
+    translate: 0 var(--motion-rise);
+  }
 }
 
 .error {

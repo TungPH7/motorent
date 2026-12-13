@@ -22,6 +22,8 @@ export default defineConfig({
     locale: 'vi-VN',
     timezoneId: 'Asia/Ho_Chi_Minh',
     trace: 'retain-on-failure',
+    // The flows, not the motion: entrances would only make every click wait (motion is checked by eye).
+    contextOptions: { reducedMotion: 'reduce' },
   },
   // Staff use iPhones, so WebKit runs next to Chromium.
   projects: [
