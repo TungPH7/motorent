@@ -1,5 +1,8 @@
 import { z } from 'zod';
 
+/** IndexNow's rule for a key (indexnow.org/documentation). */
+export const INDEXNOW_KEY_PATTERN = /^[A-Za-z0-9-]{8,128}$/;
+
 const serverEnvSchema = z.object({
   /** Where the server reaches the api (inside the stack: http://motorent-api:3000). */
   API_URL: z.url(),
@@ -16,6 +19,12 @@ const serverEnvSchema = z.object({
     .optional()
     .transform((value) => value || undefined)
     .pipe(z.url({ protocol: /^https?$/ }).optional()),
+  /** IndexNow's key (8–128 letters, digits or dashes), served as /<key>.txt; empty: none. */
+  INDEXNOW_KEY: z
+    .string()
+    .optional()
+    .transform((value) => value || undefined)
+    .pipe(z.string().regex(INDEXNOW_KEY_PATTERN).optional()),
 });
 
 export type ServerEnv = z.output<typeof serverEnvSchema>;

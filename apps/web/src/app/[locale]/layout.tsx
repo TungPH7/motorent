@@ -1,20 +1,25 @@
 import { shopDateOf } from '@motorent/contracts/shop-time';
 import type { Metadata, Viewport } from 'next';
 import { NextIntlClientProvider } from 'next-intl';
-import { getTranslations, setRequestLocale } from 'next-intl/server';
+import { setRequestLocale } from 'next-intl/server';
 import { notFound } from 'next/navigation';
 import type { ReactNode } from 'react';
 import { SiteFooter } from '~/components/layout/site-footer/site-footer';
 import { SiteHeader } from '~/components/layout/site-header/site-header';
 import { SkipLink } from '~/components/layout/skip-link/skip-link';
+import { JsonLd } from '~/components/seo/json-ld';
 import { ThemeFirstFrame } from '~/components/theme/theme-first-frame';
 import { serverEnv } from '~/config/env/server-env';
 import { brandLatin, brandVietnamese } from '~/config/fonts';
 import { defaultLocale, isLocale, localeSettings } from '~/config/i18n';
 import { getSite } from '~/lib/api/site-data';
+import { OG_IMAGE_SIZE } from '~/lib/seo/og-style';
 import { buildSiteMetadata } from '~/lib/seo/site-metadata';
+import { siteGraph } from '~/lib/seo/structured-data';
+import { ogImageUrl } from '~/lib/seo/urls';
 import { LOGO_URL } from '~/lib/site/brand-assets';
 import { shopDisplayName } from '~/lib/site/shop-name';
+import { shopNameFor } from '~/lib/site/shop-name-for';
 import '~/styles/tokens.css';
 import '~/styles/base.css';
 
@@ -34,13 +39,9 @@ export async function generateMetadata({
   params: Promise<{ locale: string }>;
 }): Promise<Metadata> {
   const { locale } = await params;
-  const t = await getTranslations({
-    locale: isLocale(locale) ? locale : defaultLocale,
-    namespace: 'site',
-  });
   const env = serverEnv();
   return buildSiteMetadata({
-    shopName: shopDisplayName(await getSite()) || t('fallbackName'),
+    shopName: await shopNameFor(await getSite(), isLocale(locale) ? locale : defaultLocale),
     siteUrl: env.SITE_URL,
     indexing: env.SITE_INDEXING,
     iconUrl: LOGO_URL,
@@ -55,6 +56,15 @@ export default async function LocaleLayout({
   if (!isLocale(locale)) notFound();
   setRequestLocale(locale);
   const site = await getSite();
+  const env = serverEnv();
+  const graph = siteGraph({
+    site,
+    shopName: await shopNameFor(site, locale),
+    locale,
+    siteUrl: env.SITE_URL,
+    logoUrl: `${env.SITE_URL}${LOGO_URL}`,
+    image: { url: ogImageUrl(env.SITE_URL, locale), ...OG_IMAGE_SIZE },
+  });
   // The shop's year (Da Nang), for the footer's copyright line.
   const year = Number(shopDateOf(new Date()).slice(0, 4));
   return (
@@ -72,6 +82,7 @@ export default async function LocaleLayout({
           {children}
           <SiteFooter site={site} year={year} />
         </NextIntlClientProvider>
+        <JsonLd data={graph} />
       </body>
     </html>
   );

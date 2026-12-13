@@ -8,7 +8,8 @@ Google Sans Flex, giấy phép SIL OFL 1.1 (`fonts/OFL.txt`), tự host:
 
 - ghim `ROND=100` (bo tròn), giữ `wght` 400–900, các trục khác ở giá trị mặc định;
 - hai subset WOFF2 theo `unicode-range` của Google Fonts: `latin` và `vietnamese`;
-- `fonts/google-sans-flex.css` khai báo hai `@font-face` cùng tên `'Google Sans Flex'`.
+- `fonts/google-sans-flex.css` khai báo hai `@font-face` cùng tên `'Google Sans Flex'`;
+- `fonts/google-sans-flex-og.ttf`: bản tĩnh `wght=800`, gộp hai subset, cho ảnh Open Graph của A1 (`next/og` không đọc được WOFF2).
 
 Tên "Google Sans Flex" là thương hiệu của Google LLC; chỉ dùng làm tên font, không dùng trong tên sản phẩm.
 
@@ -23,6 +24,8 @@ Tên "Google Sans Flex" là thương hiệu của Google LLC; chỉ dùng làm t
    ```
 
    Trên Git Bash của Windows, thêm `MSYS_NO_PATHCONV=1` trước `docker`.
+
+3. Chạy lại lệnh trên với `--og` trước tên file (`python scripts/build-fonts.py --og <file.ttf>`) để dựng `fonts/google-sans-flex-og.ttf`.
 
 ## Logo
 

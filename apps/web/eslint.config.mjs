@@ -13,7 +13,7 @@ import prettierRecommended from 'eslint-plugin-prettier/recommended';
 const SHARED_DIRS = ['components', 'config', 'i18n', 'lib', 'styles', 'testing'];
 
 // Each feature stands alone: a new feature is one more name here.
-const FEATURES = ['site', 'chat'];
+const FEATURES = ['site', 'chat', 'bikes'];
 
 const boundaryZones = [
   ...SHARED_DIRS.map((dir) => ({
@@ -106,6 +106,13 @@ export default tseslint.config(
         },
       ],
     },
+  },
+
+  // The social image card is drawn by next/og, which takes plain <img> (data URLs); next/image
+  // does not exist there.
+  {
+    files: ['src/components/seo/og-card/og-card.tsx'],
+    rules: { '@next/next/no-img-element': 'off' },
   },
 
   // Config files run in Node, outside the TS program.

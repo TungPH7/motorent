@@ -1,5 +1,5 @@
 import { serverEnv } from '~/config/env/server-env';
-import { isPublicPhotoKey } from '~/lib/photos/photo-path';
+import { isPublicPhotoKey, publicPhotoUrl } from '~/lib/photos/photo-path';
 
 export const dynamic = 'force-dynamic';
 
@@ -23,7 +23,7 @@ export async function GET(
   if (!base || !isPublicPhotoKey(key)) return notFound();
   let upstream: Response;
   try {
-    upstream = await fetch(`${base.replace(/\/+$/, '')}/${key}`, {
+    upstream = await fetch(publicPhotoUrl(base, key), {
       signal: AbortSignal.timeout(PHOTO_TIMEOUT_MS),
       cache: 'no-store',
     });

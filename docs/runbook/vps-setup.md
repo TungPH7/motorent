@@ -101,8 +101,9 @@ Hai file, owner `motorent`, chmod 600. Không bao giờ commit.
 - A1 (web công khai):
   - `SITE_URL=https://motorent.t2g.io.vn`: địa chỉ công khai của web, dùng cho link tuyệt đối. Thiếu hoặc sai thì container web dừng ngay khi khởi động, healthcheck hỏng, deploy quay về bản cũ;
   - `SITE_INDEXING=false`: chỉ đổi thành `true` khi ra mắt (§6.10). Trước đó mọi trang có `noindex` và `robots.txt` chặn hết;
+  - `INDEXNOW_KEY`: để trống tới khi ra mắt. Khi ra mắt, điền một khóa tự đặt (ví dụ `openssl rand -hex 16`); web trả khóa này ở `/<khóa>.txt` để Bing và các công cụ dùng IndexNow nhận trang mới (xem `apps/web/scripts/indexnow.mjs`);
   - `API_URL` không cần điền: `compose.yaml` đặt sẵn `http://motorent-api:3000`;
-  - `PHOTO_ORIGINS` dùng chung với A2 (mục 13): A1 chỉ tải ảnh từ các origin này.
+  - `S3_PUBLIC_BASE_URL` dùng chung với api (mục 13): A1 tự phục vụ ảnh qua `/photos`, nên trình duyệt không tải ảnh từ bucket.
 
 `/opt/motorent/.env.backup`, tạo từ `infra/env.backup.example`. Chỉ script sao lưu đọc file này. Khóa AWS nằm riêng để container api không nhận được nó.
 

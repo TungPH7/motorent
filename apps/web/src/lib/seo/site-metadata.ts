@@ -8,7 +8,12 @@ export interface SiteMetadataInput {
   iconUrl: string;
 }
 
-/** The defaults every page inherits; plan 3 adds descriptions, canonical, hreflang and Open Graph. */
+/** Every page's title: "<page> · <shop>". */
+export function titleTemplate(shopName: string): string {
+  return `%s · ${shopName}`;
+}
+
+/** The defaults every page inherits; each page adds its own (page-metadata.ts). */
 export function buildSiteMetadata({
   shopName,
   siteUrl,
@@ -17,7 +22,7 @@ export function buildSiteMetadata({
 }: SiteMetadataInput): Metadata {
   return {
     metadataBase: new URL(siteUrl),
-    title: { default: shopName, template: `%s · ${shopName}` },
+    title: { default: shopName, template: titleTemplate(shopName) },
     applicationName: shopName,
     icons: { icon: [{ url: iconUrl, type: 'image/svg+xml' }] },
     // Closed to search engines until launch (§6.10), whatever the page.

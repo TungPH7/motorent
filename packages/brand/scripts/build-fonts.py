@@ -2,11 +2,14 @@
 
 Usage (no local Python needed):
   docker run --rm -v "$PWD/packages/brand:/w" -w /w python:3.13-slim \
-    sh -c "pip install -q fonttools brotli && python scripts/build-fonts.py <variable.ttf>"
+    sh -c "pip install -q fonttools brotli && python scripts/build-fonts.py [--og] <variable.ttf>"
 
 Steps: read the axes (fvar); pin ROND=100 and every other axis except wght at its default,
 keep wght 400-900; then subset twice to WOFF2 with the unicode-range Google Fonts uses
 for its latin and vietnamese files.
+
+With --og: one static TTF at wght=800 (the site's heavy weight) holding both subsets, for the
+Open Graph images (next/og reads TTF, OTF or WOFF, not WOFF2).
 """
 
 import sys
@@ -25,6 +28,7 @@ VIETNAMESE = (
 )
 SUBSETS = {"latin": LATIN, "vietnamese": VIETNAMESE}
 WEIGHT_RANGE = (400, 900)
+OG_WEIGHT = 800
 ROUNDNESS = 100
 
 
@@ -40,19 +44,36 @@ def parse_ranges(spec: str) -> list[int]:
     return codepoints
 
 
-def main(source: str) -> None:
-    font = TTFont(source)
+def pin_axes(font: TTFont, weight: object) -> TTFont:
     axes = {axis.axisTag: axis for axis in font["fvar"].axes}
     print("axes:", {tag: (a.minValue, a.defaultValue, a.maxValue) for tag, a in axes.items()})
     limits: dict[str, object] = {}
     for tag, axis in axes.items():
         if tag == "wght":
-            limits[tag] = WEIGHT_RANGE
+            limits[tag] = weight
         elif tag == "ROND":
             limits[tag] = ROUNDNESS
         else:
             limits[tag] = axis.defaultValue
-    pinned = instancer.instantiateVariableFont(font, limits)
+    return instancer.instantiateVariableFont(font, limits)
+
+
+def build_og(source: str) -> None:
+    font = pin_axes(TTFont(source), OG_WEIGHT)
+    options = subset.Options()
+    options.layout_features = ["*"]
+    options.name_IDs = ["*"]
+    options.notdef_outline = True
+    subsetter = subset.Subsetter(options=options)
+    subsetter.populate(unicodes=parse_ranges(LATIN) + parse_ranges(VIETNAMESE))
+    subsetter.subset(font)
+    out = "fonts/google-sans-flex-og.ttf"
+    font.save(out)
+    print("wrote", out)
+
+
+def main(source: str) -> None:
+    pinned = pin_axes(TTFont(source), WEIGHT_RANGE)
 
     for name, spec in SUBSETS.items():
         options = subset.Options()
@@ -73,6 +94,9 @@ def main(source: str) -> None:
 
 
 if __name__ == "__main__":
-    if len(sys.argv) != 2:
-        sys.exit("usage: build-fonts.py <variable.ttf>")
-    main(sys.argv[1])
+    if len(sys.argv) == 3 and sys.argv[1] == "--og":
+        build_og(sys.argv[2])
+    elif len(sys.argv) == 2:
+        main(sys.argv[1])
+    else:
+        sys.exit("usage: build-fonts.py [--og] <variable.ttf>")

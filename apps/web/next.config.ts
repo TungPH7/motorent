@@ -16,6 +16,12 @@ const nextConfig: NextConfig = {
     formats: ['image/webp'],
     minimumCacheTTL: 31_536_000,
   },
+  // IndexNow reads the key at the site's root (/<key>.txt), which lets it accept every page of
+  // the host; the key is set at run time (INDEXNOW_KEY), so a route answers for it.
+  rewrites: () =>
+    Promise.resolve([
+      { source: '/:key([A-Za-z0-9-]{8,128}).txt', destination: '/api/indexnow/:key' },
+    ]),
   // Automatic memoisation (babel-plugin-react-compiler).
   reactCompiler: true,
 };

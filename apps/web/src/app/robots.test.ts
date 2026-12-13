@@ -18,4 +18,9 @@ describe('robots.txt', () => {
     expect((await robotsWith('false')).rules).toEqual({ userAgent: '*', disallow: '/' });
     expect((await robotsWith('true')).rules).toEqual({ userAgent: '*', allow: '/' });
   });
+
+  it('points crawlers at the sitemap once indexing is on', async () => {
+    expect((await robotsWith('true')).sitemap).toBe('https://site.test/sitemap.xml');
+    expect((await robotsWith('false')).sitemap).toBeUndefined();
+  });
 });
