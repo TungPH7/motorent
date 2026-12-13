@@ -1,0 +1,80 @@
+import { slugify } from '@motorent/contracts/slug';
+import { expect, test } from './support/csp-test';
+import { requiredEnv } from './support/env';
+import { addBike, makeContract, runId, shopInput, signIn } from './support/rental';
+
+const MINUTE_MS = 60_000;
+const DAY_MS = 24 * 60 * MINUTE_MS;
+const REVIEW_LINK = 'https://g.page/r/fake-shop/review';
+
+interface PublicSiteBody {
+  chatChannels: { app: string; handle: string }[];
+}
+interface PublicModelsBody {
+  data: { slug: string; name: string; availability: { status: string } }[];
+}
+
+test('the owner sets the chat channels; a returned rental offers a review request; the public api shows the bike', async ({
+  page,
+  browserName,
+}) => {
+  const run = runId(browserName);
+  const guest = `Gus ${run}`;
+  // Due back half an hour ago: under an hour late is free, so the return form needs no fee.
+  const now = new Date(Math.floor(Date.now() / MINUTE_MS) * MINUTE_MS);
+  const dueBack = new Date(now.getTime() - 30 * MINUTE_MS);
+
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('/settings');
+  await signIn(page, 'chu', requiredEnv('E2E_OWNER_PASSWORD'));
+  // Both browsers write the same shop name and channels: the run never depends on who was last.
+  await page.getByLabel('Tên ngắn', { exact: true }).fill('Tiệm thử');
+  await page.getByRole('button', { name: 'Lưu', exact: true }).click();
+  await expect(page.getByText('Đã lưu cài đặt.')).toBeVisible();
+
+  await page.getByRole('link', { name: /Kênh chat và đánh giá/ }).click();
+  await page.getByLabel('Bật WhatsApp', { exact: true }).check();
+  await page.getByLabel('Số WhatsApp', { exact: true }).fill('+84 905 000 111');
+  await page.getByLabel('Bật Zalo', { exact: true }).check();
+  await page.getByLabel('Số Zalo', { exact: true }).fill('0905 000 111');
+  await page.getByLabel('Link đánh giá Google', { exact: true }).fill(REVIEW_LINK);
+  await page.getByRole('button', { name: 'Lưu', exact: true }).click();
+  await expect(page.getByText('Đã lưu kênh chat.')).toBeVisible();
+
+  const site = (await (await page.request.get('/api/v1/public/site')).json()) as PublicSiteBody;
+  expect(site.chatChannels).toEqual([
+    { app: 'WHATSAPP', handle: '84905000111' },
+    { app: 'ZALO', handle: '0905000111' },
+  ]);
+
+  const bike = await addBike(page, run, browserName === 'webkit' ? '43t2' : '43t1');
+  await makeContract(page, {
+    guest,
+    phone: '+44 7700 900107',
+    paperNumber: `G-${run}`,
+    plate: bike.plate,
+    pickupAt: shopInput(new Date(dueBack.getTime() - DAY_MS)),
+    returnAt: shopInput(dueBack),
+  });
+  await expect(page.getByRole('link', { name: 'Xin đánh giá qua WhatsApp' })).toHaveCount(0);
+
+  await page.getByRole('link', { name: 'Trả xe', exact: true }).click();
+  await page.getByLabel('Giờ trả', { exact: true }).fill(shopInput(now));
+  await page.getByLabel('Số km lúc trả', { exact: true }).fill('1300');
+  await page.getByRole('button', { name: 'Lưu biên bản trả xe' }).click();
+  await expect(page).toHaveURL(/\/contracts\/[^/]+$/);
+  const ask = page.getByRole('link', { name: 'Xin đánh giá qua WhatsApp' });
+  await expect(ask).toHaveAttribute('href', /^https:\/\/wa\.me\/447700900107\?text=/);
+  const text = decodeURIComponent((await ask.getAttribute('href'))?.split('?text=')[1] ?? '');
+  expect(text).toContain(guest);
+  expect(text).toContain(REVIEW_LINK);
+
+  const models = (await (
+    await page.request.get('/api/v1/public/bike-models')
+  ).json()) as PublicModelsBody;
+  const model = models.data.find((entry) => entry.name === bike.modelName);
+  expect(model).toMatchObject({
+    slug: slugify(bike.modelName),
+    availability: { status: 'AVAILABLE_TODAY' },
+  });
+});
