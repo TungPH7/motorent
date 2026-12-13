@@ -5,12 +5,13 @@ import type { Locale } from '~/config/i18n';
 import { ROUTES } from '~/config/routes';
 import { Link } from '~/i18n/navigation';
 import { modelSummary } from '~/lib/bikes/model-summary';
+import { offeredPlans } from '~/lib/bikes/plans';
 import { availabilityView } from '~/lib/format/availability';
 import { formatEstimate, formatVnd } from '~/lib/format/money';
 import { modelPhotoPaths } from '~/lib/photos/model-photos';
 import page from '~/styles/page.module.css';
 import styles from './bike-detail-page.module.css';
-import { knownSpecs, offeredPlans } from './use-bike-detail';
+import { knownSpecs } from './use-bike-detail';
 
 /** A gallery photo's width: most of a phone's screen, a fixed share of the content on desktop. */
 const GALLERY_IMAGE_SIZES = '(min-width: 48rem) 32rem, 85vw';

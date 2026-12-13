@@ -81,6 +81,7 @@
     --size-card: 17rem;
     --size-gallery: 32rem;
     --size-facts: 32rem;
+    --size-prose: 44rem;
     /* Every photo frame: fixed, so a photo arriving never moves the page (CLS 0). */
     --ratio-photo: 4 / 3;
     --size-hit: 2.75rem;

@@ -49,6 +49,8 @@ const SAMPLE_VALUES = {
   count: 3,
   value: 125,
   bike: 'Honda Lead',
+  freeKm: 2,
+  perKm: '₫15,000',
 };
 
 describe.each(locales)('messages/%s.json', (locale) => {

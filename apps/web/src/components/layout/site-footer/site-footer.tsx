@@ -1,6 +1,8 @@
 import type { PublicSite } from '@motorent/contracts/public-site';
 import { useLocale, useTranslations } from 'next-intl';
 import { defaultLocale, isLocale } from '~/config/i18n';
+import { ROUTES } from '~/config/routes';
+import { Link } from '~/i18n/navigation';
 import { formatOpeningHours } from '~/lib/format/opening-hours';
 import { shopDisplayName } from '~/lib/site/shop-name';
 import { telHref } from '~/lib/site/tel-href';
@@ -11,6 +13,7 @@ import styles from './site-footer.module.css';
 export function SiteFooter({ site, year }: { site: PublicSite; year: number }) {
   const t = useTranslations('footer');
   const tSite = useTranslations('site');
+  const tNav = useTranslations('nav');
   const active = useLocale();
   const locale = isLocale(active) ? active : defaultLocale;
   const name = shopDisplayName(site) || tSite('fallbackName');
@@ -72,7 +75,12 @@ export function SiteFooter({ site, year }: { site: PublicSite; year: number }) {
           <LanguageLinks layout="inline" />
         </section>
       </div>
-      <p className={styles.rights}>{t('rights', { year, shop: name })}</p>
+      <div className={styles.bottom}>
+        <p>{t('rights', { year, shop: name })}</p>
+        <Link href={ROUTES.privacy} className={styles.bottomLink}>
+          {tNav('privacy')}
+        </Link>
+      </div>
     </footer>
   );
 }

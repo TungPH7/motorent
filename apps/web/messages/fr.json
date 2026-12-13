@@ -122,5 +122,34 @@
       "seat": "{value, number} mm",
       "weight": "{value, number} kg"
     }
+  },
+  "prices": {
+    "title": "Tarifs",
+    "lead": "Le prix de chaque moto à l’heure, à la journée, à la semaine ou au mois, et la caution.",
+    "tableLabel": "Tableau des tarifs",
+    "caption": "Tarifs de location par moto et par formule, en dongs vietnamiens",
+    "bike": "Moto",
+    "notOffered": "Non proposé",
+    "deliveryHeading": "Livraison",
+    "delivery": "La livraison à votre hôtel est gratuite dans un rayon de {freeKm, number} km. Au-delà, elle coûte {perKm} par km supplémentaire, arrondi au km le plus proche.",
+    "deliveryAlwaysFree": "La livraison à votre hôtel est gratuite.",
+    "deliveryPaid": "La livraison coûte {perKm} par km, arrondi au km le plus proche.",
+    "lateHeading": "Retour en retard",
+    "late": "Moins d’une heure de retard est gratuit. Ensuite, chaque heure commencée coûte le prix horaire de la moto, et un jour de retard ne coûte jamais plus d’une journée de votre formule."
+  },
+  "privacy": {
+    "title": "Confidentialité",
+    "lead": "{shop} gère ce site. Cette page explique ce que le site fait des informations vous concernant.",
+    "collectHeading": "Ce que ce site collecte",
+    "collect": "Rien qui permette de savoir qui vous êtes : pas de compte, pas de formulaire, pas de cookie de suivi ni de publicité.",
+    "themeHeading": "Clair ou sombre",
+    "theme": "Si vous choisissez le mode clair ou sombre, votre navigateur s’en souvient sur votre appareil. Ce choix ne nous est jamais envoyé.",
+    "logsHeading": "Journaux techniques",
+    "logs": "Comme tout site web, notre serveur note chaque requête (adresse, heure, page) pour garder le site sûr et en état de marche. Ces notes sont effacées automatiquement après peu de temps.",
+    "chatHeading": "Applications de messagerie",
+    "chat": "Quand vous touchez un bouton de messagerie, l’application choisie s’ouvre (WhatsApp, Messenger, KakaoTalk, LINE, WeChat ou Zalo). Ce que vous y envoyez est traité selon la politique de confidentialité de cette application et nous parvient sous forme de message.",
+    "contactHeading": "Vos questions",
+    "contact": "Pour toute question sur vos informations, écrivez-nous ou appelez-nous :",
+    "updated": "Dernière mise à jour : {date}"
   }
 }

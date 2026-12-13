@@ -122,5 +122,34 @@
       "seat": "{value, number} mm",
       "weight": "{value, number} kg"
     }
+  },
+  "prices": {
+    "title": "Prices",
+    "lead": "What each bike costs by the hour, day, week or month, and the deposit.",
+    "tableLabel": "Price table",
+    "caption": "Rental prices by bike and plan, in Vietnamese dong",
+    "bike": "Bike",
+    "notOffered": "Not offered",
+    "deliveryHeading": "Delivery",
+    "delivery": "Delivery to your hotel is free within {freeKm, number} km. Farther away, it costs {perKm} per km beyond that, rounded to the nearest km.",
+    "deliveryAlwaysFree": "Delivery to your hotel is free.",
+    "deliveryPaid": "Delivery costs {perKm} per km, rounded to the nearest km.",
+    "lateHeading": "Returning late",
+    "late": "Less than an hour late is free. After that, each started hour costs the bike’s hourly price, and a late day never costs more than one day of your plan."
+  },
+  "privacy": {
+    "title": "Privacy",
+    "lead": "{shop} runs this site. This page says what the site does with information about you.",
+    "collectHeading": "What this site collects",
+    "collect": "Nothing that says who you are: there are no accounts, no forms and no tracking or advertising cookies.",
+    "themeHeading": "Light or dark",
+    "theme": "If you choose light or dark mode, your browser remembers it on your device. It is never sent to us.",
+    "logsHeading": "Technical logs",
+    "logs": "Like any website, our server notes each request (address, time, page) to keep the site safe and working. These notes are deleted automatically after a short time.",
+    "chatHeading": "Chat apps",
+    "chat": "When you tap a chat button, the app you chose opens (WhatsApp, Messenger, KakaoTalk, LINE, WeChat or Zalo). What you send there is handled under that app’s own privacy policy, and reaches us as a message.",
+    "contactHeading": "Questions",
+    "contact": "To ask about your information, write or call us:",
+    "updated": "Last updated: {date}"
   }
 }
