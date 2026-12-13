@@ -3,6 +3,19 @@ import type { SiteLocale } from '@motorent/contracts/locales';
 import type { PublicSite } from '@motorent/contracts/public-site';
 import { telHref } from '~/lib/site/tel-href';
 
+/**
+ * The order apps fill a gap up front and line up behind the plus (mockup 04): WhatsApp, then the
+ * apps of the shop's own country and of its nearest markets, Messenger last.
+ */
+export const CHAT_ORDER: readonly ChatApp[] = [
+  'WHATSAPP',
+  'ZALO',
+  'KAKAOTALK',
+  'LINE',
+  'WECHAT',
+  'MESSENGER',
+];
+
 /** The most chat apps shown without opening the list (§6.6.4). */
 export const MAIN_APPS = 2;
 
@@ -33,7 +46,9 @@ export function chatButtons(
   prefill: string,
 ): ChatButtons {
   const preferred: ChatApp[] = ['WHATSAPP', DEFAULT_SECOND_APP[locale]];
-  const on = site.chatChannels;
+  const on = [...site.chatChannels].sort(
+    (a, b) => CHAT_ORDER.indexOf(a.app) - CHAT_ORDER.indexOf(b.app),
+  );
   const ordered = [
     ...preferred.flatMap((app) => on.filter((channel) => channel.app === app)),
     ...on.filter((channel) => !preferred.includes(channel.app)),

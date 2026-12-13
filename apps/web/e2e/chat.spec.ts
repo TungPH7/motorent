@@ -64,3 +64,67 @@ test('WeChat opens a sheet with the shop id', async ({ page }) => {
   await page.keyboard.press('Escape');
   await expect(sheet).toBeHidden();
 });
+
+test('a keyboard user reaches the chat buttons while they are hidden', async ({
+  page,
+  browserName,
+}) => {
+  await page.setViewportSize({ width: 375, height: 600 });
+  await page.goto('/en');
+  const aside = dock(page);
+  const plus = aside.getByRole('button', { name: 'More ways to contact us' });
+  // React has hydrated the dock (it is in the server's HTML before that).
+  await page.waitForFunction(() =>
+    Object.keys(document.querySelector('aside') ?? {}).some((key) => key.startsWith('__react')),
+  );
+  await page.mouse.move(180, 300);
+  await page.mouse.wheel(0, 300);
+  await expect(aside).toHaveAttribute('data-hidden', 'true');
+  for (let step = 0; step < 30; step += 1) {
+    if (await plus.evaluate((button) => button === document.activeElement)) break;
+    await page.keyboard.press('Tab');
+  }
+  await expect(plus).toBeFocused();
+  await expect(plus).toBeInViewport();
+  await expect(aside).toHaveCSS('opacity', '1');
+  // WebKit's Tab skips links, as Safari's does unless the guest turns it on.
+  if (browserName !== 'webkit') {
+    const whatsApp = aside.getByRole('link', { name: 'WhatsApp' });
+    for (let step = 0; step < 4; step += 1) {
+      await page.keyboard.press('Tab');
+      if (await whatsApp.evaluate((link) => link === document.activeElement)) break;
+    }
+    await expect(whatsApp).toBeFocused();
+    await expect(whatsApp).toBeInViewport();
+  }
+});
+
+test('a tap beside the buttons reaches the page, not the dock', async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 700 });
+  await page.goto('/en');
+  const plus = dock(page).getByRole('button', { name: 'More ways to contact us' });
+  const box = await plus.boundingBox();
+  if (!box) throw new Error('no plus button');
+  // Where the closed list sits: above the plus.
+  const hit = await page.evaluate(
+    ({ x, y }) => document.elementFromPoint(x, y)?.closest('aside') !== null,
+    { x: box.x + box.width / 2, y: box.y - 40 },
+  );
+  expect(hit).toBe(false);
+});
+
+test('the WeChat sheet still closes after the page scrolls behind it', async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 600 });
+  await page.goto('/zh');
+  await page.getByRole('button', { name: '微信' }).click();
+  const sheet = page.getByRole('dialog');
+  await expect(sheet).toBeVisible();
+  await page.mouse.move(20, 20);
+  await page.mouse.wheel(0, 300);
+  await expect(page.getByRole('complementary', { name: '联系我们' })).toHaveAttribute(
+    'data-hidden',
+    'true',
+  );
+  await sheet.getByRole('button', { name: '关闭' }).click();
+  await expect(sheet).toBeHidden();
+});

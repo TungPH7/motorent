@@ -76,7 +76,25 @@ describe('ChatDock', () => {
     expect(plus).toHaveFocus();
   });
 
-  it('closes the list when the dock hides, and makes it inert', async () => {
+  it('closes the list on Esc but keeps it while the WeChat sheet takes the Esc', async () => {
+    const { user } = await renderDock(site());
+    const plus = screen.getByRole('button', { name: 'More ways to contact us' });
+    await user.click(plus);
+    await user.click(screen.getByRole('button', { name: 'WeChat' }));
+    expect(screen.getByRole('dialog')).toBeInTheDocument();
+    await user.keyboard('{Escape}');
+    expect(plus).toHaveAttribute('aria-expanded', 'true');
+  });
+
+  it('puts the opened list next in the Tab order after the plus', async () => {
+    const { user } = await renderDock(site());
+    const plus = screen.getByRole('button', { name: 'More ways to contact us' });
+    await user.click(plus);
+    await user.tab();
+    expect(screen.getByRole('link', { name: 'Zalo' })).toHaveFocus();
+  });
+
+  it('closes the list when the dock hides, and keeps it reachable by keyboard', async () => {
     const { user } = await renderDock(site());
     await user.click(screen.getByRole('button', { name: 'More ways to contact us' }));
     act(() => {
@@ -84,12 +102,14 @@ describe('ChatDock', () => {
       window.dispatchEvent(new Event('scroll'));
     });
     const dock = screen.getByRole('complementary', { hidden: true });
-    expect(dock).toHaveAttribute('inert');
+    expect(dock).toHaveAttribute('data-hidden', 'true');
+    // Hidden by CSS only: a keyboard user tabbing to it brings it back (:focus-visible).
+    expect(dock).not.toHaveAttribute('inert');
     act(() => {
       Object.defineProperty(window, 'scrollY', { value: 300, configurable: true });
       window.dispatchEvent(new Event('scroll'));
     });
-    expect(dock).not.toHaveAttribute('inert');
+    expect(dock).toHaveAttribute('data-hidden', 'false');
     expect(screen.getByRole('button', { name: 'More ways to contact us' })).toHaveAttribute(
       'aria-expanded',
       'false',
@@ -103,6 +123,8 @@ describe('ChatDock', () => {
     await user.click(screen.getByRole('button', { name: '微信' }));
     const sheet = screen.getByRole('dialog');
     expect(sheet).toHaveTextContent(HANDLES.WECHAT);
+    // Outside the dock, so the dock hiding on scroll never takes the sheet's taps away.
+    expect(screen.getByRole('complementary')).not.toContainElement(sheet);
     expect(within(sheet).getByRole('img')).toHaveAttribute(
       'src',
       expect.stringContaining('qr.png'),

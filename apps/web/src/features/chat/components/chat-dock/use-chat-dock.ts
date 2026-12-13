@@ -23,9 +23,10 @@ export function useChatDock(buttons: ChatButtons, plusRef: RefObject<HTMLButtonE
     if (hidden) setOpen(false);
   }
 
-  // Esc closes the open list wherever the focus is: Safari does not focus a button it clicks.
+  // Esc closes the open list wherever the focus is (Safari does not focus a button it clicks),
+  // except while the WeChat sheet is open: that Esc is the sheet's.
   useEffect(() => {
-    if (!open) return;
+    if (!open || wechatOpen) return;
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key !== 'Escape') return;
       setOpen(false);
@@ -33,7 +34,7 @@ export function useChatDock(buttons: ChatButtons, plusRef: RefObject<HTMLButtonE
     };
     document.addEventListener('keydown', onKeyDown);
     return () => document.removeEventListener('keydown', onKeyDown);
-  }, [open, plusRef]);
+  }, [open, wechatOpen, plusRef]);
 
   // With no chat app, the call button stands alone instead of behind a plus.
   const callAlone = buttons.main.length === 0 ? buttons.call : null;

@@ -38,6 +38,8 @@
 
 @layer base {
   html {
+    /* Keyboard focus and in-page links stop below the sticky header (WCAG 2.4.11). */
+    scroll-padding-block-start: var(--size-header);
     -webkit-text-size-adjust: 100%;
     text-size-adjust: 100%;
   }

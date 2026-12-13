@@ -1,7 +1,7 @@
-import { CHAT_APPS, chatLink } from '@motorent/contracts/chat';
+import { chatLink } from '@motorent/contracts/chat';
 import { describe, expect, it } from 'vitest';
 import { ALL_CHANNELS, channelsOn, HANDLES } from '~/testing/chat-fixtures';
-import { chatButtons } from './chat-buttons';
+import { CHAT_ORDER, chatButtons } from './chat-buttons';
 
 const PREFILL = 'Hello!';
 const site = (overrides: Partial<Parameters<typeof chatButtons>[1]> = {}) => ({
@@ -23,7 +23,7 @@ describe('chatButtons', () => {
   ] as const)("shows WhatsApp and the language's app (%s)", (locale, second) => {
     const { main, more } = chatButtons(locale, site(), PREFILL);
     expect(apps(main)).toEqual(['WHATSAPP', second]);
-    expect(apps(more)).toEqual(CHAT_APPS.filter((app) => app !== 'WHATSAPP' && app !== second));
+    expect(apps(more)).toEqual(CHAT_ORDER.filter((app) => app !== 'WHATSAPP' && app !== second));
     expect(main[0]?.href).toBe(chatLink('WHATSAPP', HANDLES.WHATSAPP, PREFILL));
   });
 
@@ -41,6 +41,16 @@ describe('chatButtons', () => {
       PREFILL,
     );
     expect(apps(noWhatsApp.main)).toEqual(['LINE', 'MESSENGER']);
+  });
+
+  it("fills in and lists by the mockup's order: WhatsApp, Zalo, KakaoTalk, LINE, WeChat, Messenger", () => {
+    const en = chatButtons(
+      'en',
+      site({ chatChannels: channelsOn('WHATSAPP', 'KAKAOTALK', 'LINE', 'WECHAT', 'ZALO') }),
+      PREFILL,
+    );
+    expect(apps(en.main)).toEqual(['WHATSAPP', 'ZALO']);
+    expect(apps(en.more)).toEqual(['KAKAOTALK', 'LINE', 'WECHAT']);
   });
 
   it('has no plus without other apps or a phone', () => {
