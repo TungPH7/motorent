@@ -225,7 +225,9 @@
     "rangeTooLong": "Mỗi lần xuất tối đa 366 ngày.",
     "bookPrefixLetters": "Chữ đầu chỉ gồm chữ cái.",
     "bookBackwards": "Số cuối phải từ số đầu trở đi.",
-    "bookTooLong": "Một cuốn tối đa 10.000 tờ."
+    "bookTooLong": "Một cuốn tối đa 10.000 tờ.",
+    "chatHandle": "Chưa đúng định dạng của app này, xem gợi ý bên dưới.",
+    "chatAppOrder": "Danh sách app chat không đúng."
   },
   "forbidden": {
     "title": "Không có quyền",
@@ -272,7 +274,48 @@
     "back": "Về Cài đặt",
     "feesHint": "Các khoản thu thêm, như mất mũ hay mất chìa khóa.",
     "locationsHint": "Nơi để xe và nơi tính quãng đường giao xe.",
-    "booksHint": "Các cuốn hợp đồng in sẵn số; A2 báo số bị bỏ qua."
+    "booksHint": "Các cuốn hợp đồng in sẵn số; A2 báo số bị bỏ qua.",
+    "chatHint": "Các nút WhatsApp, Zalo, KakaoTalk… trên web và link đánh giá Google."
+  },
+  "chat": {
+    "title": "Kênh chat và đánh giá",
+    "subtitle": "Các nút chat trên web, và link xin khách đánh giá trên Google.",
+    "channelsCard": "Kênh chat trên web",
+    "channelsHint": "Web luôn hiện WhatsApp, cộng một app theo ngôn ngữ của trang: Messenger (tiếng Anh, Pháp), KakaoTalk (Hàn), LINE (Nhật), WeChat (Trung), Zalo (Việt). App nào tắt thì không hiện.",
+    "apps": {
+      "WHATSAPP": "WhatsApp",
+      "MESSENGER": "Messenger",
+      "KAKAOTALK": "KakaoTalk",
+      "LINE": "LINE",
+      "WECHAT": "WeChat",
+      "ZALO": "Zalo"
+    },
+    "enable": "Bật {app}",
+    "handleLabels": {
+      "WHATSAPP": "Số WhatsApp",
+      "MESSENGER": "Tên trang Facebook",
+      "KAKAOTALK": "Link phòng chat KakaoTalk",
+      "LINE": "LINE ID",
+      "WECHAT": "WeChat ID",
+      "ZALO": "Số Zalo"
+    },
+    "handleHints": {
+      "WHATSAPP": "Số quốc tế, ví dụ +84 905 123 456.",
+      "MESSENGER": "Phần sau m.me/ trong link trang, ví dụ redride.danang.",
+      "KAKAOTALK": "Link bắt đầu bằng https://open.kakao.com/.",
+      "LINE": "ID của tài khoản LINE chính thức, ví dụ @redride.",
+      "WECHAT": "ID WeChat, 6–20 chữ cái, số, gạch dưới hoặc gạch ngang, bắt đầu bằng chữ cái.",
+      "ZALO": "Số điện thoại dùng Zalo, ví dụ 0905 123 456."
+    },
+    "qrTitle": "Mã QR WeChat",
+    "qrHint": "Khách bấm WeChat trên web sẽ thấy mã này cùng WeChat ID. Mã mới thay mã cũ.",
+    "qrAdd": "Chụp hoặc chọn mã QR",
+    "qrNone": "Chưa có mã QR.",
+    "qrAlt": "Mã QR WeChat của tiệm",
+    "reviewCard": "Đánh giá Google",
+    "reviewUrl": "Link đánh giá Google",
+    "reviewHint": "Link https của trang viết đánh giá trên Google Maps. Có link này, hợp đồng đã trả xe có nút xin khách đánh giá qua WhatsApp.",
+    "saved": "Đã lưu kênh chat."
   },
   "fees": {
     "title": "Bảng phí",

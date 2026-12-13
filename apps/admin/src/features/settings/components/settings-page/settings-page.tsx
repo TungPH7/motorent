@@ -1,4 +1,4 @@
-import { BookOpen, ChevronRight, MapPin, ReceiptText } from 'lucide-react';
+import { BookOpen, ChevronRight, MapPin, MessageCircle, ReceiptText } from 'lucide-react';
 import { Link } from 'react-router';
 import { useTranslations } from 'use-intl';
 import { Button } from '~/components/ui/button/button';
@@ -23,6 +23,12 @@ export function SettingsPage() {
       icon: MapPin,
       title: t('locations.title'),
       hint: t('settings.locationsHint'),
+    },
+    {
+      to: '/settings/chat',
+      icon: MessageCircle,
+      title: t('chat.title'),
+      hint: t('settings.chatHint'),
     },
     {
       to: '/settings/books',

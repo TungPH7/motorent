@@ -1,6 +1,6 @@
 import type { Photo } from '@motorent/contracts/photos';
 import styles from './bike-model-photos.module.css';
-import { usePublicPhotoUrl } from './use-bike-model-photos';
+import { usePublicPhotoUrl } from '~/lib/photos/use-public-photo-url';
 
 /** One model photo, from its public address. */
 export function BikeModelPhoto({ photo, alt }: { photo: Photo; alt: string }) {
