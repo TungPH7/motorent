@@ -1,7 +1,7 @@
 import type { PublicBikeModel, PublicSite } from '@motorent/contracts/public-site';
 import { WEEKDAYS } from '@motorent/contracts/settings';
 
-/** The test env's API_URL (vitest.config.ts). */
+/** The test env's API_URL (vitest.config.mts). */
 export const TEST_API = 'http://api.test';
 export const apiUrl = (path: string) => `${TEST_API}/api/v1/public${path}`;
 

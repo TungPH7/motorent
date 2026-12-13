@@ -1,6 +1,7 @@
 import { fileURLToPath } from 'node:url';
 import type { NextConfig } from 'next';
 import createNextIntlPlugin from 'next-intl/plugin';
+import { STATIC_SECURITY_HEADERS } from './src/config/security-headers';
 
 const nextConfig: NextConfig = {
   // A self-contained server for the Docker image (apps/web/Dockerfile); its files are traced
@@ -16,6 +17,15 @@ const nextConfig: NextConfig = {
     formats: ['image/webp'],
     minimumCacheTTL: 31_536_000,
   },
+  // The proxy adds the CSP (it depends on SITE_URL) to pages; these go on every path, also those
+  // the proxy skips.
+  headers: () =>
+    Promise.resolve([
+      {
+        source: '/:path*',
+        headers: Object.entries(STATIC_SECURITY_HEADERS).map(([key, value]) => ({ key, value })),
+      },
+    ]),
   // IndexNow reads the key at the site's root (/<key>.txt), which lets it accept every page of
   // the host; the key is set at run time (INDEXNOW_KEY), so a route answers for it.
   rewrites: () =>

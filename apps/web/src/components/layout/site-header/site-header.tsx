@@ -1,7 +1,7 @@
 import Image from 'next/image';
 import { useTranslations } from 'next-intl';
 import { Link } from '~/i18n/navigation';
-import { LOGO_URL } from '~/lib/site/brand-assets';
+import { LOGO_SIZE_PX, LOGO_URL } from '~/lib/site/brand-assets';
 import { LanguagePicker } from '../language-picker/language-picker';
 import { SiteNav } from '../site-nav/site-nav';
 import { ThemeToggle } from '../theme-toggle/theme-toggle';
@@ -15,7 +15,14 @@ export function SiteHeader({ shopName }: { shopName: string }) {
     <header className={styles.header}>
       <div className={styles.inner}>
         <Link href="/" className={styles.brand} aria-label={t('homeLink', { shop: name })}>
-          <Image src={LOGO_URL} alt="" width={36} height={36} unoptimized className={styles.logo} />
+          <Image
+            src={LOGO_URL}
+            alt=""
+            width={LOGO_SIZE_PX}
+            height={LOGO_SIZE_PX}
+            unoptimized
+            className={styles.logo}
+          />
           <span className={styles.name}>{name}</span>
         </Link>
         <SiteNav />

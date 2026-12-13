@@ -32,6 +32,17 @@ function contentSecurityPolicy({ https, dev }: SecurityHeaderOptions): string {
   ].join('; ');
 }
 
+/**
+ * The headers that do not depend on the environment: next.config sends them on every path, those
+ * the proxy skips included (api routes, files, Next's own 404).
+ */
+export const STATIC_SECURITY_HEADERS = {
+  'X-Content-Type-Options': 'nosniff',
+  'Referrer-Policy': 'strict-origin-when-cross-origin',
+  'X-Frame-Options': 'DENY',
+  'Permissions-Policy': 'camera=(), microphone=(), geolocation=(), browsing-topics=()',
+} as const;
+
 /** The headers every page answers with. */
 export function securityHeaders(options: SecurityHeaderOptions): Record<string, string> {
   return {
@@ -39,8 +50,6 @@ export function securityHeaders(options: SecurityHeaderOptions): Record<string, 
     ...(options.https
       ? { 'Strict-Transport-Security': `max-age=${HSTS_MAX_AGE_SECONDS}; includeSubDomains` }
       : {}),
-    'X-Content-Type-Options': 'nosniff',
-    'Referrer-Policy': 'strict-origin-when-cross-origin',
-    'Permissions-Policy': 'camera=(), microphone=(), geolocation=(), browsing-topics=()',
+    ...STATIC_SECURITY_HEADERS,
   };
 }

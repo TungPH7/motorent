@@ -1,7 +1,7 @@
 import { shopDateOf } from '@motorent/contracts/shop-time';
 import type { Metadata, Viewport } from 'next';
 import { NextIntlClientProvider } from 'next-intl';
-import { setRequestLocale } from 'next-intl/server';
+import { getMessages, setRequestLocale } from 'next-intl/server';
 import { notFound } from 'next/navigation';
 import type { ReactNode } from 'react';
 import { SiteFooter } from '~/components/layout/site-footer/site-footer';
@@ -13,6 +13,7 @@ import { serverEnv } from '~/config/env/server-env';
 import { brandLatin, brandVietnamese } from '~/config/fonts';
 import { defaultLocale, isLocale, localeSettings } from '~/config/i18n';
 import { getSite } from '~/lib/api/site-data';
+import { clientMessages } from '~/lib/i18n/client-messages';
 import { OG_IMAGE_SIZE } from '~/lib/seo/og-style';
 import { buildSiteMetadata } from '~/lib/seo/site-metadata';
 import { siteGraph } from '~/lib/seo/structured-data';
@@ -76,7 +77,7 @@ export default async function LocaleLayout({
     >
       <body>
         <ThemeFirstFrame />
-        <NextIntlClientProvider>
+        <NextIntlClientProvider messages={clientMessages(await getMessages())}>
           <SkipLink />
           <SiteHeader shopName={shopDisplayName(site)} />
           {children}

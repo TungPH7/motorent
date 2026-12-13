@@ -1,4 +1,4 @@
-import { screen, within } from '@testing-library/react';
+import { fireEvent, screen, within } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import { renderWithIntl } from '~/testing/render';
 import { LanguagePicker } from './language-picker';
@@ -28,5 +28,27 @@ describe('LanguagePicker', () => {
       'aria-current',
       'true',
     );
+  });
+
+  it('closes the language menu on Esc, focus back on its button, and on a click outside', async () => {
+    const { user, container } = renderWithIntl(
+      <>
+        <LanguagePicker />
+        <p>Elsewhere</p>
+      </>,
+      { locale: 'en' },
+    );
+    const menu = container.querySelector('details');
+    const button = screen.getByText('English', { selector: 'summary span' });
+    await user.click(button);
+    expect(menu).toHaveAttribute('open');
+    await user.keyboard('{Escape}');
+    expect(menu).not.toHaveAttribute('open');
+    expect(container.querySelector('summary')).toHaveFocus();
+
+    await user.click(button);
+    expect(menu).toHaveAttribute('open');
+    fireEvent.pointerDown(screen.getByText('Elsewhere'));
+    expect(menu).not.toHaveAttribute('open');
   });
 });
