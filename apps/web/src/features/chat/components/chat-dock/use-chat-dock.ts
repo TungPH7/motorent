@@ -1,7 +1,7 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
-import { useId, useState, type KeyboardEvent, type RefObject } from 'react';
+import { useEffect, useId, useState, type RefObject } from 'react';
 import type { ChatButtons } from '~/lib/chat/chat-buttons';
 import { useHideOnScroll } from '../../model/use-hide-on-scroll';
 
@@ -23,6 +23,18 @@ export function useChatDock(buttons: ChatButtons, plusRef: RefObject<HTMLButtonE
     if (hidden) setOpen(false);
   }
 
+  // Esc closes the open list wherever the focus is: Safari does not focus a button it clicks.
+  useEffect(() => {
+    if (!open) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key !== 'Escape') return;
+      setOpen(false);
+      plusRef.current?.focus();
+    };
+    document.addEventListener('keydown', onKeyDown);
+    return () => document.removeEventListener('keydown', onKeyDown);
+  }, [open, plusRef]);
+
   // With no chat app, the call button stands alone instead of behind a plus.
   const callAlone = buttons.main.length === 0 ? buttons.call : null;
   const showPlus = buttons.more.length > 0 || (buttons.call !== null && callAlone === null);
@@ -35,11 +47,6 @@ export function useChatDock(buttons: ChatButtons, plusRef: RefObject<HTMLButtonE
     open,
     listId,
     toggle: () => setOpen((value) => !value),
-    onKeyDown: (event: KeyboardEvent) => {
-      if (event.key !== 'Escape' || !open) return;
-      setOpen(false);
-      plusRef.current?.focus();
-    },
     wechatOpen,
     openWechat: () => setWechatOpen(true),
     closeWechat: () => setWechatOpen(false),

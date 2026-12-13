@@ -9,7 +9,7 @@ Mỗi kế hoạch cho ra phần mềm chạy được. Kế hoạch sau chỉ v
 | #   | Kế hoạch                                                                                                          | Kết quả dùng được                                                                                    | Trạng thái |
 | --- | ----------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- | ---------- |
 | 1   | [API công khai, kênh chat, tỷ giá, xin đánh giá](../../superpowers/plans/2026-12-13-phase-1b-01-api-cong-khai.md) | A3 trả dữ liệu cho A1; chủ tiệm cài kênh chat; nhân viên xin khách đánh giá khi trả xe               | Xong       |
-| 2   | Nền móng A1                                                                                                       | Next.js 6 thứ tiếng, sáng/tối không chớp, font, khung trang, nút chat nổi, image Docker              | Chưa làm   |
+| 2   | [Nền móng A1](../../superpowers/plans/2026-12-13-phase-1b-02-nen-mong-a1.md)                                      | Next.js 6 thứ tiếng, sáng/tối không chớp, font, khung trang, nút chat nổi, image Docker              | Xong       |
 | 3   | Các trang, SEO và Lighthouse                                                                                      | Trang chủ ảnh tĩnh, danh sách xe, chi tiết dòng xe, bảng giá, chính sách bảo mật, SEO, Lighthouse CI | Chưa làm   |
 
 ## Tính năng
@@ -18,6 +18,7 @@ Mỗi kế hoạch cho ra phần mềm chạy được. Kế hoạch sau chỉ v
 | -------------------------------------- | ------------------------------ | ---------- |
 | [F1b.01](F1b.01-api-cong-khai.md)      | API công khai cho A1 và tỷ giá | Xong       |
 | [F1b.02](F1b.02-kenh-chat-danh-gia.md) | Kênh chat và xin đánh giá      | Xong       |
+| [F1b.03](F1b.03-nen-mong-a1.md)        | Nền móng A1                    | Xong       |
 
 ## Ngoài code
 

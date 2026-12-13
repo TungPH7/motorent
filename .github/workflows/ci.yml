@@ -111,7 +111,7 @@ jobs:
           cache-to: type=gha,scope=web,mode=max
 
   stack-e2e:
-    name: Stack e2e (Chromium, WebKit)
+    name: Stack e2e (Chromium, WebKit, Firefox)
     needs: images
     runs-on: ubuntu-24.04
     env:
@@ -213,6 +213,14 @@ jobs:
       - name: Playwright
         run: pnpm --filter @motorent/admin e2e
 
+      # Same Playwright version as A2: only Firefox is new here.
+      - name: Install browsers for A1
+        run: pnpm --filter @motorent/web exec playwright install --with-deps chromium webkit firefox
+
+      # Sets the shop's chat channels and phone through the api, waits out A1's cache, restores them.
+      - name: Playwright (A1)
+        run: pnpm --filter @motorent/web e2e
+
       - name: Stack logs
         if: failure()
         run: $COMPOSE logs --no-color --tail 200
@@ -221,5 +229,7 @@ jobs:
         if: failure()
         with:
           name: playwright-report
-          path: apps/admin/playwright-report
+          path: |
+            apps/admin/playwright-report
+            apps/web/playwright-report
           retention-days: 7

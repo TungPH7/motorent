@@ -14,7 +14,7 @@ Cách triển khai chạy:
 - [ ] **Caddy của kit đọc được file riêng của Motorent.** Deployer của ai-orchestrator ghi đè toàn bộ `/etc/ao/caddy/Caddyfile` sau mỗi lượt. Phải sửa kit, trong repo kit, để:
   - Caddyfile nó sinh ra có dòng `import /etc/ao/caddy/sites.d/*.caddy`;
   - container `caddy` gắn thư mục `/etc/ao/caddy/sites.d` ở cùng đường dẫn.
-- [ ] **DNS:** bản ghi A của `motorent-admin.t2g.io.vn` và `motorent-api.t2g.io.vn` trỏ về VPS. Không cần nếu `t2g.io.vn` đã có bản ghi `*`.
+- [ ] **DNS:** bản ghi A của `motorent-admin.t2g.io.vn`, `motorent-api.t2g.io.vn` và `motorent.t2g.io.vn` (A1) trỏ về VPS. Không cần nếu `t2g.io.vn` đã có bản ghi `*`.
 - [ ] **AWS** (vùng `ap-southeast-1`):
   - một bucket S3 riêng tư, bật Block Public Access, mã hóa mặc định SSE-S3;
   - quy tắc lifecycle: xóa object dưới prefix `db/` sau 30 ngày;
@@ -90,7 +90,7 @@ Không cần PAT. Mỗi lần triển khai, job gửi `GITHUB_TOKEN` của nó (
 
 Hai file, owner `motorent`, chmod 600. Không bao giờ commit.
 
-`/opt/motorent/.env.production`, tạo từ `infra/env.production.example`. Mọi container đều nhận file này.
+`/opt/motorent/.env.production`, tạo từ `infra/env.production.example`. Container postgres, api và migrate nhận cả file. Container web (A1) chỉ nhận vài biến được liệt kê trong `compose.yaml`, vì file này có mật khẩu database.
 
 - mật khẩu Postgres, lặp lại trong `DATABASE_URL`;
 - `JWT_ACCESS_SECRET`: `openssl rand -base64 48`;
@@ -98,6 +98,11 @@ Hai file, owner `motorent`, chmod 600. Không bao giờ commit.
 - `IMAGE_REGISTRY=ghcr.io/<tài khoản GitHub, chữ thường>`;
 - `GOOGLE_ROUTES_API_KEY`: để trống được, xem mục 12;
 - các biến `S3_*` và khóa AWS của user ảnh (`AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`): bắt buộc, xem mục 13. Đây là khóa riêng cho ảnh, không phải khóa sao lưu.
+- A1 (web công khai):
+  - `SITE_URL=https://motorent.t2g.io.vn`: địa chỉ công khai của web, dùng cho link tuyệt đối. Thiếu hoặc sai thì container web dừng ngay khi khởi động, healthcheck hỏng, deploy quay về bản cũ;
+  - `SITE_INDEXING=false`: chỉ đổi thành `true` khi ra mắt (§6.10). Trước đó mọi trang có `noindex` và `robots.txt` chặn hết;
+  - `API_URL` không cần điền: `compose.yaml` đặt sẵn `http://motorent-api:3000`;
+  - `PHOTO_ORIGINS` dùng chung với A2 (mục 13): A1 chỉ tải ảnh từ các origin này.
 
 `/opt/motorent/.env.backup`, tạo từ `infra/env.backup.example`. Chỉ script sao lưu đọc file này. Khóa AWS nằm riêng để container api không nhận được nó.
 
@@ -120,7 +125,9 @@ docker exec -it caddy caddy hash-password       # type the basic auth password
 docker exec caddy caddy reload --config /etc/caddy/Caddyfile --adapter caddyfile
 ```
 
-Basic auth giữ đến khi Phase 1a dùng thật (spec §6.2).
+File mẫu có ba site: A2 (`motorent-admin`), api (`motorent-api`) và A1 (`motorent`). Cả ba đều nằm sau basic auth và có `X-Robots-Tag: noindex` (riêng A2 tự gửi header này).
+
+Basic auth của A2 và api giữ đến khi Phase 1a dùng thật (spec §6.2). Basic auth của A1 giữ đến khi đủ điều kiện ra mắt (§6.10); ngày đó bỏ khối `basic_auth` và dòng `X-Robots-Tag` của site `motorent.t2g.io.vn`, rồi đặt `SITE_INDEXING=true`.
 
 ## 7. Sao lưu hằng đêm
 
@@ -164,7 +171,7 @@ free -m
 docker stats --no-stream
 ```
 
-Ghi kết quả vào bảng. Giới hạn bộ nhớ của Motorent cộng lại là 1344 MiB: postgres 512m, api 384m, migrate 384m (chỉ chạy lúc triển khai), admin 64m.
+Ghi kết quả vào bảng. Giới hạn bộ nhớ của Motorent cộng lại là 1600 MiB: postgres 512m, api 384m, migrate 384m (chỉ chạy lúc triển khai), admin 64m, web 256m. Trên máy dev, web dùng khoảng 70 MiB lúc rảnh.
 
 | Ngày | `free -m` (total / used / available) | Ghi chú |
 | ---- | ------------------------------------ | ------- |
@@ -187,7 +194,9 @@ Ghi kết quả vào bảng. Giới hạn bộ nhớ của Motorent cộng lại
 
 3. Từ máy của bạn:
    - `curl -I https://motorent-admin.t2g.io.vn/` trả 401 (basic auth);
-   - qua được basic auth thì mở được A2, đăng nhập bằng tài khoản chủ tiệm.
+   - qua được basic auth thì mở được A2, đăng nhập bằng tài khoản chủ tiệm;
+   - `curl -I https://motorent.t2g.io.vn/` trả 401; qua basic auth thì `/` chuyển sang `/en` và trang có tên tiệm trong A2;
+   - `curl -s https://<user>:<mật khẩu>@motorent.t2g.io.vn/robots.txt` trả `Disallow: /`.
 4. Kiểm tra api thấy đúng IP của từng người (giới hạn đăng nhập tính theo IP; nếu api chỉ thấy IP của Caddy hay của Docker thì cả tiệm dùng chung một giới hạn):
    - trên điện thoại dùng 4G, đăng nhập sai mật khẩu 6 lần liền: lần thứ 6 báo thử quá nhiều lần;
    - ngay sau đó, trên máy tính dùng wifi khác, đăng nhập đúng: phải vào được.

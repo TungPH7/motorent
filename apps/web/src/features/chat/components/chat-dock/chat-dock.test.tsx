@@ -66,6 +66,16 @@ describe('ChatDock', () => {
     expect(plus).toHaveFocus();
   });
 
+  it('closes the list on Esc wherever the focus is (Safari does not focus a clicked button)', async () => {
+    const { user } = await renderDock(site());
+    const plus = screen.getByRole('button', { name: 'More ways to contact us' });
+    await user.click(plus);
+    plus.blur();
+    await user.keyboard('{Escape}');
+    expect(plus).toHaveAttribute('aria-expanded', 'false');
+    expect(plus).toHaveFocus();
+  });
+
   it('closes the list when the dock hides, and makes it inert', async () => {
     const { user } = await renderDock(site());
     await user.click(screen.getByRole('button', { name: 'More ways to contact us' }));

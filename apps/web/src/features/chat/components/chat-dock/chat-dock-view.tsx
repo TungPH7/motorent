@@ -31,7 +31,6 @@ export function ChatDockView({ buttons, icons, shopName }: ChatDockViewProps) {
       data-hidden={dock.hidden}
       data-open={dock.open}
       inert={dock.hidden}
-      onKeyDown={dock.onKeyDown}
     >
       {dock.showPlus && (
         <>

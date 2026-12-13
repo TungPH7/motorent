@@ -5,9 +5,10 @@
 
 @layer tokens {
   :root {
-    /* Brand red: logo, buttons, and accent text in light mode. */
+    /* Brand red: logo and buttons. As text it is a shade darker, to reach 4.5:1 on the grey surface
+       too (tokens-contrast.test.ts). */
     --color-brand: #e11d2e;
-    --color-brand-text: #e11d2e;
+    --color-brand-text: #d41b2b;
     --color-on-brand: #ffffff;
     --color-bg: #ffffff;
     --color-surface: #f4f4f5;
