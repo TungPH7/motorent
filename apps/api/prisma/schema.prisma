@@ -221,6 +221,16 @@ model ShopSettings {
   @@map("shop_settings")
 }
 
+/// What one dong buys of each currency the site estimates prices in (spec §6.6.5); read daily.
+model ExchangeRate {
+  /// ISO 4217: USD, EUR, KRW, JPY, CNY.
+  currency  String   @id
+  perVnd    Float    @map("per_vnd")
+  fetchedAt DateTime @map("fetched_at")
+
+  @@map("exchange_rates")
+}
+
 // --- Customers, holds and the vehicle calendar (Phase 1a plan 3, spec §6.3.1) ---
 
 enum DocumentType {

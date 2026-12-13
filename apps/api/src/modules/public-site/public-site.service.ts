@@ -12,6 +12,7 @@ import { notFound } from '../../common/errors/http-errors';
 import { rentalSegments, SCHEDULED_RENTAL_INCLUDE } from '../../common/schedule/find-conflicts';
 import { PrismaService } from '../../database/prisma.service';
 import type { Prisma } from '../../generated/prisma/client';
+import { ExchangeRatesService } from '../exchange-rates/exchange-rates.service';
 import { SettingsService } from '../settings/settings.service';
 import { StorageService } from '../storage/storage.service';
 
@@ -28,11 +29,12 @@ export class PublicSiteService {
     private readonly prisma: PrismaService,
     private readonly settings: SettingsService,
     private readonly storage: StorageService,
+    private readonly rates: ExchangeRatesService,
     private readonly clock: Clock,
   ) {}
 
   async site(): Promise<PublicSite> {
-    const settings = await this.settings.get();
+    const [settings, rates] = await Promise.all([this.settings.get(), this.rates.current()]);
     const chatChannels = settings.chatChannels
       .filter((channel) => channel.enabled)
       .map(({ app, handle }) => ({ app, handle }));
@@ -58,7 +60,7 @@ export class PublicSiteService {
       delivery: settings.delivery,
       chatChannels,
       wechatQrUrl: qr ? this.storage.publicUrl(qr.storageKey) : null,
-      rates: null,
+      rates,
     };
   }
 
