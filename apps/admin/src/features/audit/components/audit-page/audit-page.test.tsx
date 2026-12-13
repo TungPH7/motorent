@@ -156,6 +156,8 @@ describe('AuditPage', () => {
               action: 'PAYMENT_RECORDED',
               before: null,
               after: {
+                contractId: 'c1',
+                foreignCash: null,
                 status: 'ACTIVE',
                 payment: { amountVnd: 50_000, method: 'CASH' },
                 driverIds: ['Lan', 'Minh'],
@@ -180,6 +182,9 @@ describe('AuditPage', () => {
     ).toBeInTheDocument();
     expect(screen.getByText(`${field('driverIds')}: Lan và Minh`)).toBeInTheDocument();
     expect(screen.queryByText(/\{/)).toBeNull();
+    // The row already names the contract; its id says nothing to the owner.
+    expect(screen.queryByText(/contractId/)).toBeNull();
+    expect(screen.getByText(`${field('foreignCash')}: —`)).toBeInTheDocument();
   });
 
   it('names a row with no label by its kind only', async () => {

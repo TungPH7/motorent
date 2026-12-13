@@ -14,8 +14,11 @@ const ENTITY_PATHS: Partial<Record<AuditLogEntry['entityType'], string>> = {
   User: '/users',
 };
 
-/** Bookkeeping every record carries: never what a person changed. */
-const HIDDEN_FIELDS = new Set(['id', 'createdAt', 'updatedAt', 'requestId']);
+/**
+ * Bookkeeping every record carries, never what a person changed; and the contract a payment or an
+ * addendum belongs to, which the row already names.
+ */
+const HIDDEN_FIELDS = new Set(['id', 'createdAt', 'updatedAt', 'requestId', 'contractId']);
 /** Fields whose values are codes from a fixed list, shown in the shop's words (`audit.values`). */
 const CODE_FIELDS = new Set([
   'status',

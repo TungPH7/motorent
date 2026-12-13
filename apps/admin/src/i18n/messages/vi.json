@@ -1150,6 +1150,7 @@
       "BACKUP_STALE": "Sao lưu không chạy"
     },
     "fields": {
+      "foreignCash": "Ngoại tệ",
       "note": "Ghi chú",
       "paperRentVnd": "Tiền thuê trên giấy",
       "paperDeliveryFeeVnd": "Phí giao trên giấy",

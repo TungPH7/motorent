@@ -11,3 +11,4 @@ Mỗi lần merge vào `main` sẽ chạy kiểm tra, rồi sao lưu database, c
 - [x] Script triển khai, sao lưu, kiểm tra khôi phục, smoke test; `shellcheck` sạch
 - [ ] VPS: user triển khai, mạng `motorent-edge`, site Caddy, timer sao lưu (cần DNS, VPS, AWS)
 - [ ] Lần triển khai đầu, thử quay về bản cũ, thử khôi phục
+- [x] kế hoạch 7: sao lưu đêm bằng systemd timer theo giờ Việt Nam; [sổ tay trước khi dùng thật](../../runbook/truoc-khi-dung-that.md).

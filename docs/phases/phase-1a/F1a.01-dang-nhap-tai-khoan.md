@@ -19,3 +19,4 @@ Chủ tiệm và nhân viên đăng nhập A2 trên điện thoại hoặc máy 
 - [x] admin: khung giao diện theo Vitrea với màu nhấn đỏ, sáng và tối, i18n tiếng Việt
 - [x] admin: đăng nhập, tự làm mới phiên, quản lý tài khoản
 - [x] test: unit, e2e của api, component test của admin, Playwright trên stack Docker
+- [x] kế hoạch 7: mất phản hồi làm mới token thì phiên vẫn còn (xem [F1a.15](F1a.15-hoan-thien.md)).
