@@ -37,7 +37,13 @@ describe('text colours', () => {
     ['dark', dark],
   ] as const) {
     it(`reach 4.5:1 on the page and on the surface in ${mode} mode (WCAG 1.4.3)`, () => {
-      const failures = ['color-ink', 'color-muted', 'color-brand-text'].flatMap((text) =>
+      const failures = [
+        'color-ink',
+        'color-muted',
+        'color-brand-text',
+        'color-status-available',
+        'color-status-busy',
+      ].flatMap((text) =>
         ['color-bg', 'color-surface'].flatMap((background) => {
           const ratio = contrast(tokens[text] ?? '', tokens[background] ?? '');
           return ratio >= 4.5 ? [] : [`${text} on ${background}: ${ratio.toFixed(2)}`];

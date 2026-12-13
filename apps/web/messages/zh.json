@@ -56,5 +56,28 @@
     "title": "出错了",
     "body": "请稍后再试。",
     "retry": "重试"
+  },
+  "bikes": {
+    "types": {
+      "ELECTRIC": "电动踏板车",
+      "SCOOTER": "踏板摩托车",
+      "MANUAL": "手动挡摩托车"
+    },
+    "status": {
+      "availableToday": "今天有车",
+      "backOn": "已租出，{date}起可租",
+      "maintenance": "保养中"
+    },
+    "fromPerDay": "每天 {price} 起",
+    "summary": {
+      "sentence": "{name}——{kind}：{details}。",
+      "bare": "{name}——{kind}。",
+      "engine": "{cc, number}cc 发动机",
+      "motor": "{watts, number}W 电机",
+      "topSpeed": "最高时速 {kmh, number} km/h",
+      "range": "续航约 {km, number} km",
+      "storage": "储物空间 {liters, number} L",
+      "seat": "座高 {mm, number} mm"
+    }
   }
 }

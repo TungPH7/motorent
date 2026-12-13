@@ -56,5 +56,28 @@
     "title": "Une erreur s'est produite",
     "body": "Veuillez réessayer dans un instant.",
     "retry": "Réessayer"
+  },
+  "bikes": {
+    "types": {
+      "ELECTRIC": "scooter électrique",
+      "SCOOTER": "scooter",
+      "MANUAL": "moto à vitesses manuelles"
+    },
+    "status": {
+      "availableToday": "Disponible aujourd’hui",
+      "backOn": "Loué, de nouveau libre le {date}",
+      "maintenance": "En entretien"
+    },
+    "fromPerDay": "À partir de {price} par jour",
+    "summary": {
+      "sentence": "{name} — {kind} : {details}.",
+      "bare": "{name} — {kind}.",
+      "engine": "moteur de {cc, number} cm³",
+      "motor": "moteur de {watts, number} W",
+      "topSpeed": "vitesse max. {kmh, number} km/h",
+      "range": "environ {km, number} km d’autonomie",
+      "storage": "coffre de {liters, number} L",
+      "seat": "hauteur de selle {mm, number} mm"
+    }
   }
 }

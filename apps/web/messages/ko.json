@@ -56,5 +56,28 @@
     "title": "문제가 발생했습니다",
     "body": "잠시 후 다시 시도해 주세요.",
     "retry": "다시 시도"
+  },
+  "bikes": {
+    "types": {
+      "ELECTRIC": "전기 스쿠터",
+      "SCOOTER": "스쿠터",
+      "MANUAL": "수동 오토바이"
+    },
+    "status": {
+      "availableToday": "오늘 이용 가능",
+      "backOn": "대여 중, {date}부터 이용 가능",
+      "maintenance": "정비 중"
+    },
+    "fromPerDay": "하루 {price}부터",
+    "summary": {
+      "sentence": "{name} — {kind}: {details}.",
+      "bare": "{name} — {kind}.",
+      "engine": "{cc, number}cc 엔진",
+      "motor": "{watts, number}W 모터",
+      "topSpeed": "최고 속도 {kmh, number}km/h",
+      "range": "1회 충전 시 약 {km, number}km",
+      "storage": "수납공간 {liters, number}L",
+      "seat": "시트 높이 {mm, number}mm"
+    }
   }
 }

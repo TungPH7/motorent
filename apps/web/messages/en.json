@@ -56,5 +56,28 @@
     "title": "Something went wrong",
     "body": "Please try again in a moment.",
     "retry": "Try again"
+  },
+  "bikes": {
+    "types": {
+      "ELECTRIC": "electric scooter",
+      "SCOOTER": "scooter",
+      "MANUAL": "manual motorbike"
+    },
+    "status": {
+      "availableToday": "Available today",
+      "backOn": "Rented out, back on {date}",
+      "maintenance": "In maintenance"
+    },
+    "fromPerDay": "From {price} a day",
+    "summary": {
+      "sentence": "{name} — {kind}: {details}.",
+      "bare": "{name} — {kind}.",
+      "engine": "{cc, number} cc engine",
+      "motor": "{watts, number} W motor",
+      "topSpeed": "top speed {kmh, number} km/h",
+      "range": "about {km, number} km per charge",
+      "storage": "{liters, number} L storage",
+      "seat": "seat height {mm, number} mm"
+    }
   }
 }

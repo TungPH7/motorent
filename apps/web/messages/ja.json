@@ -56,5 +56,28 @@
     "title": "エラーが発生しました",
     "body": "しばらくしてからもう一度お試しください。",
     "retry": "再試行"
+  },
+  "bikes": {
+    "types": {
+      "ELECTRIC": "電動スクーター",
+      "SCOOTER": "スクーター",
+      "MANUAL": "マニュアルバイク"
+    },
+    "status": {
+      "availableToday": "本日ご利用可能",
+      "backOn": "貸出中、{date}から利用可能",
+      "maintenance": "整備中"
+    },
+    "fromPerDay": "1日 {price} から",
+    "summary": {
+      "sentence": "{name}：{kind}（{details}）",
+      "bare": "{name}：{kind}",
+      "engine": "排気量 {cc, number}cc",
+      "motor": "モーター {watts, number}W",
+      "topSpeed": "最高速度 {kmh, number}km/h",
+      "range": "航続距離 約{km, number}km",
+      "storage": "収納 {liters, number}L",
+      "seat": "シート高 {mm, number}mm"
+    }
   }
 }

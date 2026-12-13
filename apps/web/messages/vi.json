@@ -56,5 +56,28 @@
     "title": "Có lỗi xảy ra",
     "body": "Vui lòng thử lại sau ít phút.",
     "retry": "Thử lại"
+  },
+  "bikes": {
+    "types": {
+      "ELECTRIC": "xe điện",
+      "SCOOTER": "xe tay ga",
+      "MANUAL": "xe số"
+    },
+    "status": {
+      "availableToday": "Còn xe hôm nay",
+      "backOn": "Đang cho thuê, có lại từ {date}",
+      "maintenance": "Đang bảo dưỡng"
+    },
+    "fromPerDay": "Từ {price} một ngày",
+    "summary": {
+      "sentence": "{name} — {kind}: {details}.",
+      "bare": "{name} — {kind}.",
+      "engine": "động cơ {cc, number} cc",
+      "motor": "động cơ điện {watts, number} W",
+      "topSpeed": "tốc độ tối đa {kmh, number} km/h",
+      "range": "đi khoảng {km, number} km mỗi lần sạc",
+      "storage": "cốp {liters, number} L",
+      "seat": "yên cao {mm, number} mm"
+    }
   }
 }
