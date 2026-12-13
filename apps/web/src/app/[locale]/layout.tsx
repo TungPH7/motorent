@@ -1,5 +1,5 @@
 import { shopDateOf } from '@motorent/contracts/shop-time';
-import type { Metadata } from 'next';
+import type { Metadata, Viewport } from 'next';
 import { NextIntlClientProvider } from 'next-intl';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { notFound } from 'next/navigation';
@@ -8,6 +8,7 @@ import { SiteFooter } from '~/components/layout/site-footer/site-footer';
 import { SiteHeader } from '~/components/layout/site-header/site-header';
 import { SkipLink } from '~/components/layout/skip-link/skip-link';
 import { ThemeFirstFrame } from '~/components/theme/theme-first-frame';
+import { ChatDock } from '~/features/chat/components/chat-dock/chat-dock';
 import { serverEnv } from '~/config/env/server-env';
 import { brandLatin, brandVietnamese } from '~/config/fonts';
 import { defaultLocale, isLocale, localeSettings } from '~/config/i18n';
@@ -24,6 +25,9 @@ import '~/styles/base.css';
  * with a real 404 (with Cache Components, a prerendered shell answered 200 before notFound()).
  */
 export const dynamic = 'force-dynamic';
+
+/** Content may reach under a phone's notch and home bar; the safe-area padding keeps it clear. */
+export const viewport: Viewport = { viewportFit: 'cover' };
 
 export async function generateMetadata({
   params,
@@ -52,6 +56,8 @@ export default async function LocaleLayout({
   if (!isLocale(locale)) notFound();
   setRequestLocale(locale);
   const site = await getSite();
+  const t = await getTranslations({ locale, namespace: 'site' });
+  const shopName = shopDisplayName(site) || t('fallbackName');
   // The shop's year (Da Nang), for the footer's copyright line.
   const year = Number(shopDateOf(new Date()).slice(0, 4));
   return (
@@ -68,6 +74,7 @@ export default async function LocaleLayout({
           <SiteHeader shopName={shopDisplayName(site)} />
           {children}
           <SiteFooter site={site} year={year} />
+          <ChatDock site={site} shopName={shopName} />
         </NextIntlClientProvider>
       </body>
     </html>

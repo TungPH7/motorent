@@ -3,11 +3,9 @@ import { useLocale, useTranslations } from 'next-intl';
 import { defaultLocale, isLocale } from '~/config/i18n';
 import { formatOpeningHours } from '~/lib/format/opening-hours';
 import { shopDisplayName } from '~/lib/site/shop-name';
+import { telHref } from '~/lib/site/tel-href';
 import { LanguageLinks } from '../language-picker/language-links';
 import styles from './site-footer.module.css';
-
-/** A number as a tel: link keeps its digits and a leading +. */
-const telHref = (phone: string) => `tel:${phone.replace(/[^\d+]/g, '')}`;
 
 /** The shop's contact details and hours (from A2), the languages, the year. */
 export function SiteFooter({ site, year }: { site: PublicSite; year: number }) {
