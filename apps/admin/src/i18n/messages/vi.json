@@ -74,6 +74,10 @@
       "BACKUP_NONE": "Chưa có bản sao lưu nào. Xem sổ tay sao lưu."
     }
   },
+  "appUpdate": {
+    "ready": "Có bản mới của trang quản lý.",
+    "reload": "Tải lại"
+  },
   "auth": {
     "logoutPending": {
       "title": "Còn {count} ảnh chưa gửi",

@@ -4,6 +4,7 @@ import { Ellipsis, LogOut } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { NavLink } from 'react-router';
 import { useTranslations } from 'use-intl';
+import { AppUpdateBanner } from '~/components/layout/app-update-banner/app-update-banner';
 import { IconButton } from '~/components/ui/button/icon-button';
 import { usePhotoQueueRunner } from '~/lib/photos/use-photo-queue-runner';
 import { ColorModeToggle } from '~/lib/theme/color-mode-toggle';
@@ -96,6 +97,7 @@ export function AppShell({ user, onLogout, children }: AppShellProps) {
         )}
       </nav>
       <main id="main" className={styles.main} tabIndex={-1}>
+        <AppUpdateBanner />
         {children}
       </main>
     </div>
