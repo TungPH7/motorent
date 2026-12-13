@@ -10,12 +10,12 @@ const serverEnvSchema = z.object({
     .string()
     .optional()
     .transform((value) => value === 'true'),
-  /** Where photos load from (CSP img-src), space separated: the public bucket, as in A2. */
-  PHOTO_ORIGINS: z
+  /** The public photo bucket, as the api's S3_PUBLIC_BASE_URL; empty: the site shows no photos. */
+  S3_PUBLIC_BASE_URL: z
     .string()
     .optional()
-    .transform((value) => (value ?? '').split(/\s+/).filter(Boolean))
-    .pipe(z.array(z.url({ protocol: /^https?$/ }).transform((url) => new URL(url).origin))),
+    .transform((value) => value || undefined)
+    .pipe(z.url({ protocol: /^https?$/ }).optional()),
 });
 
 export type ServerEnv = z.output<typeof serverEnvSchema>;

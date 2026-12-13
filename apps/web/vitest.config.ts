@@ -16,6 +16,7 @@ export default defineConfig({
     env: {
       API_URL: 'http://api.test',
       SITE_URL: 'https://site.test',
+      S3_PUBLIC_BASE_URL: 'https://photos.test/public',
     },
     globals: false,
     setupFiles: ['./src/testing/setup.ts'],

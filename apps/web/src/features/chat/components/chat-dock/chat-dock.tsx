@@ -1,8 +1,10 @@
 import type { PublicSite } from '@motorent/contracts/public-site';
 import { getTranslations } from 'next-intl/server';
+import { serverEnv } from '~/config/env/server-env';
 import type { Locale } from '~/config/i18n';
 import { chatIconPaths } from '~/lib/chat/app-icons';
 import { chatButtons } from '~/lib/chat/chat-buttons';
+import { photoPath } from '~/lib/photos/photo-path';
 import { ChatDockView } from './chat-dock-view';
 
 /**
@@ -20,7 +22,15 @@ export async function ChatDock({
   locale: Locale;
 }) {
   const t = await getTranslations({ locale, namespace: 'chat' });
-  const buttons = chatButtons(locale, site, t('prefill'));
+  // The QR comes through the site itself (/photos), the only image origin the CSP allows.
+  const buttons = chatButtons(
+    locale,
+    {
+      ...site,
+      wechatQrUrl: site.wechatQrUrl && photoPath(site.wechatQrUrl, serverEnv().S3_PUBLIC_BASE_URL),
+    },
+    t('prefill'),
+  );
   if (buttons.main.length === 0 && buttons.call === null) return null;
   const apps = [...buttons.main, ...buttons.more].map((button) => button.app);
   return <ChatDockView buttons={buttons} icons={chatIconPaths(apps)} shopName={shopName} />;

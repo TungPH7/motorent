@@ -64,7 +64,11 @@ services:
       dockerfile: apps/web/Dockerfile
     environment:
       SITE_URL: http://127.0.0.1:3000
-      PHOTO_ORIGINS: http://127.0.0.1:9090
+      # S3Mock on the internal network: the site fetches photos server side.
+      S3_PUBLIC_BASE_URL: http://s3mock:9090/motorent-public
+    networks:
+      # Reaches S3Mock, which only the internal network has (on the VPS, S3 is on the internet).
+      internal: {}
     ports:
       - '127.0.0.1:3000:3000'
 

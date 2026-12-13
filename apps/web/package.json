@@ -7,7 +7,7 @@
     "node": ">=24.17.0"
   },
   "scripts": {
-    "dev": "node scripts/copy-brand-assets.mjs && next dev",
+    "dev": "node scripts/copy-brand-assets.mjs && next dev -p 3001",
     "build": "node scripts/copy-brand-assets.mjs && next build",
     "start": "next start",
     "lint": "eslint . --max-warnings 0",

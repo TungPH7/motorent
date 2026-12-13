@@ -10,16 +10,19 @@ describe('parseServerEnv', () => {
       API_URL: 'http://motorent-api:3000',
       SITE_URL: 'https://motorent.example',
       SITE_INDEXING: false,
-      PHOTO_ORIGINS: [],
+      S3_PUBLIC_BASE_URL: undefined,
     });
   });
 
-  it('reads the photo origins as a space-separated list, and refuses a non-url', () => {
+  it('reads the public photo bucket, and refuses a non-url', () => {
     expect(
-      parseServerEnv({ ...BASE, PHOTO_ORIGINS: ' https://a.example/x  http://127.0.0.1:9090 ' })
-        .PHOTO_ORIGINS,
-    ).toEqual(['https://a.example', 'http://127.0.0.1:9090']);
-    expect(() => parseServerEnv({ ...BASE, PHOTO_ORIGINS: 'not-a-url' })).toThrow(/PHOTO_ORIGINS/);
+      parseServerEnv({ ...BASE, S3_PUBLIC_BASE_URL: 'http://127.0.0.1:9095/motorent-public' })
+        .S3_PUBLIC_BASE_URL,
+    ).toBe('http://127.0.0.1:9095/motorent-public');
+    expect(parseServerEnv({ ...BASE, S3_PUBLIC_BASE_URL: '' }).S3_PUBLIC_BASE_URL).toBeUndefined();
+    expect(() => parseServerEnv({ ...BASE, S3_PUBLIC_BASE_URL: 'not-a-url' })).toThrow(
+      /S3_PUBLIC_BASE_URL/,
+    );
   });
 
   it('refuses a missing or malformed API_URL', () => {

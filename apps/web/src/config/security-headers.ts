@@ -3,8 +3,6 @@ export interface SecurityHeaderOptions {
   https: boolean;
   /** `next dev`: React's dev build evaluates code and hot reload uses a websocket. */
   dev: boolean;
-  /** Where photos load from (the public S3 bucket), as A2's PHOTO_ORIGINS. */
-  photoOrigins: readonly string[];
 }
 
 /** Two years, as browsers' preload lists ask; set only on an https site. */
@@ -17,12 +15,13 @@ const HSTS_MAX_AGE_SECONDS = 63_072_000;
  * upgrade-insecure-requests only over https: on plain http (the local stack) WebKit fails
  * every request it upgrades.
  */
-function contentSecurityPolicy({ https, dev, photoOrigins }: SecurityHeaderOptions): string {
+function contentSecurityPolicy({ https, dev }: SecurityHeaderOptions): string {
   return [
     `default-src 'self'`,
     `script-src 'self' 'unsafe-inline'${dev ? ` 'unsafe-eval'` : ''}`,
     `style-src 'self' 'unsafe-inline'`,
-    ['img-src', `'self'`, 'data:', ...photoOrigins].join(' '),
+    // Photos come through the site itself: /photos and Next's image optimiser.
+    `img-src 'self' data:`,
     `font-src 'self'`,
     `connect-src 'self'${dev ? ' ws: wss:' : ''}`,
     `object-src 'none'`,

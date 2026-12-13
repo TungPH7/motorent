@@ -4,11 +4,6 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { server } from '~/testing/msw/server';
 import { apiUrl, bikeModelFixture, siteFixture } from '~/testing/msw/public-api';
 
-// Next's data cache needs a running server; here every call reads through.
-vi.mock('next/cache', () => ({
-  unstable_cache: <T extends (...args: never[]) => unknown>(fn: T) => fn,
-}));
-
 beforeEach(() => {
   vi.resetModules();
 });
