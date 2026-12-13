@@ -5,7 +5,10 @@
     "homeLink": "{shop} 홈"
   },
   "nav": {
-    "mainLabel": "주 메뉴"
+    "mainLabel": "주 메뉴",
+    "bikes": "오토바이",
+    "prices": "요금",
+    "privacy": "개인정보"
   },
   "theme": {
     "toDark": "다크 모드로 전환",
@@ -31,7 +34,8 @@
       "LINE": "LINE",
       "WECHAT": "WeChat",
       "ZALO": "Zalo"
-    }
+    },
+    "prefillBike": "안녕하세요! {bike}를 빌리고 싶습니다."
   },
   "footer": {
     "contact": "연락처",
@@ -45,7 +49,13 @@
   },
   "home": {
     "title": "다낭 오토바이 렌트",
-    "lead": "스쿠터와 전기 오토바이, 호텔까지 배달해 드립니다."
+    "lead": "스쿠터와 전기 오토바이, 호텔까지 배달해 드립니다.",
+    "seeBikes": "오토바이 보기",
+    "bikesHeading": "오늘의 오토바이",
+    "fromPrice": "하루 {price}부터",
+    "deliveryFree": "{km, number}km 이내 무료 배달",
+    "pricesHeading": "요금과 배달",
+    "seePrices": "전체 요금과 배달 안내"
   },
   "notFound": {
     "title": "페이지를 찾을 수 없습니다",
@@ -78,6 +88,39 @@
       "range": "1회 충전 시 약 {km, number}km",
       "storage": "수납공간 {liters, number}L",
       "seat": "시트 높이 {mm, number}mm"
+    },
+    "title": "오토바이",
+    "lead": "스쿠터와 전기 오토바이, 오늘 이용 가능 여부와 함께.",
+    "empty": "지금은 보여 드릴 오토바이가 없습니다. 메시지를 보내 주시면 고르는 것을 도와드릴게요.",
+    "back": "전체 오토바이",
+    "photos": "사진",
+    "photoAlt": "{model}, 사진 {n}/{count}",
+    "plansHeading": "요금",
+    "plans": {
+      "hour": "1시간",
+      "day": "1일",
+      "week": "1주",
+      "month": "1개월"
+    },
+    "deposit": "보증금",
+    "specsHeading": "사양",
+    "specs": {
+      "engine": "엔진",
+      "motor": "모터",
+      "topSpeed": "최고 속도",
+      "range": "주행 거리",
+      "storage": "수납공간",
+      "seat": "시트 높이",
+      "weight": "무게"
+    },
+    "specValues": {
+      "engine": "{value, number}cc",
+      "motor": "{value, number}W",
+      "topSpeed": "{value, number}km/h",
+      "range": "{value, number}km",
+      "storage": "{value, number}L",
+      "seat": "{value, number}mm",
+      "weight": "{value, number}kg"
     }
   }
 }

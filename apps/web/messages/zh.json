@@ -5,7 +5,10 @@
     "homeLink": "{shop} 首页"
   },
   "nav": {
-    "mainLabel": "主导航"
+    "mainLabel": "主导航",
+    "bikes": "车辆",
+    "prices": "价格",
+    "privacy": "隐私"
   },
   "theme": {
     "toDark": "切换到深色模式",
@@ -31,7 +34,8 @@
       "LINE": "LINE",
       "WECHAT": "微信",
       "ZALO": "Zalo"
-    }
+    },
+    "prefillBike": "您好！我想租 {bike}。"
   },
   "footer": {
     "contact": "联系方式",
@@ -45,7 +49,13 @@
   },
   "home": {
     "title": "岘港摩托车租赁",
-    "lead": "踏板车和电动摩托车，送车到酒店。"
+    "lead": "踏板车和电动摩托车，送车到酒店。",
+    "seeBikes": "查看车辆",
+    "bikesHeading": "今日车辆",
+    "fromPrice": "车辆每天 {price} 起",
+    "deliveryFree": "{km, number} 公里内免费送车",
+    "pricesHeading": "价格与送车",
+    "seePrices": "全部价格与送车说明"
   },
   "notFound": {
     "title": "找不到页面",
@@ -78,6 +88,39 @@
       "range": "续航约 {km, number} km",
       "storage": "储物空间 {liters, number} L",
       "seat": "座高 {mm, number} mm"
+    },
+    "title": "我们的车辆",
+    "lead": "踏板车和电动车，附今日可租状态。",
+    "empty": "目前没有可显示的车辆。给我们发消息，我们帮您挑选。",
+    "back": "全部车辆",
+    "photos": "照片",
+    "photoAlt": "{model}，第 {n} 张，共 {count} 张",
+    "plansHeading": "价格",
+    "plans": {
+      "hour": "按小时",
+      "day": "按天",
+      "week": "按周",
+      "month": "按月"
+    },
+    "deposit": "押金",
+    "specsHeading": "参数",
+    "specs": {
+      "engine": "发动机",
+      "motor": "电机",
+      "topSpeed": "最高时速",
+      "range": "续航",
+      "storage": "储物空间",
+      "seat": "座高",
+      "weight": "重量"
+    },
+    "specValues": {
+      "engine": "{value, number} 毫升",
+      "motor": "{value, number} 瓦",
+      "topSpeed": "{value, number} 公里/小时",
+      "range": "{value, number} 公里",
+      "storage": "{value, number} 升",
+      "seat": "{value, number} 毫米",
+      "weight": "{value, number} 公斤"
     }
   }
 }

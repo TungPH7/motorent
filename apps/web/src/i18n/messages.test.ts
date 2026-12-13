@@ -25,7 +25,7 @@ const english = new Map(leaves(readMessages(defaultLocale)));
 
 /** Text that may stay as in English: the chat apps' names (brands), and "Email", a loanword. */
 const SAME_IN_EVERY_LANGUAGE =
-  /^chat\.apps\.|^footer\.email$|^bikes\.summary\.(sentence|bare)$|^bikes\.types\.SCOOTER$/;
+  /^chat\.apps\.|^footer\.email$|^bikes\.summary\.(sentence|bare)$|^bikes\.types\.SCOOTER$|^bikes\.specValues\./;
 
 /** A value for every argument the messages use. */
 const SAMPLE_VALUES = {
@@ -44,6 +44,11 @@ const SAMPLE_VALUES = {
   km: 200,
   liters: 37,
   mm: 760,
+  model: 'Honda Lead',
+  n: 1,
+  count: 3,
+  value: 125,
+  bike: 'Honda Lead',
 };
 
 describe.each(locales)('messages/%s.json', (locale) => {

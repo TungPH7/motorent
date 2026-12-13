@@ -8,7 +8,6 @@ import { SiteFooter } from '~/components/layout/site-footer/site-footer';
 import { SiteHeader } from '~/components/layout/site-header/site-header';
 import { SkipLink } from '~/components/layout/skip-link/skip-link';
 import { ThemeFirstFrame } from '~/components/theme/theme-first-frame';
-import { ChatDock } from '~/features/chat/components/chat-dock/chat-dock';
 import { serverEnv } from '~/config/env/server-env';
 import { brandLatin, brandVietnamese } from '~/config/fonts';
 import { defaultLocale, isLocale, localeSettings } from '~/config/i18n';
@@ -56,8 +55,6 @@ export default async function LocaleLayout({
   if (!isLocale(locale)) notFound();
   setRequestLocale(locale);
   const site = await getSite();
-  const t = await getTranslations({ locale, namespace: 'site' });
-  const shopName = shopDisplayName(site) || t('fallbackName');
   // The shop's year (Da Nang), for the footer's copyright line.
   const year = Number(shopDateOf(new Date()).slice(0, 4));
   return (
@@ -74,7 +71,6 @@ export default async function LocaleLayout({
           <SiteHeader shopName={shopDisplayName(site)} />
           {children}
           <SiteFooter site={site} year={year} />
-          <ChatDock site={site} shopName={shopName} locale={locale} />
         </NextIntlClientProvider>
       </body>
     </html>

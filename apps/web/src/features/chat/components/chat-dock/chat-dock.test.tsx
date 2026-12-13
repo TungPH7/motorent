@@ -136,6 +136,20 @@ describe('ChatDock', () => {
     expect(within(screen.getByRole('dialog')).queryByRole('img')).not.toBeInTheDocument();
   });
 
+  it('names the bike in the ready message on a model page', async () => {
+    const element = await ChatDock({
+      site: site(),
+      shopName: 'x',
+      locale: 'en',
+      bikeName: 'Honda Lead',
+    });
+    renderWithIntl(<>{element}</>);
+    expect(screen.getByRole('link', { name: 'WhatsApp' })).toHaveAttribute(
+      'href',
+      chatLink('WHATSAPP', HANDLES.WHATSAPP, "Hello! I'd like to rent the Honda Lead."),
+    );
+  });
+
   it("puts the ready message of the page's language in each link", async () => {
     await renderDock(site(), { locale: 'fr' });
     expect(screen.getByRole('link', { name: 'WhatsApp' })).toHaveAttribute(

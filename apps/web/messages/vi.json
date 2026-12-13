@@ -5,7 +5,10 @@
     "homeLink": "{shop}, trang chủ"
   },
   "nav": {
-    "mainLabel": "Điều hướng chính"
+    "mainLabel": "Điều hướng chính",
+    "bikes": "Xe",
+    "prices": "Bảng giá",
+    "privacy": "Bảo mật"
   },
   "theme": {
     "toDark": "Chuyển sang nền tối",
@@ -31,7 +34,8 @@
       "LINE": "LINE",
       "WECHAT": "WeChat",
       "ZALO": "Zalo"
-    }
+    },
+    "prefillBike": "Xin chào! Tôi muốn thuê xe {bike}."
   },
   "footer": {
     "contact": "Liên hệ",
@@ -45,7 +49,13 @@
   },
   "home": {
     "title": "Cho thuê xe máy ở Đà Nẵng",
-    "lead": "Xe tay ga và xe điện, giao tận khách sạn."
+    "lead": "Xe tay ga và xe điện, giao tận khách sạn.",
+    "seeBikes": "Xem các xe",
+    "bikesHeading": "Xe hôm nay",
+    "fromPrice": "Xe từ {price} một ngày",
+    "deliveryFree": "Giao xe miễn phí trong {km, number} km",
+    "pricesHeading": "Giá và giao xe",
+    "seePrices": "Xem bảng giá và phí giao xe"
   },
   "notFound": {
     "title": "Không tìm thấy trang",
@@ -78,6 +88,39 @@
       "range": "đi khoảng {km, number} km mỗi lần sạc",
       "storage": "cốp {liters, number} L",
       "seat": "yên cao {mm, number} mm"
+    },
+    "title": "Các xe của tiệm",
+    "lead": "Xe tay ga và xe điện, kèm tình trạng hôm nay.",
+    "empty": "Hiện chưa có xe để hiện. Nhắn cho tiệm, tiệm sẽ giúp bạn chọn xe.",
+    "back": "Tất cả các xe",
+    "photos": "Ảnh",
+    "photoAlt": "{model}, ảnh {n}/{count}",
+    "plansHeading": "Giá thuê",
+    "plans": {
+      "hour": "Theo giờ",
+      "day": "Theo ngày",
+      "week": "Theo tuần",
+      "month": "Theo tháng"
+    },
+    "deposit": "Tiền cọc",
+    "specsHeading": "Thông số",
+    "specs": {
+      "engine": "Động cơ",
+      "motor": "Động cơ điện",
+      "topSpeed": "Tốc độ tối đa",
+      "range": "Quãng đường mỗi lần sạc",
+      "storage": "Cốp",
+      "seat": "Chiều cao yên",
+      "weight": "Khối lượng"
+    },
+    "specValues": {
+      "engine": "{value, number} cc",
+      "motor": "{value, number} W",
+      "topSpeed": "{value, number} km/h",
+      "range": "{value, number} km",
+      "storage": "{value, number} lít",
+      "seat": "{value, number} mm",
+      "weight": "{value, number} kg"
     }
   }
 }

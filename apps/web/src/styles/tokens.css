@@ -79,6 +79,8 @@
     --size-header: 4.5rem;
     --size-footer-column: 16rem;
     --size-card: 17rem;
+    --size-gallery: 32rem;
+    --size-facts: 32rem;
     /* Every photo frame: fixed, so a photo arriving never moves the page (CLS 0). */
     --ratio-photo: 4 / 3;
     --size-hit: 2.75rem;

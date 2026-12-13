@@ -3,6 +3,7 @@ import { useTranslations } from 'next-intl';
 import { Link } from '~/i18n/navigation';
 import { LOGO_URL } from '~/lib/site/brand-assets';
 import { LanguagePicker } from '../language-picker/language-picker';
+import { SiteNav } from '../site-nav/site-nav';
 import { ThemeToggle } from '../theme-toggle/theme-toggle';
 import styles from './site-header.module.css';
 
@@ -17,6 +18,7 @@ export function SiteHeader({ shopName }: { shopName: string }) {
           <Image src={LOGO_URL} alt="" width={36} height={36} unoptimized className={styles.logo} />
           <span className={styles.name}>{name}</span>
         </Link>
+        <SiteNav />
         <div className={styles.tools}>
           <LanguagePicker />
           <ThemeToggle />

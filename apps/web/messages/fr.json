@@ -5,7 +5,10 @@
     "homeLink": "{shop}, accueil"
   },
   "nav": {
-    "mainLabel": "Principal"
+    "mainLabel": "Principal",
+    "bikes": "Motos",
+    "prices": "Tarifs",
+    "privacy": "Confidentialité"
   },
   "theme": {
     "toDark": "Passer en mode sombre",
@@ -31,7 +34,8 @@
       "LINE": "LINE",
       "WECHAT": "WeChat",
       "ZALO": "Zalo"
-    }
+    },
+    "prefillBike": "Bonjour ! Je voudrais louer le {bike}."
   },
   "footer": {
     "contact": "Coordonnées",
@@ -45,7 +49,13 @@
   },
   "home": {
     "title": "Location de scooters à Da Nang",
-    "lead": "Scooters et motos électriques, livrés à votre hôtel."
+    "lead": "Scooters et motos électriques, livrés à votre hôtel.",
+    "seeBikes": "Voir les motos",
+    "bikesHeading": "Nos motos aujourd’hui",
+    "fromPrice": "Motos à partir de {price} par jour",
+    "deliveryFree": "Livraison gratuite dans un rayon de {km, number} km",
+    "pricesHeading": "Tarifs et livraison",
+    "seePrices": "Tous les tarifs et la livraison"
   },
   "notFound": {
     "title": "Page introuvable",
@@ -78,6 +88,39 @@
       "range": "environ {km, number} km d’autonomie",
       "storage": "coffre de {liters, number} L",
       "seat": "hauteur de selle {mm, number} mm"
+    },
+    "title": "Nos motos",
+    "lead": "Scooters et motos électriques, avec leur disponibilité du jour.",
+    "empty": "Aucune moto à afficher pour le moment. Écrivez-nous, nous vous aiderons à choisir.",
+    "back": "Toutes les motos",
+    "photos": "Galerie photos",
+    "photoAlt": "{model}, photo {n} sur {count}",
+    "plansHeading": "Tarifs",
+    "plans": {
+      "hour": "À l’heure",
+      "day": "À la journée",
+      "week": "À la semaine",
+      "month": "Au mois"
+    },
+    "deposit": "Caution",
+    "specsHeading": "Caractéristiques",
+    "specs": {
+      "engine": "Moteur",
+      "motor": "Moteur électrique",
+      "topSpeed": "Vitesse max.",
+      "range": "Autonomie",
+      "storage": "Coffre",
+      "seat": "Hauteur de selle",
+      "weight": "Poids"
+    },
+    "specValues": {
+      "engine": "{value, number} cm³",
+      "motor": "{value, number} W",
+      "topSpeed": "{value, number} km/h",
+      "range": "{value, number} km",
+      "storage": "{value, number} L",
+      "seat": "{value, number} mm",
+      "weight": "{value, number} kg"
     }
   }
 }

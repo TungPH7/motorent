@@ -1,0 +1,63 @@
+import { screen } from '@testing-library/react';
+import { describe, expect, it, vi } from 'vitest';
+import { bikeModelFixture, siteFixture } from '~/testing/msw/public-api';
+import { renderWithIntl } from '~/testing/render';
+import { HomePage } from './home-page';
+
+vi.mock('~/i18n/navigation', async () =>
+  (await import('~/testing/navigation-mock')).navigationMock(),
+);
+
+const NOW = new Date('2026-12-13T06:00:00Z');
+const PHOTO = [{ url: 'https://photos.test/public/bike-models/evo/p1.jpg' }];
+
+describe('HomePage', () => {
+  it('leads with the title, the electric bike photo, the bikes and the cheapest price', () => {
+    renderWithIntl(
+      <HomePage
+        site={siteFixture()}
+        models={[
+          bikeModelFixture({ dayVnd: 180_000 }),
+          bikeModelFixture({
+            slug: 'evo',
+            name: 'VinFast Evo',
+            type: 'ELECTRIC',
+            dayVnd: 150_000,
+            photos: PHOTO,
+          }),
+        ]}
+        locale="en"
+        now={NOW}
+      />,
+    );
+    expect(
+      screen.getByRole('heading', { level: 1, name: 'Motorbike rental in Da Nang' }),
+    ).toBeInTheDocument();
+    expect(screen.getByRole('img', { name: 'VinFast Evo' })).toBeInTheDocument();
+    expect(screen.getAllByRole('heading', { level: 3 }).map((h) => h.textContent)).toEqual([
+      'Honda Lead',
+      'VinFast Evo',
+    ]);
+    expect(screen.getByText('Bikes from ₫150,000 a day')).toBeInTheDocument();
+    expect(screen.getByText('Free delivery within 2 km')).toBeInTheDocument();
+  });
+
+  it('shows at most six models, and links to the full list', () => {
+    const models = Array.from({ length: 9 }, (_, index) =>
+      bikeModelFixture({ slug: `model-${index}`, name: `Model ${index}` }),
+    );
+    renderWithIntl(<HomePage site={siteFixture()} models={models} locale="en" now={NOW} />);
+    expect(screen.getAllByRole('heading', { level: 3 })).toHaveLength(6);
+    expect(screen.getAllByRole('link', { name: 'See the bikes' }).at(-1)).toHaveAttribute(
+      'href',
+      '/bikes',
+    );
+  });
+
+  it('stays a text page without bikes or photos', () => {
+    renderWithIntl(<HomePage site={siteFixture()} models={[]} locale="en" now={NOW} />);
+    expect(screen.getByRole('heading', { level: 1 })).toBeInTheDocument();
+    expect(screen.queryByRole('img')).not.toBeInTheDocument();
+    expect(screen.getByText(/No bikes to show right now/)).toBeInTheDocument();
+  });
+});

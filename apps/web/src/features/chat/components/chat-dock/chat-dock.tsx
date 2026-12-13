@@ -16,10 +16,13 @@ export async function ChatDock({
   site,
   shopName,
   locale,
+  bikeName,
 }: {
   site: PublicSite;
   shopName: string;
   locale: Locale;
+  /** On a model's page: the ready message names the bike (§6.6.4). */
+  bikeName?: string;
 }) {
   const t = await getTranslations({ locale, namespace: 'chat' });
   // The QR comes through the site itself (/photos), the only image origin the CSP allows.
@@ -29,7 +32,7 @@ export async function ChatDock({
       ...site,
       wechatQrUrl: site.wechatQrUrl && photoPath(site.wechatQrUrl, serverEnv().S3_PUBLIC_BASE_URL),
     },
-    t('prefill'),
+    bikeName ? t('prefillBike', { bike: bikeName }) : t('prefill'),
   );
   if (buttons.main.length === 0 && buttons.call === null) return null;
   const apps = [...buttons.main, ...buttons.more].map((button) => button.app);

@@ -5,7 +5,10 @@
     "homeLink": "{shop}, home"
   },
   "nav": {
-    "mainLabel": "Main"
+    "mainLabel": "Main",
+    "bikes": "Bikes",
+    "prices": "Prices",
+    "privacy": "Privacy"
   },
   "theme": {
     "toDark": "Switch to dark mode",
@@ -31,7 +34,8 @@
       "LINE": "LINE",
       "WECHAT": "WeChat",
       "ZALO": "Zalo"
-    }
+    },
+    "prefillBike": "Hello! I'd like to rent the {bike}."
   },
   "footer": {
     "contact": "Contact",
@@ -45,7 +49,13 @@
   },
   "home": {
     "title": "Motorbike rental in Da Nang",
-    "lead": "Scooters and electric bikes, delivered to your hotel."
+    "lead": "Scooters and electric bikes, delivered to your hotel.",
+    "seeBikes": "See the bikes",
+    "bikesHeading": "Our bikes today",
+    "fromPrice": "Bikes from {price} a day",
+    "deliveryFree": "Free delivery within {km, number} km",
+    "pricesHeading": "Prices and delivery",
+    "seePrices": "All prices and delivery"
   },
   "notFound": {
     "title": "Page not found",
@@ -78,6 +88,39 @@
       "range": "about {km, number} km per charge",
       "storage": "{liters, number} L storage",
       "seat": "seat height {mm, number} mm"
+    },
+    "title": "Our bikes",
+    "lead": "Scooters and electric bikes, with today’s status.",
+    "empty": "No bikes to show right now. Message us and we will help you choose.",
+    "back": "All bikes",
+    "photos": "Photos",
+    "photoAlt": "{model}, photo {n} of {count}",
+    "plansHeading": "Prices",
+    "plans": {
+      "hour": "Per hour",
+      "day": "Per day",
+      "week": "Per week",
+      "month": "Per month"
+    },
+    "deposit": "Deposit",
+    "specsHeading": "Specs",
+    "specs": {
+      "engine": "Engine",
+      "motor": "Motor",
+      "topSpeed": "Top speed",
+      "range": "Range",
+      "storage": "Storage",
+      "seat": "Seat height",
+      "weight": "Weight"
+    },
+    "specValues": {
+      "engine": "{value, number} cc",
+      "motor": "{value, number} W",
+      "topSpeed": "{value, number} km/h",
+      "range": "{value, number} km",
+      "storage": "{value, number} L",
+      "seat": "{value, number} mm",
+      "weight": "{value, number} kg"
     }
   }
 }

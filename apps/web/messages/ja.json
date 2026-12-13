@@ -5,7 +5,10 @@
     "homeLink": "{shop} ホーム"
   },
   "nav": {
-    "mainLabel": "メインメニュー"
+    "mainLabel": "メインメニュー",
+    "bikes": "バイク",
+    "prices": "料金",
+    "privacy": "プライバシー"
   },
   "theme": {
     "toDark": "ダークモードに切り替え",
@@ -31,7 +34,8 @@
       "LINE": "LINE",
       "WECHAT": "WeChat",
       "ZALO": "Zalo"
-    }
+    },
+    "prefillBike": "こんにちは！{bike}をレンタルしたいです。"
   },
   "footer": {
     "contact": "連絡先",
@@ -45,7 +49,13 @@
   },
   "home": {
     "title": "ダナンのバイクレンタル",
-    "lead": "スクーターと電動バイクをホテルまでお届けします。"
+    "lead": "スクーターと電動バイクをホテルまでお届けします。",
+    "seeBikes": "バイクを見る",
+    "bikesHeading": "本日のバイク",
+    "fromPrice": "バイクは1日 {price} から",
+    "deliveryFree": "{km, number}km以内は配達無料",
+    "pricesHeading": "料金と配達",
+    "seePrices": "料金と配達のすべて"
   },
   "notFound": {
     "title": "ページが見つかりません",
@@ -78,6 +88,39 @@
       "range": "航続距離 約{km, number}km",
       "storage": "収納 {liters, number}L",
       "seat": "シート高 {mm, number}mm"
+    },
+    "title": "バイク一覧",
+    "lead": "スクーターと電動バイク。本日の空き状況つき。",
+    "empty": "現在表示できるバイクはありません。メッセージをいただければ、お選びするお手伝いをします。",
+    "back": "すべてのバイク",
+    "photos": "写真",
+    "photoAlt": "{model}、写真 {n}/{count}",
+    "plansHeading": "料金",
+    "plans": {
+      "hour": "1時間",
+      "day": "1日",
+      "week": "1週間",
+      "month": "1か月"
+    },
+    "deposit": "デポジット",
+    "specsHeading": "仕様",
+    "specs": {
+      "engine": "エンジン",
+      "motor": "モーター",
+      "topSpeed": "最高速度",
+      "range": "航続距離",
+      "storage": "収納",
+      "seat": "シート高",
+      "weight": "重量"
+    },
+    "specValues": {
+      "engine": "{value, number}cc",
+      "motor": "{value, number}W",
+      "topSpeed": "{value, number}km/h",
+      "range": "{value, number}km",
+      "storage": "{value, number}L",
+      "seat": "{value, number}mm",
+      "weight": "{value, number}kg"
     }
   }
 }
