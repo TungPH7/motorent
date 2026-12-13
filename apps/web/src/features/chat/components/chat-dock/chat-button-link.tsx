@@ -9,11 +9,13 @@ interface ChatButtonLinkProps {
   label: string;
   /** In the list, the app's name shows beside its mark; up front only the mark shows. */
   showLabel: boolean;
+  /** The app's mark, a 24 × 24 path. */
+  icon: string;
   onWechat: () => void;
 }
 
 /** One app: a link that opens the chat, or for WeChat a button that opens its sheet. */
-export function ChatButtonLink({ button, label, showLabel, onWechat }: ChatButtonLinkProps) {
+export function ChatButtonLink({ button, label, showLabel, icon, onWechat }: ChatButtonLinkProps) {
   const face = (
     <>
       {showLabel && (
@@ -21,7 +23,7 @@ export function ChatButtonLink({ button, label, showLabel, onWechat }: ChatButto
           {label}
         </span>
       )}
-      <ChatAppMark app={button.app} />
+      <ChatAppMark app={button.app} path={icon} />
     </>
   );
   if (button.href === null) {

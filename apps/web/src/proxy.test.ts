@@ -29,4 +29,13 @@ describe('proxy', () => {
       expect(response.headers.get('link'), path).toBeNull();
     }
   });
+
+  it('sends the security headers on every answer it makes', () => {
+    for (const path of ['/', '/de/x', '/en']) {
+      const csp = visit(path).headers.get('content-security-policy') ?? '';
+      expect(csp, path).toContain("frame-ancestors 'none'");
+      // The test env's SITE_URL is https.
+      expect(csp, path).toContain('upgrade-insecure-requests');
+    }
+  });
 });

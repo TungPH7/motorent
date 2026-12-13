@@ -101,6 +101,15 @@ jobs:
           cache-from: type=gha,scope=admin
           cache-to: type=gha,scope=admin,mode=max
 
+      - name: web
+        uses: docker/build-push-action@v7
+        with:
+          context: .
+          file: apps/web/Dockerfile
+          push: false
+          cache-from: type=gha,scope=web
+          cache-to: type=gha,scope=web,mode=max
+
   stack-e2e:
     name: Stack e2e (Chromium, WebKit)
     needs: images
@@ -163,6 +172,15 @@ jobs:
           tags: local/motorent-admin:ci
           cache-from: type=gha,scope=admin
 
+      - name: Build web image
+        uses: docker/build-push-action@v7
+        with:
+          context: .
+          file: apps/web/Dockerfile
+          load: true
+          tags: local/motorent-web:ci
+          cache-from: type=gha,scope=web
+
       # Test-only secrets, made for this job and thrown away with it.
       - name: Write test env file
         run: |
@@ -184,7 +202,7 @@ jobs:
           $COMPOSE run --rm migrate
           $COMPOSE run --rm -e OWNER_USERNAME=chu -e OWNER_DISPLAY_NAME="Chủ tiệm" \
             -e OWNER_PASSWORD="$E2E_OWNER_PASSWORD" migrate pnpm user:create-owner
-          $COMPOSE up -d --wait api admin
+          $COMPOSE up -d --wait api admin web
 
       - name: Smoke test
         run: infra/scripts/smoke.sh

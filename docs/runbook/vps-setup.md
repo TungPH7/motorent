@@ -290,7 +290,7 @@ Api nhận ảnh qua chính nó rồi ghi lên S3. Ảnh riêng tư chỉ mở �
    - `S3_PUBLIC_BASE_URL=https://<bucket công khai>.s3.ap-southeast-1.amazonaws.com`;
    - `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY` của user trên;
    - để trống `S3_ENDPOINT` và `S3_BROWSER_ENDPOINT`;
-   - `PHOTO_ORIGINS` (CSP của A2, được thêm cùng màn hình hợp đồng): origin của hai bucket, cách nhau bằng dấu cách.
+   - `PHOTO_ORIGINS` (CSP của A2, được thêm cùng màn hình hợp đồng): origin của hai bucket, cách nhau bằng dấu cách. Giữ ngoặc kép bao quanh giá trị như file mẫu: `deploy.sh` đọc file này bằng bash, thiếu ngoặc thì bash chạy origin thứ hai như một lệnh và deploy dừng.
 5. Khởi động lại api như ở mục 12.
 
 Kết quả đúng: trong A2, mở một hợp đồng, chụp ảnh đồng hồ km. Ảnh lên server và mở được. Mở link đó sau 5 phút thì S3 trả `AccessDenied`.

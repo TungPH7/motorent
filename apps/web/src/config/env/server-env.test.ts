@@ -10,7 +10,16 @@ describe('parseServerEnv', () => {
       API_URL: 'http://motorent-api:3000',
       SITE_URL: 'https://motorent.example',
       SITE_INDEXING: false,
+      PHOTO_ORIGINS: [],
     });
+  });
+
+  it('reads the photo origins as a space-separated list, and refuses a non-url', () => {
+    expect(
+      parseServerEnv({ ...BASE, PHOTO_ORIGINS: ' https://a.example/x  http://127.0.0.1:9090 ' })
+        .PHOTO_ORIGINS,
+    ).toEqual(['https://a.example', 'http://127.0.0.1:9090']);
+    expect(() => parseServerEnv({ ...BASE, PHOTO_ORIGINS: 'not-a-url' })).toThrow(/PHOTO_ORIGINS/);
   });
 
   it('refuses a missing or malformed API_URL', () => {

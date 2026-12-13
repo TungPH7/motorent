@@ -78,6 +78,15 @@ jobs:
           tags: ${{ steps.registry.outputs.registry }}/motorent-admin:${{ env.SHA }}
           cache-from: type=gha,scope=admin
 
+      - name: web
+        uses: docker/build-push-action@v7
+        with:
+          context: .
+          file: apps/web/Dockerfile
+          push: true
+          tags: ${{ steps.registry.outputs.registry }}/motorent-web:${{ env.SHA }}
+          cache-from: type=gha,scope=web
+
   deploy:
     name: Deploy to the VPS
     needs: publish

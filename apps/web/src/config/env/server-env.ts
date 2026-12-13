@@ -10,6 +10,12 @@ const serverEnvSchema = z.object({
     .string()
     .optional()
     .transform((value) => value === 'true'),
+  /** Where photos load from (CSP img-src), space separated: the public bucket, as in A2. */
+  PHOTO_ORIGINS: z
+    .string()
+    .optional()
+    .transform((value) => (value ?? '').split(/\s+/).filter(Boolean))
+    .pipe(z.array(z.url({ protocol: /^https?$/ }).transform((url) => new URL(url).origin))),
 });
 
 export type ServerEnv = z.output<typeof serverEnvSchema>;

@@ -118,6 +118,7 @@
 }
 
 .plus {
+  position: relative;
   display: grid;
   place-items: center;
   inline-size: var(--size-chat-more);
@@ -130,6 +131,13 @@
   color: var(--color-ink);
   cursor: pointer;
   transition: transform var(--duration-list) var(--ease-out);
+}
+
+/* Drawn at 36 px, but the finger gets the full 44 px. */
+.plus::before {
+  content: '';
+  position: absolute;
+  inset: calc((var(--size-chat-more) - var(--size-hit)) / 2);
 }
 
 .plus svg {

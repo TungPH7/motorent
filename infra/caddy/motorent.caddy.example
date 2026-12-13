@@ -1,5 +1,5 @@
 # Motorent sites, imported by the Caddyfile of the VPS (import /etc/ao/caddy/sites.d/*.caddy).
-# Basic auth stays on until Phase 1a goes live (spec §6.2).
+# Basic auth stays on until Phase 1a goes live (spec §6.2); on the public site until launch (§6.10).
 # Replace <USER> and <BCRYPT_HASH> with: docker exec caddy caddy hash-password
 motorent-admin.t2g.io.vn {
 	basic_auth {
@@ -14,4 +14,12 @@ motorent-api.t2g.io.vn {
 	}
 	header X-Robots-Tag "noindex, nofollow"
 	reverse_proxy motorent-api:3000
+}
+
+motorent.t2g.io.vn {
+	basic_auth {
+		<USER> <BCRYPT_HASH>
+	}
+	header X-Robots-Tag "noindex, nofollow"
+	reverse_proxy motorent-web:3000
 }

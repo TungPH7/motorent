@@ -32,8 +32,9 @@ echo "IMAGE_TAG=\${IMAGE_TAG:-} \$*" >>"$CALLS"
 case "\$*" in
   "image ls"*)
     printf '%s\n' $REGISTRY/motorent-api:$OLD $REGISTRY/motorent-api:$PREV $REGISTRY/motorent-api:$SHA \
-      $REGISTRY/motorent-api-migrate:$OLD $REGISTRY/motorent-admin:$OLD $REGISTRY/motorent-admin:$SHA ;;
-  *"up -d --wait api admin"*)
+      $REGISTRY/motorent-api-migrate:$OLD $REGISTRY/motorent-admin:$OLD $REGISTRY/motorent-admin:$SHA \
+      $REGISTRY/motorent-web:$OLD $REGISTRY/motorent-web:$PREV ;;
+  *"up -d --wait api admin web"*)
     [ "\${IMAGE_TAG:-}" = "$SHA" ] && [ "\${FAIL_UP:-0}" = 1 ] && exit 1 ;;
 esac
 exit 0
@@ -62,7 +63,7 @@ called() { grep -qF -- "$1" "$CALLS"; }
   set +e; FAIL_UP=1 run_deploy; status=$?; set -e
   check "a failed start exits non-zero" "[ $status -ne 0 ]"
   check "a failed start rolls back with the previous compose file" \
-    "called 'IMAGE_TAG=$PREV compose -p motorent -f $ROOT/releases/$PREV/infra/compose.yaml up -d --wait api admin'"
+    "called 'IMAGE_TAG=$PREV compose -p motorent -f $ROOT/releases/$PREV/infra/compose.yaml up -d --wait --remove-orphans'"
   check "a failed start keeps current-tag" "[ \"\$(cat $ROOT/current-tag)\" = $PREV ]"
   rm -rf "$ROOT" ) || failures=$((failures + 1))
 
@@ -71,7 +72,21 @@ called() { grep -qF -- "$1" "$CALLS"; }
   set +e; SMOKE_EXIT=1 run_deploy; status=$?; set -e
   check "a failed smoke test exits non-zero" "[ $status -ne 0 ]"
   check "a failed smoke test rolls back with the previous compose file" \
-    "called 'IMAGE_TAG=$PREV compose -p motorent -f $ROOT/releases/$PREV/infra/compose.yaml up -d --wait api admin'"
+    "called 'IMAGE_TAG=$PREV compose -p motorent -f $ROOT/releases/$PREV/infra/compose.yaml up -d --wait --remove-orphans'"
+  rm -rf "$ROOT" ) || failures=$((failures + 1))
+
+# --- web is pulled and started with api and admin, and rolled back with them ---
+( setup
+  run_deploy
+  check "pulls web with api, admin and migrate" "called 'IMAGE_TAG=$SHA compose -p motorent -f $ROOT/releases/$SHA/infra/compose.yaml --profile tools pull api admin web migrate'"
+  check "starts web with api and admin" "called 'IMAGE_TAG=$SHA compose -p motorent -f $ROOT/releases/$SHA/infra/compose.yaml up -d --wait api admin web'"
+  rm -rf "$ROOT" ) || failures=$((failures + 1))
+
+( setup
+  set +e; FAIL_UP=1 run_deploy; set -e
+  # The whole previous stack, web included when it had one; a web it did not have is removed.
+  check "rolls web back too" "called 'IMAGE_TAG=$PREV compose -p motorent -f $ROOT/releases/$PREV/infra/compose.yaml up -d --wait --remove-orphans'"
+  check "does not start the previous release service by service" "! grep -F 'IMAGE_TAG=$PREV' '$CALLS' | grep -qF 'up -d --wait api'"
   rm -rf "$ROOT" ) || failures=$((failures + 1))
 
 # --- a good deploy removes only our images older than the rollback target ---
@@ -81,6 +96,7 @@ called() { grep -qF -- "$1" "$CALLS"; }
   check "old api image removed" "called 'image rm $REGISTRY/motorent-api:$OLD'"
   check "old migrate image removed" "called 'image rm $REGISTRY/motorent-api-migrate:$OLD'"
   check "old admin image removed" "called 'image rm $REGISTRY/motorent-admin:$OLD'"
+  check "old web image removed" "called 'image rm $REGISTRY/motorent-web:$OLD'"
   check "rollback images kept" "! grep -E 'image rm .*:($PREV|$SHA)' '$CALLS' >/dev/null"
   check "only our images are listed" "called 'image ls --filter reference=$REGISTRY/motorent-*'"
   rm -rf "$ROOT" ) || failures=$((failures + 1))

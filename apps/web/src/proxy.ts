@@ -1,6 +1,8 @@
 import createMiddleware from 'next-intl/middleware';
 import { type NextRequest, NextResponse } from 'next/server';
+import { serverEnv } from '~/config/env/server-env';
 import { defaultLocale, isLocale } from '~/config/i18n';
+import { securityHeaders } from '~/config/security-headers';
 import { routing } from '~/i18n/routing';
 
 const handleI18nRouting = createMiddleware(routing);
@@ -14,9 +16,22 @@ const PERMANENT_REDIRECT = 308;
  * - a first segment that is not one of the six languages (`/de`, `/EN`) is rewritten to
  *   `/en/<path>`, where no page matches, so the English 404 answers with a real 404;
  * - anything else goes through next-intl.
- * Routing only, never a security boundary (CVE-2025-29927).
+ * Routing only, never a security boundary (CVE-2025-29927). Every answer also carries the security
+ * headers, built here because they depend on the running server's settings (SITE_URL, photos).
  */
 export default function proxy(request: NextRequest): NextResponse {
+  const response = route(request);
+  const env = serverEnv();
+  const headers = securityHeaders({
+    https: env.SITE_URL.startsWith('https:'),
+    dev: process.env.NODE_ENV === 'development',
+    photoOrigins: env.PHOTO_ORIGINS,
+  });
+  for (const [name, value] of Object.entries(headers)) response.headers.set(name, value);
+  return response;
+}
+
+function route(request: NextRequest): NextResponse {
   const { pathname } = request.nextUrl;
   if (pathname === '/') {
     const target = request.nextUrl.clone();

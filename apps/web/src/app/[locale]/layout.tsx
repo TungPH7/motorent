@@ -74,7 +74,7 @@ export default async function LocaleLayout({
           <SiteHeader shopName={shopDisplayName(site)} />
           {children}
           <SiteFooter site={site} year={year} />
-          <ChatDock site={site} shopName={shopName} />
+          <ChatDock site={site} shopName={shopName} locale={locale} />
         </NextIntlClientProvider>
       </body>
     </html>
