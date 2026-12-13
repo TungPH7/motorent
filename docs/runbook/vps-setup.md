@@ -124,14 +124,22 @@ Basic auth giữ đến khi Phase 1a dùng thật (spec §6.2).
 
 ## 7. Sao lưu hằng đêm
 
-Cron chạy lúc 03:00 giờ Việt Nam (20:00 UTC), bằng user `motorent`:
+Một systemd timer chạy sao lưu lúc 03:00 giờ Việt Nam, bằng user `motorent`. Timer ghi rõ múi giờ `Asia/Ho_Chi_Minh`, nên đồng hồ của VPS đặt múi giờ nào cũng được. VPS tắt đúng lúc 03:00 thì bản sao lưu chạy bù khi VPS bật lại (`Persistent=true`).
 
 ```bash
-install -d -o motorent -g motorent -m 750 /var/log/motorent
-install -m 644 infra/cron/motorent-backup /etc/cron.d/motorent-backup
+install -m 644 infra/systemd/motorent-backup.service infra/systemd/motorent-backup.timer /etc/systemd/system/
+systemctl daemon-reload
+systemctl enable --now motorent-backup.timer
 ```
 
-Cron gọi `/opt/motorent/current/...`, đường dẫn này chỉ có sau lần triển khai đầu thành công.
+Kiểm tra:
+
+- `systemctl list-timers motorent-backup.timer` có cột `NEXT` là 03:00 giờ Việt Nam (20:00 UTC);
+- `systemctl start motorent-backup.service` chạy thử một lần, rồi `journalctl -u motorent-backup -n 20` có dòng `backup: s3://…-nightly.dump`.
+
+Service gọi `/opt/motorent/current/...`. Đường dẫn này chỉ có sau lần triển khai đầu thành công.
+
+Máy đã cài cron cũ (`/etc/cron.d/motorent-backup`) thì xóa file đó, để không sao lưu hai lần.
 
 ## 8. Secret và biến của GitHub
 

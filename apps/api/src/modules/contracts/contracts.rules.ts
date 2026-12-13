@@ -1,4 +1,5 @@
 import { ConflictException, UnprocessableEntityException } from '@nestjs/common';
+import type { CountryCode } from '@motorent/contracts/countries';
 import {
   contractIsOverdue,
   licenseCovers,
@@ -17,7 +18,14 @@ const PERSON = { select: { id: true, displayName: true } } as const;
 export const CONTRACT_INCLUDE = {
   location: { select: { id: true, name: true } },
   customer: {
-    select: { id: true, fullName: true, phone: true, documentType: true, documentNumber: true },
+    select: {
+      id: true,
+      fullName: true,
+      phone: true,
+      nationality: true,
+      documentType: true,
+      documentNumber: true,
+    },
   },
   drivers: {
     include: { driver: { select: { id: true, fullName: true, licenseClass: true } } },
@@ -27,7 +35,7 @@ export const CONTRACT_INCLUDE = {
       id: true,
       plate: true,
       bikeModelId: true,
-      bikeModel: { select: { name: true, licenseClass: true } },
+      bikeModel: { select: { name: true, licenseClass: true, type: true } },
     },
   },
   // Rows saved together share their time; the ids (cuid, made in order) keep the order they were saved.
@@ -93,7 +101,7 @@ export function toContract(
     paperNumber: row.paperNumber,
     status: row.status,
     location: row.location,
-    customer: row.customer,
+    customer: { ...row.customer, nationality: row.customer.nationality as CountryCode | null },
     drivers: row.drivers.map(({ driver }) => driver),
     vehicle: {
       id: row.vehicle.id,
@@ -101,6 +109,7 @@ export function toContract(
       bikeModelId: row.vehicle.bikeModelId,
       bikeModelName: row.vehicle.bikeModel.name,
       licenseClass: row.vehicle.bikeModel.licenseClass,
+      type: row.vehicle.bikeModel.type,
     },
     pickupAt: row.pickupAt.toISOString(),
     returnAt,

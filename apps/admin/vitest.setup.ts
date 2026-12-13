@@ -24,6 +24,22 @@ afterEach(() => {
 });
 afterAll(() => mswServer.close());
 
+// jsdom has no matchMedia: answer as a phone that asks for reduced motion, so counted figures show
+// their value at once and filters stay folded.
+if (typeof window.matchMedia !== 'function') {
+  window.matchMedia = (query: string) =>
+    ({
+      matches: query === '(prefers-reduced-motion: reduce)',
+      media: query,
+      onchange: null,
+      addEventListener: () => undefined,
+      removeEventListener: () => undefined,
+      addListener: () => undefined,
+      removeListener: () => undefined,
+      dispatchEvent: () => false,
+    }) as MediaQueryList;
+}
+
 // jsdom has <dialog> but not its modal methods: open and close it as a browser would.
 if (typeof HTMLDialogElement.prototype.showModal !== 'function') {
   HTMLDialogElement.prototype.showModal = function showModal(this: HTMLDialogElement) {

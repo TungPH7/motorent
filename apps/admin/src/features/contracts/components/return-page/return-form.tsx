@@ -82,7 +82,7 @@ export function ReturnForm(props: ReturnFormProps) {
             name="fuelPercent"
             render={({ field }) => (
               <SliderField
-                label={t(back.electric ? 'contracts.battery' : 'contracts.fuel')}
+                label={t(back.energyLabelKey)}
                 name={field.name}
                 ref={field.ref}
                 onBlur={field.onBlur}

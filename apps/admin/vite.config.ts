@@ -4,6 +4,7 @@ import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import type { Plugin } from 'vite';
 import { defineConfig } from 'vitest/config';
+import { appBuild } from './vite-plugins/app-build.ts';
 
 /** Where `pnpm --filter @motorent/api start:dev` listens; the dev server proxies /api to it. */
 const API_DEV_ORIGIN = 'http://localhost:3000';
@@ -32,7 +33,7 @@ function brandFavicon(): Plugin {
 }
 
 export default defineConfig({
-  plugins: [react(), brandFavicon()],
+  plugins: [react(), brandFavicon(), appBuild()],
   resolve: {
     alias: { '~': fileURLToPath(new URL('./src', import.meta.url)) },
   },
@@ -43,7 +44,7 @@ export default defineConfig({
   test: {
     environment: 'jsdom',
     setupFiles: ['./vitest.setup.ts'],
-    include: ['src/**/*.test.{ts,tsx}'],
+    include: ['src/**/*.test.{ts,tsx}', 'vite-plugins/**/*.test.ts'],
     // Not the shop's zone: every test shows the screens never depend on the device's clock zone.
     env: { TZ: 'America/New_York' },
     // Forms typed key by key run long when every test file runs at once on a busy machine.

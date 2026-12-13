@@ -2,7 +2,7 @@ import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { HttpResponse, http } from 'msw';
 import { describe, expect, it, vi } from 'vitest';
 import { allQueuedPhotos } from '~/lib/photos/photo-queue-store';
-import { apiUrl } from '~/testing/msw/handlers';
+import { apiUrl, signedInAs, staffUser } from '~/testing/msw/handlers';
 import { mswServer } from '~/testing/msw/server';
 import { renderWithProviders } from '~/testing/render-with-providers';
 import { translateVi } from '~/testing/translate-vi';
@@ -14,7 +14,10 @@ vi.mock('~/lib/photos/compress-photo', () => ({
 
 describe('PhotoChecklist', () => {
   it('lists the return photos: four sides and the odometer required, damage optional', async () => {
-    mswServer.use(http.get(apiUrl('/photos'), () => HttpResponse.json({ data: [] })));
+    mswServer.use(
+      signedInAs(staffUser),
+      http.get(apiUrl('/photos'), () => HttpResponse.json({ data: [] })),
+    );
     renderWithProviders(
       <PhotoChecklist
         ownerType="RETURN"
@@ -31,7 +34,9 @@ describe('PhotoChecklist', () => {
     const rows = within(await screen.findByRole('list')).getAllByRole('listitem');
     expect(rows).toHaveLength(6);
     expect(screen.getAllByText(translateVi('contracts.page.photoMissing'))).toHaveLength(5);
-    fireEvent.change(screen.getByLabelText(translateVi('photos.kinds.DAMAGE')), {
+    const damage = screen.getByLabelText(translateVi('photos.kinds.DAMAGE'));
+    await waitFor(() => expect(damage).toBeEnabled());
+    fireEvent.change(damage, {
       target: { files: [new File([new Uint8Array([0xff, 0xd8, 0xff])], 'scratch.jpg')] },
     });
     await waitFor(async () => {

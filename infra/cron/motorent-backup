@@ -1,3 +1,0 @@
-# Nightly database backup of Motorent. Install: see docs/runbook/vps-setup.md.
-# 03:00 Asia/Ho_Chi_Minh = 20:00 UTC
-0 20 * * * motorent /opt/motorent/current/infra/scripts/backup-db.sh nightly >> /var/log/motorent/backup.log 2>&1

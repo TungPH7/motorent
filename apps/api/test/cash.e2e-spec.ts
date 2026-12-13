@@ -68,7 +68,14 @@ describe('Cash closings (e2e)', () => {
     agent
       .post(`/api/v1/contracts/${contract.id}/payments`)
       .set(csrf)
-      .send({ category: 'DAMAGE', method: 'CASH', foreignCash: null, note: '', ...body })
+      .send({
+        requestId: randomUUID(),
+        category: 'DAMAGE',
+        method: 'CASH',
+        foreignCash: null,
+        note: '',
+        ...body,
+      })
       .expect(201);
   const current = async (agent: Agent, userId?: string) =>
     (
@@ -222,6 +229,46 @@ describe('Cash closings (e2e)', () => {
     expect(saved.expectedVnd).toBe(RENT_VND + DEPOSIT_VND);
   });
 
+  it('takes a payment saved after a closing read into the next closing', async () => {
+    const { agent, contract } = await staffWithRental('sang');
+    const first = await closeAt(agent);
+    // A payment stamped before the closing that only committed after the closing read the drawer.
+    await prisma.payment.create({
+      data: {
+        contractId: contract.id,
+        category: 'DAMAGE',
+        amountVnd: 70_000,
+        method: 'CASH',
+        receivedById: await userIdOf('sang'),
+        receivedAt: new Date(new Date(first.until).getTime() - 60_000),
+      },
+    });
+    expect((await current(agent)).figures.expectedVnd).toBe(70_000);
+    const second = await closeAt(agent);
+    expect(second.figures.expectedVnd).toBe(70_000);
+    const firstAgain = await prisma.cashClosing.findUniqueOrThrow({ where: { id: first.id } });
+    expect(firstAgain.expectedVnd).toBe(RENT_VND + DEPOSIT_VND);
+    expect((await current(agent)).figures.expectedVnd).toBe(0);
+  });
+
+  it('refuses a closing with nothing in it', async () => {
+    await seedUser(prisma, { username: 'trinh', password: 'staff-password-1', role: 'STAFF' });
+    const agent = await loginAgent(app, 'trinh', 'staff-password-1');
+    const empty = await submit(agent, {
+      requestId: randomUUID(),
+      expectedVnd: 0,
+      countedVnd: 0,
+      note: '',
+    }).expect(422);
+    expect(problem(empty.text).code).toBe('CASH_NOTHING_TO_CLOSE');
+    await submit(agent, {
+      requestId: randomUUID(),
+      expectedVnd: 0,
+      countedVnd: 50_000,
+      note: 'Tiền ai để quên trong két',
+    }).expect(201);
+  });
+
   it('lets only the owner confirm, and confirms twice the same', async () => {
     const { agent } = await staffWithRental('oanh');
     const closing = await closeAt(agent);
@@ -254,7 +301,7 @@ describe('Cash closings (e2e)', () => {
   });
 
   it("confirms the owner's own closing at once", async () => {
-    const closing = await closeAt(owner);
+    const closing = await closeAt(owner, 20_000, 'Tiền lẻ để thối');
     expect(closing.confirmedBy?.id).toBe(await userIdOf('chu'));
     expect(closing.confirmedAt).not.toBeNull();
   });

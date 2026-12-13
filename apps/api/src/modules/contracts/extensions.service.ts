@@ -9,6 +9,7 @@ import { isUniqueViolation, notFound } from '../../common/errors/http-errors';
 import { findConflicts } from '../../common/schedule/find-conflicts';
 import { scheduleConflict } from '../../common/schedule/schedule-errors';
 import { PrismaService } from '../../database/prisma.service';
+import type { Prisma } from '../../generated/prisma/client';
 import { lockContract, lockVehicle } from '../../database/reference-locks';
 import { AuditService } from '../audit/audit.service';
 import { ContractsService, type SavedContract } from './contracts.service';
@@ -41,9 +42,12 @@ export class ExtensionsService {
     const saved = await this.findByRequestId(input.requestId);
     if (saved) return saved;
     try {
-      const contract = await this.prisma.$transaction(async (tx) => {
+      return await this.prisma.$transaction(async (tx): Promise<SavedContract> => {
         const locked = await lockContract(tx, contractId);
         if (!locked) throw notFound('No such contract.');
+        // A copy of this request that was saving when this one arrived has committed by now.
+        const resent = await this.findByRequestId(input.requestId, tx);
+        if (resent) return resent;
         const current = await this.contracts.read(tx, contractId);
         if (current.status !== 'ACTIVE') throw contractNotActive();
         await lockVehicle(tx, current.vehicle.id);
@@ -130,9 +134,8 @@ export class ExtensionsService {
           before: { contractId, returnAt: current.returnAt, paperRentVnd: current.paperRentVnd },
           after: { contractId, ...input, listedExtraVnd: quote.listedExtraVnd },
         });
-        return this.contracts.read(tx, contractId);
+        return { contract: await this.contracts.read(tx, contractId), created: true };
       });
-      return { contract, created: true };
     } catch (error) {
       if (!isUniqueViolation(error)) throw error;
       // The same request arrived twice at once: the other one saved it.
@@ -142,13 +145,14 @@ export class ExtensionsService {
     }
   }
 
-  private async findByRequestId(requestId: string): Promise<SavedContract | null> {
-    const row = await this.prisma.contractExtension.findUnique({
+  private async findByRequestId(
+    requestId: string,
+    db: Prisma.TransactionClient = this.prisma,
+  ): Promise<SavedContract | null> {
+    const row = await db.contractExtension.findUnique({
       where: { requestId },
       select: { contractId: true },
     });
-    return row
-      ? { contract: await this.contracts.read(this.prisma, row.contractId), created: false }
-      : null;
+    return row ? { contract: await this.contracts.read(db, row.contractId), created: false } : null;
   }
 }

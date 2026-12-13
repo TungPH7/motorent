@@ -70,7 +70,7 @@ export function RevenuePage() {
       )}
       {revenue !== undefined && (
         <>
-          <p className={styles.total}>{t('total', { amount: page.vnd(revenue.totalVnd) })}</p>
+          <p className={styles.total}>{t('total', { amount: page.vnd(page.shownTotalVnd) })}</p>
           <p className={styles.muted}>
             {t('deposits', {
               received: page.vnd(revenue.deposits.receivedVnd),

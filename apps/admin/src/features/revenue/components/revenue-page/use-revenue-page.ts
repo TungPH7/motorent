@@ -7,6 +7,7 @@ import {
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import { useSearchParams } from 'react-router';
+import { useCountUp } from '~/lib/motion/use-count-up';
 import { useDynamicTranslations } from '~/i18n/use-dynamic-translations';
 import { errorMessage } from '~/lib/http/error-message';
 import { shopDate } from '~/lib/time/shop-time';
@@ -37,7 +38,10 @@ export function useRevenuePage() {
     range = { from, to: addCalendarDays(to, -1) };
   }
   const thisYear = Number(today.slice(0, 4));
+  /** The period's total counts up to its value, Vitrea's figure effect. */
+  const shownTotalVnd = useCountUp(query.data?.totalVnd ?? 0);
   return {
+    shownTotalVnd,
     granularity,
     period,
     range,

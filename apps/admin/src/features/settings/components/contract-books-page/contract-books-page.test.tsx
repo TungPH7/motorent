@@ -42,7 +42,7 @@ describe('ContractBooksPage', () => {
     await user.type(screen.getByLabelText(label('lastNumber')), '50');
     await user.click(screen.getByRole('button', { name: label('add') }));
     await waitFor(() => expect(sent).toEqual([{ prefix: 'T', firstNumber: 1, lastNumber: 50 }]));
-    expect(await screen.findByText(label('missing', { numbers: '3, 4' }))).toBeInTheDocument();
+    expect(await screen.findByText(label('missing', { numbers: '3 và 4' }))).toBeInTheDocument();
   });
 
   it("voids a number with a reason, and shows the api's refusal at the field", async () => {
@@ -64,5 +64,15 @@ describe('ContractBooksPage', () => {
     await user.click(screen.getByRole('button', { name: label('void') }));
     await waitFor(() => expect(sent).toEqual([{ number: 5, reason: 'Viết hỏng' }]));
     expect(await screen.findByText(translateVi('errors.PAPER_NUMBER_USED'))).toBeInTheDocument();
+  });
+
+  it('explains contract books when there is none yet', async () => {
+    mswServer.use(
+      signedInAs(ownerUser),
+      http.get(apiUrl('/contract-books'), () => HttpResponse.json({ data: [] })),
+    );
+    renderWithProviders(<ContractBooksPage />);
+    expect(await screen.findByText(label('empty'))).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: label('add') })).toBeInTheDocument();
   });
 });

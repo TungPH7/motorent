@@ -100,6 +100,10 @@ export function useContractsPage() {
           },
     contracts: query.data?.data,
     truncated: query.data?.truncated === true,
+    /** Rentals under way are listed by return time; the other tabs newest first. */
+    truncatedOrder: tab === 'ACTIVE' ? ('listed' as const) : ('newest' as const),
+    /** The lookup form starts afresh whenever the address bar's filters change. */
+    lookupKey: JSON.stringify(lookup),
     isLoading: query.isPending,
     errorText: query.isError ? errorMessage(t, query.error) : null,
     retry: () => void query.refetch(),

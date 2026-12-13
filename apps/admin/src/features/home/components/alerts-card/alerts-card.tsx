@@ -9,8 +9,24 @@ import { useAlertsCard } from './use-alerts-card';
 /** "Cần xử lý" on Hôm nay: each alert in a sentence, with where it is dealt with. */
 export function AlertsCard({ isOwner }: { isOwner: boolean }) {
   const t = useTranslations('home.alerts');
+  const tc = useTranslations('common');
   const card = useAlertsCard(isOwner);
   const [seeing, setSeeing] = useState<string | null>(null);
+  if (card.failed) {
+    return (
+      <section aria-labelledby="home-alerts" className={styles.card}>
+        <h2 id="home-alerts" className={styles.title}>
+          {t('title')}
+        </h2>
+        <div role="alert" className={styles.failed}>
+          <p>{t('loadError')}</p>
+          <Button variant="ghost" size="sm" onClick={card.retry}>
+            {tc('retry')}
+          </Button>
+        </div>
+      </section>
+    );
+  }
   if (card.lines.length === 0) return null;
   return (
     <section aria-labelledby="home-alerts" className={styles.card}>

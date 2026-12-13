@@ -13,6 +13,7 @@ import {
   driverFixture,
   photoFixture,
   ownerUser,
+  problem,
   signedInAs,
   staffUser,
 } from '~/testing/msw/handlers';
@@ -31,7 +32,7 @@ const kindLabel = (kind: string) => translateVi(`photos.kinds.${kind}`);
 
 /** AppShell runs the photo queue in the app; the page alone needs it here. */
 function PhotoQueue() {
-  usePhotoQueueRunner();
+  usePhotoQueueRunner(staffUser.id);
   return null;
 }
 
@@ -103,6 +104,27 @@ function renderPage() {
 }
 
 describe('ContractPage', () => {
+  it("joins the riders' names as a list", async () => {
+    const base = contractFixture();
+    serve(undefined, {
+      ...base,
+      drivers: [
+        { id: 'driver-1', fullName: 'Lan', licenseClass: 'A1' },
+        { id: 'driver-2', fullName: 'Minh', licenseClass: 'A1' },
+      ],
+    });
+    renderPage();
+    expect(await screen.findByText('Lan và Minh')).toBeInTheDocument();
+  });
+
+  it('says Mức pin for an electric bike', async () => {
+    const base = contractFixture();
+    serve(undefined, { ...base, vehicle: { ...base.vehicle, type: 'ELECTRIC' } });
+    renderPage();
+    expect(await screen.findByText(translateVi('contracts.battery'))).toBeInTheDocument();
+    expect(screen.queryByText(translateVi('contracts.fuel'))).toBeNull();
+  });
+
   it('shows the money: listed and paper amounts, the discount with its reason, what was taken', async () => {
     serve();
     renderPage();
@@ -170,12 +192,37 @@ describe('ContractPage', () => {
     await user.click(within(dialog).getByRole('button', { name: label('savePayment') }));
     await waitFor(() => expect(sentTo(sent, '/payments')).toHaveLength(1));
     expect(sentTo(sent, '/payments')[0]?.body).toEqual({
+      requestId: expect.stringMatching(/^[0-9a-f-]{36}$/) as unknown,
       category: 'RENT',
       amountVnd: 100_000,
       method: 'CASH',
       foreignCash: null,
       note: '',
     });
+  });
+
+  it('sends the same requestId when Lưu is pressed again after an error', async () => {
+    serve();
+    const bodies: { requestId?: string }[] = [];
+    mswServer.use(
+      http.post(apiUrl('/contracts/:id/payments'), async ({ request }) => {
+        bodies.push((await request.json()) as { requestId?: string });
+        return bodies.length === 1
+          ? problem(503, 'UNKNOWN')
+          : HttpResponse.json(contractFixture(), { status: 201 });
+      }),
+    );
+    renderPage();
+    const user = userEvent.setup();
+    await user.click(await screen.findByRole('button', { name: label('recordPayment') }));
+    const dialog = screen.getByRole('dialog');
+    await user.type(within(dialog).getByLabelText(label('amount')), '100000');
+    await user.click(within(dialog).getByRole('button', { name: label('savePayment') }));
+    await waitFor(() => expect(bodies).toHaveLength(1));
+    await user.click(within(dialog).getByRole('button', { name: label('savePayment') }));
+    await waitFor(() => expect(bodies).toHaveLength(2));
+    expect(bodies[0]?.requestId).toMatch(/^[0-9a-f-]{36}$/);
+    expect(bodies[1]?.requestId).toBe(bodies[0]?.requestId);
   });
 
   it('shows a foreign amount the request rules refuse at its own field in the payment dialog', async () => {
@@ -417,6 +464,7 @@ describe('ContractPage', () => {
     await user.click(within(dialog).getByRole('button', { name: label('savePayment') }));
     await waitFor(() => expect(sentTo(sent, '/payments')).toHaveLength(1));
     expect(sentTo(sent, '/payments')[0]?.body).toEqual({
+      requestId: expect.stringMatching(/^[0-9a-f-]{36}$/) as unknown,
       category: 'RENT',
       amountVnd: -50_000,
       method: 'CASH',

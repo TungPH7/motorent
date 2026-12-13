@@ -20,6 +20,7 @@ export function useContractPage() {
   const notFound = query.error instanceof ApiError && query.error.status === 404;
   const { user } = useSession();
   return {
+    riders: ({ drivers }: Contract) => format.list(drivers.map((driver) => driver.fullName)),
     /** The owner reads the history of the contract in the log. */
     isOwner: user?.role === 'OWNER',
     contract: query.data,

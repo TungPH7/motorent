@@ -250,3 +250,39 @@
     background: var(--color-well);
   }
 }
+
+/* The top bar drops in and the dock slides in once, when A2 opens (Vitrea's chrome intro). */
+.top {
+  animation: top-drop var(--duration-intro) var(--ease-back-out) backwards;
+}
+
+.dock {
+  animation: dock-in var(--duration-intro) var(--ease-out) backwards;
+}
+
+@keyframes top-drop {
+  from {
+    opacity: 0;
+    translate: 0 calc(var(--motion-drop) * -1);
+  }
+}
+
+@keyframes dock-in {
+  from {
+    opacity: 0;
+    translate: calc(-100% - var(--dock-x)) 0;
+  }
+}
+
+@keyframes dock-up {
+  from {
+    opacity: 0;
+    translate: 0 calc(100% + var(--space-24));
+  }
+}
+
+@media (max-width: 760px) {
+  .dock {
+    animation-name: dock-up;
+  }
+}

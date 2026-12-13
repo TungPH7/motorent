@@ -67,10 +67,11 @@ jobs:
       - name: Shellcheck
         run: shellcheck infra/scripts/*.sh infra/scripts/tests/*.sh
 
-      - name: Deploy script and compose tests
+      - name: Deploy script, compose and backup timer tests
         run: |
           bash infra/scripts/tests/deploy.test.sh
           bash infra/scripts/tests/compose.test.sh
+          bash infra/scripts/tests/backup-timer.test.sh
 
   images:
     name: Docker images

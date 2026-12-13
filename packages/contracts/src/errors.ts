@@ -35,6 +35,8 @@ export const ERROR_CODES = {
   CASH_CHANGED: 'CASH_CHANGED',
   /** A count that differs from what was expected needs a note. */
   CASH_NOTE_REQUIRED: 'CASH_NOTE_REQUIRED',
+  /** No cash moved since the last closing and none was counted: there is nothing to close. */
+  CASH_NOTHING_TO_CLOSE: 'CASH_NOTHING_TO_CLOSE',
   /** A book with the same letters already covers some of these numbers. */
   CONTRACT_BOOK_OVERLAP: 'CONTRACT_BOOK_OVERLAP',
   /** A contract was entered with this number: it cannot be voided. */

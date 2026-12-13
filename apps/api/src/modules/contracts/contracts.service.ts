@@ -150,9 +150,12 @@ export class ContractsService {
     if (saved) return { contract: saved, created: false };
     const settings = await this.settings.get();
     try {
-      const contract = await this.prisma.$transaction(async (tx) => {
+      return await this.prisma.$transaction(async (tx): Promise<SavedContract> => {
         const vehicle = await lockVehicle(tx, input.vehicleId);
         if (!vehicle) throw notFound('No such vehicle.');
+        // A copy of this request that was saving when this one arrived has committed by now.
+        const resent = await this.findByRequestId(input.requestId, tx);
+        if (resent) return { contract: resent, created: false };
         if (!vehicle.isActive) throw vehicleInactive();
         await assertPaperNumberUsable(tx, paperNumberKey(input.paperNumber));
         if (input.holdId !== null) {
@@ -319,9 +322,8 @@ export class ContractsService {
           before: null,
           after: contract,
         });
-        return contract;
+        return { contract, created: true };
       });
-      return { contract, created: true };
     } catch (error) {
       if (!isUniqueViolation(error)) throw error;
       // The same request arrived twice at once: the other one saved it.
@@ -442,33 +444,59 @@ export class ContractsService {
    * A later payment, such as the next 30-day period of a long rental; or money given back, as a
    * negative amount with its reason. A returned contract still takes one (a correction).
    */
-  recordPayment(actorId: string, id: string, input: RecordPaymentRequest): Promise<Contract> {
-    return this.prisma.$transaction(async (tx) => {
-      // Locked as a return locks it: a payment never lands between its reading and its writing.
-      if (!(await lockContract(tx, id))) throw notFound('No such contract.');
-      const payment = await tx.payment.create({
-        data: {
-          contractId: id,
-          category: input.category,
-          amountVnd: input.amountVnd,
-          method: input.method,
-          foreignCurrency: input.foreignCash?.currency ?? null,
-          foreignAmount: input.foreignCash?.amount ?? null,
-          note: input.note,
-          receivedById: actorId,
-          receivedAt: this.clock.now(),
-        },
+  async recordPayment(
+    actorId: string,
+    id: string,
+    input: RecordPaymentRequest,
+  ): Promise<SavedContract> {
+    const saved = await this.findByPaymentRequestId(input.requestId);
+    if (saved) return saved;
+    try {
+      return await this.prisma.$transaction(async (tx): Promise<SavedContract> => {
+        // Locked as a return locks it: a payment never lands between its reading and its writing.
+        if (!(await lockContract(tx, id))) throw notFound('No such contract.');
+        // A copy of this request that was saving when this one arrived has committed by now.
+        const resent = await this.findByPaymentRequestId(input.requestId, tx);
+        if (resent) return resent;
+        const payment = await tx.payment.create({
+          data: {
+            requestId: input.requestId,
+            contractId: id,
+            category: input.category,
+            amountVnd: input.amountVnd,
+            method: input.method,
+            foreignCurrency: input.foreignCash?.currency ?? null,
+            foreignAmount: input.foreignCash?.amount ?? null,
+            note: input.note,
+            receivedById: actorId,
+            receivedAt: this.clock.now(),
+          },
+        });
+        await this.audit.record(tx, {
+          actorId,
+          action: 'PAYMENT_RECORDED',
+          entityType: 'Payment',
+          entityId: payment.id,
+          before: null,
+          after: { contractId: id, ...input },
+        });
+        return { contract: await this.read(tx, id), created: true };
       });
-      await this.audit.record(tx, {
-        actorId,
-        action: 'PAYMENT_RECORDED',
-        entityType: 'Payment',
-        entityId: payment.id,
-        before: null,
-        after: { contractId: id, ...input },
-      });
-      return this.read(tx, id);
-    });
+    } catch (error) {
+      if (!isUniqueViolation(error)) throw error;
+      // The same request arrived twice at once: the other one saved it.
+      const raced = await this.findByPaymentRequestId(input.requestId);
+      if (raced) return raced;
+      throw error;
+    }
+  }
+
+  private async findByPaymentRequestId(
+    requestId: string,
+    db: Prisma.TransactionClient = this.prisma,
+  ): Promise<SavedContract | null> {
+    const row = await db.payment.findUnique({ where: { requestId }, select: { contractId: true } });
+    return row ? { contract: await this.read(db, row.contractId), created: false } : null;
   }
 
   /**
@@ -568,11 +596,11 @@ export class ContractsService {
     return { lackingIds: await ridersLacking(tx, customerId, driverIds, required) };
   }
 
-  private async findByRequestId(requestId: string): Promise<Contract | null> {
-    const row = await this.prisma.contract.findUnique({
-      where: { requestId },
-      select: { id: true },
-    });
-    return row ? this.read(this.prisma, row.id) : null;
+  private async findByRequestId(
+    requestId: string,
+    db: Prisma.TransactionClient = this.prisma,
+  ): Promise<Contract | null> {
+    const row = await db.contract.findUnique({ where: { requestId }, select: { id: true } });
+    return row ? this.read(db, row.id) : null;
   }
 }

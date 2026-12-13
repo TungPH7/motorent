@@ -1,6 +1,7 @@
 import { METERS_PER_KM } from '@motorent/contracts/delivery-fee';
 import { ArrowLeftRight, CalendarPlus, Plus, Undo2, History } from 'lucide-react';
 import { useTranslations } from 'use-intl';
+import { energyLabelKey } from '~/lib/rental/energy-label';
 import { Badge } from '~/components/ui/badge/badge';
 import { Button } from '~/components/ui/button/button';
 import { ButtonLink } from '~/components/ui/button/button-link';
@@ -102,7 +103,7 @@ export function ContractPage() {
               </div>
               <div className={styles.fact}>
                 <dt>{t('contracts.page.riders')}</dt>
-                <dd>{contract.drivers.map((driver) => driver.fullName).join(', ')}</dd>
+                <dd>{page.riders(contract)}</dd>
               </div>
               <div className={styles.fact}>
                 <dt>{t('contracts.deliveryCard')}</dt>
@@ -157,7 +158,7 @@ export function ContractPage() {
                   <dd>{t('contracts.page.km', { km: contract.pickupOdometerKm })}</dd>
                 </div>
                 <div className={styles.fact}>
-                  <dt>{t('contracts.fuel')}</dt>
+                  <dt>{t(energyLabelKey(contract.vehicle.type))}</dt>
                   <dd>{page.fuelText(contract)}</dd>
                 </div>
                 <div className={styles.fact}>

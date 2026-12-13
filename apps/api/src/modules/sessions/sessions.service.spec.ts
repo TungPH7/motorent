@@ -147,7 +147,8 @@ describe('SessionsService', () => {
       });
     });
 
-    it('after the grace window, rejects the previous token with AUTH_REFRESH_INVALID and revokes the session', async () => {
+    it('keeps the session when the answer to a refresh was lost', async () => {
+      // "current-secret" was rotated to "newer-secret", but that answer never reached the device.
       prisma.session.findUnique.mockResolvedValue(
         liveSession({
           refreshTokenHash: sha256('newer-secret'),
@@ -156,7 +157,37 @@ describe('SessionsService', () => {
         }),
       );
       now = new Date(T0.getTime() + 31_000);
-      await expect(refreshCode(service.rotate('s1.current-secret'))).resolves.toBe(
+      const result = await service.rotate('s1.current-secret');
+      expect(result).toMatchObject({ userId: 'u1', sessionId: 's1' });
+      const [sessionId, secret] = result.refreshToken?.split('.') ?? [];
+      expect(sessionId).toBe('s1');
+      expect(secret).toBeTruthy();
+      expect(prisma.session.updateMany).toHaveBeenCalledWith({
+        where: { id: 's1', refreshTokenHash: sha256('newer-secret') },
+        data: {
+          refreshTokenHash: sha256(secret ?? ''),
+          previousRefreshTokenHash: sha256('current-secret'),
+          rotatedAt: now,
+          expiresAt: new Date(now.getTime() + 30 * DAY_MS),
+          lastUsedAt: now,
+        },
+      });
+      expect(prisma.session.updateMany).not.toHaveBeenCalledWith(
+        expect.objectContaining({ data: { revokedAt: now } }),
+      );
+    });
+
+    it('revokes the session when a token the device was given comes back after a newer one', async () => {
+      // After the re-rotation above: "lost-secret" (the answer that never arrived) is now unknown.
+      prisma.session.findUnique.mockResolvedValue(
+        liveSession({
+          refreshTokenHash: sha256('third-secret'),
+          previousRefreshTokenHash: sha256('current-secret'),
+          rotatedAt: T0,
+        }),
+      );
+      now = new Date(T0.getTime() + 60_000);
+      await expect(refreshCode(service.rotate('s1.lost-secret'))).resolves.toBe(
         'AUTH_REFRESH_INVALID',
       );
       expect(prisma.session.updateMany).toHaveBeenCalledWith({

@@ -64,7 +64,8 @@ function invalidRefresh(): UnauthorizedException {
  * Per-device sessions. A refresh token is `<sessionId>.<secret>`; only sha256(secret) is stored
  * (the secret is random, so a fast hash is enough — OWASP Password Storage Cheat Sheet).
  * Each refresh rotates the secret. The previous hash stays valid for REFRESH_GRACE_SECONDS so two tabs
- * refreshing at once both succeed; any other unknown secret for a live session revokes it (token reuse).
+ * refreshing at once both succeed. After that window the previous token rotates the session again
+ * (the answer to a refresh was lost on the way); any older secret revokes the session (token reuse).
  */
 @Injectable()
 export class SessionsService {
@@ -112,25 +113,9 @@ export class SessionsService {
 
     const hash = hashSecret(parsed.secret);
     if (sameHash(hash, session.refreshTokenHash)) {
-      const secret = newSecret();
       // Conditional on the current hash: of two parallel refreshes with the same token, only one rotates.
-      const { count } = await this.prisma.session.updateMany({
-        where: { id: session.id, refreshTokenHash: session.refreshTokenHash },
-        data: {
-          refreshTokenHash: hashSecret(secret),
-          previousRefreshTokenHash: session.refreshTokenHash,
-          rotatedAt: now,
-          expiresAt: this.expiresFrom(now),
-          lastUsedAt: now,
-        },
-      });
-      if (count === 1) {
-        return {
-          userId: session.userId,
-          sessionId: session.id,
-          refreshToken: `${session.id}.${secret}`,
-        };
-      }
+      const refreshed = await this.replaceSecret(session, session.refreshTokenHash, now);
+      if (refreshed !== null) return refreshed;
       // The other request won; it stored this token's hash as the previous one.
       const latest = await this.prisma.session.findUnique({ where: { id: session.id } });
       if (latest && this.withinGrace(hash, latest, now)) {
@@ -143,8 +128,48 @@ export class SessionsService {
       return { userId: session.userId, sessionId: session.id, refreshToken: null };
     }
 
+    if (sameHash(hash, session.previousRefreshTokenHash)) {
+      // The answer to the last rotation never reached the device, which still holds this token:
+      // rotate again rather than sign it out. The lost token is no longer accepted.
+      const refreshed = await this.replaceSecret(session, hash, now);
+      if (refreshed !== null) return refreshed;
+      const latest = await this.prisma.session.findUnique({ where: { id: session.id } });
+      if (latest && this.withinGrace(hash, latest, now)) {
+        return { userId: session.userId, sessionId: session.id, refreshToken: null };
+      }
+      throw invalidRefresh();
+    }
+
     await this.revoke(session.id);
     throw invalidRefresh();
+  }
+
+  /**
+   * Gives the session a new secret, keeping `previousHash` valid for the grace window; null when
+   * another request changed the secret first.
+   */
+  private async replaceSecret(
+    session: { id: string; userId: string; refreshTokenHash: string },
+    previousHash: string,
+    now: Date,
+  ): Promise<RotateResult | null> {
+    const secret = newSecret();
+    const { count } = await this.prisma.session.updateMany({
+      where: { id: session.id, refreshTokenHash: session.refreshTokenHash },
+      data: {
+        refreshTokenHash: hashSecret(secret),
+        previousRefreshTokenHash: previousHash,
+        rotatedAt: now,
+        expiresAt: this.expiresFrom(now),
+        lastUsedAt: now,
+      },
+    });
+    if (count !== 1) return null;
+    return {
+      userId: session.userId,
+      sessionId: session.id,
+      refreshToken: `${session.id}.${secret}`,
+    };
   }
 
   private withinGrace(

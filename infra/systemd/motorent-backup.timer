@@ -1,0 +1,12 @@
+# 03:00 Da Nang time every night, whatever zone the VPS clock is set to (systemd reads the zone here).
+# Persistent: a backup missed while the VPS was off runs when it starts again.
+[Unit]
+Description=Motorent nightly database backup at 03:00 Asia/Ho_Chi_Minh
+
+[Timer]
+OnCalendar=*-*-* 03:00:00 Asia/Ho_Chi_Minh
+Persistent=true
+Unit=motorent-backup.service
+
+[Install]
+WantedBy=timers.target

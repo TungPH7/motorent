@@ -3,12 +3,12 @@
 ## Sao lưu
 
 - **Khi nào:**
-  - mỗi đêm lúc 03:00 giờ Việt Nam, qua cron (`infra/cron/motorent-backup`);
+  - mỗi đêm lúc 03:00 giờ Việt Nam, qua systemd timer (`infra/systemd/motorent-backup.timer`);
   - trước mỗi lần triển khai, trước migration (`deploy.sh`). Sao lưu lỗi thì không chạy migration.
 - **Ở đâu:** `s3://$BACKUP_BUCKET/db/motorent-<UTC yyyymmddTHHMMSSZ>-<nhãn>.dump`. Nhãn là `nightly`, `pre-<sha>` hoặc `manual`.
 - **Định dạng:** `pg_dump -Fc`, khôi phục bằng `pg_restore`.
 - **Bảo vệ:** bucket riêng tư, mã hóa SSE-S3 (`AES256`); lifecycle xóa sau 30 ngày (spec §6.2).
-- **Log của cron:** `/var/log/motorent/backup.log`.
+- **Log:** `journalctl -u motorent-backup`.
 - **Theo dõi:** tải lên xong, script ghi một dòng vào bảng `backup_runs`. Quá 26 giờ không có dòng mới thì trang Hôm nay của chủ tiệm báo sao lưu chưa chạy.
 
 Sao lưu tay, bằng user `motorent`:

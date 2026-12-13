@@ -1,7 +1,14 @@
 import { z } from 'zod';
+import { countryCodeSchema } from './countries.js';
 import { documentTypeSchema } from './customers.js';
 import { calendarDateSchema, timestampSchema } from './dates.js';
-import { LICENSE_CLASSES, SPEC_LIMITS, licenseClassSchema, type LicenseClass } from './fleet.js';
+import {
+  LICENSE_CLASSES,
+  SPEC_LIMITS,
+  licenseClassSchema,
+  vehicleTypeSchema,
+  type LicenseClass,
+} from './fleet.js';
 import { checkTimes, deliveryInputSchema, deliverySchema, holdDurationMinutes } from './holds.js';
 import { entityIdSchema, personRefSchema } from './ids.js';
 import { MAX_VND, roundToThousand, vndSchema } from './money.js';
@@ -351,6 +358,8 @@ export type UpdateContractRequest = z.infer<typeof updateContractRequestSchema>;
  */
 export const recordPaymentRequestSchema = z
   .strictObject({
+    /** Made once per payment dialog: the same request again records nothing new. */
+    requestId: z.uuid(),
     category: paymentCategorySchema,
     amountVnd: z
       .int()
@@ -535,6 +544,7 @@ export const contractSchema = z.object({
     id: entityIdSchema,
     fullName: z.string(),
     phone: z.string(),
+    nationality: countryCodeSchema.nullable(),
     documentType: documentTypeSchema.nullable(),
     documentNumber: z.string().nullable(),
   }),
@@ -547,6 +557,8 @@ export const contractSchema = z.object({
     bikeModelId: entityIdSchema,
     bikeModelName: z.string(),
     licenseClass: licenseClassSchema,
+    /** Electric or not: A2 says "Mức pin" or "Mức xăng". */
+    type: vehicleTypeSchema,
   }),
   pickupAt: timestampSchema,
   returnAt: timestampSchema,

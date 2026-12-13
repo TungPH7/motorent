@@ -2,6 +2,7 @@ import { priceAdjustments } from '@motorent/contracts/contracts';
 import type { BikeModel, Vehicle } from '@motorent/contracts/fleet';
 import { useRef, type ChangeEvent } from 'react';
 import { useWatch } from 'react-hook-form';
+import { energyLabelKey } from '~/lib/rental/energy-label';
 import type { Quote } from '~/components/rental/quote-panel/use-quote';
 import { useDynamicTranslations } from '~/i18n/use-dynamic-translations';
 import type { ContractForm } from '../../model/use-contract-form';
@@ -52,10 +53,16 @@ export function useContractFormView(
 
   return {
     vehicleOptions: vehicles.map((vehicle) => {
-      const name = bikeModels.find((item) => item.id === vehicle.bikeModelId)?.name;
-      const parts = [vehicle.plate, name];
-      if (vehicle.technicalStatus === 'IN_MAINTENANCE') parts.push(t('holds.inMaintenance'));
-      return { id: vehicle.id, label: parts.filter(Boolean).join(' · ') };
+      const model = bikeModels.find((item) => item.id === vehicle.bikeModelId)?.name;
+      const bike =
+        model === undefined
+          ? vehicle.plate
+          : t('contracts.vehicleOption', { plate: vehicle.plate, model });
+      const label =
+        vehicle.technicalStatus === 'IN_MAINTENANCE'
+          ? t('contracts.vehicleInMaintenance', { bike, status: t('holds.inMaintenance') })
+          : bike;
+      return { id: vehicle.id, label };
     }),
     locationId: locationOf(vehicleId) ?? null,
     onVehicleChange,
@@ -69,7 +76,7 @@ export function useContractFormView(
       }),
     ),
     reasonLabel: t(`contracts.${reasonKey}`),
-    fuelLabel: t(model?.type === 'ELECTRIC' ? 'contracts.battery' : 'contracts.fuel'),
+    fuelLabel: t(energyLabelKey(model?.type)),
     fuelText: t(`contracts.fuelLevels.${fuelPercent}`),
   };
 }

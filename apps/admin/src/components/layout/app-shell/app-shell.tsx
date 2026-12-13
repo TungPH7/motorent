@@ -4,6 +4,7 @@ import { Ellipsis, LogOut } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { NavLink } from 'react-router';
 import { useTranslations } from 'use-intl';
+import { AppUpdateBanner } from '~/components/layout/app-update-banner/app-update-banner';
 import { IconButton } from '~/components/ui/button/icon-button';
 import { usePhotoQueueRunner } from '~/lib/photos/use-photo-queue-runner';
 import { ColorModeToggle } from '~/lib/theme/color-mode-toggle';
@@ -27,7 +28,7 @@ export function AppShell({ user, onLogout, children }: AppShellProps) {
   const { navItems, moreItems } = useAppShell(user.role);
   const { open, menuId, buttonRef, areaRef, toggle, close } = useMoreMenu();
   // Photos taken on any screen keep sending while A2 is open.
-  usePhotoQueueRunner();
+  usePhotoQueueRunner(user.id);
   const linkClass = ({ isActive }: { isActive: boolean }) =>
     [styles.dockLink, isActive ? styles.active : ''].filter(Boolean).join(' ');
   return (
@@ -96,6 +97,7 @@ export function AppShell({ user, onLogout, children }: AppShellProps) {
         )}
       </nav>
       <main id="main" className={styles.main} tabIndex={-1}>
+        <AppUpdateBanner />
         {children}
       </main>
     </div>

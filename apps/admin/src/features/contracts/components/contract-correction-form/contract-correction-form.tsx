@@ -6,6 +6,7 @@ import {
 } from '@motorent/contracts/contracts';
 import { Controller } from 'react-hook-form';
 import { useTranslations } from 'use-intl';
+import { energyLabelKey } from '~/lib/rental/energy-label';
 import { Button } from '~/components/ui/button/button';
 import { MoneyField } from '~/components/ui/money-field/money-field';
 import { SelectField } from '~/components/ui/select-field/select-field';
@@ -84,7 +85,7 @@ export function ContractCorrectionForm({ contract, onDone }: ContractCorrectionF
           name="fuelPercent"
           render={({ field }) => (
             <SliderField
-              label={t('contracts.fuel')}
+              label={t(energyLabelKey(contract.vehicle.type))}
               name={field.name}
               ref={field.ref}
               onBlur={field.onBlur}

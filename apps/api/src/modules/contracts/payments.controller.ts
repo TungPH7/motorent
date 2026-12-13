@@ -1,5 +1,6 @@
-import { Body, Controller, Param, Post } from '@nestjs/common';
+import { Body, Controller, Param, Post, Res } from '@nestjs/common';
 import { ApiCookieAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
+import type { Response } from 'express';
 import {
   recordPaymentRequestSchema,
   type Contract,
@@ -10,6 +11,7 @@ import { ZodValidationPipe } from '../../common/pipes/zod-validation.pipe';
 import type { AuthUser } from '../auth/types/jwt-payload';
 import { Action } from '../authz/casl-ability.factory';
 import { CheckPolicies } from '../authz/check-policies.decorator';
+import { answer } from './contract-answer';
 import { ContractsService } from './contracts.service';
 
 /** Payments after handover, such as the next 30-day period of a long rental (§6.3.2). */
@@ -21,12 +23,15 @@ export class PaymentsController {
 
   @Post(':id/payments')
   @CheckPolicies((ability) => ability.can(Action.Create, 'Payment'))
-  @ApiOperation({ summary: 'Record money taken for a contract; returns the contract.' })
-  record(
+  @ApiOperation({
+    summary: 'Record money taken for a contract; returns the contract (200 when resent).',
+  })
+  async record(
     @CurrentUser() actor: AuthUser,
     @Param('id') id: string,
     @Body(new ZodValidationPipe(recordPaymentRequestSchema)) body: RecordPaymentRequest,
+    @Res({ passthrough: true }) response: Response,
   ): Promise<Contract> {
-    return this.contracts.recordPayment(actor.userId, id, body);
+    return answer(await this.contracts.recordPayment(actor.userId, id, body), response);
   }
 }

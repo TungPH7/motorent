@@ -1,0 +1,15 @@
+.fold {
+  border-radius: var(--radius-card);
+}
+
+.summary {
+  cursor: pointer;
+  padding-block: var(--space-6);
+  color: var(--accent-text);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-semibold);
+}
+
+.body {
+  padding-block-start: var(--space-6);
+}

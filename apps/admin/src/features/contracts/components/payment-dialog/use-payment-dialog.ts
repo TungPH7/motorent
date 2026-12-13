@@ -7,7 +7,7 @@ import {
 } from '@motorent/contracts/contracts';
 import { MAX_VND } from '@motorent/contracts/money';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
 import { z } from 'zod';
 import { useToast } from '~/components/ui/toast/use-toast';
@@ -20,6 +20,8 @@ import { contractsApi } from '../../api/contracts-api';
 import { putContract } from '../../model/contracts-query';
 
 export interface PaymentFormValues {
+  /** Made when the dialog opens: pressing "Lưu" again after a lost answer records nothing new. */
+  requestId: string;
   category: RecordPaymentRequest['category'];
   /** Money given back, or a mistyped payment taken back: sent as a negative amount with a reason. */
   giveBack: boolean;
@@ -32,6 +34,7 @@ export interface PaymentFormValues {
 }
 
 const EMPTY: PaymentFormValues = {
+  requestId: '',
   category: 'RENT',
   giveBack: false,
   amountVnd: null,
@@ -44,6 +47,7 @@ const EMPTY: PaymentFormValues = {
 
 const paymentFormSchema = z
   .object({
+    requestId: z.string(),
     category: z.enum(PAYMENT_CATEGORIES),
     giveBack: z.boolean(),
     amountVnd: z.number().int().min(1).max(MAX_VND),
@@ -66,6 +70,7 @@ const paymentFormSchema = z
     }
   })
   .transform((values): RecordPaymentRequest => ({
+    requestId: values.requestId,
     category: values.category,
     amountVnd: values.giveBack ? -values.amountVnd : values.amountVnd,
     method: values.method,
@@ -106,9 +111,14 @@ export function usePaymentDialog(contract: Contract, open: boolean, onDone: () =
     name: ['foreignOn', 'giveBack'],
   });
   const owing = contract.rentOwingVnd;
-  // Each time the dialog opens it starts afresh, with the rent owing as the amount.
+  const wasOpen = useRef(false);
+  // Each time the dialog opens it starts afresh, with the rent owing as the amount. Only then: the
+  // contract read again while it is open (after a lost answer) keeps the requestId and what was typed.
   useEffect(() => {
-    if (open) form.reset({ ...EMPTY, amountVnd: owing > 0 ? owing : null });
+    if (open && !wasOpen.current) {
+      form.reset({ ...EMPTY, requestId: crypto.randomUUID(), amountVnd: owing > 0 ? owing : null });
+    }
+    wasOpen.current = open;
   }, [open, owing, form]);
   const mutation = useMutation({
     mutationFn: (body: RecordPaymentRequest) => contractsApi.recordPayment(contract.id, body),

@@ -11,6 +11,7 @@ import { useEffect, useState } from 'react';
 import { useForm, useWatch, type UseFormReturn } from 'react-hook-form';
 import { useNavigate } from 'react-router';
 import { z } from 'zod';
+import { energyLabelKey } from '~/lib/rental/energy-label';
 import { useToast } from '~/components/ui/toast/use-toast';
 import { useDynamicTranslations } from '~/i18n/use-dynamic-translations';
 import { applyServerErrors } from '~/lib/forms/apply-server-errors';
@@ -210,7 +211,6 @@ export function useSwapForm(contract: Contract, fleet: FleetResponse) {
     await save(body);
   };
 
-  const fuelLabelOf = (electric: boolean) => t(electric ? 'contracts.battery' : 'contracts.fuel');
   return {
     form,
     vehicles: vehicles.map((vehicle) => ({
@@ -222,8 +222,8 @@ export function useSwapForm(contract: Contract, fleet: FleetResponse) {
     })),
     newModel,
     lacking,
-    oldFuelLabel: fuelLabelOf(oldModel?.type === 'ELECTRIC'),
-    newFuelLabel: fuelLabelOf(newModel?.type === 'ELECTRIC'),
+    oldFuelLabel: t(energyLabelKey(oldModel?.type)),
+    newFuelLabel: t(energyLabelKey(newModel?.type)),
     fuelText: {
       from: t(`contracts.fuelLevels.${fromFuel}`),
       to: t(`contracts.fuelLevels.${toFuel}`),

@@ -1,3 +1,4 @@
+import { CONTRACT_LIST_LIMIT } from '@motorent/contracts/contracts';
 import { Plus } from 'lucide-react';
 import { Link } from 'react-router';
 import { useTranslations } from 'use-intl';
@@ -39,6 +40,7 @@ export function ContractsPage() {
         ))}
       </nav>
       <ContractFilters
+        key={page.lookupKey}
         current={page.lookup}
         staffOptions={page.isOwner ? page.staffOptions : null}
         vehicleOptions={page.vehicleOptions}
@@ -62,7 +64,11 @@ export function ContractsPage() {
           </Button>
         </div>
       )}
-      {page.truncated && <p className={styles.filter}>{t('truncated')}</p>}
+      {page.truncated && (
+        <p className={styles.filter}>
+          {t('truncated', { limit: CONTRACT_LIST_LIMIT, order: page.truncatedOrder })}
+        </p>
+      )}
       {page.contracts?.length === 0 && (
         <p>{page.tab === 'RETURNED' ? t('emptyReturned') : t('empty')}</p>
       )}

@@ -24,3 +24,41 @@
   display: flex;
   gap: var(--space-8);
 }
+
+/* Card reveal (Vitrea): rises, grows and unclips into place; later cards follow a beat behind. */
+.card {
+  animation: card-reveal var(--duration-enter) var(--ease-expo-out) backwards;
+}
+
+.card:nth-child(2) {
+  animation-delay: var(--stagger-card);
+}
+
+.card:nth-child(3) {
+  animation-delay: calc(var(--stagger-card) * 2);
+}
+
+.card:nth-child(4) {
+  animation-delay: calc(var(--stagger-card) * 3);
+}
+
+.card:nth-child(5) {
+  animation-delay: calc(var(--stagger-card) * 4);
+}
+
+.card:nth-child(n + 6) {
+  animation-delay: calc(var(--stagger-card) * 5);
+}
+
+@keyframes card-reveal {
+  from {
+    opacity: 0;
+    clip-path: inset(var(--motion-clip-enter) round var(--radius-card));
+    translate: 0 var(--motion-rise);
+    scale: var(--motion-scale-enter);
+  }
+
+  to {
+    clip-path: inset(var(--motion-clip-out) round var(--radius-card));
+  }
+}

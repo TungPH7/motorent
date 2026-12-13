@@ -66,3 +66,4 @@ Không có màn hình riêng:
   - e2e của api trên S3Mock;
   - test hàng chờ với `fake-indexeddb`;
   - Playwright: mất mạng khi gửi, tải lại trang, có mạng lại thì gửi tiếp; mở một ảnh riêng tư; ảnh dòng xe không vi phạm CSP.
+- [x] kế hoạch 7: ảnh chỉ gửi dưới tên người chụp; đăng xuất khi còn ảnh chờ thì A2 hỏi trước (xem [F1a.15](F1a.15-hoan-thien.md)).

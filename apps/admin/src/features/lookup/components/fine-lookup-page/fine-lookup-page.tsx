@@ -47,15 +47,8 @@ export function FineLookupPage() {
               {t('contract', { number: contract.paperNumber, plate: vehicle.plate })}
             </Link>
             <p className={styles.name}>{contract.customer.fullName}</p>
-            <p>
-              {t('guest', {
-                document: contract.customer.documentNumber ?? t('noDocument'),
-                phone: contract.customer.phone,
-              })}
-            </p>
-            <p>
-              {t('riders', { names: contract.drivers.map((driver) => driver.fullName).join(', ') })}
-            </p>
+            <p>{page.guestText(contract)}</p>
+            <p>{page.ridersText(contract)}</p>
             <p className={styles.muted}>
               {t('rental', {
                 from: page.when(contract.pickupAt),

@@ -1,7 +1,9 @@
+import type { Contract } from '@motorent/contracts/contracts';
 import { useQuery } from '@tanstack/react-query';
 import { useState, type FormEvent } from 'react';
 import { useFormatter } from 'use-intl';
 import { useDynamicTranslations } from '~/i18n/use-dynamic-translations';
+import { countryName } from '~/lib/format/country-name';
 import { SHORT_DATE_TIME } from '~/lib/format/date-time-formats';
 import { errorMessage } from '~/lib/http/error-message';
 import { lookupApi } from '../../api/lookup-api';
@@ -38,5 +40,19 @@ export function useFineLookupPage() {
     isSearching: query.isFetching,
     errorText: query.isError ? errorMessage(t, query.error) : null,
     when: (iso: string) => format.dateTime(new Date(iso), SHORT_DATE_TIME),
+    /** Country, document and phone: what a fine notice asks of the rider. */
+    guestText: ({ customer }: Contract) =>
+      t('lookup.guest', {
+        country:
+          customer.nationality === null ? t('lookup.noCountry') : countryName(customer.nationality),
+        documentType:
+          customer.documentType === null
+            ? t('lookup.document')
+            : t(`customers.documentTypes.${customer.documentType}`),
+        document: customer.documentNumber ?? t('lookup.noDocument'),
+        phone: customer.phone,
+      }),
+    ridersText: ({ drivers }: Contract) =>
+      t('lookup.riders', { names: format.list(drivers.map((driver) => driver.fullName)) }),
   };
 }

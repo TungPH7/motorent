@@ -73,9 +73,12 @@ export class ReturnsService {
     if (saved) return saved;
     const settings = await this.settings.get();
     try {
-      const contract = await this.prisma.$transaction(async (tx) => {
+      return await this.prisma.$transaction(async (tx): Promise<SavedContract> => {
         const locked = await lockContract(tx, contractId);
         if (!locked) throw notFound('No such contract.');
+        // A copy of this request that was saving when this one arrived has committed by now.
+        const resent = await this.findByRequestId(input.requestId, tx);
+        if (resent) return resent;
         const current = await this.contracts.read(tx, contractId);
         if (current.status !== 'ACTIVE') throw contractNotActive();
         const vehicle = await lockVehicle(tx, current.vehicle.id);
@@ -246,9 +249,8 @@ export class ReturnsService {
           before: { contractId, status: current.status, depositHeldVnd: current.deposit.heldVnd },
           after: { contractId, ...input, listed, settlement },
         });
-        return this.contracts.read(tx, contractId);
+        return { contract: await this.contracts.read(tx, contractId), created: true };
       });
-      return { contract, created: true };
     } catch (error) {
       if (!isUniqueViolation(error)) throw error;
       // The same request arrived twice at once: the other one saved it.
@@ -280,14 +282,15 @@ export class ReturnsService {
     });
   }
 
-  private async findByRequestId(requestId: string): Promise<SavedContract | null> {
-    const row = await this.prisma.contractReturn.findUnique({
+  private async findByRequestId(
+    requestId: string,
+    db: Prisma.TransactionClient = this.prisma,
+  ): Promise<SavedContract | null> {
+    const row = await db.contractReturn.findUnique({
       where: { requestId },
       select: { contractId: true },
     });
-    return row
-      ? { contract: await this.contracts.read(this.prisma, row.contractId), created: false }
-      : null;
+    return row ? { contract: await this.contracts.read(db, row.contractId), created: false } : null;
   }
 }
 

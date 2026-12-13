@@ -7,6 +7,7 @@ import {
 } from '@motorent/contracts/alerts';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useForm } from 'react-hook-form';
+import { useFormatter } from 'use-intl';
 import { useToast } from '~/components/ui/toast/use-toast';
 import { useDynamicTranslations } from '~/i18n/use-dynamic-translations';
 import { applyServerErrors } from '~/lib/forms/apply-server-errors';
@@ -21,13 +22,19 @@ export type VoidFormValues = WithEmptyNumbers<VoidPaperNumberRequest>;
 /** Cuốn hợp đồng (ADM-SET04, owner): the books, a new one, a sheet voided. */
 export function useContractBooksPage() {
   const t = useDynamicTranslations();
+  const format = useFormatter();
   const query = useQuery({
     queryKey: CONTRACT_BOOKS_QUERY_KEY,
     queryFn: settingsApi.contractBooks,
   });
+  const books = query.data?.data ?? [];
   return {
-    books: query.data?.data ?? [],
+    books,
     isLoading: query.isPending,
+    /** Loaded, and no book yet: the page explains what a book is for. */
+    isEmpty: query.isSuccess && books.length === 0,
+    missingText: (book: ContractBook) =>
+      t('books.missing', { numbers: format.list(book.missing.map(String)) }),
     errorText: query.isError ? errorMessage(t, query.error) : null,
     retry: () => void query.refetch(),
   };

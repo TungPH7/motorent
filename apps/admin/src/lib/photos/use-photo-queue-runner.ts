@@ -1,6 +1,6 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { useEffect } from 'react';
-import { flushPhotoQueue, nextAttemptIn, subscribePhotoQueue } from './photo-queue';
+import { flushPhotoQueue, isSentBy, nextAttemptIn, subscribePhotoQueue } from './photo-queue';
 import { allQueuedPhotos, type QueuedPhoto } from './photo-queue-store';
 import { afterPhotoSent } from './photos-query';
 import { photosApi } from './photos-api';
@@ -9,9 +9,9 @@ import { photosApi } from './photos-api';
  * Sends the photo queue while A2 is open: when a photo is added and when a retry is due; and every
  * waiting photo, whatever its wait, at start (what an earlier visit left), when the network or the
  * page comes back, and when staff ask. Safari on iPhone cannot send in the background, so leaving
- * the page with photos waiting asks first (§6.3.3).
+ * the page with photos waiting asks first (§6.3.3). Only the photos `userId` took are sent.
  */
-export function usePhotoQueueRunner(): void {
+export function usePhotoQueueRunner(userId: string): void {
   const client = useQueryClient();
   useEffect(() => {
     let stopped = false;
@@ -24,14 +24,21 @@ export function usePhotoQueueRunner(): void {
     };
     const flush = async (everyPhoto = false) => {
       window.clearTimeout(timer);
-      await flushPhotoQueue(send, new Date(), { now: everyPhoto });
+      await flushPhotoQueue(send, new Date(), {
+        now: everyPhoto,
+        takenById: userId,
+        isCurrent: () => !stopped,
+      });
       if (stopped) return;
-      const wait = nextAttemptIn(await allQueuedPhotos(), new Date());
+      const mine = (await allQueuedPhotos()).filter((photo) => isSentBy(photo, userId));
+      const wait = nextAttemptIn(mine, new Date());
       if (wait !== null) timer = window.setTimeout(() => void flush(), wait);
     };
     const count = () => {
       void allQueuedPhotos().then((photos) => {
-        waiting = photos.filter((photo) => photo.failure === null).length;
+        waiting = photos.filter(
+          (photo) => photo.failure === null && isSentBy(photo, userId),
+        ).length;
       });
     };
     const onOnline = () => void flush(true);
@@ -59,5 +66,5 @@ export function usePhotoQueueRunner(): void {
       document.removeEventListener('visibilitychange', onVisible);
       window.removeEventListener('beforeunload', onLeave);
     };
-  }, [client]);
+  }, [client, userId]);
 }

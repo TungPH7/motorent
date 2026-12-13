@@ -11,7 +11,7 @@ import {
 export type NewQueuedPhoto = Pick<
   QueuedPhoto,
   'clientId' | 'ownerType' | 'kind' | 'ownerId' | 'bytes' | 'takenAt'
->;
+> & { takenById: string };
 
 /**
  * `enqueued`: a photo was added (send it); `send-now`: staff asked to send what waits, whatever
@@ -48,6 +48,16 @@ export async function enqueuePhoto(photo: NewQueuedPhoto, now = new Date()): Pro
   notify('enqueued');
 }
 
+/** A photo this person may send: theirs, or one queued before photos named their taker. */
+export function isSentBy(photo: QueuedPhoto, takenById: string | undefined): boolean {
+  return photo.takenById === undefined || photo.takenById === null || photo.takenById === takenById;
+}
+
+/** The photos of this person still on the phone, waiting or refused: signing out leaves them. */
+export async function countUnsentPhotos(takenById: string): Promise<number> {
+  return (await allQueuedPhotos()).filter((photo) => isSentBy(photo, takenById)).length;
+}
+
 /**
  * Failures worth trying again: no answer, a lapsed session (sent after signing in again), a
  * timeout, too many requests, a server error. Anything else the api refused for good.
@@ -63,15 +73,28 @@ function retryDelay(attempts: number): number {
   return PHOTO_RETRY_DELAYS_MS[index] ?? PHOTO_RETRY_DELAYS_MS[0];
 }
 
+/** How a run sends: every waiting photo or only those due, whose, and while whose session lasts. */
+interface SendOptions {
+  all: boolean;
+  takenById: string | undefined;
+  /** False once the taker signed out: the run stops before its next photo. */
+  isCurrent: () => boolean;
+}
+
 async function sendDue(
   send: (photo: QueuedPhoto) => Promise<void>,
   now: Date,
-  all: boolean,
+  { all, takenById, isCurrent }: SendOptions,
 ): Promise<void> {
   const due = (await allQueuedPhotos()).filter(
-    (photo) => photo.failure === null && (all || Date.parse(photo.nextAttemptAt) <= now.getTime()),
+    (photo) =>
+      isSentBy(photo, takenById) &&
+      photo.failure === null &&
+      (all || Date.parse(photo.nextAttemptAt) <= now.getTime()),
   );
   for (const photo of due) {
+    // A slow run outlives a sign-out: the next person's session must not carry these photos.
+    if (!isCurrent()) return;
     try {
       await send(photo);
       await removeQueuedPhoto(photo.clientId);
@@ -96,15 +119,20 @@ async function sendDue(
 }
 
 /**
- * Sends the photos that are due, one after another; one run at a time. `{ now: true }` sends every
- * waiting photo whatever its wait: the network just came back.
+ * Sends the photos of `takenById` that are due, one after another; one run at a time. `{ now: true }`
+ * sends every waiting photo whatever its wait: the network just came back. Without `takenById`,
+ * only photos queued before photos named their taker are sent.
  */
 export function flushPhotoQueue(
   send: (photo: QueuedPhoto) => Promise<void>,
   now = new Date(),
-  options: { now?: boolean } = {},
+  options: { now?: boolean; takenById?: string; isCurrent?: () => boolean } = {},
 ): Promise<void> {
-  flushing ??= sendDue(send, now, options.now === true).finally(() => {
+  flushing ??= sendDue(send, now, {
+    all: options.now === true,
+    takenById: options.takenById,
+    isCurrent: options.isCurrent ?? (() => true),
+  }).finally(() => {
     flushing = null;
     notify('changed');
   });
