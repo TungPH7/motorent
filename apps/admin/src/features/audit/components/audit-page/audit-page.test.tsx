@@ -135,4 +135,68 @@ describe('AuditPage', () => {
     expect(asked[0]?.searchParams.get('entityType')).toBe('Contract');
     expect(asked[0]?.searchParams.get('entityId')).toBe('c1');
   });
+
+  it('folds the filters on a phone and counts the ones on', async () => {
+    serve();
+    renderWithProviders(<AuditPage />, {
+      route: '/audit?entityType=Contract&action=CONTRACT_UPDATED',
+    });
+    const summary = await screen.findByText(translateVi('audit.filtersToggle', { count: 2 }));
+    expect(summary.closest('details')).not.toHaveAttribute('open');
+  });
+
+  it('translates enum values and lists object fields', async () => {
+    mswServer.use(
+      signedInAs(ownerUser),
+      http.get(apiUrl('/audit-logs'), () =>
+        HttpResponse.json({
+          data: [
+            {
+              ...ENTRY,
+              action: 'PAYMENT_RECORDED',
+              before: null,
+              after: {
+                status: 'ACTIVE',
+                payment: { amountVnd: 50_000, method: 'CASH' },
+                driverIds: ['Lan', 'Minh'],
+              },
+            },
+          ],
+          nextCursor: null,
+        }),
+      ),
+      http.get(apiUrl('/users'), () => HttpResponse.json({ data: [] })),
+    );
+    renderWithProviders(<AuditPage />, { route: '/audit' });
+    const user = userEvent.setup();
+    await user.click(await screen.findByRole('button', { name: label('showChanges') }));
+    const field = (key: string) => translateVi(`audit.fields.${key}`);
+    const active = translateVi('audit.values.ACTIVE');
+    expect(active).not.toBe('ACTIVE');
+    expect(screen.getByText(`${field('status')}: ${active}`)).toBeInTheDocument();
+    expect(screen.getByText(`${field('amountVnd')}: 50.000`)).toBeInTheDocument();
+    expect(
+      screen.getByText(`${field('method')}: ${translateVi('audit.values.CASH')}`),
+    ).toBeInTheDocument();
+    expect(screen.getByText(`${field('driverIds')}: Lan và Minh`)).toBeInTheDocument();
+    expect(screen.queryByText(/\{/)).toBeNull();
+  });
+
+  it('names a row with no label by its kind only', async () => {
+    mswServer.use(
+      signedInAs(ownerUser),
+      http.get(apiUrl('/audit-logs'), () =>
+        HttpResponse.json({
+          data: [{ ...ENTRY, entityType: 'ContractBook', entityId: 'book-1', label: null }],
+          nextCursor: null,
+        }),
+      ),
+      http.get(apiUrl('/users'), () => HttpResponse.json({ data: [] })),
+    );
+    renderWithProviders(<AuditPage />, { route: '/audit' });
+    const [row] = await screen.findAllByRole('listitem');
+    if (row === undefined) throw new Error('no row');
+    expect(within(row).getByText(translateVi('audit.entities.ContractBook'))).toBeInTheDocument();
+    expect(within(row).queryByText(/book-1/)).toBeNull();
+  });
 });

@@ -59,6 +59,7 @@ export function ContractBooksPage() {
           </Button>
         </div>
       )}
+      {page.isEmpty && <p className={styles.muted}>{t('empty')}</p>}
       <ul className={styles.list}>
         {page.books.map((book) => (
           <li key={book.id} className={styles.card}>
@@ -71,9 +72,7 @@ export function ContractBooksPage() {
             </h2>
             <p>{t('used', { count: book.usedCount })}</p>
             <p className={book.missing.length > 0 ? styles.bad : styles.muted}>
-              {book.missing.length > 0
-                ? t('missing', { numbers: book.missing.join(', ') })
-                : t('noneMissing')}
+              {book.missing.length > 0 ? page.missingText(book) : t('noneMissing')}
             </p>
             {book.voided.length > 0 && (
               <ul className={styles.voided}>

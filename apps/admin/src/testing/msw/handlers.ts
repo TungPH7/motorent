@@ -210,6 +210,7 @@ export function contractFixture(overrides: Partial<Contract> = {}): Contract {
       id: 'customer-1',
       fullName: 'Jane Smith',
       phone: '+84 905 123 456',
+      nationality: 'GB',
       documentType: 'PASSPORT',
       documentNumber: 'B1234567',
     },

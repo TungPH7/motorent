@@ -1,3 +1,6 @@
+/** Safari still reads the file after the click returns: the link lives this long. */
+export const CSV_URL_REVOKE_MS = 60_000;
+
 /** A byte-order mark first, so Excel reads the Vietnamese text as UTF-8. */
 const BOM = '\uFEFF';
 
@@ -10,5 +13,5 @@ export function downloadCsv(fileName: string, csv: string): void {
   document.body.append(link);
   link.click();
   link.remove();
-  URL.revokeObjectURL(url);
+  setTimeout(() => URL.revokeObjectURL(url), CSV_URL_REVOKE_MS);
 }

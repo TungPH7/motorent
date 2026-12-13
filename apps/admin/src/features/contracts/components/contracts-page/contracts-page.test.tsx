@@ -11,6 +11,7 @@ import {
   staffUser,
   vehicleFixture,
 } from '~/testing/msw/handlers';
+import { CONTRACT_LIST_LIMIT } from '@motorent/contracts/contracts';
 import { mswServer } from '~/testing/msw/server';
 import { renderWithProviders } from '~/testing/render-with-providers';
 import { translateVi } from '~/testing/translate-vi';
@@ -140,15 +141,55 @@ describe('ContractsPage', () => {
     expect(screen.getByLabelText(label('filters.from'))).toHaveValue('2026-12-01');
   });
 
-  it('says when the list was cut', async () => {
+  it('tells the cut-off from the list limit, and says newest only when sorted so', async () => {
     mswServer.use(
       signedInAs(staffUser),
       http.get(apiUrl('/contracts'), () =>
         HttpResponse.json({ truncated: true, data: [contractFixture()] }),
       ),
     );
-    renderWithProviders(<ContractsPage />, { route: '/contracts' });
-    expect(await screen.findByText(label('truncated'))).toBeInTheDocument();
+    const view = renderWithProviders(<ContractsPage />, { route: '/contracts' });
+    const limit = CONTRACT_LIST_LIMIT;
+    expect(
+      await screen.findByText(label('truncated', { limit, order: 'listed' })),
+    ).toBeInTheDocument();
+    // Rentals under way are listed by return time: "mới nhất" would not be true.
+    expect(screen.queryByText(/mới nhất/)).toBeNull();
+    view.unmount();
+    renderWithProviders(<ContractsPage />, { route: '/contracts?status=ALL' });
+    expect(
+      await screen.findByText(label('truncated', { limit, order: 'newest' })),
+    ).toBeInTheDocument();
+  });
+
+  it('folds the filters on a phone and counts the ones on', async () => {
+    mswServer.use(
+      signedInAs(staffUser),
+      http.get(apiUrl('/contracts'), () =>
+        HttpResponse.json({ truncated: false, data: [contractFixture()] }),
+      ),
+    );
+    renderWithProviders(<ContractsPage />, {
+      route: '/contracts?status=ALL&q=An&vehicleId=vehicle-1',
+    });
+    const summary = await screen.findByText(label('filters.toggle', { count: 2 }));
+    const fold = summary.closest('details');
+    expect(fold).not.toBeNull();
+    expect(fold).not.toHaveAttribute('open');
+  });
+
+  it('clears the lookup form with Bỏ lọc', async () => {
+    mswServer.use(
+      signedInAs(staffUser),
+      http.get(apiUrl('/contracts'), () =>
+        HttpResponse.json({ truncated: false, data: [contractFixture()] }),
+      ),
+    );
+    renderWithProviders(<ContractsPage />, { route: '/contracts?status=ALL&q=An' });
+    const user = userEvent.setup();
+    expect(await screen.findByLabelText(label('filters.q'))).toHaveValue('An');
+    await user.click(screen.getByRole('link', { name: label('filters.clear') }));
+    await waitFor(() => expect(screen.getByLabelText(label('filters.q'))).toHaveValue(''));
   });
 
   it('shows the real return time and the missing photos of a returned contract', async () => {

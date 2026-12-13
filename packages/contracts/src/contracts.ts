@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { countryCodeSchema } from './countries.js';
 import { documentTypeSchema } from './customers.js';
 import { calendarDateSchema, timestampSchema } from './dates.js';
 import {
@@ -543,6 +544,7 @@ export const contractSchema = z.object({
     id: entityIdSchema,
     fullName: z.string(),
     phone: z.string(),
+    nationality: countryCodeSchema.nullable(),
     documentType: documentTypeSchema.nullable(),
     documentNumber: z.string().nullable(),
   }),

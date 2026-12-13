@@ -67,4 +67,19 @@ describe('FineLookupPage', () => {
     await lookUp('99Z9-999.99');
     expect(await screen.findByText(label('noBike'))).toBeInTheDocument();
   });
+
+  it("shows the guest's country and document type", async () => {
+    const base = contractFixture();
+    const contract = {
+      ...base,
+      customer: { ...base.customer, nationality: 'KR' as const, documentType: 'PASSPORT' as const },
+    };
+    serve({ vehicles: [{ ...BIKE, isActive: true }], matches: [{ contract, vehicle: BIKE }] });
+    renderWithProviders(<FineLookupPage />);
+    await lookUp('43B1-234.56');
+    expect(await screen.findByText(/Hàn Quốc/)).toBeInTheDocument();
+    expect(
+      screen.getByText(new RegExp(translateVi('customers.documentTypes.PASSPORT'))),
+    ).toBeInTheDocument();
+  });
 });

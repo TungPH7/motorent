@@ -99,7 +99,12 @@ describe('Fine lookup (e2e)', () => {
     fleet = await seedFleet(prisma, ['43B1-234.56', '43F1-100.02', '43F1-100.03', '43F1-777.77']);
     await prisma.customer.update({
       where: { id: fleet.customerId },
-      data: { documentType: 'PASSPORT', documentNumber: 'F7654321', documentKey: 'F7654321' },
+      data: {
+        nationality: 'KR',
+        documentType: 'PASSPORT',
+        documentNumber: 'F7654321',
+        documentKey: 'F7654321',
+      },
     });
     rider = (
       await prisma.driver.create({
@@ -124,7 +129,7 @@ describe('Fine lookup (e2e)', () => {
     expect(during.matches).toHaveLength(1);
     expect(during.matches[0]?.contract).toMatchObject({
       id: contract.id,
-      customer: { documentNumber: 'F7654321' },
+      customer: { nationality: 'KR', documentType: 'PASSPORT', documentNumber: 'F7654321' },
       drivers: [expect.objectContaining({ fullName: 'Eva Hart' }) as unknown],
     });
     const after = await lookup('43B1-234.56', at(9, 4));

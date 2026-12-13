@@ -33,13 +33,14 @@ export function useCalendarPage() {
       t('calendar.holdOn', { date: format.dateTime(day.at, SPOKEN_DATE) }),
     overdueText,
     barLabel: (bar: CalendarBar) =>
-      [
-        bar.customerName,
-        bar.overdue ? overdueText(bar) : null,
-        bar.missingPhotos ? t('calendar.missingPhotos') : null,
-        format.dateTimeRange(new Date(bar.pickupAt), new Date(bar.returnAt), SHORT_DATE_TIME),
-      ]
-        .filter(Boolean)
-        .join(', '),
+      format.list(
+        [
+          bar.customerName,
+          bar.overdue ? overdueText(bar) : null,
+          bar.missingPhotos ? t('calendar.missingPhotos') : null,
+          format.dateTimeRange(new Date(bar.pickupAt), new Date(bar.returnAt), SHORT_DATE_TIME),
+        ].filter((part): part is string => part !== null),
+        { type: 'unit', style: 'short' },
+      ),
   };
 }

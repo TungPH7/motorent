@@ -103,7 +103,7 @@ export function ContractPage() {
               </div>
               <div className={styles.fact}>
                 <dt>{t('contracts.page.riders')}</dt>
-                <dd>{contract.drivers.map((driver) => driver.fullName).join(', ')}</dd>
+                <dd>{page.riders(contract)}</dd>
               </div>
               <div className={styles.fact}>
                 <dt>{t('contracts.deliveryCard')}</dt>

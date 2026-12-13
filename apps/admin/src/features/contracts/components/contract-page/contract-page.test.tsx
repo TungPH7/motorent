@@ -104,6 +104,19 @@ function renderPage() {
 }
 
 describe('ContractPage', () => {
+  it("joins the riders' names as a list", async () => {
+    const base = contractFixture();
+    serve(undefined, {
+      ...base,
+      drivers: [
+        { id: 'driver-1', fullName: 'Lan', licenseClass: 'A1' },
+        { id: 'driver-2', fullName: 'Minh', licenseClass: 'A1' },
+      ],
+    });
+    renderPage();
+    expect(await screen.findByText('Lan và Minh')).toBeInTheDocument();
+  });
+
   it('says Mức pin for an electric bike', async () => {
     const base = contractFixture();
     serve(undefined, { ...base, vehicle: { ...base.vehicle, type: 'ELECTRIC' } });

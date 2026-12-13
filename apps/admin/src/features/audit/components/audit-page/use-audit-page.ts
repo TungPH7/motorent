@@ -6,6 +6,9 @@ import { errorMessage } from '~/lib/http/error-message';
 import { useUserOptions } from '~/lib/users/users-query';
 import { AUDIT_FILTER_KEYS, auditApi, type AuditFilters } from '../../api/audit-api';
 
+/** The filters with a field on the page. */
+const SHOWN_FILTERS = ['actorId', 'entityType', 'action', 'from', 'to'] as const;
+
 /** Nhật ký (ADM-AUDIT01): the filters live in the address bar, pages load on "Xem thêm". */
 export function useAuditPage() {
   const t = useDynamicTranslations();
@@ -25,6 +28,8 @@ export function useAuditPage() {
   });
   return {
     filters,
+    /** The filters set with the fields on the page (not a record named by a link). */
+    activeFilterCount: SHOWN_FILTERS.filter((key) => filters[key] !== undefined).length,
     setFilter: (key: (typeof AUDIT_FILTER_KEYS)[number], value: string) => {
       const next = new URLSearchParams(params);
       if (value === '') next.delete(key);

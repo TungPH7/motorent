@@ -117,4 +117,20 @@ describe('AlertsCard', () => {
     });
     await waitFor(() => expect(reads).toBeGreaterThan(1));
   });
+
+  it('shows an error with Thử lại when alerts cannot load', async () => {
+    let calls = 0;
+    mswServer.use(
+      signedInAs(ownerUser),
+      http.get(apiUrl('/alerts'), () => {
+        calls += 1;
+        return HttpResponse.json({ code: 'UNKNOWN' }, { status: 500 });
+      }),
+    );
+    renderWithProviders(<AlertsCard isOwner />);
+    expect(await screen.findByText(label('loadError'))).toBeInTheDocument();
+    const before = calls;
+    await userEvent.click(screen.getByRole('button', { name: translateVi('common.retry') }));
+    await waitFor(() => expect(calls).toBeGreaterThan(before));
+  });
 });
