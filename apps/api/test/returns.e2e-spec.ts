@@ -111,7 +111,7 @@ describe('Contract returns (e2e)', () => {
     fleet = await seedFleet(
       prisma,
       Array.from(
-        { length: 14 },
+        { length: 16 },
         (_, index) => `43B1-700.${(index + 1).toString().padStart(2, '0')}`,
       ),
     );
@@ -378,6 +378,15 @@ describe('Contract returns (e2e)', () => {
     ).expect(422);
     expect(problem(early.text).code).toBe('TIME_OUT_OF_RANGE');
     expect(fieldOf(early.text)).toBe('returnedAt');
+  });
+
+  it('answers two copies of a return sent at once with the one return', async () => {
+    const returnedAt = returnTime();
+    const contract = await rent(returnedAt, 0);
+    const body = returnOf(returnedAt);
+    const answers = await Promise.all([takeBack(contract.id, body), takeBack(contract.id, body)]);
+    expect(answers.map((answer) => answer.status).sort()).toEqual([200, 201]);
+    expect(await prisma.contractReturn.count({ where: { contractId: contract.id } })).toBe(1);
   });
 
   it('shows a returned rental on the calendar up to its real return', async () => {

@@ -68,7 +68,14 @@ describe('Cash closings (e2e)', () => {
     agent
       .post(`/api/v1/contracts/${contract.id}/payments`)
       .set(csrf)
-      .send({ category: 'DAMAGE', method: 'CASH', foreignCash: null, note: '', ...body })
+      .send({
+        requestId: randomUUID(),
+        category: 'DAMAGE',
+        method: 'CASH',
+        foreignCash: null,
+        note: '',
+        ...body,
+      })
       .expect(201);
   const current = async (agent: Agent, userId?: string) =>
     (

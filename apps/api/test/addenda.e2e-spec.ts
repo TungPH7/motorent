@@ -129,6 +129,9 @@ describe('Contract addenda (e2e)', () => {
       '43B1-500.05',
       '43B1-500.06',
       '43B1-500.07',
+      '43B1-500.08',
+      '43B1-500.09',
+      '43B1-500.10',
     ]);
     await prisma.customer.update({
       where: { id: fleet.customerId },
@@ -258,6 +261,22 @@ describe('Contract addenda (e2e)', () => {
     const again = (await extend(contract.id, body).expect(200)).body as Contract;
     expect(again.extensions).toHaveLength(1);
     expect(again.payments.filter((payment) => payment.category === 'RENT')).toHaveLength(2);
+  });
+
+  it('answers two copies of an extension sent at once with the one addendum', async () => {
+    const contract = await rentOn(vehicle(7));
+    const body = extensionOf();
+    const answers = await Promise.all([extend(contract.id, body), extend(contract.id, body)]);
+    expect(answers.map((answer) => answer.status).sort()).toEqual([200, 201]);
+    expect(await prisma.contractExtension.count({ where: { contractId: contract.id } })).toBe(1);
+  });
+
+  it('answers two copies of a swap sent at once with the one swap', async () => {
+    const contract = await rentOn(vehicle(8));
+    const body = swapOf(vehicle(9));
+    const answers = await Promise.all([swap(contract.id, body), swap(contract.id, body)]);
+    expect(answers.map((answer) => answer.status).sort()).toEqual([200, 201]);
+    expect(await prisma.vehicleSwap.count({ where: { contractId: contract.id } })).toBe(1);
   });
 
   it('swaps the bike: the old one is free from the swap, the new one busy to the return, odometers and maintenance', async () => {

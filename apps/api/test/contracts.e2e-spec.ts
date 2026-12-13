@@ -355,6 +355,7 @@ describe('Contracts (e2e)', () => {
         .post(`/api/v1/contracts/${contract.id}/payments`)
         .set(csrf)
         .send({
+          requestId: randomUUID(),
           category: 'RENT',
           amountVnd: 100_000,
           method: 'CASH',
@@ -475,11 +476,49 @@ describe('Contracts (e2e)', () => {
     expect(row?.after).toMatchObject({ paperRentVnd: 420_000 });
   });
 
+  it('answers two copies of a new contract sent at once with the one contract', async () => {
+    const body = contractOf(vehicle(1), 390, 393);
+    const [first, second] = await Promise.all([create(body), create(body)]);
+    expect([first.status, second.status].sort()).toEqual([200, 201]);
+    expect((first.body as Contract).id).toBe((second.body as Contract).id);
+    expect(await prisma.contract.count({ where: { paperNumber: body.paperNumber } })).toBe(1);
+  });
+
+  it('records a resent payment once', async () => {
+    const contract = (await create(contractOf(vehicle(1), 400, 403)).expect(201)).body as Contract;
+    const body = {
+      requestId: randomUUID(),
+      category: 'DAMAGE',
+      amountVnd: 30_000,
+      method: 'CASH',
+      foreignCash: null,
+      note: 'Gương vỡ',
+    };
+    const pay = () => staff.post(`/api/v1/contracts/${contract.id}/payments`).set(csrf).send(body);
+    await pay().expect(201);
+    await pay().expect(200);
+    const again = await Promise.all([pay(), pay()]);
+    expect(again.map((response) => response.status)).toEqual([200, 200]);
+    const atOnce = { ...body, requestId: randomUUID(), amountVnd: 40_000 };
+    const both = await Promise.all([
+      staff.post(`/api/v1/contracts/${contract.id}/payments`).set(csrf).send(atOnce),
+      staff.post(`/api/v1/contracts/${contract.id}/payments`).set(csrf).send(atOnce),
+    ]);
+    expect(both.map((response) => response.status).sort()).toEqual([200, 201]);
+    const rows = await prisma.payment.findMany({
+      where: { contractId: contract.id, category: 'DAMAGE' },
+    });
+    expect(rows.map((row) => row.amountVnd).sort()).toEqual([30_000, 40_000]);
+  });
+
   it('takes a correction back with a reason, as a negative payment', async () => {
     const contract = (await create(contractOf(vehicle(3), 220, 223)).expect(201)).body as Contract;
     const back = { category: 'RENT', amountVnd: -50_000, method: 'CASH', foreignCash: null };
     const pay = (body: object) =>
-      staff.post(`/api/v1/contracts/${contract.id}/payments`).set(csrf).send(body);
+      staff
+        .post(`/api/v1/contracts/${contract.id}/payments`)
+        .set(csrf)
+        .send({ requestId: randomUUID(), ...body });
     const refused = await pay({ ...back, note: '' }).expect(400);
     expect(fieldOf(refused.text)).toBe('note');
     const paid = (await pay({ ...back, note: 'Nhập thừa' }).expect(201)).body as Contract;

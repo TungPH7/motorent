@@ -1,4 +1,4 @@
-import { Body, Controller, Get, HttpStatus, Param, Patch, Post, Query, Res } from '@nestjs/common';
+import { Body, Controller, Get, Param, Patch, Post, Query, Res } from '@nestjs/common';
 import { ApiCookieAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 import type { Response } from 'express';
 import {
@@ -22,16 +22,11 @@ import { ZodValidationPipe } from '../../common/pipes/zod-validation.pipe';
 import type { AuthUser } from '../auth/types/jwt-payload';
 import { Action } from '../authz/casl-ability.factory';
 import { CheckPolicies } from '../authz/check-policies.decorator';
-import { ContractsService, type SavedContract } from './contracts.service';
+import { answer } from './contract-answer';
+import { ContractsService } from './contracts.service';
 import { ExtensionsService } from './extensions.service';
 import { ReturnsService } from './returns.service';
 import { SwapsService } from './swaps.service';
-
-/** 201 for a new record, 200 when the same request was saved before. */
-function answer(saved: SavedContract, response: Response): Contract {
-  response.status(saved.created ? HttpStatus.CREATED : HttpStatus.OK);
-  return saved.contract;
-}
 
 /**
  * Contracts (ADM-RENT01–06): the paper contract entered at handover, its addenda (an extension, a

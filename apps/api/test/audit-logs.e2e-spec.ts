@@ -120,7 +120,14 @@ describe('Audit log (e2e)', () => {
       await staff
         .post(`/api/v1/contracts/${contract.id}/payments`)
         .set(csrf)
-        .send({ category: 'DAMAGE', amountVnd: 1_000, method: 'CASH', foreignCash: null, note: '' })
+        .send({
+          requestId: randomUUID(),
+          category: 'DAMAGE',
+          amountVnd: 1_000,
+          method: 'CASH',
+          foreignCash: null,
+          note: '',
+        })
         .expect(201);
     }
     const query = `actorId=${staffId}&action=PAYMENT_RECORDED`;

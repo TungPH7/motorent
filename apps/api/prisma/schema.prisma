@@ -485,6 +485,9 @@ model Payment {
   receivedById    String          @map("received_by_id")
   receivedBy      User            @relation(fields: [receivedById], references: [id], onDelete: Restrict)
   receivedAt      DateTime        @default(now()) @map("received_at")
+  /// Made by A2 for a payment recorded after handover: the same request again records nothing new.
+  /// Null for payments taken with a contract, an addendum or a return (their record has one).
+  requestId       String?         @unique @map("request_id")
   /// The cash closing that counted this payment; null while it waits in its taker's drawer.
   cashClosingId   String?         @map("cash_closing_id")
   cashClosing     CashClosing?    @relation("ClosingPayments", fields: [cashClosingId], references: [id], onDelete: Restrict)

@@ -115,6 +115,7 @@ describe('Revenue (e2e)', () => {
       .post(`/api/v1/contracts/${november.id}/payments`)
       .set(csrf)
       .send({
+        requestId: randomUUID(),
         category: 'RENT',
         amountVnd: -100_000,
         method: 'CASH',

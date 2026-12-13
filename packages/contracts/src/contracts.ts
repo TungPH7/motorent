@@ -351,6 +351,8 @@ export type UpdateContractRequest = z.infer<typeof updateContractRequestSchema>;
  */
 export const recordPaymentRequestSchema = z
   .strictObject({
+    /** Made once per payment dialog: the same request again records nothing new. */
+    requestId: z.uuid(),
     category: paymentCategorySchema,
     amountVnd: z
       .int()

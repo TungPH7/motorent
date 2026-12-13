@@ -346,6 +346,7 @@ describe('addendum and return requests', () => {
 
 describe('payments after handover', () => {
   const back = {
+    requestId: '7b0c6a8e-3f4d-4c2a-9b1e-5d6f7a8b9c0d',
     category: 'RENT',
     amountVnd: -50_000,
     method: 'CASH',
