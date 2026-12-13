@@ -101,8 +101,17 @@ jobs:
           cache-from: type=gha,scope=admin
           cache-to: type=gha,scope=admin,mode=max
 
+      - name: web
+        uses: docker/build-push-action@v7
+        with:
+          context: .
+          file: apps/web/Dockerfile
+          push: false
+          cache-from: type=gha,scope=web
+          cache-to: type=gha,scope=web,mode=max
+
   stack-e2e:
-    name: Stack e2e (Chromium, WebKit)
+    name: Stack e2e (Chromium, WebKit, Firefox)
     needs: images
     runs-on: ubuntu-24.04
     env:
@@ -167,6 +176,15 @@ jobs:
           tags: local/motorent-admin:ci
           cache-from: type=gha,scope=admin
 
+      - name: Build web image
+        uses: docker/build-push-action@v7
+        with:
+          context: .
+          file: apps/web/Dockerfile
+          load: true
+          tags: local/motorent-web:ci
+          cache-from: type=gha,scope=web
+
       # Test-only secrets, made for this job and thrown away with it.
       - name: Write test env file
         run: |
@@ -188,7 +206,7 @@ jobs:
           $COMPOSE run --rm migrate
           $COMPOSE run --rm -e OWNER_USERNAME=chu -e OWNER_DISPLAY_NAME="Chủ tiệm" \
             -e OWNER_PASSWORD="$E2E_OWNER_PASSWORD" migrate pnpm user:create-owner
-          $COMPOSE up -d --wait api admin
+          $COMPOSE up -d --wait api admin web
 
       - name: Smoke test
         run: infra/scripts/smoke.sh
@@ -199,6 +217,14 @@ jobs:
       - name: Playwright
         run: pnpm --filter @motorent/admin e2e
 
+      # Same Playwright version as A2: only Firefox is new here.
+      - name: Install browsers for A1
+        run: pnpm --filter @motorent/web exec playwright install --with-deps chromium webkit firefox
+
+      # Sets the shop's chat channels and phone through the api, waits out A1's cache, restores them.
+      - name: Playwright (A1)
+        run: pnpm --filter @motorent/web e2e
+
       - name: Stack logs
         if: failure()
         run: $COMPOSE logs --no-color --tail 200
@@ -207,5 +233,7 @@ jobs:
         if: failure()
         with:
           name: playwright-report
-          path: apps/admin/playwright-report
+          path: |
+            apps/admin/playwright-report
+            apps/web/playwright-report
           retention-days: 7

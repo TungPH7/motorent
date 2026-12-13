@@ -1,0 +1,60 @@
+{
+  "site": {
+    "fallbackName": "バイクレンタル",
+    "skipToContent": "本文へスキップ",
+    "homeLink": "{shop} ホーム"
+  },
+  "nav": {
+    "mainLabel": "メインメニュー"
+  },
+  "theme": {
+    "toDark": "ダークモードに切り替え",
+    "toLight": "ライトモードに切り替え"
+  },
+  "language": {
+    "label": "言語",
+    "choose": "言語を選択"
+  },
+  "chat": {
+    "dockLabel": "お問い合わせ",
+    "more": "その他の連絡方法",
+    "close": "閉じる",
+    "call": "電話する",
+    "prefill": "こんにちは！バイクをレンタルしたいです。",
+    "wechatTitle": "WeChatで友だち追加",
+    "wechatId": "WeChat ID：{id}",
+    "wechatQrAlt": "{shop}をWeChatで追加するQRコード",
+    "apps": {
+      "WHATSAPP": "WhatsApp",
+      "MESSENGER": "Messenger",
+      "KAKAOTALK": "KakaoTalk",
+      "LINE": "LINE",
+      "WECHAT": "WeChat",
+      "ZALO": "Zalo"
+    }
+  },
+  "footer": {
+    "contact": "連絡先",
+    "address": "住所",
+    "phone": "電話",
+    "email": "メール",
+    "hours": "営業時間",
+    "closed": "定休日",
+    "languages": "言語",
+    "rights": "© {year} {shop}. 無断転載を禁じます。"
+  },
+  "home": {
+    "title": "ダナンのバイクレンタル",
+    "lead": "スクーターと電動バイクをホテルまでお届けします。"
+  },
+  "notFound": {
+    "title": "ページが見つかりません",
+    "body": "お探しのページは存在しないか、移動しました。",
+    "back": "ホームに戻る"
+  },
+  "error": {
+    "title": "エラーが発生しました",
+    "body": "しばらくしてからもう一度お試しください。",
+    "retry": "再試行"
+  }
+}

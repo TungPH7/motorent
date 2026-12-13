@@ -1,0 +1,60 @@
+{
+  "site": {
+    "fallbackName": "Cho thuê xe máy",
+    "skipToContent": "Bỏ qua, tới nội dung chính",
+    "homeLink": "{shop}, trang chủ"
+  },
+  "nav": {
+    "mainLabel": "Điều hướng chính"
+  },
+  "theme": {
+    "toDark": "Chuyển sang nền tối",
+    "toLight": "Chuyển sang nền sáng"
+  },
+  "language": {
+    "label": "Ngôn ngữ",
+    "choose": "Chọn ngôn ngữ"
+  },
+  "chat": {
+    "dockLabel": "Liên hệ",
+    "more": "Cách liên hệ khác",
+    "close": "Đóng",
+    "call": "Gọi cho tiệm",
+    "prefill": "Xin chào! Tôi muốn thuê xe máy.",
+    "wechatTitle": "Kết bạn WeChat với tiệm",
+    "wechatId": "ID WeChat: {id}",
+    "wechatQrAlt": "Mã QR để kết bạn WeChat với {shop}",
+    "apps": {
+      "WHATSAPP": "WhatsApp",
+      "MESSENGER": "Messenger",
+      "KAKAOTALK": "KakaoTalk",
+      "LINE": "LINE",
+      "WECHAT": "WeChat",
+      "ZALO": "Zalo"
+    }
+  },
+  "footer": {
+    "contact": "Liên hệ",
+    "address": "Địa chỉ",
+    "phone": "Điện thoại",
+    "email": "Email",
+    "hours": "Giờ mở cửa",
+    "closed": "Nghỉ",
+    "languages": "Ngôn ngữ",
+    "rights": "© {year} {shop}. Bảo lưu mọi quyền."
+  },
+  "home": {
+    "title": "Cho thuê xe máy ở Đà Nẵng",
+    "lead": "Xe tay ga và xe điện, giao tận khách sạn."
+  },
+  "notFound": {
+    "title": "Không tìm thấy trang",
+    "body": "Trang bạn tìm không có hoặc đã chuyển đi chỗ khác.",
+    "back": "Về trang chủ"
+  },
+  "error": {
+    "title": "Có lỗi xảy ra",
+    "body": "Vui lòng thử lại sau ít phút.",
+    "retry": "Thử lại"
+  }
+}

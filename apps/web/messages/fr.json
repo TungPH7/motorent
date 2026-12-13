@@ -1,0 +1,60 @@
+{
+  "site": {
+    "fallbackName": "Location de motos",
+    "skipToContent": "Aller au contenu",
+    "homeLink": "{shop}, accueil"
+  },
+  "nav": {
+    "mainLabel": "Principal"
+  },
+  "theme": {
+    "toDark": "Passer en mode sombre",
+    "toLight": "Passer en mode clair"
+  },
+  "language": {
+    "label": "Langue",
+    "choose": "Choisir une langue"
+  },
+  "chat": {
+    "dockLabel": "Nous contacter",
+    "more": "Autres moyens de nous contacter",
+    "close": "Fermer",
+    "call": "Nous appeler",
+    "prefill": "Bonjour ! Je voudrais louer un scooter.",
+    "wechatTitle": "Ajoutez-nous sur WeChat",
+    "wechatId": "ID WeChat : {id}",
+    "wechatQrAlt": "Code QR pour ajouter {shop} sur WeChat",
+    "apps": {
+      "WHATSAPP": "WhatsApp",
+      "MESSENGER": "Messenger",
+      "KAKAOTALK": "KakaoTalk",
+      "LINE": "LINE",
+      "WECHAT": "WeChat",
+      "ZALO": "Zalo"
+    }
+  },
+  "footer": {
+    "contact": "Coordonnées",
+    "address": "Adresse",
+    "phone": "Téléphone",
+    "email": "E-mail",
+    "hours": "Horaires d'ouverture",
+    "closed": "Fermé",
+    "languages": "Langues",
+    "rights": "© {year} {shop}. Tous droits réservés."
+  },
+  "home": {
+    "title": "Location de scooters à Da Nang",
+    "lead": "Scooters et motos électriques, livrés à votre hôtel."
+  },
+  "notFound": {
+    "title": "Page introuvable",
+    "body": "La page que vous cherchez n'existe pas ou a été déplacée.",
+    "back": "Retour à l'accueil"
+  },
+  "error": {
+    "title": "Une erreur s'est produite",
+    "body": "Veuillez réessayer dans un instant.",
+    "retry": "Réessayer"
+  }
+}

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Smoke test of a running stack, from inside the edge network (where the Caddy in front sees it):
-# api ready, A2 served, and /api proxied by the admin container to the api.
+# api ready, A2 served, /api proxied by the admin container to the api, and A1 rendering English.
 set -euo pipefail
 
 readonly NETWORK="${EDGE_NETWORK:-motorent-edge}"
@@ -38,3 +38,4 @@ check() {
 check http://motorent-api:3000/health/ready 200
 check http://motorent-admin:8080/ 200 'id="root"'
 check http://motorent-admin:8080/api/v1/auth/me 401 '"code":"AUTH_REQUIRED"'
+check http://motorent-web:3000/en 200 'lang="en"'

@@ -23,13 +23,14 @@ log() { printf '%s deploy %s: %s\n' "$(date -u +%Y-%m-%dT%H:%M:%SZ)" "${SHA:0:7}
 compose_at() { IMAGE_TAG="$2" docker compose -p motorent -f "$1/compose.yaml" "${@:3}"; }
 compose() { compose_at "$INFRA" "$@"; }
 
-# The previous release is started with its own compose file: this release's file may need things the
-# old images do not have (a new variable, a new health check path).
+# The previous release is started whole with its own compose file: this release's file may need things
+# the old images do not have (a new variable, a new health check path), and a service the previous
+# release did not have (web, the first time) is removed rather than left on the new image.
 rollback() {
   if [ -n "$PREV" ]; then
     local prev_infra="$ROOT/releases/$PREV/infra"
     [ -f "$prev_infra/compose.yaml" ] || prev_infra="$INFRA"
-    compose_at "$prev_infra" "$PREV" up -d --wait api admin
+    compose_at "$prev_infra" "$PREV" up -d --wait --remove-orphans
     echo "Deploy of $SHA failed; rolled back to $PREV" >&2
   else
     echo "Deploy of $SHA failed; no previous release to roll back to" >&2
@@ -38,7 +39,7 @@ rollback() {
 }
 
 log "pulling images"
-compose "$SHA" --profile tools pull api admin migrate
+compose "$SHA" --profile tools pull api admin web migrate
 compose "$SHA" up -d --wait postgres
 
 if [ -n "$PREV" ]; then
@@ -49,8 +50,8 @@ fi
 log "migrating"
 compose "$SHA" run --rm migrate
 
-log "starting api and admin"
-compose "$SHA" up -d --wait api admin || rollback
+log "starting api, admin and web"
+compose "$SHA" up -d --wait api admin web || rollback
 
 log "smoke test"
 "$INFRA/scripts/smoke.sh" || rollback

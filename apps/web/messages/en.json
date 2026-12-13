@@ -1,0 +1,60 @@
+{
+  "site": {
+    "fallbackName": "Motorbike rental",
+    "skipToContent": "Skip to content",
+    "homeLink": "{shop}, home"
+  },
+  "nav": {
+    "mainLabel": "Main"
+  },
+  "theme": {
+    "toDark": "Switch to dark mode",
+    "toLight": "Switch to light mode"
+  },
+  "language": {
+    "label": "Language",
+    "choose": "Choose a language"
+  },
+  "chat": {
+    "dockLabel": "Contact us",
+    "more": "More ways to contact us",
+    "close": "Close",
+    "call": "Call us",
+    "prefill": "Hello! I'd like to rent a motorbike.",
+    "wechatTitle": "Add us on WeChat",
+    "wechatId": "WeChat ID: {id}",
+    "wechatQrAlt": "QR code to add {shop} on WeChat",
+    "apps": {
+      "WHATSAPP": "WhatsApp",
+      "MESSENGER": "Messenger",
+      "KAKAOTALK": "KakaoTalk",
+      "LINE": "LINE",
+      "WECHAT": "WeChat",
+      "ZALO": "Zalo"
+    }
+  },
+  "footer": {
+    "contact": "Contact",
+    "address": "Address",
+    "phone": "Phone",
+    "email": "Email",
+    "hours": "Opening hours",
+    "closed": "Closed",
+    "languages": "Languages",
+    "rights": "© {year} {shop}. All rights reserved."
+  },
+  "home": {
+    "title": "Motorbike rental in Da Nang",
+    "lead": "Scooters and electric bikes, delivered to your hotel."
+  },
+  "notFound": {
+    "title": "Page not found",
+    "body": "The page you are looking for does not exist or has moved.",
+    "back": "Back to the home page"
+  },
+  "error": {
+    "title": "Something went wrong",
+    "body": "Please try again in a moment.",
+    "retry": "Try again"
+  }
+}

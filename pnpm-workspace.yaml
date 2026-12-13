@@ -11,6 +11,8 @@ packages:
 # - @scarf/scarf: telemetry of a transitive dependency → false (privacy).
 # - cpu-features / protobufjs / ssh2: Testcontainers' dockerode extras, not needed (local Docker, no SSH).
 # - msw: postinstall only copies the browser worker into a configured folder; tests use the node server.
+# - sharp: Next.js image optimisation at run time (/_next/image) needs its native binary.
+# - @parcel/watcher / @swc/core: pulled in by next-intl's tooling; Next bundles its own SWC and watcher.
 allowBuilds:
   unrs-resolver: true
   prisma: true
@@ -22,3 +24,6 @@ allowBuilds:
   protobufjs: false
   ssh2: false
   msw: false
+  sharp: true
+  '@parcel/watcher': false
+  '@swc/core': false

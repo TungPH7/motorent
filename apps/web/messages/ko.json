@@ -1,0 +1,60 @@
+{
+  "site": {
+    "fallbackName": "오토바이 렌트",
+    "skipToContent": "본문으로 건너뛰기",
+    "homeLink": "{shop} 홈"
+  },
+  "nav": {
+    "mainLabel": "주 메뉴"
+  },
+  "theme": {
+    "toDark": "다크 모드로 전환",
+    "toLight": "라이트 모드로 전환"
+  },
+  "language": {
+    "label": "언어",
+    "choose": "언어 선택"
+  },
+  "chat": {
+    "dockLabel": "문의하기",
+    "more": "다른 연락 방법",
+    "close": "닫기",
+    "call": "전화하기",
+    "prefill": "안녕하세요! 오토바이를 렌트하고 싶습니다.",
+    "wechatTitle": "위챗으로 친구 추가",
+    "wechatId": "위챗 ID: {id}",
+    "wechatQrAlt": "{shop} 위챗 친구 추가 QR 코드",
+    "apps": {
+      "WHATSAPP": "WhatsApp",
+      "MESSENGER": "Messenger",
+      "KAKAOTALK": "카카오톡",
+      "LINE": "LINE",
+      "WECHAT": "WeChat",
+      "ZALO": "Zalo"
+    }
+  },
+  "footer": {
+    "contact": "연락처",
+    "address": "주소",
+    "phone": "전화",
+    "email": "이메일",
+    "hours": "영업시간",
+    "closed": "휴무",
+    "languages": "언어",
+    "rights": "© {year} {shop}. 모든 권리 보유."
+  },
+  "home": {
+    "title": "다낭 오토바이 렌트",
+    "lead": "스쿠터와 전기 오토바이, 호텔까지 배달해 드립니다."
+  },
+  "notFound": {
+    "title": "페이지를 찾을 수 없습니다",
+    "body": "찾으시는 페이지가 없거나 이동되었습니다.",
+    "back": "홈으로 돌아가기"
+  },
+  "error": {
+    "title": "문제가 발생했습니다",
+    "body": "잠시 후 다시 시도해 주세요.",
+    "retry": "다시 시도"
+  }
+}
