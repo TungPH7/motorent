@@ -15,6 +15,15 @@ const detail = (overrides: Parameters<typeof bikeModelFixture>[0] = {}) =>
   );
 
 describe('BikeDetailPage', () => {
+  it('loads its first photo at once, first in line, and the others when scrolled to', () => {
+    const base = 'https://photos.test/public/bike-models/lead';
+    detail({ photos: [{ url: `${base}/1.jpg` }, { url: `${base}/2.jpg` }] });
+    const [first, second] = screen.getAllByRole('img', { name: /^Honda Lead, photo/ });
+    expect(first).toHaveAttribute('loading', 'eager');
+    expect(first).toHaveAttribute('fetchpriority', 'high');
+    expect(second).toHaveAttribute('loading', 'lazy');
+  });
+
   it('shows only the plans the shop offers', () => {
     detail({ weekVnd: 0, hourVnd: 0 });
     expect(screen.getByRole('heading', { level: 1, name: 'Honda Lead' })).toBeInTheDocument();

@@ -79,6 +79,9 @@
     --size-header: 4.5rem;
     --size-footer-column: 16rem;
     --size-card: 17rem;
+    /* How tall a card and the footer are before they are first laid out (content-visibility). */
+    --size-card-placeholder: 26rem;
+    --size-footer-placeholder: 36rem;
     --size-gallery: 32rem;
     --size-facts: 32rem;
     --size-prose: 44rem;

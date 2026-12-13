@@ -1,4 +1,8 @@
+/* Laid out only as it nears the screen: its language names would otherwise make the first layout
+   look up CJK system fonts for text no one sees yet. */
 .footer {
+  content-visibility: auto;
+  contain-intrinsic-block-size: auto var(--size-footer-placeholder);
   margin-block-start: var(--space-48);
   border-block-start: var(--border-width) solid var(--color-line);
   background: var(--color-surface);

@@ -6,3 +6,9 @@
   padding: 0;
   list-style: none;
 }
+
+/* A card below the first screen is laid out as it nears it (the bike list can be long). */
+.grid > li {
+  content-visibility: auto;
+  contain-intrinsic-block-size: auto var(--size-card-placeholder);
+}

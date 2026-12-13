@@ -51,7 +51,10 @@ export function BikeDetailPage({ model, locale, rates, now }: BikeDetailPageProp
                 src={src}
                 alt={t('photoAlt', { model: model.name, n: index + 1, count: photos.length })}
                 fill
-                priority={index === 0}
+                // The first photo is the LCP: fetched at once, but with no preload, which would
+                // take the connection the stylesheets need before the first paint.
+                loading={index === 0 ? 'eager' : 'lazy'}
+                {...(index === 0 && { fetchPriority: 'high' as const })}
                 sizes={GALLERY_IMAGE_SIZES}
                 className={styles.photo}
               />

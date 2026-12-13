@@ -33,7 +33,11 @@ describe('HomePage', () => {
     expect(
       screen.getByRole('heading', { level: 1, name: 'Motorbike rental in Da Nang' }),
     ).toBeInTheDocument();
-    expect(screen.getByRole('img', { name: 'VinFast Evo' })).toBeInTheDocument();
+    const still = screen.getByRole('img', { name: 'VinFast Evo' });
+    // The LCP candidate: fetched at once and first, without a preload that would take the
+    // connection the stylesheets need.
+    expect(still).toHaveAttribute('loading', 'eager');
+    expect(still).toHaveAttribute('fetchpriority', 'high');
     expect(screen.getAllByRole('heading', { level: 3 }).map((h) => h.textContent)).toEqual([
       'Honda Lead',
       'VinFast Evo',

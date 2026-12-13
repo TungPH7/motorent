@@ -53,7 +53,8 @@ export function HomePage({ site, models, locale, now }: HomePageProps) {
               src={heroPhoto}
               alt={hero.name}
               fill
-              priority
+              loading="eager"
+              fetchPriority="high"
               sizes={HERO_IMAGE_SIZES}
               className={styles.photo}
             />
