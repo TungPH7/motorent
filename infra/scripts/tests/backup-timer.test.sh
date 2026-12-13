@@ -3,7 +3,7 @@
 # clock is set to, and runs backup-db.sh as the motorent user. Run: bash infra/scripts/tests/backup-timer.test.sh
 set -euo pipefail
 
-UNITS="$(cd "$(dirname "$0")/../../systemd" 2>/dev/null && pwd || true)"
+UNITS="$(cd "$(dirname "$0")/../../systemd" && pwd)"
 readonly TIMER="$UNITS/motorent-backup.timer"
 readonly SERVICE="$UNITS/motorent-backup.service"
 failures=0
