@@ -14,7 +14,8 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "test:watch": "vitest",
-    "e2e": "playwright test"
+    "e2e": "playwright test",
+    "lhci": "node scripts/lighthouse.mjs"
   },
   "dependencies": {
     "@motorent/brand": "workspace:*",
@@ -29,6 +30,7 @@
   },
   "devDependencies": {
     "@axe-core/playwright": "4.12.1",
+    "@lhci/cli": "0.17.0",
     "@playwright/test": "1.65.2",
     "@testing-library/dom": "10.4.1",
     "@testing-library/jest-dom": "6.9.1",

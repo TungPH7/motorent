@@ -225,6 +225,20 @@ jobs:
       - name: Playwright (A1)
         run: pnpm --filter @motorent/web e2e
 
+      # Spec §4.1 on every public page type, mobile and desktop, with the seed models the A1 e2e
+      # made. The site must be indexable here: a noindex page fails the SEO category.
+      - name: Lighthouse CI (A1)
+        run: |
+          SITE_INDEXING=true $COMPOSE up -d --wait web
+          pnpm --filter @motorent/web lhci
+
+      - uses: actions/upload-artifact@v7
+        if: failure()
+        with:
+          name: lighthouse-report
+          path: apps/web/.lighthouseci
+          retention-days: 7
+
       - name: Stack logs
         if: failure()
         run: $COMPOSE logs --no-color --tail 200
