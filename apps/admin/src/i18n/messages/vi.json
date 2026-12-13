@@ -795,7 +795,9 @@
       "giveBackHint": "Số tiền ghi âm; ghi chú là lý do. Muốn giảm tiền thuê cho khách thì sửa tiền thuê trên giấy.",
       "correctionMoney": "Tiền trên giấy và tiền cọc",
       "correctionReason": "Lý do khác giá niêm yết",
-      "history": "Lịch sử sửa"
+      "history": "Lịch sử sửa",
+      "askReview": "Xin đánh giá qua WhatsApp",
+      "askReviewHint": "Mở WhatsApp của khách với lời nhờ đánh giá trên Google, viết bằng tiếng của khách."
     },
     "categories": {
       "RENT": "Tiền thuê",
