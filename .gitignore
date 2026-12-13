@@ -2,6 +2,10 @@
 dist
 build
 
+# Next.js (A1)
+.next/
+next-env.d.ts
+
 # dependencies
 node_modules
 

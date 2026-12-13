@@ -1,0 +1,125 @@
+import nextVitals from 'eslint-config-next/core-web-vitals';
+import nextTs from 'eslint-config-next/typescript';
+import tseslint from 'typescript-eslint';
+import checkFile from 'eslint-plugin-check-file';
+import importX from 'eslint-plugin-import-x';
+import { createTypeScriptImportResolver } from 'eslint-import-resolver-typescript';
+import prettier from 'eslint-config-prettier';
+
+// Layers depend one way: shared → features → app (from the SC1 template).
+// - shared folders: reusable infrastructure that never knows about features or app;
+// - features/<name>: one domain each, importing shared code and itself only;
+// - app: the composition root, the only place that puts features together.
+const SHARED_DIRS = ['components', 'config', 'i18n', 'lib', 'styles', 'testing'];
+
+// Each feature stands alone: a new feature is one more name here.
+const FEATURES = ['site', 'chat'];
+
+const boundaryZones = [
+  ...SHARED_DIRS.map((dir) => ({
+    target: `./src/${dir}`,
+    from: ['./src/features', './src/app'],
+    message: `Shared code (src/${dir}) must not import features or app (shared → features → app).`,
+  })),
+  {
+    target: './src/features',
+    from: './src/app',
+    message: 'Features must not import app: put features together in app.',
+  },
+  ...FEATURES.map((name) => ({
+    target: `./src/features/${name}`,
+    from: './src/features',
+    except: [`./${name}`],
+    message: 'No imports across features: move shared code to src/* or put them together in app.',
+  })),
+];
+
+export default tseslint.config(
+  {
+    ignores: [
+      '.next/**',
+      'out/**',
+      'coverage/**',
+      'test-results/**',
+      'playwright-report/**',
+      'next-env.d.ts',
+    ],
+  },
+
+  // Next.js base: react, react-hooks, jsx-a11y, @next/next, core web vitals, TypeScript.
+  ...nextVitals,
+  ...nextTs,
+
+  // Type-aware rules, kebab-case names, no barrel files.
+  {
+    files: ['**/*.{ts,tsx}'],
+    extends: [tseslint.configs.recommendedTypeChecked],
+    languageOptions: {
+      parserOptions: { projectService: true, tsconfigRootDir: import.meta.dirname },
+    },
+    plugins: { 'check-file': checkFile },
+    rules: {
+      '@typescript-eslint/no-explicit-any': 'error',
+      // A leading underscore marks a parameter kept on purpose but unused.
+      '@typescript-eslint/no-unused-vars': [
+        'error',
+        { argsIgnorePattern: '^_', varsIgnorePattern: '^_', caughtErrorsIgnorePattern: '^_' },
+      ],
+      // Pairs with verbatimModuleSyntax: type-only imports are dropped by the bundler.
+      '@typescript-eslint/consistent-type-imports': ['error', { fixStyle: 'inline-type-imports' }],
+      'no-console': ['error', { allow: ['warn', 'error'] }],
+      'check-file/filename-naming-convention': [
+        'error',
+        { '**/*.{ts,tsx}': 'KEBAB_CASE' },
+        { ignoreMiddleExtensions: true },
+      ],
+      // Next decides folder names under src/app ([param], (group), @slot).
+      'check-file/folder-naming-convention': ['error', { 'src/!(app)/**/': 'KEBAB_CASE' }],
+      'check-file/no-index': 'error',
+    },
+  },
+
+  // Layer boundaries and no import cycles; the TS resolver follows the `~` alias.
+  {
+    files: ['src/**/*.{ts,tsx}'],
+    plugins: { 'import-x': importX },
+    settings: {
+      'import-x/resolver-next': [createTypeScriptImportResolver({ project: './tsconfig.json' })],
+    },
+    rules: {
+      'import-x/no-restricted-paths': ['error', { zones: boundaryZones }],
+      'import-x/no-cycle': ['error', { ignoreExternal: true }],
+    },
+  },
+
+  // dangerouslySetInnerHTML is the first XSS vector: only the files listed here may use it, each
+  // writing a value it built itself (the theme script, JSON-LD).
+  {
+    files: ['src/**/*.{ts,tsx}'],
+    ignores: ['src/components/theme/theme-first-frame.tsx', 'src/components/seo/json-ld.tsx'],
+    rules: {
+      'no-restricted-syntax': [
+        'error',
+        {
+          selector: "JSXAttribute[name.name='dangerouslySetInnerHTML']",
+          message: 'XSS risk: no dangerouslySetInnerHTML; let React escape the text.',
+        },
+      ],
+    },
+  },
+
+  // Config files run in Node, outside the TS program.
+  {
+    files: ['**/*.{js,mjs,cjs}'],
+    extends: [tseslint.configs.disableTypeChecked],
+  },
+
+  // Declaration files need value imports for `typeof` (global.d.ts reads messages/en.json).
+  {
+    files: ['**/*.d.ts'],
+    rules: { '@typescript-eslint/consistent-type-imports': 'off' },
+  },
+
+  // Turn off rules Prettier owns: must stay last.
+  prettier,
+);

@@ -119,7 +119,10 @@ export function chatLink(app: ChatApp, handle: string, text?: string): string | 
     case 'KAKAOTALK':
       return handle;
     case 'LINE':
-      return `https://line.me/R/ti/p/@${handle}`;
+      // An official account takes a ready message through the LINE URL scheme's oaMessage.
+      return text
+        ? `https://line.me/R/oaMessage/@${handle}/?${encodeURIComponent(text)}`
+        : `https://line.me/R/ti/p/@${handle}`;
     case 'ZALO':
       return `https://zalo.me/${handle}`;
     case 'WECHAT':

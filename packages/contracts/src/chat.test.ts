@@ -94,4 +94,11 @@ describe('chat channels', () => {
       ).success,
     ).toBe(false);
   });
+
+  it('opens a LINE official account with the message ready', () => {
+    expect(chatLink('LINE', 'redride', 'Hi & hello')).toBe(
+      'https://line.me/R/oaMessage/@redride/?Hi%20%26%20hello',
+    );
+    expect(chatLink('LINE', 'redride')).toBe('https://line.me/R/ti/p/@redride');
+  });
 });
