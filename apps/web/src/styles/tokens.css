@@ -1,0 +1,121 @@
+/* A1's design tokens (§6.6.5). Every colour, size and duration of the site is one of these; the
+   CSS modules only name them (css-values.test.ts). The light values sit on :root, the dark ones
+   on :root[data-mode='dark'], set before the first paint by the theme script. */
+@layer reset, tokens, base, components, utilities;
+
+@layer tokens {
+  :root {
+    /* Brand red: logo, buttons, and accent text in light mode. */
+    --color-brand: #e11d2e;
+    --color-brand-text: #e11d2e;
+    --color-on-brand: #ffffff;
+    --color-bg: #ffffff;
+    --color-surface: #f4f4f5;
+    --color-ink: #18181b;
+    --color-muted: #6b6b73;
+    --color-line: #e4e4e7;
+    --color-shadow: rgba(0, 0, 0, 0.14);
+    --color-backdrop: rgba(17, 17, 19, 0.6);
+
+    /* Chat apps, darkened from their brand colours so the white mark reaches 4.3:1 and the button
+       3.9:1 against both page colours (WCAG 1.4.11). KakaoTalk keeps its yellow with a dark mark. */
+    --color-app-whatsapp: #128c4a;
+    --color-app-messenger: #0866ff;
+    --color-app-kakaotalk: #fee500;
+    --color-app-kakaotalk-ink: #3a1d1d;
+    --color-app-line: #068b3c;
+    --color-app-wechat: #078a45;
+    --color-app-zalo: #0068ff;
+    --color-app-call: #e11d2e;
+    --color-app-ink: #ffffff;
+    --color-chat-ring: rgba(24, 24, 27, 0.16);
+
+    /* Type: Google Sans Flex for Latin and Vietnamese; Korean, Japanese and Chinese use the device's
+       fonts (base.css). The Vietnamese face comes first: it covers only Vietnamese letters, so the
+       Latin face and its metric-matched fallback never draw them. */
+    --font-sans:
+      var(--font-gsf-vi), var(--font-gsf-latin), system-ui, -apple-system, 'Segoe UI', Roboto,
+      'Helvetica Neue', Arial, sans-serif;
+    --font-sans-ko:
+      var(--font-gsf-latin), 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans CJK KR',
+      'Noto Sans KR', sans-serif;
+    --font-sans-ja:
+      var(--font-gsf-latin), 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Yu Gothic', Meiryo,
+      'Noto Sans CJK JP', 'Noto Sans JP', sans-serif;
+    --font-sans-zh:
+      var(--font-gsf-latin), 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei',
+      'Noto Sans CJK SC', 'Noto Sans SC', sans-serif;
+    --weight-regular: 400;
+    --weight-semibold: 600;
+    --weight-bold: 700;
+    --weight-heavy: 800;
+    --text-xs: 0.75rem;
+    --text-sm: 0.875rem;
+    --text-md: 1rem;
+    --text-lg: 1.25rem;
+    --text-xl: 1.75rem;
+    --text-display: clamp(2rem, 1.4rem + 3vw, 3.5rem);
+    --leading-body: 1.6;
+    --leading-heading: 1.15;
+    --tracking-heading: -0.02em;
+
+    /* Space, sizes, shapes. */
+    --space-2: 0.125rem;
+    --space-4: 0.25rem;
+    --space-6: 0.375rem;
+    --space-8: 0.5rem;
+    --space-12: 0.75rem;
+    --space-16: 1rem;
+    --space-24: 1.5rem;
+    --space-32: 2rem;
+    --space-48: 3rem;
+    --size-content: 72rem;
+    --size-hit: 2.75rem;
+    --size-icon: 1.25rem;
+    --size-logo: 2.25rem;
+    --size-chat: 3rem;
+    --size-chat-more: 2.25rem;
+    --size-chat-mark: 1.5rem;
+    --size-qr: 12rem;
+    --size-dialog: 22rem;
+    --icon-stroke: 2;
+    --border-width: 1px;
+    --border-strong: 1.5px;
+    --focus-width: 2px;
+    --focus-offset: 2px;
+    --radius-sm: 0.5rem;
+    --radius-md: 1rem;
+    --radius-pill: 999px;
+    --radius-round: 50%;
+    --shadow-chat: 0 4px 14px var(--color-shadow);
+    --shadow-label: 0 2px 10px var(--color-shadow);
+    --shadow-dialog: 0 12px 40px var(--color-shadow);
+
+    /* Motion (mockup 04): the chat buttons slide out of view while scrolling down. */
+    --duration-fast: 150ms;
+    --duration-fade: 200ms;
+    --duration-list: 220ms;
+    --duration-dock: 280ms;
+    --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+    --chat-hidden-shift: calc(100% + 1.5rem);
+    --chat-item-shift: 0.625rem;
+    --chat-item-scale: 0.9;
+    --chat-more-turn: 45deg;
+
+    /* Layers. */
+    --z-header: 10;
+    --z-dock: 20;
+    --z-skip: 30;
+  }
+
+  :root[data-mode='dark'] {
+    --color-brand-text: #ff5a6a;
+    --color-bg: #111113;
+    --color-surface: #1d1d21;
+    --color-ink: #f4f4f5;
+    --color-muted: #a1a1aa;
+    --color-line: #2b2b31;
+    --color-shadow: rgba(0, 0, 0, 0.5);
+    --color-chat-ring: rgba(244, 244, 245, 0.2);
+  }
+}

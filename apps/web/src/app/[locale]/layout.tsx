@@ -3,7 +3,11 @@ import { NextIntlClientProvider } from 'next-intl';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { notFound } from 'next/navigation';
 import type { ReactNode } from 'react';
+import { ThemeFirstFrame } from '~/components/theme/theme-first-frame';
+import { brandLatin, brandVietnamese } from '~/config/fonts';
 import { defaultLocale, isLocale, localeSettings } from '~/config/i18n';
+import '~/styles/tokens.css';
+import '~/styles/base.css';
 
 /**
  * Every page renders per request; the api's data is cached on its own (src/lib/api). Nothing is
@@ -33,8 +37,14 @@ export default async function LocaleLayout({
   if (!isLocale(locale)) notFound();
   setRequestLocale(locale);
   return (
-    <html lang={localeSettings[locale].languageTag}>
+    // The theme script sets data-mode and color-scheme before React hydrates.
+    <html
+      lang={localeSettings[locale].languageTag}
+      className={`${brandLatin.variable} ${brandVietnamese.variable}`}
+      suppressHydrationWarning
+    >
       <body>
+        <ThemeFirstFrame />
         <NextIntlClientProvider>{children}</NextIntlClientProvider>
       </body>
     </html>
