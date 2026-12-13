@@ -5,6 +5,7 @@ import {
   chatChannelsSchema,
   chatLink,
   normalizeHandle,
+  whatsAppNumber,
   type ChatChannel,
 } from './chat.js';
 
@@ -69,5 +70,28 @@ describe('chat channels', () => {
   it('wants every app once, in order', () => {
     expect(chatChannelsSchema.safeParse(channels({}).slice(1)).success).toBe(false);
     expect(chatChannelsSchema.safeParse(channels({}).reverse()).success).toBe(false);
+  });
+
+  it('reads a WhatsApp number typed the way people dial it, Vietnamese ones included', () => {
+    expect(whatsAppNumber('+84 905 123 456')).toBe('84905123456');
+    expect(whatsAppNumber('0905 123 456')).toBe('84905123456');
+    expect(whatsAppNumber('+84 (0) 905 123 456')).toBe('84905123456');
+    expect(whatsAppNumber('0044 7700 900107')).toBe('447700900107');
+    expect(whatsAppNumber('+44 7700 900107')).toBe('447700900107');
+    expect(whatsAppNumber('+84 905 123 456 (Zalo)')).toBeNull();
+    expect(whatsAppNumber('12 345')).toBeNull();
+    expect(whatsAppNumber('')).toBeNull();
+  });
+
+  it('stores a WhatsApp number dialled at home in its international form', () => {
+    const parsed = chatChannelsSchema.parse(
+      channels({ WHATSAPP: { handle: '0905 123 456', enabled: true } }),
+    );
+    expect(parsed.find((channel) => channel.app === 'WHATSAPP')?.handle).toBe('84905123456');
+    expect(
+      chatChannelsSchema.safeParse(
+        channels({ WHATSAPP: { handle: '+84 905 123 456 (Zalo)', enabled: true } }),
+      ).success,
+    ).toBe(false);
   });
 });

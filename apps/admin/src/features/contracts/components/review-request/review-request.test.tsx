@@ -60,4 +60,18 @@ describe('ReviewRequest', () => {
     await new Promise((resolve) => setTimeout(resolve, 50));
     expect(screen.queryByRole('link', { name: askReview })).toBeNull();
   });
+
+  it('dials a number written the Vietnamese way, and offers nothing for one that is not a number', async () => {
+    serveSettings(REVIEW_LINK);
+    const home = renderWithProviders(
+      <ReviewRequest contract={returned({ phone: '0905 123 456', nationality: 'VN' })} />,
+    );
+    const link = await screen.findByRole('link', { name: askReview });
+    expect(link.getAttribute('href')?.startsWith('https://wa.me/84905123456?text=')).toBe(true);
+    home.unmount();
+
+    renderWithProviders(<ReviewRequest contract={returned({ phone: '0905 123 456 (Zalo)' })} />);
+    await new Promise((resolve) => setTimeout(resolve, 50));
+    expect(screen.queryByRole('link', { name: askReview })).toBeNull();
+  });
 });

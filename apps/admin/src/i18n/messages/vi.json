@@ -300,7 +300,7 @@
       "ZALO": "Số Zalo"
     },
     "handleHints": {
-      "WHATSAPP": "Số quốc tế, ví dụ +84 905 123 456.",
+      "WHATSAPP": "Ví dụ +84 905 123 456, hoặc 0905 123 456 với số Việt Nam.",
       "MESSENGER": "Phần sau m.me/ trong link trang, ví dụ redride.danang.",
       "KAKAOTALK": "Link bắt đầu bằng https://open.kakao.com/.",
       "LINE": "ID của tài khoản LINE chính thức, ví dụ @redride.",

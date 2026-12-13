@@ -2,7 +2,7 @@
 
 **Trạng thái:** Xong
 
-A3 có ba route không cần đăng nhập để A1 đọc: thông tin tiệm, danh sách dòng xe, và một dòng xe theo đường dẫn. Mỗi route giới hạn 120 lượt mỗi phút mỗi địa chỉ, và cho phép cache 30 giây. A1 đọc lại mỗi phút, nên thay đổi trong A2 lên web trong khoảng một phút rưỡi (§6.4).
+A3 có ba route không cần đăng nhập để A1 đọc: thông tin tiệm, danh sách dòng xe, và một dòng xe theo đường dẫn. Mỗi route giới hạn 120 lượt mỗi phút mỗi địa chỉ, và cho phép cache 15 giây. A1 (kế hoạch 2) đọc lại sau tối đa 45 giây, nên thay đổi lưu trong A2 lên web trong vòng 1 phút (§6.4).
 
 ## Route
 

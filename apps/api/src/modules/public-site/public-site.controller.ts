@@ -13,10 +13,10 @@ import { PublicSiteService } from './public-site.service';
 export const PUBLIC_SITE_LIMIT = 120;
 const ONE_MINUTE_MS = 60_000;
 /**
- * Seconds a cache may keep an answer. With the site reading again every minute, a change in A2 is
- * on the web within about a minute and a half (spec §6.4: about a minute).
+ * Seconds a cache may keep an answer. The site reads again at most every 45 seconds (Phase 1b
+ * plan 2), so a change saved in A2 is on the web within a minute (spec §6.4).
  */
-const PUBLIC_CACHE_CONTROL = 'public, max-age=30';
+const PUBLIC_CACHE_CONTROL = 'public, max-age=15';
 
 /** What the public site (A1) shows: the shop and its bike models with today's status. No sign-in. */
 @ApiTags('Public site')

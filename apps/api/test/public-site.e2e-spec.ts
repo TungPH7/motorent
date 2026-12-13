@@ -254,7 +254,7 @@ describe('Public site (e2e)', () => {
   it('sends a short public cache header', async () => {
     for (const path of ['/site', '/bike-models', '/bike-models/public-evo']) {
       const res = await site().get(`/api/v1/public${path}`).expect(200);
-      expect(res.headers['cache-control']).toBe('public, max-age=30');
+      expect(res.headers['cache-control']).toBe('public, max-age=15');
     }
   });
 });
