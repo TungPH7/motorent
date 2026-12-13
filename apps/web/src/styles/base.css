@@ -42,14 +42,20 @@
     text-size-adjust: 100%;
   }
 
+  /* The footer sits at the bottom of a short page. */
   body {
+    display: flex;
+    flex-direction: column;
     min-block-size: 100dvh;
     background-color: var(--color-bg);
     color: var(--color-ink);
-    font-family: var(--font-sans);
     font-size: var(--text-md);
     line-height: var(--leading-body);
     -webkit-font-smoothing: antialiased;
+  }
+
+  main {
+    flex-grow: 1;
   }
 
   h1,
@@ -69,19 +75,24 @@
     outline-offset: var(--focus-offset);
   }
 
-  /* Korean, Japanese and Chinese: the brand font for Latin letters and digits, then the device's
-     font of the language, matched by :lang() on the page or on one element (a language's name). */
-  :where(:lang(ko)) {
+  /* The font follows the language of each element that names one: the page (<html lang>) and
+     each language's name in the language lists. Every other element inherits it. Korean,
+     Japanese and Chinese take the brand font for Latin letters and digits, then the device's. */
+  [lang] {
+    font-family: var(--font-sans);
+  }
+
+  [lang]:lang(ko) {
     font-family: var(--font-sans-ko);
     word-break: keep-all;
   }
 
-  :where(:lang(ja)) {
+  [lang]:lang(ja) {
     font-family: var(--font-sans-ja);
     line-break: strict;
   }
 
-  :where(:lang(zh)) {
+  [lang]:lang(zh) {
     font-family: var(--font-sans-zh);
     line-break: strict;
   }

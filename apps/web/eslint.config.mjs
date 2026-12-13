@@ -4,7 +4,7 @@ import tseslint from 'typescript-eslint';
 import checkFile from 'eslint-plugin-check-file';
 import importX from 'eslint-plugin-import-x';
 import { createTypeScriptImportResolver } from 'eslint-import-resolver-typescript';
-import prettier from 'eslint-config-prettier';
+import prettierRecommended from 'eslint-plugin-prettier/recommended';
 
 // Layers depend one way: shared → features → app (from the SC1 template).
 // - shared folders: reusable infrastructure that never knows about features or app;
@@ -120,6 +120,8 @@ export default tseslint.config(
     rules: { '@typescript-eslint/consistent-type-imports': 'off' },
   },
 
-  // Turn off rules Prettier owns: must stay last.
-  prettier,
+  // Formatting is a lint error (Prettier), and rules Prettier owns are off: must stay last.
+  prettierRecommended,
+  // Git may check files out with CRLF on Windows.
+  { rules: { 'prettier/prettier': ['error', { endOfLine: 'auto' }] } },
 );

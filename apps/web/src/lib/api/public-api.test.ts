@@ -27,7 +27,9 @@ describe('fetchPublic', () => {
     ['drops the connection', () => HttpResponse.error()],
   ])('refuses an api that %s', async (_, answer) => {
     server.use(http.get(apiUrl('/site'), answer));
-    await expect(fetchPublic('/site', publicSiteSchema)).rejects.toBeInstanceOf(ApiUnavailableError);
+    await expect(fetchPublic('/site', publicSiteSchema)).rejects.toBeInstanceOf(
+      ApiUnavailableError,
+    );
   });
 
   it('gives up when the api is slower than its time limit', async () => {

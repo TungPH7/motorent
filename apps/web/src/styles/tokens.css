@@ -70,6 +70,7 @@
     --space-32: 2rem;
     --space-48: 3rem;
     --size-content: 72rem;
+    --size-footer-column: 16rem;
     --size-hit: 2.75rem;
     --size-icon: 1.25rem;
     --size-logo: 2.25rem;
@@ -101,6 +102,7 @@
     --chat-item-shift: 0.625rem;
     --chat-item-scale: 0.9;
     --chat-more-turn: 45deg;
+    --skip-hidden-shift: -200%;
 
     /* Layers. */
     --z-header: 10;

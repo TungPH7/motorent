@@ -1,11 +1,20 @@
+import { shopDateOf } from '@motorent/contracts/shop-time';
 import type { Metadata } from 'next';
 import { NextIntlClientProvider } from 'next-intl';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { notFound } from 'next/navigation';
 import type { ReactNode } from 'react';
+import { SiteFooter } from '~/components/layout/site-footer/site-footer';
+import { SiteHeader } from '~/components/layout/site-header/site-header';
+import { SkipLink } from '~/components/layout/skip-link/skip-link';
 import { ThemeFirstFrame } from '~/components/theme/theme-first-frame';
+import { serverEnv } from '~/config/env/server-env';
 import { brandLatin, brandVietnamese } from '~/config/fonts';
 import { defaultLocale, isLocale, localeSettings } from '~/config/i18n';
+import { getSite } from '~/lib/api/site-data';
+import { buildSiteMetadata } from '~/lib/seo/site-metadata';
+import { LOGO_URL } from '~/lib/site/brand-assets';
+import { shopDisplayName } from '~/lib/site/shop-name';
 import '~/styles/tokens.css';
 import '~/styles/base.css';
 
@@ -26,7 +35,13 @@ export async function generateMetadata({
     locale: isLocale(locale) ? locale : defaultLocale,
     namespace: 'site',
   });
-  return { title: t('fallbackName') };
+  const env = serverEnv();
+  return buildSiteMetadata({
+    shopName: shopDisplayName(await getSite()) || t('fallbackName'),
+    siteUrl: env.SITE_URL,
+    indexing: env.SITE_INDEXING,
+    iconUrl: LOGO_URL,
+  });
 }
 
 export default async function LocaleLayout({
@@ -36,6 +51,9 @@ export default async function LocaleLayout({
   const { locale } = await params;
   if (!isLocale(locale)) notFound();
   setRequestLocale(locale);
+  const site = await getSite();
+  // The shop's year (Da Nang), for the footer's copyright line.
+  const year = Number(shopDateOf(new Date()).slice(0, 4));
   return (
     // The theme script sets data-mode and color-scheme before React hydrates.
     <html
@@ -45,7 +63,12 @@ export default async function LocaleLayout({
     >
       <body>
         <ThemeFirstFrame />
-        <NextIntlClientProvider>{children}</NextIntlClientProvider>
+        <NextIntlClientProvider>
+          <SkipLink />
+          <SiteHeader shopName={shopDisplayName(site)} />
+          {children}
+          <SiteFooter site={site} year={year} />
+        </NextIntlClientProvider>
       </body>
     </html>
   );

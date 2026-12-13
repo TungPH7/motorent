@@ -4,9 +4,7 @@ const serverEnvSchema = z.object({
   /** Where the server reaches the api (inside the stack: http://motorent-api:3000). */
   API_URL: z.url(),
   /** The site's public origin, for absolute links (§6.9: the domain lives in the environment). */
-  SITE_URL: z
-    .url({ protocol: /^https?$/ })
-    .transform((value) => new URL(value).origin),
+  SITE_URL: z.url({ protocol: /^https?$/ }).transform((value) => new URL(value).origin),
   /** Only "true" lets search engines index the site (§6.10: off until launch). */
   SITE_INDEXING: z
     .string()
@@ -20,7 +18,9 @@ export type ServerEnv = z.output<typeof serverEnvSchema>;
 export function parseServerEnv(source: Record<string, string | undefined>): ServerEnv {
   const result = serverEnvSchema.safeParse(source);
   if (!result.success) {
-    const problems = result.error.issues.map((issue) => `${issue.path.join('.')}: ${issue.message}`);
+    const problems = result.error.issues.map(
+      (issue) => `${issue.path.join('.')}: ${issue.message}`,
+    );
     throw new Error(`Invalid server environment: ${problems.join('; ')}`);
   }
   return result.data;
