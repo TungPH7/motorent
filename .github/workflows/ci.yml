@@ -131,6 +131,10 @@ jobs:
       - name: Install
         run: pnpm install --frozen-lockfile
 
+      # The specs import shared rules (e.g. slugify) from the contracts package at run time.
+      - name: Build contracts
+        run: pnpm --filter @motorent/contracts build
+
       - uses: docker/setup-buildx-action@v4
 
       # Loaded under the names compose expects, so compose does not build them again.
