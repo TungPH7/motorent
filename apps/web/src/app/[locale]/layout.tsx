@@ -1,12 +1,28 @@
+import type { Metadata } from 'next';
 import { NextIntlClientProvider } from 'next-intl';
-import { setRequestLocale } from 'next-intl/server';
+import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { notFound } from 'next/navigation';
 import type { ReactNode } from 'react';
-import { isLocale, locales } from '~/config/i18n';
+import { defaultLocale, isLocale, localeSettings } from '~/config/i18n';
 
-// Required by cacheComponents for the root parameter; every page still renders per request.
-export function generateStaticParams() {
-  return locales.map((locale) => ({ locale }));
+/**
+ * Every page renders per request; the api's data is cached on its own (src/lib/api). Nothing is
+ * prerendered, so the shop's details are never baked into the build, and a missing page answers
+ * with a real 404 (with Cache Components, a prerendered shell answered 200 before notFound()).
+ */
+export const dynamic = 'force-dynamic';
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}): Promise<Metadata> {
+  const { locale } = await params;
+  const t = await getTranslations({
+    locale: isLocale(locale) ? locale : defaultLocale,
+    namespace: 'site',
+  });
+  return { title: t('fallbackName') };
 }
 
 export default async function LocaleLayout({
@@ -17,7 +33,7 @@ export default async function LocaleLayout({
   if (!isLocale(locale)) notFound();
   setRequestLocale(locale);
   return (
-    <html lang={locale}>
+    <html lang={localeSettings[locale].languageTag}>
       <body>
         <NextIntlClientProvider>{children}</NextIntlClientProvider>
       </body>

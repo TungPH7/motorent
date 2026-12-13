@@ -1,0 +1,65 @@
+// @vitest-environment node
+import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import { createTranslator } from 'next-intl';
+import { describe, expect, it } from 'vitest';
+import { defaultLocale, locales } from '~/config/i18n';
+
+type MessageTree = { [key: string]: string | MessageTree };
+
+const readMessages = (locale: string) =>
+  JSON.parse(
+    readFileSync(fileURLToPath(new URL(`../../messages/${locale}.json`, import.meta.url)), 'utf8'),
+  ) as MessageTree;
+
+/** Every leaf of a tree of messages, as `group.key` and its text. */
+function leaves(tree: MessageTree, prefix = ''): [string, string][] {
+  return Object.entries(tree).flatMap(([key, value]) =>
+    typeof value === 'string'
+      ? [[`${prefix}${key}`, value] as [string, string]]
+      : leaves(value, `${prefix}${key}.`),
+  );
+}
+
+const english = new Map(leaves(readMessages(defaultLocale)));
+
+/** Text that may stay as in English: the chat apps' names (brands), and "Email", a loanword. */
+const SAME_IN_EVERY_LANGUAGE = /^chat\.apps\.|^footer\.email$/;
+
+/** A value for every argument the messages use. */
+const SAMPLE_VALUES = { year: 2026, shop: 'Shop name', id: 'shop_id', app: 'App name' };
+
+describe.each(locales)('messages/%s.json', (locale) => {
+  const strings = new Map(leaves(readMessages(locale)));
+
+  it('has exactly the keys of en.json', () => {
+    expect([...strings.keys()].sort()).toEqual([...english.keys()].sort());
+  });
+
+  it('has no empty text, and keeps it in Unicode NFC', () => {
+    for (const [key, text] of strings) {
+      expect(text.trim(), key).not.toBe('');
+      expect(text, key).toBe(text.normalize('NFC'));
+    }
+  });
+
+  it('formats every message', () => {
+    const errors: string[] = [];
+    const translate = createTranslator({
+      locale,
+      messages: readMessages(locale),
+      onError: (error) => errors.push(error.message),
+    });
+    for (const key of strings.keys()) {
+      (translate as unknown as (k: string, v: typeof SAMPLE_VALUES) => string)(key, SAMPLE_VALUES);
+    }
+    expect(errors).toEqual([]);
+  });
+
+  it.skipIf(locale === defaultLocale)('translates every text', () => {
+    for (const [key, text] of strings) {
+      if (SAME_IN_EVERY_LANGUAGE.test(key)) continue;
+      expect(text, key).not.toBe(english.get(key));
+    }
+  });
+});

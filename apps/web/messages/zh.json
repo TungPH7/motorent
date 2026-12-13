@@ -1,6 +1,60 @@
 {
+  "site": {
+    "fallbackName": "摩托车租赁",
+    "skipToContent": "跳到主要内容",
+    "homeLink": "{shop} 首页"
+  },
+  "nav": {
+    "mainLabel": "主导航"
+  },
+  "theme": {
+    "toDark": "切换到深色模式",
+    "toLight": "切换到浅色模式"
+  },
+  "language": {
+    "label": "语言",
+    "choose": "选择语言"
+  },
+  "chat": {
+    "dockLabel": "联系我们",
+    "more": "更多联系方式",
+    "close": "关闭",
+    "call": "打电话给我们",
+    "prefill": "您好！我想租一辆摩托车。",
+    "wechatTitle": "加我们的微信",
+    "wechatId": "微信号：{id}",
+    "wechatQrAlt": "添加 {shop} 微信的二维码",
+    "apps": {
+      "WHATSAPP": "WhatsApp",
+      "MESSENGER": "Messenger",
+      "KAKAOTALK": "KakaoTalk",
+      "LINE": "LINE",
+      "WECHAT": "微信",
+      "ZALO": "Zalo"
+    }
+  },
+  "footer": {
+    "contact": "联系方式",
+    "address": "地址",
+    "phone": "电话",
+    "email": "电子邮件",
+    "hours": "营业时间",
+    "closed": "休息",
+    "languages": "语言",
+    "rights": "© {year} {shop} 版权所有"
+  },
   "home": {
     "title": "岘港摩托车租赁",
     "lead": "踏板车和电动摩托车，送车到酒店。"
+  },
+  "notFound": {
+    "title": "找不到页面",
+    "body": "您要找的页面不存在或已移动。",
+    "back": "返回首页"
+  },
+  "error": {
+    "title": "出错了",
+    "body": "请稍后再试。",
+    "retry": "重试"
   }
 }
