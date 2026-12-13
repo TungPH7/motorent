@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto';
 import type { PrismaService } from '../../src/database/prisma.service';
 
 export interface SeededFleet {
@@ -18,6 +19,8 @@ export async function seedFleet(prisma: PrismaService, plates: string[]): Promis
   const model = await prisma.bikeModel.create({
     data: {
       name: 'Honda Lead',
+      // seedFleet runs many times against one database.
+      slug: `honda-lead-${randomUUID().slice(0, 8)}`,
       type: 'SCOOTER',
       licenseClass: 'A1',
       engineCc: 125,

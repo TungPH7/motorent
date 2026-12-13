@@ -19,6 +19,7 @@ import { HoldsPage } from '~/features/holds/components/holds-page/holds-page';
 import { BikeModelFormPage } from '~/features/fleet/components/bike-model-form-page/bike-model-form-page';
 import { FleetPage } from '~/features/fleet/components/fleet-page/fleet-page';
 import { VehicleFormPage } from '~/features/fleet/components/vehicle-form-page/vehicle-form-page';
+import { ChatSettingsPage } from '~/features/settings/components/chat-settings-page/chat-settings-page';
 import { ContractBooksPage } from '~/features/settings/components/contract-books-page/contract-books-page';
 import { FeeItemsPage } from '~/features/settings/components/fee-items-page/fee-items-page';
 import { LocationsPage } from '~/features/settings/components/locations-page/locations-page';
@@ -258,6 +259,14 @@ export function AppRoutes() {
           element={
             <RequireAuth roles={['OWNER']}>
               <FeeItemsPage />
+            </RequireAuth>
+          }
+        />
+        <Route
+          path="settings/chat"
+          element={
+            <RequireAuth roles={['OWNER']}>
+              <ChatSettingsPage />
             </RequireAuth>
           }
         />

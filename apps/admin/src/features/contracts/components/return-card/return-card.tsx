@@ -2,6 +2,7 @@ import type { Contract } from '@motorent/contracts/contracts';
 import { useTranslations } from 'use-intl';
 import { Card } from '~/components/ui/card/card';
 import { PhotoChecklist } from '../photo-checklist/photo-checklist';
+import { ReviewRequest } from '../review-request/review-request';
 import styles from './return-card.module.css';
 import { useReturnCard } from './use-return-card';
 
@@ -50,6 +51,7 @@ export function ReturnCard({ contract }: { contract: Contract }) {
         </div>
       </dl>
       <p className={styles.refund}>{card.refund(record)}</p>
+      <ReviewRequest contract={contract} />
       <p className={styles.meta}>
         {t('madeBy', { name: record.createdBy.displayName, time: card.at(record.createdAt) })}
       </p>

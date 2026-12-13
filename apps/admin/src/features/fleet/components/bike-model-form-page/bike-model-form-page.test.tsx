@@ -24,6 +24,35 @@ function renderAt(route: string) {
 const label = (key: string) => translateVi(`fleet.${key}`);
 
 describe('BikeModelFormPage', () => {
+  it('fills the slug from the name and keeps one typed', async () => {
+    mswServer.use(
+      http.get(apiUrl('/fleet'), () => HttpResponse.json({ bikeModels: [], vehicles: [] })),
+    );
+    renderAt('/fleet/models/new');
+    const user = userEvent.setup();
+    const name = await screen.findByLabelText(label('name'));
+    const slug = screen.getByLabelText(label('slug'));
+    await user.type(name, 'Xe điện Đà Nẵng');
+    expect(slug).toHaveValue('xe-dien-da-nang');
+    await user.clear(slug);
+    await user.type(slug, 'evo-moi');
+    await user.type(name, ' 2');
+    expect(slug).toHaveValue('evo-moi');
+  });
+
+  it("keeps a saved model's slug when its name changes", async () => {
+    mswServer.use(
+      http.get(apiUrl('/fleet'), () =>
+        HttpResponse.json({ bikeModels: [bikeModelFixture({ id: 'm1' })], vehicles: [] }),
+      ),
+    );
+    renderAt('/fleet/models/m1');
+    const user = userEvent.setup();
+    const name = await screen.findByLabelText(label('name'));
+    await user.type(name, ' Mới');
+    expect(screen.getByLabelText(label('slug'))).toHaveValue(bikeModelFixture().slug);
+  });
+
   it('asks electric models for watts and range instead of cc, and sends the model', async () => {
     let sent: unknown;
     mswServer.use(
@@ -53,6 +82,7 @@ describe('BikeModelFormPage', () => {
     expect(await screen.findByTestId('location')).toHaveTextContent('/fleet');
     expect(sent).toEqual({
       name: 'VinFast Evo',
+      slug: 'vinfast-evo',
       type: 'ELECTRIC',
       licenseClass: 'A1',
       engineCc: null,

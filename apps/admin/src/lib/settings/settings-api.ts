@@ -1,6 +1,7 @@
 import { feeItemListResponseSchema, type FeeItemListResponse } from '@motorent/contracts/fee-items';
 import {
   shopSettingsSchema,
+  type ChatSettingsInput,
   type ShopSettings,
   type UpdateShopSettingsRequest,
 } from '@motorent/contracts/settings';
@@ -29,6 +30,9 @@ export const settingsApi = {
   get: (): Promise<ShopSettings> => apiFetch('/settings', { schema: shopSettingsSchema }),
   update: (body: UpdateShopSettingsRequest): Promise<ShopSettings> =>
     apiFetch('/settings', { method: 'PUT', body, schema: shopSettingsSchema }),
+  /** The chat apps and the Google review link (owner), saved apart from the rest. */
+  updateChat: (body: ChatSettingsInput): Promise<ShopSettings> =>
+    apiFetch('/settings/chat', { method: 'PUT', body, schema: shopSettingsSchema }),
   /** The fee table: the owner keeps it, staff charge from it at a return. */
   feeItems: (): Promise<FeeItemListResponse> =>
     apiFetch('/fee-items', { schema: feeItemListResponseSchema }),

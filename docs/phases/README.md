@@ -5,6 +5,6 @@ Trạng thái chỉ có 4 mức: Chưa làm, Đang làm, Xong, Đã phát hành.
 | Phase                    | Nội dung                                      | Trạng thái | Ngày phát hành |
 | ------------------------ | --------------------------------------------- | ---------- | -------------- |
 | [1a](phase-1a/README.md) | A2 và A3 dùng thật: cho thuê không cần sổ tay | Đang làm   |                |
-| 1b                       | A1 công khai, bản gọn                         | Chưa làm   |                |
+| [1b](phase-1b/README.md) | A1 công khai, bản gọn                         | Đang làm   |                |
 | 2                        | Trang web đầy đủ và CMS                       | Chưa làm   |                |
 | 3                        | Chăm sóc xe                                   | Chưa làm   |                |

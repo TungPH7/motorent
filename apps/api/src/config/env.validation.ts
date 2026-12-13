@@ -115,6 +115,10 @@ export class EnvironmentVariables {
   @IsString()
   GOOGLE_ROUTES_API_KEY: string = '';
 
+  /** Daily exchange rates (ExchangeRate-API's open endpoint, base VND); empty: VND alone. */
+  @IsString()
+  EXCHANGE_RATES_URL: string = '';
+
   /** Region of the two photo buckets (Singapore). */
   @IsString()
   @IsNotEmpty()

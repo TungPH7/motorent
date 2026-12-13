@@ -2,6 +2,7 @@ import { fireEvent, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { HttpResponse, http } from 'msw';
 import { describe, expect, it } from 'vitest';
+import { withoutKeys } from '~/lib/object/without-keys';
 import { apiUrl, shopSettingsFixture } from '~/testing/msw/handlers';
 import { mswServer } from '~/testing/msw/server';
 import { renderWithProviders } from '~/testing/render-with-providers';
@@ -13,9 +14,10 @@ function serve(settings = shopSettingsFixture) {
   mswServer.use(
     http.get(apiUrl('/settings'), () => HttpResponse.json(settings)),
     http.put(apiUrl('/settings'), async ({ request }) => {
-      const body = await request.json();
+      const body = (await request.json()) as object;
       sent.push(body);
-      return HttpResponse.json(body);
+      // Like the api: the whole settings, the chat ones untouched.
+      return HttpResponse.json({ ...shopSettingsFixture, ...body });
     }),
   );
   return sent;
@@ -40,8 +42,12 @@ describe('SettingsPage', () => {
     const user = await setFeePerKm('20000');
     await save(user);
     expect(await screen.findByText(translateVi('settings.saved'))).toBeInTheDocument();
+    // PUT /settings never carries the chat settings: they have their own route.
     expect(sent).toEqual([
-      { ...shopSettingsFixture, delivery: { freeDistanceMeters: 2_000, feePerKmVnd: 20_000 } },
+      {
+        ...withoutKeys(shopSettingsFixture, 'chatChannels', 'googleReviewUrl'),
+        delivery: { freeDistanceMeters: 2_000, feePerKmVnd: 20_000 },
+      },
     ]);
   });
 

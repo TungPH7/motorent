@@ -20,6 +20,7 @@ function issueKeys(result: z.ZodSafeParseResult<unknown>): string[] {
 
 const lead = {
   name: 'Honda Lead',
+  slug: 'honda-lead',
   type: 'SCOOTER',
   licenseClass: 'A1',
   engineCc: 125,

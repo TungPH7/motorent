@@ -222,6 +222,24 @@ describe('Photos (e2e, S3Mock)', () => {
     expect(viewed?.actorId).toBe(staffUser.id);
   });
 
+  it('takes one WeChat QR from the owner into the public bucket; staff cannot', async () => {
+    const qr = { kind: 'WECHAT_QR', ownerType: 'SHOP', ownerId: 'shop' };
+    await upload(staff, qr).expect(403);
+    await upload(owner, { ...qr, ownerId: 'elsewhere' }).expect(404);
+    const first = (await upload(owner, qr).expect(201)).body as Photo;
+    const second = (await upload(owner, qr).expect(201)).body as Photo;
+    const view = (await owner.post(`/api/v1/photos/${second.id}/view`).set(csrf).expect(200))
+      .body as PhotoView;
+    expect(view.expiresAt).toBeNull();
+    expect((await fetch(view.url)).status).toBe(200);
+    // A new code replaces the old one: only the latest is listed.
+    const listed = (
+      await staff.get('/api/v1/photos').query({ ownerType: 'SHOP', ownerId: 'shop' }).expect(200)
+    ).body as PhotoListResponse;
+    expect(listed.data.map((photo) => photo.id)).toEqual([second.id]);
+    expect(first.id).not.toBe(second.id);
+  });
+
   it('lets only the owner add and hide model photos, at their public address', async () => {
     await upload(staff, { kind: 'BIKE_MODEL', ownerId: fleet.bikeModelId }).expect(403);
     const photo = (

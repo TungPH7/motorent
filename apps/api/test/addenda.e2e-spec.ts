@@ -151,6 +151,7 @@ describe('Contract addenda (e2e)', () => {
     const bigModel = await prisma.bikeModel.create({
       data: {
         name: 'Honda SH 160',
+        slug: `honda-sh-160-${randomUUID().slice(0, 8)}`,
         type: 'SCOOTER',
         licenseClass: 'A',
         engineCc: 160,

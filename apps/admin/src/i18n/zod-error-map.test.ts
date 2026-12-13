@@ -48,6 +48,7 @@ describe('createZodErrorMap', () => {
     );
     const evo = {
       name: 'Evo',
+      slug: 'evo',
       type: 'ELECTRIC',
       licenseClass: 'NONE',
       engineCc: null,

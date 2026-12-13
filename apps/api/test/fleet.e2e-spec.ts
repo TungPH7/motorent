@@ -9,6 +9,7 @@ type Problem = { code: string; errors?: { field?: string }[] };
 
 const lead = {
   name: 'Honda Lead',
+  slug: 'honda-lead',
   type: 'SCOOTER',
   licenseClass: 'A1',
   engineCc: 125,
@@ -28,6 +29,7 @@ const lead = {
 const evo = {
   ...lead,
   name: 'VinFast Evo',
+  slug: 'vinfast-evo',
   type: 'ELECTRIC',
   licenseClass: 'NONE',
   engineCc: null,
@@ -207,11 +209,35 @@ describe('Fleet (e2e)', () => {
     expect(saved.body).toMatchObject({ odometerKm: 1_300, technicalStatus: 'IN_MAINTENANCE' });
   });
 
+  it('gives each model a unique slug', async () => {
+    const taken = await owner
+      .post('/api/v1/bike-models')
+      .set(csrf)
+      .send({ ...lead, name: 'Honda Lead đời mới' })
+      .expect(409);
+    expect(problem(taken.text)).toMatchObject({
+      code: 'CONFLICT_SLUG_TAKEN',
+      errors: [{ field: 'slug' }],
+    });
+    const renamed = await owner
+      .patch(`/api/v1/bike-models/${evoId}`)
+      .set(csrf)
+      .send({ ...evo, slug: 'honda-lead', isActive: true })
+      .expect(409);
+    expect(problem(renamed.text).code).toBe('CONFLICT_SLUG_TAKEN');
+    const badSlug = await owner
+      .post('/api/v1/bike-models')
+      .set(csrf)
+      .send({ ...lead, name: 'Lead slug lạ', slug: 'Honda Lead' })
+      .expect(400);
+    expect(problem(badSlug.text)).toMatchObject({ errors: [{ field: 'slug' }] });
+  });
+
   it('refuses a month price under the week price, on the monthVnd field', async () => {
     const res = await owner
       .post('/api/v1/bike-models')
       .set(csrf)
-      .send({ ...lead, name: 'Lead giá lạ', monthVnd: 800_000 })
+      .send({ ...lead, name: 'Lead giá lạ', slug: 'lead-gia-la', monthVnd: 800_000 })
       .expect(400);
     expect(problem(res.text)).toMatchObject({
       code: 'VALIDATION_FAILED',
@@ -294,6 +320,7 @@ describe('Fleet (e2e)', () => {
     const model = await prisma.bikeModel.create({
       data: {
         name: 'Honda Vision',
+        slug: 'honda-vision',
         type: 'SCOOTER',
         licenseClass: 'A1',
         engineCc: 110,

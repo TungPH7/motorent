@@ -15,6 +15,8 @@ export const ERROR_CODES = {
   OWNER_REQUIRED: 'OWNER_REQUIRED',
   /** Another vehicle already has this plate, however it was typed. */
   CONFLICT_PLATE_TAKEN: 'CONFLICT_PLATE_TAKEN',
+  /** Another bike model already has this slug (its address on the public site). */
+  CONFLICT_SLUG_TAKEN: 'CONFLICT_SLUG_TAKEN',
   /** A vehicle cannot be put on a model or location that is no longer in use. */
   REFERENCE_INACTIVE: 'REFERENCE_INACTIVE',
   /** A model or location still has vehicles in use, so it cannot be retired. */

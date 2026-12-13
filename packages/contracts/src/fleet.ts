@@ -2,6 +2,7 @@ import { z } from 'zod';
 import { calendarDateSchema, timestampSchema } from './dates.js';
 import { entityIdSchema } from './ids.js';
 import { vndSchema } from './money.js';
+import { slugSchema } from './slug.js';
 
 export const VEHICLE_TYPES = ['ELECTRIC', 'SCOOTER', 'MANUAL'] as const;
 export type VehicleType = (typeof VEHICLE_TYPES)[number];
@@ -54,6 +55,8 @@ const priceSchema = vndSchema.min(1);
 
 const bikeModelShape = {
   name: z.string().trim().min(1).max(60),
+  /** The model's address on the public site; unique. */
+  slug: slugSchema,
   type: vehicleTypeSchema,
   licenseClass: licenseClassSchema,
   engineCc: optionalSpec(SPEC_LIMITS.engineCc),

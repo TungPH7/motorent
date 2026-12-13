@@ -39,6 +39,14 @@ export function assertActiveReferences(model: Reference | null, location: Refere
   }
 }
 
+export function slugTaken(): ConflictException {
+  return new ConflictException({
+    code: ERROR_CODES.CONFLICT_SLUG_TAKEN,
+    message: 'Another bike model has this slug.',
+    errors: [{ field: 'slug', message: ERROR_CODES.CONFLICT_SLUG_TAKEN }],
+  });
+}
+
 export function plateTaken(): ConflictException {
   return new ConflictException({
     code: ERROR_CODES.CONFLICT_PLATE_TAKEN,
@@ -51,6 +59,7 @@ export function toBikeModel(row: BikeModelRow): BikeModel {
   return {
     id: row.id,
     name: row.name,
+    slug: row.slug,
     type: row.type,
     licenseClass: row.licenseClass,
     engineCc: row.engineCc,

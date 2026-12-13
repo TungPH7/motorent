@@ -22,6 +22,7 @@ const PREFIX_BY_OWNER: Record<PhotoOwnerType, string> = {
   EXTENSION: 'extensions',
   DRIVER: 'drivers',
   BIKE_MODEL: 'bike-models',
+  SHOP: 'shop',
 };
 
 /** Where a photo lives in its bucket; the phone's id is unique and known before the row exists. */
@@ -33,8 +34,12 @@ export function storageKeyFor(
   return `${PREFIX_BY_OWNER[ownerType]}/${ownerId}/${clientId}.jpg`;
 }
 
-/** Model photos are public (the site shows them); every other photo is evidence, kept private. */
-export const isPublicOwner = (ownerType: PhotoOwnerType): boolean => ownerType === 'BIKE_MODEL';
+/**
+ * Model photos and the shop's WeChat QR are public (the site shows them); every other photo is
+ * evidence, kept private.
+ */
+export const isPublicOwner = (ownerType: PhotoOwnerType): boolean =>
+  ownerType === 'BIKE_MODEL' || ownerType === 'SHOP';
 
 export const PHOTO_INCLUDE = {
   uploadedBy: { select: { id: true, displayName: true } },
@@ -74,7 +79,7 @@ export function photoTooLarge(): PayloadTooLargeException {
 export function ownerOnly(): ForbiddenException {
   return new ForbiddenException({
     code: ERROR_CODES.FORBIDDEN,
-    message: 'Only the owner manages model photos.',
+    message: 'Only the owner manages the photos the site shows.',
   });
 }
 

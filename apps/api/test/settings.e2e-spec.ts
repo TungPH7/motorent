@@ -1,4 +1,5 @@
 import type { NestExpressApplication } from '@nestjs/platform-express';
+import { CHAT_APPS } from '@motorent/contracts/chat';
 import { WEEKDAYS } from '@motorent/contracts/settings';
 import { PrismaService } from '../src/database/prisma.service';
 import { createTestApp, csrf, loginAgent } from './support/http';
@@ -45,6 +46,9 @@ describe('Shop settings, locations and fee items (e2e)', () => {
   const auditRow = (action: string, entityId?: string) =>
     prisma.auditLog.findFirst({ where: { action, ...(entityId ? { entityId } : {}) } });
 
+  const chat = (overrides: Record<string, { handle: string; enabled: boolean }>) =>
+    CHAT_APPS.map((app) => ({ app, handle: '', enabled: false, ...overrides[app] }));
+
   it('starts with the delivery rule of the spec and no shop name', async () => {
     const res = await owner.get('/api/v1/settings').expect(200);
     expect(res.body).toEqual({
@@ -55,19 +59,81 @@ describe('Shop settings, locations and fee items (e2e)', () => {
       email: '',
       openingHours: null,
       delivery: { freeDistanceMeters: 2_000, feePerKmVnd: 15_000 },
+      chatChannels: chat({}),
+      googleReviewUrl: '',
     });
   });
 
   it('lets the owner change the settings, with an audit row', async () => {
     const res = await owner.put('/api/v1/settings').set(csrf).send(settings).expect(200);
-    expect(res.body).toEqual(settings);
-    expect((await owner.get('/api/v1/settings').expect(200)).body).toEqual(settings);
+    // The chat settings are saved apart (PUT /settings/chat) and left as they were.
+    const saved = { ...settings, chatChannels: chat({}), googleReviewUrl: '' };
+    expect(res.body).toEqual(saved);
+    expect((await owner.get('/api/v1/settings').expect(200)).body).toEqual(saved);
     const audit = await auditRow('SETTINGS_UPDATED');
     expect(audit).toMatchObject({
       entityType: 'ShopSettings',
       before: { shopName: '', delivery: { feePerKmVnd: 15_000 } },
       after: { shopName: 'Tiệm xe Sông Hàn', delivery: { feePerKmVnd: 20_000 } },
     });
+  });
+
+  it('saves the chat channels, normalising numbers, and refuses a channel on without a valid handle', async () => {
+    const refused = await owner
+      .put('/api/v1/settings/chat')
+      .set(csrf)
+      .send({ chatChannels: chat({ ZALO: { handle: '', enabled: true } }), googleReviewUrl: '' })
+      .expect(400);
+    expect(refused.body).toMatchObject({
+      code: 'VALIDATION_FAILED',
+      errors: [{ field: `chatChannels.${CHAT_APPS.indexOf('ZALO')}.handle` }],
+    });
+
+    const saved = await owner
+      .put('/api/v1/settings/chat')
+      .set(csrf)
+      .send({
+        chatChannels: chat({
+          WHATSAPP: { handle: '+84 905-000 000', enabled: true },
+          // Switched off: its handle is kept as typed and not checked.
+          LINE: { handle: 'x', enabled: false },
+        }),
+        googleReviewUrl: '',
+      })
+      .expect(200);
+    expect(saved.body).toMatchObject({
+      chatChannels: chat({
+        WHATSAPP: { handle: '84905000000', enabled: true },
+        LINE: { handle: 'x', enabled: false },
+      }),
+    });
+    expect((await owner.get('/api/v1/settings').expect(200)).body).toMatchObject({
+      chatChannels: (saved.body as { chatChannels: unknown }).chatChannels,
+    });
+    expect(await auditRow('SETTINGS_UPDATED')).not.toBeNull();
+    await staff
+      .put('/api/v1/settings/chat')
+      .set(csrf)
+      .send({ chatChannels: chat({}), googleReviewUrl: '' })
+      .expect(403);
+  });
+
+  it('keeps a Google review link, https only', async () => {
+    const link = 'https://g.page/r/fake-shop/review';
+    await owner
+      .put('/api/v1/settings/chat')
+      .set(csrf)
+      .send({ chatChannels: chat({}), googleReviewUrl: 'http://g.page/r/fake-shop/review' })
+      .expect(400);
+    const saved = await owner
+      .put('/api/v1/settings/chat')
+      .set(csrf)
+      .send({ chatChannels: chat({}), googleReviewUrl: link })
+      .expect(200);
+    expect(saved.body).toMatchObject({ googleReviewUrl: link });
+    // The shop's other settings are left as they were.
+    const shop = (await owner.get('/api/v1/settings').expect(200)).body as { shopName: string };
+    expect(shop.shopName).toBe(settings.shopName);
   });
 
   it('rejects opening hours that close before they open, naming the field', async () => {

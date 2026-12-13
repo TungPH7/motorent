@@ -20,6 +20,7 @@ describe('custom issues', () => {
 
     const electric = bikeModelInputSchema.safeParse({
       name: 'Evo',
+      slug: 'evo',
       type: 'ELECTRIC',
       licenseClass: 'NONE',
       engineCc: null,

@@ -1,7 +1,9 @@
 import { Injectable } from '@nestjs/common';
 import {
   PHOTO_VIEW_SECONDS,
+  SHOP_PHOTO_OWNER_ID,
   type Photo,
+  type PhotoKind,
   type PhotoListQuery,
   type PhotoListResponse,
   type PhotoOwnerType,
@@ -11,6 +13,7 @@ import {
 import { Clock } from '../../common/clock/clock';
 import { isUniqueViolation, notFound } from '../../common/errors/http-errors';
 import { PrismaService } from '../../database/prisma.service';
+import type { Prisma } from '../../generated/prisma/client';
 import { AuditService } from '../audit/audit.service';
 import type { AuthUser } from '../auth/types/jwt-payload';
 import { Action, CaslAbilityFactory } from '../authz/casl-ability.factory';
@@ -58,7 +61,7 @@ export class PhotosService {
     if (saved) return { photo: saved, created: false };
     if (file === undefined || !isJpeg(file)) throw photoInvalid();
     const ownerType = fields.ownerType;
-    if (ownerType === 'BIKE_MODEL' && !this.canManageModels(actor)) throw ownerOnly();
+    if (isPublicOwner(ownerType) && !this.canManagePublic(actor, ownerType)) throw ownerOnly();
     await this.assertOwnerExists(ownerType, fields.ownerId);
 
     const storageKey = storageKeyFor(ownerType, fields.ownerId, fields.clientId);
@@ -81,6 +84,8 @@ export class PhotosService {
           include: PHOTO_INCLUDE,
         });
         const created = toPhoto(row);
+        if (ownerType === 'SHOP')
+          await this.replaceShopPhotos(tx, actor.userId, row.id, fields.kind);
         await this.audit.record(tx, {
           actorId: actor.userId,
           action: 'PHOTO_UPLOADED',
@@ -171,6 +176,42 @@ export class PhotosService {
     return this.abilities.createForUser(actor).can(Action.Update, 'BikeModel');
   }
 
+  /** Model photos follow the model's rights; the shop's own photos, the settings'. */
+  private canManagePublic(actor: AuthUser, ownerType: PhotoOwnerType): boolean {
+    if (ownerType === 'SHOP') {
+      return this.abilities.createForUser(actor).can(Action.Update, 'ShopSettings');
+    }
+    return this.canManageModels(actor);
+  }
+
+  /** The shop has one photo of each kind (one WeChat QR): a new one hides those before it. */
+  private async replaceShopPhotos(
+    tx: Prisma.TransactionClient,
+    actorId: string,
+    keptId: string,
+    kind: PhotoKind,
+  ): Promise<void> {
+    const older = await tx.photo.findMany({
+      where: { ownerType: 'SHOP', kind, hidden: false, id: { not: keptId } },
+      include: PHOTO_INCLUDE,
+    });
+    for (const photo of older) {
+      const hidden = await tx.photo.update({
+        where: { id: photo.id },
+        data: { hidden: true },
+        include: PHOTO_INCLUDE,
+      });
+      await this.audit.record(tx, {
+        actorId,
+        action: 'PHOTO_HIDDEN',
+        entityType: 'Photo',
+        entityId: photo.id,
+        before: toPhoto(photo),
+        after: toPhoto(hidden),
+      });
+    }
+  }
+
   /**
    * The record a photo is filed under must exist: the contract for its handover and its return,
    * the addendum for a swap or an extension, the rider, the model.
@@ -185,6 +226,7 @@ export class PhotosService {
       EXTENSION: () => this.prisma.contractExtension.findUnique(where),
       DRIVER: () => this.prisma.driver.findUnique(where),
       BIKE_MODEL: () => this.prisma.bikeModel.findUnique(where),
+      SHOP: () => Promise.resolve(ownerId === SHOP_PHOTO_OWNER_ID ? { id: ownerId } : null),
     };
     if (!(await lookups[ownerType]())) throw notFound('No such record for this photo.');
   }

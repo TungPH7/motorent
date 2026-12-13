@@ -1,3 +1,4 @@
+import { EMPTY_CHAT_CHANNELS } from '@motorent/contracts/chat';
 import type { SessionUser } from '@motorent/contracts/auth';
 import type { Customer, Driver } from '@motorent/contracts/customers';
 import type { ProblemDetails } from '@motorent/contracts/errors';
@@ -64,6 +65,8 @@ export const shopSettingsFixture: ShopSettings = {
     closesAt: '20:00',
   })),
   delivery: { freeDistanceMeters: 2_000, feePerKmVnd: 15_000 },
+  chatChannels: EMPTY_CHAT_CHANNELS,
+  googleReviewUrl: '',
 };
 
 export function locationFixture(overrides: Partial<Location> = {}): Location {
@@ -95,6 +98,7 @@ export function bikeModelFixture(overrides: Partial<BikeModel> = {}): BikeModel 
   return {
     id: 'model-1',
     name: 'Honda Lead',
+    slug: 'honda-lead',
     type: 'SCOOTER',
     licenseClass: 'A1',
     engineCc: 125,

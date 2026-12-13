@@ -4,6 +4,7 @@ import {
   type UpdateBikeModelRequest,
   type VehicleType,
 } from '@motorent/contracts/fleet';
+import { slugify } from '@motorent/contracts/slug';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useMemo } from 'react';
 import { useForm, type UseFormReturn } from 'react-hook-form';
@@ -23,6 +24,7 @@ export type BikeModelForm = UseFormReturn<BikeModelFormValues, unknown, UpdateBi
 /** What a new model starts as: a scooter for an A1 licence, the shop's most common kind. */
 export const NEW_BIKE_MODEL: BikeModelFormValues = {
   name: '',
+  slug: '',
   type: 'SCOOTER',
   licenseClass: 'A1',
   engineCc: null,
@@ -92,5 +94,13 @@ export function useBikeModelForm(model: BikeModel | undefined) {
     if (!kept.rangeKm) form.setValue('rangeKm', null);
   };
 
-  return { form, onSubmit, isSubmitting: mutation.isPending, changeType };
+  /**
+   * A new model's slug follows its name until the owner types one. A saved model keeps its slug:
+   * the site's links to it would break.
+   */
+  const followName = (name: string) => {
+    if (!model && !form.getFieldState('slug').isDirty) form.setValue('slug', slugify(name));
+  };
+
+  return { form, onSubmit, isSubmitting: mutation.isPending, changeType, followName };
 }

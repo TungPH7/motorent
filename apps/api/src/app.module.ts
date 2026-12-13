@@ -33,6 +33,7 @@ import { LookupModule } from './modules/lookup/lookup.module';
 import { PoliciesGuard } from './modules/authz/policies.guard';
 import { RevenueModule } from './modules/revenue/revenue.module';
 import { SettingsModule } from './modules/settings/settings.module';
+import { PublicSiteModule } from './modules/public-site/public-site.module';
 import { TodayModule } from './modules/today/today.module';
 import { UsersModule } from './modules/users/users.module';
 import { LoggingModule } from './observability/logging.module';
@@ -74,6 +75,7 @@ import { LoggingModule } from './observability/logging.module';
     LocationsModule,
     FeeItemsModule,
     SettingsModule,
+    PublicSiteModule,
     FleetModule,
     CustomersModule,
     ContractsModule,

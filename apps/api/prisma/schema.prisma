@@ -131,6 +131,8 @@ model Location {
 model BikeModel {
   id              String       @id @default(cuid())
   name            String
+  /// The model's address on the public site.
+  slug            String       @unique
   type            VehicleType
   licenseClass    LicenseClass @map("license_class")
   engineCc        Int?         @map("engine_cc")
@@ -211,9 +213,22 @@ model ShopSettings {
   openingHours        Json?    @map("opening_hours")
   deliveryFreeMeters  Int      @map("delivery_free_meters")
   deliveryFeePerKmVnd Int      @map("delivery_fee_per_km_vnd")
+  /// Every chat app with its handle and switch; null until the owner saves them.
+  chatChannels        Json?    @map("chat_channels")
+  googleReviewUrl     String   @default("") @map("google_review_url")
   updatedAt           DateTime @updatedAt @map("updated_at")
 
   @@map("shop_settings")
+}
+
+/// What one dong buys of each currency the site estimates prices in (spec §6.6.5); read daily.
+model ExchangeRate {
+  /// ISO 4217: USD, EUR, KRW, JPY, CNY.
+  currency  String   @id
+  perVnd    Float    @map("per_vnd")
+  fetchedAt DateTime @map("fetched_at")
+
+  @@map("exchange_rates")
 }
 
 // --- Customers, holds and the vehicle calendar (Phase 1a plan 3, spec §6.3.1) ---
@@ -532,6 +547,7 @@ enum PhotoKind {
   BIKE_MODEL
   DAMAGE
   MESSAGE
+  WECHAT_QR
 }
 
 enum PhotoOwnerType {
@@ -542,6 +558,7 @@ enum PhotoOwnerType {
   EXTENSION
   DRIVER
   BIKE_MODEL
+  SHOP
 }
 
 /// A photo in S3; never changed or removed (§6.3.1). Only model photos can be hidden.
