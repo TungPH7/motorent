@@ -1,5 +1,6 @@
 import { CHAT_APPS, type ChatApp } from '@motorent/contracts/chat';
 import type { FullConfig } from '@playwright/test';
+import { SEED_MODELS, seedModels } from './seed';
 import { ownerApi, readSettings, writeChatSettings, writeShopSettings } from './shop-api';
 
 /** Made-up handles, one per app, in the shape each app's check accepts. */
@@ -12,15 +13,17 @@ export const TEST_HANDLES: Record<ChatApp, string> = {
   ZALO: '0905 000 111',
 };
 export const TEST_PHONE = '+84 905 000 222';
+/** Free within 2 km, then 15 000 a km: the prices page's delivery rule. */
+export const TEST_DELIVERY = { freeDistanceMeters: 2_000, feePerKmVnd: 15_000 };
 
 const POLL_MS = 3_000;
 /** The site caches the api's answers for 45 s, and serves the old answer once more while it reads. */
 const CACHE_WAIT_MS = 150_000;
 
 /**
- * Every chat app on and a shop phone, so each test sees the same buttons; the shop's own settings
- * come back when the run ends (the admin's e2e expects its own channels), and also when this setup
- * fails half-way.
+ * Every chat app on, a shop phone and a delivery rule, so each test sees the same page; the shop's
+ * own settings come back when the run ends (the admin's e2e expects its own channels), and also
+ * when this setup fails half-way. The seed models (seed.ts) stay.
  */
 export default async function globalSetup(config: FullConfig): Promise<() => Promise<void>> {
   const api = await ownerApi();
@@ -35,19 +38,29 @@ export default async function globalSetup(config: FullConfig): Promise<() => Pro
   };
 
   try {
-    await writeShopSettings(api, { ...saved, phone: TEST_PHONE });
+    await seedModels(api);
+    await writeShopSettings(api, { ...saved, phone: TEST_PHONE, delivery: TEST_DELIVERY });
     await writeChatSettings(api, {
       chatChannels: CHAT_APPS.map((app) => ({ app, handle: TEST_HANDLES[app], enabled: true })),
       googleReviewUrl: saved.googleReviewUrl,
     });
 
-    // Wait until the site shows them: KakaoTalk on the Korean page, and the call link.
+    // Wait until the site shows them: KakaoTalk on the Korean page, the call link, the seed bikes.
     const baseURL = config.projects[0]?.use.baseURL ?? 'http://127.0.0.1:3000';
     const deadline = Date.now() + CACHE_WAIT_MS;
     for (;;) {
       const html = await (await fetch(`${baseURL}/ko`)).text();
-      if (html.includes('aria-label="카카오톡"') && html.includes('href="tel:+84905000222"')) break;
-      if (Date.now() > deadline) throw new Error('The site never showed the test chat settings.');
+      const bikes = await (await fetch(`${baseURL}/en/bikes`)).text();
+      if (
+        html.includes('aria-label="카카오톡"') &&
+        html.includes('href="tel:+84905000222"') &&
+        bikes.includes(SEED_MODELS.evo.name) &&
+        bikes.includes(SEED_MODELS.lead.name)
+      ) {
+        break;
+      }
+      if (Date.now() > deadline)
+        throw new Error('The site never showed the test settings and bikes.');
       await new Promise((resolve) => setTimeout(resolve, POLL_MS));
     }
   } catch (error) {

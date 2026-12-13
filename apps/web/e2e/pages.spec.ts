@@ -1,0 +1,82 @@
+import type { Page } from '@playwright/test';
+import { expect, test } from './support/csp-test';
+import { SEED_MODELS } from './support/seed';
+import { ADMIN_URL } from './support/shop-api';
+
+const { evo, lead } = SEED_MODELS;
+const card = (page: Page, name: string) =>
+  page.getByRole('article').filter({ has: page.getByRole('heading', { name, exact: true }) });
+
+test('the home page leads with the electric bike, then the bikes with their status', async ({
+  page,
+}) => {
+  await page.goto('/en');
+  await expect(
+    page.getByRole('heading', { level: 1, name: 'Motorbike rental in Da Nang' }),
+  ).toBeVisible();
+  const still = page.getByRole('img', { name: evo.name, exact: true });
+  await expect(still).toHaveAttribute('src', /^\/_next\/image\?url=%2Fphotos%2Fbike-models%2F/);
+  await expect
+    .poll(() => still.evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth > 0))
+    .toBe(true);
+  await expect(card(page, evo.name)).toContainText('Available today');
+  await expect(card(page, lead.name)).toContainText('In maintenance');
+  await expect(page.getByText('Bikes from ₫90,000 a day')).toBeVisible();
+
+  await card(page, lead.name).getByRole('link').click();
+  await expect(page).toHaveURL(/\/en\/bikes\/e2e-lead$/);
+});
+
+test("a model's page shows its prices, specs and summary", async ({ page }) => {
+  await page.goto(`/en/bikes/${evo.slug}`);
+  await expect(page.getByRole('heading', { level: 1, name: evo.name })).toBeVisible();
+  const prices = page.getByRole('region', { name: 'Prices' });
+  for (const text of ['Per hour', '₫25,000', 'Per day', '₫90,000', 'Per month', '₫1,800,000']) {
+    await expect(prices).toContainText(text);
+  }
+  await expect(prices).toContainText('₫1,000,000');
+  const specs = page.getByRole('region', { name: 'Specs' });
+  await expect(specs).toContainText('1,500 W');
+  await expect(specs).toContainText('80 km');
+  await expect(specs).not.toContainText('Engine');
+  await expect(page.getByText(/^e2e Evo — electric scooter: /)).toBeVisible();
+});
+
+test('an unknown model answers 404', async ({ page }) => {
+  const response = await page.goto('/en/bikes/no-such-bike');
+  expect(response?.status()).toBe(404);
+});
+
+test('the prices page has the table and the delivery rule', async ({ page }) => {
+  await page.goto('/en/prices');
+  const table = page.getByRole('table', {
+    name: 'Rental prices by bike and plan, in Vietnamese dong',
+  });
+  await expect(table.getByRole('row', { name: new RegExp(evo.name) })).toContainText('₫90,000');
+  await expect(page.getByText(/free within 2 km.*₫15,000 per km/)).toBeVisible();
+});
+
+test('the privacy page names the shop', async ({ page, request }) => {
+  const site = (await (await request.get(`${ADMIN_URL}/api/v1/public/site`)).json()) as {
+    shopName: string;
+    shortName: string;
+  };
+  await page.goto('/en/privacy');
+  await expect(page.getByRole('heading', { level: 1, name: 'Privacy' })).toBeVisible();
+  await expect(page.getByText(`${site.shortName || site.shopName} runs this site.`)).toBeVisible();
+});
+
+test.describe('on a 375 px phone', () => {
+  test.use({ viewport: { width: 375, height: 812 } });
+
+  test('no page scrolls sideways', async ({ page }) => {
+    for (const path of ['/en', '/vi/bikes', `/ko/bikes/${evo.slug}`, '/fr/prices', '/vi/privacy']) {
+      await page.goto(path);
+      await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+      expect(
+        await page.evaluate(() => document.documentElement.scrollWidth),
+        `${path} is wider than the screen`,
+      ).toBe(375);
+    }
+  });
+});
