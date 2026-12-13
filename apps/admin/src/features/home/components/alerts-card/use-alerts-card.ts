@@ -99,8 +99,11 @@ export function useAlertsCard(isOwner: boolean) {
   return {
     lines: (query.data?.data ?? []).map(lineOf),
     isLoading: query.isPending,
-    /** A failed load is said, never taken for "nothing to do". */
-    failed: query.isError,
+    /**
+     * A failed load is said, never taken for "nothing to do"; a failed refresh keeps the alerts it
+     * has (they are still the best answer) and tries again on its own.
+     */
+    failed: query.isError && query.data === undefined,
     retry: () => void query.refetch(),
   };
 }

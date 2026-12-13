@@ -133,4 +133,26 @@ describe('AlertsCard', () => {
     await userEvent.click(screen.getByRole('button', { name: translateVi('common.retry') }));
     await waitFor(() => expect(calls).toBeGreaterThan(before));
   });
+
+  it('keeps the alerts it has when a refresh in the background fails', async () => {
+    let calls = 0;
+    mswServer.use(
+      signedInAs(ownerUser),
+      http.get(apiUrl('/alerts'), () => {
+        calls += 1;
+        return calls === 1
+          ? HttpResponse.json({ data: ALERTS })
+          : HttpResponse.json({ code: 'UNKNOWN' }, { status: 500 });
+      }),
+    );
+    renderWithProviders(<AlertsCard isOwner />);
+    const card = await screen.findByRole('region', { name: label('title') });
+    expect(within(card).getAllByRole('listitem')).toHaveLength(6);
+    // TanStack Query listens on window: the page coming back into view refetches the alerts.
+    window.dispatchEvent(new Event('visibilitychange'));
+    await waitFor(() => expect(calls).toBe(2));
+    await new Promise((resolve) => setTimeout(resolve, 50));
+    expect(screen.queryByText(label('loadError'))).toBeNull();
+    expect(within(card).getAllByRole('listitem')).toHaveLength(6);
+  });
 });

@@ -7,7 +7,7 @@ import {
 } from '@motorent/contracts/contracts';
 import { MAX_VND } from '@motorent/contracts/money';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
 import { z } from 'zod';
 import { useToast } from '~/components/ui/toast/use-toast';
@@ -111,11 +111,14 @@ export function usePaymentDialog(contract: Contract, open: boolean, onDone: () =
     name: ['foreignOn', 'giveBack'],
   });
   const owing = contract.rentOwingVnd;
-  // Each time the dialog opens it starts afresh, with the rent owing as the amount.
+  const wasOpen = useRef(false);
+  // Each time the dialog opens it starts afresh, with the rent owing as the amount. Only then: the
+  // contract read again while it is open (after a lost answer) keeps the requestId and what was typed.
   useEffect(() => {
-    if (open) {
+    if (open && !wasOpen.current) {
       form.reset({ ...EMPTY, requestId: crypto.randomUUID(), amountVnd: owing > 0 ? owing : null });
     }
+    wasOpen.current = open;
   }, [open, owing, form]);
   const mutation = useMutation({
     mutationFn: (body: RecordPaymentRequest) => contractsApi.recordPayment(contract.id, body),

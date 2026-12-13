@@ -141,4 +141,20 @@ describe('photo queue', () => {
     expect(await countUnsentPhotos('u-staff')).toBe(2);
     expect(await countUnsentPhotos('u-owner')).toBe(1);
   });
+
+  it('stops before the next photo once its taker has signed out', async () => {
+    await enqueuePhoto(photo('first'));
+    await enqueuePhoto(photo('second'));
+    let signedIn = true;
+    const sent: string[] = [];
+    const send = (queued: { clientId: string }) => {
+      sent.push(queued.clientId);
+      // The first upload is under way when the person signs out and hands the phone over.
+      signedIn = false;
+      return Promise.resolve();
+    };
+    await flushPhotoQueue(send, new Date(), { takenById: ME, isCurrent: () => signedIn });
+    expect(sent).toEqual(['first']);
+    expect((await allQueuedPhotos()).map((queued) => queued.clientId)).toEqual(['second']);
+  });
 });

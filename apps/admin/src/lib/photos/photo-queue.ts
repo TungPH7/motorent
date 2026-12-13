@@ -73,11 +73,18 @@ function retryDelay(attempts: number): number {
   return PHOTO_RETRY_DELAYS_MS[index] ?? PHOTO_RETRY_DELAYS_MS[0];
 }
 
+/** How a run sends: every waiting photo or only those due, whose, and while whose session lasts. */
+interface SendOptions {
+  all: boolean;
+  takenById: string | undefined;
+  /** False once the taker signed out: the run stops before its next photo. */
+  isCurrent: () => boolean;
+}
+
 async function sendDue(
   send: (photo: QueuedPhoto) => Promise<void>,
   now: Date,
-  all: boolean,
-  takenById: string | undefined,
+  { all, takenById, isCurrent }: SendOptions,
 ): Promise<void> {
   const due = (await allQueuedPhotos()).filter(
     (photo) =>
@@ -86,6 +93,8 @@ async function sendDue(
       (all || Date.parse(photo.nextAttemptAt) <= now.getTime()),
   );
   for (const photo of due) {
+    // A slow run outlives a sign-out: the next person's session must not carry these photos.
+    if (!isCurrent()) return;
     try {
       await send(photo);
       await removeQueuedPhoto(photo.clientId);
@@ -117,9 +126,13 @@ async function sendDue(
 export function flushPhotoQueue(
   send: (photo: QueuedPhoto) => Promise<void>,
   now = new Date(),
-  options: { now?: boolean; takenById?: string } = {},
+  options: { now?: boolean; takenById?: string; isCurrent?: () => boolean } = {},
 ): Promise<void> {
-  flushing ??= sendDue(send, now, options.now === true, options.takenById).finally(() => {
+  flushing ??= sendDue(send, now, {
+    all: options.now === true,
+    takenById: options.takenById,
+    isCurrent: options.isCurrent ?? (() => true),
+  }).finally(() => {
     flushing = null;
     notify('changed');
   });

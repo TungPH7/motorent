@@ -24,7 +24,11 @@ export function usePhotoQueueRunner(userId: string): void {
     };
     const flush = async (everyPhoto = false) => {
       window.clearTimeout(timer);
-      await flushPhotoQueue(send, new Date(), { now: everyPhoto, takenById: userId });
+      await flushPhotoQueue(send, new Date(), {
+        now: everyPhoto,
+        takenById: userId,
+        isCurrent: () => !stopped,
+      });
       if (stopped) return;
       const mine = (await allQueuedPhotos()).filter((photo) => isSentBy(photo, userId));
       const wait = nextAttemptIn(mine, new Date());

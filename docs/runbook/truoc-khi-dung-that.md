@@ -44,9 +44,11 @@ Bỏ qua bước này nếu Production chưa từng được dùng để thử.
    docker compose -p motorent -f compose.yaml up -d --wait api
    ```
 
-4. Xóa ảnh thử trong **AWS Console**, vì key của api chỉ được ghi và đọc, không được xóa:
-   - mở bucket ảnh riêng tư, bấm **Empty**;
-   - mở bucket ảnh công khai, xóa thư mục `bike-models/`.
+4. Xóa ảnh thử trong **AWS Console**, vì key của api chỉ được ghi và đọc, không được xóa. Tên hai bucket ảnh nằm trong `/opt/motorent/.env.production`: `S3_PRIVATE_BUCKET` và `S3_PUBLIC_BUCKET`.
+   - mở bucket `S3_PRIVATE_BUCKET`, bấm **Empty**;
+   - mở bucket `S3_PUBLIC_BUCKET`, xóa thư mục `bike-models/`.
+
+   **Không bao giờ bấm Empty trên bucket sao lưu** (`BACKUP_BUCKET` trong `/opt/motorent/.env.backup`). Nếu bucket ảnh riêng tư cũng là bucket sao lưu, thì không bấm Empty: chỉ xóa các thư mục ảnh, chừa thư mục `db/` (bản sao lưu vừa tạo ở bước 1 nằm ở đó).
 
 5. Kiểm tra: mở A2 thì thấy trang đăng nhập. Tài khoản cũ không còn đăng nhập được.
 
