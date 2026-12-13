@@ -4,6 +4,27 @@ import { expect, test } from './support/csp-test';
 import { TEST_HANDLES, TEST_PHONE } from './support/global-setup';
 import en from '../messages/en.json' with { type: 'json' };
 
+/**
+ * Waits until the page stops scrolling: WebKit on Linux animates a wheel scroll, so a second wheel
+ * sent at once would land mid-way and the two would add up.
+ */
+async function scrollSettled(page: Page) {
+  await page.evaluate(
+    () =>
+      new Promise<void>((resolve) => {
+        let last = -1;
+        let still = 0;
+        const tick = () => {
+          still = window.scrollY === last ? still + 1 : 0;
+          last = window.scrollY;
+          if (still >= 5) resolve();
+          else requestAnimationFrame(tick);
+        };
+        requestAnimationFrame(tick);
+      }),
+  );
+}
+
 const dock = (page: Page) => page.getByRole('complementary', { name: 'Contact us' });
 
 test('the Korean page shows WhatsApp and KakaoTalk up front', async ({ page }) => {
@@ -51,8 +72,10 @@ test('the buttons hide while scrolling down and come back on the way up', async 
   await expect(aside).toHaveAttribute('data-hidden', 'false');
   await page.mouse.move(180, 240);
   await page.mouse.wheel(0, 300);
+  await scrollSettled(page);
   await expect(aside).toHaveAttribute('data-hidden', 'true');
   await page.mouse.wheel(0, -100);
+  await scrollSettled(page);
   await expect(aside).toHaveAttribute('data-hidden', 'false');
 });
 
