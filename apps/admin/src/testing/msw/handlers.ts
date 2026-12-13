@@ -95,6 +95,7 @@ export function bikeModelFixture(overrides: Partial<BikeModel> = {}): BikeModel 
   return {
     id: 'model-1',
     name: 'Honda Lead',
+    slug: 'honda-lead',
     type: 'SCOOTER',
     licenseClass: 'A1',
     engineCc: 125,

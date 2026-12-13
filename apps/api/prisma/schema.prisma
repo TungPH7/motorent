@@ -131,6 +131,8 @@ model Location {
 model BikeModel {
   id              String       @id @default(cuid())
   name            String
+  /// The model's address on the public site.
+  slug            String       @unique
   type            VehicleType
   licenseClass    LicenseClass @map("license_class")
   engineCc        Int?         @map("engine_cc")

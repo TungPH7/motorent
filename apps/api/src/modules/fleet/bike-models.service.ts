@@ -4,11 +4,11 @@ import type {
   CreateBikeModelRequest,
   UpdateBikeModelRequest,
 } from '@motorent/contracts/fleet';
-import { inUse, notFound } from '../../common/errors/http-errors';
+import { inUse, isUniqueViolation, notFound } from '../../common/errors/http-errors';
 import { PrismaService } from '../../database/prisma.service';
 import { AuditService } from '../audit/audit.service';
 import { lockForRetire } from '../../database/reference-locks';
-import { toBikeModel } from './fleet.rules';
+import { slugTaken, toBikeModel } from './fleet.rules';
 
 @Injectable()
 export class BikeModelsService {
@@ -17,7 +17,16 @@ export class BikeModelsService {
     private readonly audit: AuditService,
   ) {}
 
-  create(actorId: string, input: CreateBikeModelRequest): Promise<BikeModel> {
+  async create(actorId: string, input: CreateBikeModelRequest): Promise<BikeModel> {
+    try {
+      return await this.insert(actorId, input);
+    } catch (error) {
+      if (isUniqueViolation(error)) throw slugTaken();
+      throw error;
+    }
+  }
+
+  private insert(actorId: string, input: CreateBikeModelRequest): Promise<BikeModel> {
     return this.prisma.$transaction(async (tx) => {
       const model = toBikeModel(await tx.bikeModel.create({ data: input }));
       await this.audit.record(tx, {
@@ -33,7 +42,16 @@ export class BikeModelsService {
   }
 
   /** Replaces the model; retiring it is refused while a vehicle in use belongs to it. */
-  update(actorId: string, id: string, input: UpdateBikeModelRequest): Promise<BikeModel> {
+  async update(actorId: string, id: string, input: UpdateBikeModelRequest): Promise<BikeModel> {
+    try {
+      return await this.replace(actorId, id, input);
+    } catch (error) {
+      if (isUniqueViolation(error)) throw slugTaken();
+      throw error;
+    }
+  }
+
+  private replace(actorId: string, id: string, input: UpdateBikeModelRequest): Promise<BikeModel> {
     return this.prisma.$transaction(async (tx) => {
       if (!(await lockForRetire(tx, 'bike_models', id))) throw notFound('No such bike model.');
       const current = await tx.bikeModel.findUniqueOrThrow({ where: { id } });

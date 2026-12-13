@@ -21,7 +21,7 @@ export function toRatePlan({ dayVnd, weekVnd, monthVnd, hourVnd }: PriceValues):
 
 /** The model form plus what its view derives as the user types: specs shown and the rate plan. */
 export function useBikeModelFormView(model: BikeModel | undefined) {
-  const { form, onSubmit, isSubmitting, changeType } = useBikeModelForm(model);
+  const { form, onSubmit, isSubmitting, changeType, followName } = useBikeModelForm(model);
   const [type, dayVnd, weekVnd, monthVnd, hourVnd] = useWatch({
     control: form.control,
     name: ['type', 'dayVnd', 'weekVnd', 'monthVnd', 'hourVnd'],
@@ -34,6 +34,7 @@ export function useBikeModelFormView(model: BikeModel | undefined) {
     form,
     onSubmit,
     isSubmitting,
+    followName,
     plan,
     specs: specsFor(type),
     changeType: (value: string) => {

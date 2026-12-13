@@ -14,7 +14,8 @@ import { useBikeModelFormView } from './use-bike-model-form-view';
 /** The cards of ADM-FLEET02: details, specs (by kind), prices, and the price preview. */
 export function BikeModelForm({ model }: { model: BikeModel | undefined }) {
   const t = useTranslations();
-  const { form, onSubmit, isSubmitting, changeType, specs, plan } = useBikeModelFormView(model);
+  const { form, onSubmit, isSubmitting, changeType, followName, specs, plan } =
+    useBikeModelFormView(model);
   const { errors } = form.formState;
   const unit = (key: 'cc' | 'watt' | 'km' | 'kmh' | 'liter' | 'mm' | 'kg') => t(`fields.${key}`);
   return (
@@ -25,7 +26,17 @@ export function BikeModelForm({ model }: { model: BikeModel | undefined }) {
             label={t('fleet.name')}
             autoComplete="off"
             error={errors.name?.message}
-            {...form.register('name')}
+            {...form.register('name', {
+              onChange: (event: { target: { value: string } }) => followName(event.target.value),
+            })}
+          />
+          <TextField
+            label={t('fleet.slug')}
+            hint={t('fleet.slugHint')}
+            autoComplete="off"
+            spellCheck={false}
+            error={errors.slug?.message}
+            {...form.register('slug')}
           />
           <SelectField
             label={t('fleet.type')}

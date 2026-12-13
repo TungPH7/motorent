@@ -82,6 +82,7 @@ describe('row mapping', () => {
     const row: BikeModelRow = {
       id: 'm1',
       name: 'Honda Lead',
+      slug: 'honda-lead',
       type: 'SCOOTER',
       licenseClass: 'A1',
       engineCc: 125,
