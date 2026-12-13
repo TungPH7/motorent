@@ -1,0 +1,52 @@
+import type { PublicBikeModel, PublicSite } from '@motorent/contracts/public-site';
+import { WEEKDAYS } from '@motorent/contracts/settings';
+
+/** The test env's API_URL (vitest.config.ts). */
+export const TEST_API = 'http://api.test';
+export const apiUrl = (path: string) => `${TEST_API}/api/v1/public${path}`;
+
+/** A shop as the public api answers it: made-up details. */
+export function siteFixture(overrides: Partial<PublicSite> = {}): PublicSite {
+  return {
+    shopName: 'Tiệm Thử Đà Nẵng',
+    shortName: 'Tiệm Thử',
+    phone: '+84 905 000 111',
+    address: '1 Bạch Đằng, Hải Châu, Đà Nẵng',
+    email: 'hello@example.com',
+    openingHours: WEEKDAYS.map((day) => ({
+      day,
+      closed: day === 'SUN',
+      opensAt: '07:30',
+      closesAt: '21:00',
+    })),
+    delivery: { freeDistanceMeters: 2_000, feePerKmVnd: 15_000 },
+    chatChannels: [],
+    wechatQrUrl: null,
+    rates: null,
+    ...overrides,
+  };
+}
+
+export function bikeModelFixture(overrides: Partial<PublicBikeModel> = {}): PublicBikeModel {
+  return {
+    slug: 'honda-lead',
+    name: 'Honda Lead',
+    type: 'SCOOTER',
+    licenseClass: 'A1',
+    engineCc: 125,
+    motorWatts: null,
+    topSpeedKmh: 90,
+    storageLiters: 37,
+    seatHeightMm: 760,
+    weightKg: 113,
+    rangeKm: null,
+    dayVnd: 150_000,
+    weekVnd: 900_000,
+    monthVnd: 2_500_000,
+    hourVnd: 30_000,
+    depositVnd: 2_000_000,
+    photos: [],
+    availability: { status: 'AVAILABLE_TODAY', availableFrom: null },
+    ...overrides,
+  };
+}
