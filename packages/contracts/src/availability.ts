@@ -25,12 +25,15 @@ export interface AvailabilityInput {
   now: Date;
 }
 
-/** The first instant from now that no interval covers; bookings back to back carry on. */
+/** A bike counts as free only for a whole rental day (24 hours, spec §6.3.2) before it is taken. */
+export const MIN_FREE_WINDOW_MS = 24 * 60 * 60 * 1000;
+
+/** The start of the first free stretch from now that lasts a rental day; shorter gaps are skipped. */
 function freeFrom(busy: readonly BusyInterval[], now: Date): number {
   const sorted = [...busy].sort((a, b) => a.from.getTime() - b.from.getTime());
   let at = now.getTime();
   for (const interval of sorted) {
-    if (interval.from.getTime() > at) break;
+    if (interval.from.getTime() - at >= MIN_FREE_WINDOW_MS) break;
     at = Math.max(at, interval.until.getTime());
   }
   return at;
@@ -38,7 +41,8 @@ function freeFrom(busy: readonly BusyInterval[], now: Date): number {
 
 /**
  * A model's status from its bikes' calendars: rentals (a late one until now), holds still held;
- * a bike in maintenance cannot be rented. Free before midnight tonight, shop time, is "today".
+ * a bike in maintenance cannot be rented. A bike free for a rental day from before midnight
+ * tonight, shop time, makes the model free "today".
  */
 export function modelAvailability({ vehicles, now }: AvailabilityInput): ModelAvailability {
   const rentable = vehicles.filter((vehicle) => vehicle.technicalStatus === 'AVAILABLE');

@@ -80,12 +80,25 @@ describe('modelAvailability', () => {
     expect(
       modelAvailability({ vehicles: [{ technicalStatus: 'AVAILABLE', busy: chained }], now }),
     ).toEqual({ status: 'BACK_ON', availableFrom: '2026-12-15' });
+    // Free from an hour from now for a whole rental day, then taken again.
     const gap = [
-      { from: hours(2), until: at('2026-12-16T05:00:00Z') },
+      { from: hours(26), until: at('2026-12-18T05:00:00Z') },
       { from: hours(-1), until: hours(1) },
     ];
     expect(
       modelAvailability({ vehicles: [{ technicalStatus: 'AVAILABLE', busy: gap }], now }).status,
     ).toBe('AVAILABLE_TODAY');
+  });
+
+  it('does not call a bike free today when it is taken again within a rental day', () => {
+    const busy = [
+      { from: hours(-1), until: hours(1) },
+      // Held from tonight: three free hours are no rental.
+      { from: hours(4), until: at('2026-12-16T05:00:00Z') },
+    ];
+    expect(modelAvailability({ vehicles: [{ technicalStatus: 'AVAILABLE', busy }], now })).toEqual({
+      status: 'BACK_ON',
+      availableFrom: '2026-12-16',
+    });
   });
 });

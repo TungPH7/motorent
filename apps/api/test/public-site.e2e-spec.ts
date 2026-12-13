@@ -1,0 +1,260 @@
+import type { NestExpressApplication } from '@nestjs/platform-express';
+import { CHAT_APPS, type ChatApp } from '@motorent/contracts/chat';
+import type {
+  PublicBikeModel,
+  PublicBikeModelList,
+  PublicSite,
+} from '@motorent/contracts/public-site';
+import { shopDateOf } from '@motorent/contracts/shop-time';
+import { randomUUID } from 'node:crypto';
+import request from 'supertest';
+import { PrismaService } from '../src/database/prisma.service';
+import { createTestApp, csrf, loginAgent } from './support/http';
+import { s3Env } from './support/s3mock';
+import { seedFleet, type SeededFleet } from './support/seed-fleet';
+import { seedUser } from './support/seed-user';
+
+const HOUR_MS = 3_600_000;
+const DAY_MS = 24 * HOUR_MS;
+/** No S3 is called: the site only builds public addresses from this base. */
+const S3_BASE = 'http://s3.test';
+
+const HANDLES: Partial<Record<ChatApp, string>> = {
+  WHATSAPP: '84905000000',
+  WECHAT: 'redride_dn',
+  LINE: 'shopline',
+};
+
+const MODEL = {
+  type: 'SCOOTER',
+  licenseClass: 'A1',
+  engineCc: 110,
+  dayVnd: 120_000,
+  weekVnd: 700_000,
+  monthVnd: 2_000_000,
+  hourVnd: 25_000,
+  depositVnd: 2_000_000,
+} as const;
+
+describe('Public site (e2e)', () => {
+  let app: NestExpressApplication;
+  let prisma: PrismaService;
+  let fleet: SeededFleet;
+  let leadSlug: string;
+  let returnAt: Date;
+
+  const site = () => request(app.getHttpServer());
+
+  async function modelWithVehicle(
+    slug: string,
+    options: { modelActive?: boolean; vehicleActive?: boolean; maintenance?: boolean } = {},
+  ) {
+    const model = await prisma.bikeModel.create({
+      data: { ...MODEL, name: slug, slug, isActive: options.modelActive ?? true },
+    });
+    const plate = `43D1-${Math.floor(Math.random() * 900 + 100)}.${slug.length}`;
+    const key = `${plate}${slug}`.replace(/[^A-Z0-9]/gi, '').toUpperCase();
+    const vehicle = await prisma.vehicle.create({
+      data: {
+        plate,
+        plateKey: key,
+        activePlateKey: options.vehicleActive === false ? null : key,
+        isActive: options.vehicleActive ?? true,
+        technicalStatus: options.maintenance ? 'IN_MAINTENANCE' : 'AVAILABLE',
+        bikeModelId: model.id,
+        locationId: fleet.locationId,
+        color: 'Đỏ',
+        purchasedOn: new Date('2026-11-02T00:00:00.000Z'),
+        purchaseCondition: 'NEW',
+        odometerKm: 10,
+      },
+    });
+    return { model, vehicle };
+  }
+
+  beforeAll(async () => {
+    Object.assign(process.env, s3Env(S3_BASE));
+    app = await createTestApp();
+    prisma = app.get(PrismaService);
+    const owner = await seedUser(prisma, {
+      username: 'chu',
+      password: 'owner-password-1',
+      role: 'OWNER',
+    });
+    await seedUser(prisma, { username: 'hoa', password: 'staff-password-1', role: 'STAFF' });
+    fleet = await seedFleet(prisma, ['43C1-500.01', '43C1-500.02']);
+    leadSlug = (await prisma.bikeModel.findUniqueOrThrow({ where: { id: fleet.bikeModelId } }))
+      .slug;
+    // The Lead: one bike rented out for a week from now, the other in the shop.
+    await prisma.vehicle.update({
+      where: { id: fleet.vehicleIds[1] },
+      data: { technicalStatus: 'IN_MAINTENANCE' },
+    });
+    await prisma.customer.update({
+      where: { id: fleet.customerId },
+      data: { documentType: 'PASSPORT', documentNumber: 'C7654321', documentKey: 'C7654321' },
+    });
+    const driverId = (
+      await prisma.driver.create({
+        data: { customerId: fleet.customerId, fullName: 'Jane Smith', licenseClass: 'NONE' },
+      })
+    ).id;
+    const staff = await loginAgent(app, 'hoa', 'staff-password-1');
+    const pickupAt = new Date(Date.now() + 60_000);
+    returnAt = new Date(pickupAt.getTime() + 7 * DAY_MS);
+    await staff
+      .post('/api/v1/contracts')
+      .set(csrf)
+      .send({
+        requestId: randomUUID(),
+        holdId: null,
+        paperNumber: 'P-0101',
+        customerId: fleet.customerId,
+        driverIds: [driverId],
+        vehicleId: fleet.vehicleIds[0],
+        pickupAt: pickupAt.toISOString(),
+        returnAt: returnAt.toISOString(),
+        delivery: null,
+        paperRentVnd: 900_000,
+        paperDeliveryFeeVnd: 0,
+        adjustmentReason: '',
+        deposit: { amountVnd: 0, method: 'CASH' },
+        payment: { rentVnd: 900_000, method: 'CASH', foreignCash: null },
+        itemsGiven: { helmets: 1, raincoats: 0, registrationCopy: false },
+        pickupOdometerKm: 200,
+        fuelPercent: 100,
+        unlicensedAcknowledged: true,
+        note: '',
+        acknowledgeConflicts: false,
+      })
+      .expect(201);
+
+    // The Evo: free now; a cancelled hold over now and a hold three days out change nothing.
+    const evo = await modelWithVehicle('public-evo');
+    for (const [from, until, status] of [
+      [-HOUR_MS, DAY_MS, 'CANCELLED'],
+      [3 * DAY_MS, 5 * DAY_MS, 'HELD'],
+    ] as const) {
+      await prisma.hold.create({
+        data: {
+          vehicleId: evo.vehicle.id,
+          customerId: fleet.customerId,
+          createdById: owner.id,
+          pickupAt: new Date(Date.now() + from),
+          returnAt: new Date(Date.now() + until),
+          status,
+        },
+      });
+    }
+    for (const hidden of [false, true]) {
+      await prisma.photo.create({
+        data: {
+          clientId: randomUUID(),
+          kind: 'BIKE_MODEL',
+          ownerType: 'BIKE_MODEL',
+          ownerId: evo.model.id,
+          storageKey: `bike-models/${evo.model.id}/${hidden ? 'hidden' : 'shown'}.jpg`,
+          receivedAt: new Date(),
+          uploadedById: owner.id,
+          hidden,
+        },
+      });
+    }
+    await modelWithVehicle('public-vision', { maintenance: true });
+    await modelWithVehicle('public-retired', { modelActive: false });
+    await modelWithVehicle('public-no-bike', { vehicleActive: false });
+
+    const ownerAgent = await loginAgent(app, 'chu', 'owner-password-1');
+    await ownerAgent
+      .put('/api/v1/settings/chat')
+      .set(csrf)
+      .send({
+        chatChannels: CHAT_APPS.map((app) => ({
+          app,
+          handle: HANDLES[app] ?? '',
+          enabled: app === 'WHATSAPP' || app === 'WECHAT',
+        })),
+        googleReviewUrl: 'https://g.page/r/fake/review',
+      })
+      .expect(200);
+    await prisma.photo.create({
+      data: {
+        clientId: randomUUID(),
+        kind: 'WECHAT_QR',
+        ownerType: 'SHOP',
+        ownerId: 'shop',
+        storageKey: 'shop/shop/qr.jpg',
+        receivedAt: new Date(),
+        uploadedById: owner.id,
+      },
+    });
+  }, 120_000);
+
+  afterAll(async () => {
+    await app.close();
+  });
+
+  it('tells a model free today, one back on a later date, and one in maintenance', async () => {
+    const { data } = (await site().get('/api/v1/public/bike-models').expect(200))
+      .body as PublicBikeModelList;
+    const bySlug = new Map(data.map((model) => [model.slug, model]));
+    expect(bySlug.get(leadSlug)?.availability).toEqual({
+      status: 'BACK_ON',
+      availableFrom: shopDateOf(returnAt),
+    });
+    expect(bySlug.get('public-evo')?.availability).toEqual({
+      status: 'AVAILABLE_TODAY',
+      availableFrom: null,
+    });
+    expect(bySlug.get('public-vision')?.availability).toEqual({
+      status: 'MAINTENANCE',
+      availableFrom: null,
+    });
+  });
+
+  it('lists only models in use with a bike in use, and nothing private', async () => {
+    const res = await site().get('/api/v1/public/bike-models').expect(200);
+    const { data } = res.body as PublicBikeModelList;
+    expect(data.map((model) => model.slug).sort()).toEqual(
+      [leadSlug, 'public-evo', 'public-vision'].sort(),
+    );
+    expect(data.find((model) => model.slug === 'public-evo')?.photos).toEqual([
+      { url: expect.stringMatching(/^http:\/\/s3\.test\/.+\/shown\.jpg$/) as unknown },
+    ]);
+    const text = res.text;
+    for (const secret of ['43C1', '500.01', 'Jane', 'P-0101', 'hidden.jpg', 'contracts/']) {
+      expect(text).not.toContain(secret);
+    }
+    for (const id of [...fleet.vehicleIds, fleet.bikeModelId, fleet.customerId]) {
+      expect(text).not.toContain(id);
+    }
+  });
+
+  it('answers 404 for an unknown slug', async () => {
+    const one = (await site().get('/api/v1/public/bike-models/public-evo').expect(200))
+      .body as PublicBikeModel;
+    expect(one).toMatchObject({ slug: 'public-evo', dayVnd: 120_000 });
+    for (const slug of ['nope', 'public-retired', 'Not%20A%20Slug', 'x'.repeat(300)]) {
+      const res = await site().get(`/api/v1/public/bike-models/${slug}`).expect(404);
+      expect((res.body as { code: string }).code).toBe('NOT_FOUND');
+    }
+  });
+
+  it('shows only the chat channels switched on, with the WeChat QR', async () => {
+    const body = (await site().get('/api/v1/public/site').expect(200)).body as PublicSite;
+    expect(body.chatChannels).toEqual([
+      { app: 'WHATSAPP', handle: '84905000000' },
+      { app: 'WECHAT', handle: 'redride_dn' },
+    ]);
+    expect(body.wechatQrUrl).toMatch(/^http:\/\/s3\.test\/.+\/shop\/shop\/qr\.jpg$/);
+    expect(body.delivery).toEqual({ freeDistanceMeters: 2_000, feePerKmVnd: 15_000 });
+    expect(body).not.toHaveProperty('googleReviewUrl');
+  });
+
+  it('sends a short public cache header', async () => {
+    for (const path of ['/site', '/bike-models', '/bike-models/public-evo']) {
+      const res = await site().get(`/api/v1/public${path}`).expect(200);
+      expect(res.headers['cache-control']).toBe('public, max-age=30');
+    }
+  });
+});
