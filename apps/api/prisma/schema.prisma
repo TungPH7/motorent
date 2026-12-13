@@ -485,25 +485,33 @@ model Payment {
   receivedById    String          @map("received_by_id")
   receivedBy      User            @relation(fields: [receivedById], references: [id], onDelete: Restrict)
   receivedAt      DateTime        @default(now()) @map("received_at")
+  /// The cash closing that counted this payment; null while it waits in its taker's drawer.
+  cashClosingId   String?         @map("cash_closing_id")
+  cashClosing     CashClosing?    @relation("ClosingPayments", fields: [cashClosingId], references: [id], onDelete: Restrict)
 
   @@index([contractId])
   @@index([receivedAt])
+  @@index([receivedById, cashClosingId])
   @@map("payments")
 }
 
 /// The deposit, kept apart from revenue (§6.3.1). Plan 5 adds refunds and deductions.
 model DepositMovement {
-  id         String              @id @default(cuid())
-  contractId String              @map("contract_id")
-  contract   Contract            @relation(fields: [contractId], references: [id], onDelete: Restrict)
-  kind       DepositMovementKind
-  amountVnd  Int                 @map("amount_vnd")
-  method     PaymentMethod
-  byId       String              @map("by_id")
-  by         User                @relation(fields: [byId], references: [id], onDelete: Restrict)
-  at         DateTime            @default(now())
+  id            String              @id @default(cuid())
+  contractId    String              @map("contract_id")
+  contract      Contract            @relation(fields: [contractId], references: [id], onDelete: Restrict)
+  kind          DepositMovementKind
+  amountVnd     Int                 @map("amount_vnd")
+  method        PaymentMethod
+  byId          String              @map("by_id")
+  by            User                @relation(fields: [byId], references: [id], onDelete: Restrict)
+  at            DateTime            @default(now())
+  /// The cash closing that counted this movement; null while it waits in its taker's drawer.
+  cashClosingId String?             @map("cash_closing_id")
+  cashClosing   CashClosing?        @relation("ClosingDeposits", fields: [cashClosingId], references: [id], onDelete: Restrict)
 
   @@index([contractId])
+  @@index([byId, cashClosingId])
   @@map("deposit_movements")
 }
 
@@ -665,6 +673,10 @@ model CashClosing {
   confirmedById        String?   @map("confirmed_by_id")
   confirmedBy          User?     @relation("CashClosingConfirmer", fields: [confirmedById], references: [id], onDelete: Restrict)
   confirmedAt          DateTime? @map("confirmed_at")
+
+  /// The rows this closing counted (plan 7): a row saved late goes into the next closing.
+  payments Payment[]         @relation("ClosingPayments")
+  deposits DepositMovement[] @relation("ClosingDeposits")
 
   @@index([userId, untilAt])
   @@index([confirmedAt])

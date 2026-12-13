@@ -38,7 +38,13 @@ export function ClosingForm({
         error={form.errors.note}
         autoComplete="off"
       />
-      <Button variant="accent" type="submit" loading={form.isSubmitting}>
+      {form.nothingToClose && <p className={styles.muted}>{t('nothingToClose')}</p>}
+      <Button
+        variant="accent"
+        type="submit"
+        loading={form.isSubmitting}
+        disabled={form.nothingToClose}
+      >
         {t('close')}
       </Button>
     </form>

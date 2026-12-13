@@ -96,6 +96,25 @@ describe('CashPage', () => {
     expect(within(drawer).getByText(/500\.000 đ/)).toBeInTheDocument();
   });
 
+  it('turns the close button off when there is no cash to close', async () => {
+    mswServer.use(signedInAs(staffUser));
+    serve([], {
+      ...PERIOD,
+      figures: {
+        cashPaymentsVnd: 0,
+        depositsReceivedVnd: 0,
+        depositsRefundedVnd: 0,
+        expectedVnd: 0,
+        foreignCash: [],
+      },
+      payments: [],
+      deposits: [],
+    });
+    renderWithProviders(<CashPage />);
+    expect(await screen.findByText(label('nothingToClose'))).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: label('close') })).toBeDisabled();
+  });
+
   it('asks for a note when the count differs, then closes once', async () => {
     mswServer.use(signedInAs(staffUser));
     serve();

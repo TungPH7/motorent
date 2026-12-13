@@ -150,6 +150,17 @@ export class CashClosingsService {
           message: 'The drawer moved since it was read.',
         });
       }
+      const nothingMoved =
+        period.payments.length === 0 &&
+        period.deposits.length === 0 &&
+        input.countedVnd === 0 &&
+        input.receivedFromOwnerVnd === 0;
+      if (nothingMoved) {
+        throw new UnprocessableEntityException({
+          code: ERROR_CODES.CASH_NOTHING_TO_CLOSE,
+          message: 'No cash moved and none was counted: there is nothing to close.',
+        });
+      }
       const heldVnd = input.expectedVnd + input.receivedFromOwnerVnd;
       if (closingNeedsNote(heldVnd, input.countedVnd, input.note)) {
         throw new UnprocessableEntityException({
@@ -177,6 +188,7 @@ export class CashClosingsService {
         },
         include: CLOSING_INCLUDE,
       });
+      await this.stamp(tx, row.id, period);
       const closing = toClosing(row);
       await this.audit.record(tx, {
         actorId: actor.id,
@@ -220,8 +232,39 @@ export class CashClosingsService {
   }
 
   /**
-   * A person's cash after their last closing, up to `until`: cash payments, and cash deposits
-   * taken or given back. A deposit kept for charges never leaves the drawer, so it is not listed.
+   * Marks the rows a closing counted as its own. Under the person's lock no other closing takes
+   * them; a row that is gone or taken all the same means the drawer moved, and nothing is saved.
+   */
+  private async stamp(
+    tx: Prisma.TransactionClient,
+    cashClosingId: string,
+    period: CashPeriod,
+  ): Promise<void> {
+    const paymentIds = period.payments.map((payment) => payment.id);
+    const depositIds = period.deposits.map((deposit) => deposit.id);
+    const [payments, deposits] = await Promise.all([
+      tx.payment.updateMany({
+        where: { id: { in: paymentIds }, cashClosingId: null },
+        data: { cashClosingId },
+      }),
+      tx.depositMovement.updateMany({
+        where: { id: { in: depositIds }, cashClosingId: null },
+        data: { cashClosingId },
+      }),
+    ]);
+    if (payments.count !== paymentIds.length || deposits.count !== depositIds.length) {
+      throw new ConflictException({
+        code: ERROR_CODES.CASH_CHANGED,
+        message: 'The drawer moved since it was read.',
+      });
+    }
+  }
+
+  /**
+   * A person's cash not yet in a closing, up to `until`: cash payments, and cash deposits taken or
+   * given back. A deposit kept for charges never leaves the drawer, so it is not listed. A row saved
+   * late (its time before the last closing, its commit after that closing read) is still here.
+   * `from` is the last closing's end, for display.
    */
   async openPeriod(db: Prisma.TransactionClient, userId: string, until: Date): Promise<CashPeriod> {
     const user = await db.user.findUnique({
@@ -235,15 +278,25 @@ export class CashClosingsService {
       select: { untilAt: true },
     });
     const from = last?.untilAt ?? null;
-    const window = { ...(from === null ? {} : { gt: from }), lte: until };
     const [payments, deposits] = await Promise.all([
       db.payment.findMany({
-        where: { receivedById: userId, method: 'CASH', receivedAt: window },
+        where: {
+          receivedById: userId,
+          method: 'CASH',
+          cashClosingId: null,
+          receivedAt: { lte: until },
+        },
         include: { contract: CONTRACT_REF },
         orderBy: [{ receivedAt: 'asc' }, { id: 'asc' }],
       }),
       db.depositMovement.findMany({
-        where: { byId: userId, method: 'CASH', kind: { in: ['RECEIVED', 'REFUNDED'] }, at: window },
+        where: {
+          byId: userId,
+          method: 'CASH',
+          kind: { in: ['RECEIVED', 'REFUNDED'] },
+          cashClosingId: null,
+          at: { lte: until },
+        },
         include: { contract: CONTRACT_REF },
         orderBy: [{ at: 'asc' }, { id: 'asc' }],
       }),

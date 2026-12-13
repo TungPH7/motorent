@@ -74,6 +74,12 @@ export function useClosingForm(period: CashPeriod, userId: string | undefined) {
     setNote,
     errors,
     differs: counted !== null && counted !== heldVnd,
+    // As the api: no cash moved, none counted and none handed over leaves nothing to close.
+    nothingToClose:
+      period.payments.length === 0 &&
+      period.deposits.length === 0 &&
+      (counted ?? 0) === 0 &&
+      (fromOwner ?? 0) === 0,
     onSubmit: (event: FormEvent<HTMLFormElement>) => void onSubmit(event),
     isSubmitting: mutation.isPending,
   };
