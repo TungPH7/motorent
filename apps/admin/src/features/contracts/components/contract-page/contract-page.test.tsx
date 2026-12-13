@@ -104,6 +104,14 @@ function renderPage() {
 }
 
 describe('ContractPage', () => {
+  it('says Mức pin for an electric bike', async () => {
+    const base = contractFixture();
+    serve(undefined, { ...base, vehicle: { ...base.vehicle, type: 'ELECTRIC' } });
+    renderPage();
+    expect(await screen.findByText(translateVi('contracts.battery'))).toBeInTheDocument();
+    expect(screen.queryByText(translateVi('contracts.fuel'))).toBeNull();
+  });
+
   it('shows the money: listed and paper amounts, the discount with its reason, what was taken', async () => {
     serve();
     renderPage();

@@ -25,6 +25,7 @@ import { useEffect, useState } from 'react';
 import { useForm, useWatch, type UseFormReturn } from 'react-hook-form';
 import { useNavigate } from 'react-router';
 import { z } from 'zod';
+import { energyLabelKey } from '~/lib/rental/energy-label';
 import { useToast } from '~/components/ui/toast/use-toast';
 import { useDynamicTranslations } from '~/i18n/use-dynamic-translations';
 import { applyServerErrors } from '~/lib/forms/apply-server-errors';
@@ -361,7 +362,7 @@ export function useReturnForm(
     differs,
     short,
     locationId: vehicle?.locationId ?? null,
-    electric: model?.type === 'ELECTRIC',
+    energyLabelKey: energyLabelKey(model?.type),
     feeTable: feeTable.filter((item) => item.isActive),
     onSubmit,
     isSubmitting: mutation.isPending,

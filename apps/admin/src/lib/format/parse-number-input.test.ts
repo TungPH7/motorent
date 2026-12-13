@@ -26,4 +26,10 @@ describe('parseNumberInput', () => {
     expect(parseNumberInput('3,45', 2).value).toBe(3.45);
     expect(parseNumberInput('9'.repeat(20), 0).integer).toHaveLength(15);
   });
+
+  it('drops a stray mark typed after the decimals', () => {
+    expect(parseNumberInput('3,4,', 1).value).toBe(3.4);
+    expect(parseNumberInput('3,4.', 1).value).toBe(3.4);
+    expect(parseNumberInput('1.234,', 1)).toEqual({ integer: '1234', fraction: '', value: 1234 });
+  });
 });

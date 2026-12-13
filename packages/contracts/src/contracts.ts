@@ -1,7 +1,13 @@
 import { z } from 'zod';
 import { documentTypeSchema } from './customers.js';
 import { calendarDateSchema, timestampSchema } from './dates.js';
-import { LICENSE_CLASSES, SPEC_LIMITS, licenseClassSchema, type LicenseClass } from './fleet.js';
+import {
+  LICENSE_CLASSES,
+  SPEC_LIMITS,
+  licenseClassSchema,
+  vehicleTypeSchema,
+  type LicenseClass,
+} from './fleet.js';
 import { checkTimes, deliveryInputSchema, deliverySchema, holdDurationMinutes } from './holds.js';
 import { entityIdSchema, personRefSchema } from './ids.js';
 import { MAX_VND, roundToThousand, vndSchema } from './money.js';
@@ -549,6 +555,8 @@ export const contractSchema = z.object({
     bikeModelId: entityIdSchema,
     bikeModelName: z.string(),
     licenseClass: licenseClassSchema,
+    /** Electric or not: A2 says "Mức pin" or "Mức xăng". */
+    type: vehicleTypeSchema,
   }),
   pickupAt: timestampSchema,
   returnAt: timestampSchema,

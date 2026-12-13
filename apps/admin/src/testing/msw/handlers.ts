@@ -220,6 +220,7 @@ export function contractFixture(overrides: Partial<Contract> = {}): Contract {
       bikeModelId: 'model-1',
       bikeModelName: 'Honda Lead',
       licenseClass: 'A1',
+      type: 'SCOOTER',
     },
     pickupAt: '2026-12-21T01:00:00.000Z',
     returnAt: '2026-12-24T01:00:00.000Z',

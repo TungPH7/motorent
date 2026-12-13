@@ -27,7 +27,7 @@ export const CONTRACT_INCLUDE = {
       id: true,
       plate: true,
       bikeModelId: true,
-      bikeModel: { select: { name: true, licenseClass: true } },
+      bikeModel: { select: { name: true, licenseClass: true, type: true } },
     },
   },
   // Rows saved together share their time; the ids (cuid, made in order) keep the order they were saved.
@@ -101,6 +101,7 @@ export function toContract(
       bikeModelId: row.vehicle.bikeModelId,
       bikeModelName: row.vehicle.bikeModel.name,
       licenseClass: row.vehicle.bikeModel.licenseClass,
+      type: row.vehicle.bikeModel.type,
     },
     pickupAt: row.pickupAt.toISOString(),
     returnAt,

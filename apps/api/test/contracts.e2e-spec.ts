@@ -200,6 +200,15 @@ describe('Contracts (e2e)', () => {
     expect(deposits).toMatchObject([{ kind: 'RECEIVED', amountVnd: 2_000_000, method: 'CASH' }]);
   });
 
+  it('names the type of the bike, so A2 says fuel or battery', async () => {
+    const contract = (await create(contractOf(vehicle(1), 410, 413)).expect(201)).body as Contract;
+    const bike = await prisma.vehicle.findUniqueOrThrow({
+      where: { id: vehicle(1) },
+      include: { bikeModel: true },
+    });
+    expect(contract.vehicle.type).toBe(bike.bikeModel.type);
+  });
+
   it('asks for a reason when the paper differs from the listed price', async () => {
     const lower = {
       paperRentVnd: 400_000,
