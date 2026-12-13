@@ -9,8 +9,24 @@ describe('photoPath', () => {
     expect(photoPath(`${BASE}/shop/shop/qr.jpg`, `${BASE}/`)).toBe('/photos/shop/shop/qr.jpg');
   });
 
+  it("reads the api's photo URL when the site reaches the bucket at another address", () => {
+    // The local stack: the api names S3Mock as the browser sees it, the site by its service name.
+    expect(
+      photoPath(
+        'http://127.0.0.1:9090/motorent-public/bike-models/m1/p1.jpg',
+        'http://s3mock:9090/motorent-public',
+      ),
+    ).toBe('/photos/bike-models/m1/p1.jpg');
+  });
+
   it.each([
-    ['another origin', 'https://elsewhere.example/public/bike-models/m1/p1.jpg', BASE],
+    ['another bucket', 'https://bucket.s3.example/private/bike-models/m1/p1.jpg', BASE],
+    [
+      'a bucket path that only starts the same',
+      'https://bucket.s3.example/publicity/bike-models/a.jpg',
+      BASE,
+    ],
+    ['not a URL', 'bike-models/m1/p1.jpg', BASE],
     ['a private prefix', `${BASE}/contracts/c1/p1.jpg`, BASE],
     ['a parent segment', `${BASE}/bike-models/../contracts/p1.jpg`, BASE],
     ['an empty segment', `${BASE}/bike-models//p1.jpg`, BASE],

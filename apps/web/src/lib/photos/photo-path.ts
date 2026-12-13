@@ -16,12 +16,18 @@ export function publicPhotoUrl(publicBaseUrl: string, key: string): string {
   return `${publicBaseUrl.replace(/\/+$/, '')}/${key}`;
 }
 
-/** The key of a photo the api lists (`${S3_PUBLIC_BASE_URL}/<key>`) if the site may serve it. */
+/**
+ * The key of a photo the api lists (`<bucket address>/<key>`) if the site may serve it. Only the
+ * bucket's path is compared, not the origin: on the local stack the api names S3Mock as a browser
+ * reaches it and the site by its service name. The site always reads from its own base, and the
+ * key is checked, so another origin cannot send it elsewhere.
+ */
 export function publicPhotoKey(url: string, publicBaseUrl: string | undefined): string | null {
-  if (!publicBaseUrl) return null;
-  const base = publicPhotoUrl(publicBaseUrl, '');
-  if (!url.startsWith(base)) return null;
-  const key = url.slice(base.length);
+  if (!publicBaseUrl || !URL.canParse(url)) return null;
+  const bucketPath = `${new URL(publicBaseUrl).pathname.replace(/\/+$/, '')}/`;
+  const { pathname } = new URL(url);
+  if (!pathname.startsWith(bucketPath)) return null;
+  const key = pathname.slice(bucketPath.length);
   return isPublicPhotoKey(key) ? key : null;
 }
 
