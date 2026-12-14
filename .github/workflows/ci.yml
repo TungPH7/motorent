@@ -67,11 +67,12 @@ jobs:
       - name: Shellcheck
         run: shellcheck infra/scripts/*.sh infra/scripts/tests/*.sh
 
-      - name: Deploy script, compose and backup timer tests
+      - name: Deploy script, compose, backup timer and workflow tests
         run: |
           bash infra/scripts/tests/deploy.test.sh
           bash infra/scripts/tests/compose.test.sh
           bash infra/scripts/tests/backup-timer.test.sh
+          bash infra/scripts/tests/ci.test.sh
 
   images:
     name: Docker images
@@ -237,6 +238,8 @@ jobs:
         with:
           name: lighthouse-report
           path: apps/web/.lighthouseci
+          # A dot folder: without this the action skips every file and only warns.
+          include-hidden-files: true
           retention-days: 7
 
       - name: Stack logs
