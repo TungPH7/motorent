@@ -1,0 +1,5 @@
+# Root Caddyfile of the VPS's shared caddy container, at /etc/caddy-shared/Caddyfile on the VPS and mounted at
+# /etc/caddy/Caddyfile in the container (runbook vps-setup.md §6). The ai-orchestrator deployer keeps writing its own
+# file and reloading Caddy with this one, so its sites come first and Motorent's are added after; the kit is unchanged.
+import /etc/ao/caddy/Caddyfile
+import /etc/caddy-shared/sites.d/*.caddy

@@ -73,7 +73,7 @@ Chủ tiệm nhập trong A2 (spec §9, "dữ liệu thật của tiệm"):
 
 A2 và A3 đã có đăng nhập riêng (spec §6.2). Web (A1) vẫn giữ basic auth và `noindex` tới Phase 1b.
 
-1. Trong `/etc/ao/caddy/sites.d/motorent.caddy`, xóa khối `basic_auth { … }` của `motorent-admin.t2g.io.vn` và `motorent-api.t2g.io.vn`.
+1. Trong `/etc/caddy-shared/sites.d/motorent.caddy`, xóa khối `basic_auth { … }` của `motorent-admin.t2g.io.vn` và `motorent-api.t2g.io.vn`.
 2. Nạp lại Caddy:
 
    ```bash
