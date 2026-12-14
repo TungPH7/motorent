@@ -70,7 +70,7 @@ Từ lần triển khai thứ hai trở đi, `deploy.sh` tự cập nhật file 
 `remote-entry.sh` dùng một thư mục Docker config tạm cho mỗi lần triển khai. Kiểm tra `docker compose` vẫn chạy được trong điều kiện đó (plugin compose phải được cài cho cả máy, không chỉ trong `~/.docker`):
 
 ```bash
-sudo -u motorent env DOCKER_CONFIG="$(mktemp -d)" docker compose version
+sudo -u motorent bash -c 'DOCKER_CONFIG="$(mktemp -d)" docker compose version'   # mktemp as motorent, not root
 ```
 
 ## 3. Mạng `edge`
@@ -218,9 +218,9 @@ docker stats --no-stream
 
 Ghi kết quả vào bảng. Giới hạn bộ nhớ của Motorent cộng lại là 1600 MiB: postgres 512m, api 384m, migrate 384m (chỉ chạy lúc triển khai), admin 64m, web 256m. Trên máy dev, web dùng khoảng 70 MiB lúc rảnh.
 
-| Ngày | `free -m` (total / used / available) | Ghi chú |
-| ---- | ------------------------------------ | ------- |
-|      |                                      |         |
+| Ngày       | `free -m` (total / used / available) | Ghi chú                                                                                                                                   |
+| ---------- | ------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| 14/12/2026 | 3915 / 1628 / 2287 MiB               | Trước Motorent. Swap 4 GiB (dùng 227 MiB). Đang chạy private-car-v1 (Development) và shop (Production, Development); 2 vCPU, ổ còn 14 GB. |
 
 ## 10. Lần triển khai đầu
 
@@ -308,7 +308,7 @@ Api nhận ảnh qua chính nó rồi ghi lên S3. Ảnh riêng tư chỉ mở �
 2. **Bucket công khai**, ví dụ `motorent-photos-public-<hậu tố>`:
    - Block Public Access: tắt hai ô về bucket policy (giữ hai ô về ACL);
    - Default encryption: SSE-S3;
-   - bucket policy cho mọi người đọc prefix `bike-models/`:
+   - bucket policy cho mọi người đọc prefix `bike-models/` (ảnh dòng xe) và `shop/` (mã QR WeChat của tiệm):
 
      ```json
      {
@@ -318,7 +318,10 @@ Api nhận ảnh qua chính nó rồi ghi lên S3. Ảnh riêng tư chỉ mở �
            "Effect": "Allow",
            "Principal": "*",
            "Action": "s3:GetObject",
-           "Resource": "arn:aws:s3:::<bucket công khai>/bike-models/*"
+           "Resource": [
+             "arn:aws:s3:::<bucket công khai>/bike-models/*",
+             "arn:aws:s3:::<bucket công khai>/shop/*"
+           ]
          }
        ]
      }
