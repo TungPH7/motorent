@@ -61,6 +61,8 @@ A1 có đủ các trang của Phase 1b ở 6 thứ tiếng, khai báo đầy đ�
 - gộp CSS vào HTML thì FCP mobile đạt, nhưng TBT mobile vượt mốc;
 - FCP sẽ đo lại bằng PageSpeed Insights trên production (HTTPS, HTTP/2) lúc ra mắt.
 
+**Chặn merge là quy tắc làm việc.** Nhánh `main` trên GitHub không có branch protection, nên bước Lighthouse đỏ không tự khóa nút merge. Chủ dự án quyết định ngày 14/12/2026 giữ cách làm hiện tại: chỉ merge khi mọi job của CI đều xanh.
+
 Đo ở máy ngày 13/12/2026 trên image Docker của web, với 40 dòng xe (cỡ dữ liệu của stack CI), trung vị 5 lượt. Lighthouse 13.8, `@lhci/cli` 0.17.0:
 
 | Trang               | Mobile: điểm          | FCP    | LCP     | TBT   | CLS | SI     | Desktop: điểm         | FCP    | LCP    | TBT | SI     |
@@ -80,7 +82,7 @@ Ghi chú khi đo:
 
 ## Độ mượt khi cuộn (§4.1)
 
-Đo ngày 13/12/2026 bằng Chromium (Playwright và CDP). Mỗi lần đo cuộn xuống rồi cuộn lên, ghi khoảng cách giữa các khung hình bằng `requestAnimationFrame`.
+Đo ngày 13/12/2026 bằng Chromium (Playwright và CDP). Cử chỉ cuộn là `Input.synthesizeScrollGesture` của CDP, cơ chế mà DevTools cũng dùng. Mỗi lần đo cuộn xuống rồi cuộn lên, ghi khoảng cách giữa các khung hình bằng `requestAnimationFrame`. Kế hoạch ghi đo bằng Chrome DevTools; ngày 14/12/2026 chủ dự án chấp nhận cách đo này thay cho Chrome thật.
 
 | Thiết bị                                                | Trang               | Khung đúng hạn (≤ 20 ms) | Khung chậm nhất | Trên 50 ms | Trên 100 ms |
 | ------------------------------------------------------- | ------------------- | ------------------------ | --------------- | ---------- | ----------- |
