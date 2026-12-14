@@ -1,0 +1,14 @@
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--size-card)), 1fr));
+  gap: var(--space-24);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* A card below the first screen is laid out as it nears it (the bike list can be long). */
+.grid > li {
+  content-visibility: auto;
+  contain-intrinsic-block-size: auto var(--size-card-placeholder);
+}

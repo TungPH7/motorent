@@ -1,1 +1,3 @@
 *.ttf
+# The one TTF that is built here and kept: the Open Graph images' font (scripts/build-fonts.py --og).
+!fonts/google-sans-flex-og.ttf

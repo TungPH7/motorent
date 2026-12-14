@@ -4,11 +4,9 @@ import { renderWithIntl } from '~/testing/render';
 import { siteFixture } from '~/testing/msw/public-api';
 import { SiteFooter } from './site-footer';
 
-vi.mock('~/i18n/navigation', () => ({
-  usePathname: () => '/',
-  getPathname: ({ locale, href }: { locale: string; href: string }) =>
-    `/${locale}${href === '/' ? '' : href}`,
-}));
+vi.mock('~/i18n/navigation', async () =>
+  (await import('~/testing/navigation-mock')).navigationMock(),
+);
 
 describe('SiteFooter', () => {
   it("shows the shop's contacts, hours and year from the api", () => {
@@ -23,6 +21,11 @@ describe('SiteFooter', () => {
     );
     expect(screen.getByText('Sunday').nextSibling).toHaveTextContent('Closed');
     expect(screen.getByText(/© 2026 Tiệm Thử/)).toBeInTheDocument();
+  });
+
+  it('links to the privacy policy', () => {
+    renderWithIntl(<SiteFooter site={siteFixture()} year={2026} />);
+    expect(screen.getByRole('link', { name: 'Privacy' })).toHaveAttribute('href', '/privacy');
   });
 
   it('leaves out what the shop has not set, headings included', () => {

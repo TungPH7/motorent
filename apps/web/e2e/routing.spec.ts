@@ -32,3 +32,14 @@ test('the language menu keeps the page and loads it in the chosen language', asy
   await expect(page.locator('html')).toHaveAttribute('lang', 'fr');
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Page introuvable');
 });
+
+test('a path the proxy skips still answers 404 with nosniff and no framing', async ({
+  request,
+}) => {
+  for (const path of ['/de/x.html', '/api/nope']) {
+    const response = await request.get(path);
+    expect(response.status()).toBe(404);
+    expect(response.headers()['x-content-type-options']).toBe('nosniff');
+    expect(response.headers()['x-frame-options']).toBe('DENY');
+  }
+});

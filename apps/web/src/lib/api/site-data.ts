@@ -5,16 +5,15 @@ import {
   type PublicBikeModel,
   type PublicSite,
 } from '@motorent/contracts/public-site';
-import { unstable_cache } from 'next/cache';
 import { LastGoodReader } from './last-good-reader';
 import { fetchPublic } from './public-api';
 
 /**
- * Seconds a cached answer is served before it is read again in the background: with the api's
- * own 15 s, a change saved in A2 is on the site within a minute (§6.4). It also keeps the site's
- * server well under the api's rate limit.
+ * How long an answer is served from memory. Older, the page reads the api again first, so a change
+ * saved in A2 is on the site within a minute (§6.4) however few visitors there are; it also keeps
+ * the site's server well under the api's rate limit.
  */
-export const REFRESH_SECONDS = 45;
+export const FRESH_FOR_MS = 45_000;
 /** After a failed read the api is left alone this long. */
 export const RETRY_AFTER_MS = 30_000;
 
@@ -35,22 +34,17 @@ export const SAFE_SITE: PublicSite = {
 const siteReader = new LastGoodReader<PublicSite>({
   label: 'public site',
   fallback: SAFE_SITE,
+  freshForMs: FRESH_FOR_MS,
   retryAfterMs: RETRY_AFTER_MS,
-  read: unstable_cache(() => fetchPublic('/site', publicSiteSchema), ['public-site'], {
-    revalidate: REFRESH_SECONDS,
-    tags: ['site'],
-  }),
+  read: () => fetchPublic('/site', publicSiteSchema),
 });
 
 const bikeModelsReader = new LastGoodReader<PublicBikeModel[]>({
   label: 'public bike models',
   fallback: [],
+  freshForMs: FRESH_FOR_MS,
   retryAfterMs: RETRY_AFTER_MS,
-  read: unstable_cache(
-    async () => (await fetchPublic('/bike-models', publicBikeModelListSchema)).data,
-    ['public-bike-models'],
-    { revalidate: REFRESH_SECONDS, tags: ['bike-models'] },
-  ),
+  read: async () => (await fetchPublic('/bike-models', publicBikeModelListSchema)).data,
 });
 
 /** The shop as the site shows it: the api's latest, or the last good, or SAFE_SITE. */

@@ -1,23 +1,28 @@
 export interface LastGoodReaderOptions<T> {
+  /** Names the source in warnings. */
+  label: string;
   /** One read of the source; throws when it cannot answer. */
   read: () => Promise<T>;
   /** What to show before any good answer. */
   fallback: T;
+  /** An answer this young is served from memory; an older one is read again first. */
+  freshForMs: number;
   /** After a failure the source is left alone this long, so an outage is not hammered. */
   retryAfterMs: number;
   now?: () => number;
   warn?: (message: string) => void;
-  /** Names the source in warnings. */
-  label: string;
 }
 
 /**
- * Answers with the source when it can, else with the last good answer it gave, else with the
- * fallback: a page never fails because the api does. Held per server process.
+ * The api's answer kept in this server process: served from memory while fresh, read again (and
+ * waited for) once older, shared by requests that arrive together. When the source fails, the last
+ * good answer, else the fallback: a page never fails because the api does.
  */
 export class LastGoodReader<T> {
   private lastGood: T | undefined;
+  private lastGoodAt = Number.NEGATIVE_INFINITY;
   private lastFailureAt = Number.NEGATIVE_INFINITY;
+  private inFlight: Promise<T> | undefined;
   private readonly now: () => number;
   private readonly warn: (message: string) => void;
 
@@ -26,11 +31,24 @@ export class LastGoodReader<T> {
     this.warn = options.warn ?? ((message) => console.warn(message));
   }
 
-  async get(): Promise<T> {
-    if (this.now() - this.lastFailureAt < this.options.retryAfterMs) return this.saved();
+  get(): Promise<T> {
+    const now = this.now();
+    if (this.lastGood !== undefined && now - this.lastGoodAt < this.options.freshForMs) {
+      return Promise.resolve(this.lastGood);
+    }
+    if (now - this.lastFailureAt < this.options.retryAfterMs) return Promise.resolve(this.saved());
+    this.inFlight ??= this.readOnce().finally(() => {
+      this.inFlight = undefined;
+    });
+    return this.inFlight;
+  }
+
+  private async readOnce(): Promise<T> {
     try {
-      this.lastGood = await this.options.read();
-      return this.lastGood;
+      const answer = await this.options.read();
+      this.lastGood = answer;
+      this.lastGoodAt = this.now();
+      return answer;
     } catch (error) {
       this.lastFailureAt = this.now();
       this.warn(

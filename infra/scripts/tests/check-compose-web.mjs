@@ -13,6 +13,9 @@ else {
     problems.push(`API_URL is ${web.environment?.API_URL}`);
   if (!web.environment?.SITE_URL) problems.push('no SITE_URL');
   if (!('SITE_INDEXING' in (web.environment ?? {}))) problems.push('no SITE_INDEXING');
+  if (!('S3_PUBLIC_BASE_URL' in (web.environment ?? {}))) problems.push('no S3_PUBLIC_BASE_URL');
+  if (!('INDEXNOW_KEY' in (web.environment ?? {}))) problems.push('no INDEXNOW_KEY');
+  if ('PHOTO_ORIGINS' in (web.environment ?? {})) problems.push('PHOTO_ORIGINS is not used by web');
   if (!web.networks?.edge?.aliases?.includes('motorent-web'))
     problems.push('no motorent-web alias on edge');
   if (web.env_file) problems.push('env_file would hand it the database password');

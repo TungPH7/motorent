@@ -3,14 +3,15 @@
 import { useTranslations } from 'next-intl';
 import { LanguageLinks } from './language-links';
 import styles from './language-picker.module.css';
-import { useLanguageLinks } from './use-language-picker';
+import { useDismissibleMenu, useLanguageLinks } from './use-language-picker';
 
 /** The header's language menu: a disclosure that needs no script to open. */
 export function LanguagePicker() {
   const t = useTranslations('language');
   const { current } = useLanguageLinks();
+  const menuRef = useDismissibleMenu();
   return (
-    <details className={styles.picker}>
+    <details ref={menuRef} className={styles.picker}>
       <summary className={styles.summary} aria-label={t('choose')}>
         <svg className={styles.globe} viewBox="0 0 24 24" aria-hidden="true" focusable="false">
           <circle cx="12" cy="12" r="9" />

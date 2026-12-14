@@ -117,22 +117,37 @@ describe('ChatDock', () => {
   });
 
   it('opens the WeChat sheet with the id, and the QR when there is one', async () => {
-    const { user, unmount } = await renderDock(site({ wechatQrUrl: 'https://cdn.test/qr.png' }), {
-      locale: 'zh',
-    });
+    const { user, unmount } = await renderDock(
+      site({ wechatQrUrl: 'https://photos.test/public/shop/shop/qr.jpg' }),
+      {
+        locale: 'zh',
+      },
+    );
     await user.click(screen.getByRole('button', { name: '微信' }));
     const sheet = screen.getByRole('dialog');
     expect(sheet).toHaveTextContent(HANDLES.WECHAT);
     // Outside the dock, so the dock hiding on scroll never takes the sheet's taps away.
     expect(screen.getByRole('complementary')).not.toContainElement(sheet);
-    expect(within(sheet).getByRole('img')).toHaveAttribute(
-      'src',
-      expect.stringContaining('qr.png'),
-    );
+    // Served by the site itself (/photos), as the CSP allows no outside image.
+    expect(within(sheet).getByRole('img')).toHaveAttribute('src', '/photos/shop/shop/qr.jpg');
     unmount();
     await renderDock(site(), { locale: 'zh' });
     await user.click(screen.getByRole('button', { name: '微信' }));
     expect(within(screen.getByRole('dialog')).queryByRole('img')).not.toBeInTheDocument();
+  });
+
+  it('names the bike in the ready message on a model page', async () => {
+    const element = await ChatDock({
+      site: site(),
+      shopName: 'x',
+      locale: 'en',
+      bikeName: 'Honda Lead',
+    });
+    renderWithIntl(<>{element}</>);
+    expect(screen.getByRole('link', { name: 'WhatsApp' })).toHaveAttribute(
+      'href',
+      chatLink('WHATSAPP', HANDLES.WHATSAPP, "Hello! I'd like to rent the Honda Lead."),
+    );
   });
 
   it("puts the ready message of the page's language in each link", async () => {

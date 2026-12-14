@@ -27,3 +27,15 @@ allowBuilds:
   sharp: true
   '@parcel/watcher': false
   '@swc/core': false
+
+# packageExtensions: dependencies a package uses without declaring them.
+# - @hookform/resolvers imports zod's types (zod/v4/core) but declares no zod, so it took whichever
+#   zod pnpm hoists. Lighthouse CI's chromium-bidi brings zod 4.6, whose types A2's zod 4.4 schemas
+#   do not match. As a peer it gets the zod of the app that uses it.
+packageExtensions:
+  '@hookform/resolvers':
+    peerDependencies:
+      zod: '*'
+    peerDependenciesMeta:
+      zod:
+        optional: true

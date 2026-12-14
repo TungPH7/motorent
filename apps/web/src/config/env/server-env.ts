@@ -1,5 +1,8 @@
 import { z } from 'zod';
 
+/** IndexNow's rule for a key (indexnow.org/documentation). */
+export const INDEXNOW_KEY_PATTERN = /^[A-Za-z0-9-]{8,128}$/;
+
 const serverEnvSchema = z.object({
   /** Where the server reaches the api (inside the stack: http://motorent-api:3000). */
   API_URL: z.url(),
@@ -10,12 +13,18 @@ const serverEnvSchema = z.object({
     .string()
     .optional()
     .transform((value) => value === 'true'),
-  /** Where photos load from (CSP img-src), space separated: the public bucket, as in A2. */
-  PHOTO_ORIGINS: z
+  /** The public photo bucket, as the api's S3_PUBLIC_BASE_URL; empty: the site shows no photos. */
+  S3_PUBLIC_BASE_URL: z
     .string()
     .optional()
-    .transform((value) => (value ?? '').split(/\s+/).filter(Boolean))
-    .pipe(z.array(z.url({ protocol: /^https?$/ }).transform((url) => new URL(url).origin))),
+    .transform((value) => value || undefined)
+    .pipe(z.url({ protocol: /^https?$/ }).optional()),
+  /** IndexNow's key (8–128 letters, digits or dashes), served as /<key>.txt; empty: none. */
+  INDEXNOW_KEY: z
+    .string()
+    .optional()
+    .transform((value) => value || undefined)
+    .pipe(z.string().regex(INDEXNOW_KEY_PATTERN).optional()),
 });
 
 export type ServerEnv = z.output<typeof serverEnvSchema>;

@@ -1,0 +1,37 @@
+/* On a phone the links take a second row under the shop's name; wider, they sit between. */
+.nav {
+  order: 3;
+  flex-basis: 100%;
+}
+
+.list {
+  display: flex;
+  gap: var(--space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.link {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: var(--size-hit);
+  padding-inline: var(--space-12);
+  border-radius: var(--radius-pill);
+  color: var(--color-ink);
+  font-weight: var(--weight-semibold);
+  text-decoration: none;
+}
+
+.link[aria-current='page'] {
+  background: var(--color-surface);
+  color: var(--color-brand-text);
+}
+
+@media (min-width: 48rem) {
+  .nav {
+    order: 0;
+    flex-basis: auto;
+    margin-inline-end: auto;
+  }
+}

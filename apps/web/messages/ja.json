@@ -5,14 +5,16 @@
     "homeLink": "{shop} ホーム"
   },
   "nav": {
-    "mainLabel": "メインメニュー"
+    "mainLabel": "メインメニュー",
+    "bikes": "バイク",
+    "prices": "料金",
+    "privacy": "プライバシー"
   },
   "theme": {
     "toDark": "ダークモードに切り替え",
     "toLight": "ライトモードに切り替え"
   },
   "language": {
-    "label": "言語",
     "choose": "言語を選択"
   },
   "chat": {
@@ -31,7 +33,8 @@
       "LINE": "LINE",
       "WECHAT": "WeChat",
       "ZALO": "Zalo"
-    }
+    },
+    "prefillBike": "こんにちは！{bike}をレンタルしたいです。"
   },
   "footer": {
     "contact": "連絡先",
@@ -45,7 +48,13 @@
   },
   "home": {
     "title": "ダナンのバイクレンタル",
-    "lead": "スクーターと電動バイクをホテルまでお届けします。"
+    "lead": "スクーターと電動バイクをホテルまでお届けします。",
+    "seeBikes": "バイクを見る",
+    "bikesHeading": "本日のバイク",
+    "fromPrice": "バイクは1日 {price} から",
+    "deliveryFree": "{km, number}km以内は配達無料",
+    "pricesHeading": "料金と配達",
+    "seePrices": "料金と配達のすべて"
   },
   "notFound": {
     "title": "ページが見つかりません",
@@ -56,5 +65,91 @@
     "title": "エラーが発生しました",
     "body": "しばらくしてからもう一度お試しください。",
     "retry": "再試行"
+  },
+  "bikes": {
+    "types": {
+      "ELECTRIC": "電動スクーター",
+      "SCOOTER": "スクーター",
+      "MANUAL": "マニュアルバイク"
+    },
+    "status": {
+      "availableToday": "本日ご利用可能",
+      "backOn": "貸出中、{date}から利用可能",
+      "maintenance": "整備中"
+    },
+    "fromPerDay": "1日 {price} から",
+    "summary": {
+      "sentence": "{name}：{kind}（{details}）",
+      "bare": "{name}：{kind}",
+      "engine": "排気量 {cc, number}cc",
+      "motor": "モーター {watts, number}W",
+      "topSpeed": "最高速度 {kmh, number}km/h",
+      "range": "航続距離 約{km, number}km",
+      "storage": "収納 {liters, number}L",
+      "seat": "シート高 {mm, number}mm"
+    },
+    "title": "バイク一覧",
+    "lead": "スクーターと電動バイク。本日の空き状況つき。",
+    "empty": "現在表示できるバイクはありません。メッセージをいただければ、お選びするお手伝いをします。",
+    "back": "すべてのバイク",
+    "photos": "写真",
+    "photoAlt": "{model}、写真 {n}/{count}",
+    "plansHeading": "料金",
+    "plans": {
+      "hour": "1時間",
+      "day": "1日",
+      "week": "1週間",
+      "month": "1か月"
+    },
+    "deposit": "デポジット",
+    "depositNone": "不要",
+    "specsHeading": "仕様",
+    "specs": {
+      "engine": "エンジン",
+      "motor": "モーター",
+      "topSpeed": "最高速度",
+      "range": "航続距離",
+      "storage": "収納",
+      "seat": "シート高",
+      "weight": "重量"
+    },
+    "specValues": {
+      "engine": "{value, number}cc",
+      "motor": "{value, number}W",
+      "topSpeed": "{value, number}km/h",
+      "range": "{value, number}km",
+      "storage": "{value, number}L",
+      "seat": "{value, number}mm",
+      "weight": "{value, number}kg"
+    }
+  },
+  "prices": {
+    "title": "料金",
+    "lead": "各バイクの1時間・1日・1週間・1か月の料金とデポジットです。",
+    "tableLabel": "料金表",
+    "caption": "バイクとプラン別のレンタル料金（ベトナムドン）",
+    "bike": "バイク",
+    "notOffered": "提供なし",
+    "deliveryHeading": "配達",
+    "delivery": "ホテルへの配達は{freeKm, number}km以内なら無料です。それを超える距離は1kmごとに{perKm}で、km単位で四捨五入します。",
+    "deliveryAlwaysFree": "ホテルへの配達は無料です。",
+    "deliveryPaid": "配達料は1kmごとに{perKm}で、km単位で四捨五入します。",
+    "lateHeading": "返却の遅れ",
+    "late": "1時間未満の遅れは無料です。それ以降は、始まった1時間ごとにバイクの時間料金がかかり、1日の遅れはご利用プランの1日分を超えません。"
+  },
+  "privacy": {
+    "title": "プライバシー",
+    "lead": "このサイトは{shop}が運営しています。このページでは、サイトがお客様の情報をどう扱うかを説明します。",
+    "collectHeading": "このサイトが集める情報",
+    "collect": "お客様が誰かを特定する情報は集めません。アカウント、入力フォーム、追跡や広告のCookieはありません。",
+    "themeHeading": "ライトモードとダークモード",
+    "theme": "ライトモードまたはダークモードを選ぶと、ブラウザがお客様の端末に記憶します。私たちに送られることはありません。",
+    "logsHeading": "技術ログ",
+    "logs": "ほかのウェブサイトと同じく、サイトを安全に動かすため、サーバーは各リクエスト（アドレス、時刻、ページ）を記録します。この記録は短期間で自動的に削除されます。",
+    "chatHeading": "チャットアプリ",
+    "chat": "チャットボタンを押すと、選んだアプリ（WhatsApp、Messenger、KakaoTalk、LINE、WeChat、Zalo）が開きます。そこで送った内容はそのアプリのプライバシーポリシーに従って扱われ、メッセージとして私たちに届きます。",
+    "contactHeading": "お問い合わせ",
+    "contact": "お客様の情報についてのお問い合わせは、メールまたはお電話でどうぞ：",
+    "updated": "最終更新日：{date}"
   }
 }

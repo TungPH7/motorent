@@ -5,14 +5,16 @@
     "homeLink": "{shop} 首页"
   },
   "nav": {
-    "mainLabel": "主导航"
+    "mainLabel": "主导航",
+    "bikes": "车辆",
+    "prices": "价格",
+    "privacy": "隐私"
   },
   "theme": {
     "toDark": "切换到深色模式",
     "toLight": "切换到浅色模式"
   },
   "language": {
-    "label": "语言",
     "choose": "选择语言"
   },
   "chat": {
@@ -31,7 +33,8 @@
       "LINE": "LINE",
       "WECHAT": "微信",
       "ZALO": "Zalo"
-    }
+    },
+    "prefillBike": "您好！我想租 {bike}。"
   },
   "footer": {
     "contact": "联系方式",
@@ -45,7 +48,13 @@
   },
   "home": {
     "title": "岘港摩托车租赁",
-    "lead": "踏板车和电动摩托车，送车到酒店。"
+    "lead": "踏板车和电动摩托车，送车到酒店。",
+    "seeBikes": "查看车辆",
+    "bikesHeading": "今日车辆",
+    "fromPrice": "车辆每天 {price} 起",
+    "deliveryFree": "{km, number} 公里内免费送车",
+    "pricesHeading": "价格与送车",
+    "seePrices": "全部价格与送车说明"
   },
   "notFound": {
     "title": "找不到页面",
@@ -56,5 +65,91 @@
     "title": "出错了",
     "body": "请稍后再试。",
     "retry": "重试"
+  },
+  "bikes": {
+    "types": {
+      "ELECTRIC": "电动踏板车",
+      "SCOOTER": "踏板摩托车",
+      "MANUAL": "手动挡摩托车"
+    },
+    "status": {
+      "availableToday": "今天有车",
+      "backOn": "已租出，{date}起可租",
+      "maintenance": "保养中"
+    },
+    "fromPerDay": "每天 {price} 起",
+    "summary": {
+      "sentence": "{name}——{kind}：{details}。",
+      "bare": "{name}——{kind}。",
+      "engine": "{cc, number}cc 发动机",
+      "motor": "{watts, number}W 电机",
+      "topSpeed": "最高时速 {kmh, number} km/h",
+      "range": "续航约 {km, number} km",
+      "storage": "储物空间 {liters, number} L",
+      "seat": "座高 {mm, number} mm"
+    },
+    "title": "我们的车辆",
+    "lead": "踏板车和电动车，附今日可租状态。",
+    "empty": "目前没有可显示的车辆。给我们发消息，我们帮您挑选。",
+    "back": "全部车辆",
+    "photos": "照片",
+    "photoAlt": "{model}，第 {n} 张，共 {count} 张",
+    "plansHeading": "价格",
+    "plans": {
+      "hour": "按小时",
+      "day": "按天",
+      "week": "按周",
+      "month": "按月"
+    },
+    "deposit": "押金",
+    "depositNone": "无需",
+    "specsHeading": "参数",
+    "specs": {
+      "engine": "发动机",
+      "motor": "电机",
+      "topSpeed": "最高时速",
+      "range": "续航",
+      "storage": "储物空间",
+      "seat": "座高",
+      "weight": "重量"
+    },
+    "specValues": {
+      "engine": "{value, number} 毫升",
+      "motor": "{value, number} 瓦",
+      "topSpeed": "{value, number} 公里/小时",
+      "range": "{value, number} 公里",
+      "storage": "{value, number} 升",
+      "seat": "{value, number} 毫米",
+      "weight": "{value, number} 公斤"
+    }
+  },
+  "prices": {
+    "title": "价格",
+    "lead": "每辆车按小时、天、周或月的租金，以及押金。",
+    "tableLabel": "价格表",
+    "caption": "按车辆和套餐的租金（越南盾）",
+    "bike": "车辆",
+    "notOffered": "不提供",
+    "deliveryHeading": "送车",
+    "delivery": "{freeKm, number} 公里内免费送车到酒店。超出部分每公里 {perKm}，按四舍五入计到整公里。",
+    "deliveryAlwaysFree": "免费送车到酒店。",
+    "deliveryPaid": "送车费每公里 {perKm}，按四舍五入计到整公里。",
+    "lateHeading": "逾期还车",
+    "late": "逾期不到一小时免费。之后每开始一小时按该车的小时价收费，每逾期一天最多收取您所选套餐一天的费用。"
+  },
+  "privacy": {
+    "title": "隐私政策",
+    "lead": "本网站由 {shop} 运营。本页说明网站如何处理与您有关的信息。",
+    "collectHeading": "本网站收集的信息",
+    "collect": "不收集任何能识别您身份的信息：没有账户、没有表单，也没有跟踪或广告 Cookie。",
+    "themeHeading": "浅色或深色模式",
+    "theme": "如果您选择浅色或深色模式，浏览器会在您的设备上记住这一选择，不会发送给我们。",
+    "logsHeading": "技术日志",
+    "logs": "和所有网站一样，我们的服务器会记录每个请求（地址、时间、页面），以保障网站安全和正常运行。这些记录会在短时间后自动删除。",
+    "chatHeading": "聊天应用",
+    "chat": "点击聊天按钮后，会打开您选择的应用（WhatsApp、Messenger、KakaoTalk、LINE、微信或 Zalo）。您在其中发送的内容按该应用自己的隐私政策处理，并以消息形式发送给我们。",
+    "contactHeading": "问题",
+    "contact": "如需咨询您的信息，请写信或致电：",
+    "updated": "最后更新：{date}"
   }
 }

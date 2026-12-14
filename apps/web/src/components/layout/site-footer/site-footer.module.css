@@ -1,4 +1,8 @@
+/* Laid out only as it nears the screen: its language names would otherwise make the first layout
+   look up CJK system fonts for text no one sees yet. */
 .footer {
+  content-visibility: auto;
+  contain-intrinsic-block-size: auto var(--size-footer-placeholder);
   margin-block-start: var(--space-48);
   border-block-start: var(--border-width) solid var(--color-line);
   background: var(--color-surface);
@@ -46,7 +50,11 @@
   gap: var(--space-16);
 }
 
-.rights {
+.bottom {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--space-8) var(--space-24);
   max-inline-size: var(--size-content);
   margin-inline: auto;
   padding: var(--space-16);
@@ -54,4 +62,8 @@
   padding-block-end: calc(var(--space-16) + var(--size-chat) + env(safe-area-inset-bottom));
   color: var(--color-muted);
   font-size: var(--text-sm);
+}
+
+.bottomLink {
+  color: inherit;
 }

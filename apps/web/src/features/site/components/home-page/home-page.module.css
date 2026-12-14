@@ -1,0 +1,29 @@
+.hero {
+  display: grid;
+  align-items: center;
+  gap: var(--space-32);
+}
+
+.heroFrame {
+  position: relative;
+  aspect-ratio: var(--ratio-photo);
+  overflow: hidden;
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+}
+
+.photo {
+  object-fit: cover;
+}
+
+.section {
+  display: grid;
+  gap: var(--space-16);
+  margin-block-start: var(--space-48);
+}
+
+@media (min-width: 64rem) {
+  .hero {
+    grid-template-columns: 1fr 1fr;
+  }
+}

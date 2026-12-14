@@ -101,8 +101,9 @@ Hai file, owner `motorent`, chmod 600. Không bao giờ commit.
 - A1 (web công khai):
   - `SITE_URL=https://motorent.t2g.io.vn`: địa chỉ công khai của web, dùng cho link tuyệt đối. Thiếu hoặc sai thì container web dừng ngay khi khởi động, healthcheck hỏng, deploy quay về bản cũ;
   - `SITE_INDEXING=false`: chỉ đổi thành `true` khi ra mắt (§6.10). Trước đó mọi trang có `noindex` và `robots.txt` chặn hết;
+  - `INDEXNOW_KEY`: để trống tới khi ra mắt. Khi ra mắt, điền một khóa tự đặt (ví dụ `openssl rand -hex 16`); web trả khóa này ở `/<khóa>.txt` để Bing và các công cụ dùng IndexNow nhận trang mới (xem `apps/web/scripts/indexnow.mjs`);
   - `API_URL` không cần điền: `compose.yaml` đặt sẵn `http://motorent-api:3000`;
-  - `PHOTO_ORIGINS` dùng chung với A2 (mục 13): A1 chỉ tải ảnh từ các origin này.
+  - `S3_PUBLIC_BASE_URL` dùng chung với api (mục 13): A1 tự phục vụ ảnh qua `/photos`, nên trình duyệt không tải ảnh từ bucket.
 
 `/opt/motorent/.env.backup`, tạo từ `infra/env.backup.example`. Chỉ script sao lưu đọc file này. Khóa AWS nằm riêng để container api không nhận được nó.
 
@@ -305,3 +306,41 @@ Api nhận ảnh qua chính nó rồi ghi lên S3. Ảnh riêng tư chỉ mở �
 Kết quả đúng: trong A2, mở một hợp đồng, chụp ảnh đồng hồ km. Ảnh lên server và mở được. Mở link đó sau 5 phút thì S3 trả `AccessDenied`.
 
 Ước tính khoảng 1 GB ảnh mỗi năm (§6.8). Thời hạn lưu và cách xóa ảnh giấy tờ còn chờ luật sư (§9).
+
+## 14. Ngày ra mắt A1
+
+Chỉ làm khi đã đủ các điều kiện ra mắt ở §6.10 (xem [README của Phase 1b](../phases/phase-1b/README.md)).
+
+1. Trong `/opt/motorent/.env.production`:
+   - đặt `SITE_INDEXING=true`;
+   - điền `INDEXNOW_KEY` bằng một khóa tự đặt (`openssl rand -hex 16`).
+
+   Rồi khởi động lại web để nó đọc hai biến mới:
+
+   ```bash
+   cd /opt/motorent/current/infra
+   export ENV_FILE=/opt/motorent/.env.production IMAGE_TAG="$(cat /opt/motorent/current-tag)"
+   set -a; source "$ENV_FILE"; set +a
+   docker compose -p motorent -f compose.yaml up -d --wait web
+   ```
+
+2. Trong site `motorent.t2g.io.vn` của Caddy, bỏ khối `basic_auth` và dòng `X-Robots-Tag`, rồi reload Caddy như mục 6.
+3. Kiểm tra:
+   - `https://motorent.t2g.io.vn/robots.txt` có `Allow: /` và dòng `Sitemap:`;
+   - `/sitemap.xml` liệt kê các trang ở 6 thứ tiếng;
+   - `/<khóa>.txt` trả đúng khóa.
+4. Báo trang mới cho IndexNow (Bing, DuckDuckGo, Yahoo bản Mỹ, Naver…). Chạy từ máy có repo:
+
+   ```bash
+   cd apps/web
+   SITE_URL=https://motorent.t2g.io.vn INDEXNOW_KEY=<khóa> node scripts/indexnow.mjs --dry-run
+   SITE_URL=https://motorent.t2g.io.vn INDEXNOW_KEY=<khóa> node scripts/indexnow.mjs
+   ```
+
+   Chạy lại lệnh thứ hai sau mỗi lần thêm dòng xe hay thêm trang.
+
+5. Đăng ký và gửi sitemap (§6.6.6):
+   - [Google Search Console](https://search.google.com/search-console): thêm property cho tên miền, xác minh bằng bản ghi DNS, gửi `https://motorent.t2g.io.vn/sitemap.xml`;
+   - [Bing Webmaster Tools](https://www.bing.com/webmasters): nhập từ Search Console, hoặc xác minh bằng DNS, rồi gửi sitemap.
+6. Đo bằng [PageSpeed Insights](https://pagespeed.web.dev/) các trang `/en`, `/vi`, `/en/bikes`, một dòng xe, `/en/prices`, ở cả mobile và desktop. Ghi số vào F1b.04, nhất là FCP: CI chỉ cảnh báo chỉ số này (§4.1).
+7. Thử nút Messenger trên Page thật của tiệm: lời nhắn soạn sẵn (`m.me/<page>?text=`) có hiện không, hiện ở ô soạn tin hay thành tin nhắn của Page. Ghi kết quả vào F1b.04.

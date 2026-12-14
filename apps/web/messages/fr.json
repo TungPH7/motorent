@@ -5,14 +5,16 @@
     "homeLink": "{shop}, accueil"
   },
   "nav": {
-    "mainLabel": "Principal"
+    "mainLabel": "Principal",
+    "bikes": "Motos",
+    "prices": "Tarifs",
+    "privacy": "Confidentialité"
   },
   "theme": {
     "toDark": "Passer en mode sombre",
     "toLight": "Passer en mode clair"
   },
   "language": {
-    "label": "Langue",
     "choose": "Choisir une langue"
   },
   "chat": {
@@ -31,7 +33,8 @@
       "LINE": "LINE",
       "WECHAT": "WeChat",
       "ZALO": "Zalo"
-    }
+    },
+    "prefillBike": "Bonjour ! Je voudrais louer le {bike}."
   },
   "footer": {
     "contact": "Coordonnées",
@@ -45,7 +48,13 @@
   },
   "home": {
     "title": "Location de scooters à Da Nang",
-    "lead": "Scooters et motos électriques, livrés à votre hôtel."
+    "lead": "Scooters et motos électriques, livrés à votre hôtel.",
+    "seeBikes": "Voir les motos",
+    "bikesHeading": "Nos motos aujourd’hui",
+    "fromPrice": "Motos à partir de {price} par jour",
+    "deliveryFree": "Livraison gratuite dans un rayon de {km, number} km",
+    "pricesHeading": "Tarifs et livraison",
+    "seePrices": "Tous les tarifs et la livraison"
   },
   "notFound": {
     "title": "Page introuvable",
@@ -56,5 +65,91 @@
     "title": "Une erreur s'est produite",
     "body": "Veuillez réessayer dans un instant.",
     "retry": "Réessayer"
+  },
+  "bikes": {
+    "types": {
+      "ELECTRIC": "scooter électrique",
+      "SCOOTER": "scooter",
+      "MANUAL": "moto à vitesses manuelles"
+    },
+    "status": {
+      "availableToday": "Disponible aujourd’hui",
+      "backOn": "Loué, de nouveau libre le {date}",
+      "maintenance": "En entretien"
+    },
+    "fromPerDay": "À partir de {price} par jour",
+    "summary": {
+      "sentence": "{name} — {kind} : {details}.",
+      "bare": "{name} — {kind}.",
+      "engine": "moteur de {cc, number} cm³",
+      "motor": "moteur de {watts, number} W",
+      "topSpeed": "vitesse max. {kmh, number} km/h",
+      "range": "environ {km, number} km d’autonomie",
+      "storage": "coffre de {liters, number} L",
+      "seat": "hauteur de selle {mm, number} mm"
+    },
+    "title": "Nos motos",
+    "lead": "Scooters et motos électriques, avec leur disponibilité du jour.",
+    "empty": "Aucune moto à afficher pour le moment. Écrivez-nous, nous vous aiderons à choisir.",
+    "back": "Toutes les motos",
+    "photos": "Galerie photos",
+    "photoAlt": "{model}, photo {n} sur {count}",
+    "plansHeading": "Tarifs",
+    "plans": {
+      "hour": "À l’heure",
+      "day": "À la journée",
+      "week": "À la semaine",
+      "month": "Au mois"
+    },
+    "deposit": "Caution",
+    "depositNone": "Aucune",
+    "specsHeading": "Caractéristiques",
+    "specs": {
+      "engine": "Moteur",
+      "motor": "Moteur électrique",
+      "topSpeed": "Vitesse max.",
+      "range": "Autonomie",
+      "storage": "Coffre",
+      "seat": "Hauteur de selle",
+      "weight": "Poids"
+    },
+    "specValues": {
+      "engine": "{value, number} cm³",
+      "motor": "{value, number} W",
+      "topSpeed": "{value, number} km/h",
+      "range": "{value, number} km",
+      "storage": "{value, number} L",
+      "seat": "{value, number} mm",
+      "weight": "{value, number} kg"
+    }
+  },
+  "prices": {
+    "title": "Tarifs",
+    "lead": "Le prix de chaque moto à l’heure, à la journée, à la semaine ou au mois, et la caution.",
+    "tableLabel": "Tableau des tarifs",
+    "caption": "Tarifs de location par moto et par formule, en dongs vietnamiens",
+    "bike": "Moto",
+    "notOffered": "Non proposé",
+    "deliveryHeading": "Livraison",
+    "delivery": "La livraison à votre hôtel est gratuite dans un rayon de {freeKm, number} km. Au-delà, elle coûte {perKm} par km supplémentaire, arrondi au km le plus proche.",
+    "deliveryAlwaysFree": "La livraison à votre hôtel est gratuite.",
+    "deliveryPaid": "La livraison coûte {perKm} par km, arrondi au km le plus proche.",
+    "lateHeading": "Retour en retard",
+    "late": "Moins d’une heure de retard est gratuit. Ensuite, chaque heure commencée coûte le prix horaire de la moto, et un jour de retard ne coûte jamais plus d’une journée de votre formule."
+  },
+  "privacy": {
+    "title": "Confidentialité",
+    "lead": "{shop} gère ce site. Cette page explique ce que le site fait des informations vous concernant.",
+    "collectHeading": "Ce que ce site collecte",
+    "collect": "Rien qui permette de savoir qui vous êtes : pas de compte, pas de formulaire, pas de cookie de suivi ni de publicité.",
+    "themeHeading": "Clair ou sombre",
+    "theme": "Si vous choisissez le mode clair ou sombre, votre navigateur s’en souvient sur votre appareil. Ce choix ne nous est jamais envoyé.",
+    "logsHeading": "Journaux techniques",
+    "logs": "Comme tout site web, notre serveur note chaque requête (adresse, heure, page) pour garder le site sûr et en état de marche. Ces notes sont effacées automatiquement après peu de temps.",
+    "chatHeading": "Applications de messagerie",
+    "chat": "Quand vous touchez un bouton de messagerie, l’application choisie s’ouvre (WhatsApp, Messenger, KakaoTalk, LINE, WeChat ou Zalo). Ce que vous y envoyez est traité selon la politique de confidentialité de cette application et nous parvient sous forme de message.",
+    "contactHeading": "Vos questions",
+    "contact": "Pour toute question sur vos informations, écrivez-nous ou appelez-nous :",
+    "updated": "Dernière mise à jour : {date}"
   }
 }

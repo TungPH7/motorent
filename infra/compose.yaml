@@ -91,7 +91,9 @@ services:
       API_URL: http://motorent-api:3000
       SITE_URL: ${SITE_URL:-}
       SITE_INDEXING: ${SITE_INDEXING:-false}
-      PHOTO_ORIGINS: ${PHOTO_ORIGINS:-}
+      INDEXNOW_KEY: ${INDEXNOW_KEY:-}
+      # The public photo bucket, as the api's; the site serves its photos itself (/photos).
+      S3_PUBLIC_BASE_URL: ${S3_PUBLIC_BASE_URL:-}
     depends_on:
       api:
         condition: service_healthy

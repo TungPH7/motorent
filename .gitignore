@@ -4,6 +4,7 @@ build
 
 # Next.js (A1)
 .next/
+.lighthouseci/
 next-env.d.ts
 # copied from @motorent/brand at dev and build time
 apps/web/public/brand/

@@ -25,7 +25,6 @@ export default function proxy(request: NextRequest): NextResponse {
   const headers = securityHeaders({
     https: env.SITE_URL.startsWith('https:'),
     dev: process.env.NODE_ENV === 'development',
-    photoOrigins: env.PHOTO_ORIGINS,
   });
   for (const [name, value] of Object.entries(headers)) response.headers.set(name, value);
   return response;

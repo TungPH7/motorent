@@ -2,6 +2,7 @@ import { chatLink } from '@motorent/contracts/chat';
 import type { Page } from '@playwright/test';
 import { expect, test } from './support/csp-test';
 import { TEST_HANDLES, TEST_PHONE } from './support/global-setup';
+import { SEED_MODELS } from './support/seed';
 import en from '../messages/en.json' with { type: 'json' };
 
 /**
@@ -150,4 +151,16 @@ test('the WeChat sheet still closes after the page scrolls behind it', async ({ 
   );
   await sheet.getByRole('button', { name: '关闭' }).click();
   await expect(sheet).toBeHidden();
+});
+
+test("a model's page names the bike in the ready message", async ({ page }) => {
+  await page.goto(`/en/bikes/${SEED_MODELS.evo.slug}`);
+  await expect(dock(page).getByRole('link', { name: 'WhatsApp' })).toHaveAttribute(
+    'href',
+    chatLink(
+      'WHATSAPP',
+      '84905000111',
+      en.chat.prefillBike.replace('{bike}', SEED_MODELS.evo.name),
+    ) ?? '',
+  );
 });

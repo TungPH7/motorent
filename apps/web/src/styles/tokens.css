@@ -30,6 +30,10 @@
     --color-app-call: #e11d2e;
     --color-app-ink: #ffffff;
     --color-chat-ring: rgba(24, 24, 27, 0.16);
+    /* A model's status (§6.6.5): green has bikes today, orange is rented out; text, not colour
+       alone, says which. */
+    --color-status-available: #15803d;
+    --color-status-busy: #c2410c;
 
     /* Type: Google Sans Flex for Latin and Vietnamese; Korean, Japanese and Chinese use the device's
        fonts (base.css). The Vietnamese face comes first: it covers only Vietnamese letters, so the
@@ -74,6 +78,15 @@
     /* At least the sticky header's height: focused elements scroll clear of it. */
     --size-header: 4.5rem;
     --size-footer-column: 16rem;
+    --size-card: 17rem;
+    /* How tall a card and the footer are before they are first laid out (content-visibility). */
+    --size-card-placeholder: 26rem;
+    --size-footer-placeholder: 36rem;
+    --size-gallery: 32rem;
+    --size-facts: 32rem;
+    --size-prose: 44rem;
+    /* Every photo frame: fixed, so a photo arriving never moves the page (CLS 0). */
+    --ratio-photo: 4 / 3;
     --size-hit: 2.75rem;
     --size-icon: 1.25rem;
     --size-logo: 2.25rem;
@@ -122,5 +135,7 @@
     --color-line: #2b2b31;
     --color-shadow: rgba(0, 0, 0, 0.5);
     --color-chat-ring: rgba(244, 244, 245, 0.2);
+    --color-status-available: #4ade80;
+    --color-status-busy: #fb923c;
   }
 }

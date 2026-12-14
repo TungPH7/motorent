@@ -3,6 +3,8 @@ import { describe, expect, it, vi } from 'vitest';
 import { LastGoodReader } from './last-good-reader';
 
 const FALLBACK = { name: 'safe' };
+const FRESH_FOR_MS = 45_000;
+const RETRY_AFTER_MS = 30_000;
 
 function setup(answers: (() => Promise<{ name: string }>)[]) {
   let now = 0;
@@ -13,44 +15,61 @@ function setup(answers: (() => Promise<{ name: string }>)[]) {
   });
   const warn = vi.fn();
   const reader = new LastGoodReader({
+    label: 'site',
     read,
     fallback: FALLBACK,
-    retryAfterMs: 30_000,
+    freshForMs: FRESH_FOR_MS,
+    retryAfterMs: RETRY_AFTER_MS,
     now: () => now,
     warn,
-    label: 'site',
   });
   return { reader, read, warn, advance: (ms: number) => (now += ms) };
 }
 
+const ok = (name: string) => () => Promise.resolve({ name });
+const fail = (message: string) => () => Promise.reject(new Error(message));
+
 describe('LastGoodReader', () => {
-  it('keeps the last good answer when the api fails', async () => {
-    const { reader, warn, advance } = setup([
-      () => Promise.resolve({ name: 'good' }),
-      () => Promise.reject(new Error('503')),
-    ]);
-    await expect(reader.get()).resolves.toEqual({ name: 'good' });
-    advance(60_000);
+  it('answers from memory for 45 s without reading again', async () => {
+    const { reader, read, advance } = setup([ok('first')]);
+    await expect(reader.get()).resolves.toEqual({ name: 'first' });
+    advance(FRESH_FOR_MS - 1);
+    await expect(reader.get()).resolves.toEqual({ name: 'first' });
+    expect(read).toHaveBeenCalledTimes(1);
+  });
+
+  it('reads again once the answer is older than 45 s, and the page waits for it', async () => {
+    const { reader, read, advance } = setup([ok('first'), ok('second')]);
+    await reader.get();
+    advance(FRESH_FOR_MS);
+    await expect(reader.get()).resolves.toEqual({ name: 'second' });
+    expect(read).toHaveBeenCalledTimes(2);
+  });
+
+  it('shares one read between requests that arrive together', async () => {
+    let release: (value: { name: string }) => void = () => undefined;
+    const { reader, read } = setup([() => new Promise((resolve) => (release = resolve))]);
+    const both = Promise.all([reader.get(), reader.get()]);
+    release({ name: 'once' });
+    await expect(both).resolves.toEqual([{ name: 'once' }, { name: 'once' }]);
+    expect(read).toHaveBeenCalledTimes(1);
+  });
+
+  it('keeps the last good answer and leaves the api alone 30 s after a failure', async () => {
+    const { reader, read, warn, advance } = setup([ok('good'), fail('503'), ok('back')]);
+    await reader.get();
+    advance(FRESH_FOR_MS);
     await expect(reader.get()).resolves.toEqual({ name: 'good' });
     expect(warn).toHaveBeenCalledTimes(1);
-  });
-
-  it('falls back to a safe value before any good answer', async () => {
-    const { reader } = setup([() => Promise.reject(new Error('down'))]);
-    await expect(reader.get()).resolves.toBe(FALLBACK);
-  });
-
-  it('waits before asking a failing api again', async () => {
-    const { reader, read, advance } = setup([
-      () => Promise.reject(new Error('429')),
-      () => Promise.resolve({ name: 'back' }),
-    ]);
-    await reader.get();
-    advance(10_000);
-    await expect(reader.get()).resolves.toBe(FALLBACK);
-    expect(read).toHaveBeenCalledTimes(1);
-    advance(20_000);
-    await expect(reader.get()).resolves.toEqual({ name: 'back' });
+    advance(RETRY_AFTER_MS - 1);
+    await expect(reader.get()).resolves.toEqual({ name: 'good' });
     expect(read).toHaveBeenCalledTimes(2);
+    advance(1);
+    await expect(reader.get()).resolves.toEqual({ name: 'back' });
+  });
+
+  it('falls back to the safe value before any good answer', async () => {
+    const { reader } = setup([fail('down')]);
+    await expect(reader.get()).resolves.toBe(FALLBACK);
   });
 });

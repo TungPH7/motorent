@@ -24,10 +24,34 @@ function leaves(tree: MessageTree, prefix = ''): [string, string][] {
 const english = new Map(leaves(readMessages(defaultLocale)));
 
 /** Text that may stay as in English: the chat apps' names (brands), and "Email", a loanword. */
-const SAME_IN_EVERY_LANGUAGE = /^chat\.apps\.|^footer\.email$/;
+const SAME_IN_EVERY_LANGUAGE =
+  /^chat\.apps\.|^footer\.email$|^bikes\.summary\.(sentence|bare)$|^bikes\.types\.SCOOTER$|^bikes\.specValues\./;
 
 /** A value for every argument the messages use. */
-const SAMPLE_VALUES = { year: 2026, shop: 'Shop name', id: 'shop_id', app: 'App name' };
+const SAMPLE_VALUES = {
+  year: 2026,
+  shop: 'Shop name',
+  id: 'shop_id',
+  app: 'App name',
+  date: 'Friday, December 11',
+  price: '₫150,000',
+  name: 'Honda Lead',
+  kind: 'scooter',
+  details: '125 cc engine',
+  cc: 125,
+  watts: 2000,
+  kmh: 90,
+  km: 200,
+  liters: 37,
+  mm: 760,
+  model: 'Honda Lead',
+  n: 1,
+  count: 3,
+  value: 125,
+  bike: 'Honda Lead',
+  freeKm: 2,
+  perKm: '₫15,000',
+};
 
 describe.each(locales)('messages/%s.json', (locale) => {
   const strings = new Map(leaves(readMessages(locale)));

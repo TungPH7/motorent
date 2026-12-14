@@ -5,14 +5,16 @@
     "homeLink": "{shop} 홈"
   },
   "nav": {
-    "mainLabel": "주 메뉴"
+    "mainLabel": "주 메뉴",
+    "bikes": "오토바이",
+    "prices": "요금",
+    "privacy": "개인정보"
   },
   "theme": {
     "toDark": "다크 모드로 전환",
     "toLight": "라이트 모드로 전환"
   },
   "language": {
-    "label": "언어",
     "choose": "언어 선택"
   },
   "chat": {
@@ -31,7 +33,8 @@
       "LINE": "LINE",
       "WECHAT": "WeChat",
       "ZALO": "Zalo"
-    }
+    },
+    "prefillBike": "안녕하세요! {bike}를 빌리고 싶습니다."
   },
   "footer": {
     "contact": "연락처",
@@ -45,7 +48,13 @@
   },
   "home": {
     "title": "다낭 오토바이 렌트",
-    "lead": "스쿠터와 전기 오토바이, 호텔까지 배달해 드립니다."
+    "lead": "스쿠터와 전기 오토바이, 호텔까지 배달해 드립니다.",
+    "seeBikes": "오토바이 보기",
+    "bikesHeading": "오늘의 오토바이",
+    "fromPrice": "하루 {price}부터",
+    "deliveryFree": "{km, number}km 이내 무료 배달",
+    "pricesHeading": "요금과 배달",
+    "seePrices": "전체 요금과 배달 안내"
   },
   "notFound": {
     "title": "페이지를 찾을 수 없습니다",
@@ -56,5 +65,91 @@
     "title": "문제가 발생했습니다",
     "body": "잠시 후 다시 시도해 주세요.",
     "retry": "다시 시도"
+  },
+  "bikes": {
+    "types": {
+      "ELECTRIC": "전기 스쿠터",
+      "SCOOTER": "스쿠터",
+      "MANUAL": "수동 오토바이"
+    },
+    "status": {
+      "availableToday": "오늘 이용 가능",
+      "backOn": "대여 중, {date}부터 이용 가능",
+      "maintenance": "정비 중"
+    },
+    "fromPerDay": "하루 {price}부터",
+    "summary": {
+      "sentence": "{name} — {kind}: {details}.",
+      "bare": "{name} — {kind}.",
+      "engine": "{cc, number}cc 엔진",
+      "motor": "{watts, number}W 모터",
+      "topSpeed": "최고 속도 {kmh, number}km/h",
+      "range": "1회 충전 시 약 {km, number}km",
+      "storage": "수납공간 {liters, number}L",
+      "seat": "시트 높이 {mm, number}mm"
+    },
+    "title": "오토바이",
+    "lead": "스쿠터와 전기 오토바이, 오늘 이용 가능 여부와 함께.",
+    "empty": "지금은 보여 드릴 오토바이가 없습니다. 메시지를 보내 주시면 고르는 것을 도와드릴게요.",
+    "back": "전체 오토바이",
+    "photos": "사진",
+    "photoAlt": "{model}, 사진 {n}/{count}",
+    "plansHeading": "요금",
+    "plans": {
+      "hour": "1시간",
+      "day": "1일",
+      "week": "1주",
+      "month": "1개월"
+    },
+    "deposit": "보증금",
+    "depositNone": "없음",
+    "specsHeading": "사양",
+    "specs": {
+      "engine": "엔진",
+      "motor": "모터",
+      "topSpeed": "최고 속도",
+      "range": "주행 거리",
+      "storage": "수납공간",
+      "seat": "시트 높이",
+      "weight": "무게"
+    },
+    "specValues": {
+      "engine": "{value, number}cc",
+      "motor": "{value, number}W",
+      "topSpeed": "{value, number}km/h",
+      "range": "{value, number}km",
+      "storage": "{value, number}L",
+      "seat": "{value, number}mm",
+      "weight": "{value, number}kg"
+    }
+  },
+  "prices": {
+    "title": "요금",
+    "lead": "오토바이별 시간·일·주·월 요금과 보증금입니다.",
+    "tableLabel": "요금표",
+    "caption": "오토바이와 요금제별 대여 요금 (베트남 동)",
+    "bike": "오토바이",
+    "notOffered": "제공하지 않음",
+    "deliveryHeading": "배달",
+    "delivery": "호텔까지 {freeKm, number}km 이내 배달은 무료입니다. 그보다 멀면 초과 거리 1km당 {perKm}이며, km 단위로 반올림합니다.",
+    "deliveryAlwaysFree": "호텔까지 배달은 무료입니다.",
+    "deliveryPaid": "배달비는 1km당 {perKm}이며, km 단위로 반올림합니다.",
+    "lateHeading": "늦은 반납",
+    "late": "1시간 미만의 지연은 무료입니다. 그 이후에는 시작된 시간마다 시간당 요금이 붙고, 하루 지연 요금은 이용 중인 요금제의 하루 요금을 넘지 않습니다."
+  },
+  "privacy": {
+    "title": "개인정보 처리방침",
+    "lead": "{shop}이(가) 이 사이트를 운영합니다. 이 페이지는 사이트가 여러분의 정보를 어떻게 다루는지 설명합니다.",
+    "collectHeading": "이 사이트가 수집하는 정보",
+    "collect": "여러분이 누구인지 알 수 있는 정보는 수집하지 않습니다. 계정, 입력 양식, 추적 또는 광고 쿠키가 없습니다.",
+    "themeHeading": "라이트 또는 다크 모드",
+    "theme": "라이트 또는 다크 모드를 선택하면 브라우저가 여러분의 기기에 기억합니다. 저희에게 전송되지 않습니다.",
+    "logsHeading": "기술 로그",
+    "logs": "다른 웹사이트와 마찬가지로 저희 서버는 사이트를 안전하게 운영하기 위해 각 요청(주소, 시간, 페이지)을 기록합니다. 이 기록은 짧은 기간 후 자동으로 삭제됩니다.",
+    "chatHeading": "채팅 앱",
+    "chat": "채팅 버튼을 누르면 선택한 앱(WhatsApp, Messenger, 카카오톡, LINE, WeChat, Zalo)이 열립니다. 그곳에서 보내는 내용은 해당 앱의 개인정보 처리방침에 따라 처리되며, 메시지로 저희에게 전달됩니다.",
+    "contactHeading": "문의",
+    "contact": "여러분의 정보에 대해 문의하려면 연락해 주세요:",
+    "updated": "최종 수정일: {date}"
   }
 }

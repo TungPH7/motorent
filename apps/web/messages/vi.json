@@ -5,14 +5,16 @@
     "homeLink": "{shop}, trang chủ"
   },
   "nav": {
-    "mainLabel": "Điều hướng chính"
+    "mainLabel": "Điều hướng chính",
+    "bikes": "Xe",
+    "prices": "Bảng giá",
+    "privacy": "Bảo mật"
   },
   "theme": {
     "toDark": "Chuyển sang nền tối",
     "toLight": "Chuyển sang nền sáng"
   },
   "language": {
-    "label": "Ngôn ngữ",
     "choose": "Chọn ngôn ngữ"
   },
   "chat": {
@@ -31,7 +33,8 @@
       "LINE": "LINE",
       "WECHAT": "WeChat",
       "ZALO": "Zalo"
-    }
+    },
+    "prefillBike": "Xin chào! Tôi muốn thuê xe {bike}."
   },
   "footer": {
     "contact": "Liên hệ",
@@ -45,7 +48,13 @@
   },
   "home": {
     "title": "Cho thuê xe máy ở Đà Nẵng",
-    "lead": "Xe tay ga và xe điện, giao tận khách sạn."
+    "lead": "Xe tay ga và xe điện, giao tận khách sạn.",
+    "seeBikes": "Xem các xe",
+    "bikesHeading": "Xe hôm nay",
+    "fromPrice": "Xe từ {price} một ngày",
+    "deliveryFree": "Giao xe miễn phí trong {km, number} km",
+    "pricesHeading": "Giá và giao xe",
+    "seePrices": "Xem bảng giá và phí giao xe"
   },
   "notFound": {
     "title": "Không tìm thấy trang",
@@ -56,5 +65,91 @@
     "title": "Có lỗi xảy ra",
     "body": "Vui lòng thử lại sau ít phút.",
     "retry": "Thử lại"
+  },
+  "bikes": {
+    "types": {
+      "ELECTRIC": "xe điện",
+      "SCOOTER": "xe tay ga",
+      "MANUAL": "xe số"
+    },
+    "status": {
+      "availableToday": "Còn xe hôm nay",
+      "backOn": "Đang cho thuê, có lại từ {date}",
+      "maintenance": "Đang bảo dưỡng"
+    },
+    "fromPerDay": "Từ {price} một ngày",
+    "summary": {
+      "sentence": "{name} — {kind}: {details}.",
+      "bare": "{name} — {kind}.",
+      "engine": "động cơ {cc, number} cc",
+      "motor": "động cơ điện {watts, number} W",
+      "topSpeed": "tốc độ tối đa {kmh, number} km/h",
+      "range": "đi khoảng {km, number} km mỗi lần sạc",
+      "storage": "cốp {liters, number} L",
+      "seat": "yên cao {mm, number} mm"
+    },
+    "title": "Các xe của tiệm",
+    "lead": "Xe tay ga và xe điện, kèm tình trạng hôm nay.",
+    "empty": "Hiện chưa có xe để hiện. Nhắn cho tiệm, tiệm sẽ giúp bạn chọn xe.",
+    "back": "Tất cả các xe",
+    "photos": "Ảnh",
+    "photoAlt": "{model}, ảnh {n}/{count}",
+    "plansHeading": "Giá thuê",
+    "plans": {
+      "hour": "Theo giờ",
+      "day": "Theo ngày",
+      "week": "Theo tuần",
+      "month": "Theo tháng"
+    },
+    "deposit": "Tiền cọc",
+    "depositNone": "Không cần",
+    "specsHeading": "Thông số",
+    "specs": {
+      "engine": "Động cơ",
+      "motor": "Động cơ điện",
+      "topSpeed": "Tốc độ tối đa",
+      "range": "Quãng đường mỗi lần sạc",
+      "storage": "Cốp",
+      "seat": "Chiều cao yên",
+      "weight": "Khối lượng"
+    },
+    "specValues": {
+      "engine": "{value, number} cc",
+      "motor": "{value, number} W",
+      "topSpeed": "{value, number} km/h",
+      "range": "{value, number} km",
+      "storage": "{value, number} lít",
+      "seat": "{value, number} mm",
+      "weight": "{value, number} kg"
+    }
+  },
+  "prices": {
+    "title": "Bảng giá",
+    "lead": "Giá thuê từng xe theo giờ, ngày, tuần hoặc tháng, kèm tiền cọc.",
+    "tableLabel": "Bảng giá thuê",
+    "caption": "Giá thuê theo xe và gói, tính bằng đồng",
+    "bike": "Xe",
+    "notOffered": "Không có",
+    "deliveryHeading": "Giao xe",
+    "delivery": "Giao xe tới khách sạn miễn phí trong {freeKm, number} km. Xa hơn thì tính {perKm} cho mỗi km vượt, làm tròn tới km gần nhất.",
+    "deliveryAlwaysFree": "Giao xe tới khách sạn miễn phí.",
+    "deliveryPaid": "Phí giao xe là {perKm} mỗi km, làm tròn tới km gần nhất.",
+    "lateHeading": "Trả xe trễ",
+    "late": "Trễ dưới 1 giờ thì miễn phí. Sau đó, mỗi giờ bắt đầu tính theo giá giờ của xe, và mỗi ngày trễ không quá giá một ngày của gói bạn đang thuê."
+  },
+  "privacy": {
+    "title": "Chính sách bảo mật",
+    "lead": "{shop} vận hành trang web này. Trang này nói rõ trang web làm gì với thông tin về bạn.",
+    "collectHeading": "Trang web thu thập gì",
+    "collect": "Không có gì cho biết bạn là ai: không có tài khoản, không có biểu mẫu, không có cookie theo dõi hay quảng cáo.",
+    "themeHeading": "Chế độ sáng hoặc tối",
+    "theme": "Khi bạn chọn chế độ sáng hoặc tối, trình duyệt ghi nhớ lựa chọn đó trên thiết bị của bạn. Lựa chọn này không bao giờ được gửi về cho tiệm.",
+    "logsHeading": "Nhật ký kỹ thuật",
+    "logs": "Như mọi trang web, máy chủ của tiệm ghi lại từng yêu cầu (địa chỉ, thời gian, trang) để giữ trang web an toàn và chạy tốt. Các ghi chép này tự xóa sau một thời gian ngắn.",
+    "chatHeading": "Ứng dụng chat",
+    "chat": "Khi bạn bấm nút chat, ứng dụng bạn chọn sẽ mở ra (WhatsApp, Messenger, KakaoTalk, LINE, WeChat hoặc Zalo). Những gì bạn gửi ở đó được xử lý theo chính sách bảo mật của chính ứng dụng ấy và đến với tiệm dưới dạng tin nhắn.",
+    "contactHeading": "Câu hỏi",
+    "contact": "Muốn hỏi về thông tin của bạn, hãy viết thư hoặc gọi cho tiệm:",
+    "updated": "Cập nhật lần cuối: {date}"
   }
 }
