@@ -11,9 +11,7 @@ Cách triển khai chạy:
 
 ## Việc cần có trước
 
-- [ ] **Caddy của kit đọc được file riêng của Motorent.** Deployer của ai-orchestrator ghi đè toàn bộ `/etc/ao/caddy/Caddyfile` sau mỗi lượt. Phải sửa kit, trong repo kit, để:
-  - Caddyfile nó sinh ra có dòng `import /etc/ao/caddy/sites.d/*.caddy`;
-  - container `caddy` gắn thư mục `/etc/ao/caddy/sites.d` ở cùng đường dẫn.
+- [ ] **Đăng nhập root trên VPS bằng key** trong lúc cài. Xong thì khoá lại.
 - [ ] **DNS:** bản ghi A của `motorent-admin.t2g.io.vn`, `motorent-api.t2g.io.vn` và `motorent.t2g.io.vn` (A1) trỏ về VPS. Không cần nếu `t2g.io.vn` đã có bản ghi `*`.
 - [ ] **AWS** (vùng `ap-southeast-1`):
   - một bucket S3 riêng tư, bật Block Public Access, mã hóa mặc định SSE-S3;
@@ -72,7 +70,7 @@ Từ lần triển khai thứ hai trở đi, `deploy.sh` tự cập nhật file 
 `remote-entry.sh` dùng một thư mục Docker config tạm cho mỗi lần triển khai. Kiểm tra `docker compose` vẫn chạy được trong điều kiện đó (plugin compose phải được cài cho cả máy, không chỉ trong `~/.docker`):
 
 ```bash
-sudo -u motorent env DOCKER_CONFIG="$(mktemp -d)" docker compose version
+sudo -u motorent bash -c 'DOCKER_CONFIG="$(mktemp -d)" docker compose version'   # mktemp as motorent, not root
 ```
 
 ## 3. Mạng `edge`
@@ -117,14 +115,60 @@ install -o motorent -g motorent -m 600 /dev/null /opt/motorent/.env.backup
 
 ## 6. Caddy
 
-Sau khi kit đã có dòng `import` (mục "Việc cần có trước"):
+VPS có một container `caddy` chung, giữ cổng 80 và 443. Deployer của ai-orchestrator (private-car-v1) quản lý nó: sau mỗi lượt, deployer ghi đè toàn bộ `/etc/ao/caddy/Caddyfile` rồi chạy `docker exec caddy caddy reload --config /etc/caddy/Caddyfile`. Motorent không sửa kit và không ghi vào file của kit:
 
-```bash
-cp infra/caddy/motorent.caddy.example /etc/ao/caddy/sites.d/motorent.caddy
-docker exec -it caddy caddy hash-password       # type the basic auth password
-# replace <USER> and <BCRYPT_HASH> in /etc/ao/caddy/sites.d/motorent.caddy
-docker exec caddy caddy reload --config /etc/caddy/Caddyfile --adapter caddyfile
-```
+- `/etc/caddy-shared/Caddyfile` là Caddyfile gốc ([`infra/caddy/vps-root.Caddyfile`](../../infra/caddy/vps-root.Caddyfile)), gắn vào container ở `/etc/caddy/Caddyfile`. File này chỉ có hai dòng `import`: file của kit, rồi các file trong `/etc/caddy-shared/sites.d/`;
+- `/etc/caddy-shared/sites.d/motorent.caddy` chứa ba site của Motorent.
+
+Khi deployer ghi file của nó và reload, Caddy đọc lại cả hai phần. Chỉ cần đổi cách chạy container `caddy` một lần; tên container và lệnh reload vẫn như kit dùng.
+
+**Lưu ý:** mục 8 trong `docs/vps-setup.md` của kit chạy `caddy` với một mount duy nhất. Ai tạo lại container theo đúng mục đó thì sẽ làm mất site của Motorent. Muốn tạo lại container, dùng lệnh ở bước 3 bên dưới.
+
+1. Tạo file:
+
+   ```bash
+   install -d -m 755 /etc/caddy-shared /etc/caddy-shared/sites.d
+   install -m 644 infra/caddy/vps-root.Caddyfile /etc/caddy-shared/Caddyfile
+   install -m 640 infra/caddy/motorent.caddy.example /etc/caddy-shared/sites.d/motorent.caddy
+   docker exec -it caddy caddy hash-password       # type the basic auth password
+   # replace <USER> and <BCRYPT_HASH> in /etc/caddy-shared/sites.d/motorent.caddy
+   ```
+
+2. Kiểm tra cấu hình mới bằng một container tạm, trước khi đụng vào `caddy` đang chạy:
+
+   ```bash
+   IMAGE="$(docker inspect caddy --format '{{.Config.Image}}')"
+   docker run --rm -v /etc/caddy-shared/Caddyfile:/etc/caddy/Caddyfile:ro \
+     -v /etc/ao/caddy/Caddyfile:/etc/ao/caddy/Caddyfile:ro -v /etc/caddy-shared/sites.d:/etc/caddy-shared/sites.d:ro \
+     "$IMAGE" caddy validate --config /etc/caddy/Caddyfile --adapter caddyfile
+   ```
+
+3. Tạo lại container `caddy` (chỉ làm một lần). Các site trên VPS không mở được trong vài giây, lúc đổi container:
+
+   ```bash
+   systemctl stop ao-deploy.timer
+   until [ "$(systemctl is-active ao-deploy.service)" != "activating" ]; do sleep 5; done
+   NETWORKS="$(docker inspect caddy --format '{{range $k, $v := .NetworkSettings.Networks}}{{$k}} {{end}}')"
+   docker create --name caddy-new -p 80:80 -p 443:443 --restart unless-stopped \
+     -v /etc/caddy-shared/Caddyfile:/etc/caddy/Caddyfile:ro \
+     -v /etc/ao/caddy/Caddyfile:/etc/ao/caddy/Caddyfile:ro \
+     -v /etc/caddy-shared/sites.d:/etc/caddy-shared/sites.d:ro \
+     -v caddy_data:/data -v caddy_config:/config "$IMAGE"
+   for n in $NETWORKS; do [ "$n" = bridge ] || docker network connect "$n" caddy-new; done
+   docker stop caddy && docker start caddy-new
+   docker rename caddy caddy-old && docker rename caddy-new caddy
+   systemctl start ao-deploy.timer
+   ```
+
+   - Kiểm tra: các site của private-car-v1 vẫn mở được, `docker logs caddy` không có lỗi. Sau đó `docker rm caddy-old`.
+   - Container mới không lên: `docker stop caddy-new && docker start caddy` (container cũ), rồi `systemctl start ao-deploy.timer`.
+   - Chứng chỉ nằm trong volume `caddy_data`, nên không phải xin lại.
+
+4. Từ đó, mỗi lần sửa `motorent.caddy` thì nạp lại Caddy:
+
+   ```bash
+   docker exec caddy caddy reload --config /etc/caddy/Caddyfile --adapter caddyfile
+   ```
 
 File mẫu có ba site: A2 (`motorent-admin`), api (`motorent-api`) và A1 (`motorent`). Cả ba đều nằm sau basic auth và có `X-Robots-Tag: noindex` (riêng A2 tự gửi header này).
 
@@ -174,9 +218,9 @@ docker stats --no-stream
 
 Ghi kết quả vào bảng. Giới hạn bộ nhớ của Motorent cộng lại là 1600 MiB: postgres 512m, api 384m, migrate 384m (chỉ chạy lúc triển khai), admin 64m, web 256m. Trên máy dev, web dùng khoảng 70 MiB lúc rảnh.
 
-| Ngày | `free -m` (total / used / available) | Ghi chú |
-| ---- | ------------------------------------ | ------- |
-|      |                                      |         |
+| Ngày       | `free -m` (total / used / available) | Ghi chú                                                                                                                                   |
+| ---------- | ------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| 14/12/2026 | 3915 / 1628 / 2287 MiB               | Trước Motorent. Swap 4 GiB (dùng 227 MiB). Đang chạy private-car-v1 (Development) và shop (Production, Development); 2 vCPU, ổ còn 14 GB. |
 
 ## 10. Lần triển khai đầu
 
@@ -264,7 +308,7 @@ Api nhận ảnh qua chính nó rồi ghi lên S3. Ảnh riêng tư chỉ mở �
 2. **Bucket công khai**, ví dụ `motorent-photos-public-<hậu tố>`:
    - Block Public Access: tắt hai ô về bucket policy (giữ hai ô về ACL);
    - Default encryption: SSE-S3;
-   - bucket policy cho mọi người đọc prefix `bike-models/`:
+   - bucket policy cho mọi người đọc prefix `bike-models/` (ảnh dòng xe) và `shop/` (mã QR WeChat của tiệm):
 
      ```json
      {
@@ -274,7 +318,10 @@ Api nhận ảnh qua chính nó rồi ghi lên S3. Ảnh riêng tư chỉ mở �
            "Effect": "Allow",
            "Principal": "*",
            "Action": "s3:GetObject",
-           "Resource": "arn:aws:s3:::<bucket công khai>/bike-models/*"
+           "Resource": [
+             "arn:aws:s3:::<bucket công khai>/bike-models/*",
+             "arn:aws:s3:::<bucket công khai>/shop/*"
+           ]
          }
        ]
      }

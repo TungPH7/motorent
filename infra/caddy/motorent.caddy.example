@@ -1,4 +1,4 @@
-# Motorent sites, imported by the Caddyfile of the VPS (import /etc/ao/caddy/sites.d/*.caddy).
+# Motorent sites, imported by the root Caddyfile of the VPS (infra/caddy/vps-root.Caddyfile), from /etc/caddy-shared/sites.d/.
 # Basic auth stays on until Phase 1a goes live (spec §6.2); on the public site until launch (§6.10).
 # Replace <USER> and <BCRYPT_HASH> with: docker exec caddy caddy hash-password
 motorent-admin.t2g.io.vn {
