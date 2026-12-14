@@ -102,6 +102,7 @@
       "month": "Theo tháng"
     },
     "deposit": "Tiền cọc",
+    "depositNone": "Không cần",
     "specsHeading": "Thông số",
     "specs": {
       "engine": "Động cơ",

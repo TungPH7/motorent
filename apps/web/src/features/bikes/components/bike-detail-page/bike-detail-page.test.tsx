@@ -36,6 +36,13 @@ describe('BikeDetailPage', () => {
     expect(plans).not.toHaveTextContent(/₫0\b/);
   });
 
+  it('says in words that the model needs no deposit, instead of ₫0', () => {
+    detail({ depositVnd: 0 });
+    const plans = screen.getByRole('region', { name: 'Prices' });
+    expect(within(plans).getByText('Deposit').nextElementSibling).toHaveTextContent('None');
+    expect(plans).not.toHaveTextContent(/₫0\b/);
+  });
+
   it('lists only the specs that are known', () => {
     detail({ motorWatts: null, rangeKm: null });
     const specs = screen.getByRole('region', { name: 'Specs' });

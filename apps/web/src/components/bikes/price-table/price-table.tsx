@@ -56,7 +56,9 @@ export function PriceTable({
                   </td>
                 );
               })}
-              <td>{formatVnd(model.depositVnd, locale)}</td>
+              <td>
+                {model.depositVnd > 0 ? formatVnd(model.depositVnd, locale) : tBikes('depositNone')}
+              </td>
             </tr>
           ))}
         </tbody>

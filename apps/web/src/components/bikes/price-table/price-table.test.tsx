@@ -31,6 +31,13 @@ describe('PriceTable', () => {
     expect(evo).not.toHaveTextContent('₫0');
   });
 
+  it('says in words that a model needs no deposit, instead of ₫0', () => {
+    renderWithIntl(<PriceTable models={[bikeModelFixture({ depositVnd: 0 })]} locale="en" />);
+    const lead = screen.getByRole('row', { name: /Honda Lead/ });
+    expect(within(lead).getByText('None')).toBeInTheDocument();
+    expect(lead).not.toHaveTextContent(/₫0\b/);
+  });
+
   it('scrolls inside its own frame, reachable by keyboard', () => {
     renderWithIntl(<PriceTable models={MODELS} locale="en" />);
     const frame = screen.getByRole('region', { name: 'Price table' });

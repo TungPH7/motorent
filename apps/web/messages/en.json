@@ -102,6 +102,7 @@
       "month": "Per month"
     },
     "deposit": "Deposit",
+    "depositNone": "None",
     "specsHeading": "Specs",
     "specs": {
       "engine": "Engine",

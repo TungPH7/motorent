@@ -82,7 +82,7 @@ export function BikeDetailPage({ model, locale, rates, now }: BikeDetailPageProp
           })}
           <div className={styles.fact}>
             <dt>{t('deposit')}</dt>
-            <dd>{formatVnd(model.depositVnd, locale)}</dd>
+            <dd>{model.depositVnd > 0 ? formatVnd(model.depositVnd, locale) : t('depositNone')}</dd>
           </div>
         </dl>
       </section>

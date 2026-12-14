@@ -102,6 +102,7 @@
       "month": "1개월"
     },
     "deposit": "보증금",
+    "depositNone": "없음",
     "specsHeading": "사양",
     "specs": {
       "engine": "엔진",

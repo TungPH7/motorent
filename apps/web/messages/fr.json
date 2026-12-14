@@ -102,6 +102,7 @@
       "month": "Au mois"
     },
     "deposit": "Caution",
+    "depositNone": "Aucune",
     "specsHeading": "Caractéristiques",
     "specs": {
       "engine": "Moteur",

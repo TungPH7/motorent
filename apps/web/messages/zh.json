@@ -102,6 +102,7 @@
       "month": "按月"
     },
     "deposit": "押金",
+    "depositNone": "无需",
     "specsHeading": "参数",
     "specs": {
       "engine": "发动机",

@@ -102,6 +102,7 @@
       "month": "1か月"
     },
     "deposit": "デポジット",
+    "depositNone": "不要",
     "specsHeading": "仕様",
     "specs": {
       "engine": "エンジン",
