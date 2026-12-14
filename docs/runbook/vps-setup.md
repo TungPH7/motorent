@@ -311,11 +311,18 @@ Kết quả đúng: trong A2, mở một hợp đồng, chụp ảnh đồng h�
 
 Chỉ làm khi đã đủ các điều kiện ra mắt ở §6.10 (xem [README của Phase 1b](../phases/phase-1b/README.md)).
 
-1. Trong `/opt/motorent/.env`:
+1. Trong `/opt/motorent/.env.production`:
    - đặt `SITE_INDEXING=true`;
    - điền `INDEXNOW_KEY` bằng một khóa tự đặt (`openssl rand -hex 16`).
 
-   Rồi khởi động lại web: `docker compose ... up -d web`, với cùng các tham số như mục 10.
+   Rồi khởi động lại web để nó đọc hai biến mới:
+
+   ```bash
+   cd /opt/motorent/current/infra
+   export ENV_FILE=/opt/motorent/.env.production IMAGE_TAG="$(cat /opt/motorent/current-tag)"
+   set -a; source "$ENV_FILE"; set +a
+   docker compose -p motorent -f compose.yaml up -d --wait web
+   ```
 
 2. Trong site `motorent.t2g.io.vn` của Caddy, bỏ khối `basic_auth` và dòng `X-Robots-Tag`, rồi reload Caddy như mục 6.
 3. Kiểm tra:
