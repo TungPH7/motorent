@@ -128,3 +128,7 @@ Các phần sau chưa có, đừng tìm trong A1 hay A2:
 - sổ bảo dưỡng xe, lãi từng xe (Phase 3).
 
 Phạm vi đầy đủ ở §6.10 của [tài liệu thiết kế](../superpowers/specs/2026-12-11-motorent-design.md).
+
+## Chụp lại ảnh
+
+Khi giao diện đổi, ảnh trong bộ này sẽ cũ. Script chụp lại cả 85 ảnh nằm ở [tools/nghiem-thu](../../tools/nghiem-thu/README.md).

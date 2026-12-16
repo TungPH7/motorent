@@ -55,6 +55,9 @@ src/generated/
 # brainstorm companion scratch
 .superpowers/
 
+# acceptance guide captures: the throwaway stack's secrets, made-up photos, raw screenshots
+tools/nghiem-thu/.out/
+
 # third-party design images: never in the public repo
 misc/inspiration-designs/
 
