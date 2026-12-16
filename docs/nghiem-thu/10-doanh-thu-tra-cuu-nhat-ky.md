@@ -17,13 +17,13 @@
 
 Số mong đợi nếu bạn làm các kịch bản 06–09 trong cùng một ngày:
 
-| Chỗ xem           | Mong đợi                                                                                          |
-| ----------------- | ------------------------------------------------------------------------------------------------- |
-| Tổng doanh thu    | **1.550.000 đ**                                                                                   |
-| Dòng của hôm nay  | Tổng 1.550.000 đ · Tiền mặt 1.360.000 đ · Chuyển khoản 0 đ · Trừ vào cọc 190.000 đ                |
-| Tiền cọc trong kỳ | nhận 4.000.000 đ, trừ 190.000 đ, hoàn 1.810.000 đ                                                 |
-| Theo xe           | 43B1-555.66: 640.000 đ · 43B1-123.45: 415.000 đ · 43B1-678.90: 300.000 đ · 43C1-246.80: 195.000 đ |
-| Theo người thu    | Chủ tiệm 1.135.000 đ · Lan 415.000 đ                                                              |
+| Chỗ xem           | Mong đợi                                                                           |
+| ----------------- | ---------------------------------------------------------------------------------- |
+| Tổng doanh thu    | **1.550.000 đ**                                                                    |
+| Dòng của hôm nay  | Tổng 1.550.000 đ · Tiền mặt 1.360.000 đ · Chuyển khoản 0 đ · Trừ vào cọc 190.000 đ |
+| Tiền cọc trong kỳ | nhận 4.000.000 đ, trừ 190.000 đ, hoàn 1.810.000 đ                                  |
+| Theo xe           | 43B1-123.45: 715.000 đ · 43B1-555.66: 640.000 đ · 43C1-246.80: 195.000 đ           |
+| Theo người thu    | Chủ tiệm 1.135.000 đ · Lan 415.000 đ                                               |
 
 Cộng tay từ các khoản đã thu:
 
@@ -37,6 +37,10 @@ Cộng tay từ các khoản đã thu:
 | **Tổng**                              | **1.550.000**    |
 
 Tiền cọc không phải doanh thu. Chỉ phần cọc bị trừ (190.000 đ) mới tính vào doanh thu.
+
+**Theo xe** tính mỗi khoản cho chiếc xe khách đang giữ lúc thu tiền. Anna trả tiền gia hạn trước khi đổi xe, nên cả 715.000 đ (415.000 + 300.000) thuộc 43B1-123.45. Xe 43B1-678.90 chưa thu khoản nào nên không có trong danh sách.
+
+Có một lỗi nhỏ đã biết: ô **Giờ đổi** ở trang Đổi xe mặc định là giờ hiện tại nhưng làm tròn xuống phút. Nếu bạn mở trang Đổi xe trong cùng phút vừa lưu gia hạn, 300.000 đ sẽ bị tính cho 43B1-678.90. Gặp trường hợp này thì ghi **Không đạt** kèm ghi chú "đổi xe cùng phút với gia hạn".
 
 ### 2. Xuất CSV
 
