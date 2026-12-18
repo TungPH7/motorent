@@ -143,5 +143,7 @@ David (T004) và danh sách:
 ## Thử thêm (không bắt buộc)
 
 - **Sửa chỗ nhập sai** (ở phần Biên bản giao xe): sửa được số hợp đồng, người lái, đồ giao kèm, km, mức xăng, ghi chú. Giờ thuê, xe và tiền không sửa ở đây: những thay đổi đó là phụ lục ([kịch bản 08](08-gia-han-doi-xe.md)).
-- **Thu tiền** (ở phần Tiền): ghi thêm một khoản thu. Bật **Trả lại hoặc sửa sai** thì số tiền ghi âm và bắt có lý do.
+- **Thu tiền** (ở phần Tiền): ghi thêm một khoản khách trả. Nếu tiệm phải **đưa tiền lại cho khách** (ví dụ chủ tiệm đồng ý hoàn tiền khi khách trả xe sớm), hoặc lỡ **ghi nhầm một khoản thu**, thì bật **Trả tiền cho khách hoặc hủy khoản ghi nhầm**. Vẫn gõ số tiền như bình thường; A2 sẽ trừ số đó khỏi tiền đã thu và doanh thu trong ngày. Bắt buộc ghi lý do vào ô Ghi chú. Khoản đã lưu không sửa hay xóa được, nên muốn hủy một khoản ghi nhầm thì ghi một khoản trả lại đúng bằng số đó.
+  - [ ] Thử: chọn khoản Tiền thuê, thu 100.000 đ, rồi trả lại 100.000 đ kèm lý do. Dòng **Đã thu tiền thuê** quay về số cũ, và mục **Đã thu** có thêm dòng -100.000 đ "Trả lại · Tiền thuê · Tiền mặt".
+  - Làm thử việc này sau [kịch bản 10](10-doanh-thu-tra-cuu-nhat-ky.md): nó thêm 2 dòng khoản thu, nên làm trước thì file CSV ở kịch bản 10 có 9 dòng chứ không phải 7.
 - **Thêm xe cho cùng khách:** mở hợp đồng mới, chép sẵn khách và người lái.
