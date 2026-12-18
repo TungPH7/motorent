@@ -49,7 +49,7 @@ Trang hợp đồng có thẻ "Biên bản trả xe" và thẻ "Tiền":
 - thẻ "Tiền": đã thu, đến hạn chưa thu, các khoản thu (số âm đọc là "Trả lại"), tiền cọc đang giữ;
 - danh sách hợp đồng có tab "Đã trả".
 
-Hộp thoại thu tiền chọn được loại khoản thu, và có công tắc "Trả lại hoặc sửa sai": khi bật, số tiền ghi âm và ghi chú là lý do bắt buộc. Form sửa (chỉ khi đang thuê) sửa được tiền thuê và phí giao trên giấy, lý do, tiền cọc và hình thức.
+Hộp thoại thu tiền chọn được loại khoản thu, và có công tắc "Trả tiền cho khách hoặc hủy khoản ghi nhầm": khi bật, A2 lưu khoản đó thành số âm (trừ khỏi tiền đã thu) và ghi chú là lý do bắt buộc. Khoản thu đã lưu không sửa hay xóa được, nên hoàn tiền hay hủy khoản ghi nhầm đều là thêm một khoản âm. Form sửa (chỉ khi đang thuê) sửa được tiền thuê và phí giao trên giấy, lý do, tiền cọc và hình thức.
 
 ## Checklist
 

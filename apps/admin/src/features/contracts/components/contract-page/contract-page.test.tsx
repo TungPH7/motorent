@@ -451,9 +451,12 @@ describe('ContractPage', () => {
     renderPage();
     const user = userEvent.setup();
     await user.click(await screen.findByRole('button', { name: label('recordPayment') }));
-    const dialog = screen.getByRole('dialog');
+    const dialog = screen.getByRole('dialog', { name: label('paymentTitle') });
     await user.selectOptions(within(dialog).getByLabelText(label('category')), 'RENT');
+    expect(within(dialog).queryByText(label('giveBackHint'))).not.toBeInTheDocument();
     await user.click(within(dialog).getByRole('switch', { name: label('giveBack') }));
+    // The staff type the amount as it is; the hint says it comes off what was collected.
+    expect(within(dialog).getByText(label('giveBackHint'))).toBeInTheDocument();
     await user.type(within(dialog).getByLabelText(label('amount')), '50000');
     await user.click(within(dialog).getByRole('button', { name: label('savePayment') }));
     expect(

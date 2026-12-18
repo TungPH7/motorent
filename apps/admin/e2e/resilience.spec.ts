@@ -42,7 +42,7 @@ test('a resent payment is recorded once', async ({ page, browserName }) => {
     return route.abort();
   });
   await page.getByRole('button', { name: 'Thu tiền' }).click();
-  const dialog = page.getByRole('dialog', { name: 'Thu thêm tiền thuê' });
+  const dialog = page.getByRole('dialog', { name: 'Thu hoặc trả tiền' });
   await dialog.getByLabel('Số tiền', { exact: true }).fill('30000');
   await dialog.getByRole('button', { name: 'Ghi khoản thu' }).click();
   await expect(page.getByRole('alert').first()).toBeVisible();
