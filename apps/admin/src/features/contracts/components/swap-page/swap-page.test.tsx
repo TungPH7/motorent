@@ -2,7 +2,7 @@ import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { HttpResponse, http } from 'msw';
 import { Route, Routes } from 'react-router';
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { LocationProbe } from '~/testing/location-probe';
 import {
   apiUrl,
@@ -66,6 +66,27 @@ async function fillSwap(user: ReturnType<typeof userEvent.setup>, vehicleId: str
 }
 
 describe('SwapPage', () => {
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  it('keeps the seconds of the moment the page opened when the swap time is left as it is', async () => {
+    // A payment taken at 14:05:40 (shop time) must stay on the old bike: a swap time cut to 14:05
+    // would put it after the swap, on the new one.
+    const opened = Date.parse('2026-12-19T07:05:45.000Z');
+    vi.useFakeTimers({ shouldAdvanceTime: true, toFake: ['Date'] });
+    vi.setSystemTime(opened);
+    const sent = serve();
+    renderPage();
+    const user = userEvent.setup();
+    await fillSwap(user, 'vehicle-2');
+    await user.click(screen.getByRole('button', { name: label('submit') }));
+    await waitFor(() => expect(sent).toHaveLength(1));
+    const { swappedAt } = sent[0] as { swappedAt: string };
+    expect(Date.parse(swappedAt)).toBeGreaterThanOrEqual(opened);
+    expect(Date.parse(swappedAt)).toBeLessThan(opened + 60_000);
+  });
+
   it('swaps to another bike with both odometers and sends the old one to maintenance', async () => {
     const sent = serve();
     renderPage();

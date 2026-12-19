@@ -5,7 +5,6 @@ import {
   PHOTOS,
   DESKTOP,
   HOUR_MS,
-  MINUTE_MS,
   expect,
   newContext,
   run,
@@ -75,9 +74,6 @@ await run(async (browser) => {
   });
 
   // ---- 08 swap
-  // "Giờ đổi" starts at the current minute, rounded down. Opened in the minute the extension was
-  // paid, it would put that payment on the new bike. A person takes longer: wait for the next minute.
-  await page.waitForTimeout(60_000 - (Date.now() % 60_000) + 1_000);
   await page.getByRole('link', { name: 'Đổi xe', exact: true }).click();
   const bikes = page.getByLabel('Xe mới', { exact: true });
   const value = await bikes.locator('option', { hasText: '43B1-678.90' }).getAttribute('value');

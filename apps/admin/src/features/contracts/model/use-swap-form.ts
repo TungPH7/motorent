@@ -21,7 +21,6 @@ import { useFollowing } from '~/lib/forms/use-following';
 import { holdsApi } from '~/lib/holds/holds-api';
 import { ApiError } from '~/lib/http/api-error';
 import { errorMessage } from '~/lib/http/error-message';
-import { fromShopInput, toShopInput } from '~/lib/time/shop-time';
 import { contractsApi } from '../api/contracts-api';
 import { putContract } from './contracts-query';
 
@@ -72,12 +71,6 @@ interface PendingClash {
   conflicts: ScheduleConflict[];
 }
 
-/** Now, to the minute, as a time field holds it: a swap is entered as it happens. */
-function nowToTheMinute(): string {
-  const now = new Date().toISOString();
-  return fromShopInput(toShopInput(now)) ?? now;
-}
-
 /** The fuel the guest has now: from the last swap, or from the handover. */
 function fuelNow(contract: Contract): number {
   return contract.swaps.at(-1)?.toFuelPercent ?? contract.fuelPercent;
@@ -99,7 +92,9 @@ export function useSwapForm(contract: Contract, fleet: FleetResponse) {
   const [initial] = useState<SwapFormValues>(() => ({
     requestId: crypto.randomUUID(),
     toVehicleId: '',
-    swappedAt: nowToTheMinute(),
+    // The moment the form opened, seconds and all: the field shows it to the minute, and a payment
+    // taken earlier in that minute must stay on the old bike in revenue by bike.
+    swappedAt: new Date().toISOString(),
     fromOdometerKm: null,
     fromFuelPercent: fuelNow(contract),
     toOdometerKm: null,
