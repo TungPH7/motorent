@@ -13,6 +13,9 @@ secrets="$out/secrets"
 export ENV_FILE="$secrets/stack.env" IMAGE_REGISTRY=local IMAGE_TAG=guide
 compose=(docker compose -p motorent-guide -f infra/compose.yaml -f infra/compose.local.yaml)
 mkdir -p "$secrets"
+# Compose reads the env file even to build or stop. Until the reset below writes the real one, as
+# on a fresh clone, the example will do: building and stopping use none of its values.
+[ -f "$ENV_FILE" ] || cp infra/env.local.example "$ENV_FILE"
 
 # Runs a noisy command; shows its output only if it fails.
 quiet() { "$@" >"$out/last.log" 2>&1 || { cat "$out/last.log"; return 1; }; }
