@@ -1,0 +1,14 @@
+{
+  "name": "@motorent/nghiem-thu",
+  "private": true,
+  "description": "Captures the screenshots of the acceptance guide (docs/nghiem-thu) from a throwaway local stack.",
+  "type": "module",
+  "scripts": {
+    "capture": "bash run.sh",
+    "webp": "node to-webp.mjs"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.65.2",
+    "sharp": "0.35.6"
+  }
+}

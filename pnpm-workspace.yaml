@@ -1,7 +1,8 @@
-# pnpm workspace: apps (A1, A2, A3) and shared packages.
+# pnpm workspace: apps (A1, A2, A3), shared packages, and tools (not shipped, no app imports them).
 packages:
   - 'apps/*'
   - 'packages/*'
+  - 'tools/*'
 
 # allowBuilds: dependencies allowed to run install scripts (pnpm blocks all others).
 # - unrs-resolver: native resolver used by the ESLint / typescript-eslint toolchain.
