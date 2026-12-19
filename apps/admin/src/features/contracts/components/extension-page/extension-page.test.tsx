@@ -91,6 +91,24 @@ describe('ExtensionPage', () => {
     expect(await screen.findByTestId('location')).toHaveTextContent('/contracts/contract-1');
   });
 
+  it('extends for a guest who is away and pays later, with nothing taken now', async () => {
+    const sent = serve();
+    renderPage();
+    const user = userEvent.setup();
+    await setNewReturn();
+    const now = screen.getByLabelText(label('rentNow'));
+    await waitFor(() => expect(now).toHaveValue('300.000'));
+    expect(screen.getByText(label('rentNowHint'))).toBeInTheDocument();
+    await user.clear(now);
+    await user.type(now, '0');
+    await user.click(screen.getByRole('button', { name: label('submit') }));
+    await waitFor(() => expect(sent).toHaveLength(1));
+    expect(sent[0]).toMatchObject({
+      paperExtraVnd: 300_000,
+      payment: { rentVnd: 0, method: 'CASH', foreignCash: null },
+    });
+  });
+
   it("warns of another guest's hold and extends anyway", async () => {
     const sent = serve({
       conflicts: [

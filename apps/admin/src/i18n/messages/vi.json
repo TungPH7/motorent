@@ -823,7 +823,7 @@
       "paperExtra": "Tiền thêm trên giấy",
       "reason": "Lý do khác giá niêm yết",
       "rentNow": "Thu ngay",
-      "rentNowHint": "Tiền thuê tới hết kỳ đang chạy, trừ số đã thu.",
+      "rentNowHint": "Số tiền khách trả lúc gia hạn, tiền mặt hay chuyển khoản. Khách chưa trả thì để 0: phần còn thiếu hiện ở thẻ Tiền và thu khi trả xe.",
       "note": "Ghi chú",
       "submit": "Lưu phụ lục gia hạn",
       "saveAnyway": "Vẫn gia hạn",
