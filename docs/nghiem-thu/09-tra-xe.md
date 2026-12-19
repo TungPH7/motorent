@@ -57,6 +57,18 @@
 
 ## Thử thêm (không bắt buộc)
 
-- **Cọc không đủ:** trả xe Chloe (T002, dòng Vision không cọc) với một mục bảng phí. Tổng kết ghi khách phải trả thêm; chọn hình thức thu (tiền mặt, chuyển khoản hay ngoại tệ).
-- **Hoàn tiền thuê:** bật **Hoàn tiền thuê cho khách** khi khách trả sớm và chủ tiệm đồng ý hoàn. Phải ghi lý do, và khoản hoàn là một khoản thu âm.
-- **Tới lấy xe:** bật **Tới lấy xe**, nhập địa chỉ và số km. Phí tính theo cùng quy tắc phí giao.
+Ba việc dưới đây làm chung trong **một lần trả xe của Chloe** (hợp đồng T002), vì mỗi hợp đồng chỉ trả xe được một lần. Làm **sau khi xong cả 11 kịch bản**: trả xe Chloe sớm thì số liệu ở [kịch bản 10](10-doanh-thu-tra-cuu-nhat-ky.md) và [kịch bản 11](11-trang-web-a1.md) sẽ khác tài liệu.
+
+Mở hợp đồng T002, bấm **Trả xe**, để nguyên **Giờ trả** là bây giờ. Sau đó thử lần lượt:
+
+1. **Khách không đặt cọc mà bị tính phí.** Ở thẻ **Bảng phí và hư hỏng**, bấm **Thêm mục bảng phí**, chọn **Mất áo mưa** (50.000 đ).
+   - [ ] Thẻ **Tổng kết** hiện "Khách trả thêm: 50.000 đ". Chloe không đặt cọc nên không có gì để trừ: khách trả tiền này ngay.
+   - [ ] Ngay dưới đó có ô **Hình thức** để chọn khách trả bằng tiền mặt, chuyển khoản hay ngoại tệ.
+2. **Trả lại khách một phần tiền thuê.** Dùng khi khách trả xe sớm và chủ tiệm đồng ý trả lại tiền. Bật **Hoàn tiền thuê cho khách**, gõ **Số tiền hoàn** là 50.000.
+   - [ ] Để trống **Lý do hoàn** thì A2 không cho lưu. Gõ lý do, ví dụ "Khách trả xe sớm".
+   - [ ] Thẻ **Tổng kết** hiện "Tổng khách nhận lại: 50.000 đ".
+3. **Nhân viên tới chỗ khách lấy xe.** Bật **Tới lấy xe**, gõ **Địa chỉ lấy xe**, rồi gõ **Quãng đường** là 5 km.
+   - [ ] A2 hiện "Phí lấy xe niêm yết: 45.000 đ". Cách tính giống phí giao xe: 2 km đầu miễn phí, mỗi km sau 15.000 đ, nên 3 km × 15.000 đ.
+   - [ ] "Khách trả thêm" tăng thành 95.000 đ (50.000 đ mất áo mưa + 45.000 đ phí lấy xe).
+
+Bấm **Lưu biên bản trả xe**.
