@@ -31,8 +31,6 @@
   border-radius: var(--radius-tile);
   background: var(--color-surface-glass);
   box-shadow: var(--shadow-depth), var(--shadow-drop);
-  backdrop-filter: blur(var(--blur)) saturate(var(--saturate));
-  -webkit-backdrop-filter: blur(var(--blur)) saturate(var(--saturate));
 }
 
 .retired {
