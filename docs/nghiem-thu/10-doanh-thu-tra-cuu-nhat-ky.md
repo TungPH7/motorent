@@ -17,13 +17,13 @@
 
 Số mong đợi nếu bạn làm các kịch bản 06–09 trong cùng một ngày:
 
-| Chỗ xem           | Mong đợi                                                                           |
-| ----------------- | ---------------------------------------------------------------------------------- |
-| Tổng doanh thu    | **1.550.000 đ**                                                                    |
-| Dòng của hôm nay  | Tổng 1.550.000 đ · Tiền mặt 1.360.000 đ · Chuyển khoản 0 đ · Trừ vào cọc 190.000 đ |
-| Tiền cọc trong kỳ | nhận 4.000.000 đ, trừ 190.000 đ, hoàn 1.810.000 đ                                  |
-| Theo xe           | 43B1-123.45: 715.000 đ · 43B1-555.66: 640.000 đ · 43C1-246.80: 195.000 đ           |
-| Theo người thu    | Chủ tiệm 1.135.000 đ · Lan 415.000 đ                                               |
+| Chỗ xem           | Mong đợi                                                                                 |
+| ----------------- | ---------------------------------------------------------------------------------------- |
+| Tổng doanh thu    | **1.550.000 đ**                                                                          |
+| Dòng của hôm nay  | Tổng 1.550.000 đ · Tiền mặt 1.060.000 đ · Chuyển khoản 300.000 đ · Trừ vào cọc 190.000 đ |
+| Tiền cọc trong kỳ | nhận 4.000.000 đ, trừ 190.000 đ, hoàn 1.810.000 đ                                        |
+| Theo xe           | 43B1-123.45: 715.000 đ · 43B1-555.66: 640.000 đ · 43C1-246.80: 195.000 đ                 |
+| Theo người thu    | Chủ tiệm 1.135.000 đ · Lan 415.000 đ                                                     |
 
 Cộng tay từ các khoản đã thu:
 
@@ -32,7 +32,7 @@ Cộng tay từ các khoản đã thu:
 | Anna: tiền thuê + phí giao (Lan thu)  | 400.000 + 15.000 |
 | Chloe: tiền thuê                      | 195.000          |
 | David: tiền thuê                      | 450.000          |
-| Anna: gia hạn                         | 300.000          |
+| Anna: gia hạn (chuyển khoản)          | 300.000          |
 | David: phí trễ + mất mũ (trừ vào cọc) | 90.000 + 100.000 |
 | **Tổng**                              | **1.550.000**    |
 

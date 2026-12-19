@@ -56,6 +56,8 @@ await run(async (browser) => {
   const plusTwoDays = shopInput(new Date(oldReturn.getTime() + 48 * HOUR_MS));
   await newReturn.fill(plusTwoDays);
   await expect(page.getByText('Giá niêm yết thêm: 300.000 đ')).toBeVisible();
+  // Anna is away in Hoi An: she pays the extension by transfer.
+  await page.getByLabel('Hình thức', { exact: true }).selectOption('TRANSFER');
   await shot(page, '08-02-gia-han', { fullPage: true });
   await page.getByRole('button', { name: 'Lưu phụ lục gia hạn' }).click();
   await expect(page).toHaveURL(SAVED);

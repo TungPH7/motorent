@@ -4,7 +4,7 @@
 - **Tính năng:** [F1a.09 Phụ lục: gia hạn và đổi xe](../phases/phase-1a/F1a.09-phu-luc.md).
 - **Cần có trước:** [06](06-hop-dong-anh.md), phần A (hợp đồng T001 của Anna).
 
-**Mục đích.** Anna nhắn xin thuê thêm 2 ngày. Hôm sau xe của Anna chết máy, tiệm đổi xe khác. Cả hai việc là **phụ lục** gắn vào hợp đồng gốc. Hợp đồng gốc không bị sửa, và không tạo hợp đồng mới.
+**Mục đích.** Anna đang ở Hội An, nhắn xin thuê thêm 2 ngày và chuyển khoản tiền thêm. Hôm sau xe của Anna chết máy, tiệm đổi xe khác. Cả hai việc là **phụ lục** gắn vào hợp đồng gốc. Hợp đồng gốc không bị sửa, và không tạo hợp đồng mới.
 
 ## Các bước
 
@@ -18,7 +18,7 @@ Bấm **Hợp đồng**, bấm thẻ **Anna Weber**. Đầu trang có các nút 
 
 1. Bấm **Gia hạn**. Trang ghi "Giờ trả hiện tại: …".
 2. **Giờ trả mới**: giờ trả hiện tại cộng 2 ngày, cùng giờ.
-3. A2 hiện "Giá niêm yết thêm: 300.000 đ" và điền sẵn **Tiền thêm trên giấy** và **Thu ngay** 300.000 đ. **Hình thức**: Tiền mặt.
+3. A2 hiện "Giá niêm yết thêm: 300.000 đ" và điền sẵn **Tiền thêm trên giấy** và **Thu ngay** 300.000 đ. **Hình thức**: Chuyển khoản. Khách không cần về tiệm: **Thu ngay** là số tiền khách trả lúc gia hạn, chưa trả thì để 0.
 4. Bấm **Lưu phụ lục gia hạn**.
 
 ![Gia hạn: giờ trả mới, giá niêm yết thêm 300.000 đ](anh/08-02-gia-han.webp)
@@ -57,7 +57,7 @@ Gia hạn:
 
 - [ ] Giá niêm yết thêm **300.000 đ**.
 - [ ] Phụ lục ghi "Gia hạn: (giờ trả cũ) → (giờ trả mới)" và "Tiền thêm: niêm yết 300.000 đ, trên giấy 300.000 đ".
-- [ ] Phần **Đã thu** có thêm "Tiền thuê · Tiền mặt 300.000 đ".
+- [ ] Phần **Đã thu** có thêm "Tiền thuê · Chuyển khoản 300.000 đ".
 - [ ] Sửa **Tiền thêm trên giấy** khác 300.000 thì A2 bắt ghi lý do (như giảm giá lúc lập hợp đồng).
 - [ ] Gia hạn vào khoảng giờ xe đã có đơn giữ hay hợp đồng khác thì A2 cảnh báo trùng lịch, có nút **Vẫn gia hạn**.
 - [ ] Giờ trả mới sớm hơn giờ trả hiện tại thì A2 không cho lưu.
@@ -70,3 +70,9 @@ Gia hạn:
 - [ ] Lịch xe có hai thanh của Anna như ảnh trên.
 - [ ] Tiền của hợp đồng không đổi.
 - [ ] Hợp đồng đã trả xe thì không gia hạn hay đổi xe được nữa.
+
+## Thử thêm (không bắt buộc)
+
+- **Khách trả sau:** làm sau khi xong mọi kịch bản, vì việc này đổi giờ trả và tiền còn thiếu của hợp đồng. Gia hạn một hợp đồng đang thuê, để **Thu ngay** = 0, rồi lưu.
+  - [ ] A2 lưu được phụ lục, phần **Đã thu** không có thêm dòng nào.
+  - [ ] Thẻ Tiền hiện "Đến hạn chưa thu: …" bằng tiền thêm của phụ lục. Lúc trả xe, A2 tính cả khoản này vào tiền khách phải trả.

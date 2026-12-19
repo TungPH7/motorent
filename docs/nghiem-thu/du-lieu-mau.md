@@ -72,7 +72,7 @@ Mọi tên, số điện thoại và số giấy tờ ở đây đều là giả
 | 06 Hợp đồng `T001` | Anna  | 43B1-123.45                          | Bây giờ → 3 ngày sau, cùng giờ             | Niêm yết 450.000 đ, trên giấy 400.000 đ (giảm 50.000 đ, "Khách quen"); phí giao 15.000 đ; cọc 2.000.000 đ tiền mặt |
 | 06 Hợp đồng `T002` | Chloe | 43C1-246.80                          | Bây giờ → 27 giờ sau                       | 1 ngày + 3 giờ = 120.000 + 3 × 25.000 = 195.000 đ; không cọc; km trên giấy 850                                     |
 | 06 Hợp đồng `T004` | David | 43B1-555.66                          | 3 ngày trước lúc H → hôm nay lúc H         | 450.000 đ; cọc 2.000.000 đ                                                                                         |
-| 08 Gia hạn `T001`  | Anna  |                                      | Thêm 2 ngày                                | Tổng mới 5 ngày = 750.000 đ; niêm yết thêm 300.000 đ                                                               |
+| 08 Gia hạn `T001`  | Anna  |                                      | Thêm 2 ngày                                | Tổng mới 5 ngày = 750.000 đ; niêm yết thêm 300.000 đ, chuyển khoản                                                 |
 | 08 Đổi xe `T001`   | Anna  | 43B1-123.45 → 43B1-678.90            | Bây giờ                                    | Không đổi tiền                                                                                                     |
 | 09 Trả xe `T004`   | David | 43B1-555.66                          | Trả lúc H + 3 giờ, mất 1 mũ                | Trễ 3 giờ: 90.000 đ; mất mũ 100.000 đ; trừ cọc 190.000 đ; hoàn cọc 1.810.000 đ                                     |
 
@@ -83,7 +83,7 @@ Nếu bạn làm hết trong một ngày:
 | Chỗ xem                  | Mong đợi                                                                                                        |
 | ------------------------ | --------------------------------------------------------------------------------------------------------------- |
 | Két của Lan, số dự kiến  | 2.415.000 đ (400.000 tiền thuê + 15.000 phí giao + 2.000.000 cọc của Anna)                                      |
-| Doanh thu hôm nay        | 1.550.000 đ: tiền mặt 1.360.000 đ, trừ vào cọc 190.000 đ                                                        |
+| Doanh thu hôm nay        | 1.550.000 đ: tiền mặt 1.060.000 đ, chuyển khoản 300.000 đ, trừ vào cọc 190.000 đ                                |
 | Doanh thu theo xe        | 43B1-123.45: 715.000 đ (gồm tiền gia hạn, thu trước khi đổi xe); 43B1-555.66: 640.000 đ; 43C1-246.80: 195.000 đ |
 | Doanh thu theo người thu | Chủ tiệm 1.135.000 đ; Lan 415.000 đ                                                                             |
 | Tiền cọc trong kỳ        | Nhận 4.000.000 đ, trừ 190.000 đ, hoàn 1.810.000 đ                                                               |

@@ -25,6 +25,8 @@ await run(async (browser) => {
   await expect(page.getByText('Tổng doanh thu: 1.550.000 đ')).toBeVisible({ timeout: 10_000 });
   // By bike: Anna paid 415.000 + the 300.000 extension before her swap, all on 43B1-123.45.
   await expect(page.getByText('715.000 đ', { exact: true })).toBeVisible();
+  // Anna's extension came by transfer, so cash is 300.000 less.
+  await expect(page.getByText('1.060.000 đ', { exact: true }).first()).toBeVisible();
   await shot(page, '10-01-doanh-thu', { fullPage: true });
 
   const download = page.waitForEvent('download');
