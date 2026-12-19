@@ -3,8 +3,6 @@
   border-radius: var(--radius-card);
   background: var(--color-surface-glass);
   box-shadow: var(--shadow-depth), var(--shadow-drop);
-  backdrop-filter: blur(var(--blur)) saturate(var(--saturate)) brightness(var(--brightness));
-  -webkit-backdrop-filter: blur(var(--blur)) saturate(var(--saturate)) brightness(var(--brightness));
 }
 
 .header {

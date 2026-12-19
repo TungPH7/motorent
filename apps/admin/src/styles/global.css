@@ -22,12 +22,23 @@ html {
 body {
   margin: 0;
   min-height: 100dvh;
-  /* Wallpaper: the gradient part of Vitrea's "graphite"; the bubbles come in plan 6. */
+}
+
+/*
+ * Wallpaper: the gradient part of Vitrea's "graphite". It sits on a fixed layer of its own, which the
+ * browser paints once and only moves: a `background-attachment: fixed` made phones repaint the
+ * whole screen on every frame of a scroll.
+ */
+body::before {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  content: '';
+  pointer-events: none;
   background:
     radial-gradient(120% 80% at 10% 0%, var(--wbg-glow-2), transparent 60%),
     radial-gradient(90% 70% at 100% 100%, var(--wbg-glow-1), transparent 65%),
     linear-gradient(160deg, var(--wbg-1), var(--wbg-2));
-  background-attachment: fixed;
 }
 
 h1,
