@@ -40,8 +40,6 @@ Tiền cọc không phải doanh thu. Chỉ phần cọc bị trừ (190.000 đ)
 
 **Theo xe** tính mỗi khoản cho chiếc xe khách đang giữ lúc thu tiền. Anna trả tiền gia hạn trước khi đổi xe, nên cả 715.000 đ (415.000 + 300.000) thuộc 43B1-123.45. Xe 43B1-678.90 chưa thu khoản nào nên không có trong danh sách.
 
-Có một lỗi nhỏ đã biết: ô **Giờ đổi** ở trang Đổi xe mặc định là giờ hiện tại nhưng làm tròn xuống phút. Nếu bạn mở trang Đổi xe trong cùng phút vừa lưu gia hạn, 300.000 đ sẽ bị tính cho 43B1-678.90. Gặp trường hợp này thì ghi **Không đạt** kèm ghi chú "đổi xe cùng phút với gia hạn".
-
 ### 2. Xuất CSV
 
 Bấm **Xuất CSV khoản thu**. Mở file bằng Excel hay Google Sheets: mỗi khoản thu một dòng, có giờ, số hợp đồng, khách, biển số, khoản, hình thức, số tiền, người làm, ghi chú.
