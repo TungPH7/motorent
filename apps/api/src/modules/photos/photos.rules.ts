@@ -83,6 +83,13 @@ export function photoTooLarge(): PayloadTooLargeException {
   });
 }
 
+export function photoForbidden(): ForbiddenException {
+  return new ForbiddenException({
+    code: ERROR_CODES.FORBIDDEN,
+    message: 'Your role does not reach these photos.',
+  });
+}
+
 export function ownerOnly(): ForbiddenException {
   return new ForbiddenException({
     code: ERROR_CODES.FORBIDDEN,

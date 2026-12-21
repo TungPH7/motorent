@@ -54,6 +54,41 @@ describe('CaslAbilityFactory', () => {
     expect(ability.can(Action.Update, 'BikeModel')).toBe(false);
   });
 
+  it('lets a writer read and draft articles and add photos, and nothing else', () => {
+    const ability = factory.createForUser(user('WRITER'));
+    for (const action of [Action.Create, Action.Read, Action.Update]) {
+      expect(ability.can(action, 'Article')).toBe(true);
+    }
+    expect(ability.can(Action.Delete, 'Article')).toBe(false);
+    expect(ability.can(Action.Create, 'Photo')).toBe(true);
+    expect(ability.can(Action.Read, 'Photo')).toBe(true);
+    for (const subject of [
+      'ArticlePublication',
+      'Contract',
+      'Customer',
+      'Revenue',
+      'ShopSettings',
+      'User',
+      'BikeModel',
+    ] as const) {
+      expect(ability.can(Action.Read, subject)).toBe(false);
+      expect(ability.can(Action.Update, subject)).toBe(false);
+    }
+  });
+
+  it('gives staff no rights on articles', () => {
+    const ability = factory.createForUser(user('STAFF'));
+    expect(ability.can(Action.Read, 'Article')).toBe(false);
+    expect(ability.can(Action.Update, 'Article')).toBe(false);
+    expect(ability.can(Action.Update, 'ArticlePublication')).toBe(false);
+  });
+
+  it('lets the owner publish articles', () => {
+    const ability = factory.createForUser(user('OWNER'));
+    expect(ability.can(Action.Update, 'ArticlePublication')).toBe(true);
+    expect(ability.can(Action.Update, 'Article')).toBe(true);
+  });
+
   it('gives a role other than owner and staff no rights at all', () => {
     const ability = factory.createForUser({ ...user('STAFF'), role: 'NOBODY' as AuthUser['role'] });
     expect(ability.can(Action.Read, 'Vehicle')).toBe(false);

@@ -57,9 +57,9 @@ describe('Photos (e2e, S3Mock)', () => {
       .attach('file', file, { filename: 'photo.jpg', contentType: 'image/jpeg' });
   const contract = async (id = contractId) =>
     (await staff.get(`/api/v1/contracts/${id}`).expect(200)).body as Contract;
-  const listOf = async (ownerType: string, ownerId: string) =>
+  const listOf = async (ownerType: string, ownerId: string, agent: Agent = staff) =>
     (
-      (await staff.get('/api/v1/photos').query({ ownerType, ownerId }).expect(200))
+      (await agent.get('/api/v1/photos').query({ ownerType, ownerId }).expect(200))
         .body as PhotoListResponse
     ).data;
   /** A one-day rental picked up two hours ago, on the fleet's bike `index`. */
@@ -408,9 +408,9 @@ describe('Photos (e2e, S3Mock)', () => {
       .body as PhotoView;
     expect(view.expiresAt).toBeNull();
     expect(view.url).toContain(row.storageKey);
-    expect((await listOf('ARTICLE', article.id)).map((item) => item.id)).toEqual([photo.id]);
+    expect((await listOf('ARTICLE', article.id, owner)).map((item) => item.id)).toEqual([photo.id]);
     await owner.post(`/api/v1/photos/${photo.id}/hide`).set(csrf).expect(200);
-    expect(await listOf('ARTICLE', article.id)).toEqual([]);
+    expect(await listOf('ARTICLE', article.id, owner)).toEqual([]);
   });
 
   it('answers 404 for an article photo whose article does not exist', async () => {

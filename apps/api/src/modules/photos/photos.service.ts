@@ -26,6 +26,7 @@ import {
   onlyModelPhotosHide,
   ownerOnly,
   PHOTO_INCLUDE,
+  photoForbidden,
   photoInvalid,
   storageKeyFor,
   toPhoto,
@@ -59,11 +60,17 @@ export class PhotosService {
     fields: PhotoUploadFields,
     file: Buffer | undefined,
   ): Promise<SavedPhoto> {
+    const ownerType = fields.ownerType;
+    this.assertMayHandle(actor, ownerType, Action.Create);
     const saved = await this.findByClientId(fields.clientId);
     if (saved) return { photo: saved, created: false };
     if (file === undefined || !isJpeg(file)) throw photoInvalid();
-    const ownerType = fields.ownerType;
-    if (isPublicOwner(ownerType) && !this.canManagePublic(actor, ownerType)) throw ownerOnly();
+    if (
+      ownerType !== 'ARTICLE' &&
+      isPublicOwner(ownerType) &&
+      !this.canManagePublic(actor, ownerType)
+    )
+      throw ownerOnly();
     await this.assertOwnerExists(ownerType, fields.ownerId);
     const size = jpegSize(file);
 
@@ -112,6 +119,7 @@ export class PhotosService {
 
   /** The photos of one contract, rider or model; hidden model photos only for the owner. */
   async list(actor: AuthUser, query: PhotoListQuery): Promise<PhotoListResponse> {
+    this.assertMayHandle(actor, query.ownerType, Action.Read);
     const showHidden = query.ownerType === 'BIKE_MODEL' && this.canManageModels(actor);
     const rows = await this.prisma.photo.findMany({
       where: {
@@ -132,6 +140,7 @@ export class PhotosService {
   async view(actor: AuthUser, id: string): Promise<PhotoView> {
     const row = await this.prisma.photo.findUnique({ where: { id } });
     if (!row) throw notFound('No such photo.');
+    this.assertMayHandle(actor, row.ownerType, Action.Read);
     if (isPublicOwner(row.ownerType)) {
       return { url: this.storage.publicUrl(row.storageKey), expiresAt: null };
     }
@@ -177,11 +186,25 @@ export class PhotosService {
     return row ? toPhoto(row) : null;
   }
 
+  /**
+   * Who may touch a photo of this owner type: article photos follow the article rights (a writer
+   * drafts them, staff have none); every other photo is evidence or shop data, so it needs the
+   * contract rights, which a writer lacks.
+   */
+  private assertMayHandle(actor: AuthUser, ownerType: PhotoOwnerType, action: Action): void {
+    const ability = this.abilities.createForUser(actor);
+    const allowed =
+      ownerType === 'ARTICLE'
+        ? ability.can(action === Action.Create ? Action.Update : Action.Read, 'Article')
+        : ability.can(action, 'Contract');
+    if (!allowed) throw photoForbidden();
+  }
+
   private canManageModels(actor: AuthUser): boolean {
     return this.abilities.createForUser(actor).can(Action.Update, 'BikeModel');
   }
 
-  /** Model photos follow the model's rights, the shop's own photos the settings'; article photos wait for the article rights (owner only until then). */
+  /** Model photos follow the model's rights, the shop's own photos the settings'. */
   private canManagePublic(actor: AuthUser, ownerType: PhotoOwnerType): boolean {
     if (ownerType === 'SHOP') {
       return this.abilities.createForUser(actor).can(Action.Update, 'ShopSettings');
