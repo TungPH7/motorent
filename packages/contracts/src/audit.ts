@@ -39,6 +39,12 @@ export const AUDIT_ACTIONS = [
   'CONTRACT_BOOK_CREATED',
   'PAPER_NUMBER_VOIDED',
   'ALERT_ACKNOWLEDGED',
+  'ARTICLE_CREATED',
+  'ARTICLE_DRAFT_SAVED',
+  'ARTICLE_PUBLISHED',
+  'ARTICLE_UNPUBLISHED',
+  'ARTICLE_RESTORED',
+  'ARTICLE_STALE_DISMISSED',
 ] as const;
 
 export type AuditAction = (typeof AUDIT_ACTIONS)[number];
@@ -62,6 +68,7 @@ export const AUDIT_ENTITY_TYPES = [
   'CashClosing',
   'ContractBook',
   'AlertAcknowledgement',
+  'Article',
 ] as const;
 
 export type AuditEntityType = (typeof AUDIT_ENTITY_TYPES)[number];

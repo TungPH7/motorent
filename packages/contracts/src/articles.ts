@@ -1,0 +1,137 @@
+import { z } from 'zod';
+import {
+  articleBodySchema,
+  bodyHasBlankAlt,
+  bodyHasContent,
+  type ArticleBody,
+} from './article-body.js';
+import { timestampSchema } from './dates.js';
+import { entityIdSchema, personRefSchema } from './ids.js';
+import { SITE_LOCALES, type SiteLocale } from './locales.js';
+
+export const ARTICLE_KINDS = ['GUIDE'] as const;
+export type ArticleKind = (typeof ARTICLE_KINDS)[number];
+export const articleKindSchema = z.enum(ARTICLE_KINDS);
+
+export const ARTICLE_SLUG_MAX = 80;
+export const ARTICLE_TITLE_MAX = 100;
+export const ARTICLE_DESCRIPTION_MAX = 160;
+/** How long a preview address works: A3 signs it for this long, A1 keeps its cookie as long. */
+export const PREVIEW_TOKEN_TTL_MS = 3_600_000;
+
+/** The tabs of an article, left to right. */
+export const ARTICLE_TAB_ORDER: readonly SiteLocale[] = ['vi', 'en', 'ko', 'zh', 'ja', 'fr'];
+
+const ARTICLE_SLUG_PATTERN = /^[a-z0-9]+(-[a-z0-9]+)*$/;
+
+/** Latin lower case, digits and dashes in every language, so no address needs encoding. */
+export const articleSlugSchema = z
+  .string()
+  .min(1)
+  .max(ARTICLE_SLUG_MAX)
+  .refine((value) => ARTICLE_SLUG_PATTERN.test(value), { params: { key: 'slug' } });
+
+export const articleLocaleSchema = z.enum(SITE_LOCALES);
+
+export const ARTICLE_STATUSES = ['DRAFT', 'PUBLISHED', 'CHANGED'] as const;
+export type ArticleStatus = (typeof ARTICLE_STATUSES)[number];
+export const articleStatusSchema = z.enum(ARTICLE_STATUSES);
+
+/** A draft may lack words: only the lengths are checked here, `publishProblems` asks for the rest. */
+export const saveTranslationRequestSchema = z.object({
+  /** The revision the form read; null for a tab that was never saved. */
+  baseRevision: z.number().int().min(0).nullable(),
+  title: z.string().max(ARTICLE_TITLE_MAX),
+  /** '' while there is no slug yet. */
+  slug: z.union([z.literal(''), articleSlugSchema]),
+  description: z.string().max(ARTICLE_DESCRIPTION_MAX),
+  body: articleBodySchema,
+});
+export type SaveTranslationRequest = z.infer<typeof saveTranslationRequestSchema>;
+
+export const createArticleRequestSchema = z.object({
+  kind: articleKindSchema,
+  locale: articleLocaleSchema,
+  draft: saveTranslationRequestSchema.omit({ baseRevision: true }),
+});
+export type CreateArticleRequest = z.infer<typeof createArticleRequestSchema>;
+
+export const articleTranslationSchema = z.object({
+  locale: articleLocaleSchema,
+  title: z.string(),
+  slug: z.string(),
+  description: z.string(),
+  body: articleBodySchema,
+  revision: z.number().int(),
+  status: articleStatusSchema,
+  /** The Vietnamese tab changed since this tab was last saved or dismissed. */
+  stale: z.boolean(),
+  /** What the web shows now, when the tab is published. */
+  live: z
+    .object({ number: z.number().int(), slug: z.string(), publishedAt: timestampSchema })
+    .nullable(),
+  updatedAt: timestampSchema,
+  updatedBy: personRefSchema,
+});
+export type ArticleTranslation = z.infer<typeof articleTranslationSchema>;
+
+export const articleSchema = z.object({
+  id: entityIdSchema,
+  kind: articleKindSchema,
+  translations: z.array(articleTranslationSchema),
+  createdAt: timestampSchema,
+});
+export type Article = z.infer<typeof articleSchema>;
+
+export const articleListItemSchema = z.object({
+  id: entityIdSchema,
+  kind: articleKindSchema,
+  /** The Vietnamese title, else the first one in `ARTICLE_TAB_ORDER`. */
+  title: z.string(),
+  tabs: z.array(
+    z.object({ locale: articleLocaleSchema, status: articleStatusSchema, stale: z.boolean() }),
+  ),
+  updatedAt: timestampSchema,
+});
+export type ArticleListItem = z.infer<typeof articleListItemSchema>;
+
+export const articleVersionSchema = z.object({
+  number: z.number().int(),
+  title: z.string(),
+  slug: z.string(),
+  publishedAt: timestampSchema,
+  publishedBy: personRefSchema,
+  /** The version the web shows now. */
+  live: z.boolean(),
+});
+export type ArticleVersion = z.infer<typeof articleVersionSchema>;
+
+export const publishRequestSchema = z.object({ revision: z.number().int().min(0) });
+export type PublishRequest = z.infer<typeof publishRequestSchema>;
+
+export const restoreRequestSchema = z.object({ baseRevision: z.number().int().min(0) });
+export type RestoreRequest = z.infer<typeof restoreRequestSchema>;
+
+export const previewResponseSchema = z.object({ url: z.url(), expiresAt: timestampSchema });
+export type PreviewResponse = z.infer<typeof previewResponseSchema>;
+
+export type PublishProblem = {
+  field: 'title' | 'slug' | 'description' | 'body';
+  code: 'REQUIRED' | 'ALT_REQUIRED';
+};
+
+/** What a draft still lacks to go on the web; A3 adds the checks that need the database. */
+export function publishProblems(draft: {
+  title: string;
+  slug: string;
+  description: string;
+  body: ArticleBody;
+}): PublishProblem[] {
+  const problems: PublishProblem[] = [];
+  if (draft.title.trim() === '') problems.push({ field: 'title', code: 'REQUIRED' });
+  if (draft.slug === '') problems.push({ field: 'slug', code: 'REQUIRED' });
+  if (draft.description.trim() === '') problems.push({ field: 'description', code: 'REQUIRED' });
+  if (!bodyHasContent(draft.body)) problems.push({ field: 'body', code: 'REQUIRED' });
+  if (bodyHasBlankAlt(draft.body)) problems.push({ field: 'body', code: 'ALT_REQUIRED' });
+  return problems;
+}
