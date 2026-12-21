@@ -13,7 +13,9 @@
   },
   "preview": {
     "banner": "Bản nháp",
-    "exit": "Thoát"
+    "exit": "Thoát",
+    "invalid": "Liên kết xem thử đã hết hạn hoặc không hợp lệ. Hãy bấm Xem thử lại trong trang quản lý.",
+    "unavailable": "Chưa mở được bản xem thử. Hãy thử lại."
   },
   "guides": {
     "title": "Cẩm nang du lịch",

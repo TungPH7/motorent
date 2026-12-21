@@ -2,6 +2,9 @@
 import { PREVIEW_TOKEN_TTL_MS } from '@motorent/contracts/articles';
 import { HttpResponse, http } from 'msw';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import en from '../../../../messages/en.json';
+import fr from '../../../../messages/fr.json';
+import ko from '../../../../messages/ko.json';
 import { articleFixture, apiUrl } from '~/testing/msw/public-api';
 import { server } from '~/testing/msw/server';
 
@@ -27,9 +30,9 @@ afterEach(() => {
 });
 
 const TOKEN = 'signed.token';
-const call = async (query: string) => {
+const call = async (query: string, headers: Record<string, string> = {}) => {
   const { GET } = await import('./route');
-  return GET(new Request(`https://site.test/api/preview${query}`));
+  return GET(new Request(`https://site.test/api/preview${query}`, { headers }));
 };
 
 describe('GET /api/preview', () => {
@@ -66,14 +69,14 @@ describe('GET /api/preview', () => {
     expect(setCookie.mock.calls[0]?.[2]).toMatchObject({ secure: true });
   });
 
-  it('refuses a bad token', async () => {
+  it('refuses a token the api does not know with a 401 that says to open it again', async () => {
     server.use(
       http.get(apiUrl('/article-previews/:token'), () => new HttpResponse(null, { status: 404 })),
     );
     const response = await call(`?token=bad`);
     expect(response.status).toBe(401);
     expect(response.headers.get('cache-control')).toBe('no-store');
-    expect((await response.text()).length).toBeGreaterThan(0);
+    expect(await response.text()).toBe(en.preview.invalid);
     expect(enable).not.toHaveBeenCalled();
     expect(setCookie).not.toHaveBeenCalled();
   });
@@ -82,12 +85,40 @@ describe('GET /api/preview', () => {
     const response = await call('');
     expect(response.status).toBe(401);
     expect(response.headers.get('cache-control')).toBe('no-store');
+    expect(await response.text()).toBe(en.preview.invalid);
     expect(enable).not.toHaveBeenCalled();
   });
 
-  it('refuses when the api is down', async () => {
+  it('answers 503 with a "try again" text when the api is down or fails', async () => {
     server.use(http.get(apiUrl('/article-previews/:token'), () => HttpResponse.error()));
-    expect((await call(`?token=${TOKEN}`)).status).toBe(401);
+    const down = await call(`?token=${TOKEN}`);
+    expect(down.status).toBe(503);
+    expect(down.headers.get('cache-control')).toBe('no-store');
+    expect(await down.text()).toBe(en.preview.unavailable);
+
+    server.use(
+      http.get(apiUrl('/article-previews/:token'), () => new HttpResponse(null, { status: 500 })),
+    );
+    const failing = await call(`?token=${TOKEN}`);
+    expect(failing.status).toBe(503);
+    expect(await failing.text()).toBe(en.preview.unavailable);
     expect(enable).not.toHaveBeenCalled();
+    expect(setCookie).not.toHaveBeenCalled();
+  });
+
+  it('answers in the language of Accept-Language, English when none is a site language', async () => {
+    server.use(
+      http.get(apiUrl('/article-previews/:token'), () => new HttpResponse(null, { status: 404 })),
+    );
+    const korean = await call('?token=bad', { 'accept-language': 'ko-KR,ko;q=0.9,en;q=0.5' });
+    expect(await korean.text()).toBe(ko.preview.invalid);
+    expect(korean.headers.get('content-language')).toBe('ko');
+    const other = await call('?token=bad', { 'accept-language': 'de-DE' });
+    expect(await other.text()).toBe(en.preview.invalid);
+
+    server.use(http.get(apiUrl('/article-previews/:token'), () => HttpResponse.error()));
+    const french = await call('?token=x', { 'accept-language': 'fr' });
+    expect(french.status).toBe(503);
+    expect(await french.text()).toBe(fr.preview.unavailable);
   });
 });

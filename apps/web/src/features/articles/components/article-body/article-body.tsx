@@ -15,7 +15,12 @@ import { Link } from '~/i18n/navigation';
 import { shopValueText, type ShopValueLabels } from '~/lib/format/shop-value';
 import type { ArticlePhoto } from '~/lib/photos/article-photos';
 import styles from './article-body.module.css';
-import { firstDrawnImage, linkKind, type ArticleImageNode } from './use-article-body';
+import {
+  firstDrawnImage,
+  hasVisibleInline,
+  linkKind,
+  type ArticleImageNode,
+} from './use-article-body';
 
 /** A photo's width: about the reading column on a wide screen, the screen on a phone. */
 const PHOTO_SIZES = '(min-width: 48rem) 42rem, 100vw';
@@ -138,6 +143,7 @@ export function ArticleBody({ body, photos, shopValues, locale }: ArticleBodyPro
       case 'paragraph':
         return node.content?.length ? <p key={key}>{node.content.map(inline)}</p> : null;
       case 'heading':
+        if (!hasVisibleInline(node.content ?? [])) return null;
         return node.attrs.level === 2 ? (
           <h2 key={key}>{(node.content ?? []).map(inline)}</h2>
         ) : (

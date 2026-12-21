@@ -13,7 +13,9 @@
   },
   "preview": {
     "banner": "Aperçu du brouillon",
-    "exit": "Quitter l'aperçu"
+    "exit": "Quitter l'aperçu",
+    "invalid": "Ce lien d'aperçu a expiré ou n'est pas valide. Rouvrez l'aperçu depuis le site d'administration.",
+    "unavailable": "L'aperçu n'a pas pu être ouvert. Veuillez réessayer."
   },
   "guides": {
     "title": "Guides de voyage",

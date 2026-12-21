@@ -36,6 +36,16 @@ function render(content: ArticleBodyContent['content'], props: Partial<ArticleBo
 }
 
 describe('ArticleBody', () => {
+  it('draws no heading that has nothing to show', () => {
+    render([
+      { type: 'heading', attrs: { level: 2 }, content: [text('   ')] },
+      { type: 'heading', attrs: { level: 3 } },
+      { type: 'heading', attrs: { level: 2 }, content: [text('Roads')] },
+    ]);
+    expect(screen.getAllByRole('heading')).toHaveLength(1);
+    expect(screen.getByRole('heading', { level: 2, name: 'Roads' })).toBeInTheDocument();
+  });
+
   it('renders paragraphs, both heading levels and lists', () => {
     const { container } = render([
       { type: 'paragraph', content: [text('Plain words.')] },

@@ -123,22 +123,36 @@ export async function loadGuide(locale: Locale, slug: string): Promise<LoadedGui
 
 const PREVIEW_READ_FAILED = 'Public api article preview unavailable';
 
+/** What asking the api for a draft came to: the draft, a token it refuses, or no answer. */
+export type PreviewRead =
+  { status: 'found'; article: PublicArticle } | { status: 'invalid' } | { status: 'unavailable' };
+
 /**
  * A draft the signed token names, read from the api every time (never cached: the draft changes as
- * it is edited). Null for a token the api refuses and when the api fails: the caller decides what
- * that means (the route says 401; the page shows the live article).
+ * it is edited). Tells a token the api refuses (404) from an api that did not answer.
  */
-export async function getPreview(token: string): Promise<PublicArticle | null> {
+export async function readPreview(token: string): Promise<PreviewRead> {
   try {
-    return await fetchPublic(`/article-previews/${encodeURIComponent(token)}`, publicArticleSchema);
+    const article = await fetchPublic(
+      `/article-previews/${encodeURIComponent(token)}`,
+      publicArticleSchema,
+    );
+    return { status: 'found', article };
   } catch (error) {
+    if (error instanceof ApiNotFoundError) return { status: 'invalid' };
     if (error instanceof ApiUnavailableError) {
       // A fixed message: the error's own text names the path, and the path carries the signed token.
-      if (!(error instanceof ApiNotFoundError)) console.warn(PREVIEW_READ_FAILED);
-      return null;
+      console.warn(PREVIEW_READ_FAILED);
+      return { status: 'unavailable' };
     }
     throw error;
   }
+}
+
+/** The draft, or null for a token the api refuses and when the api fails (the page shows the live article). */
+export async function getPreview(token: string): Promise<PublicArticle | null> {
+  const read = await readPreview(token);
+  return read.status === 'found' ? read.article : null;
 }
 
 /** One read of the draft per request, shared by the page and its metadata. */
