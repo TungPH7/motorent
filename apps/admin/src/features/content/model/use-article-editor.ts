@@ -27,6 +27,7 @@ import {
 import { createBodyFlush } from './body-flush';
 import { isTabDirty, mergeServerArticle, tabStatesOf } from './tab-states';
 import { useLeaveGuard } from './use-leave-guard';
+import { usePublication } from './use-publication';
 
 export type EditorForm = UseFormReturn<EditorValues, unknown, EditorValues>;
 
@@ -118,12 +119,13 @@ export function useArticleEditor(article: Article | null) {
     toast.show(t('content.saved', { language: t(`content.locales.${locale}`) }), 'info');
   };
 
-  const save = async () => {
+  /** "Lưu nháp": the saved article, or null when nothing was saved (and the user was told why). */
+  const saveCurrent = async (): Promise<Article | null> => {
     // The body editor sends typing a moment after the last key: take what it still holds first.
     bodyFlush.flushAll();
     if (bodyFlush.hasRefused() || !(await form.trigger(locale))) {
       toast.show(t('common.checkFields'), 'error');
-      return;
+      return null;
     }
     const values = form.getValues(locale);
     try {
@@ -134,10 +136,27 @@ export function useArticleEditor(article: Article | null) {
       });
       if (article === null) await afterCreate(saved);
       else afterSave(saved, values);
+      return saved;
     } catch (error) {
       showFailure(locale, error);
+      return null;
     }
   };
+
+  const save = async () => {
+    await saveCurrent();
+  };
+
+  const publication = usePublication({
+    articleId: article?.id ?? null,
+    locale,
+    form,
+    tabs,
+    setTabs,
+    bodyFlush,
+    saveCurrent,
+    showFailure,
+  });
 
   /** After a conflict: the tab starts over from what the other person saved. */
   const reload = async () => {
@@ -163,6 +182,7 @@ export function useArticleEditor(article: Article | null) {
     selectTab: (next: SiteLocale) => setSearchParams({ tab: next }, { replace: true }),
     save,
     isSaving: saving.isPending,
+    publication,
     hasConflict: conflicts.includes(locale),
     reload,
     isReloading: reloading.isPending,

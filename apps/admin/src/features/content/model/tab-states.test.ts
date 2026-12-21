@@ -13,6 +13,7 @@ describe('tabStatesOf', () => {
       revision: null,
       status: null,
       stale: false,
+      live: null,
     });
   });
 });

@@ -3,6 +3,7 @@ import { useTranslations } from 'use-intl';
 import { PageHeader } from '~/components/ui/page-header/page-header';
 import { BodyFlushContext } from '../../model/body-flush';
 import { useArticleEditor } from '../../model/use-article-editor';
+import { PublishBar } from '../publish-bar/publish-bar';
 import { TranslationTab } from '../translation-tab/translation-tab';
 import styles from './article-editor-page.module.css';
 import { LeaveDialog } from './leave-dialog';
@@ -42,6 +43,17 @@ export function ArticleEditor({ article }: { article: Article | null }) {
             isReloading={editor.isReloading}
             onReload={() => void editor.reload()}
             onPreviewFailure={(error) => editor.showFailure(locale, error)}
+            publishBar={
+              editor.articleId === null ? undefined : (
+                <PublishBar
+                  articleId={editor.articleId}
+                  locale={locale}
+                  tab={tabs[locale]}
+                  dirty={dirtyLocales.includes(locale)}
+                  publication={editor.publication}
+                />
+              )
+            }
           />
         </BodyFlushContext>
       </div>

@@ -1,4 +1,4 @@
-import type { Article, ArticleStatus } from '@motorent/contracts/articles';
+import type { Article, ArticleStatus, ArticleTranslation } from '@motorent/contracts/articles';
 import { ARTICLE_TAB_ORDER } from '@motorent/contracts/articles';
 import type { SiteLocale } from '@motorent/contracts/locales';
 import { EMPTY_TRANSLATION, sameValues, valuesOf, type TranslationValues } from './editor-values';
@@ -11,6 +11,8 @@ export interface TabState {
   /** Null for a tab nobody has saved. */
   status: ArticleStatus | null;
   stale: boolean;
+  /** What the web shows now; null when this tab is not on the web. */
+  live: ArticleTranslation['live'];
 }
 
 export type TabStates = Record<SiteLocale, TabState>;
@@ -22,6 +24,7 @@ function tabStateOf(article: Article | null, locale: SiteLocale): TabState {
     revision: translation?.revision ?? null,
     status: translation?.status ?? null,
     stale: translation?.stale ?? false,
+    live: translation?.live ?? null,
   };
 }
 
@@ -52,7 +55,31 @@ export function mergeServerArticle(
     merged[other] =
       other === locale
         ? fresh[other]
-        : { ...states[other], status: fresh[other].status, stale: fresh[other].stale };
+        : {
+            ...states[other],
+            status: fresh[other].status,
+            stale: fresh[other].stale,
+            live: fresh[other].live,
+          };
+  }
+  return merged;
+}
+
+/**
+ * The article after a publish, take-down or dismissal. Only the chips, labels and live state follow
+ * the server: every tab keeps its own values and revision, so typing is still checked against the
+ * revision it started from.
+ */
+export function mergeServerStatus(states: TabStates, article: Article): TabStates {
+  const fresh = tabStatesOf(article);
+  const merged = { ...states };
+  for (const locale of ARTICLE_TAB_ORDER) {
+    merged[locale] = {
+      ...states[locale],
+      status: fresh[locale].status,
+      stale: fresh[locale].stale,
+      live: fresh[locale].live,
+    };
   }
   return merged;
 }

@@ -237,6 +237,55 @@
       "body": "Có thứ tiếng còn chữ chưa lưu nháp. Rời trang thì chữ đó mất.",
       "stay": "Ở lại soạn tiếp",
       "confirm": "Rời trang"
+    },
+    "publish": {
+      "publish": "Đăng",
+      "unpublish": "Gỡ khỏi web",
+      "versions": "Phiên bản",
+      "dismissStale": "Tắt nhãn",
+      "writerNote": "Chủ tiệm sẽ đăng bài này",
+      "published": "Đã đăng {language} lên web.",
+      "unpublished": "Đã gỡ {language} khỏi web.",
+      "restored": "Đã khôi phục vào bản nháp {language}. Xem lại rồi đăng.",
+      "unpublishDialog": {
+        "title": "Gỡ khỏi web?",
+        "body": "Trang của thứ tiếng này sẽ biến mất khỏi web. Bản nháp và các phiên bản vẫn còn.",
+        "cancel": "Giữ trên web",
+        "confirm": "Gỡ khỏi web"
+      }
+    },
+    "problems": {
+      "title": {
+        "REQUIRED": "Cần tiêu đề"
+      },
+      "slug": {
+        "REQUIRED": "Cần đường dẫn"
+      },
+      "description": {
+        "REQUIRED": "Cần mô tả cho Google"
+      },
+      "body": {
+        "REQUIRED": "Cần nội dung",
+        "ALT_REQUIRED": "Có ảnh chưa có mô tả (alt)",
+        "PHOTO_MISSING": "Có ảnh đã bị ẩn hoặc không còn",
+        "SHOP_VALUE_MISSING": "Có con số của dòng xe đã ngừng hoặc chưa cài giờ mở cửa",
+        "INVALID": "Nội dung có khối không hợp lệ"
+      }
+    },
+    "versions": {
+      "title": "Phiên bản đã đăng",
+      "loading": "Đang tải…",
+      "loadError": "Chưa tải được các phiên bản.",
+      "empty": "Chưa đăng lần nào.",
+      "number": "Bản {number, number}",
+      "live": "Đang trên web",
+      "publishedBy": "Đăng lúc {time} · {name}",
+      "restore": "Khôi phục vào bản nháp",
+      "close": "Đóng",
+      "back": "Quay lại",
+      "confirmBody": "Bản {number, number} sẽ được chép vào bản nháp. Web vẫn giữ bản đang đăng cho tới khi bạn đăng lại.",
+      "confirmBodyTyping": "Bản {number, number} sẽ được chép vào bản nháp, và chữ bạn đang gõ chưa lưu sẽ bị thay. Web vẫn giữ bản đang đăng cho tới khi bạn đăng lại.",
+      "confirmRestore": "Khôi phục vào bản nháp"
     }
   },
   "users": {
