@@ -1,0 +1,206 @@
+import { Injectable } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
+import {
+  articleBodySchema,
+  bodyPhotoIds,
+  bodyShopValueRefs,
+} from '@motorent/contracts/article-body';
+import { articleLocaleSchema, type ArticleKind } from '@motorent/contracts/articles';
+import { entityIdSchema } from '@motorent/contracts/ids';
+import type { SiteLocale } from '@motorent/contracts/locales';
+import type { PublicArticle, PublicArticleEntry } from '@motorent/contracts/public-articles';
+import { shopValueId, type ShopValue } from '@motorent/contracts/shop-values';
+import { Clock } from '../../common/clock/clock';
+import { notFound } from '../../common/errors/http-errors';
+import { PrismaService } from '../../database/prisma.service';
+import type { Prisma } from '../../generated/prisma/client';
+import { StorageService } from '../storage/storage.service';
+import { verifyPreviewToken } from './preview-token';
+import { ShopValuesService } from './shop-values.service';
+
+/** A tab with what is on the web for it, and every slug its article ever had in this language. */
+const LIVE_TAB_INCLUDE = {
+  publishedVersion: true,
+  article: { select: { versions: { select: { locale: true, slug: true } } } },
+} satisfies Prisma.ArticleTranslationInclude;
+
+type LiveTab = Prisma.ArticleTranslationGetPayload<{ include: typeof LIVE_TAB_INCLUDE }>;
+
+/** The tabs on the web have a version; the type says so once the query has filtered. */
+type LiveRow = LiveTab & { publishedVersion: NonNullable<LiveTab['publishedVersion']> };
+
+const isLive = (tab: LiveTab): tab is LiveRow => tab.publishedVersion !== null;
+
+/** What the public site reads: published tabs only, never a private field (spec §6.5). */
+@Injectable()
+export class PublicArticlesService {
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly storage: StorageService,
+    private readonly shopValues: ShopValuesService,
+    private readonly config: ConfigService,
+    private readonly clock: Clock,
+  ) {}
+
+  /** One entry per tab on the web, from the version on the web, read in a single query. */
+  async list(kind: ArticleKind | undefined): Promise<{ data: PublicArticleEntry[] }> {
+    const rows = await this.prisma.articleTranslation.findMany({
+      where: { publishedVersionId: { not: null }, ...(kind === undefined ? {} : { kind }) },
+      include: LIVE_TAB_INCLUDE,
+      orderBy: [{ kind: 'asc' }, { locale: 'asc' }, { publishedSlug: 'asc' }],
+    });
+    const live = rows.filter(isLive);
+    const taken = slugSet(live);
+    return { data: live.map((tab) => this.entry(tab, live, taken)) };
+  }
+
+  /** The tab as it is on the web; a tab not on the web, or an address that cannot be one, is 404. */
+  async get(id: string, locale: string): Promise<PublicArticle> {
+    const parsedId = entityIdSchema.safeParse(id);
+    const parsedLocale = articleLocaleSchema.safeParse(locale);
+    if (!parsedId.success || !parsedLocale.success) throw notFound('No such article.');
+    const tabs = await this.liveTabsOfArticle(parsedId.data);
+    const tab = tabs.find((candidate) => candidate.locale === parsedLocale.data);
+    if (!tab) throw notFound('No such article.');
+    const taken = await this.slugsOnWebLike(tab);
+    return this.full(this.entry(tab, tabs, taken), tab.publishedVersion.body, tab.articleId, false);
+  }
+
+  /** The draft a valid, unexpired token opens. Its `publishedAt` is when the draft last changed. */
+  async preview(token: string): Promise<PublicArticle> {
+    const claims = verifyPreviewToken(
+      token,
+      this.config.getOrThrow<string>('JWT_ACCESS_SECRET'),
+      this.clock.now(),
+    );
+    if (!claims) throw notFound('No such preview.');
+    const draft = await this.prisma.articleTranslation.findUnique({
+      where: { articleId_locale: { articleId: claims.articleId, locale: claims.locale } },
+    });
+    if (!draft) throw notFound('No such preview.');
+    const tabs = await this.liveTabsOfArticle(draft.articleId);
+    const entry: PublicArticleEntry = {
+      id: draft.articleId,
+      kind: draft.kind,
+      locale: claims.locale,
+      slug: draft.slug ?? '',
+      title: draft.title,
+      description: draft.description,
+      publishedAt: draft.updatedAt.toISOString(),
+      formerSlugs: [],
+      alternates: alternatesOf(tabs),
+    };
+    return this.full(entry, draft.body, draft.articleId, true);
+  }
+
+  private liveTabsOfArticle(articleId: string): Promise<LiveRow[]> {
+    return this.prisma.articleTranslation
+      .findMany({
+        where: { articleId, publishedVersionId: { not: null } },
+        include: LIVE_TAB_INCLUDE,
+      })
+      .then((rows) => rows.filter(isLive));
+  }
+
+  /** The slugs on the web in this tab's kind and language, other tabs' included. */
+  private async slugsOnWebLike(tab: LiveRow): Promise<Map<string, Set<string>>> {
+    const rows = await this.prisma.articleTranslation.findMany({
+      where: { kind: tab.kind, locale: tab.locale, publishedSlug: { not: null } },
+      select: { kind: true, locale: true, publishedSlug: true },
+    });
+    return slugSet(rows);
+  }
+
+  private entry(
+    tab: LiveRow,
+    siblings: readonly LiveRow[],
+    taken: Map<string, Set<string>>,
+  ): PublicArticleEntry {
+    const version = tab.publishedVersion;
+    const takenHere = taken.get(groupKey(tab)) ?? new Set<string>();
+    const former = tab.article.versions
+      .filter((other) => other.locale === tab.locale)
+      .map((other) => other.slug)
+      .filter((slug) => slug !== version.slug && !takenHere.has(slug));
+    return {
+      id: tab.articleId,
+      kind: tab.kind,
+      locale: articleLocaleSchema.parse(tab.locale),
+      slug: version.slug,
+      title: version.title,
+      description: version.description,
+      publishedAt: version.publishedAt.toISOString(),
+      formerSlugs: [...new Set(former)].sort(),
+      alternates: alternatesOf(siblings.filter((other) => other.articleId === tab.articleId)),
+    };
+  }
+
+  /** Adds the body, its photos and its numbers (read now) to an entry. */
+  private async full(
+    entry: PublicArticleEntry,
+    rawBody: unknown,
+    articleId: string,
+    preview: boolean,
+  ): Promise<PublicArticle> {
+    const body = articleBodySchema.parse(rawBody);
+    const photoIds = bodyPhotoIds(body);
+    const refs = bodyShopValueRefs(body);
+    const [photoRows, values] = await Promise.all([
+      photoIds.length === 0
+        ? []
+        : this.prisma.photo.findMany({
+            where: {
+              id: { in: photoIds },
+              ownerType: 'ARTICLE',
+              ownerId: articleId,
+              hidden: false,
+            },
+          }),
+      refs.length === 0 ? new Map<string, ShopValue>() : this.shopValues.resolve(refs),
+    ]);
+    return {
+      ...entry,
+      body,
+      photos: Object.fromEntries(
+        photoRows.map((photo) => [
+          photo.id,
+          {
+            url: this.storage.publicUrl(photo.storageKey),
+            width: photo.width,
+            height: photo.height,
+          },
+        ]),
+      ),
+      shopValues: Object.fromEntries(
+        refs.map((ref) => [shopValueId(ref), values.get(shopValueId(ref)) ?? null]),
+      ),
+      preview,
+    };
+  }
+}
+
+/** The slug of each tab of one article that is on the web, by language. */
+function alternatesOf(tabs: readonly LiveRow[]): PublicArticleEntry['alternates'] {
+  const alternates: PublicArticleEntry['alternates'] = {};
+  for (const tab of tabs) {
+    const locale: SiteLocale = articleLocaleSchema.parse(tab.locale);
+    alternates[locale] = tab.publishedVersion.slug;
+  }
+  return alternates;
+}
+
+const groupKey = (tab: { kind: string; locale: string }): string => `${tab.kind}:${tab.locale}`;
+
+function slugSet(
+  rows: readonly { kind: string; locale: string; publishedSlug: string | null }[],
+): Map<string, Set<string>> {
+  const groups = new Map<string, Set<string>>();
+  for (const row of rows) {
+    if (row.publishedSlug === null) continue;
+    const key = groupKey(row);
+    const set = groups.get(key) ?? new Set<string>();
+    set.add(row.publishedSlug);
+    groups.set(key, set);
+  }
+  return groups;
+}

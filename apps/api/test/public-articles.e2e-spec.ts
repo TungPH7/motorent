@@ -1,0 +1,383 @@
+import { ConfigService } from '@nestjs/config';
+import type { NestExpressApplication } from '@nestjs/platform-express';
+import type { Article } from '@motorent/contracts/articles';
+import { publicArticleEntrySchema, publicArticleSchema } from '@motorent/contracts/public-articles';
+import { randomUUID } from 'node:crypto';
+import request from 'supertest';
+import { PrismaService } from '../src/database/prisma.service';
+import { createTestApp, csrf, loginAgent } from './support/http';
+import { s3Env, TEST_PUBLIC_BUCKET } from './support/s3mock';
+import { seedUser } from './support/seed-user';
+
+const S3_BASE = 'http://s3.test';
+const SITE_URL = 'http://127.0.0.1:3000';
+
+type ListBody = { data: Record<string, unknown>[] };
+type Agent = Awaited<ReturnType<typeof loginAgent>>;
+
+function doc(text: string): unknown {
+  return { type: 'doc', content: [{ type: 'paragraph', content: [{ type: 'text', text }] }] };
+}
+
+const unique = (stem: string): string => `${stem}-${randomUUID().slice(0, 8)}`;
+
+describe('Public articles (e2e)', () => {
+  let app: NestExpressApplication;
+  let prisma: PrismaService;
+  let owner: Agent;
+  let ownerId: string;
+
+  const site = () => request(app.getHttpServer());
+
+  const create = async (locale: string, over: Record<string, unknown> = {}): Promise<Article> =>
+    (
+      await owner
+        .post('/api/v1/articles')
+        .set(csrf)
+        .send({
+          kind: 'GUIDE',
+          locale,
+          draft: {
+            title: `Title ${locale}`,
+            slug: unique(locale),
+            description: `About ${locale}`,
+            body: doc('Hello'),
+            ...over,
+          },
+        })
+        .expect(201)
+    ).body as Article;
+
+  const revisionOf = (article: Article, locale: string): number =>
+    article.translations.find((t) => t.locale === locale)?.revision ?? 0;
+
+  const save = async (
+    article: Article,
+    locale: string,
+    over: Record<string, unknown>,
+  ): Promise<Article> => {
+    const tab = article.translations.find((t) => t.locale === locale);
+    return (
+      await owner
+        .put(`/api/v1/articles/${article.id}/translations/${locale}`)
+        .set(csrf)
+        .send({
+          baseRevision: tab?.revision ?? null,
+          title: tab?.title ?? `Title ${locale}`,
+          slug: tab?.slug ?? unique(locale),
+          description: tab?.description ?? 'About',
+          body: tab?.body ?? doc('Hello'),
+          ...over,
+        })
+        .expect(200)
+    ).body as Article;
+  };
+
+  const publish = async (article: Article, locale: string): Promise<Article> =>
+    (
+      await owner
+        .post(`/api/v1/articles/${article.id}/translations/${locale}/publish`)
+        .set(csrf)
+        .send({ revision: revisionOf(article, locale) })
+        .expect(200)
+    ).body as Article;
+
+  const unpublish = async (article: Article, locale: string): Promise<void> => {
+    await owner
+      .post(`/api/v1/articles/${article.id}/translations/${locale}/unpublish`)
+      .set(csrf)
+      .expect(200);
+  };
+
+  const list = async (): Promise<Record<string, unknown>[]> =>
+    ((await site().get('/api/v1/public/articles').expect(200)).body as ListBody).data;
+
+  const mine = (entries: Record<string, unknown>[], article: Article) =>
+    entries.filter((entry) => entry.id === article.id);
+
+  const photoOf = (articleId: string, hidden = false) =>
+    prisma.photo.create({
+      data: {
+        clientId: randomUUID(),
+        kind: 'ARTICLE_IMAGE',
+        ownerType: 'ARTICLE',
+        ownerId: articleId,
+        storageKey: `articles/${articleId}/${randomUUID()}.jpg`,
+        uploadedById: ownerId,
+        width: 800,
+        height: 600,
+        hidden,
+      },
+    });
+
+  beforeAll(async () => {
+    Object.assign(process.env, s3Env(S3_BASE));
+    app = await createTestApp();
+    app.get(ConfigService).set('SITE_URL', SITE_URL);
+    prisma = app.get(PrismaService);
+    ownerId = (
+      await seedUser(prisma, { username: 'chu', password: 'owner-password-1', role: 'OWNER' })
+    ).id;
+    owner = await loginAgent(app, 'chu', 'owner-password-1');
+  });
+
+  afterAll(async () => {
+    await app.close();
+  });
+
+  it('lists only what is live, with alternates', async () => {
+    const article = await create('en', { title: 'Rent a bike' });
+    const both = (
+      await owner
+        .put(`/api/v1/articles/${article.id}/translations/ko`)
+        .set(csrf)
+        .send({
+          baseRevision: null,
+          title: 'Korean draft',
+          slug: unique('ko'),
+          description: 'x',
+          body: doc('x'),
+        })
+        .expect(200)
+    ).body as Article;
+    const published = await publish(both, 'en');
+    const liveSlug = published.translations.find((t) => t.locale === 'en')?.slug;
+
+    const res = await site().get('/api/v1/public/articles?kind=GUIDE').expect(200);
+    expect(res.headers['cache-control']).toBe('public, max-age=15');
+    const entries = mine((res.body as ListBody).data, article);
+    expect(entries).toHaveLength(1);
+    expect(publicArticleEntrySchema.parse(entries[0])).toMatchObject({
+      locale: 'en',
+      slug: liveSlug,
+      title: 'Rent a bike',
+      formerSlugs: [],
+      alternates: { en: liveSlug },
+    });
+
+    await unpublish(published, 'en');
+    expect(mine(await list(), article)).toEqual([]);
+  });
+
+  it('answers 400 for an unknown kind and lists every kind when none is given', async () => {
+    await site().get('/api/v1/public/articles?kind=NEWS').expect(400);
+    await site().get('/api/v1/public/articles').expect(200);
+  });
+
+  it('serves the live version, not the draft', async () => {
+    const article = await create('en', { title: 'Old title' });
+    const published = await publish(article, 'en');
+    await save(published, 'en', { title: 'New draft title' });
+
+    const res = await site().get(`/api/v1/public/articles/${article.id}/en`).expect(200);
+    expect(res.headers['cache-control']).toBe('public, max-age=15');
+    const body = publicArticleSchema.parse(res.body);
+    expect(body.title).toBe('Old title');
+    expect(body.preview).toBe(false);
+    const entry = mine(await list(), article)[0];
+    expect(entry?.title).toBe('Old title');
+  });
+
+  it('answers 404 for what is not on the web or not an address', async () => {
+    const article = await create('en');
+    await site().get(`/api/v1/public/articles/${article.id}/en`).expect(404);
+    await site().get(`/api/v1/public/articles/${article.id}/ko`).expect(404);
+    await site().get(`/api/v1/public/articles/${article.id}/xx`).expect(404);
+    await site()
+      .get(`/api/v1/public/articles/${'a'.repeat(100)}/en`)
+      .expect(404);
+    await site().get('/api/v1/public/articles/nope/en').expect(404);
+    const published = await publish(article, 'en');
+    await site().get(`/api/v1/public/articles/${article.id}/en`).expect(200);
+    await unpublish(published, 'en');
+    await site().get(`/api/v1/public/articles/${article.id}/en`).expect(404);
+  });
+
+  it('fills shop values when read', async () => {
+    const model = await prisma.bikeModel.create({
+      data: {
+        name: 'Public Evo',
+        slug: unique('public-evo'),
+        type: 'SCOOTER',
+        licenseClass: 'A1',
+        dayVnd: 100_000,
+        weekVnd: 600_000,
+        monthVnd: 2_000_000,
+        hourVnd: 20_000,
+        depositVnd: 1_000_000,
+      },
+    });
+    const ref = { key: 'MODEL_DAY', modelId: model.id };
+    const body = {
+      type: 'doc',
+      content: [
+        {
+          type: 'paragraph',
+          content: [
+            { type: 'text', text: 'From ' },
+            { type: 'shopValue', attrs: ref },
+          ],
+        },
+      ],
+    };
+    const article = await create('en', { body });
+    await publish(article, 'en');
+    const id = `MODEL_DAY:${model.id}`;
+
+    const first = publicArticleSchema.parse(
+      (await site().get(`/api/v1/public/articles/${article.id}/en`).expect(200)).body,
+    );
+    expect(first.shopValues[id]).toEqual({ type: 'VND', amount: 100_000 });
+
+    await prisma.bikeModel.update({ where: { id: model.id }, data: { dayVnd: 130_000 } });
+    const second = publicArticleSchema.parse(
+      (await site().get(`/api/v1/public/articles/${article.id}/en`).expect(200)).body,
+    );
+    expect(second.shopValues[id]).toEqual({ type: 'VND', amount: 130_000 });
+
+    await prisma.bikeModel.update({ where: { id: model.id }, data: { isActive: false } });
+    const third = publicArticleSchema.parse(
+      (await site().get(`/api/v1/public/articles/${article.id}/en`).expect(200)).body,
+    );
+    expect(third.shopValues[id]).toBeNull();
+  });
+
+  it('keeps former slugs for redirects', async () => {
+    const x = unique('x');
+    const y = unique('y');
+    const article = await create('en', { slug: x });
+    const first = await publish(article, 'en');
+    const moved = await save(first, 'en', { slug: y });
+    await publish(moved, 'en');
+
+    const entry = mine(await list(), article)[0];
+    expect(entry).toMatchObject({ slug: y, formerSlugs: [x] });
+    const detail = await site().get(`/api/v1/public/articles/${article.id}/en`).expect(200);
+    expect(publicArticleSchema.parse(detail.body).formerSlugs).toEqual([x]);
+
+    // Another article takes x on the web: it is no longer a former slug of this one.
+    const other = await create('en', { slug: x });
+    await publish(other, 'en');
+    expect(mine(await list(), article)[0]?.formerSlugs).toEqual([]);
+    const again = await site().get(`/api/v1/public/articles/${article.id}/en`).expect(200);
+    expect(publicArticleSchema.parse(again.body).formerSlugs).toEqual([]);
+  });
+
+  it('serves photos that belong, are not hidden and are in the body', async () => {
+    const article = await create('en');
+    const shown = await photoOf(article.id);
+    const hidden = await photoOf(article.id, true);
+    const stranger = await photoOf((await create('en')).id);
+    const image = (photoId: string) => ({
+      type: 'image',
+      attrs: { photoId, alt: 'A bike', caption: '' },
+    });
+    const withPhoto = await save(article, 'en', {
+      body: { type: 'doc', content: [image(shown.id)] },
+    });
+    const published = await publish(withPhoto, 'en');
+    // After publishing, one photo is hidden and the live body still names it.
+    await prisma.photo.update({ where: { id: shown.id }, data: { hidden: true } });
+    let res = await site().get(`/api/v1/public/articles/${article.id}/en`).expect(200);
+    expect(publicArticleSchema.parse(res.body).photos).toEqual({});
+    await prisma.photo.update({ where: { id: shown.id }, data: { hidden: false } });
+    res = await site().get(`/api/v1/public/articles/${article.id}/en`).expect(200);
+    const photos = publicArticleSchema.parse(res.body).photos;
+    expect(Object.keys(photos)).toEqual([shown.id]);
+    expect(photos[shown.id]).toEqual({
+      url: `${S3_BASE}/${TEST_PUBLIC_BUCKET}/${shown.storageKey}`,
+      width: 800,
+      height: 600,
+    });
+    expect(photos[hidden.id]).toBeUndefined();
+    expect(photos[stranger.id]).toBeUndefined();
+    await unpublish(published, 'en');
+  });
+
+  it('previews the draft with a signed token only', async () => {
+    const article = await create('en', { title: 'Live title' });
+    const published = await publish(article, 'en');
+    const edited = await save(published, 'en', { title: 'Draft title' });
+
+    const issued = (
+      await owner
+        .post(`/api/v1/articles/${article.id}/translations/en/preview`)
+        .set(csrf)
+        .expect(200)
+    ).body as { url: string };
+    const token = new URL(issued.url).searchParams.get('token') ?? '';
+    expect(token).not.toBe('');
+
+    const res = await site()
+      .get(`/api/v1/public/article-previews/${encodeURIComponent(token)}`)
+      .expect(200);
+    expect(res.headers['cache-control']).toBe('no-store');
+    const body = publicArticleSchema.parse(res.body);
+    expect(body).toMatchObject({
+      title: 'Draft title',
+      preview: true,
+      formerSlugs: [],
+      id: article.id,
+      locale: 'en',
+    });
+    expect(body.publishedAt).toBe(edited.translations.find((t) => t.locale === 'en')?.updatedAt);
+
+    const [payload = '', signature = ''] = token.split('.');
+    const forged = Buffer.from(
+      JSON.stringify({ articleId: article.id, locale: 'ko', exp: Date.now() + 60_000 }),
+    ).toString('base64url');
+    await site().get(`/api/v1/public/article-previews/${forged}.${signature}`).expect(404);
+    await site()
+      .get(`/api/v1/public/article-previews/${payload}.${'A'.repeat(43)}`)
+      .expect(404);
+    await site().get('/api/v1/public/article-previews/garbage').expect(404);
+  });
+
+  it('answers 404 to a preview of an article or tab that is gone', async () => {
+    const article = await create('en');
+    const issued = (
+      await owner
+        .post(`/api/v1/articles/${article.id}/translations/en/preview`)
+        .set(csrf)
+        .expect(200)
+    ).body as { url: string };
+    const token = new URL(issued.url).searchParams.get('token') ?? '';
+    await site()
+      .get(`/api/v1/public/article-previews/${encodeURIComponent(token)}`)
+      .expect(200);
+    await prisma.articleTranslation.deleteMany({ where: { articleId: article.id } });
+    await site()
+      .get(`/api/v1/public/article-previews/${encodeURIComponent(token)}`)
+      .expect(404);
+  });
+
+  it('never shows a private field', async () => {
+    const article = await create('en');
+    const published = await publish(article, 'en');
+    await save(published, 'en', { title: 'Edited' });
+    const issued = (
+      await owner
+        .post(`/api/v1/articles/${article.id}/translations/en/preview`)
+        .set(csrf)
+        .expect(200)
+    ).body as { url: string };
+    const token = new URL(issued.url).searchParams.get('token') ?? '';
+
+    const entryKeys = Object.keys(publicArticleEntrySchema.shape).sort();
+    const articleKeys = Object.keys(publicArticleSchema.shape).sort();
+    const entry = mine(await list(), article)[0] ?? {};
+    expect(Object.keys(entry).sort()).toEqual(entryKeys);
+    const live = (await site().get(`/api/v1/public/articles/${article.id}/en`).expect(200))
+      .body as Record<string, unknown>;
+    expect(Object.keys(live).sort()).toEqual(articleKeys);
+    const preview = (
+      await site()
+        .get(`/api/v1/public/article-previews/${encodeURIComponent(token)}`)
+        .expect(200)
+    ).body as Record<string, unknown>;
+    expect(Object.keys(preview).sort()).toEqual(articleKeys);
+    for (const text of [JSON.stringify(entry), JSON.stringify(live), JSON.stringify(preview)]) {
+      expect(text).not.toContain(ownerId);
+    }
+  });
+});
