@@ -149,6 +149,18 @@ describe('PublishBar', () => {
     expect(screen.queryByText(text('problems.description.REQUIRED'))).toBeNull();
   });
 
+  it('offers "Đăng" on a published tab only while it holds typing', async () => {
+    mswServer.use(signedInAs(ownerUser));
+    renderEditor(
+      articleFixture([translationFixture('vi', { revision: 3, status: 'PUBLISHED', live: LIVE })]),
+    );
+    const user = userEvent.setup();
+    const title = await screen.findByLabelText(field('title'));
+    expect(screen.queryByRole('button', { name: text('publish.publish') })).toBeNull();
+    await user.type(title, ' sửa');
+    expect(await button(text('publish.publish'))).toBeEnabled();
+  });
+
   it('takes a tab off the web after asking, and keeps the draft', async () => {
     mswServer.use(signedInAs(ownerUser));
     let unpublished = 0;

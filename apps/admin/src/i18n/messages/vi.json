@@ -349,6 +349,7 @@
     "PHOTO_TOO_LARGE": "Ảnh quá lớn. Hãy chụp lại.",
     "PAYLOAD_TOO_LARGE": "Nội dung quá lớn để lưu. Hãy rút ngắn bài.",
     "ARTICLE_CHANGED": "Bài đã được người khác lưu. Tải bản mới để xem.",
+    "articlePhotoForeign": "Ảnh này thuộc bài khác. Hãy tải ảnh lên bài này rồi chèn lại.",
     "ARTICLE_NOT_PUBLISHABLE": "Bài chưa đăng được. Xem các ô được đánh dấu.",
     "PREVIEW_UNAVAILABLE": "Chưa xem thử được: địa chỉ trang web chưa được cài.",
     "CONTRACT_NOT_ACTIVE": "Hợp đồng đã trả xe, không sửa hay thêm phụ lục được nữa.",

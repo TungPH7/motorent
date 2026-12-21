@@ -35,6 +35,8 @@ interface SaveInput {
   locale: SiteLocale;
   values: TranslationValues;
   baseRevision: number | null;
+  /** The article's `viRevision` the tab's form was loaded with; the Vietnamese tab sends none. */
+  seenViRevision: number;
 }
 
 /**
@@ -70,10 +72,14 @@ export function useArticleEditor(article: Article | null) {
   );
 
   const saving = useMutation({
-    mutationFn: ({ locale: target, values, baseRevision }: SaveInput) =>
+    mutationFn: ({ locale: target, values, baseRevision, seenViRevision }: SaveInput) =>
       article === null
         ? articlesApi.create({ kind: EDITED_ARTICLE_KIND, locale: target, draft: values })
-        : articlesApi.saveTranslation(article.id, target, { baseRevision, ...values }),
+        : articlesApi.saveTranslation(article.id, target, {
+            baseRevision,
+            ...(target === 'vi' ? {} : { seenViRevision }),
+            ...values,
+          }),
   });
   const reloading = useMutation({ mutationFn: articlesApi.get });
 
@@ -133,6 +139,7 @@ export function useArticleEditor(article: Article | null) {
         locale,
         values,
         baseRevision: tabs[locale].revision,
+        seenViRevision: tabs[locale].seenViRevision,
       });
       if (article === null) await afterCreate(saved);
       else afterSave(saved, values);

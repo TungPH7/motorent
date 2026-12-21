@@ -8,6 +8,11 @@ export interface TabState {
   values: TranslationValues;
   /** The revision the typing started from; null for a tab nobody has saved. */
   revision: number | null;
+  /**
+   * The article's `viRevision` when this tab's form was last loaded or reset; a save sends it so
+   * the label only goes for the Vietnamese text the writer had in front of them.
+   */
+  seenViRevision: number;
   /** Null for a tab nobody has saved. */
   status: ArticleStatus | null;
   stale: boolean;
@@ -22,6 +27,7 @@ function tabStateOf(article: Article | null, locale: SiteLocale): TabState {
   return {
     values: valuesOf(translation),
     revision: translation?.revision ?? null,
+    seenViRevision: article?.viRevision ?? 0,
     status: translation?.status ?? null,
     stale: translation?.stale ?? false,
     live: translation?.live ?? null,

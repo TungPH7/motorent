@@ -132,6 +132,45 @@ describe('ArticleEditorPage', () => {
     expect(await screen.findByRole('tab', { name: /^fr · Nháp/ })).toBeInTheDocument();
   });
 
+  it('sends the Vietnamese revision a tab was loaded with, and none from the Vietnamese tab', async () => {
+    const sent: unknown[] = [];
+    const loaded = articleFixture(SAVED.translations, { viRevision: 4 });
+    serveArticle(loaded);
+    mswServer.use(
+      http.put(apiUrl('/articles/a1/translations/:locale'), async ({ request }) => {
+        sent.push(await request.json());
+        // By the time of the answer the owner has saved the Vietnamese tab again.
+        return HttpResponse.json(
+          articleFixture(
+            [
+              translationFixture('vi', { revision: 3 }),
+              translationFixture('en', { title: 'Title en!', slug: 'title-en', revision: 2 }),
+            ],
+            { viRevision: 5 },
+          ),
+        );
+      }),
+    );
+    renderAt('/content/a1?tab=en');
+    const user = userEvent.setup();
+    await user.type(await screen.findByLabelText(field('title')), '!');
+    await user.click(save());
+    await waitFor(() => expect(sent).toHaveLength(1));
+    expect(sent[0]).toMatchObject({ baseRevision: 1, seenViRevision: 4 });
+
+    // The tab started over from the answer, which carried viRevision 5.
+    await user.type(screen.getByLabelText(field('title')), '?');
+    await user.click(save());
+    await waitFor(() => expect(sent).toHaveLength(2));
+    expect(sent[1]).toMatchObject({ baseRevision: 2, seenViRevision: 5 });
+
+    await user.click(tab('vi'));
+    await user.type(await screen.findByLabelText(field('title')), '!');
+    await user.click(save());
+    await waitFor(() => expect(sent).toHaveLength(3));
+    expect(sent[2]).not.toHaveProperty('seenViRevision');
+  });
+
   it('keeps the typing after a conflict', async () => {
     let served = SAVED;
     let sentRevision: unknown;
@@ -180,6 +219,22 @@ describe('ArticleEditorPage', () => {
     expect(screen.getByLabelText(field('slug'))).toHaveAccessibleDescription(
       translateVi('errors.CONFLICT_SLUG_TAKEN'),
     );
+  });
+
+  it('says the image belongs to another article under the body', async () => {
+    serveArticle();
+    mswServer.use(
+      http.put(apiUrl('/articles/a1/translations/vi'), () =>
+        problem(400, 'VALIDATION_FAILED', {
+          errors: [{ field: 'body', message: 'articlePhotoForeign' }],
+        }),
+      ),
+    );
+    renderAt('/content/a1?tab=vi');
+    const user = userEvent.setup();
+    await user.type(await screen.findByLabelText(field('title')), ' sửa');
+    await user.click(save());
+    expect(await screen.findByText(translateVi('errors.articlePhotoForeign'))).toBeInTheDocument();
   });
 
   it('clears a field error as soon as the field is changed', async () => {

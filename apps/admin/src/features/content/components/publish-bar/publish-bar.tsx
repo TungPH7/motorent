@@ -29,7 +29,7 @@ export function PublishBar({ articleId, locale, tab, dirty, publication }: Publi
     <div className={styles.bar}>
       {bar.isWriter && <p className={styles.note}>{t('writerNote')}</p>}
       <div className={styles.actions}>
-        {bar.isOwner && tab.status !== 'PUBLISHED' && (
+        {bar.isOwner && (tab.status !== 'PUBLISHED' || dirty) && (
           <Button
             variant="accent"
             disabled={busy || (tab.revision === null && !dirty)}

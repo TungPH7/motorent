@@ -11,6 +11,7 @@ describe('tabStatesOf', () => {
     expect(states.ko).toEqual({
       values: EMPTY_TRANSLATION,
       revision: null,
+      seenViRevision: 1,
       status: null,
       stale: false,
       live: null,
@@ -63,5 +64,24 @@ describe('mergeServerArticle', () => {
     expect(after.vi.values).toEqual(valuesOf(translationFixture('vi', { title: 'Mới' })));
     expect(after.en).toMatchObject({ revision: 7, stale: true, status: 'CHANGED' });
     expect(after.en.values).toBe(before.en.values);
+  });
+
+  it("keeps each tab's seen Vietnamese revision, and renews the saved tab's", () => {
+    const before = tabStatesOf(
+      articleFixture(
+        [translationFixture('vi', { revision: 1 }), translationFixture('en', { revision: 1 })],
+        { viRevision: 2 },
+      ),
+    );
+    const after = mergeServerArticle(
+      before,
+      articleFixture(
+        [translationFixture('vi', { revision: 2 }), translationFixture('en', { revision: 1 })],
+        { viRevision: 3 },
+      ),
+      'vi',
+    );
+    expect(after.vi.seenViRevision).toBe(3);
+    expect(after.en.seenViRevision).toBe(2);
   });
 });
