@@ -24,7 +24,7 @@ describe('toProblemDetails', () => {
     expect(body).toMatchObject({
       status: 413,
       title: 'Payload Too Large',
-      code: 'VALIDATION_FAILED',
+      code: 'PAYLOAD_TOO_LARGE',
     });
   });
 

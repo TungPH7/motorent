@@ -41,6 +41,7 @@ function codeForStatus(status: number): string {
   if (status === 404) return ERROR_CODES.NOT_FOUND;
   if (status === 409) return ERROR_CODES.CONFLICT;
   if (status === 429) return ERROR_CODES.RATE_LIMITED;
+  if (status === 413) return ERROR_CODES.PAYLOAD_TOO_LARGE;
   if (status >= 500) return ERROR_CODES.INTERNAL_ERROR;
   return ERROR_CODES.VALIDATION_FAILED;
 }

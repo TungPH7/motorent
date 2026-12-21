@@ -57,6 +57,8 @@ export const ERROR_CODES = {
   PHOTO_INVALID: 'PHOTO_INVALID',
   /** The upload is larger than a compressed photo can be. */
   PHOTO_TOO_LARGE: 'PHOTO_TOO_LARGE',
+  /** The request body is larger than the api reads (a JSON body past 1 MB). */
+  PAYLOAD_TOO_LARGE: 'PAYLOAD_TOO_LARGE',
   /** The contract changed since the correction form read it (an addendum, another correction). */
   CONTRACT_CHANGED: 'CONTRACT_CHANGED',
   /** The contract is returned: no more addenda, returns or corrections. */

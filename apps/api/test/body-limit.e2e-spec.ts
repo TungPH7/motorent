@@ -39,5 +39,7 @@ describe('JSON body limit (e2e)', () => {
   it('refuses a body past the limit with 413', async () => {
     const response = await sendOf(JSON_BODY_LIMIT_BYTES + 1024);
     expect(response.status).toBe(TOO_LARGE_STATUS);
+    expect(response.headers['content-type']).toContain('application/problem+json');
+    expect(response.body).toMatchObject({ status: TOO_LARGE_STATUS, code: 'PAYLOAD_TOO_LARGE' });
   });
 });
