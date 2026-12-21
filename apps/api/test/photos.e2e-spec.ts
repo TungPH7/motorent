@@ -383,4 +383,48 @@ describe('Photos (e2e, S3Mock)', () => {
       'ODOMETER',
     ]);
   });
+
+  it('keeps an article photo in the public bucket with its size', async () => {
+    const article = await prisma.article.create({
+      data: { kind: 'GUIDE', createdById: (await prisma.user.findFirstOrThrow()).id },
+    });
+    const photo = (
+      await upload(owner, {
+        ownerType: 'ARTICLE',
+        kind: 'ARTICLE_IMAGE',
+        ownerId: article.id,
+      }).expect(201)
+    ).body as Photo;
+    expect(photo).toMatchObject({
+      kind: 'ARTICLE_IMAGE',
+      ownerType: 'ARTICLE',
+      ownerId: article.id,
+      width: 1,
+      height: 1,
+    });
+    const row = await prisma.photo.findUniqueOrThrow({ where: { id: photo.id } });
+    expect(row.storageKey.startsWith(`articles/${article.id}/`)).toBe(true);
+    const view = (await owner.post(`/api/v1/photos/${photo.id}/view`).set(csrf).expect(200))
+      .body as PhotoView;
+    expect(view.expiresAt).toBeNull();
+    expect(view.url).toContain(row.storageKey);
+    expect((await listOf('ARTICLE', article.id)).map((item) => item.id)).toEqual([photo.id]);
+    await owner.post(`/api/v1/photos/${photo.id}/hide`).set(csrf).expect(200);
+    expect(await listOf('ARTICLE', article.id)).toEqual([]);
+  });
+
+  it('answers 404 for an article photo whose article does not exist', async () => {
+    const missing = await upload(owner, {
+      ownerType: 'ARTICLE',
+      kind: 'ARTICLE_IMAGE',
+      ownerId: 'no-such-article',
+    }).expect(404);
+    expect((missing.body as Problem).code).toBe('NOT_FOUND');
+  });
+
+  it('stores the size of every photo it keeps', async () => {
+    const photo = (await upload(staff, { kind: 'ODOMETER', ownerId: contractId }).expect(201))
+      .body as Photo;
+    expect(photo).toMatchObject({ width: 1, height: 1 });
+  });
 });

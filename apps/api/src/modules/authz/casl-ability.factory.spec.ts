@@ -55,7 +55,7 @@ describe('CaslAbilityFactory', () => {
   });
 
   it('gives a role other than owner and staff no rights at all', () => {
-    const ability = factory.createForUser({ ...user('STAFF'), role: 'WRITER' as AuthUser['role'] });
+    const ability = factory.createForUser({ ...user('STAFF'), role: 'NOBODY' as AuthUser['role'] });
     expect(ability.can(Action.Read, 'Vehicle')).toBe(false);
     expect(ability.can(Action.Create, 'Hold')).toBe(false);
     expect(ability.can(Action.Update, 'VehicleTechnicalStatus')).toBe(false);

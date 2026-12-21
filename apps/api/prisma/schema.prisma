@@ -16,6 +16,8 @@ datasource db {
 enum Role {
   OWNER
   STAFF
+  /// Drafts guide articles only; sees no customer or money data.
+  WRITER
 }
 
 /// An A2 account. `passwordHash` is argon2 and never leaves the api.
@@ -36,6 +38,9 @@ model User {
   payments          Payment[]
   deposits          DepositMovement[]
   photos            Photo[]
+  articlesCreated   Article[]              @relation("ArticleCreator")
+  articleEdits      ArticleTranslation[]   @relation("ArticleTranslationEditor")
+  articlePublishes  ArticleVersion[]       @relation("ArticleVersionPublisher")
   extensions        ContractExtension[]
   swaps             VehicleSwap[]
   returns           ContractReturn[]
@@ -548,6 +553,7 @@ enum PhotoKind {
   DAMAGE
   MESSAGE
   WECHAT_QR
+  ARTICLE_IMAGE
 }
 
 enum PhotoOwnerType {
@@ -559,6 +565,7 @@ enum PhotoOwnerType {
   DRIVER
   BIKE_MODEL
   SHOP
+  ARTICLE
 }
 
 /// A photo in S3; never changed or removed (§6.3.1). Only model photos can be hidden.
@@ -577,6 +584,9 @@ model Photo {
   uploadedById String         @map("uploaded_by_id")
   uploadedBy   User           @relation(fields: [uploadedById], references: [id], onDelete: Restrict)
   hidden       Boolean        @default(false)
+  /// Pixel size read from the JPEG, so the site can reserve the space (null before it was kept).
+  width        Int?
+  height       Int?
 
   @@index([ownerType, ownerId])
   @@map("photos")
@@ -760,4 +770,77 @@ model BackupRun {
 
   @@index([finishedAt])
   @@map("backup_runs")
+}
+
+enum ArticleKind {
+  GUIDE
+}
+
+/// A content article (§6.5): one row per article, its text lives in the six translations.
+model Article {
+  id           String               @id @default(cuid())
+  kind         ArticleKind
+  /// Goes up each time the Vietnamese draft is saved with different content.
+  viRevision   Int                  @default(0) @map("vi_revision")
+  createdById  String               @map("created_by_id")
+  createdBy    User                 @relation("ArticleCreator", fields: [createdById], references: [id], onDelete: Restrict)
+  translations ArticleTranslation[]
+  versions     ArticleVersion[]
+  createdAt    DateTime             @default(now()) @map("created_at")
+  updatedAt    DateTime             @updatedAt @map("updated_at")
+
+  @@map("articles")
+}
+
+/// The draft of one language of an article, and what is live for it.
+model ArticleTranslation {
+  id                 String          @id @default(cuid())
+  articleId          String          @map("article_id")
+  article            Article         @relation(fields: [articleId], references: [id], onDelete: Restrict)
+  /// Copied from the article, so the slug constraints can name it.
+  kind               ArticleKind
+  locale             String
+  title              String          @default("")
+  slug               String?
+  description        String          @default("")
+  /// TipTap JSON, checked by the contracts' article body schema.
+  body               Json
+  /// Goes up with each save; a save made on an older number is refused.
+  revision           Int             @default(1)
+  /// The Vietnamese revision this tab's writer has seen.
+  viRevisionSeen     Int             @default(0) @map("vi_revision_seen")
+  publishedVersionId String?         @unique @map("published_version_id")
+  publishedVersion   ArticleVersion? @relation("PublishedVersion", fields: [publishedVersionId], references: [id], onDelete: Restrict)
+  /// The live slug and the revision it was published from, kept here so the slug is unique.
+  publishedSlug      String?         @map("published_slug")
+  publishedRevision  Int?            @map("published_revision")
+  updatedById        String          @map("updated_by_id")
+  updatedBy          User            @relation("ArticleTranslationEditor", fields: [updatedById], references: [id], onDelete: Restrict)
+  updatedAt          DateTime        @updatedAt @map("updated_at")
+
+  @@unique([articleId, locale])
+  @@unique([kind, locale, slug])
+  @@unique([kind, locale, publishedSlug])
+  @@map("article_translations")
+}
+
+/// One publish of one language: kept for good, so an old text can be restored.
+model ArticleVersion {
+  id            String              @id @default(cuid())
+  articleId     String              @map("article_id")
+  article       Article             @relation(fields: [articleId], references: [id], onDelete: Restrict)
+  locale        String
+  /// 1, 2, 3 ... per article and language.
+  number        Int
+  title         String
+  slug          String
+  description   String
+  body          Json
+  publishedById String              @map("published_by_id")
+  publishedBy   User                @relation("ArticleVersionPublisher", fields: [publishedById], references: [id], onDelete: Restrict)
+  publishedAt   DateTime            @default(now()) @map("published_at")
+  liveFor       ArticleTranslation? @relation("PublishedVersion")
+
+  @@unique([articleId, locale, number])
+  @@map("article_versions")
 }
