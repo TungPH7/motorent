@@ -14,7 +14,14 @@
   "guides": {
     "title": "旅行ガイド",
     "description": "バイクでダナンを巡るためのヒントを、バイクを貸す私たちがお伝えします。",
-    "updatedOn": "{date} 更新"
+    "updatedOn": "{date} 更新",
+    "distanceKm": "{km, number}km",
+    "dayRange": "{from}〜{to}",
+    "hoursGroup": "{days} {hours}",
+    "tone": {
+      "info": "補足",
+      "warning": "注意"
+    }
   },
   "theme": {
     "toDark": "ダークモードに切り替え",

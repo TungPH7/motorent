@@ -14,7 +14,14 @@
   "guides": {
     "title": "旅行指南",
     "description": "骑摩托车游览岘港的实用小贴士，来自租车的人。",
-    "updatedOn": "更新于 {date}"
+    "updatedOn": "更新于 {date}",
+    "distanceKm": "{km, number} 公里",
+    "dayRange": "{from}至{to}",
+    "hoursGroup": "{days} {hours}",
+    "tone": {
+      "info": "提示",
+      "warning": "注意"
+    }
   },
   "theme": {
     "toDark": "切换到深色模式",

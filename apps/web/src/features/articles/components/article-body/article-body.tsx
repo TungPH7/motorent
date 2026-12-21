@@ -12,7 +12,7 @@ import { useTranslations } from 'next-intl';
 import { Fragment, type ReactNode } from 'react';
 import type { Locale } from '~/config/i18n';
 import { Link } from '~/i18n/navigation';
-import { shopValueLines } from '~/lib/format/shop-value';
+import { shopValueText, type ShopValueLabels } from '~/lib/format/shop-value';
 import type { ArticlePhoto } from '~/lib/photos/article-photos';
 import styles from './article-body.module.css';
 import { firstDrawnImage, linkKind, type ArticleImageNode } from './use-article-body';
@@ -55,27 +55,22 @@ function Mark({ mark, children }: { mark: ArticleMark; children: ReactNode }) {
 
 /** The article as React elements, walked from its JSON: text is always text, never HTML. */
 export function ArticleBody({ body, photos, shopValues, locale }: ArticleBodyProps) {
-  const closedLabel = useTranslations('footer')('closed');
+  const t = useTranslations('guides');
+  const closed = useTranslations('footer')('closed');
+  const labels: ShopValueLabels = {
+    closed,
+    distance: (km) => t('distanceKm', { km }),
+    dayRange: (from, to) => t('dayRange', { from, to }),
+    hoursGroup: (days, hours) => t('hoursGroup', { days, hours }),
+  };
   const firstImage = firstDrawnImage(body, photos);
 
   function inline(node: ArticleInline, index: number): ReactNode {
     switch (node.type) {
       case 'hardBreak':
         return <br key={index} />;
-      case 'shopValue': {
-        const lines = shopValueLines(shopValues[shopValueId(node.attrs)], locale, closedLabel);
-        return lines.length === 1 ? (
-          lines[0]
-        ) : (
-          <span key={index} className={styles.lines}>
-            {lines.map((line) => (
-              <span key={line} className={styles.line}>
-                {line}
-              </span>
-            ))}
-          </span>
-        );
-      }
+      case 'shopValue':
+        return shopValueText(shopValues[shopValueId(node.attrs)], locale, labels);
       case 'text':
         return (node.marks ?? []).reduceRight<ReactNode>(
           (children, mark, markIndex) => (
@@ -154,6 +149,7 @@ export function ArticleBody({ body, photos, shopValues, locale }: ArticleBodyPro
       case 'callout':
         return (
           <aside key={key} role="note" data-tone={node.attrs.tone} className={styles.callout}>
+            <p className={styles.tone}>{t(`tone.${node.attrs.tone}`)}</p>
             {node.content.map((child, index) => block(child, index))}
           </aside>
         );

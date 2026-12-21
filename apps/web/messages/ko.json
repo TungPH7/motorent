@@ -14,7 +14,14 @@
   "guides": {
     "title": "여행 가이드",
     "description": "오토바이로 다낭을 여행하는 데 도움이 되는 팁을 모았습니다.",
-    "updatedOn": "{date} 업데이트"
+    "updatedOn": "{date} 업데이트",
+    "distanceKm": "{km, number}km",
+    "dayRange": "{from}~{to}",
+    "hoursGroup": "{days} {hours}",
+    "tone": {
+      "info": "참고",
+      "warning": "주의"
+    }
   },
   "theme": {
     "toDark": "다크 모드로 전환",

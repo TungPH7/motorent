@@ -6,6 +6,7 @@ import { notFound } from 'next/navigation';
 import type { ReactNode } from 'react';
 import { SiteFooter } from '~/components/layout/site-footer/site-footer';
 import { SiteHeader } from '~/components/layout/site-header/site-header';
+import { LanguageTargetsProvider } from '~/components/layout/language-picker/language-targets';
 import { SkipLink } from '~/components/layout/skip-link/skip-link';
 import { JsonLd } from '~/components/seo/json-ld';
 import { ThemeFirstFrame } from '~/components/theme/theme-first-frame';
@@ -14,6 +15,7 @@ import { brandLatin, brandVietnamese } from '~/config/fonts';
 import { defaultLocale, isLocale, localeSettings } from '~/config/i18n';
 import { getGuideEntries, guideEntriesOf } from '~/lib/api/articles-data';
 import { getSite } from '~/lib/api/site-data';
+import { languageTargets } from '~/lib/i18n/language-targets';
 import { clientMessages } from '~/lib/i18n/client-messages';
 import { OG_IMAGE_SIZE } from '~/lib/seo/og-style';
 import { buildSiteMetadata } from '~/lib/seo/site-metadata';
@@ -79,13 +81,15 @@ export default async function LocaleLayout({
       <body>
         <ThemeFirstFrame />
         <NextIntlClientProvider messages={clientMessages(await getMessages())}>
-          <SkipLink />
-          <SiteHeader
-            shopName={shopDisplayName(site)}
-            showGuides={guideEntriesOf(guideEntries, locale).length > 0}
-          />
-          {children}
-          <SiteFooter site={site} year={year} />
+          <LanguageTargetsProvider targets={languageTargets(guideEntries, locale)}>
+            <SkipLink />
+            <SiteHeader
+              shopName={shopDisplayName(site)}
+              showGuides={guideEntriesOf(guideEntries, locale).length > 0}
+            />
+            {children}
+            <SiteFooter site={site} year={year} />
+          </LanguageTargetsProvider>
         </NextIntlClientProvider>
         <JsonLd data={graph} />
       </body>

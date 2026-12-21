@@ -135,6 +135,7 @@ describe('ArticleBody', () => {
     const note = screen.getByRole('note');
     expect(note.tagName).toBe('ASIDE');
     expect(note).toHaveAttribute('data-tone', 'warning');
+    expect(within(note).getByText('Warning')).toBeInTheDocument();
     expect(within(note).getByText('Wear a helmet.')).toBeInTheDocument();
     const figure = within(note).getByRole('figure');
     expect(within(figure).getByRole('img', { name: 'A helmet' })).toBeInTheDocument();
@@ -179,6 +180,28 @@ describe('ArticleBody', () => {
     expect(screen.getByText('After')).toBeInTheDocument();
   });
 
+  it('labels each callout tone in words, in the language of the page', () => {
+    renderWithIntl(
+      <ArticleBody
+        body={{
+          type: 'doc',
+          content: [
+            {
+              type: 'callout',
+              attrs: { tone: 'info' },
+              content: [{ type: 'paragraph', content: [text('x')] }],
+            },
+          ],
+        }}
+        photos={{}}
+        shopValues={{}}
+        locale="vi"
+      />,
+      { locale: 'vi' },
+    );
+    expect(within(screen.getByRole('note')).getByText('Lưu ý')).toBeInTheDocument();
+  });
+
   it('puts the numbers of the shop in the sentence, and a dash for one that is gone', () => {
     render(
       [
@@ -214,9 +237,11 @@ describe('ArticleBody', () => {
       },
     );
     const paragraph = screen.getByText(/A day costs/);
-    expect(paragraph).toHaveTextContent('A day costs ₫150,000, delivery is free within 2 km');
-    expect(paragraph).toHaveTextContent('the deposit is —, we open');
-    expect(paragraph).toHaveTextContent('Sunday Closed');
+    const written = (paragraph.textContent ?? '').replace(/[\u00a0\u202f\u2009]/g, ' ');
+    expect(written).toBe(
+      'A day costs ₫150,000, delivery is free within 2 km, the deposit is —, we open ' +
+        'Monday–Saturday 7:30 AM – 9:00 PM and Sunday Closed',
+    );
   });
 
   it('shows a number the api did not send as a dash', () => {

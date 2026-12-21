@@ -14,7 +14,14 @@
   "guides": {
     "title": "Guides de voyage",
     "description": "Des conseils pour découvrir Da Nang à moto, de la part de ceux qui les louent.",
-    "updatedOn": "Mis à jour le {date}"
+    "updatedOn": "Mis à jour le {date}",
+    "distanceKm": "{km, number} km",
+    "dayRange": "du {from} au {to}",
+    "hoursGroup": "{days} {hours}",
+    "tone": {
+      "info": "Remarque",
+      "warning": "Attention"
+    }
   },
   "theme": {
     "toDark": "Passer en mode sombre",

@@ -15,12 +15,19 @@ import { FRESH_FOR_MS, RETRY_AFTER_MS } from './site-data';
 
 const guideListSchema = z.object({ data: z.array(publicArticleEntrySchema) });
 
+/** True once the api has answered the list at least once in this process. */
+let guideListRead = false;
+
 const guideEntriesReader = new LastGoodReader<PublicArticleEntry[]>({
   label: 'public guides',
   fallback: [],
   freshForMs: FRESH_FOR_MS,
   retryAfterMs: RETRY_AFTER_MS,
-  read: async () => (await fetchPublic('/articles?kind=GUIDE', guideListSchema)).data,
+  read: async () => {
+    const { data } = await fetchPublic('/articles?kind=GUIDE', guideListSchema);
+    guideListRead = true;
+    return data;
+  },
 });
 
 const articleReader = new KeyedLastGoodReader<PublicArticle>({
@@ -33,6 +40,17 @@ const articleReader = new KeyedLastGoodReader<PublicArticle>({
 /** Every live tab of every guide, in every language: the api's latest, or the last good, or none. */
 export function getGuideEntries(): Promise<PublicArticleEntry[]> {
   return guideEntriesReader.get();
+}
+
+/**
+ * The list for the guide routes: the same as getGuideEntries, but throws (the error page) when the
+ * api has never answered, since "no guides" would then be a lie that shows as a 404. The nav and the
+ * sitemap use getGuideEntries and show nothing instead.
+ */
+export async function getGuideEntriesOrThrow(): Promise<PublicArticleEntry[]> {
+  const entries = await getGuideEntries();
+  if (!guideListRead) throw new Error('Public guides unavailable and never read');
+  return entries;
 }
 
 /** The guides published in a language, the most recently published first. */
@@ -54,7 +72,7 @@ const articleKey = (id: string, locale: Locale) => `${id}:${locale}`;
  */
 export async function getArticle(id: string, locale: Locale): Promise<PublicArticle> {
   // Keep only the articles the list still has, so memory does not grow with every odd slug.
-  const entries = await getGuideEntries();
+  const entries = await getGuideEntriesOrThrow();
   articleReader.retain(new Set(entries.map((entry) => articleKey(entry.id, entry.locale))));
   const article = await articleReader.get(articleKey(id, locale), () =>
     fetchPublic(`/articles/${encodeURIComponent(id)}/${locale}`, publicArticleSchema),
@@ -89,7 +107,7 @@ export type LoadedGuide = { article: PublicArticle } | { redirectTo: string };
  * The one place the guide page reads its data.
  */
 export async function loadGuide(locale: Locale, slug: string): Promise<LoadedGuide | null> {
-  const match = findGuide(await getGuideEntries(), locale, slug);
+  const match = findGuide(await getGuideEntriesOrThrow(), locale, slug);
   if (!match) return null;
   if ('redirectTo' in match) return match;
   try {

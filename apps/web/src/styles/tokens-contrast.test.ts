@@ -43,6 +43,8 @@ describe('text colours', () => {
         'color-brand-text',
         'color-status-available',
         'color-status-busy',
+        'color-callout-info',
+        'color-callout-warning',
       ].flatMap((text) =>
         ['color-bg', 'color-surface'].flatMap((background) => {
           const ratio = contrast(tokens[text] ?? '', tokens[background] ?? '');

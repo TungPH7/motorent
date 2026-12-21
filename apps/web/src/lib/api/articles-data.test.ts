@@ -35,6 +35,27 @@ describe('getGuideEntries', () => {
   });
 });
 
+describe('getGuideEntriesOrThrow', () => {
+  it('throws, for the error page, while the list has never been read', async () => {
+    server.use(http.get(apiUrl(LIST), () => HttpResponse.error()));
+    const { getGuideEntriesOrThrow } = await load();
+    await expect(getGuideEntriesOrThrow()).rejects.toThrow(/never read/);
+  });
+
+  it('keeps the last good list when the api fails later, and an empty list read is a real answer', async () => {
+    let answer: 'empty' | 'down' = 'empty';
+    server.use(
+      http.get(apiUrl(LIST), () =>
+        answer === 'empty' ? HttpResponse.json({ data: [] }) : HttpResponse.error(),
+      ),
+    );
+    const { getGuideEntriesOrThrow } = await load();
+    await expect(getGuideEntriesOrThrow()).resolves.toEqual([]);
+    answer = 'down';
+    await expect(getGuideEntriesOrThrow()).resolves.toEqual([]);
+  });
+});
+
 describe('getArticle', () => {
   beforeEach(() => {
     server.use(
@@ -150,6 +171,12 @@ describe('loadGuide', () => {
     );
     const { loadGuide } = await load();
     await expect(loadGuide('en', 'riding-in-da-nang')).resolves.toBeNull();
+  });
+
+  it('rejects, not 404, when the list was never read and the api is down', async () => {
+    server.use(http.get(apiUrl(LIST), () => HttpResponse.error()));
+    const { loadGuide } = await load();
+    await expect(loadGuide('en', 'riding-in-da-nang')).rejects.toThrow(/never read/);
   });
 
   it('does not ask the api about a slug that is not in the list', async () => {

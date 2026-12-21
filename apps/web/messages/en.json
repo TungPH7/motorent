@@ -14,7 +14,14 @@
   "guides": {
     "title": "Travel guides",
     "description": "Tips for getting around Da Nang by motorbike, from the people who rent them.",
-    "updatedOn": "Updated {date}"
+    "updatedOn": "Updated {date}",
+    "distanceKm": "{km, number} km",
+    "dayRange": "{from}–{to}",
+    "hoursGroup": "{days} {hours}",
+    "tone": {
+      "info": "Note",
+      "warning": "Warning"
+    }
   },
   "theme": {
     "toDark": "Switch to dark mode",
