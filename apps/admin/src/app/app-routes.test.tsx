@@ -1,4 +1,4 @@
-import { screen } from '@testing-library/react';
+import { screen, within } from '@testing-library/react';
 import { HttpResponse, http } from 'msw';
 import { describe, expect, it } from 'vitest';
 import {
@@ -8,6 +8,7 @@ import {
   shopSettingsFixture,
   signedInAs,
   staffUser,
+  writerUser,
 } from '~/testing/msw/handlers';
 import { mswServer } from '~/testing/msw/server';
 import { renderWithProviders } from '~/testing/render-with-providers';
@@ -113,5 +114,62 @@ describe('AppRoutes', () => {
       await screen.findByRole('heading', { name: translateVi('forbidden.title') }),
     ).toBeInTheDocument();
     expect(screen.queryByRole('link', { name: translateVi('nav.revenue') })).toBeNull();
+  });
+
+  it('a writer sees only the content: the navigation, the forbidden page, and the home redirect', async () => {
+    mswServer.use(signedInAs(writerUser));
+    const forbidden = renderWithProviders(<AppRoutes />, { route: '/contracts' });
+    expect(
+      await screen.findByRole('heading', { name: translateVi('forbidden.title') }),
+    ).toBeInTheDocument();
+    const nav = screen.getByRole('navigation', { name: translateVi('nav.label') });
+    expect(within(nav).getAllByRole('link')).toHaveLength(1);
+    expect(within(nav).getByRole('link', { name: translateVi('nav.content') })).toHaveAttribute(
+      'href',
+      '/content',
+    );
+    forbidden.unmount();
+
+    const home = renderWithProviders(<AppRoutes />, { route: '/' });
+    expect(
+      await screen.findByRole('heading', { name: translateVi('content.title') }),
+    ).toBeInTheDocument();
+    home.unmount();
+
+    for (const route of ['/content', '/content/new', '/content/a1']) {
+      const view = renderWithProviders(<AppRoutes />, { route });
+      expect(
+        await screen.findByRole('heading', { name: translateVi('content.title') }),
+      ).toBeInTheDocument();
+      view.unmount();
+    }
+  });
+
+  it('keeps every operations screen closed to a writer', async () => {
+    mswServer.use(signedInAs(writerUser));
+    for (const route of [
+      '/calendar',
+      '/holds',
+      '/customers',
+      '/fleet',
+      '/cash',
+      '/users',
+      '/audit',
+    ]) {
+      const view = renderWithProviders(<AppRoutes />, { route });
+      expect(
+        await screen.findByRole('heading', { name: translateVi('forbidden.title') }),
+      ).toBeInTheDocument();
+      view.unmount();
+    }
+  });
+
+  it('keeps staff out of the content', async () => {
+    mswServer.use(signedInAs(staffUser));
+    renderWithProviders(<AppRoutes />, { route: '/content' });
+    expect(
+      await screen.findByRole('heading', { name: translateVi('forbidden.title') }),
+    ).toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: translateVi('nav.content') })).toBeNull();
   });
 });

@@ -31,7 +31,8 @@
     "cash": "Tiền cuối ngày",
     "revenue": "Doanh thu",
     "lookup": "Tra phạt nguội",
-    "audit": "Nhật ký"
+    "audit": "Nhật ký",
+    "content": "Nội dung"
   },
   "shell": {
     "skipToContent": "Bỏ qua tới nội dung",
@@ -96,7 +97,12 @@
   },
   "roles": {
     "OWNER": "Chủ tiệm",
-    "STAFF": "Nhân viên"
+    "STAFF": "Nhân viên",
+    "WRITER": "Người viết"
+  },
+  "content": {
+    "title": "Nội dung",
+    "placeholder": "Phần soạn bài sẽ có ở bước sau."
   },
   "users": {
     "title": "Người dùng",
@@ -157,6 +163,10 @@
     "UNLICENSED_NOT_ACKNOWLEDGED": "Có người lái không đủ bằng: cần khách ký cam kết.",
     "PHOTO_INVALID": "Tệp này không phải ảnh JPEG. Hãy chụp lại.",
     "PHOTO_TOO_LARGE": "Ảnh quá lớn. Hãy chụp lại.",
+    "PAYLOAD_TOO_LARGE": "Nội dung quá lớn để lưu. Hãy rút ngắn bài.",
+    "ARTICLE_CHANGED": "Bài đã được người khác lưu. Tải bản mới để xem.",
+    "ARTICLE_NOT_PUBLISHABLE": "Bài chưa đăng được. Xem các ô được đánh dấu.",
+    "PREVIEW_UNAVAILABLE": "Chưa xem thử được: địa chỉ trang web chưa được cài.",
     "CONTRACT_NOT_ACTIVE": "Hợp đồng đã trả xe, không sửa hay thêm phụ lục được nữa.",
     "EXTENSION_NOT_LATER": "Giờ trả mới phải sau giờ trả hiện tại.",
     "SWAP_SAME_VEHICLE": "Khách đang dùng chính xe này; hãy chọn xe khác.",
@@ -611,7 +621,8 @@
       "BIKE_MODEL": "Ảnh dòng xe",
       "DAMAGE": "Ảnh hư hỏng",
       "MESSAGE": "Ảnh tin nhắn với khách",
-      "WECHAT_QR": "Mã QR WeChat"
+      "WECHAT_QR": "Mã QR WeChat",
+      "ARTICLE_IMAGE": "Ảnh bài viết"
     },
     "viewTitle": "{kind}, ảnh {n}",
     "open": "Mở ảnh {n}",
@@ -623,7 +634,8 @@
       "EXTENSION": "Ảnh tin nhắn gia hạn",
       "DRIVER": "Ảnh bằng lái",
       "BIKE_MODEL": "Ảnh dòng xe",
-      "SHOP": "Tiệm"
+      "SHOP": "Tiệm",
+      "ARTICLE": "Bài viết"
     }
   },
   "contracts": {
@@ -1111,7 +1123,13 @@
       "CASH_CLOSING_CONFIRMED": "Xác nhận đã nhận tiền",
       "CONTRACT_BOOK_CREATED": "Thêm cuốn hợp đồng",
       "PAPER_NUMBER_VOIDED": "Hủy số hợp đồng",
-      "ALERT_ACKNOWLEDGED": "Đã xem cảnh báo"
+      "ALERT_ACKNOWLEDGED": "Đã xem cảnh báo",
+      "ARTICLE_CREATED": "Tạo bài viết",
+      "ARTICLE_DRAFT_SAVED": "Lưu bản nháp bài viết",
+      "ARTICLE_PUBLISHED": "Đăng bài viết",
+      "ARTICLE_UNPUBLISHED": "Gỡ bài viết khỏi web",
+      "ARTICLE_RESTORED": "Khôi phục phiên bản bài viết",
+      "ARTICLE_STALE_DISMISSED": "Tắt nhãn bản tiếng Việt đã thay đổi"
     },
     "entities": {
       "User": "Người dùng",
@@ -1131,11 +1149,13 @@
       "ContractReturn": "Biên bản trả xe",
       "CashClosing": "Lần chốt tiền",
       "ContractBook": "Cuốn hợp đồng",
-      "AlertAcknowledgement": "Cảnh báo đã xem"
+      "AlertAcknowledgement": "Cảnh báo đã xem",
+      "Article": "Bài viết"
     },
     "values": {
       "OWNER": "Chủ tiệm",
       "STAFF": "Nhân viên",
+      "WRITER": "Người viết",
       "ELECTRIC": "Xe điện",
       "SCOOTER": "Xe tay ga",
       "MANUAL": "Xe số",
@@ -1162,6 +1182,8 @@
       "BIKE_MODEL": "Ảnh dòng xe",
       "DAMAGE": "Ảnh hư hỏng",
       "MESSAGE": "Ảnh tin nhắn với khách",
+      "ARTICLE_IMAGE": "Ảnh bài viết",
+      "ARTICLE": "Bài viết",
       "CONTRACT": "Ảnh giao xe",
       "RETURN": "Ảnh trả xe",
       "SWAP_OLD": "Ảnh xe nhận về",

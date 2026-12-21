@@ -28,6 +28,13 @@ export const staffUser: SessionUser = {
   role: 'STAFF',
 };
 
+export const writerUser: SessionUser = {
+  id: 'u-writer',
+  username: 'mai',
+  displayName: 'Mai',
+  role: 'WRITER',
+};
+
 /** A problem+json response like the api sends. */
 export function problem(status: number, code: string, extra: Partial<ProblemDetails> = {}) {
   return HttpResponse.json(
@@ -291,6 +298,8 @@ export function photoFixture(overrides: Partial<Photo> = {}): Photo {
     ownerId: 'contract-1',
     takenAt: null,
     receivedAt: CREATED_AT,
+    width: null,
+    height: null,
     uploadedBy: { id: 'u-staff', displayName: 'Lan' },
     hidden: false,
     ...overrides,

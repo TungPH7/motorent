@@ -1,0 +1,37 @@
+import { AUDIT_ACTIONS, AUDIT_ENTITY_TYPES } from '@motorent/contracts/audit';
+import { ERROR_CODES } from '@motorent/contracts/errors';
+import { PHOTO_KINDS, PHOTO_OWNER_TYPES } from '@motorent/contracts/photos';
+import { ROLES } from '@motorent/contracts/roles';
+import { describe, expect, it } from 'vitest';
+import vi from './vi.json';
+
+const NEW_ERROR_CODES = [
+  ERROR_CODES.PAYLOAD_TOO_LARGE,
+  ERROR_CODES.ARTICLE_CHANGED,
+  ERROR_CODES.ARTICLE_NOT_PUBLISHABLE,
+  ERROR_CODES.PREVIEW_UNAVAILABLE,
+] as const;
+
+function keysOf(namespace: object): string[] {
+  return Object.keys(namespace);
+}
+
+describe('vi.json covers what the contracts name', () => {
+  it('translates every role', () => {
+    expect(keysOf(vi.roles)).toEqual(expect.arrayContaining([...ROLES]));
+  });
+
+  it('translates the article error codes', () => {
+    expect(keysOf(vi.errors)).toEqual(expect.arrayContaining([...NEW_ERROR_CODES]));
+  });
+
+  it('labels every audit action and entity type', () => {
+    expect(keysOf(vi.audit.actions)).toEqual(expect.arrayContaining([...AUDIT_ACTIONS]));
+    expect(keysOf(vi.audit.entities)).toEqual(expect.arrayContaining([...AUDIT_ENTITY_TYPES]));
+  });
+
+  it('names every photo kind and owner', () => {
+    expect(keysOf(vi.photos.kinds)).toEqual(expect.arrayContaining([...PHOTO_KINDS]));
+    expect(keysOf(vi.photos.owners)).toEqual(expect.arrayContaining([...PHOTO_OWNER_TYPES]));
+  });
+});
