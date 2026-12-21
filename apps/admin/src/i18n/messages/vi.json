@@ -135,8 +135,88 @@
       "description": "Mô tả cho Google",
       "descriptionCount": "{count, number}/{max, number}",
       "body": "Nội dung",
-      "bodyHint": "Giữ chỗ: dán nội dung bài dạng JSON. Trình soạn chữ sẽ thay ô này.",
       "bodyInvalid": "Nội dung chưa đúng định dạng, chưa lấy vào bài."
+    },
+    "editor": {
+      "toolbar": {
+        "label": "Công cụ soạn chữ",
+        "paragraph": "Đoạn văn",
+        "heading2": "Tiêu đề lớn",
+        "heading3": "Tiêu đề nhỏ",
+        "bold": "Đậm",
+        "italic": "Nghiêng",
+        "link": "Link",
+        "bulletList": "Danh sách chấm",
+        "orderedList": "Danh sách số",
+        "callout": "Ô lưu ý",
+        "image": "Ảnh",
+        "shopValue": "Con số",
+        "undo": "Hoàn tác",
+        "redo": "Làm lại",
+        "imageNeedsSave": "Lưu nháp trước khi thêm ảnh",
+        "toneLabel": "Loại ô lưu ý",
+        "tone": { "info": "Thông tin", "warning": "Cảnh báo" }
+      },
+      "link": {
+        "title": "Link",
+        "url": "Địa chỉ link",
+        "hint": "Bắt đầu bằng https://, http://, mailto:, tel: hoặc / (trang trong web này).",
+        "insert": "Chèn link",
+        "update": "Cập nhật link",
+        "remove": "Gỡ link"
+      },
+      "image": {
+        "alt": "Mô tả ảnh (bắt buộc khi đăng)",
+        "caption": "Chú thích (không bắt buộc)",
+        "gone": "Ảnh không còn",
+        "loading": "Đang tải ảnh…",
+        "failed": "Chưa tải được ảnh.",
+        "remove": "Bỏ ảnh khỏi bài",
+        "unnamed": "Ảnh của bài"
+      },
+      "photos": {
+        "title": "Ảnh của bài",
+        "hint": "Ảnh dùng chung cho cả 6 thứ tiếng. Mô tả và chú thích viết riêng ở từng thứ tiếng.",
+        "empty": "Bài chưa có ảnh. Thêm ảnh rồi chọn để chèn vào bài.",
+        "add": "Thêm ảnh",
+        "pick": "Chèn ảnh {n}",
+        "photoAlt": "Ảnh {n} của bài",
+        "waiting": "{count, plural, other {# ảnh đang chờ gửi}}",
+        "failed": "{count, plural, other {# ảnh chưa gửi được}}",
+        "loadError": "Chưa tải được ảnh của bài."
+      },
+      "shopValue": {
+        "title": "Con số từ phần mềm tiệm",
+        "hint": "Con số tự đổi theo giá và cài đặt hiện tại, ở cả 6 thứ tiếng.",
+        "kind": "Loại con số",
+        "model": "Dòng xe",
+        "current": "Hiện đang là: {value}",
+        "insert": "Chèn con số",
+        "empty": "Chưa có con số nào để chèn.",
+        "loadError": "Chưa tải được các con số.",
+        "chip": "{label}: {value}",
+        "chipModel": "{label} · {model}: {value}",
+        "missing": "—",
+        "loadingValue": "…",
+        "keys": {
+          "MODEL_DAY": "Giá ngày",
+          "MODEL_WEEK": "Giá tuần",
+          "MODEL_MONTH": "Giá tháng",
+          "MODEL_HOUR": "Giá giờ",
+          "MODEL_DEPOSIT": "Tiền cọc",
+          "DELIVERY_FREE_DISTANCE": "Giao miễn phí trong",
+          "DELIVERY_FEE_PER_KM": "Phí giao mỗi km",
+          "OPENING_HOURS": "Giờ mở cửa"
+        },
+        "distance": "{km, number} km",
+        "hours": {
+          "range": "{from} – {to}: {opens}–{closes}",
+          "single": "{day}: {opens}–{closes}",
+          "closedRange": "{from} – {to}: nghỉ",
+          "closedSingle": "{day}: nghỉ",
+          "separator": "; "
+        }
+      }
     },
     "staleLabel": "Bản tiếng Việt đã thay đổi",
     "staleLink": "Xem bản tiếng Việt",
@@ -250,6 +330,7 @@
     "emptyUpdate": "Chưa có thay đổi nào.",
     "CONFLICT_USERNAME_TAKEN": "Tên đăng nhập này đã có người dùng.",
     "plateFormat": "Biển số chưa đúng, ví dụ 43B1-234.56.",
+    "articleLink": "Link phải bắt đầu bằng https://, http://, mailto:, tel: hoặc /.",
     "timeOfDay": "Giờ chưa đúng, ví dụ 08:00.",
     "weekdayOrder": "Thứ tự các ngày trong tuần không đúng.",
     "closesBeforeOpens": "Giờ đóng cửa phải sau giờ mở cửa.",

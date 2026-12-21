@@ -119,6 +119,8 @@
   --size-photo-view-max: 70vh;
   --size-photo-thumb: 140px;
   --size-logo: 32px;
+  /* The sticky top bar of the shell: what a sticky toolbar below it clears. */
+  --size-top-bar: 56px;
   --size-focus-ring: 2px;
   --size-hairline: 1px;
   --size-form-max: 420px;

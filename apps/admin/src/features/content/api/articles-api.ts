@@ -10,9 +10,11 @@ import {
   type SaveTranslationRequest,
 } from '@motorent/contracts/articles';
 import type { SiteLocale } from '@motorent/contracts/locales';
+import { shopValueChoiceSchema, type ShopValueChoice } from '@motorent/contracts/shop-values';
 import { z } from 'zod';
 import { apiFetch } from '~/lib/http/api-client';
 
+const shopValuesSchema = z.object({ data: z.array(shopValueChoiceSchema) });
 const articleListSchema = z.object({ data: z.array(articleListItemSchema) });
 
 const articlePath = (id: string) => `/articles/${encodeURIComponent(id)}`;
@@ -22,6 +24,9 @@ const translationPath = (id: string, locale: SiteLocale) =>
 export const articlesApi = {
   list: async (kind: ArticleKind): Promise<ArticleListItem[]> =>
     (await apiFetch(`/articles?kind=${kind}`, { schema: articleListSchema })).data,
+  /** The numbers from A2 an article can show, each with what it is now. */
+  shopValues: async (): Promise<ShopValueChoice[]> =>
+    (await apiFetch('/articles/shop-values', { schema: shopValuesSchema })).data,
   get: (id: string): Promise<Article> => apiFetch(articlePath(id), { schema: articleSchema }),
   create: (body: CreateArticleRequest): Promise<Article> =>
     apiFetch('/articles', { method: 'POST', body, schema: articleSchema }),

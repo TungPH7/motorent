@@ -1,7 +1,14 @@
 import type { ArticleBody } from '@motorent/contracts/article-body';
 import type { SiteLocale } from '@motorent/contracts/locales';
+import { EditorContent } from '@tiptap/react';
 import { useTranslations } from 'use-intl';
+import { ArticlePhotos } from '../article-photos/article-photos';
+import { EditorDialog } from '../editor-dialog/editor-dialog';
+import { ShopValueDialog } from '../shop-value-dialog/shop-value-dialog';
+import { AltFocusContext, ArticleIdContext } from './body-editor-context';
 import styles from './body-editor.module.css';
+import { EditorToolbar } from './editor-toolbar';
+import { LinkDialog } from './link-dialog';
 import { useBodyEditor } from './use-body-editor';
 
 export interface BodyEditorProps {
@@ -13,26 +20,52 @@ export interface BodyEditorProps {
 }
 
 /**
- * Stands in for the rich-text editor: the body as JSON in a text box. The props are the editor's
- * final ones, so swapping the implementation does not touch the form around it.
+ * The rich-text editor of one language: blocks of text, callouts, the article's photos and numbers
+ * from A2. `locale` marks the language of the text (spell checking, hyphenation).
  */
-export function BodyEditor({ value, onChange }: BodyEditorProps) {
-  const t = useTranslations('content.fields');
-  const { text, valid, change } = useBodyEditor(value, onChange);
+export function BodyEditor({ value, onChange, articleId, locale }: BodyEditorProps) {
+  const t = useTranslations('content');
+  const body = useBodyEditor({ value, onChange });
   return (
-    <div className={styles.editor}>
-      <textarea
-        aria-label={t('body')}
-        aria-invalid={!valid}
-        className={styles.control}
-        rows={12}
-        spellCheck={false}
-        value={text}
-        onChange={change}
-      />
-      <p className={valid ? styles.hint : styles.error}>
-        {valid ? t('bodyHint') : t('bodyInvalid')}
-      </p>
-    </div>
+    <ArticleIdContext value={articleId}>
+      <AltFocusContext value={body.altFocus}>
+        <div className={styles.editor}>
+          <EditorToolbar
+            editor={body.editor}
+            canAddImage={articleId !== null}
+            onLink={() => body.open('link')}
+            onImage={() => body.open('photos')}
+            onShopValue={() => body.open('shopValue')}
+          />
+          <EditorContent editor={body.editor} className={styles.content} lang={locale} />
+          {body.isRefused && (
+            <p role="alert" className={styles.error}>
+              {t('fields.bodyInvalid')}
+            </p>
+          )}
+          <LinkDialog
+            open={body.dialog === 'link'}
+            currentHref={body.linkHref}
+            onApply={body.applyLink}
+            onRemove={body.removeLink}
+            onClose={body.close}
+          />
+          <ShopValueDialog
+            open={body.dialog === 'shopValue'}
+            onPick={body.insertShopValue}
+            onClose={body.close}
+          />
+          <EditorDialog
+            open={body.dialog === 'photos'}
+            onClose={body.close}
+            title={t('editor.photos.title')}
+          >
+            {articleId !== null && (
+              <ArticlePhotos articleId={articleId} onPick={body.insertImage} />
+            )}
+          </EditorDialog>
+        </div>
+      </AltFocusContext>
+    </ArticleIdContext>
   );
 }

@@ -9,10 +9,12 @@ export const PHOTOS_QUERY_KEY = ['photos'] as const;
 export const photoListKey = (ownerType: PhotoOwnerType, ownerId: string) =>
   [...PHOTOS_QUERY_KEY, ownerType, ownerId] as const;
 
-export function usePhotos(ownerType: PhotoOwnerType, ownerId: string) {
+/** The photos of one record; `enabled: false` waits for a record that is not saved yet. */
+export function usePhotos(ownerType: PhotoOwnerType, ownerId: string, { enabled = true } = {}) {
   return useQuery({
     queryKey: photoListKey(ownerType, ownerId),
     queryFn: () => photosApi.list(ownerType, ownerId),
+    enabled,
   });
 }
 

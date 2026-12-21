@@ -7,6 +7,7 @@ import {
   bodyHasContent,
   bodyPhotoIds,
   bodyShopValueRefs,
+  linkHrefSchema,
 } from './article-body.js';
 
 const text = (value: string, marks?: unknown[]) => ({ type: 'text', text: value, marks });
@@ -150,5 +151,14 @@ describe('body walkers', () => {
     expect(bodyHasBlankAlt(body)).toBe(true);
     expect(bodyHasBlankAlt(articleBodySchema.parse(doc(image('p1', '  '))))).toBe(true);
     expect(bodyHasBlankAlt(articleBodySchema.parse(doc(image('p1'))))).toBe(false);
+  });
+});
+
+describe('linkHrefSchema', () => {
+  it('is the rule the editor and the api share', () => {
+    const allowed = ['https://a.vn', 'http://a.vn', 'mailto:a@b.vn', 'tel:+8401', '/guides/x'];
+    const refused = ['javascript:alert(1)', '//evil.test', '/\\evil.test', 'data:text/html,x', ''];
+    for (const href of allowed) expect(linkHrefSchema.safeParse(href).success, href).toBe(true);
+    for (const href of refused) expect(linkHrefSchema.safeParse(href).success, href).toBe(false);
   });
 });

@@ -1,6 +1,6 @@
 import { EMPTY_ARTICLE_BODY } from '@motorent/contracts/article-body';
 import type { SiteLocale } from '@motorent/contracts/locales';
-import { fireEvent, screen, waitFor, within } from '@testing-library/react';
+import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { HttpResponse, http } from 'msw';
 import { Route, Routes } from 'react-router';
@@ -413,21 +413,15 @@ describe('ArticleEditorPage', () => {
     expect(await screen.findByText(translateVi('errors.NOT_FOUND'))).toBeInTheDocument();
   });
 
-  it('takes the body only when it is valid', async () => {
+  it('counts typing in the body as typing the server has not seen', async () => {
     serveArticle();
     renderAt('/content/a1?tab=vi');
-    const body = await screen.findByLabelText(field('body'));
-    fireEvent.change(body, { target: { value: '{"type":"nope"}' } });
-    expect(screen.getByText(translateVi('content.fields.bodyInvalid'))).toBeInTheDocument();
+    const body = await screen.findByRole('textbox', { name: field('body') });
     expect(preview()).toBeEnabled();
-
-    const typed = {
-      type: 'doc',
-      content: [{ type: 'paragraph', content: [{ type: 'text', text: 'Hi' }] }],
-    };
-    fireEvent.change(body, { target: { value: JSON.stringify(typed) } });
-    expect(screen.queryByText(translateVi('content.fields.bodyInvalid'))).toBeNull();
-    // A body that went in counts as typing the server has not seen.
-    expect(preview()).toBeDisabled();
+    const user = userEvent.setup();
+    await user.click(body);
+    await user.keyboard('Hi');
+    await waitFor(() => expect(preview()).toBeDisabled());
+    expect(screen.getByText(translateVi('content.previewNeedsSave'))).toBeInTheDocument();
   });
 });

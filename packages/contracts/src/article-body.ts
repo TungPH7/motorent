@@ -20,7 +20,7 @@ function hasControlChar(text: string): boolean {
   });
 }
 
-const linkHrefSchema = z
+export const linkHrefSchema = z
   .string()
   .max(ARTICLE_LINK_MAX)
   .refine((href) => LINK_PATTERN.test(href) && !hasControlChar(href), {
