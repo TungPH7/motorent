@@ -90,6 +90,7 @@ export function toArticle(row: ArticleRow, viRevision: number): Article {
   return {
     id: row.id,
     kind: row.kind,
+    viRevision,
     translations: [...row.translations]
       .sort(byTabOrder)
       .map((translation) => toTranslation(translation, viRevision)),
@@ -99,7 +100,7 @@ export function toArticle(row: ArticleRow, viRevision: number): Article {
 
 export function toListItem(row: ArticleRow): ArticleListItem {
   const translations = [...row.translations].sort(byTabOrder);
-  const first = translations.find((t) => t.locale === 'vi') ?? translations[0];
+  const first = firstTitled(translations);
   const edited = [row.updatedAt, ...translations.map((t) => t.updatedAt)];
   return {
     id: row.id,
@@ -116,6 +117,28 @@ export function toListItem(row: ArticleRow): ArticleListItem {
     })),
     updatedAt: new Date(Math.max(...edited.map((date) => date.getTime()))).toISOString(),
   };
+}
+
+/** The first tab in `ARTICLE_TAB_ORDER` that has a title; the first tab when none has. */
+export function firstTitled<T extends { locale: string; title: string }>(
+  tabs: readonly T[],
+): T | undefined {
+  const ordered = [...tabs].sort(byTabOrder);
+  return ordered.find((t) => t.title.trim() !== '') ?? ordered[0];
+}
+
+/**
+ * What a non-Vietnamese save leaves in `viRevisionSeen`. A tab only counts as having seen the
+ * Vietnamese text its form was loaded with (`seen`), never a newer one; no `seen` leaves it as is.
+ */
+export function seenAfterSave(
+  stored: number | null,
+  seen: number | undefined,
+  current: number,
+): number {
+  if (stored === null) return Math.min(seen ?? current, current);
+  if (seen === undefined) return stored;
+  return Math.max(stored, Math.min(seen, current));
 }
 
 export function articleChanged(): ConflictException {

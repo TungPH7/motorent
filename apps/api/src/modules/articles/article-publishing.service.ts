@@ -66,6 +66,8 @@ export class ArticlePublishingService {
         });
         if (!tab) throw notFound('No such tab.');
         if (tab.revision !== revision) throw articleChanged();
+        // Already on the web as this revision (a double click, a retry): nothing to add.
+        if (tab.publishedVersionId !== null && tab.publishedRevision === revision) return;
 
         const body = parseStoredBody(tab.body);
         if (!body)

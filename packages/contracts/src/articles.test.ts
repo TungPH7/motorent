@@ -61,6 +61,33 @@ describe('saveTranslationRequestSchema', () => {
   });
 });
 
+describe('saveTranslationRequestSchema seenViRevision', () => {
+  const base = {
+    baseRevision: 1,
+    title: 't',
+    slug: '',
+    description: 'd',
+    body: EMPTY_ARTICLE_BODY,
+  };
+
+  it('is optional and keeps a whole number from zero up', () => {
+    expect(saveTranslationRequestSchema.safeParse(base).success).toBe(true);
+    const parsed = saveTranslationRequestSchema.parse({ ...base, seenViRevision: 3 });
+    expect(parsed.seenViRevision).toBe(3);
+    expect(saveTranslationRequestSchema.safeParse({ ...base, seenViRevision: 0 }).success).toBe(
+      true,
+    );
+  });
+
+  it('refuses a negative, fractional or non-numeric value', () => {
+    for (const seenViRevision of [-1, 1.5, '2', null]) {
+      expect(saveTranslationRequestSchema.safeParse({ ...base, seenViRevision }).success).toBe(
+        false,
+      );
+    }
+  });
+});
+
 describe('publishProblems', () => {
   it('names the four things an empty draft lacks', () => {
     expect(

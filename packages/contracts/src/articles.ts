@@ -41,6 +41,11 @@ export const articleStatusSchema = z.enum(ARTICLE_STATUSES);
 export const saveTranslationRequestSchema = z.object({
   /** The revision the form read; null for a tab that was never saved. */
   baseRevision: z.number().int().min(0).nullable(),
+  /**
+   * The article `viRevision` this tab's form was loaded with. A save of a non-Vietnamese tab only
+   * clears its "Vietnamese changed" label up to this number; absent leaves the label as it is.
+   */
+  seenViRevision: z.number().int().min(0).optional(),
   title: z.string().max(ARTICLE_TITLE_MAX),
   /** '' while there is no slug yet. */
   slug: z.union([z.literal(''), articleSlugSchema]),
@@ -52,7 +57,7 @@ export type SaveTranslationRequest = z.infer<typeof saveTranslationRequestSchema
 export const createArticleRequestSchema = z.object({
   kind: articleKindSchema,
   locale: articleLocaleSchema,
-  draft: saveTranslationRequestSchema.omit({ baseRevision: true }),
+  draft: saveTranslationRequestSchema.omit({ baseRevision: true, seenViRevision: true }),
 });
 export type CreateArticleRequest = z.infer<typeof createArticleRequestSchema>;
 
@@ -78,6 +83,8 @@ export type ArticleTranslation = z.infer<typeof articleTranslationSchema>;
 export const articleSchema = z.object({
   id: entityIdSchema,
   kind: articleKindSchema,
+  /** Counts the saves of the Vietnamese tab that changed its words. */
+  viRevision: z.number().int().min(0),
   translations: z.array(articleTranslationSchema),
   createdAt: timestampSchema,
 });

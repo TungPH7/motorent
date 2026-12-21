@@ -185,7 +185,9 @@ describe('Articles (e2e)', () => {
     expect(tab(article, 'en')?.stale).toBe(true);
     expect(tab(article, 'vi')?.stale).toBe(false);
 
-    article = (await save(owner, created.id, 'en', 1, { title: 'E2' }).expect(200)).body as Article;
+    article = (
+      await save(owner, created.id, 'en', 1, { title: 'E2', seenViRevision: 2 }).expect(200)
+    ).body as Article;
     expect(tab(article, 'en')?.stale).toBe(false);
 
     await save(owner, created.id, 'vi', 2, { title: 'V3' }).expect(200);
@@ -212,6 +214,48 @@ describe('Articles (e2e)', () => {
     expect(await prisma.auditLog.count({ where: { action: 'ARTICLE_STALE_DISMISSED' } })).toBe(1);
   });
 
+  it('clears the label only up to the Vietnamese revision the saver saw', async () => {
+    const created = (await create(owner, 'vi', { title: 'V1', slug: 'seen-vi' }).expect(201))
+      .body as Article;
+    expect(created.viRevision).toBe(1);
+    await save(owner, created.id, 'en', null, { title: 'E1', seenViRevision: 1 }).expect(200);
+    // The writer loads the English tab at viRevision 1; the owner then changes the Vietnamese one.
+    const moved = (await save(owner, created.id, 'vi', 1, { title: 'V2' }).expect(200))
+      .body as Article;
+    expect(moved.viRevision).toBe(2);
+    expect(tab(moved, 'en')?.stale).toBe(true);
+
+    // A save without the field leaves the label as it is.
+    const plain = (await save(writer, created.id, 'en', 1, { title: 'E2' }).expect(200))
+      .body as Article;
+    expect(tab(plain, 'en')).toMatchObject({ revision: 2, stale: true });
+    // The writer saves what they saw (1): still flagged.
+    const old = (
+      await save(writer, created.id, 'en', 2, { title: 'E3', seenViRevision: 1 }).expect(200)
+    ).body as Article;
+    expect(tab(old, 'en')).toMatchObject({ revision: 3, stale: true });
+    // The same words again with the old number: the no-op path keeps the label too.
+    const noop = (
+      await save(writer, created.id, 'en', 3, { title: 'E3', seenViRevision: 1 }).expect(200)
+    ).body as Article;
+    expect(tab(noop, 'en')).toMatchObject({ revision: 3, stale: true });
+    // A save that saw the latest revision clears it.
+    const fresh = (
+      await save(writer, created.id, 'en', 3, { title: 'E4', seenViRevision: 2 }).expect(200)
+    ).body as Article;
+    expect(tab(fresh, 'en')).toMatchObject({ revision: 4, stale: false });
+    // A number from the future never goes past the current revision, and a lower one never undoes.
+    await save(owner, created.id, 'vi', 2, { title: 'V3' }).expect(200);
+    const later = (
+      await save(writer, created.id, 'en', 4, { title: 'E5', seenViRevision: 1 }).expect(200)
+    ).body as Article;
+    expect(tab(later, 'en')?.stale).toBe(true);
+    const ahead = (
+      await save(writer, created.id, 'en', 5, { title: 'E6', seenViRevision: 99 }).expect(200)
+    ).body as Article;
+    expect(tab(ahead, 'en')?.stale).toBe(false);
+  });
+
   it('does not count a save with the same words as a change', async () => {
     const created = (await create(owner, 'vi', { title: 'Same', slug: 'same-words' }).expect(201))
       .body as Article;
@@ -233,8 +277,9 @@ describe('Articles (e2e)', () => {
     // The English tab was not saved since: still flagged.
     expect(tab(same, 'en')?.stale).toBe(true);
     // Saving the same English words does not bump its revision, but it marks the tab as seen.
-    const seen = (await save(owner, created.id, 'en', 1, { title: 'En' }).expect(200))
-      .body as Article;
+    const seen = (
+      await save(owner, created.id, 'en', 1, { title: 'En', seenViRevision: 2 }).expect(200)
+    ).body as Article;
     expect(tab(seen, 'en')).toMatchObject({ revision: 1, stale: false });
   });
 
@@ -428,9 +473,20 @@ describe('Articles (e2e)', () => {
         where: { action: 'ARTICLE_UNPUBLISHED', entityId: created.id },
       }),
     ).toBe(1);
-    // The next publish goes on counting.
+    // Publishing the revision that is on the web again adds nothing.
     const third = (await publish(owner, created.id, 'vi', 2).expect(200)).body as Article;
     expect(tab(third, 'vi')?.live?.number).toBe(3);
+  });
+
+  it('publishes the same revision twice as one version', async () => {
+    const created = await ready({ title: 'Twice' });
+    await publish(owner, created.id, 'vi', 1).expect(200);
+    const again = (await publish(owner, created.id, 'vi', 1).expect(200)).body as Article;
+    expect(tab(again, 'vi')).toMatchObject({ status: 'PUBLISHED', live: { number: 1 } });
+    expect(await prisma.articleVersion.count({ where: { articleId: created.id } })).toBe(1);
+    expect(
+      await prisma.auditLog.count({ where: { action: 'ARTICLE_PUBLISHED', entityId: created.id } }),
+    ).toBe(1);
   });
 
   it('refuses to publish a stored body that no longer fits the schema', async () => {

@@ -18,6 +18,7 @@ import {
   articleChanged,
   articleSlugTaken,
   foreignPhoto,
+  seenAfterSave,
   toArticle,
   toListItem,
 } from './articles.rules';
@@ -125,12 +126,18 @@ export class ArticlesService {
       current.description === input.description &&
       isDeepStrictEqual(current.body, body);
 
+    // A non-Vietnamese save has seen only the Vietnamese text its form was loaded with.
+    const seenAfter =
+      locale === 'vi'
+        ? article.viRevision + (same ? 0 : 1)
+        : seenAfterSave(current?.viRevisionSeen ?? null, input.seenViRevision, article.viRevision);
+
     if (same) {
-      // Nothing to write but the label: whoever re-saved the tab has seen the Vietnamese text.
-      if (locale !== 'vi' && current.viRevisionSeen !== article.viRevision) {
+      // Nothing to write but the label, up to the Vietnamese text the saver had seen.
+      if (locale !== 'vi' && current.viRevisionSeen !== seenAfter) {
         await tx.articleTranslation.update({
           where: { id: current.id },
-          data: { viRevisionSeen: article.viRevision },
+          data: { viRevisionSeen: seenAfter },
         });
       }
       return this.load(tx, articleId);
@@ -149,7 +156,7 @@ export class ArticlesService {
       description: input.description,
       body,
       revision,
-      viRevisionSeen: viRevision,
+      viRevisionSeen: seenAfter,
       updatedById: actorId,
     };
     await tx.articleTranslation.upsert({

@@ -21,6 +21,7 @@ describe('Writer role (e2e)', () => {
   let staff: Agent;
   let writer: Agent;
   let articleId: string;
+  let ownerUserId: string;
   let modelId: string;
 
   const upload = (agent: Agent, ownerType: string, kind: string, ownerId: string) =>
@@ -42,6 +43,7 @@ describe('Writer role (e2e)', () => {
     const ownerId = (
       await seedUser(prisma, { username: 'chu', password: 'owner-password-1', role: 'OWNER' })
     ).id;
+    ownerUserId = ownerId;
     await seedUser(prisma, { username: 'hoa', password: 'staff-password-1', role: 'STAFF' });
     await seedUser(prisma, { username: 'viet', password: 'writer-password-1', role: 'WRITER' });
     owner = await loginAgent(app, 'chu', 'owner-password-1');
@@ -98,12 +100,24 @@ describe('Writer role (e2e)', () => {
     await writer.post(`/api/v1/photos/${photo.id}/view`).set(csrf).expect(200);
   });
 
-  it('refuses a writer a private photo view and hiding a photo', async () => {
+  it('refuses a writer a contract photo view and hiding an article photo', async () => {
     const photo = (await upload(owner, 'ARTICLE', 'ARTICLE_IMAGE', articleId).expect(201))
       .body as Photo;
     await writer.post(`/api/v1/photos/${photo.id}/hide`).set(csrf).expect(403);
     const row = await prisma.photo.findUniqueOrThrow({ where: { id: photo.id } });
     expect(row.hidden).toBe(false);
+    // A private contract photo stays out of a writer's reach, even by its id.
+    const contractPhoto = await prisma.photo.create({
+      data: {
+        clientId: randomUUID(),
+        kind: 'CONTRACT_PAGE',
+        ownerType: 'CONTRACT',
+        ownerId: 'a-contract',
+        storageKey: `contracts/a-contract/${randomUUID()}.jpg`,
+        uploadedById: ownerUserId,
+      },
+    });
+    await writer.post(`/api/v1/photos/${contractPhoto.id}/view`).set(csrf).expect(403);
   });
 
   it('gives staff no rights on article photos', async () => {

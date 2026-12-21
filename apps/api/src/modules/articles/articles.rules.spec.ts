@@ -1,4 +1,4 @@
-import { isStale, translationStatus } from './articles.rules';
+import { firstTitled, isStale, seenAfterSave, translationStatus } from './articles.rules';
 
 describe('translationStatus', () => {
   it('is DRAFT while nothing is live', () => {
@@ -29,5 +29,54 @@ describe('isStale', () => {
 
   it('is false for another tab that has seen it', () => {
     expect(isStale({ locale: 'en', viRevisionSeen: 2 }, 2)).toBe(false);
+  });
+});
+
+describe('seenAfterSave', () => {
+  it('never goes above the revision the saver saw, nor above the current one', () => {
+    expect(seenAfterSave(1, 2, 5)).toBe(2);
+    expect(seenAfterSave(1, 9, 5)).toBe(5);
+  });
+
+  it('never goes back below what the tab had already seen', () => {
+    expect(seenAfterSave(4, 2, 5)).toBe(4);
+  });
+
+  it('leaves an existing tab alone when the saver sent nothing', () => {
+    expect(seenAfterSave(1, undefined, 5)).toBe(1);
+  });
+
+  it('starts a new tab at what was seen, or at the current revision without it', () => {
+    expect(seenAfterSave(null, 2, 5)).toBe(2);
+    expect(seenAfterSave(null, undefined, 5)).toBe(5);
+  });
+});
+
+describe('firstTitled', () => {
+  it('skips an empty Vietnamese title for the next tab in order', () => {
+    const tabs = [
+      { locale: 'fr', title: 'Le guide' },
+      { locale: 'en', title: 'The guide' },
+      { locale: 'vi', title: '  ' },
+    ];
+    expect(firstTitled(tabs)?.locale).toBe('en');
+  });
+
+  it('prefers Vietnamese when it has a title', () => {
+    expect(
+      firstTitled([
+        { locale: 'en', title: 'The guide' },
+        { locale: 'vi', title: 'Cẩm nang' },
+      ])?.locale,
+    ).toBe('vi');
+  });
+
+  it('falls back to the first tab when none has a title', () => {
+    expect(
+      firstTitled([
+        { locale: 'en', title: '' },
+        { locale: 'vi', title: '' },
+      ])?.locale,
+    ).toBe('vi');
   });
 });

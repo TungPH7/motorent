@@ -1,7 +1,7 @@
 import { Module } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { LoggerModule } from 'nestjs-pino';
-import { LOG_REDACT_PATHS } from './log-redaction';
+import { LOG_REDACT_PATHS, serializeRequest } from './log-redaction';
 import { resolveRequestId } from './request-id';
 
 /**
@@ -28,6 +28,7 @@ import { resolveRequestId } from './request-id';
               return id;
             },
             redact: LOG_REDACT_PATHS,
+            serializers: { req: serializeRequest },
             transport: usePretty
               ? {
                   target: 'pino-pretty',

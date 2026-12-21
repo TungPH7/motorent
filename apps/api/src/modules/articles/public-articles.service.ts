@@ -28,6 +28,20 @@ type LiveRow = LiveTab & { publishedVersion: NonNullable<LiveTab['publishedVersi
 
 const isLive = (tab: LiveTab): tab is LiveRow => tab.publishedVersion !== null;
 
+/** The list needs no body: only the version fields an entry shows. */
+const LISTED_TAB_INCLUDE = {
+  publishedVersion: {
+    select: { id: true, slug: true, title: true, description: true, publishedAt: true },
+  },
+} satisfies Prisma.ArticleTranslationInclude;
+
+type ListedTab = Prisma.ArticleTranslationGetPayload<{ include: typeof LISTED_TAB_INCLUDE }>;
+
+/** A listed tab with its version; a full `LiveRow` fits too. */
+type ListedRow = ListedTab & { publishedVersion: NonNullable<ListedTab['publishedVersion']> };
+
+const isListed = (tab: ListedTab): tab is ListedRow => tab.publishedVersion !== null;
+
 /** What the public site reads: published tabs only, never a private field (spec §6.5). */
 @Injectable()
 export class PublicArticlesService {
@@ -45,10 +59,10 @@ export class PublicArticlesService {
   async list(kind: ArticleKind | undefined): Promise<{ data: PublicArticleEntry[] }> {
     const rows = await this.prisma.articleTranslation.findMany({
       where: { publishedVersionId: { not: null }, ...(kind === undefined ? {} : { kind }) },
-      include: LIVE_TAB_INCLUDE,
+      include: LISTED_TAB_INCLUDE,
       orderBy: [{ kind: 'asc' }, { locale: 'asc' }, { publishedSlug: 'asc' }],
     });
-    const live = rows.filter(isLive);
+    const live = rows.filter(isListed);
     const taken = slugSet(live);
     const past = await this.pastSlugs(live);
     return { data: live.map((tab) => this.entry(tab, live, taken, past)) };
@@ -113,7 +127,7 @@ export class PublicArticlesService {
    * A slug appears once however many versions carry it, so the answer does not grow with every
    * republish of an unchanged address.
    */
-  private async pastSlugs(tabs: readonly LiveRow[]): Promise<Map<string, string[]>> {
+  private async pastSlugs(tabs: readonly ListedRow[]): Promise<Map<string, string[]>> {
     const past = new Map<string, string[]>();
     if (tabs.length === 0) return past;
     const rows = await this.prisma.articleVersion.findMany({
@@ -138,8 +152,8 @@ export class PublicArticlesService {
   }
 
   private entry(
-    tab: LiveRow,
-    siblings: readonly LiveRow[],
+    tab: ListedRow,
+    siblings: readonly ListedRow[],
     taken: Map<string, Set<string>>,
     past: Map<string, string[]>,
   ): PublicArticleEntry {
@@ -215,7 +229,7 @@ export class PublicArticlesService {
 }
 
 /** The slug of each tab of one article that is on the web, by language. */
-function alternatesOf(tabs: readonly LiveRow[]): PublicArticleEntry['alternates'] {
+function alternatesOf(tabs: readonly ListedRow[]): PublicArticleEntry['alternates'] {
   const alternates: PublicArticleEntry['alternates'] = {};
   for (const tab of tabs) {
     const locale: SiteLocale = articleLocaleSchema.parse(tab.locale);
