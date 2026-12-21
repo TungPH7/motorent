@@ -351,6 +351,42 @@ describe('Public articles (e2e)', () => {
       .expect(404);
   });
 
+  it('answers 500 INTERNAL_ERROR, not a validation dump, for a stored body that is invalid', async () => {
+    const bad = { type: 'doc', content: [{ type: 'codeBlock' }] };
+    const article = await create('en');
+    const published = await publish(article, 'en');
+    const tab = await prisma.articleTranslation.findFirstOrThrow({
+      where: { articleId: article.id, locale: 'en' },
+    });
+    await prisma.articleVersion.update({
+      where: { id: tab.publishedVersionId ?? '' },
+      data: { body: bad },
+    });
+    await prisma.articleTranslation.update({ where: { id: tab.id }, data: { body: bad } });
+
+    const live = await site().get(`/api/v1/public/articles/${article.id}/en`).expect(500);
+    expect((live.body as { code: string }).code).toBe('INTERNAL_ERROR');
+    expect(JSON.stringify(live.body)).not.toMatch(/zod|invalid_|codeBlock/i);
+
+    const issued = (
+      await owner
+        .post(`/api/v1/articles/${published.id}/translations/en/preview`)
+        .set(csrf)
+        .expect(200)
+    ).body as { url: string };
+    const token = new URL(issued.url).searchParams.get('token') ?? '';
+    const preview = await site()
+      .get(`/api/v1/public/article-previews/${encodeURIComponent(token)}`)
+      .expect(500);
+    expect((preview.body as { code: string }).code).toBe('INTERNAL_ERROR');
+    expect(JSON.stringify(preview.body)).not.toMatch(/zod|invalid_|codeBlock/i);
+    // Take it off the web directly: the article read of the CMS shares the same body parse.
+    await prisma.articleTranslation.update({
+      where: { id: tab.id },
+      data: { publishedVersionId: null, publishedSlug: null, publishedRevision: null },
+    });
+  });
+
   it('never shows a private field', async () => {
     const article = await create('en');
     const published = await publish(article, 'en');

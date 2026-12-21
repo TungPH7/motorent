@@ -1,11 +1,8 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, InternalServerErrorException, Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
-import {
-  articleBodySchema,
-  bodyPhotoIds,
-  bodyShopValueRefs,
-} from '@motorent/contracts/article-body';
+import { bodyPhotoIds, bodyShopValueRefs } from '@motorent/contracts/article-body';
 import { articleLocaleSchema, type ArticleKind } from '@motorent/contracts/articles';
+import { ERROR_CODES } from '@motorent/contracts/errors';
 import { entityIdSchema } from '@motorent/contracts/ids';
 import type { SiteLocale } from '@motorent/contracts/locales';
 import type { PublicArticle, PublicArticleEntry } from '@motorent/contracts/public-articles';
@@ -15,13 +12,13 @@ import { notFound } from '../../common/errors/http-errors';
 import { PrismaService } from '../../database/prisma.service';
 import type { Prisma } from '../../generated/prisma/client';
 import { StorageService } from '../storage/storage.service';
+import { parseStoredBody } from './stored-body';
 import { verifyPreviewToken } from './preview-token';
 import { ShopValuesService } from './shop-values.service';
 
-/** A tab with what is on the web for it, and every slug its article ever had in this language. */
+/** A tab with the version that is on the web for it. */
 const LIVE_TAB_INCLUDE = {
   publishedVersion: true,
-  article: { select: { versions: { select: { locale: true, slug: true } } } },
 } satisfies Prisma.ArticleTranslationInclude;
 
 type LiveTab = Prisma.ArticleTranslationGetPayload<{ include: typeof LIVE_TAB_INCLUDE }>;
@@ -34,6 +31,8 @@ const isLive = (tab: LiveTab): tab is LiveRow => tab.publishedVersion !== null;
 /** What the public site reads: published tabs only, never a private field (spec §6.5). */
 @Injectable()
 export class PublicArticlesService {
+  private readonly logger = new Logger(PublicArticlesService.name);
+
   constructor(
     private readonly prisma: PrismaService,
     private readonly storage: StorageService,
@@ -51,7 +50,8 @@ export class PublicArticlesService {
     });
     const live = rows.filter(isLive);
     const taken = slugSet(live);
-    return { data: live.map((tab) => this.entry(tab, live, taken)) };
+    const past = await this.pastSlugs(live);
+    return { data: live.map((tab) => this.entry(tab, live, taken, past)) };
   }
 
   /** The tab as it is on the web; a tab not on the web, or an address that cannot be one, is 404. */
@@ -63,7 +63,13 @@ export class PublicArticlesService {
     const tab = tabs.find((candidate) => candidate.locale === parsedLocale.data);
     if (!tab) throw notFound('No such article.');
     const taken = await this.slugsOnWebLike(tab);
-    return this.full(this.entry(tab, tabs, taken), tab.publishedVersion.body, tab.articleId, false);
+    const past = await this.pastSlugs([tab]);
+    return this.full(
+      this.entry(tab, tabs, taken, past),
+      tab.publishedVersion.body,
+      tab.articleId,
+      false,
+    );
   }
 
   /** The draft a valid, unexpired token opens. Its `publishedAt` is when the draft last changed. */
@@ -102,6 +108,26 @@ export class PublicArticlesService {
       .then((rows) => rows.filter(isLive));
   }
 
+  /**
+   * Every slug each given tab's article ever published in the tab's language, read in one query.
+   * A slug appears once however many versions carry it, so the answer does not grow with every
+   * republish of an unchanged address.
+   */
+  private async pastSlugs(tabs: readonly LiveRow[]): Promise<Map<string, string[]>> {
+    const past = new Map<string, string[]>();
+    if (tabs.length === 0) return past;
+    const rows = await this.prisma.articleVersion.findMany({
+      where: { OR: tabs.map((tab) => ({ articleId: tab.articleId, locale: tab.locale })) },
+      select: { articleId: true, locale: true, slug: true },
+      distinct: ['articleId', 'locale', 'slug'],
+    });
+    for (const row of rows) {
+      const key = `${row.articleId}:${row.locale}`;
+      past.set(key, [...(past.get(key) ?? []), row.slug]);
+    }
+    return past;
+  }
+
   /** The slugs on the web in this tab's kind and language, other tabs' included. */
   private async slugsOnWebLike(tab: LiveRow): Promise<Map<string, Set<string>>> {
     const rows = await this.prisma.articleTranslation.findMany({
@@ -115,13 +141,13 @@ export class PublicArticlesService {
     tab: LiveRow,
     siblings: readonly LiveRow[],
     taken: Map<string, Set<string>>,
+    past: Map<string, string[]>,
   ): PublicArticleEntry {
     const version = tab.publishedVersion;
     const takenHere = taken.get(groupKey(tab)) ?? new Set<string>();
-    const former = tab.article.versions
-      .filter((other) => other.locale === tab.locale)
-      .map((other) => other.slug)
-      .filter((slug) => slug !== version.slug && !takenHere.has(slug));
+    const former = (past.get(`${tab.articleId}:${tab.locale}`) ?? []).filter(
+      (slug) => slug !== version.slug && !takenHere.has(slug),
+    );
     return {
       id: tab.articleId,
       kind: tab.kind,
@@ -142,7 +168,16 @@ export class PublicArticlesService {
     articleId: string,
     preview: boolean,
   ): Promise<PublicArticle> {
-    const body = articleBodySchema.parse(rawBody);
+    const body = parseStoredBody(rawBody);
+    if (!body) {
+      this.logger.warn(
+        `Stored body of article ${articleId} (${entry.locale}) does not match the body schema.`,
+      );
+      throw new InternalServerErrorException({
+        code: ERROR_CODES.INTERNAL_ERROR,
+        message: 'This article cannot be shown right now.',
+      });
+    }
     const photoIds = bodyPhotoIds(body);
     const refs = bodyShopValueRefs(body);
     const [photoRows, values] = await Promise.all([

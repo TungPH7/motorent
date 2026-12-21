@@ -433,6 +433,18 @@ describe('Articles (e2e)', () => {
     expect(tab(third, 'vi')?.live?.number).toBe(3);
   });
 
+  it('refuses to publish a stored body that no longer fits the schema', async () => {
+    const created = await ready();
+    await prisma.articleTranslation.updateMany({
+      where: { articleId: created.id, locale: 'vi' },
+      data: { body: { type: 'doc', content: [{ type: 'codeBlock' }] } },
+    });
+    const res = await publish(owner, created.id, 'vi', 1).expect(422);
+    expect((res.body as Problem).code).toBe('ARTICLE_NOT_PUBLISHABLE');
+    expect(problems(res)).toEqual(['body:INVALID']);
+    expect(JSON.stringify(res.body)).not.toMatch(/zod|invalid_/i);
+  });
+
   it('refuses to publish what is incomplete or stale', async () => {
     const lacking = await ready({ description: '', title: '' });
     const none = await publish(owner, lacking.id, 'vi', 1).expect(422);

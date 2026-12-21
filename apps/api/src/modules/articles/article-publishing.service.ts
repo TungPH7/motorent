@@ -2,11 +2,11 @@ import {
   HttpException,
   HttpStatus,
   Injectable,
+  InternalServerErrorException,
   UnprocessableEntityException,
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import {
-  articleBodySchema,
   bodyPhotoIds,
   bodyShopValueRefs,
   type ArticleBody,
@@ -29,6 +29,7 @@ import { Prisma } from '../../generated/prisma/client';
 import { AuditService } from '../audit/audit.service';
 import { articleChanged, articleSlugTaken } from './articles.rules';
 import { ArticlesService, lockArticle } from './articles.service';
+import { parseStoredBody } from './stored-body';
 import { signPreviewToken } from './preview-token';
 import { ShopValuesService } from './shop-values.service';
 
@@ -66,7 +67,9 @@ export class ArticlePublishingService {
         if (!tab) throw notFound('No such tab.');
         if (tab.revision !== revision) throw articleChanged();
 
-        const body = articleBodySchema.parse(tab.body);
+        const body = parseStoredBody(tab.body);
+        if (!body)
+          throw notPublishable([{ field: 'body', message: PUBLISH_PROBLEM_CODES.INVALID }]);
         const slug = tab.slug ?? '';
         const problems: Problem[] = publishProblems({
           title: tab.title,
@@ -201,7 +204,7 @@ export class ArticlePublishingService {
             title: version.title,
             slug: version.slug,
             description: version.description,
-            body: articleBodySchema.parse(version.body),
+            body: restorableBody(version.body),
           },
           'ARTICLE_RESTORED',
         );
@@ -273,6 +276,18 @@ export class ArticlePublishingService {
     }
     return problems;
   }
+}
+
+/** A version's body was valid when published; one that no longer is cannot be copied back. */
+function restorableBody(raw: unknown): ArticleBody {
+  const body = parseStoredBody(raw);
+  if (!body) {
+    throw new InternalServerErrorException({
+      code: ERROR_CODES.INTERNAL_ERROR,
+      message: 'This version cannot be restored right now.',
+    });
+  }
+  return body;
 }
 
 function notPublishable(problems: Problem[]): UnprocessableEntityException {

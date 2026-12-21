@@ -6,11 +6,7 @@ import type { PublicArticle, PublicArticleEntry } from '@motorent/contracts/publ
 import { z } from 'zod';
 import { Public } from '../../common/decorators/public.decorator';
 import { ZodValidationPipe } from '../../common/pipes/zod-validation.pipe';
-import {
-  PUBLIC_CACHE_CONTROL,
-  PUBLIC_SITE_LIMIT,
-  ONE_MINUTE_MS,
-} from '../public-site/public-site.controller';
+import { PUBLIC_CACHE_CONTROL, PUBLIC_SITE_LIMIT, ONE_MINUTE_MS } from '../../common/public-site';
 import { PublicArticlesService } from './public-articles.service';
 
 const listQuerySchema = z.object({ kind: articleKindSchema.optional() });

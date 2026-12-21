@@ -97,9 +97,10 @@ describe('PREVIEW_TOKEN_TTL_MS', () => {
 });
 
 describe('publish problem codes', () => {
-  it('lists the four codes A2 translates', () => {
+  it('lists the five codes A2 translates', () => {
     expect(Object.values(PUBLISH_PROBLEM_CODES).sort()).toEqual([
       'ALT_REQUIRED',
+      'INVALID',
       'PHOTO_MISSING',
       'REQUIRED',
       'SHOP_VALUE_MISSING',

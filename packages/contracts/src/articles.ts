@@ -121,6 +121,8 @@ export const PUBLISH_PROBLEM_CODES = {
   ALT_REQUIRED: 'ALT_REQUIRED',
   PHOTO_MISSING: 'PHOTO_MISSING',
   SHOP_VALUE_MISSING: 'SHOP_VALUE_MISSING',
+  /** The stored body no longer matches the body schema. */
+  INVALID: 'INVALID',
 } as const;
 export type PublishProblemCode = (typeof PUBLISH_PROBLEM_CODES)[keyof typeof PUBLISH_PROBLEM_CODES];
 
