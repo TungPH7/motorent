@@ -11,6 +11,10 @@
     "privacy": "Bảo mật",
     "guides": "Cẩm nang"
   },
+  "preview": {
+    "banner": "Bản nháp",
+    "exit": "Thoát"
+  },
   "guides": {
     "title": "Cẩm nang du lịch",
     "description": "Mẹo đi lại ở Đà Nẵng bằng xe máy, từ chính những người cho thuê xe.",

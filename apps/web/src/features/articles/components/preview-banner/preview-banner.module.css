@@ -1,0 +1,26 @@
+/* In the page's flow, rendered with the page on the server: it never shifts the layout later. */
+.banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-8) var(--space-16);
+  padding: var(--space-8) var(--space-16);
+  background: var(--color-brand);
+  color: var(--color-on-brand);
+  font-size: var(--text-sm);
+}
+
+.label {
+  font-weight: var(--weight-bold);
+}
+
+.exit {
+  color: inherit;
+  font-weight: var(--weight-semibold);
+  text-decoration: underline;
+}
+
+.exit:focus-visible {
+  outline-color: var(--color-on-brand);
+}

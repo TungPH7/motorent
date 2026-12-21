@@ -11,6 +11,10 @@
     "privacy": "개인정보",
     "guides": "여행 가이드"
   },
+  "preview": {
+    "banner": "초안 미리보기",
+    "exit": "미리보기 종료"
+  },
   "guides": {
     "title": "여행 가이드",
     "description": "오토바이로 다낭을 여행하는 데 도움이 되는 팁을 모았습니다.",

@@ -11,6 +11,10 @@
     "privacy": "隐私",
     "guides": "旅行指南"
   },
+  "preview": {
+    "banner": "草稿预览",
+    "exit": "退出预览"
+  },
   "guides": {
     "title": "旅行指南",
     "description": "骑摩托车游览岘港的实用小贴士，来自租车的人。",

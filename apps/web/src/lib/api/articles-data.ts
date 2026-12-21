@@ -5,12 +5,15 @@ import {
   type PublicArticle,
   type PublicArticleEntry,
 } from '@motorent/contracts/public-articles';
+import { cookies, draftMode } from 'next/headers';
+import { cache } from 'react';
 import { z } from 'zod';
 import type { Locale } from '~/config/i18n';
 import { ROUTES } from '~/config/routes';
 import { KeyedLastGoodReader } from './keyed-last-good-reader';
 import { LastGoodReader } from './last-good-reader';
-import { ApiNotFoundError, fetchPublic } from './public-api';
+import { PREVIEW_COOKIE } from './preview-cookie';
+import { ApiNotFoundError, ApiUnavailableError, fetchPublic } from './public-api';
 import { FRESH_FOR_MS, RETRY_AFTER_MS } from './site-data';
 
 const guideListSchema = z.object({ data: z.array(publicArticleEntrySchema) });
@@ -116,4 +119,41 @@ export async function loadGuide(locale: Locale, slug: string): Promise<LoadedGui
     if (error instanceof ApiNotFoundError) return null;
     throw error;
   }
+}
+
+/**
+ * A draft the signed token names, read from the api every time (never cached: the draft changes as
+ * it is edited). Null for a token the api refuses and when the api fails: the caller decides what
+ * that means (the route says 401; the page shows the live article).
+ */
+export async function getPreview(token: string): Promise<PublicArticle | null> {
+  try {
+    return await fetchPublic(`/article-previews/${encodeURIComponent(token)}`, publicArticleSchema);
+  } catch (error) {
+    if (error instanceof ApiUnavailableError) {
+      if (!(error instanceof ApiNotFoundError)) console.warn(error.message);
+      return null;
+    }
+    throw error;
+  }
+}
+
+/** One read of the draft per request, shared by the page and its metadata. */
+const previewOfRequest = cache(getPreview);
+
+/**
+ * loadGuide, except that in draft mode with a preview cookie whose draft is this very guide (the
+ * same language and slug) the draft is shown, even for a slug that is not live yet and even when
+ * the guide list was never read. Any other case, including a failed preview read, is loadGuide.
+ */
+export async function loadGuideOrPreview(
+  locale: Locale,
+  slug: string,
+): Promise<LoadedGuide | null> {
+  if ((await draftMode()).isEnabled) {
+    const token = (await cookies()).get(PREVIEW_COOKIE)?.value;
+    const draft = token ? await previewOfRequest(token) : null;
+    if (draft && draft.locale === locale && draft.slug === slug) return { article: draft };
+  }
+  return loadGuide(locale, slug);
 }

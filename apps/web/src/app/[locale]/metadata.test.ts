@@ -18,6 +18,8 @@ import { generateMetadata as homeMetadata } from './page';
 import { generateMetadata as pricesMetadata } from './prices/page';
 import { generateMetadata as privacyMetadata } from './privacy/page';
 
+// Pages that look for a draft ask Next for draft mode, which only exists inside a request: off here.
+vi.mock('next/headers', () => ({ draftMode: () => Promise.resolve({ isEnabled: false }) }));
 vi.mock('next-intl/server', async () =>
   (await import('~/testing/intl-server-mock')).intlServerMock(),
 );

@@ -11,6 +11,10 @@
     "privacy": "Privacy",
     "guides": "Travel guide"
   },
+  "preview": {
+    "banner": "Draft preview",
+    "exit": "Exit preview"
+  },
   "guides": {
     "title": "Travel guides",
     "description": "Tips for getting around Da Nang by motorbike, from the people who rent them.",

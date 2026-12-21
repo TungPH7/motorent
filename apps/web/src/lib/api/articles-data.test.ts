@@ -193,3 +193,35 @@ describe('loadGuide', () => {
     expect(asked).toBe(0);
   });
 });
+
+describe('getPreview', () => {
+  const PREVIEW = '/article-previews/:token';
+
+  it('reads the draft the token names, every time (never cached)', async () => {
+    let reads = 0;
+    server.use(
+      http.get(apiUrl(PREVIEW), ({ params }) => {
+        reads += 1;
+        return HttpResponse.json(
+          articleFixture({ title: `Draft ${String(params['token'])}`, preview: true }),
+        );
+      }),
+    );
+    const { getPreview } = await load();
+    await expect(getPreview('a.b')).resolves.toMatchObject({ title: 'Draft a.b', preview: true });
+    await getPreview('a.b');
+    expect(reads).toBe(2);
+  });
+
+  it('is null for a token the api does not accept', async () => {
+    server.use(http.get(apiUrl(PREVIEW), () => new HttpResponse(null, { status: 404 })));
+    const { getPreview } = await load();
+    await expect(getPreview('bad')).resolves.toBeNull();
+  });
+
+  it('is null when the api fails', async () => {
+    server.use(http.get(apiUrl(PREVIEW), () => HttpResponse.error()));
+    const { getPreview } = await load();
+    await expect(getPreview('tok')).resolves.toBeNull();
+  });
+});

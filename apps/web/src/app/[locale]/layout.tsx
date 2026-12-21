@@ -92,6 +92,7 @@ export default async function LocaleLayout({
           </LanguageTargetsProvider>
         </NextIntlClientProvider>
         <JsonLd data={graph} />
+        {/* Plan 6: add GA4 here, and not while draftMode().isEnabled (previews are not counted). */}
       </body>
     </html>
   );
