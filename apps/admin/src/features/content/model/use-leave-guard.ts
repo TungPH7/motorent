@@ -6,19 +6,29 @@ import { useBlocker } from 'react-router';
  * caller shows the question), and closing or reloading the tab gets the browser's own prompt.
  * Changing only the query (the tab being edited) is not leaving.
  */
-export function useLeaveGuard(dirty: boolean) {
+export function useLeaveGuard(isDirty: () => boolean, flush: () => void) {
   const allowed = useRef(false);
+  // Typing that waits for its pause counts: it is sent first, then the form is asked.
+  const decide = () => {
+    flush();
+    return isDirty();
+  };
   const blocker = useBlocker(
     ({ currentLocation, nextLocation }) =>
-      dirty && !allowed.current && currentLocation.pathname !== nextLocation.pathname,
+      !allowed.current && currentLocation.pathname !== nextLocation.pathname && decide(),
   );
 
+  const decideRef = useRef(decide);
   useEffect(() => {
-    if (!dirty) return;
-    const warn = (event: BeforeUnloadEvent) => event.preventDefault();
+    decideRef.current = decide;
+  });
+  useEffect(() => {
+    const warn = (event: BeforeUnloadEvent) => {
+      if (decideRef.current()) event.preventDefault();
+    };
     window.addEventListener('beforeunload', warn);
     return () => window.removeEventListener('beforeunload', warn);
-  }, [dirty]);
+  }, []);
 
   return {
     /** The page is about to move itself (after the first save): let that move through. */

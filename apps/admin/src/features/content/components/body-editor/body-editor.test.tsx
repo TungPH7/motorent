@@ -1,5 +1,6 @@
 import {
   ARTICLE_IMAGE_ALT_MAX,
+  ARTICLE_BODY_MAX_CHARS,
   ARTICLE_IMAGE_CAPTION_MAX,
   EMPTY_ARTICLE_BODY,
   articleBodySchema,
@@ -73,6 +74,9 @@ function Harness({ initial, articleId, onChange }: HarnessProps) {
         articleId={articleId}
         locale="vi"
       />
+      <button type="button" onClick={() => setValue((current) => ({ ...current }))}>
+        same body again
+      </button>
       <button type="button" onClick={() => setValue(WITH_TEXT)}>
         replace from outside
       </button>
@@ -416,6 +420,48 @@ describe('BodyEditor', () => {
         'x{Enter}',
       );
       expect(onSubmit).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('text that is not a body the api accepts', () => {
+    const pasteTooMuch = (field: HTMLElement) =>
+      fireEvent.paste(field, {
+        clipboardData: {
+          types: ['text/plain'],
+          getData: (type: string) =>
+            type === 'text/plain' ? 'x'.repeat(ARTICLE_BODY_MAX_CHARS) : '',
+        },
+      });
+
+    it('is not sent, and the reason stays when the form hands the same body back', async () => {
+      serveApi();
+      const { onChange, user } = renderEditor();
+      const field = await bodyField();
+      await user.click(field);
+      pasteTooMuch(field);
+      await leave(user);
+      const reason = translateVi('validation.articleBodyTooLong');
+      expect(await screen.findByText(reason)).toBeInTheDocument();
+      expect(onChange).not.toHaveBeenCalled();
+
+      // The form saved the old body and gives it back as a new object: the typing is still there.
+      await user.click(screen.getByRole('button', { name: 'same body again' }));
+      await pastTheDebounce();
+      expect(screen.getByText(reason)).toBeInTheDocument();
+      expect(onChange).not.toHaveBeenCalled();
+    });
+
+    it('goes away when a body from outside replaces the text', async () => {
+      serveApi();
+      const { user } = renderEditor();
+      const field = await bodyField();
+      await user.click(field);
+      pasteTooMuch(field);
+      await leave(user);
+      const reason = translateVi('validation.articleBodyTooLong');
+      await screen.findByText(reason);
+      await user.click(screen.getByRole('button', { name: 'replace from outside' }));
+      await waitFor(() => expect(screen.queryByText(reason)).toBeNull());
     });
   });
 

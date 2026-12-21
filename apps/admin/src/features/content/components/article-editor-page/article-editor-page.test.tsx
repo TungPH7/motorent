@@ -1,13 +1,17 @@
-import { EMPTY_ARTICLE_BODY } from '@motorent/contracts/article-body';
+import {
+  ARTICLE_BODY_MAX_CHARS,
+  EMPTY_ARTICLE_BODY,
+  type ArticleBody,
+} from '@motorent/contracts/article-body';
 import type { SiteLocale } from '@motorent/contracts/locales';
-import { screen, waitFor, within } from '@testing-library/react';
+import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { HttpResponse, http } from 'msw';
 import { Route, Routes } from 'react-router';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { articleFixture, translationFixture } from '~/testing/article-fixtures';
 import { LocationProbe } from '~/testing/location-probe';
-import { apiUrl, problem } from '~/testing/msw/handlers';
+import { apiUrl, photoFixture, problem } from '~/testing/msw/handlers';
 import { mswServer } from '~/testing/msw/server';
 import { renderWithProviders } from '~/testing/render-with-providers';
 import { translateVi } from '~/testing/translate-vi';
@@ -423,5 +427,110 @@ describe('ArticleEditorPage', () => {
     await user.keyboard('Hi');
     await waitFor(() => expect(preview()).toBeDisabled());
     expect(screen.getByText(translateVi('content.previewNeedsSave'))).toBeInTheDocument();
+  });
+
+  describe('typing the body editor still holds', () => {
+    /** The article loads with one image; PUTs are recorded. */
+    function serveWithImage() {
+      const sent: unknown[] = [];
+      const body: ArticleBody = {
+        type: 'doc',
+        content: [
+          { type: 'image', attrs: { photoId: 'p1', alt: '', caption: '' } },
+          { type: 'paragraph' },
+        ],
+      };
+      serveArticle(
+        articleFixture([
+          translationFixture('vi', { title: 'Tiêu đề vi', slug: 'tieu-de-vi', revision: 3, body }),
+        ]),
+      );
+      mswServer.use(
+        http.get(apiUrl('/photos'), () =>
+          HttpResponse.json({
+            data: [
+              photoFixture({
+                id: 'p1',
+                kind: 'ARTICLE_IMAGE',
+                ownerType: 'ARTICLE',
+                ownerId: 'a1',
+              }),
+            ],
+          }),
+        ),
+        http.post(apiUrl('/photos/:id/view'), () =>
+          HttpResponse.json({ url: 'http://127.0.0.1:9090/p1.jpg', expiresAt: null }),
+        ),
+        http.put(apiUrl('/articles/a1/translations/vi'), async ({ request }) => {
+          sent.push(await request.json());
+          return problem(409, 'ARTICLE_CHANGED');
+        }),
+      );
+      return sent;
+    }
+
+    it('saves the alt typed a moment ago, without a blur of the text', async () => {
+      const sent = serveWithImage();
+      renderAt('/content/a1?tab=vi');
+      const user = userEvent.setup();
+      await user.type(
+        await screen.findByLabelText(translateVi('content.editor.image.alt')),
+        'Xe Lead',
+      );
+      // A tap on the button moves the focus out of the box only; the page reads the form at once.
+      fireEvent.click(save());
+      await waitFor(() => expect(sent).toHaveLength(1));
+      expect(sent[0]).toMatchObject({
+        body: { content: [{ type: 'image', attrs: { photoId: 'p1', alt: 'Xe Lead' } }, {}] },
+      });
+    });
+
+    it('saves text typed in the body without waiting for a blur', async () => {
+      const sent = serveWithImage();
+      renderAt('/content/a1?tab=vi');
+      const user = userEvent.setup();
+      await user.click(await screen.findByRole('textbox', { name: field('body') }));
+      await user.keyboard('Xin chào');
+      fireEvent.click(save());
+      await waitFor(() => expect(sent).toHaveLength(1));
+      expect(JSON.stringify(sent[0])).toContain('Xin chào');
+    });
+
+    it('asks before leaving when the body still holds typing nobody has sent yet', async () => {
+      serveArticle();
+      renderAt('/content/a1?tab=vi');
+      const user = userEvent.setup();
+      await user.click(await screen.findByRole('textbox', { name: field('body') }));
+      await user.keyboard('Xin');
+      fireEvent.click(screen.getByRole('link', { name: translateVi('content.back') }));
+      expect(
+        within(await screen.findByRole('dialog')).getByText(translateVi('content.leave.title')),
+      ).toBeInTheDocument();
+    });
+
+    it('does not save while the body holds text it could not take, and says why', async () => {
+      const sent = serveWithImage();
+      renderAt('/content/a1?tab=vi');
+      const user = userEvent.setup();
+      const body = await screen.findByRole('textbox', { name: field('body') });
+      await user.click(body);
+      // More text than a body may hold.
+      fireEvent.paste(body, {
+        clipboardData: {
+          types: ['text/plain'],
+          getData: (type: string) =>
+            type === 'text/plain' ? 'x'.repeat(ARTICLE_BODY_MAX_CHARS) : '',
+        },
+      });
+      fireEvent.click(save());
+      expect(
+        await screen.findByText(translateVi('validation.articleBodyTooLong')),
+      ).toBeInTheDocument();
+      expect(await screen.findByText(translateVi('common.checkFields'))).toBeInTheDocument();
+      expect(sent).toHaveLength(0);
+      // The refused text is still unsaved work: leaving asks first.
+      fireEvent.click(screen.getByRole('link', { name: translateVi('content.back') }));
+      expect(await screen.findByRole('dialog')).toBeInTheDocument();
+    });
   });
 });

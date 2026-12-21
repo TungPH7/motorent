@@ -2,6 +2,7 @@ import { linkHrefSchema } from '@motorent/contracts/article-body';
 import StarterKit from '@tiptap/starter-kit';
 import { Callout } from './callout-node';
 import { ArticleImage } from './image-node';
+import { ListDepthLimit } from './list-depth-limit';
 import { ArticleListItem } from './list-item-node';
 import { ShopValue } from './shop-value-node';
 
@@ -34,6 +35,7 @@ export const EDITOR_EXTENSIONS = [
     trailingNode: false,
   }),
   ArticleListItem,
+  ListDepthLimit,
   Callout,
   ArticleImage,
   ShopValue,

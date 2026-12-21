@@ -8,6 +8,7 @@ import {
   bodyPhotoIds,
   bodyShopValueRefs,
   linkHrefSchema,
+  listDepth,
 } from './article-body.js';
 
 const text = (value: string, marks?: unknown[]) => ({ type: 'text', text: value, marks });
@@ -160,5 +161,17 @@ describe('linkHrefSchema', () => {
     const refused = ['javascript:alert(1)', '//evil.test', '/\\evil.test', 'data:text/html,x', ''];
     for (const href of allowed) expect(linkHrefSchema.safeParse(href).success, href).toBe(true);
     for (const href of refused) expect(linkHrefSchema.safeParse(href).success, href).toBe(false);
+  });
+});
+
+describe('listDepth', () => {
+  it('counts lists inside lists, also through callouts', () => {
+    const nested = (levels: number): unknown =>
+      levels === 0
+        ? para(text('x'))
+        : list(item(para(text('x')), ...(levels > 1 ? [nested(levels - 1)] : [])));
+    expect(listDepth([para(text('x')) as never])).toBe(0);
+    expect(listDepth([nested(3) as never])).toBe(3);
+    expect(listDepth([{ type: 'callout', content: [nested(2) as never] }])).toBe(2);
   });
 });

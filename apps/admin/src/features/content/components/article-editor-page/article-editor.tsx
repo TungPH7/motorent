@@ -1,6 +1,7 @@
 import type { Article } from '@motorent/contracts/articles';
 import { useTranslations } from 'use-intl';
 import { PageHeader } from '~/components/ui/page-header/page-header';
+import { BodyFlushContext } from '../../model/body-flush';
 import { useArticleEditor } from '../../model/use-article-editor';
 import { TranslationTab } from '../translation-tab/translation-tab';
 import styles from './article-editor-page.module.css';
@@ -26,21 +27,23 @@ export function ArticleEditor({ article }: { article: Article | null }) {
         aria-labelledby={localeTabId(locale)}
         className={styles.panel}
       >
-        <TranslationTab
-          // Each tab mounts fresh, so it starts from its own typing in the form.
-          key={locale}
-          form={editor.form}
-          locale={locale}
-          tab={tabs[locale]}
-          articleId={editor.articleId}
-          dirty={dirtyLocales.includes(locale)}
-          isSaving={editor.isSaving}
-          onSave={() => void editor.save()}
-          hasConflict={editor.hasConflict}
-          isReloading={editor.isReloading}
-          onReload={() => void editor.reload()}
-          onPreviewFailure={(error) => editor.showFailure(locale, error)}
-        />
+        <BodyFlushContext value={editor.bodyFlush}>
+          <TranslationTab
+            // Each tab mounts fresh, so it starts from its own typing in the form.
+            key={locale}
+            form={editor.form}
+            locale={locale}
+            tab={tabs[locale]}
+            articleId={editor.articleId}
+            dirty={dirtyLocales.includes(locale)}
+            isSaving={editor.isSaving}
+            onSave={() => void editor.save()}
+            hasConflict={editor.hasConflict}
+            isReloading={editor.isReloading}
+            onReload={() => void editor.reload()}
+            onPreviewFailure={(error) => editor.showFailure(locale, error)}
+          />
+        </BodyFlushContext>
       </div>
       <LeaveDialog
         open={editor.guard.isAsking}

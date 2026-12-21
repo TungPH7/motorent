@@ -21,7 +21,8 @@ export interface BodyEditorProps {
 
 /**
  * The rich-text editor of one language: blocks of text, callouts, the article's photos and numbers
- * from A2. `locale` marks the language of the text (spell checking, hyphenation).
+ * from A2. Focus leaving the editor, the photo boxes of its images included (focusout bubbles),
+ * sends what was typed. `locale` marks the language of the text (spell checking, hyphenation).
  */
 export function BodyEditor({ value, onChange, articleId, locale }: BodyEditorProps) {
   const t = useTranslations('content');
@@ -29,7 +30,7 @@ export function BodyEditor({ value, onChange, articleId, locale }: BodyEditorPro
   return (
     <ArticleIdContext value={articleId}>
       <AltFocusContext value={body.altFocus}>
-        <div className={styles.editor}>
+        <div className={styles.editor} onBlur={body.flush}>
           <EditorToolbar
             editor={body.editor}
             canAddImage={articleId !== null}
@@ -38,9 +39,9 @@ export function BodyEditor({ value, onChange, articleId, locale }: BodyEditorPro
             onShopValue={() => body.open('shopValue')}
           />
           <EditorContent editor={body.editor} className={styles.content} lang={locale} />
-          {body.isRefused && (
+          {body.refusal !== null && (
             <p role="alert" className={styles.error}>
-              {t('fields.bodyInvalid')}
+              {body.refusal}
             </p>
           )}
           <LinkDialog

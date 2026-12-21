@@ -101,3 +101,39 @@
 .content :global(.ProseMirror-focused .ProseMirror-gapcursor) {
   display: block;
 }
+
+/* What ProseMirror needs to work, written here because its own stylesheet is not loaded. */
+.content :global(.ProseMirror) {
+  position: relative;
+  overflow-wrap: break-word;
+  word-wrap: break-word;
+  white-space: break-spaces;
+  font-variant-ligatures: none;
+  font-feature-settings: 'liga' 0;
+}
+
+.content :global(.ProseMirror) li {
+  position: relative;
+}
+
+/* A selected block (a photo) shows no caret or text selection of its own. */
+.content :global(.ProseMirror-hideselection) {
+  caret-color: transparent;
+}
+
+.content :global(.ProseMirror-hideselection) *::selection {
+  background: transparent;
+}
+
+.content :global(.ProseMirror-hideselection) *::-moz-selection {
+  background: transparent;
+}
+
+/* The helper image ProseMirror puts after a node view must take no room. */
+.content img:global(.ProseMirror-separator) {
+  display: inline !important;
+  width: 0 !important;
+  height: 0 !important;
+  margin: 0 !important;
+  border: none !important;
+}

@@ -24,6 +24,7 @@ import {
   type EditorValues,
   type TranslationValues,
 } from './editor-values';
+import { createBodyFlush } from './body-flush';
 import { isTabDirty, mergeServerArticle, tabStatesOf } from './tab-states';
 import { useLeaveGuard } from './use-leave-guard';
 
@@ -57,7 +58,15 @@ export function useArticleEditor(article: Article | null) {
   useWatch({ control: form.control });
   const typed = form.getValues();
   const dirtyLocales = ARTICLE_TAB_ORDER.filter((tab) => isTabDirty(tabs[tab], typed[tab]));
-  const guard = useLeaveGuard(dirtyLocales.length > 0);
+  const [bodyFlush] = useState(createBodyFlush);
+  // Asked when the user leaves: what the editors still hold is sent first, and an editor with text
+  // the form does not have counts as unsaved.
+  const guard = useLeaveGuard(
+    () =>
+      bodyFlush.hasRefused() ||
+      ARTICLE_TAB_ORDER.some((tab) => isTabDirty(tabs[tab], form.getValues(tab))),
+    bodyFlush.flushAll,
+  );
 
   const saving = useMutation({
     mutationFn: ({ locale: target, values, baseRevision }: SaveInput) =>
@@ -110,7 +119,9 @@ export function useArticleEditor(article: Article | null) {
   };
 
   const save = async () => {
-    if (!(await form.trigger(locale))) {
+    // The body editor sends typing a moment after the last key: take what it still holds first.
+    bodyFlush.flushAll();
+    if (bodyFlush.hasRefused() || !(await form.trigger(locale))) {
       toast.show(t('common.checkFields'), 'error');
       return;
     }
@@ -143,6 +154,7 @@ export function useArticleEditor(article: Article | null) {
 
   return {
     form,
+    bodyFlush,
     articleId: article?.id ?? null,
     isNew: article === null,
     locale,

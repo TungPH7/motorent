@@ -330,6 +330,8 @@
     "emptyUpdate": "Chưa có thay đổi nào.",
     "CONFLICT_USERNAME_TAKEN": "Tên đăng nhập này đã có người dùng.",
     "plateFormat": "Biển số chưa đúng, ví dụ 43B1-234.56.",
+    "articleListDepth": "Danh sách chỉ lồng được 3 cấp. Phần vừa gõ chưa lấy vào bài.",
+    "articleBodyTooLong": "Bài dài quá giới hạn. Phần vừa gõ chưa lấy vào bài, hãy rút bớt.",
     "articleLink": "Link phải bắt đầu bằng https://, http://, mailto:, tel: hoặc /.",
     "timeOfDay": "Giờ chưa đúng, ví dụ 08:00.",
     "weekdayOrder": "Thứ tự các ngày trong tuần không đúng.",

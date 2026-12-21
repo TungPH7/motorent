@@ -2,9 +2,11 @@ import { articleBodySchema, type ArticleBody } from '@motorent/contracts/article
 import type { Photo } from '@motorent/contracts/photos';
 import type { ShopValueRef } from '@motorent/contracts/shop-values';
 import { useEditor, type Editor } from '@tiptap/react';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useContext, useEffect, useRef, useState } from 'react';
 import { useTranslations } from 'use-intl';
 import { BODY_EMIT_DEBOUNCE_MS } from '~/config/app-config';
+import { useDynamicTranslations } from '~/i18n/use-dynamic-translations';
+import { BodyFlushContext } from '../../model/body-flush';
 import { createAltFocusRequest } from './body-editor-context';
 import { EDITOR_EXTENSIONS } from './editor-extensions';
 
@@ -18,16 +20,21 @@ export interface BodyEditorArgs {
 /**
  * The editor behind the body field. It tells the form about the user's edits only, as a body the
  * api accepts; it never calls `onChange` for its own start-up or for content the form replaced.
- * Typing is sent a moment after the last key, and at once when the editor loses focus (a click on
- * "Lưu nháp" blurs it first) or closes.
+ * Typing is sent a moment after the last key, and at once when the focus leaves the editor (the
+ * photo boxes included), when it closes, and when the form asks (`BodyFlushContext`: save, preview,
+ * leaving the page). Text that is not a valid body is kept in the editor and said so until it is
+ * fixed or replaced from outside; the form refuses to save meanwhile.
  */
 export function useBodyEditor({ value, onChange }: BodyEditorArgs) {
   const t = useTranslations('content.fields');
+  const dynamic = useDynamicTranslations();
+  const bodyFlush = useContext(BodyFlushContext);
   const [dialog, setDialog] = useState<EditorDialogName | null>(null);
   const [linkHref, setLinkHref] = useState('');
   const [altFocus] = useState(createAltFocusRequest);
-  /** The form's value at the moment the editor had text it could not turn into a body. */
-  const [refusedAt, setRefusedAt] = useState<ArticleBody | null>(null);
+  /** Why the editor holds text it could not turn into a body (a `validation` key, or none). */
+  const [refusal, setRefusal] = useState<{ key: string | null } | null>(null);
+  const refused = useRef(false);
 
   // What the callbacks of the editor need now, without rebuilding the editor.
   const latest = useRef({ value, onChange });
@@ -42,9 +49,14 @@ export function useBodyEditor({ value, onChange }: BodyEditorArgs) {
   const send = useCallback((current: Editor) => {
     const body = articleBodySchema.safeParse(current.getJSON());
     if (!body.success) {
-      setRefusedAt(latest.current.value);
+      const custom = body.error.issues.find((issue) => issue.code === 'custom');
+      const key: unknown = custom?.params?.key;
+      refused.current = true;
+      setRefusal({ key: typeof key === 'string' ? key : null });
       return;
     }
+    refused.current = false;
+    setRefusal(null);
     agreed.current = JSON.stringify(body.data);
     latest.current.onChange(body.data);
   }, []);
@@ -89,6 +101,15 @@ export function useBodyEditor({ value, onChange }: BodyEditorArgs) {
     [editor, flush],
   );
 
+  useEffect(
+    () =>
+      bodyFlush.register({
+        flush: () => flush(editor),
+        isRefused: () => refused.current,
+      }),
+    [bodyFlush, editor, flush],
+  );
+
   // A body that came from outside (a reload after a conflict) replaces the text, silently, and
   // drops typing that had not been sent: the reload asked for the other version.
   useEffect(() => {
@@ -96,6 +117,8 @@ export function useBodyEditor({ value, onChange }: BodyEditorArgs) {
     if (key === agreed.current) return;
     agreed.current = key;
     cancelPending();
+    refused.current = false;
+    setRefusal(null);
     editor.commands.setContent(value, { emitUpdate: false });
   }, [cancelPending, editor, value]);
 
@@ -103,7 +126,15 @@ export function useBodyEditor({ value, onChange }: BodyEditorArgs) {
     editor,
     dialog,
     linkHref,
-    isRefused: refusedAt === value,
+    /** Sends typing that waits for its pause, now. */
+    flush: () => flush(editor),
+    /** What to tell the user about text the editor could not send; null when there is none. */
+    refusal:
+      refusal === null
+        ? null
+        : refusal.key !== null && dynamic.has(`validation.${refusal.key}`)
+          ? dynamic(`validation.${refusal.key}`)
+          : t('bodyInvalid'),
     open: (name: EditorDialogName) => {
       if (name === 'link') setLinkHref(String(editor.getAttributes('link').href ?? ''));
       setDialog(name);

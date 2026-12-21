@@ -1,12 +1,13 @@
 import { ARTICLE_DESCRIPTION_MAX } from '@motorent/contracts/articles';
 import type { SiteLocale } from '@motorent/contracts/locales';
-import { useEffect, type ChangeEvent } from 'react';
+import { useContext, useEffect, type ChangeEvent } from 'react';
 import { useWatch, type UseFormRegisterReturn } from 'react-hook-form';
 import { useDynamicTranslations } from '~/i18n/use-dynamic-translations';
+import { BodyFlushContext } from './body-flush';
 import { fieldName } from './editor-values';
 import { slugFromTitle } from './slug-autofill';
 import type { EditorForm } from './use-article-editor';
-import type { TabState } from './tab-states';
+import { isTabDirty, type TabState } from './tab-states';
 import { usePreview } from './use-preview';
 
 /** A registered input whose error goes away as soon as the user changes it. */
@@ -80,6 +81,13 @@ export function useTranslationForm({
 
   const description = useWatch({ control, name: descriptionName });
   const preview = usePreview(articleId, locale, onPreviewFailure);
+  const bodyFlush = useContext(BodyFlushContext);
+  /** The preview shows what was saved: typing still waiting in the editor is taken first, and opens nothing. */
+  const startPreview = async () => {
+    bodyFlush.flushAll();
+    if (bodyFlush.hasRefused() || isTabDirty(tab, getValues(locale))) return;
+    await preview.start();
+  };
   const bodyError = errors?.body;
 
   return {
@@ -103,7 +111,7 @@ export function useTranslationForm({
     bodyName: fieldName(locale, 'body'),
     control,
     preview: {
-      start: preview.start,
+      start: startPreview,
       pending: preview.pending,
       link: preview.link,
       /** The preview shows what the server saved: a tab with newer typing has to be saved first. */

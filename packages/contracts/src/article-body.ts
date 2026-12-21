@@ -135,12 +135,18 @@ function visit(nodes: readonly BodyNode[], callback: (node: BodyNode) => void): 
   }
 }
 
-/** The deepest run of lists inside lists below these nodes. */
-function listDepth(nodes: readonly BodyNode[], depth: number): number {
+/** What listDepth reads of a node: its type and children (a body, or the editor's own JSON). */
+export interface ListDepthNode {
+  type: string;
+  content?: readonly ListDepthNode[] | undefined;
+}
+
+/** The deepest run of lists inside lists below these nodes (`depth` is the depth they sit at). */
+export function listDepth(nodes: readonly ListDepthNode[], depth = 0): number {
   let deepest = depth;
   for (const node of nodes) {
     const isList = node.type === 'bulletList' || node.type === 'orderedList';
-    deepest = Math.max(deepest, listDepth(childrenOf(node), isList ? depth + 1 : depth));
+    deepest = Math.max(deepest, listDepth(node.content ?? [], isList ? depth + 1 : depth));
   }
   return deepest;
 }
@@ -148,7 +154,7 @@ function listDepth(nodes: readonly BodyNode[], depth: number): number {
 export const articleBodySchema = z
   .object({ type: z.literal('doc'), content: z.array(blockSchema) })
   .superRefine((body, ctx) => {
-    if (listDepth(body.content, 0) > ARTICLE_LIST_MAX_DEPTH) {
+    if (listDepth(body.content) > ARTICLE_LIST_MAX_DEPTH) {
       ctx.addIssue({ code: 'custom', path: ['content'], params: { key: 'articleListDepth' } });
     }
     if (JSON.stringify(body).length > ARTICLE_BODY_MAX_CHARS) {
