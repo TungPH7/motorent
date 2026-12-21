@@ -295,9 +295,24 @@ export async function seedGuide(api: APIRequestContext): Promise<void> {
   const listed = z
     .object({ data: z.array(articleListItemSchema) })
     .parse(await json(await api.get('/api/v1/articles?kind=GUIDE'), 'GET articles'));
-  const found = listed.data.find((item) => item.title === SEED_GUIDE.findTitle);
   const articleOf = async (response: Awaited<ReturnType<APIRequestContext['get']>>, what: string) =>
     articleSchema.parse(await json(response, what));
+  // The Vietnamese title finds it fast; if someone edited that title in A2 (or removed the
+  // Vietnamese tab), the seed slugs still do: a second article would collide on them (409).
+  const seedSlugs: readonly string[] = [SEED_GUIDE.en.slug, SEED_GUIDE.vi.slug];
+  let found = listed.data.find((item) => item.title === SEED_GUIDE.findTitle);
+  if (!found) {
+    for (const item of listed.data) {
+      const candidate = await articleOf(
+        await api.get(`/api/v1/articles/${item.id}`),
+        'GET article',
+      );
+      if (candidate.translations.some((translation) => seedSlugs.includes(translation.slug))) {
+        found = item;
+        break;
+      }
+    }
+  }
 
   let article = found
     ? await articleOf(await api.get(`/api/v1/articles/${found.id}`), 'GET article')

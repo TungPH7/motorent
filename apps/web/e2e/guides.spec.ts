@@ -126,6 +126,8 @@ test('a preview address from the api shows the draft with a banner and noindex',
   const banner = page.getByRole('status').filter({ hasText: 'Draft preview' });
   await expect(banner).toBeVisible();
   await expect(page.getByRole('heading', { level: 1, name: SEED_GUIDE.en.title })).toBeVisible();
+  // Weak on this stack: it runs with SITE_INDEXING=false, so every page is noindex. The rule that a
+  // preview is noindex on an indexable site is checked by the page's unit test (guides/[slug]).
   await expect(page.locator('head meta[name="robots"]')).toHaveAttribute('content', /noindex/);
   const cookies = await context.cookies();
   expect(cookies.find((cookie) => cookie.name === 'motorent-preview')?.httpOnly).toBe(true);

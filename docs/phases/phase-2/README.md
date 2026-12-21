@@ -20,7 +20,7 @@ Mỗi kế hoạch cho ra phần mềm chạy được. Kế hoạch sau chỉ v
 | Mã                         | Tính năng                 | Trạng thái |
 | -------------------------- | ------------------------- | ---------- |
 | [F2.01](F2.01-cms.md)      | CMS và vai trò Người viết | Xong       |
-| [F2.02](F2.02-cam-nang.md) | Cẩm nang trên A1          | Xong       |
+| [F2.02](F2.02-cam-nang.md) | Cẩm nang trên A1          | Đang làm   |
 
 Các tính năng của kế hoạch 2 đến 6 sẽ thêm vào bảng này khi kế hoạch của chúng được viết.
 
