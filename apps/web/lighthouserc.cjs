@@ -4,8 +4,15 @@
 // Run against a site with SITE_INDEXING=true: a noindex page fails the SEO category.
 const BASE_URL = (process.env.LHCI_BASE_URL ?? 'http://127.0.0.1:3000').replace(/\/+$/, '');
 
-/** The home page in two languages, the bike list, a model (the e2e seed), the prices. */
-const PAGES = ['/en', '/vi', '/en/bikes', '/en/bikes/e2e-evo', '/en/prices'];
+/** The home page in two languages, the bike list, a model and a guide (the e2e seed), the prices. */
+const PAGES = [
+  '/en',
+  '/vi',
+  '/en/bikes',
+  '/en/bikes/e2e-evo',
+  '/en/prices',
+  '/en/guides/e2e-guide',
+];
 // Five runs: one run in three or four lands an early FCP and doubles TBT, which a median of three
 // can pick up.
 const RUNS = 5;

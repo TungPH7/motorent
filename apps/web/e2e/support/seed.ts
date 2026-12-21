@@ -1,5 +1,19 @@
 import { randomUUID } from 'node:crypto';
 import {
+  articleBodySchema,
+  bodyPhotoIds,
+  EMPTY_ARTICLE_BODY,
+  type ArticleBody,
+} from '@motorent/contracts/article-body';
+import {
+  articleListItemSchema,
+  articleSchema,
+  createArticleRequestSchema,
+  publishRequestSchema,
+  saveTranslationRequestSchema,
+  type Article,
+} from '@motorent/contracts/articles';
+import {
   bikeModelSchema,
   createBikeModelRequestSchema,
   createVehicleRequestSchema,
@@ -7,9 +21,11 @@ import {
   type TechnicalStatus,
 } from '@motorent/contracts/fleet';
 import { locationListResponseSchema, locationSchema } from '@motorent/contracts/locations';
-import { photoUploadFieldsSchema } from '@motorent/contracts/photos';
+import { photoSchema, photoUploadFieldsSchema } from '@motorent/contracts/photos';
 import { publicBikeModelListSchema } from '@motorent/contracts/public-site';
+import { shopValueChoiceSchema } from '@motorent/contracts/shop-values';
 import { chromium, type APIRequestContext } from '@playwright/test';
+import { z } from 'zod';
 
 /**
  * Two made-up models the site's e2e reads: an electric one with a photo and a bike ready today
@@ -178,6 +194,153 @@ export async function seedModels(api: APIRequestContext): Promise<void> {
           },
         }),
         'POST photo',
+      );
+    }
+  }
+}
+
+/** The made-up guide the site's e2e reads, in the two languages it is published in. */
+export const SEED_GUIDE = {
+  /** Finds the guide again on a stack that already has it (the Vietnamese title). */
+  findTitle: 'e2e cẩm nang',
+  en: {
+    title: 'e2e guide: riding in Da Nang',
+    slug: 'e2e-guide',
+    description: 'A made-up guide the site tests read.',
+    alt: 'A red test photo',
+    caption: 'A caption in English',
+    intro: 'A day with the e2e Evo costs ',
+  },
+  vi: {
+    title: 'e2e cẩm nang',
+    slug: 'e2e-cam-nang',
+    description: 'Một cẩm nang giả cho các bài test của web.',
+    alt: 'Ảnh đỏ để thử',
+    caption: 'Chú thích tiếng Việt',
+    intro: 'Một ngày thuê e2e Evo giá ',
+  },
+} as const;
+
+type GuideLocale = 'en' | 'vi';
+const GUIDE_LOCALES: readonly GuideLocale[] = ['vi', 'en'];
+
+function guideBody(locale: GuideLocale, photoId: string, modelId: string): ArticleBody {
+  const text = SEED_GUIDE[locale];
+  return articleBodySchema.parse({
+    type: 'doc',
+    content: [
+      {
+        type: 'paragraph',
+        content: [
+          { type: 'text', text: text.intro },
+          { type: 'shopValue', attrs: { key: 'MODEL_DAY', modelId } },
+          { type: 'text', text: '.' },
+        ],
+      },
+      { type: 'image', attrs: { photoId, alt: text.alt, caption: text.caption } },
+    ],
+  });
+}
+
+/** The id of the seed model's day price among the numbers an article can show. */
+async function seedModelId(api: APIRequestContext): Promise<string> {
+  const { data } = z
+    .object({ data: z.array(shopValueChoiceSchema) })
+    .parse(await json(await api.get('/api/v1/articles/shop-values'), 'GET shop values'));
+  const choice = data.find(
+    (candidate) =>
+      candidate.ref.key === 'MODEL_DAY' && candidate.modelName === SEED_MODELS.evo.name,
+  );
+  if (!choice?.ref.modelId) throw new Error('The seed model has no day price to show.');
+  return choice.ref.modelId;
+}
+
+async function guidePhotoId(api: APIRequestContext, article: Article): Promise<string> {
+  for (const translation of article.translations) {
+    const [photoId] = bodyPhotoIds(translation.body);
+    if (photoId) return photoId;
+  }
+  const fields = photoUploadFieldsSchema.parse({
+    clientId: randomUUID(),
+    ownerType: 'ARTICLE',
+    kind: 'ARTICLE_IMAGE',
+    ownerId: article.id,
+    takenAt: '',
+  });
+  const photo = photoSchema.parse(
+    await json(
+      await api.post('/api/v1/photos', {
+        multipart: {
+          ...fields,
+          takenAt: '',
+          file: {
+            name: `${fields.clientId}.jpg`,
+            mimeType: 'image/jpeg',
+            buffer: await redPhoto(),
+          },
+        },
+      }),
+      'POST article photo',
+    ),
+  );
+  return photo.id;
+}
+
+/**
+ * Makes the seed guide through the api as the owner would (draft, photo, both languages, publish),
+ * and finishes whatever an earlier run left half done. The data stays in the stack's database.
+ * Call it after `seedModels`: the guide shows the seed model's day price.
+ */
+export async function seedGuide(api: APIRequestContext): Promise<void> {
+  const listed = z
+    .object({ data: z.array(articleListItemSchema) })
+    .parse(await json(await api.get('/api/v1/articles?kind=GUIDE'), 'GET articles'));
+  const found = listed.data.find((item) => item.title === SEED_GUIDE.findTitle);
+  const articleOf = async (response: Awaited<ReturnType<APIRequestContext['get']>>, what: string) =>
+    articleSchema.parse(await json(response, what));
+
+  let article = found
+    ? await articleOf(await api.get(`/api/v1/articles/${found.id}`), 'GET article')
+    : await articleOf(
+        await api.post('/api/v1/articles', {
+          data: createArticleRequestSchema.parse({
+            kind: 'GUIDE',
+            locale: 'vi',
+            draft: {
+              title: SEED_GUIDE.vi.title,
+              slug: SEED_GUIDE.vi.slug,
+              description: SEED_GUIDE.vi.description,
+              body: EMPTY_ARTICLE_BODY,
+            },
+          }),
+        }),
+        'POST article',
+      );
+
+  const photoId = await guidePhotoId(api, article);
+  const modelId = await seedModelId(api);
+  for (const locale of GUIDE_LOCALES) {
+    const text = SEED_GUIDE[locale];
+    const existing = article.translations.find((translation) => translation.locale === locale);
+    article = await articleOf(
+      await api.put(`/api/v1/articles/${article.id}/translations/${locale}`, {
+        data: saveTranslationRequestSchema.parse({
+          baseRevision: existing?.revision ?? null,
+          title: text.title,
+          slug: text.slug,
+          description: text.description,
+          body: guideBody(locale, photoId, modelId),
+        }),
+      }),
+      `PUT article ${locale}`,
+    );
+    const saved = article.translations.find((translation) => translation.locale === locale);
+    if (saved && saved.status !== 'PUBLISHED') {
+      article = await articleOf(
+        await api.post(`/api/v1/articles/${article.id}/translations/${locale}/publish`, {
+          data: publishRequestSchema.parse({ revision: saved.revision }),
+        }),
+        `POST publish ${locale}`,
       );
     }
   }

@@ -1,6 +1,6 @@
 import { CHAT_APPS, type ChatApp } from '@motorent/contracts/chat';
 import type { FullConfig } from '@playwright/test';
-import { SEED_MODELS, seedModels } from './seed';
+import { SEED_GUIDE, SEED_MODELS, seedGuide, seedModels } from './seed';
 import { ownerApi, readSettings, writeChatSettings, writeShopSettings } from './shop-api';
 
 /** Made-up handles, one per app, in the shape each app's check accepts. */
@@ -23,7 +23,7 @@ const CACHE_WAIT_MS = 150_000;
 /**
  * Every chat app on, a shop phone and a delivery rule, so each test sees the same page; the shop's
  * own settings come back when the run ends (the admin's e2e expects its own channels), and also
- * when this setup fails half-way. The seed models (seed.ts) stay.
+ * when this setup fails half-way. The seed models and guide (seed.ts) stay.
  */
 export default async function globalSetup(config: FullConfig): Promise<() => Promise<void>> {
   const api = await ownerApi();
@@ -39,23 +39,26 @@ export default async function globalSetup(config: FullConfig): Promise<() => Pro
 
   try {
     await seedModels(api);
+    await seedGuide(api);
     await writeShopSettings(api, { ...saved, phone: TEST_PHONE, delivery: TEST_DELIVERY });
     await writeChatSettings(api, {
       chatChannels: CHAT_APPS.map((app) => ({ app, handle: TEST_HANDLES[app], enabled: true })),
       googleReviewUrl: saved.googleReviewUrl,
     });
 
-    // Wait until the site shows them: KakaoTalk on the Korean page, the call link, the seed bikes.
+    // Wait until the site shows them: KakaoTalk on the Korean page, the call link, the seed bikes and guide.
     const baseURL = config.projects[0]?.use.baseURL ?? 'http://127.0.0.1:3000';
     const deadline = Date.now() + CACHE_WAIT_MS;
     for (;;) {
       const html = await (await fetch(`${baseURL}/ko`)).text();
       const bikes = await (await fetch(`${baseURL}/en/bikes`)).text();
+      const guide = await fetch(`${baseURL}/en/guides/${SEED_GUIDE.en.slug}`);
       if (
         html.includes('aria-label="카카오톡"') &&
         html.includes('href="tel:+84905000222"') &&
         bikes.includes(SEED_MODELS.evo.name) &&
-        bikes.includes(SEED_MODELS.lead.name)
+        bikes.includes(SEED_MODELS.lead.name) &&
+        guide.status === 200
       ) {
         break;
       }
