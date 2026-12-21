@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import { localeSettings, locales, type Locale } from '~/config/i18n';
 import { OG_IMAGE_SIZE } from './og-style';
 import { titleTemplate } from './site-metadata';
-import { languageAlternates, localizedUrl, ogImageUrl } from './urls';
+import { languageAlternates, localizedUrl, ogImageUrl, type LanguagePaths } from './urls';
 
 export interface PageMetadataInput {
   locale: Locale;
@@ -13,6 +13,11 @@ export interface PageMetadataInput {
   siteUrl: string;
   /** The shop's name, for og:site_name. */
   siteName: string;
+  /**
+   * The page's path in each language it is published in, when that is not all six (a guide with
+   * a slug of its own per language): hreflang and og:locale list only those.
+   */
+  languagePaths?: LanguagePaths;
   /** The path whose opengraph-image draws this page's card; the language's card by default. */
   imagePath?: string;
 }
@@ -30,6 +35,7 @@ export function pageMetadata({
   description,
   siteUrl,
   siteName,
+  languagePaths,
   imagePath = '/',
 }: PageMetadataInput): Metadata {
   const url = localizedUrl(siteUrl, locale, path);
@@ -37,7 +43,7 @@ export function pageMetadata({
     // The layout's title template applies to the pages below it, not to the home page beside it.
     title: path === '/' ? { absolute: titleTemplate(siteName).replace('%s', title) } : title,
     description,
-    alternates: { canonical: url, languages: languageAlternates(siteUrl, path) },
+    alternates: { canonical: url, languages: languageAlternates(siteUrl, languagePaths ?? path) },
     openGraph: {
       type: 'website',
       url,
@@ -46,7 +52,9 @@ export function pageMetadata({
       siteName,
       locale: localeSettings[locale].ogLocale,
       alternateLocale: locales
-        .filter((other) => other !== locale)
+        .filter(
+          (other) => other !== locale && (!languagePaths || languagePaths[other] !== undefined),
+        )
         .map((other) => localeSettings[other].ogLocale),
       images: [
         { url: ogImageUrl(siteUrl, locale, imagePath), ...OG_IMAGE_SIZE, type: 'image/png' },

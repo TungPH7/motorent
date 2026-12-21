@@ -4,7 +4,7 @@ import { delay, HttpResponse, http } from 'msw';
 import { describe, expect, it } from 'vitest';
 import { server } from '~/testing/msw/server';
 import { apiUrl, bikeModelFixture, siteFixture } from '~/testing/msw/public-api';
-import { ApiUnavailableError, fetchPublic } from './public-api';
+import { ApiNotFoundError, ApiUnavailableError, fetchPublic } from './public-api';
 
 describe('fetchPublic', () => {
   it("reads the site and the bike models through the contracts' schemas", async () => {
@@ -30,6 +30,21 @@ describe('fetchPublic', () => {
     await expect(fetchPublic('/site', publicSiteSchema)).rejects.toBeInstanceOf(
       ApiUnavailableError,
     );
+  });
+
+  it('tells a 404 apart from an api that is down, while it is still an unavailable answer', async () => {
+    server.use(
+      http.get(apiUrl('/site'), () => HttpResponse.json({ code: 'NOT_FOUND' }, { status: 404 })),
+    );
+    const error = await fetchPublic('/site', publicSiteSchema).catch((caught: unknown) => caught);
+    expect(error).toBeInstanceOf(ApiNotFoundError);
+    expect(error).toBeInstanceOf(ApiUnavailableError);
+  });
+
+  it('does not call a 500 or a 429 not found', async () => {
+    server.use(http.get(apiUrl('/site'), () => HttpResponse.json({}, { status: 500 })));
+    const error = await fetchPublic('/site', publicSiteSchema).catch((caught: unknown) => caught);
+    expect(error).not.toBeInstanceOf(ApiNotFoundError);
   });
 
   it('gives up when the api is slower than its time limit', async () => {

@@ -1,0 +1,105 @@
+/* A guide's text: one readable column, the rhythm set by the space between blocks. */
+.body {
+  display: grid;
+  gap: var(--space-16);
+  max-inline-size: var(--size-article);
+  font-size: var(--text-md);
+  line-height: var(--leading-body);
+  overflow-wrap: anywhere;
+}
+
+.body h2 {
+  margin-block-start: var(--space-16);
+  font-size: var(--text-xl);
+  font-weight: var(--weight-bold);
+  line-height: var(--leading-heading);
+  letter-spacing: var(--tracking-heading);
+}
+
+.body h3 {
+  margin-block-start: var(--space-8);
+  font-size: var(--text-lg);
+  font-weight: var(--weight-bold);
+  line-height: var(--leading-heading);
+}
+
+.body p {
+  margin: 0;
+}
+
+.body ul,
+.body ol {
+  display: grid;
+  gap: var(--space-8);
+  margin: 0;
+  padding-inline-start: var(--space-24);
+}
+
+.body li > ul,
+.body li > ol {
+  margin-block-start: var(--space-8);
+}
+
+.body a {
+  color: var(--color-brand-text);
+  text-underline-offset: var(--space-2);
+}
+
+/* Several lines for one number (the week's opening hours): one under the other. */
+.lines {
+  display: grid;
+}
+
+.line {
+  display: block;
+}
+
+.callout {
+  display: grid;
+  gap: var(--space-12);
+  padding: var(--space-16);
+  border: var(--border-width) solid var(--color-line);
+  border-inline-start: var(--space-4) solid var(--color-muted);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+}
+
+.callout[data-tone='warning'] {
+  border-inline-start-color: var(--color-status-busy);
+}
+
+.callout[data-tone='info'] {
+  border-inline-start-color: var(--color-status-available);
+}
+
+.figure {
+  display: grid;
+  gap: var(--space-8);
+  margin: 0;
+}
+
+.figure figcaption {
+  color: var(--color-muted);
+  font-size: var(--text-sm);
+}
+
+/* A photo of a known size: its own proportions, never wider than the column. */
+.photo {
+  block-size: auto;
+  inline-size: 100%;
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+}
+
+/* A photo of an unknown size: a fixed 3:2 frame, so it arriving never moves the page. */
+.frame {
+  position: relative;
+  aspect-ratio: var(--ratio-article-photo);
+  overflow: hidden;
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+}
+
+.cover {
+  object-fit: cover;
+}

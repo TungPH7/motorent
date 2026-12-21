@@ -7,6 +7,7 @@ describe('photoPath', () => {
   it('maps a public bucket URL to /photos/<key>', () => {
     expect(photoPath(`${BASE}/bike-models/m1/p1.jpg`, BASE)).toBe('/photos/bike-models/m1/p1.jpg');
     expect(photoPath(`${BASE}/shop/shop/qr.jpg`, `${BASE}/`)).toBe('/photos/shop/shop/qr.jpg');
+    expect(photoPath(`${BASE}/articles/a1/p1.jpg`, BASE)).toBe('/photos/articles/a1/p1.jpg');
   });
 
   it("reads the api's photo URL when the site reaches the bucket at another address", () => {
@@ -29,6 +30,7 @@ describe('photoPath', () => {
     ['not a URL', 'bike-models/m1/p1.jpg', BASE],
     ['a private prefix', `${BASE}/contracts/c1/p1.jpg`, BASE],
     ['a parent segment', `${BASE}/bike-models/../contracts/p1.jpg`, BASE],
+    ['an article path climbing out', `${BASE}/articles/../contracts/p1.jpg`, BASE],
     ['an empty segment', `${BASE}/bike-models//p1.jpg`, BASE],
     ['no base', `${BASE}/bike-models/m1/p1.jpg`, undefined],
   ])('gives nothing for %s', (_, url, base) => {

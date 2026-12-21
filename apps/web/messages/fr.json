@@ -8,7 +8,13 @@
     "mainLabel": "Principal",
     "bikes": "Motos",
     "prices": "Tarifs",
-    "privacy": "Confidentialité"
+    "privacy": "Confidentialité",
+    "guides": "Guide"
+  },
+  "guides": {
+    "title": "Guides de voyage",
+    "description": "Des conseils pour découvrir Da Nang à moto, de la part de ceux qui les louent.",
+    "updatedOn": "Mis à jour le {date}"
   },
   "theme": {
     "toDark": "Passer en mode sombre",

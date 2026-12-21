@@ -8,7 +8,13 @@
     "mainLabel": "Điều hướng chính",
     "bikes": "Xe",
     "prices": "Bảng giá",
-    "privacy": "Bảo mật"
+    "privacy": "Bảo mật",
+    "guides": "Cẩm nang"
+  },
+  "guides": {
+    "title": "Cẩm nang du lịch",
+    "description": "Mẹo đi lại ở Đà Nẵng bằng xe máy, từ chính những người cho thuê xe.",
+    "updatedOn": "Cập nhật {date}"
   },
   "theme": {
     "toDark": "Chuyển sang nền tối",

@@ -8,7 +8,13 @@
     "mainLabel": "主导航",
     "bikes": "车辆",
     "prices": "价格",
-    "privacy": "隐私"
+    "privacy": "隐私",
+    "guides": "旅行指南"
+  },
+  "guides": {
+    "title": "旅行指南",
+    "description": "骑摩托车游览岘港的实用小贴士，来自租车的人。",
+    "updatedOn": "更新于 {date}"
   },
   "theme": {
     "toDark": "切换到深色模式",

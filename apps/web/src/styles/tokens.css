@@ -85,8 +85,12 @@
     --size-gallery: 32rem;
     --size-facts: 32rem;
     --size-prose: 44rem;
+    /* A guide's reading column: about 68 characters a line. */
+    --size-article: 68ch;
     /* Every photo frame: fixed, so a photo arriving never moves the page (CLS 0). */
     --ratio-photo: 4 / 3;
+    /* A guide's photo of unknown size. */
+    --ratio-article-photo: 3 / 2;
     --size-hit: 2.75rem;
     --size-icon: 1.25rem;
     --size-logo: 2.25rem;
