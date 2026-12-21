@@ -67,10 +67,17 @@ export function useArticleEditor(article: Article | null) {
   });
   const reloading = useMutation({ mutationFn: articlesApi.get });
 
+  /** `POST /articles` names its fields under the request's `draft`. */
+  const DRAFT_PREFIX = /^draft\./;
+
   /** Field errors of the api name the field (`slug`); the form names it with its tab (`en.slug`). */
   const errorsOf = (target: SiteLocale): Pick<EditorForm, 'setError'> => ({
     setError: (name, error, options) =>
-      form.setError(`${target}.${name}` as FieldPath<EditorValues>, error, options),
+      form.setError(
+        `${target}.${name.replace(DRAFT_PREFIX, '')}` as FieldPath<EditorValues>,
+        error,
+        options,
+      ),
   });
 
   /** Shows a failed call: the conflict notice, errors under their fields, or a toast. */

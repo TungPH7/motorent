@@ -299,6 +299,11 @@
     "message": "Bạn không có quyền mở trang này.",
     "back": "Về trang Hôm nay"
   },
+  "routeError": {
+    "title": "Trang gặp lỗi",
+    "message": "Có lỗi khi hiện trang này. Chữ chưa lưu có thể đã mất.",
+    "back": "Về trang Hôm nay"
+  },
   "notFound": {
     "title": "Không tìm thấy trang",
     "back": "Về trang Hôm nay"

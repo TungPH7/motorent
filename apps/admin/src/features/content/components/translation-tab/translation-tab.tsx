@@ -103,7 +103,10 @@ export function TranslationTab({
           render={({ field }) => (
             <BodyEditor
               value={field.value}
-              onChange={field.onChange}
+              onChange={(body) => {
+                fields.clearBodyError();
+                field.onChange(body);
+              }}
               articleId={articleId}
               locale={locale}
             />

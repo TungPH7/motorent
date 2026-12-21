@@ -1,13 +1,24 @@
 import { ARTICLE_DESCRIPTION_MAX } from '@motorent/contracts/articles';
 import type { SiteLocale } from '@motorent/contracts/locales';
 import { useEffect, type ChangeEvent } from 'react';
-import { useWatch } from 'react-hook-form';
+import { useWatch, type UseFormRegisterReturn } from 'react-hook-form';
 import { useDynamicTranslations } from '~/i18n/use-dynamic-translations';
 import { fieldName } from './editor-values';
 import { slugFromTitle } from './slug-autofill';
 import type { EditorForm } from './use-article-editor';
 import type { TabState } from './tab-states';
 import { usePreview } from './use-preview';
+
+/** A registered input whose error goes away as soon as the user changes it. */
+function clearingOnChange(field: UseFormRegisterReturn, clear: () => void): UseFormRegisterReturn {
+  return {
+    ...field,
+    onChange: (event) => {
+      clear();
+      return field.onChange(event);
+    },
+  };
+}
 
 export interface TranslationFormArgs {
   form: EditorForm;
@@ -31,10 +42,11 @@ export function useTranslationForm({
   onPreviewFailure,
 }: TranslationFormArgs) {
   const t = useDynamicTranslations();
-  const { register, getValues, setValue, control } = form;
+  const { register, getValues, setValue, control, clearErrors } = form;
   const errors = form.formState.errors[locale];
   const titleName = fieldName(locale, 'title');
   const slugName = fieldName(locale, 'slug');
+  const descriptionName = fieldName(locale, 'description');
   const savedSlug = tab.values.slug;
 
   const englishSlug = () => {
@@ -62,17 +74,22 @@ export function useTranslationForm({
         setValue(slugName, slugFromTitle(event.target.value, locale, englishSlug()));
       }
     }
+    clearErrors(titleName);
     void title.onChange(event);
   };
 
-  const description = useWatch({ control, name: fieldName(locale, 'description') });
+  const description = useWatch({ control, name: descriptionName });
   const preview = usePreview(articleId, locale, onPreviewFailure);
   const bodyError = errors?.body;
 
   return {
     titleField: { ...title, onChange: onTitleChange },
-    slugField: register(slugName),
-    descriptionField: register(fieldName(locale, 'description')),
+    slugField: clearingOnChange(register(slugName), () => clearErrors(slugName)),
+    descriptionField: clearingOnChange(register(descriptionName), () =>
+      clearErrors(descriptionName),
+    ),
+    /** Typing in the body clears its error. */
+    clearBodyError: () => clearErrors(fieldName(locale, 'body')),
     errors: {
       title: errors?.title?.message,
       slug: errors?.slug?.message,

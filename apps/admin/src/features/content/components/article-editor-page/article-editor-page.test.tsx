@@ -178,6 +178,60 @@ describe('ArticleEditorPage', () => {
     );
   });
 
+  it('clears a field error as soon as the field is changed', async () => {
+    serveArticle();
+    mswServer.use(
+      http.put(apiUrl('/articles/a1/translations/vi'), () =>
+        problem(409, 'CONFLICT_SLUG_TAKEN', {
+          errors: [{ field: 'slug', message: 'CONFLICT_SLUG_TAKEN' }],
+        }),
+      ),
+    );
+    renderAt('/content/a1?tab=vi');
+    const user = userEvent.setup();
+    await user.type(await screen.findByLabelText(field('title')), ' sửa');
+    await user.click(save());
+    expect(await screen.findByText(translateVi('errors.CONFLICT_SLUG_TAKEN'))).toBeInTheDocument();
+    await user.type(screen.getByLabelText(field('slug')), '-2');
+    expect(screen.queryByText(translateVi('errors.CONFLICT_SLUG_TAKEN'))).toBeNull();
+  });
+
+  it('puts the errors of a first save, named under draft, under their fields', async () => {
+    mswServer.use(
+      http.post(apiUrl('/articles'), () =>
+        problem(400, 'VALIDATION_FAILED', {
+          errors: [{ field: 'draft.slug', message: 'CONFLICT_SLUG_TAKEN' }],
+        }),
+      ),
+    );
+    renderAt('/content/new');
+    const user = userEvent.setup();
+    await user.type(await screen.findByLabelText(field('title')), 'Thuê xe');
+    await user.click(save());
+    expect(await screen.findByLabelText(field('slug'))).toHaveAccessibleDescription(
+      translateVi('errors.CONFLICT_SLUG_TAKEN'),
+    );
+  });
+
+  it('keeps the typing when a refetch of the article fails', async () => {
+    let failing = false;
+    mswServer.use(
+      http.get(apiUrl('/articles/a1'), () =>
+        failing ? problem(500, 'UNKNOWN') : HttpResponse.json(SAVED),
+      ),
+    );
+    renderAt('/content/a1?tab=vi');
+    const user = userEvent.setup();
+    await user.type(await screen.findByLabelText(field('title')), ' sửa');
+    failing = true;
+    // A phone that loses and regains its connection refetches the open queries.
+    window.dispatchEvent(new Event('offline'));
+    window.dispatchEvent(new Event('online'));
+    await new Promise((resolve) => setTimeout(resolve, 300));
+    expect(screen.getByLabelText(field('title'))).toHaveValue('Tiêu đề vi sửa');
+    expect(screen.queryByRole('alert')).toBeNull();
+  });
+
   it('fills the slug from the title until it is typed', async () => {
     renderAt('/content/new');
     const user = userEvent.setup();

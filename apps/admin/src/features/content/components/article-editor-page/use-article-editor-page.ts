@@ -12,7 +12,8 @@ export function useArticleEditorPage() {
     id,
     article: query.data ?? null,
     isLoading: id !== undefined && query.isPending,
-    errorText: query.isError ? errorMessage(t, query.error) : null,
+    // A refetch that fails keeps the data: the editor stays, with the typing in it.
+    errorText: query.isError && query.data === undefined ? errorMessage(t, query.error) : null,
     retry: () => void query.refetch(),
   };
 }
