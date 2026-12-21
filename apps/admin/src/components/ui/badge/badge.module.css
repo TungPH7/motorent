@@ -30,6 +30,11 @@
   color: var(--color-warn);
 }
 
+.changed {
+  background: var(--color-changed-fill);
+  color: var(--color-changed);
+}
+
 .bad {
   background: var(--color-bad-fill);
   color: var(--color-bad);
@@ -38,6 +43,7 @@
 html[data-mode='dark'] .info,
 html[data-mode='dark'] .good,
 html[data-mode='dark'] .warn,
+html[data-mode='dark'] .changed,
 html[data-mode='dark'] .bad {
   background: var(--color-well);
 }

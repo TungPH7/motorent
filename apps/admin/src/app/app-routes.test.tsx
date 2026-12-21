@@ -10,6 +10,7 @@ import {
   staffUser,
   writerUser,
 } from '~/testing/msw/handlers';
+import { articleFixture, translationFixture } from '~/testing/article-fixtures';
 import { mswServer } from '~/testing/msw/server';
 import { renderWithProviders } from '~/testing/render-with-providers';
 import { translateVi } from '~/testing/translate-vi';
@@ -117,7 +118,13 @@ describe('AppRoutes', () => {
   });
 
   it('a writer sees only the content: the navigation, the forbidden page, and the home redirect', async () => {
-    mswServer.use(signedInAs(writerUser));
+    mswServer.use(
+      signedInAs(writerUser),
+      http.get(apiUrl('/articles'), () => HttpResponse.json({ data: [] })),
+      http.get(apiUrl('/articles/a1'), () =>
+        HttpResponse.json(articleFixture([translationFixture('vi')])),
+      ),
+    );
     const forbidden = renderWithProviders(<AppRoutes />, { route: '/contracts' });
     expect(
       await screen.findByRole('heading', { name: translateVi('forbidden.title') }),
@@ -136,10 +143,15 @@ describe('AppRoutes', () => {
     ).toBeInTheDocument();
     home.unmount();
 
-    for (const route of ['/content', '/content/new', '/content/a1']) {
+    const screens = [
+      ['/content', 'content.title'],
+      ['/content/new', 'content.createTitle'],
+      ['/content/a1', 'content.editTitle'],
+    ] as const;
+    for (const [route, heading] of screens) {
       const view = renderWithProviders(<AppRoutes />, { route });
       expect(
-        await screen.findByRole('heading', { name: translateVi('content.title') }),
+        await screen.findByRole('heading', { name: translateVi(heading) }),
       ).toBeInTheDocument();
       view.unmount();
     }

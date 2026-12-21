@@ -102,7 +102,62 @@
   },
   "content": {
     "title": "Nội dung",
-    "placeholder": "Phần soạn bài sẽ có ở bước sau."
+    "subtitle": "Cẩm nang và các bài viết trên web, viết riêng cho từng thứ tiếng.",
+    "create": "Bài mới",
+    "createTitle": "Bài mới",
+    "editTitle": "Soạn bài",
+    "back": "Về danh sách bài",
+    "empty": "Chưa có bài nào.",
+    "untitled": "(Chưa có tiêu đề)",
+    "kinds": { "GUIDE": "Cẩm nang" },
+    "locales": {
+      "vi": "Tiếng Việt",
+      "en": "Tiếng Anh",
+      "ko": "Tiếng Hàn",
+      "zh": "Tiếng Trung",
+      "ja": "Tiếng Nhật",
+      "fr": "Tiếng Pháp"
+    },
+    "status": {
+      "NONE": "Chưa viết",
+      "DRAFT": "Nháp",
+      "PUBLISHED": "Đã đăng",
+      "CHANGED": "Đã sửa, chưa đăng"
+    },
+    "chip": "{locale} · {status}",
+    "staleHint": "Bản tiếng Việt đã thay đổi",
+    "tabsLabel": "Các thứ tiếng của bài",
+    "newTabsHint": "Viết bản tiếng Việt trước. Các thứ tiếng khác mở sau khi lưu lần đầu.",
+    "fields": {
+      "title": "Tiêu đề",
+      "slug": "Đường dẫn",
+      "slugHint": "Chỉ dùng chữ thường không dấu, số và gạch ngang.",
+      "description": "Mô tả cho Google",
+      "descriptionCount": "{count, number}/{max, number}",
+      "body": "Nội dung",
+      "bodyHint": "Giữ chỗ: dán nội dung bài dạng JSON. Trình soạn chữ sẽ thay ô này.",
+      "bodyInvalid": "Nội dung chưa đúng định dạng, chưa lấy vào bài."
+    },
+    "staleLabel": "Bản tiếng Việt đã thay đổi",
+    "staleLink": "Xem bản tiếng Việt",
+    "saveDraft": "Lưu nháp",
+    "saved": "Đã lưu nháp {language}.",
+    "created": "Đã tạo bài.",
+    "preview": "Xem thử",
+    "previewNeedsSave": "Lưu nháp rồi mới xem thử được.",
+    "previewLink": "Trình duyệt chặn cửa sổ mới. Bấm để mở bản xem thử.",
+    "changed": {
+      "title": "Bài đã được người khác lưu",
+      "body": "Chữ bạn đang gõ vẫn còn đó. Tải bản mới sẽ thay chữ của thứ tiếng này bằng bản vừa lưu.",
+      "reload": "Tải bản mới"
+    },
+    "reloadFailed": "Chưa tải được bản mới.",
+    "leave": {
+      "title": "Bỏ các thay đổi chưa lưu?",
+      "body": "Có thứ tiếng còn chữ chưa lưu nháp. Rời trang thì chữ đó mất.",
+      "stay": "Ở lại soạn tiếp",
+      "confirm": "Rời trang"
+    }
   },
   "users": {
     "title": "Người dùng",
@@ -147,7 +202,7 @@
     "RATE_LIMITED": "Bạn thử quá nhiều lần. Hãy đợi một phút rồi thử lại.",
     "INTERNAL_ERROR": "Máy chủ gặp lỗi. Hãy thử lại sau.",
     "CONFLICT_PLATE_TAKEN": "Biển số này đã có xe khác dùng.",
-    "CONFLICT_SLUG_TAKEN": "Đường dẫn này đã có dòng xe khác dùng.",
+    "CONFLICT_SLUG_TAKEN": "Đường dẫn này đã có nơi khác dùng.",
     "REFERENCE_INACTIVE": "Dòng xe hoặc cơ sở này đã ngừng dùng.",
     "IN_USE": "Còn xe đang dùng nên chưa ngừng dùng được.",
     "CONFLICT_DOCUMENT_TAKEN": "Đã có khách khác dùng số giấy tờ này. Hãy tìm khách đó.",

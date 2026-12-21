@@ -1,9 +1,10 @@
 import type { Role } from '@motorent/contracts/roles';
+import { lazy, Suspense } from 'react';
 import { Navigate, Route, Routes } from 'react-router';
 import { LoginPage } from '~/features/auth/components/login-page/login-page';
 import { RequireAuth } from '~/features/auth/components/require-auth/require-auth';
 import { AuditPage } from '~/features/audit/components/audit-page/audit-page';
-import { ContentPlaceholderPage } from '~/features/content/components/content-placeholder-page/content-placeholder-page';
+import { ContentPage } from '~/features/content/components/content-page/content-page';
 import { CalendarPage } from '~/features/calendar/components/calendar-page/calendar-page';
 import { CashPage } from '~/features/cash/components/cash-page/cash-page';
 import { ContractFormPage } from '~/features/contracts/components/contract-form-page/contract-form-page';
@@ -30,7 +31,17 @@ import { UserFormPage } from '~/features/users/components/user-form-page/user-fo
 import { UsersPage } from '~/features/users/components/users-page/users-page';
 import { AuthenticatedLayout } from './authenticated-layout';
 import { HomeRoute } from './home-route';
+import { RouteLoading } from './route-loading';
 import { useSessionExpiry } from './use-session-expiry';
+
+// The article editor (and the rich-text editor behind it) loads only when someone opens an article.
+const ArticleEditorPage = lazy(() =>
+  import('~/features/content/components/article-editor-page/article-editor-page').then(
+    (module) => ({
+      default: module.ArticleEditorPage,
+    }),
+  ),
+);
 
 /** Who runs the shop floor: every screen outside the content. */
 const OPERATION_ROLES: readonly Role[] = ['OWNER', 'STAFF'];
@@ -193,7 +204,7 @@ export function AppRoutes() {
           path="content"
           element={
             <RequireAuth roles={CONTENT_ROLES}>
-              <ContentPlaceholderPage />
+              <ContentPage />
             </RequireAuth>
           }
         />
@@ -201,7 +212,9 @@ export function AppRoutes() {
           path="content/new"
           element={
             <RequireAuth roles={CONTENT_ROLES}>
-              <ContentPlaceholderPage />
+              <Suspense fallback={<RouteLoading />}>
+                <ArticleEditorPage />
+              </Suspense>
             </RequireAuth>
           }
         />
@@ -209,7 +222,9 @@ export function AppRoutes() {
           path="content/:id"
           element={
             <RequireAuth roles={CONTENT_ROLES}>
-              <ContentPlaceholderPage />
+              <Suspense fallback={<RouteLoading />}>
+                <ArticleEditorPage />
+              </Suspense>
             </RequireAuth>
           }
         />

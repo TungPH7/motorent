@@ -1,7 +1,7 @@
 import type { HTMLAttributes } from 'react';
 import styles from './badge.module.css';
 
-export type BadgeTone = 'neutral' | 'info' | 'good' | 'warn' | 'bad';
+export type BadgeTone = 'neutral' | 'info' | 'good' | 'warn' | 'changed' | 'bad';
 
 export interface BadgeProps extends HTMLAttributes<HTMLSpanElement> {
   tone?: BadgeTone;

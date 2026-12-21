@@ -1,0 +1,153 @@
+import { ARTICLE_TAB_ORDER, type Article } from '@motorent/contracts/articles';
+import { ERROR_CODES } from '@motorent/contracts/errors';
+import type { SiteLocale } from '@motorent/contracts/locales';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { useState } from 'react';
+import { useForm, useWatch, type FieldPath, type UseFormReturn } from 'react-hook-form';
+import { useNavigate, useSearchParams } from 'react-router';
+import { useToast } from '~/components/ui/toast/use-toast';
+import { useDynamicTranslations } from '~/i18n/use-dynamic-translations';
+import { applyServerErrors } from '~/lib/forms/apply-server-errors';
+import { formResolver } from '~/lib/forms/form-resolver';
+import { ApiError } from '~/lib/http/api-error';
+import { errorMessage } from '~/lib/http/error-message';
+import { articlesApi } from '../api/articles-api';
+import { articleListKey, EDITED_ARTICLE_KIND } from './articles-query';
+import {
+  editorValuesOf,
+  editorValuesSchema,
+  replaceTab,
+  sameValues,
+  tabFromParam,
+  translationOf,
+  valuesOf,
+  type EditorValues,
+  type TranslationValues,
+} from './editor-values';
+import { isTabDirty, mergeServerArticle, tabStatesOf } from './tab-states';
+import { useLeaveGuard } from './use-leave-guard';
+
+export type EditorForm = UseFormReturn<EditorValues, unknown, EditorValues>;
+
+interface SaveInput {
+  locale: SiteLocale;
+  values: TranslationValues;
+  baseRevision: number | null;
+}
+
+/**
+ * ADM-CMS02: one form holds the typing of all six tabs, so switching tabs loses nothing. `article`
+ * is null on /content/new, where the first save creates the article.
+ */
+export function useArticleEditor(article: Article | null) {
+  const t = useDynamicTranslations();
+  const toast = useToast();
+  const navigate = useNavigate();
+  const queryClient = useQueryClient();
+  const [searchParams, setSearchParams] = useSearchParams();
+  const locale = tabFromParam(searchParams.get('tab'));
+
+  const [tabs, setTabs] = useState(() => tabStatesOf(article));
+  const [conflicts, setConflicts] = useState<readonly SiteLocale[]>([]);
+  const form: EditorForm = useForm<EditorValues>({
+    resolver: formResolver<EditorValues, EditorValues>(editorValuesSchema),
+    defaultValues: editorValuesOf(article?.translations ?? []),
+  });
+  // Subscribing re-renders on every keystroke; the values themselves are read whole.
+  useWatch({ control: form.control });
+  const typed = form.getValues();
+  const dirtyLocales = ARTICLE_TAB_ORDER.filter((tab) => isTabDirty(tabs[tab], typed[tab]));
+  const guard = useLeaveGuard(dirtyLocales.length > 0);
+
+  const saving = useMutation({
+    mutationFn: ({ locale: target, values, baseRevision }: SaveInput) =>
+      article === null
+        ? articlesApi.create({ kind: EDITED_ARTICLE_KIND, locale: target, draft: values })
+        : articlesApi.saveTranslation(article.id, target, { baseRevision, ...values }),
+  });
+  const reloading = useMutation({ mutationFn: articlesApi.get });
+
+  /** Field errors of the api name the field (`slug`); the form names it with its tab (`en.slug`). */
+  const errorsOf = (target: SiteLocale): Pick<EditorForm, 'setError'> => ({
+    setError: (name, error, options) =>
+      form.setError(`${target}.${name}` as FieldPath<EditorValues>, error, options),
+  });
+
+  /** Shows a failed call: the conflict notice, errors under their fields, or a toast. */
+  const showFailure = (target: SiteLocale, error: unknown) => {
+    if (error instanceof ApiError && error.code === ERROR_CODES.ARTICLE_CHANGED) {
+      setConflicts((previous) => [...previous.filter((other) => other !== target), target]);
+      return;
+    }
+    if (!applyServerErrors(errorsOf(target), error, t)) {
+      toast.show(errorMessage(t, error), 'error');
+    }
+  };
+
+  const afterCreate = async (created: Article) => {
+    guard.allowNextMove();
+    toast.show(t('content.created'), 'info');
+    await queryClient.invalidateQueries({ queryKey: articleListKey(EDITED_ARTICLE_KIND) });
+    await navigate(`/content/${created.id}?tab=${locale}`, { replace: true });
+  };
+
+  const afterSave = (saved: Article, sent: TranslationValues) => {
+    setTabs((previous) => mergeServerArticle(previous, saved, locale));
+    // Typing that came in while the request ran stays; it is still unsaved.
+    if (sameValues(form.getValues(locale), sent)) {
+      const stored = valuesOf(translationOf(saved, locale));
+      form.reset(replaceTab(form.getValues(), locale, stored));
+    }
+    void queryClient.invalidateQueries({ queryKey: articleListKey(EDITED_ARTICLE_KIND) });
+    toast.show(t('content.saved', { language: t(`content.locales.${locale}`) }), 'info');
+  };
+
+  const save = async () => {
+    if (!(await form.trigger(locale))) {
+      toast.show(t('common.checkFields'), 'error');
+      return;
+    }
+    const values = form.getValues(locale);
+    try {
+      const saved = await saving.mutateAsync({
+        locale,
+        values,
+        baseRevision: tabs[locale].revision,
+      });
+      if (article === null) await afterCreate(saved);
+      else afterSave(saved, values);
+    } catch (error) {
+      showFailure(locale, error);
+    }
+  };
+
+  /** After a conflict: the tab starts over from what the other person saved. */
+  const reload = async () => {
+    if (article === null) return;
+    try {
+      const fresh = await reloading.mutateAsync(article.id);
+      setTabs((previous) => mergeServerArticle(previous, fresh, locale));
+      form.reset(replaceTab(form.getValues(), locale, valuesOf(translationOf(fresh, locale))));
+      setConflicts((previous) => previous.filter((other) => other !== locale));
+    } catch (error) {
+      toast.show(errorMessage(t, error), 'error');
+    }
+  };
+
+  return {
+    form,
+    articleId: article?.id ?? null,
+    isNew: article === null,
+    locale,
+    tabs,
+    dirtyLocales,
+    selectTab: (next: SiteLocale) => setSearchParams({ tab: next }, { replace: true }),
+    save,
+    isSaving: saving.isPending,
+    hasConflict: conflicts.includes(locale),
+    reload,
+    isReloading: reloading.isPending,
+    showFailure,
+    guard,
+  };
+}

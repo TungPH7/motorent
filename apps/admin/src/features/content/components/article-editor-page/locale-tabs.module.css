@@ -1,0 +1,22 @@
+.tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-6);
+}
+
+.tab {
+  padding: var(--space-2);
+  border: var(--size-focus-ring) solid transparent;
+  border-radius: var(--radius-control);
+  background: none;
+  cursor: pointer;
+}
+
+.tab[aria-selected='true'] {
+  border-color: var(--accent-line);
+}
+
+.tab:disabled {
+  cursor: default;
+  opacity: 0.6;
+}
