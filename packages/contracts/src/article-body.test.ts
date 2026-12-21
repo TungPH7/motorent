@@ -62,6 +62,15 @@ describe('articleBodySchema', () => {
     expect(articleBodySchema.safeParse(withLink('javascript:alert(1)')).success).toBe(false);
     expect(articleBodySchema.safeParse(withLink('//evil.example')).success).toBe(false);
     expect(articleBodySchema.safeParse(withLink('data:text/html,hi')).success).toBe(false);
+    for (const href of [
+      '/\\evil.example',
+      '/\t/evil.example',
+      '/\n/evil.example',
+      'JAVASCRIPT:alert(1)',
+      ' javascript:alert(1)',
+    ]) {
+      expect(articleBodySchema.safeParse(withLink(href)).success).toBe(false);
+    }
     for (const href of ['http://a.test', 'mailto:a@b.test', 'tel:+84123', '/en/guides/x']) {
       expect(articleBodySchema.safeParse(withLink(href)).success).toBe(true);
     }

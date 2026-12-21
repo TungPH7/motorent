@@ -11,12 +11,21 @@ export const ARTICLE_LINK_MAX = 2000;
 export const ARTICLE_LIST_MAX_DEPTH = 3;
 
 /** https, http, mailto, tel, or a path on this site (not `//host`). */
-const LINK_PATTERN = /^(?:https?:\/\/|mailto:|tel:|\/(?!\/))/i;
+const LINK_PATTERN = /^(?:https?:\/\/|mailto:|tel:|\/(?![/\\]))/i;
+/** Browsers drop tabs and newlines inside a URL, so none may hide a second slash. */
+function hasControlChar(text: string): boolean {
+  return [...text].some((char) => {
+    const code = char.charCodeAt(0);
+    return code <= 0x1f || code === 0x7f;
+  });
+}
 
 const linkHrefSchema = z
   .string()
   .max(ARTICLE_LINK_MAX)
-  .refine((href) => LINK_PATTERN.test(href), { params: { key: 'articleLink' } });
+  .refine((href) => LINK_PATTERN.test(href) && !hasControlChar(href), {
+    params: { key: 'articleLink' },
+  });
 
 /** Unknown keys (TipTap's `target`, `rel`, `class`) are stripped, not refused. */
 const markSchema = z.discriminatedUnion('type', [
@@ -48,17 +57,17 @@ const paragraphSchema = z.object({
 });
 export type ArticleParagraph = z.infer<typeof paragraphSchema>;
 
-export type ArticleListItem = {
+export type ArticleListItemNode = {
   type: 'listItem';
   content: (ArticleParagraph | ArticleList)[];
 };
 export type ArticleList = {
   type: 'bulletList' | 'orderedList';
   attrs?: { start?: number } | undefined;
-  content: ArticleListItem[];
+  content: ArticleListItemNode[];
 };
 
-const listItemSchema: z.ZodType<ArticleListItem> = z.lazy(() =>
+const listItemSchema: z.ZodType<ArticleListItemNode> = z.lazy(() =>
   z.object({
     type: z.literal('listItem'),
     content: z.array(z.union([paragraphSchema, bulletListSchema, orderedListSchema])),
@@ -113,13 +122,13 @@ const blockSchema = z.union([
 ]);
 export type ArticleBlock = z.infer<typeof blockSchema>;
 
-type Node = ArticleBlock | ArticleListItem | ArticleInline;
+type BodyNode = ArticleBlock | ArticleListItemNode | ArticleInline;
 
-function childrenOf(node: Node): readonly Node[] {
+function childrenOf(node: BodyNode): readonly BodyNode[] {
   return 'content' in node && node.content !== undefined ? node.content : [];
 }
 
-function visit(nodes: readonly Node[], callback: (node: Node) => void): void {
+function visit(nodes: readonly BodyNode[], callback: (node: BodyNode) => void): void {
   for (const node of nodes) {
     callback(node);
     visit(childrenOf(node), callback);
@@ -127,7 +136,7 @@ function visit(nodes: readonly Node[], callback: (node: Node) => void): void {
 }
 
 /** The deepest run of lists inside lists below these nodes. */
-function listDepth(nodes: readonly Node[], depth: number): number {
+function listDepth(nodes: readonly BodyNode[], depth: number): number {
   let deepest = depth;
   for (const node of nodes) {
     const isList = node.type === 'bulletList' || node.type === 'orderedList';
