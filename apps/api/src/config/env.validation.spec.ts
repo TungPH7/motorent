@@ -50,6 +50,23 @@ describe('validateEnv', () => {
     expect(validateEnv({ ...BASE, GOOGLE_ROUTES_API_KEY: 'k' }).GOOGLE_ROUTES_API_KEY).toBe('k');
   });
 
+  it('starts without SITE_URL, and accepts an http or https address', () => {
+    expect(validateEnv(BASE).SITE_URL).toBe('');
+    expect(validateEnv({ ...BASE, SITE_URL: 'https://motorent.example' }).SITE_URL).toBe(
+      'https://motorent.example',
+    );
+    expect(validateEnv({ ...BASE, SITE_URL: 'http://127.0.0.1:3000' }).SITE_URL).toBe(
+      'http://127.0.0.1:3000',
+    );
+  });
+
+  it.each(['motorent.example', 'ftp://motorent.example', 'javascript:alert(1)'])(
+    'refuses SITE_URL=%s',
+    (value) => {
+      expect(() => validateEnv({ ...BASE, SITE_URL: value })).toThrow(/SITE_URL/);
+    },
+  );
+
   it('reads COOKIE_SECURE=false as false', () => {
     expect(validateEnv({ ...BASE, COOKIE_SECURE: 'false' }).COOKIE_SECURE).toBe(false);
   });

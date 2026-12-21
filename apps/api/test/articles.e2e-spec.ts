@@ -1,16 +1,33 @@
+import { ConfigService } from '@nestjs/config';
 import type { NestExpressApplication } from '@nestjs/platform-express';
-import type { Article, ArticleListItem } from '@motorent/contracts/articles';
+import type { Article, ArticleListItem, ArticleVersion } from '@motorent/contracts/articles';
 import type { ShopValueChoice } from '@motorent/contracts/shop-values';
 import { randomUUID } from 'node:crypto';
+import { PREVIEW_TOKEN_TTL_MS } from '@motorent/contracts/articles';
 import { PrismaService } from '../src/database/prisma.service';
 import { createTestApp, csrf, loginAgent } from './support/http';
+import { verifyPreviewToken } from '../src/modules/articles/preview-token';
 import { seedUser } from './support/seed-user';
+
+/** The site address with a trailing slash, which the preview link drops. */
+const SITE_URL = 'http://127.0.0.1:3000/';
 
 type Agent = Awaited<ReturnType<typeof loginAgent>>;
 type Problem = { code: string; errors?: { field?: string; message: string }[] };
 
 function doc(text: string): unknown {
   return { type: 'doc', content: [{ type: 'paragraph', content: [{ type: 'text', text }] }] };
+}
+
+/** The saved words of a tab, to save again with a change. */
+function draftOf(article: Article, locale = 'vi'): Record<string, unknown> {
+  const found = article.translations.find((t) => t.locale === locale);
+  return {
+    title: found?.title ?? '',
+    slug: found?.slug ?? '',
+    description: found?.description ?? '',
+    body: found?.body ?? doc(''),
+  };
 }
 
 function draft(over: Record<string, unknown> = {}): Record<string, unknown> {
@@ -23,6 +40,7 @@ describe('Articles (e2e)', () => {
   let owner: Agent;
   let writer: Agent;
   let staff: Agent;
+  let config: ConfigService;
   let ownerId: string;
 
   const create = (agent: Agent, locale: string, over: Record<string, unknown> = {}) =>
@@ -60,8 +78,43 @@ describe('Articles (e2e)', () => {
       })
     ).id;
 
+  const publish = (agent: Agent, id: string, locale: string, revision: number) =>
+    agent
+      .post(`/api/v1/articles/${id}/translations/${locale}/publish`)
+      .set(csrf)
+      .send({ revision });
+
+  /** A vi tab that is ready to publish. */
+  const ready = async (over: Record<string, unknown> = {}): Promise<Article> =>
+    (
+      await create(owner, 'vi', {
+        title: 'Ready',
+        slug: `ready-${randomUUID().slice(0, 8)}`,
+        description: 'About it',
+        ...over,
+      }).expect(201)
+    ).body as Article;
+
+  const problems = (res: { body: unknown }): string[] =>
+    ((res.body as Problem).errors ?? []).map((e) => `${e.field ?? ''}:${e.message}`).sort();
+
+  const modelData = (name: string, isActive: boolean) => ({
+    name,
+    slug: name.toLowerCase().replace(/\s+/g, '-'),
+    type: 'SCOOTER' as const,
+    licenseClass: 'A1' as const,
+    dayVnd: 100_000,
+    weekVnd: 600_000,
+    monthVnd: 2_000_000,
+    hourVnd: 20_000,
+    depositVnd: 1_000_000,
+    isActive,
+  });
+
   beforeAll(async () => {
     app = await createTestApp();
+    config = app.get(ConfigService);
+    config.set('SITE_URL', SITE_URL);
     prisma = app.get(PrismaService);
     ownerId = (
       await seedUser(prisma, { username: 'chu', password: 'owner-password-1', role: 'OWNER' })
@@ -322,6 +375,271 @@ describe('Articles (e2e)', () => {
       .expect(403);
   });
 
+  it('publishes a tab as a new version', async () => {
+    const created = await ready({ title: 'One' });
+    const first = (await publish(owner, created.id, 'vi', 1).expect(200)).body as Article;
+    expect(tab(first, 'vi')).toMatchObject({
+      status: 'PUBLISHED',
+      live: { number: 1, slug: tab(created, 'vi')?.slug },
+    });
+    const row = await prisma.articleTranslation.findFirstOrThrow({
+      where: { articleId: created.id, locale: 'vi' },
+    });
+    expect(row).toMatchObject({ publishedSlug: tab(created, 'vi')?.slug, publishedRevision: 1 });
+
+    const edited = (
+      await save(owner, created.id, 'vi', 1, { ...draftOf(created), title: 'Two' }).expect(200)
+    ).body as Article;
+    expect(tab(edited, 'vi')?.status).toBe('CHANGED');
+    const second = (await publish(owner, created.id, 'vi', 2).expect(200)).body as Article;
+    expect(tab(second, 'vi')).toMatchObject({ status: 'PUBLISHED', live: { number: 2 } });
+
+    const list = (
+      await writer.get(`/api/v1/articles/${created.id}/translations/vi/versions`).expect(200)
+    ).body as { data: ArticleVersion[] };
+    expect(list.data.map((v) => [v.number, v.title, v.live])).toEqual([
+      [2, 'Two', true],
+      [1, 'One', false],
+    ]);
+    expect(list.data[0]?.publishedBy.displayName).toBe('chu');
+    expect(
+      await prisma.auditLog.count({ where: { action: 'ARTICLE_PUBLISHED', entityId: created.id } }),
+    ).toBe(2);
+
+    const gone = (
+      await owner
+        .post(`/api/v1/articles/${created.id}/translations/vi/unpublish`)
+        .set(csrf)
+        .expect(200)
+    ).body as Article;
+    expect(tab(gone, 'vi')).toMatchObject({ status: 'DRAFT', live: null });
+    const cleared = await prisma.articleTranslation.findFirstOrThrow({
+      where: { articleId: created.id, locale: 'vi' },
+    });
+    expect(cleared).toMatchObject({
+      publishedVersionId: null,
+      publishedSlug: null,
+      publishedRevision: null,
+    });
+    expect(await prisma.articleVersion.count({ where: { articleId: created.id } })).toBe(2);
+    expect(
+      await prisma.auditLog.count({
+        where: { action: 'ARTICLE_UNPUBLISHED', entityId: created.id },
+      }),
+    ).toBe(1);
+    // The next publish goes on counting.
+    const third = (await publish(owner, created.id, 'vi', 2).expect(200)).body as Article;
+    expect(tab(third, 'vi')?.live?.number).toBe(3);
+  });
+
+  it('refuses to publish what is incomplete or stale', async () => {
+    const lacking = await ready({ description: '', title: '' });
+    const none = await publish(owner, lacking.id, 'vi', 1).expect(422);
+    expect((none.body as Problem).code).toBe('ARTICLE_NOT_PUBLISHABLE');
+    expect(problems(none)).toEqual(['description:REQUIRED', 'title:REQUIRED']);
+
+    const withPhoto = await ready();
+    const photoId = await addPhoto(withPhoto.id);
+    const image = (alt: string) => ({
+      type: 'doc',
+      content: [{ type: 'image', attrs: { photoId, alt, caption: '' } }],
+    });
+    await save(owner, withPhoto.id, 'vi', 1, { ...draftOf(withPhoto), body: image('') }).expect(
+      200,
+    );
+    const blank = await publish(owner, withPhoto.id, 'vi', 2).expect(422);
+    expect(problems(blank)).toEqual(['body:ALT_REQUIRED']);
+
+    await save(owner, withPhoto.id, 'vi', 2, {
+      ...draftOf(withPhoto),
+      body: image('A bike'),
+    }).expect(200);
+    await prisma.photo.update({ where: { id: photoId }, data: { hidden: true } });
+    const hidden = await publish(owner, withPhoto.id, 'vi', 3).expect(422);
+    expect(problems(hidden)).toEqual(['body:PHOTO_MISSING']);
+
+    const retired = await prisma.bikeModel.create({ data: modelData('Old Wave', false) });
+    const values = await ready();
+    const shopValue = {
+      type: 'doc',
+      content: [
+        {
+          type: 'paragraph',
+          content: [{ type: 'shopValue', attrs: { key: 'MODEL_DAY', modelId: retired.id } }],
+        },
+      ],
+    };
+    await save(owner, values.id, 'vi', 1, { ...draftOf(values), body: shopValue }).expect(200);
+    const gone = await publish(owner, values.id, 'vi', 2).expect(422);
+    expect(problems(gone)).toEqual(['body:SHOP_VALUE_MISSING']);
+    const hours = {
+      type: 'doc',
+      content: [
+        {
+          type: 'paragraph',
+          content: [{ type: 'shopValue', attrs: { key: 'OPENING_HOURS', modelId: null } }],
+        },
+      ],
+    };
+    await save(owner, values.id, 'vi', 2, { ...draftOf(values), body: hours }).expect(200);
+    const noHours = await publish(owner, values.id, 'vi', 3).expect(422);
+    expect(problems(noHours)).toEqual(['body:SHOP_VALUE_MISSING']);
+    const active = await prisma.bikeModel.create({ data: modelData('New Wave', true) });
+    await save(owner, values.id, 'vi', 3, {
+      ...draftOf(values),
+      body: {
+        type: 'doc',
+        content: [
+          {
+            type: 'paragraph',
+            content: [{ type: 'shopValue', attrs: { key: 'MODEL_DAY', modelId: active.id } }],
+          },
+        ],
+      },
+    }).expect(200);
+    await publish(owner, values.id, 'vi', 4).expect(200);
+
+    const stale = await ready();
+    await save(owner, stale.id, 'vi', 1, { ...draftOf(stale), title: 'Newer' }).expect(200);
+    const late = await publish(owner, stale.id, 'vi', 1).expect(409);
+    expect((late.body as Problem).code).toBe('ARTICLE_CHANGED');
+    await publish(owner, stale.id, 'en', 1).expect(404);
+    await publish(owner, 'nope', 'vi', 1).expect(404);
+
+    // A slug on the web under another article blocks the publish.
+    const holder = await ready({ slug: 'held-slug' });
+    await publish(owner, holder.id, 'vi', 1).expect(200);
+    await save(owner, holder.id, 'vi', 1, { ...draftOf(holder), slug: 'moved-on' }).expect(200);
+    const clash = await ready({ slug: 'clash-slug' });
+    // Only a write that skips the api puts a taken slug into a draft.
+    await prisma.articleTranslation.update({
+      where: { articleId_locale: { articleId: clash.id, locale: 'vi' } },
+      data: { slug: 'held-slug' },
+    });
+    const taken = await publish(owner, clash.id, 'vi', 1).expect(422);
+    expect(problems(taken)).toEqual(['slug:CONFLICT_SLUG_TAKEN']);
+  });
+
+  it('restores a version into the draft', async () => {
+    const created = await ready({ title: 'Old title' });
+    await publish(owner, created.id, 'vi', 1).expect(200);
+    await save(owner, created.id, 'vi', 1, { ...draftOf(created), title: 'New title' }).expect(200);
+    await publish(owner, created.id, 'vi', 2).expect(200);
+    await save(owner, created.id, 'en', null, { title: 'En', slug: 'en-slug' }).expect(200);
+
+    const url = `/api/v1/articles/${created.id}/translations/vi/versions/1/restore`;
+    const restored = (await owner.post(url).set(csrf).send({ baseRevision: 2 }).expect(200))
+      .body as Article;
+    expect(tab(restored, 'vi')).toMatchObject({
+      title: 'Old title',
+      status: 'CHANGED',
+      revision: 3,
+    });
+    expect(tab(restored, 'en')?.stale).toBe(true);
+    expect(
+      await prisma.auditLog.count({ where: { action: 'ARTICLE_RESTORED', entityId: created.id } }),
+    ).toBe(1);
+
+    const late = await owner.post(url).set(csrf).send({ baseRevision: 2 }).expect(409);
+    expect((late.body as Problem).code).toBe('ARTICLE_CHANGED');
+    // The draft already has the words of the version: nothing changes.
+    const same = (await owner.post(url).set(csrf).send({ baseRevision: 3 }).expect(200))
+      .body as Article;
+    expect(tab(same, 'vi')?.revision).toBe(3);
+    await owner
+      .post(`/api/v1/articles/${created.id}/translations/vi/versions/9/restore`)
+      .set(csrf)
+      .send({ baseRevision: 3 })
+      .expect(404);
+
+    // A slug another article took since is refused, and nothing is written.
+    const other = await ready({ slug: 'other-slug' });
+    await save(owner, created.id, 'vi', 3, { ...draftOf(created), slug: 'moved-slug' }).expect(200);
+    await publish(owner, created.id, 'vi', 4).expect(200);
+    await prisma.articleTranslation.update({
+      where: { articleId_locale: { articleId: other.id, locale: 'vi' } },
+      data: { slug: tab(created, 'vi')?.slug ?? '' },
+    });
+    const clash = await owner
+      .post(`/api/v1/articles/${created.id}/translations/vi/versions/1/restore`)
+      .set(csrf)
+      .send({ baseRevision: 4 })
+      .expect(409);
+    expect((clash.body as Problem).code).toBe('CONFLICT_SLUG_TAKEN');
+  });
+
+  it('lets only the owner publish', async () => {
+    const created = await ready();
+    const id = created.id;
+    await writer
+      .post(`/api/v1/articles/${id}/translations/vi/publish`)
+      .set(csrf)
+      .send({ revision: 1 })
+      .expect(403);
+    await writer.post(`/api/v1/articles/${id}/translations/vi/unpublish`).set(csrf).expect(403);
+    await writer
+      .post(`/api/v1/articles/${id}/translations/vi/versions/1/restore`)
+      .set(csrf)
+      .send({ baseRevision: 1 })
+      .expect(403);
+    await staff.get(`/api/v1/articles/${id}/translations/vi/versions`).expect(403);
+    await staff.post(`/api/v1/articles/${id}/translations/vi/preview`).set(csrf).expect(403);
+    const res = await writer
+      .post(`/api/v1/articles/${id}/translations/vi/preview`)
+      .set(csrf)
+      .expect(200);
+    const preview = res.body as { url: string; expiresAt: string };
+    const url = new URL(preview.url);
+    expect(url.origin + url.pathname).toBe('http://127.0.0.1:3000/api/preview');
+    const token = url.searchParams.get('token') ?? '';
+    expect(verifyPreviewToken(token, process.env.JWT_ACCESS_SECRET ?? '', new Date())).toEqual({
+      articleId: id,
+      locale: 'vi',
+    });
+    expect(Date.parse(preview.expiresAt) - Date.now()).toBeGreaterThan(
+      PREVIEW_TOKEN_TTL_MS - 60_000,
+    );
+    expect(Date.parse(preview.expiresAt) - Date.now()).toBeLessThanOrEqual(PREVIEW_TOKEN_TTL_MS);
+  });
+
+  it('asks a preview for a title and a slug, and for the site address', async () => {
+    const created = (await create(owner, 'vi', { title: '', slug: '' }).expect(201))
+      .body as Article;
+    const url = `/api/v1/articles/${created.id}/translations/vi/preview`;
+    const refused = await writer.post(url).set(csrf).expect(422);
+    expect((refused.body as Problem).code).toBe('VALIDATION_FAILED');
+    expect(problems(refused)).toEqual(['slug:REQUIRED', 'title:REQUIRED']);
+    await writer
+      .post(`/api/v1/articles/${created.id}/translations/en/preview`)
+      .set(csrf)
+      .expect(404);
+
+    config.set('SITE_URL', '');
+    try {
+      const made = await ready();
+      const res = await owner
+        .post(`/api/v1/articles/${made.id}/translations/vi/preview`)
+        .set(csrf)
+        .expect(503);
+      expect((res.body as Problem).code).toBe('PREVIEW_UNAVAILABLE');
+    } finally {
+      config.set('SITE_URL', SITE_URL);
+    }
+  });
+
+  it('lets a published slug block a draft elsewhere', async () => {
+    const a = (await create(owner, 'en', { title: 'A', slug: 'x', description: 'd' }).expect(201))
+      .body as Article;
+    await publish(owner, a.id, 'en', 1).expect(200);
+    await save(owner, a.id, 'en', 1, { ...draftOf(a, 'en'), slug: 'y' }).expect(200);
+    const b = (await create(owner, 'vi', { title: 'B' }).expect(201)).body as Article;
+    const taken = await save(owner, b.id, 'en', null, { title: 'B', slug: 'x' }).expect(409);
+    expect((taken.body as Problem).code).toBe('CONFLICT_SLUG_TAKEN');
+    // After the first article is taken off the web, the slug is free again.
+    await owner.post(`/api/v1/articles/${a.id}/translations/en/unpublish`).set(csrf).expect(200);
+    await save(owner, b.id, 'en', null, { title: 'B', slug: 'x' }).expect(200);
+  });
+
   it('lists the shop values', async () => {
     const model = await prisma.bikeModel.create({
       data: {
@@ -357,7 +675,8 @@ describe('Articles (e2e)', () => {
       value: { type: 'VND', amount: 150_000 },
       modelName: 'Honda Vision',
     });
-    expect(data.filter((c) => c.ref.modelId !== null)).toHaveLength(5);
+    expect(data.filter((c) => c.modelName === 'Honda Vision')).toHaveLength(5);
+    expect(data.some((c) => c.modelName === 'Retired')).toBe(false);
     expect(data.filter((c) => c.ref.modelId === null).map((c) => c.ref.key)).toEqual([
       'DELIVERY_FREE_DISTANCE',
       'DELIVERY_FEE_PER_KM',
@@ -381,6 +700,6 @@ describe('Articles (e2e)', () => {
       }
     ).data;
     expect(withHours.map((c) => c.ref.key)).toContain('OPENING_HOURS');
-    expect(withHours).toHaveLength(8);
+    expect(withHours.filter((c) => c.ref.modelId === null)).toHaveLength(3);
   });
 });

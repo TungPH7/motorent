@@ -5,11 +5,13 @@ import {
   IsInt,
   IsNotEmpty,
   IsString,
+  IsUrl,
   Matches,
   Max,
   Min,
   MinLength,
   validateSync,
+  ValidateIf,
 } from 'class-validator';
 import { DURATION_PATTERN } from '../common/lib/duration';
 import { DEFAULT_LOGIN_THROTTLE_LIMIT } from '../modules/auth/login-throttle';
@@ -118,6 +120,11 @@ export class EnvironmentVariables {
   /** Daily exchange rates (ExchangeRate-API's open endpoint, base VND); empty: VND alone. */
   @IsString()
   EXCHANGE_RATES_URL: string = '';
+
+  /** Address of the public site, for article preview links; empty: previews answer 503. */
+  @ValidateIf((env: EnvironmentVariables) => env.SITE_URL !== '')
+  @IsUrl({ protocols: ['http', 'https'], require_protocol: true, require_tld: false })
+  SITE_URL: string = '';
 
   /** Region of the two photo buckets (Singapore). */
   @IsString()

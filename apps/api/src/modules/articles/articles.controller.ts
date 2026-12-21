@@ -4,11 +4,17 @@ import {
   articleKindSchema,
   articleLocaleSchema,
   createArticleRequestSchema,
+  publishRequestSchema,
+  restoreRequestSchema,
   saveTranslationRequestSchema,
   type Article,
   type ArticleKind,
   type ArticleListItem,
+  type ArticleVersion,
   type CreateArticleRequest,
+  type PreviewResponse,
+  type PublishRequest,
+  type RestoreRequest,
   type SaveTranslationRequest,
 } from '@motorent/contracts/articles';
 import type { SiteLocale } from '@motorent/contracts/locales';
@@ -21,9 +27,11 @@ import type { AuthUser } from '../auth/types/jwt-payload';
 import { Action } from '../authz/casl-ability.factory';
 import { CheckPolicies } from '../authz/check-policies.decorator';
 import { ARTICLE_REQUEST_MAX_DEPTH } from './articles.rules';
+import { ArticlePublishingService } from './article-publishing.service';
 import { ArticlesService } from './articles.service';
 import { ShopValuesService } from './shop-values.service';
 
+const versionNumberSchema = z.coerce.number().int().min(1);
 const listQuerySchema = z.object({ kind: articleKindSchema.optional() });
 
 /** Article drafts, tab by tab (ADM-CMS01, ADM-CMS02). */
@@ -33,6 +41,7 @@ const listQuerySchema = z.object({ kind: articleKindSchema.optional() });
 export class ArticlesController {
   constructor(
     private readonly articles: ArticlesService,
+    private readonly publishing: ArticlePublishingService,
     private readonly shopValues: ShopValuesService,
   ) {}
 
@@ -100,5 +109,65 @@ export class ArticlesController {
     @Param('locale', new ZodValidationPipe(articleLocaleSchema)) locale: SiteLocale,
   ): Promise<Article> {
     return this.articles.dismissStale(actor.userId, id, locale);
+  }
+
+  @Post(':id/translations/:locale/publish')
+  @HttpCode(200)
+  @CheckPolicies((ability) => ability.can(Action.Create, 'ArticlePublication'))
+  @ApiOperation({ summary: 'Put the draft of one tab on the web as the next version.' })
+  publish(
+    @CurrentUser() actor: AuthUser,
+    @Param('id') id: string,
+    @Param('locale', new ZodValidationPipe(articleLocaleSchema)) locale: SiteLocale,
+    @Body(new ZodValidationPipe(publishRequestSchema)) body: PublishRequest,
+  ): Promise<Article> {
+    return this.publishing.publish(actor.userId, id, locale, body.revision);
+  }
+
+  @Post(':id/translations/:locale/unpublish')
+  @HttpCode(200)
+  @CheckPolicies((ability) => ability.can(Action.Delete, 'ArticlePublication'))
+  @ApiOperation({ summary: 'Take one tab off the web, keeping its draft and versions.' })
+  unpublish(
+    @CurrentUser() actor: AuthUser,
+    @Param('id') id: string,
+    @Param('locale', new ZodValidationPipe(articleLocaleSchema)) locale: SiteLocale,
+  ): Promise<Article> {
+    return this.publishing.unpublish(actor.userId, id, locale);
+  }
+
+  @Get(':id/translations/:locale/versions')
+  @CheckPolicies((ability) => ability.can(Action.Read, 'Article'))
+  @ApiOperation({ summary: 'The versions of one tab, newest first.' })
+  async versions(
+    @Param('id') id: string,
+    @Param('locale', new ZodValidationPipe(articleLocaleSchema)) locale: SiteLocale,
+  ): Promise<{ data: ArticleVersion[] }> {
+    return { data: await this.publishing.versions(id, locale) };
+  }
+
+  @Post(':id/translations/:locale/versions/:number/restore')
+  @HttpCode(200)
+  @CheckPolicies((ability) => ability.can(Action.Update, 'ArticlePublication'))
+  @ApiOperation({ summary: 'Copy a version into the draft of its tab.' })
+  restore(
+    @CurrentUser() actor: AuthUser,
+    @Param('id') id: string,
+    @Param('locale', new ZodValidationPipe(articleLocaleSchema)) locale: SiteLocale,
+    @Param('number', new ZodValidationPipe(versionNumberSchema)) number: number,
+    @Body(new ZodValidationPipe(restoreRequestSchema)) body: RestoreRequest,
+  ): Promise<Article> {
+    return this.publishing.restore(actor.userId, id, locale, number, body.baseRevision);
+  }
+
+  @Post(':id/translations/:locale/preview')
+  @HttpCode(200)
+  @CheckPolicies((ability) => ability.can(Action.Read, 'Article'))
+  @ApiOperation({ summary: 'A signed link that opens the draft of one tab on the site.' })
+  preview(
+    @Param('id') id: string,
+    @Param('locale', new ZodValidationPipe(articleLocaleSchema)) locale: SiteLocale,
+  ): Promise<PreviewResponse> {
+    return this.publishing.preview(id, locale);
   }
 }

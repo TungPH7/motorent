@@ -1,5 +1,11 @@
 import { Injectable } from '@nestjs/common';
-import type { ShopValueChoice, ShopValueKey } from '@motorent/contracts/shop-values';
+import {
+  shopValueId,
+  type ShopValue,
+  type ShopValueChoice,
+  type ShopValueKey,
+  type ShopValueRef,
+} from '@motorent/contracts/shop-values';
 import { PrismaService } from '../../database/prisma.service';
 import type { BikeModel } from '../../generated/prisma/client';
 import { SettingsService } from '../settings/settings.service';
@@ -53,5 +59,16 @@ export class ShopValuesService {
       });
     }
     return choices;
+  }
+
+  /** The value each reference has now; a reference with no entry is missing (retired model, no hours). */
+  async resolve(refs: readonly ShopValueRef[]): Promise<Map<string, ShopValue>> {
+    const wanted = new Set(refs.map(shopValueId));
+    const values = new Map<string, ShopValue>();
+    for (const choice of await this.list()) {
+      const id = shopValueId(choice.ref);
+      if (wanted.has(id)) values.set(id, choice.value);
+    }
+    return values;
   }
 }

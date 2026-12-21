@@ -217,7 +217,7 @@ export class ArticlesService {
 }
 
 /** Locks the article row so two saves of its tabs, and its Vietnamese counter, never interleave. */
-async function lockArticle(
+export async function lockArticle(
   tx: Prisma.TransactionClient,
   id: string,
 ): Promise<{ kind: ArticleKind; viRevision: number } | null> {
