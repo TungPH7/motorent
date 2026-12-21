@@ -121,6 +121,8 @@ export async function loadGuide(locale: Locale, slug: string): Promise<LoadedGui
   }
 }
 
+const PREVIEW_READ_FAILED = 'Public api article preview unavailable';
+
 /**
  * A draft the signed token names, read from the api every time (never cached: the draft changes as
  * it is edited). Null for a token the api refuses and when the api fails: the caller decides what
@@ -131,7 +133,8 @@ export async function getPreview(token: string): Promise<PublicArticle | null> {
     return await fetchPublic(`/article-previews/${encodeURIComponent(token)}`, publicArticleSchema);
   } catch (error) {
     if (error instanceof ApiUnavailableError) {
-      if (!(error instanceof ApiNotFoundError)) console.warn(error.message);
+      // A fixed message: the error's own text names the path, and the path carries the signed token.
+      if (!(error instanceof ApiNotFoundError)) console.warn(PREVIEW_READ_FAILED);
       return null;
     }
     throw error;

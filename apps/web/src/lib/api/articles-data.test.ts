@@ -219,9 +219,12 @@ describe('getPreview', () => {
     await expect(getPreview('bad')).resolves.toBeNull();
   });
 
-  it('is null when the api fails', async () => {
+  it('is null when the api fails, and the log does not carry the token', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
     server.use(http.get(apiUrl(PREVIEW), () => HttpResponse.error()));
     const { getPreview } = await load();
-    await expect(getPreview('tok')).resolves.toBeNull();
+    await expect(getPreview('secret.token')).resolves.toBeNull();
+    expect(warn).toHaveBeenCalled();
+    expect(JSON.stringify(warn.mock.calls)).not.toContain('secret');
   });
 });
