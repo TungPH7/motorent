@@ -9,7 +9,7 @@ import type {
 } from '@motorent/contracts/articles';
 import type { SiteLocale } from '@motorent/contracts/locales';
 import { isDeepStrictEqual } from 'node:util';
-import { isUniqueViolation, notFound } from '../../common/errors/http-errors';
+import { isSlugViolation, notFound } from '../../common/errors/http-errors';
 import { PrismaService } from '../../database/prisma.service';
 import { Prisma } from '../../generated/prisma/client';
 import { AuditService } from '../audit/audit.service';
@@ -56,7 +56,7 @@ export class ArticlesService {
         });
       });
     } catch (error) {
-      if (isUniqueViolation(error)) throw articleSlugTaken();
+      if (isSlugViolation(error)) throw articleSlugTaken();
       throw error;
     }
   }
@@ -87,7 +87,7 @@ export class ArticlesService {
         this.saveDraftIn(tx, actorId, articleId, locale, input),
       );
     } catch (error) {
-      if (isUniqueViolation(error)) throw articleSlugTaken();
+      if (isSlugViolation(error)) throw articleSlugTaken();
       throw error;
     }
   }

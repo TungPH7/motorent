@@ -115,9 +115,18 @@ export type RestoreRequest = z.infer<typeof restoreRequestSchema>;
 export const previewResponseSchema = z.object({ url: z.url(), expiresAt: timestampSchema });
 export type PreviewResponse = z.infer<typeof previewResponseSchema>;
 
+/** Why a tab cannot go on the web yet; A2 translates each code. A taken slug is `CONFLICT_SLUG_TAKEN`. */
+export const PUBLISH_PROBLEM_CODES = {
+  REQUIRED: 'REQUIRED',
+  ALT_REQUIRED: 'ALT_REQUIRED',
+  PHOTO_MISSING: 'PHOTO_MISSING',
+  SHOP_VALUE_MISSING: 'SHOP_VALUE_MISSING',
+} as const;
+export type PublishProblemCode = (typeof PUBLISH_PROBLEM_CODES)[keyof typeof PUBLISH_PROBLEM_CODES];
+
 export type PublishProblem = {
   field: 'title' | 'slug' | 'description' | 'body';
-  code: 'REQUIRED' | 'ALT_REQUIRED';
+  code: typeof PUBLISH_PROBLEM_CODES.REQUIRED | typeof PUBLISH_PROBLEM_CODES.ALT_REQUIRED;
 };
 
 /** What a draft still lacks to go on the web; A3 adds the checks that need the database. */
@@ -128,10 +137,14 @@ export function publishProblems(draft: {
   body: ArticleBody;
 }): PublishProblem[] {
   const problems: PublishProblem[] = [];
-  if (draft.title.trim() === '') problems.push({ field: 'title', code: 'REQUIRED' });
-  if (draft.slug === '') problems.push({ field: 'slug', code: 'REQUIRED' });
-  if (draft.description.trim() === '') problems.push({ field: 'description', code: 'REQUIRED' });
-  if (!bodyHasContent(draft.body)) problems.push({ field: 'body', code: 'REQUIRED' });
-  if (bodyHasBlankAlt(draft.body)) problems.push({ field: 'body', code: 'ALT_REQUIRED' });
+  if (draft.title.trim() === '')
+    problems.push({ field: 'title', code: PUBLISH_PROBLEM_CODES.REQUIRED });
+  if (draft.slug === '') problems.push({ field: 'slug', code: PUBLISH_PROBLEM_CODES.REQUIRED });
+  if (draft.description.trim() === '')
+    problems.push({ field: 'description', code: PUBLISH_PROBLEM_CODES.REQUIRED });
+  if (!bodyHasContent(draft.body))
+    problems.push({ field: 'body', code: PUBLISH_PROBLEM_CODES.REQUIRED });
+  if (bodyHasBlankAlt(draft.body))
+    problems.push({ field: 'body', code: PUBLISH_PROBLEM_CODES.ALT_REQUIRED });
   return problems;
 }

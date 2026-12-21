@@ -13,6 +13,7 @@ import {
 } from '@motorent/contracts/article-body';
 import {
   PREVIEW_TOKEN_TTL_MS,
+  PUBLISH_PROBLEM_CODES,
   publishProblems,
   type Article,
   type ArticleKind,
@@ -22,7 +23,7 @@ import {
 import { ERROR_CODES } from '@motorent/contracts/errors';
 import type { SiteLocale } from '@motorent/contracts/locales';
 import { shopValueId } from '@motorent/contracts/shop-values';
-import { notFound } from '../../common/errors/http-errors';
+import { isSlugViolation, notFound } from '../../common/errors/http-errors';
 import { PrismaService } from '../../database/prisma.service';
 import { Prisma } from '../../generated/prisma/client';
 import { AuditService } from '../audit/audit.service';
@@ -36,10 +37,6 @@ interface Problem {
   field: string;
   message: string;
 }
-
-const PHOTO_MISSING = 'PHOTO_MISSING';
-const SHOP_VALUE_MISSING = 'SHOP_VALUE_MISSING';
-const REQUIRED = 'REQUIRED';
 
 /** Publishing a tab as a version, taking it down, restoring a version, and the preview link. */
 @Injectable()
@@ -118,7 +115,7 @@ export class ArticlePublishingService {
         });
       });
     } catch (error) {
-      if (isSlugConstraint(error)) throw articleSlugTaken();
+      if (isSlugViolation(error)) throw articleSlugTaken();
       throw error;
     }
     return this.articles.get(articleId);
@@ -210,7 +207,7 @@ export class ArticlePublishingService {
         );
       });
     } catch (error) {
-      if (isSlugConstraint(error)) throw articleSlugTaken();
+      if (isSlugViolation(error)) throw articleSlugTaken();
       throw error;
     }
   }
@@ -223,8 +220,10 @@ export class ArticlePublishingService {
     });
     if (!tab) throw notFound('No such tab.');
     const missing: Problem[] = [];
-    if (tab.title.trim() === '') missing.push({ field: 'title', message: REQUIRED });
-    if (tab.slug === null || tab.slug === '') missing.push({ field: 'slug', message: REQUIRED });
+    if (tab.title.trim() === '')
+      missing.push({ field: 'title', message: PUBLISH_PROBLEM_CODES.REQUIRED });
+    if (tab.slug === null || tab.slug === '')
+      missing.push({ field: 'slug', message: PUBLISH_PROBLEM_CODES.REQUIRED });
     if (missing.length > 0) {
       throw new UnprocessableEntityException({
         code: ERROR_CODES.VALIDATION_FAILED,
@@ -262,13 +261,14 @@ export class ArticlePublishingService {
       const found = await tx.photo.count({
         where: { id: { in: photoIds }, ownerType: 'ARTICLE', ownerId: articleId, hidden: false },
       });
-      if (found !== photoIds.length) problems.push({ field: 'body', message: PHOTO_MISSING });
+      if (found !== photoIds.length)
+        problems.push({ field: 'body', message: PUBLISH_PROBLEM_CODES.PHOTO_MISSING });
     }
     const refs = bodyShopValueRefs(body);
     if (refs.length > 0) {
       const values = await this.shopValues.resolve(refs);
       if (refs.some((ref) => !values.has(shopValueId(ref)))) {
-        problems.push({ field: 'body', message: SHOP_VALUE_MISSING });
+        problems.push({ field: 'body', message: PUBLISH_PROBLEM_CODES.SHOP_VALUE_MISSING });
       }
     }
     return problems;
@@ -296,13 +296,4 @@ async function slugOnWebElsewhere(
     select: { id: true },
   });
   return other !== null;
-}
-
-/** A unique violation on one of the two slug indexes, and no other, means "slug taken". */
-function isSlugConstraint(error: unknown): boolean {
-  if (!(error instanceof Prisma.PrismaClientKnownRequestError) || error.code !== 'P2002') {
-    return false;
-  }
-  const detail = JSON.stringify(error.meta ?? {}) + error.message;
-  return detail.includes('slug');
 }

@@ -7,6 +7,7 @@ import { PREVIEW_TOKEN_TTL_MS } from '@motorent/contracts/articles';
 import { PrismaService } from '../src/database/prisma.service';
 import { createTestApp, csrf, loginAgent } from './support/http';
 import { verifyPreviewToken } from '../src/modules/articles/preview-token';
+import { isSlugViolation, isUniqueViolation } from '../src/common/errors/http-errors';
 import { seedUser } from './support/seed-user';
 
 /** The site address with a trailing slash, which the preview link drops. */
@@ -638,6 +639,56 @@ describe('Articles (e2e)', () => {
     // After the first article is taken off the web, the slug is free again.
     await owner.post(`/api/v1/articles/${a.id}/translations/en/unpublish`).set(csrf).expect(200);
     await save(owner, b.id, 'en', null, { title: 'B', slug: 'x' }).expect(200);
+  });
+
+  it('tells a slug index violation from any other unique violation', async () => {
+    const a = (await create(owner, 'en', { title: 'A', slug: 'viol-a' }).expect(201))
+      .body as Article;
+    const b = (await create(owner, 'vi', { title: 'B' }).expect(201)).body as Article;
+    const clash = async (data: Record<string, unknown>): Promise<unknown> => {
+      try {
+        await prisma.articleTranslation.create({
+          data: {
+            articleId: b.id,
+            kind: 'GUIDE',
+            locale: 'en',
+            body: {},
+            updatedById: ownerId,
+            ...data,
+          },
+        });
+      } catch (error) {
+        return error;
+      }
+      throw new Error('expected a unique violation');
+    };
+    expect(isSlugViolation(await clash({ slug: 'viol-a' }))).toBe(true);
+    await prisma.articleTranslation.update({
+      where: { articleId_locale: { articleId: a.id, locale: 'en' } },
+      data: { publishedSlug: 'viol-live' },
+    });
+    expect(isSlugViolation(await clash({ publishedSlug: 'viol-live' }))).toBe(true);
+
+    // The version number index, even with a slug in the failing call's own data.
+    const version = {
+      articleId: a.id,
+      locale: 'en',
+      number: 1,
+      title: 'T',
+      slug: 'viol-a',
+      description: 'D',
+      body: {},
+      publishedById: ownerId,
+    };
+    await prisma.articleVersion.create({ data: version });
+    const second = await prisma.articleVersion
+      .create({ data: version })
+      .catch((error: unknown) => error);
+    expect(second).toBeInstanceOf(Error);
+    expect(isUniqueViolation(second)).toBe(true);
+    expect(isSlugViolation(second)).toBe(false);
+    // Anything whose constraint cannot be read is not a slug violation.
+    expect(isSlugViolation(new Error('slug'))).toBe(false);
   });
 
   it('lists the shop values', async () => {

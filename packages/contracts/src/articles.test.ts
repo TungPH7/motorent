@@ -3,6 +3,7 @@ import { EMPTY_ARTICLE_BODY, articleBodySchema } from './article-body.js';
 import {
   ARTICLE_SLUG_MAX,
   PREVIEW_TOKEN_TTL_MS,
+  PUBLISH_PROBLEM_CODES,
   articleSlugSchema,
   createArticleRequestSchema,
   publishProblems,
@@ -92,5 +93,16 @@ describe('publishProblems', () => {
 describe('PREVIEW_TOKEN_TTL_MS', () => {
   it('is one hour', () => {
     expect(PREVIEW_TOKEN_TTL_MS).toBe(60 * 60 * 1000);
+  });
+});
+
+describe('publish problem codes', () => {
+  it('lists the four codes A2 translates', () => {
+    expect(Object.values(PUBLISH_PROBLEM_CODES).sort()).toEqual([
+      'ALT_REQUIRED',
+      'PHOTO_MISSING',
+      'REQUIRED',
+      'SHOP_VALUE_MISSING',
+    ]);
   });
 });

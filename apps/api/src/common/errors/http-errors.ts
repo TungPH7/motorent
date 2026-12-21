@@ -20,3 +20,29 @@ export function inUse(message: string): ConflictException {
     errors: [{ field: 'isActive', message: ERROR_CODES.IN_USE }],
   });
 }
+
+/** The columns of the unique index a P2002 broke, from the driver adapter's error. */
+function violatedFields(error: Prisma.PrismaClientKnownRequestError): string[] {
+  const meta: unknown = error.meta;
+  if (typeof meta !== 'object' || meta === null || !('driverAdapterError' in meta)) return [];
+  const adapter = meta.driverAdapterError;
+  if (typeof adapter !== 'object' || adapter === null || !('cause' in adapter)) return [];
+  const cause = adapter.cause;
+  if (typeof cause !== 'object' || cause === null || !('constraint' in cause)) return [];
+  const constraint = cause.constraint;
+  if (typeof constraint !== 'object' || constraint === null || !('fields' in constraint)) return [];
+  const fields = constraint.fields;
+  return Array.isArray(fields) ? fields.filter((f): f is string => typeof f === 'string') : [];
+}
+
+/**
+ * A unique violation on a slug index (the draft slug or the slug on the web), and on nothing else.
+ * An error whose constraint cannot be read is not a slug violation.
+ */
+export function isSlugViolation(error: unknown): boolean {
+  if (!isUniqueViolation(error) || !(error instanceof Prisma.PrismaClientKnownRequestError)) {
+    return false;
+  }
+  const fields = violatedFields(error);
+  return fields.includes('slug') || fields.includes('published_slug');
+}
