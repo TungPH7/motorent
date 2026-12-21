@@ -1,0 +1,142 @@
+import { BadRequestException, ConflictException } from '@nestjs/common';
+import { articleBodySchema } from '@motorent/contracts/article-body';
+import {
+  type Article,
+  type ArticleListItem,
+  type ArticleStatus,
+  type ArticleTranslation,
+  ARTICLE_TAB_ORDER,
+} from '@motorent/contracts/articles';
+import { ERROR_CODES } from '@motorent/contracts/errors';
+import type { Prisma } from '../../generated/prisma/client';
+
+/** A request deeper than this is no article body (the real ones nest about 25 levels). */
+export const ARTICLE_REQUEST_MAX_DEPTH = 64;
+
+/** What the api loads for one article: the tabs with their live version and last editor. */
+export const ARTICLE_INCLUDE = {
+  translations: {
+    include: {
+      publishedVersion: { select: { number: true, slug: true, publishedAt: true } },
+      updatedBy: { select: { id: true, displayName: true } },
+    },
+  },
+} satisfies Prisma.ArticleInclude;
+
+export type ArticleRow = Prisma.ArticleGetPayload<{ include: typeof ARTICLE_INCLUDE }>;
+type TranslationRow = ArticleRow['translations'][number];
+
+/** DRAFT: never published; PUBLISHED: the draft is what is live; CHANGED: the draft moved on. */
+export function translationStatus(t: {
+  live: unknown;
+  revision: number;
+  publishedRevision: number | null;
+}): ArticleStatus {
+  if (t.live === null) return 'DRAFT';
+  return t.revision === t.publishedRevision ? 'PUBLISHED' : 'CHANGED';
+}
+
+/** The Vietnamese text changed since this tab was last saved or its label dismissed. */
+export function isStale(
+  t: { locale: string; viRevisionSeen: number },
+  viRevision: number,
+): boolean {
+  return t.locale !== 'vi' && t.viRevisionSeen < viRevision;
+}
+
+function tabIndex(locale: string): number {
+  return ARTICLE_TAB_ORDER.findIndex((entry) => entry === locale);
+}
+
+function byTabOrder(a: { locale: string }, b: { locale: string }): number {
+  return tabIndex(a.locale) - tabIndex(b.locale);
+}
+
+function toTranslation(row: TranslationRow, viRevision: number): ArticleTranslation {
+  const live = row.publishedVersion
+    ? {
+        number: row.publishedVersion.number,
+        slug: row.publishedVersion.slug,
+        publishedAt: row.publishedVersion.publishedAt.toISOString(),
+      }
+    : null;
+  return {
+    locale: articleLocale(row.locale),
+    title: row.title,
+    slug: row.slug ?? '',
+    description: row.description,
+    // Written only through the validated body schema; parsing again keeps the type honest.
+    body: articleBodySchema.parse(row.body),
+    revision: row.revision,
+    status: translationStatus({
+      live,
+      revision: row.revision,
+      publishedRevision: row.publishedRevision,
+    }),
+    stale: isStale(row, viRevision),
+    live,
+    updatedAt: row.updatedAt.toISOString(),
+    updatedBy: row.updatedBy,
+  };
+}
+
+function articleLocale(value: string): ArticleTranslation['locale'] {
+  const known = ARTICLE_TAB_ORDER.find((locale) => locale === value);
+  if (known === undefined) throw new Error(`Unknown article locale ${value}`);
+  return known;
+}
+
+export function toArticle(row: ArticleRow, viRevision: number): Article {
+  return {
+    id: row.id,
+    kind: row.kind,
+    translations: [...row.translations]
+      .sort(byTabOrder)
+      .map((translation) => toTranslation(translation, viRevision)),
+    createdAt: row.createdAt.toISOString(),
+  };
+}
+
+export function toListItem(row: ArticleRow): ArticleListItem {
+  const translations = [...row.translations].sort(byTabOrder);
+  const first = translations.find((t) => t.locale === 'vi') ?? translations[0];
+  const edited = [row.updatedAt, ...translations.map((t) => t.updatedAt)];
+  return {
+    id: row.id,
+    kind: row.kind,
+    title: first?.title ?? '',
+    tabs: translations.map((t) => ({
+      locale: articleLocale(t.locale),
+      status: translationStatus({
+        live: t.publishedVersion,
+        revision: t.revision,
+        publishedRevision: t.publishedRevision,
+      }),
+      stale: isStale(t, row.viRevision),
+    })),
+    updatedAt: new Date(Math.max(...edited.map((date) => date.getTime()))).toISOString(),
+  };
+}
+
+export function articleChanged(): ConflictException {
+  return new ConflictException({
+    code: ERROR_CODES.ARTICLE_CHANGED,
+    message: 'Someone saved this tab since you opened it.',
+  });
+}
+
+export function articleSlugTaken(): ConflictException {
+  return new ConflictException({
+    code: ERROR_CODES.CONFLICT_SLUG_TAKEN,
+    message: 'Another article has this slug in this language.',
+    errors: [{ field: 'slug', message: ERROR_CODES.CONFLICT_SLUG_TAKEN }],
+  });
+}
+
+/** The body shows a photo that is not one of this article's photos. */
+export function foreignPhoto(): BadRequestException {
+  return new BadRequestException({
+    code: ERROR_CODES.VALIDATION_FAILED,
+    errors: [{ field: 'body', message: 'articlePhotoForeign' }],
+  });
+}
