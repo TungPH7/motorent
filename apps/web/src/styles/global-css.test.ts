@@ -41,4 +41,17 @@ describe('global CSS', () => {
       expect(css, file).not.toMatch(/contain-intrinsic-size:/);
     }
   });
+
+  it("lets nothing move with the footer's placeholder height (no layout shift on a short page)", () => {
+    // On a page short enough to show the footer on the first screen, Chromium lays the footer out
+    // at its placeholder height first and at its own height in the next rendering pass. Lighthouse
+    // desktop counted what that moved as a layout shift of 0.0236 on /en/faq.
+    const base = read('base.css');
+    // A scrollbar there in one pass and gone in the next would move every centred box sideways.
+    expect(base).toMatch(/html \{[^}]*overflow-y: scroll;/);
+    // main takes the room a short page leaves; its blocks stay at its top instead of spreading.
+    const main = /\bmain \{([^}]*)\}/.exec(base)?.[1] ?? '';
+    expect(main).toMatch(/flex-grow: 1;/);
+    expect(main).toMatch(/align-content: start;/);
+  });
 });

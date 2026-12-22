@@ -40,6 +40,12 @@
   html {
     /* Keyboard focus and in-page links stop below the sticky header (WCAG 2.4.11). */
     scroll-padding-block-start: var(--size-header);
+    /* The page keeps its width whether or not it scrolls. On a short page the footer is first
+       laid out at its placeholder height (content-visibility), which can make the page scroll
+       for one rendering pass only; a scrollbar that came and went would move every centred box.
+       Not scrollbar-gutter: stable, which headless Chromium reserves even with its scrollbars
+       hidden, so the page there is narrower than the screen. */
+    overflow-y: scroll;
     -webkit-text-size-adjust: 100%;
     text-size-adjust: 100%;
   }
@@ -57,8 +63,11 @@
     -webkit-font-smoothing: antialiased;
   }
 
+  /* main takes the room a short page leaves, under its blocks: spread between them (a grid's
+     rows stretch by default), it would move them as the footer's height settles. */
   main {
     flex-grow: 1;
+    align-content: start;
   }
 
   h1,
