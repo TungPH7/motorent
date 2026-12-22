@@ -1,6 +1,13 @@
 import { CHAT_APPS, DEFAULT_SECOND_APP, type ChatApp } from '@motorent/contracts/chat';
 import type { FullConfig } from '@playwright/test';
-import { SEED_GUIDE, SEED_MODELS, seedGuide, seedModels } from './seed';
+import {
+  SEED_GUIDE,
+  SEED_MODEL_DESCRIPTION_EN,
+  SEED_MODELS,
+  seedGuide,
+  seedModels,
+  seedPages,
+} from './seed';
 import { ownerApi, readSettings, writeChatSettings, writeShopSettings } from './shop-api';
 
 /** Made-up handles, one per app, in the shape each app's check accepts. */
@@ -41,6 +48,7 @@ export default async function globalSetup(config: FullConfig): Promise<() => Pro
   try {
     await seedModels(api);
     await seedGuide(api);
+    await seedPages(api);
     await writeShopSettings(api, { ...saved, phone: TEST_PHONE, delivery: TEST_DELIVERY });
     await writeChatSettings(api, {
       chatChannels: CHAT_APPS.map((app) => ({ app, handle: TEST_HANDLES[app], enabled: true })),
@@ -55,12 +63,18 @@ export default async function globalSetup(config: FullConfig): Promise<() => Pro
       const html = await (await fetch(`${baseURL}/ko`)).text();
       const bikes = await (await fetch(`${baseURL}/en/bikes`)).text();
       const guide = await fetch(`${baseURL}/en/guides/${SEED_GUIDE.en.slug}`);
+      const faq = await fetch(`${baseURL}/en/faq`);
+      const about = await fetch(`${baseURL}/vi/about`);
+      const bike = await (await fetch(`${baseURL}/en/bikes/${SEED_MODELS.evo.slug}`)).text();
       if (
         html.includes('aria-label="카카오톡"') &&
         html.includes('href="tel:+84905000222"') &&
         bikes.includes(SEED_MODELS.evo.name) &&
         bikes.includes(SEED_MODELS.lead.name) &&
-        guide.status === 200
+        guide.status === 200 &&
+        faq.status === 200 &&
+        about.status === 200 &&
+        bike.includes(SEED_MODEL_DESCRIPTION_EN)
       ) {
         break;
       }

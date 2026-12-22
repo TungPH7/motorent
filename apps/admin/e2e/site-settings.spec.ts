@@ -78,3 +78,24 @@ test('the owner sets the chat channels; a returned rental offers a review reques
     availability: { status: 'AVAILABLE_TODAY' },
   });
 });
+
+test("the owner picks Korean's second chat app", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('/settings/chat');
+  await signIn(page, 'chu', requiredEnv('E2E_OWNER_PASSWORD'));
+  const korean = page.getByLabel('Tiếng Hàn', { exact: true });
+  const save = async (app: string) => {
+    await korean.selectOption({ label: app });
+    await page.getByRole('button', { name: 'Lưu', exact: true }).click();
+    await expect(page.getByText('Đã lưu kênh chat.')).toBeVisible();
+  };
+
+  await save('LINE');
+  await page.reload();
+  await expect(korean).toHaveValue('LINE');
+
+  // Put Korean back on its default, so the shop's other tests see what they expect.
+  await save('KakaoTalk');
+  await page.reload();
+  await expect(korean).toHaveValue('KAKAOTALK');
+});
