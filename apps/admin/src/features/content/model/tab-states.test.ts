@@ -2,7 +2,7 @@ import { EMPTY_ARTICLE_BODY } from '@motorent/contracts/article-body';
 import { describe, expect, it } from 'vitest';
 import { articleFixture, translationFixture } from '~/testing/article-fixtures';
 import { EMPTY_TRANSLATION, valuesOf } from './editor-values';
-import { isTabDirty, mergeServerArticle, tabStatesOf } from './tab-states';
+import { heldViRevision, isTabDirty, mergeServerArticle, tabStatesOf } from './tab-states';
 
 describe('tabStatesOf', () => {
   it('has a state for every language, empty for the ones nobody wrote', () => {
@@ -66,22 +66,33 @@ describe('mergeServerArticle', () => {
     expect(after.en.values).toBe(before.en.values);
   });
 
-  it("keeps each tab's seen Vietnamese revision, and renews the saved tab's", () => {
+  it('never raises the held Vietnamese revision from a save or reload of another tab', () => {
     const before = tabStatesOf(
       articleFixture(
         [translationFixture('vi', { revision: 1 }), translationFixture('en', { revision: 1 })],
-        { viRevision: 2 },
+        { viRevision: 5 },
       ),
+    );
+    // The owner saved the Vietnamese tab elsewhere (6); the translator's en save/reload sees it.
+    const answer = articleFixture(
+      [translationFixture('vi', { revision: 2 }), translationFixture('en', { revision: 2 })],
+      { viRevision: 6 },
+    );
+    const afterEn = mergeServerArticle(before, answer, 'en');
+    expect(heldViRevision(before)).toBe(5);
+    expect(heldViRevision(afterEn)).toBe(5);
+    expect(heldViRevision(mergeServerArticle(afterEn, answer, 'en'))).toBe(5);
+  });
+
+  it("renews the held Vietnamese revision on the Vietnamese tab's own save", () => {
+    const before = tabStatesOf(
+      articleFixture([translationFixture('vi', { revision: 1 })], { viRevision: 5 }),
     );
     const after = mergeServerArticle(
       before,
-      articleFixture(
-        [translationFixture('vi', { revision: 2 }), translationFixture('en', { revision: 1 })],
-        { viRevision: 3 },
-      ),
+      articleFixture([translationFixture('vi', { revision: 2 })], { viRevision: 6 }),
       'vi',
     );
-    expect(after.vi.seenViRevision).toBe(3);
-    expect(after.en.seenViRevision).toBe(2);
+    expect(heldViRevision(after)).toBe(6);
   });
 });

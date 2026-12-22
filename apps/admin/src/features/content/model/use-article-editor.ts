@@ -25,7 +25,7 @@ import {
   type TranslationValues,
 } from './editor-values';
 import { createBodyFlush } from './body-flush';
-import { isTabDirty, mergeServerArticle, tabStatesOf } from './tab-states';
+import { heldViRevision, isTabDirty, mergeServerArticle, tabStatesOf } from './tab-states';
 import { useLeaveGuard } from './use-leave-guard';
 import { usePublication } from './use-publication';
 
@@ -139,7 +139,7 @@ export function useArticleEditor(article: Article | null) {
         locale,
         values,
         baseRevision: tabs[locale].revision,
-        seenViRevision: tabs[locale].seenViRevision,
+        seenViRevision: heldViRevision(tabs),
       });
       if (article === null) await afterCreate(saved);
       else afterSave(saved, values);

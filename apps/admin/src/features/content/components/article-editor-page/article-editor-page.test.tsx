@@ -132,7 +132,7 @@ describe('ArticleEditorPage', () => {
     expect(await screen.findByRole('tab', { name: /^fr · Nháp/ })).toBeInTheDocument();
   });
 
-  it('sends the Vietnamese revision a tab was loaded with, and none from the Vietnamese tab', async () => {
+  it('sends the Vietnamese revision the editor holds, never the one a save answered with, and none from the Vietnamese tab', async () => {
     const sent: unknown[] = [];
     const loaded = articleFixture(SAVED.translations, { viRevision: 4 });
     serveArticle(loaded);
@@ -158,11 +158,12 @@ describe('ArticleEditorPage', () => {
     await waitFor(() => expect(sent).toHaveLength(1));
     expect(sent[0]).toMatchObject({ baseRevision: 1, seenViRevision: 4 });
 
-    // The tab started over from the answer, which carried viRevision 5.
+    // The tab started over from the answer (viRevision 5), but the Vietnamese text this editor
+    // holds is still revision 4: the label must not clear for text the translator never saw.
     await user.type(screen.getByLabelText(field('title')), '?');
     await user.click(save());
     await waitFor(() => expect(sent).toHaveLength(2));
-    expect(sent[1]).toMatchObject({ baseRevision: 2, seenViRevision: 5 });
+    expect(sent[1]).toMatchObject({ baseRevision: 2, seenViRevision: 4 });
 
     await user.click(tab('vi'));
     await user.type(await screen.findByLabelText(field('title')), '!');

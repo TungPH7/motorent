@@ -9,8 +9,9 @@ export interface TabState {
   /** The revision the typing started from; null for a tab nobody has saved. */
   revision: number | null;
   /**
-   * The article's `viRevision` when this tab's form was last loaded or reset; a save sends it so
-   * the label only goes for the Vietnamese text the writer had in front of them.
+   * The article's `viRevision` when this tab was loaded. Only the Vietnamese tab's value is read
+   * (see `heldViRevision`): it is the Vietnamese text this editor holds, so it moves only when that
+   * tab is loaded, saved, reloaded or restored. The other tabs just keep their initial value.
    */
   seenViRevision: number;
   /** Null for a tab nobody has saved. */
@@ -34,6 +35,15 @@ function tabStateOf(article: Article | null, locale: SiteLocale): TabState {
   };
 }
 
+/**
+ * The `viRevision` of the Vietnamese text this editor holds: what a save of another language
+ * sends, so the label only goes for Vietnamese text the writer had in front of them. A save, reload,
+ * restore, publish, take-down or dismissal of another tab never raises it.
+ */
+export function heldViRevision(states: TabStates): number {
+  return states.vi.seenViRevision;
+}
+
 export function tabStatesOf(article: Article | null): TabStates {
   return {
     vi: tabStateOf(article, 'vi'),
@@ -46,7 +56,8 @@ export function tabStatesOf(article: Article | null): TabStates {
 }
 
 /**
- * The article as the server now has it. The tab just saved (or reloaded) starts over from it; the
+ * The article as the server now has it. The tab just saved (or reloaded) starts over from it, except
+ * for the Vietnamese revision held (see `heldViRevision`); the
  * other tabs keep what they were read at, so their typing is still checked against their own
  * revision, and only their state chip and label follow the server.
  */
@@ -60,7 +71,12 @@ export function mergeServerArticle(
   for (const other of ARTICLE_TAB_ORDER) {
     merged[other] =
       other === locale
-        ? fresh[other]
+        ? {
+            ...fresh[other],
+            // Only the Vietnamese tab's own save, reload or restore renews the Vietnamese revision.
+            seenViRevision:
+              locale === 'vi' ? fresh[other].seenViRevision : states[other].seenViRevision,
+          }
         : {
             ...states[other],
             status: fresh[other].status,
