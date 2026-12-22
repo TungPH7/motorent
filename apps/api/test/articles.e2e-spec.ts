@@ -12,7 +12,11 @@ import { PREVIEW_TOKEN_TTL_MS, SITE_PAGES } from '@motorent/contracts/articles';
 import { PrismaService } from '../src/database/prisma.service';
 import { createTestApp, csrf, loginAgent } from './support/http';
 import { verifyPreviewToken } from '../src/modules/articles/preview-token';
-import { isSlugViolation, isUniqueViolation } from '../src/common/errors/http-errors';
+import {
+  isArticleTargetViolation,
+  isSlugViolation,
+  isUniqueViolation,
+} from '../src/common/errors/http-errors';
 import { seedUser } from './support/seed-user';
 
 /** The site address with a trailing slash, which the preview link drops. */
@@ -494,6 +498,9 @@ describe('Articles (e2e)', () => {
     const older = (await create(owner, 'en', { title: 'Older' }).expect(201)).body as Article;
     const newer = (await create(owner, 'ko', { title: 'Newer' }).expect(201)).body as Article;
     await save(owner, older.id, 'vi', null, { title: 'Cũ nhất' }).expect(200);
+    const model = await modelRow('List By Kind');
+    const described = (await createFor(owner, { kind: 'MODEL', modelId: model.id }).expect(201))
+      .body as Article;
     const res = await writer.get('/api/v1/articles').query({ kind: 'GUIDE' }).expect(200);
     const data = (res.body as { data: ArticleListItem[] }).data;
     expect(data[0]?.id).toBe(older.id);
@@ -503,6 +510,8 @@ describe('Articles (e2e)', () => {
     const all = await writer.get('/api/v1/articles').expect(200);
     const everything = (all.body as { data: ArticleListItem[] }).data;
     expect(everything.length).toBeGreaterThan(data.length);
+    expect(everything.find((entry) => entry.id === described.id)?.target.kind).toBe('MODEL');
+    expect(data.some((entry) => entry.id === described.id)).toBe(false);
     expect(data.every((entry) => entry.target.kind === 'GUIDE')).toBe(true);
     expect(everything.map((entry) => entry.id)).toEqual(
       expect.arrayContaining(data.map((entry) => entry.id)),
@@ -902,6 +911,42 @@ describe('Articles (e2e)', () => {
     expect(isSlugViolation(second)).toBe(false);
     // Anything whose constraint cannot be read is not a slug violation.
     expect(isSlugViolation(new Error('slug'))).toBe(false);
+  });
+
+  it('tells a model index violation from any other unique violation', async () => {
+    const model = await modelRow('Target Violation');
+    const article = await prisma.article.create({
+      data: { kind: 'MODEL', modelId: model.id, createdById: ownerId },
+    });
+    const caught = (run: Promise<unknown>): Promise<unknown> =>
+      run.then(
+        () => {
+          throw new Error('expected a unique violation');
+        },
+        (error: unknown) => error,
+      );
+    const byModel = await caught(
+      prisma.article.create({ data: { kind: 'MODEL', modelId: model.id, createdById: ownerId } }),
+    );
+    expect(isUniqueViolation(byModel)).toBe(true);
+    expect(isArticleTargetViolation(byModel)).toBe(true);
+    expect(isSlugViolation(byModel)).toBe(false);
+
+    const version = {
+      articleId: article.id,
+      locale: 'en',
+      number: 1,
+      title: 'T',
+      slug: '',
+      description: 'D',
+      body: {},
+      publishedById: ownerId,
+    };
+    await prisma.articleVersion.create({ data: version });
+    const second = await caught(prisma.articleVersion.create({ data: version }));
+    expect(isUniqueViolation(second)).toBe(true);
+    expect(isArticleTargetViolation(second)).toBe(false);
+    expect(isArticleTargetViolation(new Error('model_id'))).toBe(false);
   });
 
   it('lists the shop values', async () => {

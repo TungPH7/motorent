@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { EMPTY_ARTICLE_BODY, articleBodySchema } from './article-body.js';
 import {
   ARTICLE_SLUG_MAX,
+  type ArticleTarget,
   PREVIEW_TOKEN_TTL_MS,
   ARTICLE_KIND_RULES,
   PUBLISH_PROBLEM_CODES,
@@ -92,10 +93,14 @@ describe('saveTranslationRequestSchema seenViRevision', () => {
   });
 });
 
+const GUIDE: ArticleTarget = { kind: 'GUIDE' };
+const ABOUT: ArticleTarget = { kind: 'PAGE', page: 'ABOUT' };
+const FAQ: ArticleTarget = { kind: 'PAGE', page: 'FAQ' };
+
 describe('publishProblems', () => {
   it('names the four things an empty draft lacks', () => {
     expect(
-      publishProblems({ title: '', slug: '', description: ' ', body: EMPTY_ARTICLE_BODY }),
+      publishProblems({ title: '', slug: '', description: ' ', body: EMPTY_ARTICLE_BODY }, GUIDE),
     ).toEqual([
       { field: 'title', code: 'REQUIRED' },
       { field: 'slug', code: 'REQUIRED' },
@@ -105,9 +110,9 @@ describe('publishProblems', () => {
   });
 
   it('finds nothing wrong with a complete draft', () => {
-    expect(publishProblems({ title: 'T', slug: 't', description: 'D', body: fullBody })).toEqual(
-      [],
-    );
+    expect(
+      publishProblems({ title: 'T', slug: 't', description: 'D', body: fullBody }, GUIDE),
+    ).toEqual([]);
   });
 
   it('asks for the alt of an image', () => {
@@ -115,9 +120,38 @@ describe('publishProblems', () => {
       type: 'doc',
       content: [{ type: 'image', attrs: { photoId: 'p1', alt: '  ', caption: '' } }],
     });
-    expect(publishProblems({ title: 'T', slug: 't', description: 'D', body })).toEqual([
+    expect(publishProblems({ title: 'T', slug: 't', description: 'D', body }, GUIDE)).toEqual([
       { field: 'body', code: 'ALT_REQUIRED' },
     ]);
+  });
+
+  it('asks a page for a title but not a slug', () => {
+    expect(
+      publishProblems({ title: '', slug: '', description: 'D', body: fullBody }, ABOUT),
+    ).toEqual([{ field: 'title', code: 'REQUIRED' }]);
+  });
+
+  it('asks a model description for neither a title nor a slug', () => {
+    expect(
+      publishProblems(
+        { title: '', slug: '', description: 'D', body: fullBody },
+        { kind: 'MODEL', modelId: 'm1' },
+      ),
+    ).toEqual([]);
+  });
+
+  it('asks the FAQ for a question, a level 2 heading at the top', () => {
+    const draft = { title: 'FAQ', slug: '', description: 'D', body: fullBody };
+    expect(publishProblems(draft, FAQ)).toEqual([{ field: 'body', code: 'QUESTION_REQUIRED' }]);
+    const asked = articleBodySchema.parse({
+      type: 'doc',
+      content: [
+        { type: 'heading', attrs: { level: 2 }, content: [{ type: 'text', text: 'Why?' }] },
+        { type: 'paragraph', content: [{ type: 'text', text: 'Because.' }] },
+      ],
+    });
+    expect(publishProblems({ ...draft, body: asked }, FAQ)).toEqual([]);
+    expect(publishProblems(draft, ABOUT)).toEqual([]);
   });
 });
 
@@ -128,11 +162,12 @@ describe('PREVIEW_TOKEN_TTL_MS', () => {
 });
 
 describe('publish problem codes', () => {
-  it('lists the five codes A2 translates', () => {
+  it('lists the six codes A2 translates', () => {
     expect(Object.values(PUBLISH_PROBLEM_CODES).sort()).toEqual([
       'ALT_REQUIRED',
       'INVALID',
       'PHOTO_MISSING',
+      'QUESTION_REQUIRED',
       'REQUIRED',
       'SHOP_VALUE_MISSING',
     ]);

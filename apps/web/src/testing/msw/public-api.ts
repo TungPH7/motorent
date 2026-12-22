@@ -60,6 +60,8 @@ export function articleEntryFixture(
     id: 'art1',
     kind: 'GUIDE',
     locale: 'en',
+    page: null,
+    modelSlug: null,
     slug: 'riding-in-da-nang',
     title: 'Riding in Da Nang',
     description: 'What to know before you ride.',

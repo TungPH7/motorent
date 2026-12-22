@@ -179,6 +179,11 @@ export function bodyHasContent(body: ArticleBody): boolean {
   return found;
 }
 
+/** True when the body has a level 2 heading at the top: a question of the FAQ page. */
+export function bodyHasQuestion(body: ArticleBody): boolean {
+  return body.content.some((block) => block.type === 'heading' && block.attrs.level === 2);
+}
+
 /** The photos the body shows, once each, in reading order. */
 export function bodyPhotoIds(body: ArticleBody): string[] {
   const ids = new Set<string>();

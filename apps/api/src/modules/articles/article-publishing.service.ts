@@ -12,6 +12,7 @@ import {
   type ArticleBody,
 } from '@motorent/contracts/article-body';
 import {
+  ARTICLE_KIND_RULES,
   PREVIEW_TOKEN_TTL_MS,
   PUBLISH_PROBLEM_CODES,
   publishProblems,
@@ -27,7 +28,7 @@ import { isSlugViolation, notFound } from '../../common/errors/http-errors';
 import { PrismaService } from '../../database/prisma.service';
 import { Prisma } from '../../generated/prisma/client';
 import { AuditService } from '../audit/audit.service';
-import { articleChanged, articleSlugTaken } from './articles.rules';
+import { articleChanged, articleSlugTaken, toTarget } from './articles.rules';
 import { ArticlesService, lockArticle } from './articles.service';
 import { parseStoredBody } from './stored-body';
 import { signPreviewToken } from './preview-token';
@@ -72,15 +73,19 @@ export class ArticlePublishingService {
         const body = parseStoredBody(tab.body);
         if (!body)
           throw notPublishable([{ field: 'body', message: PUBLISH_PROBLEM_CODES.INVALID }]);
+        const target = toTarget({ id: articleId, ...article });
+        // A page or a model description has no slug: its version keeps '' and the tab no live slug.
         const slug = tab.slug ?? '';
-        const problems: Problem[] = publishProblems({
-          title: tab.title,
-          slug,
-          description: tab.description,
-          body,
-        }).map((problem) => ({ field: problem.field, message: problem.code }));
+        const problems: Problem[] = publishProblems(
+          { title: tab.title, slug, description: tab.description, body },
+          target,
+        ).map((problem) => ({ field: problem.field, message: problem.code }));
         problems.push(...(await this.bodyProblems(tx, articleId, body)));
-        if (slug !== '' && (await slugOnWebElsewhere(tx, article.kind, articleId, locale, slug))) {
+        if (
+          target.kind === 'GUIDE' &&
+          slug !== '' &&
+          (await slugOnWebElsewhere(tx, article.kind, articleId, locale, slug))
+        ) {
           problems.push({ field: 'slug', message: ERROR_CODES.CONFLICT_SLUG_TAKEN });
         }
         if (problems.length > 0) throw notPublishable(problems);
@@ -106,7 +111,7 @@ export class ArticlePublishingService {
           where: { id: tab.id },
           data: {
             publishedVersionId: version.id,
-            publishedSlug: slug,
+            publishedSlug: slug === '' ? null : slug,
             publishedRevision: tab.revision,
           },
         });
@@ -221,18 +226,19 @@ export class ArticlePublishingService {
   async preview(articleId: string, locale: SiteLocale): Promise<PreviewResponse> {
     const tab = await this.prisma.articleTranslation.findUnique({
       where: { articleId_locale: { articleId, locale } },
-      select: { title: true, slug: true },
+      select: { kind: true, title: true, slug: true },
     });
     if (!tab) throw notFound('No such tab.');
+    const rules = ARTICLE_KIND_RULES[tab.kind];
     const missing: Problem[] = [];
-    if (tab.title.trim() === '')
+    if (rules.title && tab.title.trim() === '')
       missing.push({ field: 'title', message: PUBLISH_PROBLEM_CODES.REQUIRED });
-    if (tab.slug === null || tab.slug === '')
+    if (rules.slug && (tab.slug === null || tab.slug === ''))
       missing.push({ field: 'slug', message: PUBLISH_PROBLEM_CODES.REQUIRED });
     if (missing.length > 0) {
       throw new UnprocessableEntityException({
         code: ERROR_CODES.VALIDATION_FAILED,
-        message: 'A preview needs a title and a slug.',
+        message: 'This draft lacks what a preview needs.',
         errors: missing,
       });
     }

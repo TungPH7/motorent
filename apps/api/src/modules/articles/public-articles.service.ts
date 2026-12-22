@@ -1,7 +1,11 @@
 import { Injectable, InternalServerErrorException, Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { bodyPhotoIds, bodyShopValueRefs } from '@motorent/contracts/article-body';
-import { articleLocaleSchema, type ArticleKind } from '@motorent/contracts/articles';
+import {
+  articleLocaleSchema,
+  sitePageSchema,
+  type ArticleKind,
+} from '@motorent/contracts/articles';
 import { ERROR_CODES } from '@motorent/contracts/errors';
 import { entityIdSchema } from '@motorent/contracts/ids';
 import type { SiteLocale } from '@motorent/contracts/locales';
@@ -9,6 +13,7 @@ import type { PublicArticle, PublicArticleEntry } from '@motorent/contracts/publ
 import { shopValueId, type ShopValue } from '@motorent/contracts/shop-values';
 import { Clock } from '../../common/clock/clock';
 import { notFound } from '../../common/errors/http-errors';
+import { LISTED_MODEL } from '../../common/listed-model';
 import { PrismaService } from '../../database/prisma.service';
 import type { Prisma } from '../../generated/prisma/client';
 import { StorageService } from '../storage/storage.service';
@@ -16,9 +21,25 @@ import { parseStoredBody } from './stored-body';
 import { verifyPreviewToken } from './preview-token';
 import { ShopValuesService } from './shop-values.service';
 
+/** What an entry reads of its article: the page it fills, and the slug of the model it describes. */
+const ARTICLE_ENTRY_SELECT = {
+  page: true,
+  bikeModel: { select: { slug: true } },
+} satisfies Prisma.ArticleSelect;
+
+/**
+ * What may be on the web: every guide and page, and a model description only while its model is
+ * listed on the site, by the same condition as `/public/bike-models`.
+ */
+const ON_THE_WEB = {
+  publishedVersionId: { not: null },
+  OR: [{ kind: { not: 'MODEL' } }, { article: { bikeModel: LISTED_MODEL } }],
+} satisfies Prisma.ArticleTranslationWhereInput;
+
 /** A tab with the version that is on the web for it. */
 const LIVE_TAB_INCLUDE = {
   publishedVersion: true,
+  article: { select: ARTICLE_ENTRY_SELECT },
 } satisfies Prisma.ArticleTranslationInclude;
 
 type LiveTab = Prisma.ArticleTranslationGetPayload<{ include: typeof LIVE_TAB_INCLUDE }>;
@@ -37,6 +58,7 @@ const LISTED_TAB_SELECT = {
   kind: true,
   locale: true,
   publishedSlug: true,
+  article: { select: ARTICLE_ENTRY_SELECT },
   publishedVersion: {
     select: { id: true, slug: true, title: true, description: true, publishedAt: true },
   },
@@ -65,9 +87,9 @@ export class PublicArticlesService {
   /** One entry per tab on the web, from the version on the web, read in a single query. */
   async list(kind: ArticleKind | undefined): Promise<{ data: PublicArticleEntry[] }> {
     const rows = await this.prisma.articleTranslation.findMany({
-      where: { publishedVersionId: { not: null }, ...(kind === undefined ? {} : { kind }) },
+      where: { ...ON_THE_WEB, ...(kind === undefined ? {} : { kind }) },
       select: LISTED_TAB_SELECT,
-      orderBy: [{ kind: 'asc' }, { locale: 'asc' }, { publishedSlug: 'asc' }],
+      orderBy: [{ kind: 'asc' }, { locale: 'asc' }, { publishedSlug: 'asc' }, { articleId: 'asc' }],
     });
     const live = rows.filter(isListed);
     const taken = slugSet(live);
@@ -105,11 +127,18 @@ export class PublicArticlesService {
       where: { articleId_locale: { articleId: claims.articleId, locale: claims.locale } },
     });
     if (!draft) throw notFound('No such preview.');
-    const tabs = await this.liveTabsOfArticle(draft.articleId);
+    const [tabs, article] = await Promise.all([
+      this.liveTabsOfArticle(draft.articleId),
+      this.prisma.article.findUniqueOrThrow({
+        where: { id: draft.articleId },
+        select: ARTICLE_ENTRY_SELECT,
+      }),
+    ]);
     const entry: PublicArticleEntry = {
       id: draft.articleId,
       kind: draft.kind,
       locale: claims.locale,
+      ...entryTarget(article),
       slug: draft.slug ?? '',
       title: draft.title,
       description: draft.description,
@@ -123,7 +152,7 @@ export class PublicArticlesService {
   private liveTabsOfArticle(articleId: string): Promise<LiveRow[]> {
     return this.prisma.articleTranslation
       .findMany({
-        where: { articleId, publishedVersionId: { not: null } },
+        where: { ...ON_THE_WEB, articleId },
         include: LIVE_TAB_INCLUDE,
       })
       .then((rows) => rows.filter(isLive));
@@ -167,12 +196,13 @@ export class PublicArticlesService {
     const version = tab.publishedVersion;
     const takenHere = taken.get(groupKey(tab)) ?? new Set<string>();
     const former = (past.get(`${tab.articleId}:${tab.locale}`) ?? []).filter(
-      (slug) => slug !== version.slug && !takenHere.has(slug),
+      (slug) => slug !== '' && slug !== version.slug && !takenHere.has(slug),
     );
     return {
       id: tab.articleId,
       kind: tab.kind,
       locale: articleLocaleSchema.parse(tab.locale),
+      ...entryTarget(tab.article),
       slug: version.slug,
       title: version.title,
       description: version.description,
@@ -233,6 +263,17 @@ export class PublicArticlesService {
       preview,
     };
   }
+}
+
+/** The page and the model slug of an entry; each is null when the kind does not have it. */
+function entryTarget(article: {
+  page: string | null;
+  bikeModel: { slug: string } | null;
+}): Pick<PublicArticleEntry, 'page' | 'modelSlug'> {
+  return {
+    page: article.page === null ? null : sitePageSchema.parse(article.page),
+    modelSlug: article.bikeModel?.slug ?? null,
+  };
 }
 
 /** The slug of each tab of one article that is on the web, by language. */

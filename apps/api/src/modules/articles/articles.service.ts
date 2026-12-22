@@ -12,7 +12,11 @@ import {
 } from '@motorent/contracts/articles';
 import type { SiteLocale } from '@motorent/contracts/locales';
 import { isDeepStrictEqual } from 'node:util';
-import { isSlugViolation, isUniqueViolation, notFound } from '../../common/errors/http-errors';
+import {
+  isArticleTargetViolation,
+  isSlugViolation,
+  notFound,
+} from '../../common/errors/http-errors';
 import { PrismaService } from '../../database/prisma.service';
 import { Prisma } from '../../generated/prisma/client';
 import { AuditService } from '../audit/audit.service';
@@ -77,8 +81,7 @@ export class ArticlesService {
       });
     } catch (error) {
       if (isSlugViolation(error)) throw articleSlugTaken();
-      // A guide has no other unique index; for a page or model it is the one on `page` or `model_id`.
-      if (input.target.kind !== 'GUIDE' && isUniqueViolation(error)) throw articleExists();
+      if (isArticleTargetViolation(error)) throw articleExists();
       throw error;
     }
   }
@@ -276,12 +279,19 @@ export class ArticlesService {
 export async function lockArticle(
   tx: Prisma.TransactionClient,
   id: string,
-): Promise<{ kind: ArticleKind; viRevision: number } | null> {
-  const rows = await tx.$queryRaw<{ kind: ArticleKind; vi_revision: number }[]>(
-    Prisma.sql`SELECT kind, vi_revision FROM articles WHERE id = ${id} FOR UPDATE`,
-  );
+): Promise<{
+  kind: ArticleKind;
+  page: string | null;
+  modelId: string | null;
+  viRevision: number;
+} | null> {
+  const rows = await tx.$queryRaw<
+    { kind: ArticleKind; page: string | null; model_id: string | null; vi_revision: number }[]
+  >(Prisma.sql`SELECT kind, page, model_id, vi_revision FROM articles WHERE id = ${id} FOR UPDATE`);
   const row = rows[0];
-  return row ? { kind: row.kind, viRevision: row.vi_revision } : null;
+  return row
+    ? { kind: row.kind, page: row.page, modelId: row.model_id, viRevision: row.vi_revision }
+    : null;
 }
 
 /**

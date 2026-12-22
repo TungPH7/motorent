@@ -5,6 +5,7 @@ import {
   articleBodySchema,
   bodyHasBlankAlt,
   bodyHasContent,
+  bodyHasQuestion,
   bodyPhotoIds,
   bodyShopValueRefs,
   linkHrefSchema,
@@ -173,5 +174,25 @@ describe('listDepth', () => {
     expect(listDepth([para(text('x')) as never])).toBe(0);
     expect(listDepth([nested(3) as never])).toBe(3);
     expect(listDepth([{ type: 'callout', content: [nested(2) as never] }])).toBe(2);
+  });
+});
+
+describe('bodyHasQuestion', () => {
+  const heading = (level: number) => ({
+    type: 'heading',
+    attrs: { level },
+    content: [{ type: 'text', text: 'Why?' }],
+  });
+  it('is true for a level 2 heading at the top', () => {
+    expect(bodyHasQuestion(articleBodySchema.parse({ type: 'doc', content: [heading(2)] }))).toBe(
+      true,
+    );
+  });
+
+  it('is false for a level 3 heading or a body without headings', () => {
+    expect(bodyHasQuestion(articleBodySchema.parse({ type: 'doc', content: [heading(3)] }))).toBe(
+      false,
+    );
+    expect(bodyHasQuestion(EMPTY_ARTICLE_BODY)).toBe(false);
   });
 });
