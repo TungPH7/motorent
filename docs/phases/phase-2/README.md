@@ -8,7 +8,7 @@ Mỗi kế hoạch cho ra phần mềm chạy được. Kế hoạch sau chỉ v
 
 | #   | Kế hoạch                                                                                | Kết quả dùng được                                                                            | Trạng thái |
 | --- | --------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------- | ---------- |
-| 1   | [CMS lõi và cẩm nang trên A1](../../superpowers/plans/2026-12-21-phase-2-01-cms-loi.md) | Soạn, xem thử, đăng, phiên bản, nhãn bản dịch cũ; vai trò Người viết; cẩm nang trên A1       | Đang làm   |
+| 1   | [CMS lõi và cẩm nang trên A1](../../superpowers/plans/2026-12-21-phase-2-01-cms-loi.md) | Soạn, xem thử, đăng, phiên bản, nhãn bản dịch cũ; vai trò Người viết; cẩm nang trên A1       | Xong       |
 | 2   | Các trang nội dung                                                                      | Hỏi đáp, giới thiệu, liên hệ, điều khoản, mô tả dòng xe từ CMS; khối video, bản đồ, nút chat | Chưa làm   |
 | 3   | Agent viết bài                                                                          | Token riêng thu hồi được cho tài khoản Người viết; subagent viết 6 thứ tiếng                 | Chưa làm   |
 | 4   | Theme dịp lễ                                                                            | 4 theme tự bật/tắt theo ngày, cài trong A2, áp cho A1 và A2                                  | Chưa làm   |
@@ -20,9 +20,9 @@ Mỗi kế hoạch cho ra phần mềm chạy được. Kế hoạch sau chỉ v
 | Mã                         | Tính năng                 | Trạng thái |
 | -------------------------- | ------------------------- | ---------- |
 | [F2.01](F2.01-cms.md)      | CMS và vai trò Người viết | Xong       |
-| [F2.02](F2.02-cam-nang.md) | Cẩm nang trên A1          | Đang làm   |
+| [F2.02](F2.02-cam-nang.md) | Cẩm nang trên A1          | Xong       |
 
-Kế hoạch 1 chuyển sang "Xong" khi CI của PR qua Lighthouse và mục CI của F2.02 được đánh dấu.
+Kế hoạch 1 xong ngày 22/12/2026: CI của PR #8 qua, Lighthouse đủ 6 trang.
 
 Các tính năng của kế hoạch 2 đến 6 sẽ thêm vào bảng này khi kế hoạch của chúng được viết.
 
