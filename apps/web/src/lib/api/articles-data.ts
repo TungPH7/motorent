@@ -1,4 +1,5 @@
 import 'server-only';
+import type { SitePage } from '@motorent/contracts/articles';
 import {
   publicArticleEntrySchema,
   publicArticleSchema,
@@ -16,19 +17,19 @@ import { PREVIEW_COOKIE } from './preview-cookie';
 import { ApiNotFoundError, ApiUnavailableError, fetchPublic } from './public-api';
 import { FRESH_FOR_MS, RETRY_AFTER_MS } from './site-data';
 
-const guideListSchema = z.object({ data: z.array(publicArticleEntrySchema) });
+const articleListSchema = z.object({ data: z.array(publicArticleEntrySchema) });
 
 /** True once the api has answered the list at least once in this process. */
-let guideListRead = false;
+let articleListRead = false;
 
-const guideEntriesReader = new LastGoodReader<PublicArticleEntry[]>({
-  label: 'public guides',
+const articleEntriesReader = new LastGoodReader<PublicArticleEntry[]>({
+  label: 'public articles',
   fallback: [],
   freshForMs: FRESH_FOR_MS,
   retryAfterMs: RETRY_AFTER_MS,
   read: async () => {
-    const { data } = await fetchPublic('/articles?kind=GUIDE', guideListSchema);
-    guideListRead = true;
+    const { data } = await fetchPublic('/articles', articleListSchema);
+    articleListRead = true;
     return data;
   },
 });
@@ -40,20 +41,33 @@ const articleReader = new KeyedLastGoodReader<PublicArticle>({
   isGone: (error) => error instanceof ApiNotFoundError,
 });
 
-/** Every live tab of every guide, in every language: the api's latest, or the last good, or none. */
-export function getGuideEntries(): Promise<PublicArticleEntry[]> {
-  return guideEntriesReader.get();
+/**
+ * Every live tab of every article of every kind, in every language: the api's latest, or the last
+ * good, or none.
+ */
+export function getArticleEntries(): Promise<PublicArticleEntry[]> {
+  return articleEntriesReader.get();
 }
 
 /**
- * The list for the guide routes: the same as getGuideEntries, but throws (the error page) when the
- * api has never answered, since "no guides" would then be a lie that shows as a 404. The nav and the
- * sitemap use getGuideEntries and show nothing instead.
+ * The list for the routes of articles: the same as getArticleEntries, but throws (the error page)
+ * when the api has never answered, since "no articles" would then be a lie that shows as a 404. The
+ * nav and the sitemap use getArticleEntries and show nothing instead.
  */
-export async function getGuideEntriesOrThrow(): Promise<PublicArticleEntry[]> {
-  const entries = await getGuideEntries();
-  if (!guideListRead) throw new Error('Public guides unavailable and never read');
+export async function getArticleEntriesOrThrow(): Promise<PublicArticleEntry[]> {
+  const entries = await getArticleEntries();
+  if (!articleListRead) throw new Error('Public articles unavailable and never read');
   return entries;
+}
+
+/** Every live tab of every guide, in every language: the api's latest, or the last good, or none. */
+export async function getGuideEntries(): Promise<PublicArticleEntry[]> {
+  return (await getArticleEntries()).filter((entry) => entry.kind === 'GUIDE');
+}
+
+/** The same as getGuideEntries, but throws (the error page) when the api has never answered. */
+export async function getGuideEntriesOrThrow(): Promise<PublicArticleEntry[]> {
+  return (await getArticleEntriesOrThrow()).filter((entry) => entry.kind === 'GUIDE');
 }
 
 /** The guides published in a language, the most recently published first. */
@@ -75,7 +89,7 @@ const articleKey = (id: string, locale: Locale) => `${id}:${locale}`;
  */
 export async function getArticle(id: string, locale: Locale): Promise<PublicArticle> {
   // Keep only the articles the list still has, so memory does not grow with every odd slug.
-  const entries = await getGuideEntriesOrThrow();
+  const entries = await getArticleEntriesOrThrow();
   articleReader.retain(new Set(entries.map((entry) => articleKey(entry.id, entry.locale))));
   const article = await articleReader.get(articleKey(id, locale), () =>
     fetchPublic(`/articles/${encodeURIComponent(id)}/${locale}`, publicArticleSchema),
@@ -158,6 +172,13 @@ export async function getPreview(token: string): Promise<PublicArticle | null> {
 /** One read of the draft per request, shared by the page and its metadata. */
 const previewOfRequest = cache(getPreview);
 
+/** The draft of this request: in draft mode with a preview cookie the api accepts; else null. */
+async function draftOfRequest(): Promise<PublicArticle | null> {
+  if (!(await draftMode()).isEnabled) return null;
+  const token = (await cookies()).get(PREVIEW_COOKIE)?.value;
+  return token ? previewOfRequest(token) : null;
+}
+
 /**
  * loadGuide, except that in draft mode with a preview cookie whose draft is this very guide (the
  * same language and slug) the draft is shown, even for a slug that is not live yet and even when
@@ -167,10 +188,89 @@ export async function loadGuideOrPreview(
   locale: Locale,
   slug: string,
 ): Promise<LoadedGuide | null> {
-  if ((await draftMode()).isEnabled) {
-    const token = (await cookies()).get(PREVIEW_COOKIE)?.value;
-    const draft = token ? await previewOfRequest(token) : null;
-    if (draft && draft.locale === locale && draft.slug === slug) return { article: draft };
-  }
+  const draft = await draftOfRequest();
+  if (draft && draft.locale === locale && draft.slug === slug) return { article: draft };
   return loadGuide(locale, slug);
+}
+
+/** The entry of a site page in a language, or undefined when it is not published in it. */
+export function findPageEntry(
+  entries: readonly PublicArticleEntry[],
+  page: SitePage,
+  locale: Locale,
+): PublicArticleEntry | undefined {
+  return entries.find(
+    (entry) => entry.kind === 'PAGE' && entry.page === page && entry.locale === locale,
+  );
+}
+
+/** The privacy page has a minimal version of its own, so its failures are never an error page. */
+const PAGE_WITH_FALLBACK: SitePage = 'PRIVACY';
+
+/**
+ * A site page in a language: the live article, or null when the page is not published in that
+ * language or the api says it is no longer live. When the api has not answered it throws (the error
+ * page), except for the privacy page, which then gives null so the page shows its minimal text.
+ */
+export async function loadPage(page: SitePage, locale: Locale): Promise<PublicArticle | null> {
+  let entries: PublicArticleEntry[];
+  try {
+    entries = await getArticleEntriesOrThrow();
+  } catch (error) {
+    if (page === PAGE_WITH_FALLBACK) return null;
+    throw error;
+  }
+  const entry = findPageEntry(entries, page, locale);
+  if (!entry) return null;
+  try {
+    return await getArticle(entry.id, locale);
+  } catch (error) {
+    if (error instanceof ApiNotFoundError || page === PAGE_WITH_FALLBACK) return null;
+    throw error;
+  }
+}
+
+/** loadPage, except that in draft mode the draft of this very page and language is shown. */
+export async function loadPageOrPreview(
+  page: SitePage,
+  locale: Locale,
+): Promise<PublicArticle | null> {
+  const draft = await draftOfRequest();
+  if (draft && draft.page === page && draft.locale === locale) return draft;
+  return loadPage(page, locale);
+}
+
+const MODEL_DESCRIPTION_FAILED = 'Public api model description unavailable';
+
+/**
+ * The description of a bike model in a language, or null. It never throws: the bike page still has
+ * its sentence built from the specs, so a failing api is one warning (with no address or token).
+ * In draft mode the draft of this very model and language is shown.
+ */
+export async function loadModelDescription(
+  modelSlug: string,
+  locale: Locale,
+): Promise<PublicArticle | null> {
+  try {
+    const draft = await draftOfRequest();
+    if (
+      draft &&
+      draft.kind === 'MODEL' &&
+      draft.modelSlug === modelSlug &&
+      draft.locale === locale
+    ) {
+      return draft;
+    }
+    const entry = (await getArticleEntriesOrThrow()).find(
+      (candidate) =>
+        candidate.kind === 'MODEL' &&
+        candidate.modelSlug === modelSlug &&
+        candidate.locale === locale,
+    );
+    return entry ? await getArticle(entry.id, locale) : null;
+  } catch (error) {
+    if (error instanceof ApiNotFoundError) return null;
+    console.warn(MODEL_DESCRIPTION_FAILED);
+    return null;
+  }
 }
