@@ -66,3 +66,10 @@
 .publishBar:empty {
   display: none;
 }
+
+.unreadable {
+  padding: var(--space-12) var(--space-14);
+  border-radius: var(--radius-stage);
+  background: var(--color-warn-fill);
+  color: var(--color-on-warn);
+}

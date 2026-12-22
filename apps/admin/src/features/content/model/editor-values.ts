@@ -34,7 +34,8 @@ export const EMPTY_TRANSLATION: TranslationValues = {
 export function valuesOf(translation: ArticleTranslation | undefined): TranslationValues {
   if (translation === undefined) return EMPTY_TRANSLATION;
   const { title, slug, description, body } = translation;
-  return { title, slug, description, body };
+  // A body that no longer parses opens empty; the tab says so (`TabState.bodyUnreadable`).
+  return { title, slug, description, body: body ?? EMPTY_ARTICLE_BODY };
 }
 
 /** The dotted name of one field of one tab in the form (`en.title`). */

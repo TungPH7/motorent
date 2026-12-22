@@ -15,7 +15,15 @@ describe('tabStatesOf', () => {
       status: null,
       stale: false,
       live: null,
+      bodyUnreadable: false,
     });
+  });
+
+  it('marks a tab whose stored body no longer parses, and opens it empty', () => {
+    const states = tabStatesOf(articleFixture([translationFixture('vi', { body: null })]));
+    expect(states.vi.bodyUnreadable).toBe(true);
+    expect(states.vi.values.body).toEqual(EMPTY_TRANSLATION.body);
+    expect(states.en.bodyUnreadable).toBe(false);
   });
 });
 

@@ -151,6 +151,10 @@ export function listDepth(nodes: readonly ListDepthNode[], depth = 0): number {
   return deepest;
 }
 
+/**
+ * Only add to this schema; stored drafts and versions must keep parsing. Each release adds a body
+ * under testing/; never edit or delete one.
+ */
 export const articleBodySchema = z
   .object({ type: z.literal('doc'), content: z.array(blockSchema) })
   .superRefine((body, ctx) => {

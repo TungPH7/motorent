@@ -66,7 +66,8 @@ export const articleTranslationSchema = z.object({
   title: z.string(),
   slug: z.string(),
   description: z.string(),
-  body: articleBodySchema,
+  /** Null when the stored body no longer parses: A2 opens the tab empty and says so. */
+  body: articleBodySchema.nullable(),
   revision: z.number().int(),
   status: articleStatusSchema,
   /** The Vietnamese tab changed since this tab was last saved or dismissed. */

@@ -72,6 +72,11 @@ export function TranslationTab({
           </Button>
         </div>
       )}
+      {tab.bodyUnreadable && (
+        <p role="alert" className={styles.unreadable}>
+          {t('bodyUnreadable')}
+        </p>
+      )}
       <TextField
         label={t('fields.title')}
         autoComplete="off"

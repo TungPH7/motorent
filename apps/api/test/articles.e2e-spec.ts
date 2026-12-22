@@ -502,6 +502,45 @@ describe('Articles (e2e)', () => {
     expect(JSON.stringify(res.body)).not.toMatch(/zod|invalid_/i);
   });
 
+  it('opens and unpublishes an article whose stored body no longer parses', async () => {
+    const created = await ready({ title: 'Broken' });
+    await save(owner, created.id, 'en', null, {
+      title: 'English',
+      slug: 'broken-en',
+      description: 'About it',
+    }).expect(200);
+    await publish(owner, created.id, 'en', 1).expect(200);
+    await prisma.articleTranslation.updateMany({
+      where: { articleId: created.id, locale: 'en' },
+      data: { body: { type: 'doc', content: [{ type: 'codeBlock' }] } },
+    });
+
+    const opened = (await owner.get(`/api/v1/articles/${created.id}`).expect(200)).body as {
+      translations: { locale: string; body: unknown }[];
+    };
+    expect(opened.translations.find((t) => t.locale === 'en')?.body).toBeNull();
+    expect(opened.translations.find((t) => t.locale === 'vi')?.body).not.toBeNull();
+
+    const gone = (
+      await owner
+        .post(`/api/v1/articles/${created.id}/translations/en/unpublish`)
+        .set(csrf)
+        .expect(200)
+    ).body as Article;
+    expect(tab(gone, 'en')).toMatchObject({ status: 'DRAFT', live: null, body: null });
+
+    const fixed = (
+      await save(owner, created.id, 'en', 1, {
+        title: 'English',
+        slug: 'broken-en',
+        body: doc('Fixed'),
+      }).expect(200)
+    ).body as Article;
+    expect(tab(fixed, 'en')?.body).toEqual(doc('Fixed'));
+    const again = (await owner.get(`/api/v1/articles/${created.id}`).expect(200)).body as Article;
+    expect(tab(again, 'en')?.body).toEqual(doc('Fixed'));
+  });
+
   it('refuses to publish what is incomplete or stale', async () => {
     const lacking = await ready({ description: '', title: '' });
     const none = await publish(owner, lacking.id, 'vi', 1).expect(422);

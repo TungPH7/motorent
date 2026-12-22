@@ -485,6 +485,34 @@ describe('ArticleEditorPage', () => {
     expect(screen.getByText(translateVi('content.previewNeedsSave'))).toBeInTheDocument();
   });
 
+  it('starts an unreadable body empty and says so', async () => {
+    const unreadable = articleFixture([
+      translationFixture('vi', { title: 'Tiêu đề vi', slug: 'tieu-de-vi', revision: 3 }),
+      translationFixture('en', { title: 'Title en', slug: 'title-en', body: null }),
+    ]);
+    serveArticle(unreadable);
+    let sent: { body?: unknown } | undefined;
+    mswServer.use(
+      http.put(apiUrl('/articles/a1/translations/en'), async ({ request }) => {
+        sent = (await request.json()) as { body?: unknown };
+        return HttpResponse.json(unreadable);
+      }),
+    );
+    renderAt('/content/a1?tab=en');
+    const user = userEvent.setup();
+    const body = await screen.findByRole('textbox', { name: field('body') });
+    expect(screen.getByRole('alert')).toHaveTextContent(translateVi('content.bodyUnreadable'));
+    expect(preview()).toBeEnabled();
+    await user.click(body);
+    await user.keyboard('Hi');
+    await user.click(save());
+    await waitFor(() => expect(sent).toBeDefined());
+    expect(sent?.body).toEqual({
+      type: 'doc',
+      content: [{ type: 'paragraph', content: [{ type: 'text', text: 'Hi' }] }],
+    });
+  });
+
   describe('typing the body editor still holds', () => {
     /** The article loads with one image; PUTs are recorded. */
     function serveWithImage() {

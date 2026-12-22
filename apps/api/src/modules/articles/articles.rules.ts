@@ -1,5 +1,4 @@
-import { BadRequestException, ConflictException } from '@nestjs/common';
-import { articleBodySchema } from '@motorent/contracts/article-body';
+import { BadRequestException, ConflictException, Logger } from '@nestjs/common';
 import {
   type Article,
   type ArticleListItem,
@@ -9,6 +8,7 @@ import {
 } from '@motorent/contracts/articles';
 import { ERROR_CODES } from '@motorent/contracts/errors';
 import type { Prisma } from '../../generated/prisma/client';
+import { parseStoredBody } from './stored-body';
 
 /** A request deeper than this is no article body (the real ones nest about 25 levels). */
 export const ARTICLE_REQUEST_MAX_DEPTH = 64;
@@ -68,7 +68,13 @@ function byTabOrder(a: { locale: string }, b: { locale: string }): number {
   return tabIndex(a.locale) - tabIndex(b.locale);
 }
 
-function toTranslation(row: TranslationRow, viRevision: number): ArticleTranslation {
+const logger = new Logger('Articles');
+
+function toTranslation(
+  row: TranslationRow,
+  articleId: string,
+  viRevision: number,
+): ArticleTranslation {
   const live = row.publishedVersion
     ? {
         number: row.publishedVersion.number,
@@ -76,13 +82,17 @@ function toTranslation(row: TranslationRow, viRevision: number): ArticleTranslat
         publishedAt: row.publishedVersion.publishedAt.toISOString(),
       }
     : null;
+  const body = parseStoredBody(row.body);
+  if (body === null) {
+    // Ids only: the stored content is never written to the log.
+    logger.warn(`Stored body no longer parses: article ${articleId}, locale ${row.locale}`);
+  }
   return {
     locale: articleLocale(row.locale),
     title: row.title,
     slug: row.slug ?? '',
     description: row.description,
-    // Written only through the validated body schema; parsing again keeps the type honest.
-    body: articleBodySchema.parse(row.body),
+    body,
     revision: row.revision,
     status: translationStatus({
       live,
@@ -109,7 +119,7 @@ export function toArticle(row: ArticleRow, viRevision: number): Article {
     viRevision,
     translations: [...row.translations]
       .sort(byTabOrder)
-      .map((translation) => toTranslation(translation, viRevision)),
+      .map((translation) => toTranslation(translation, row.id, viRevision)),
     createdAt: row.createdAt.toISOString(),
   };
 }

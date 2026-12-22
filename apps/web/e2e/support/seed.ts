@@ -257,7 +257,7 @@ async function seedModelId(api: APIRequestContext): Promise<string> {
 
 async function guidePhotoId(api: APIRequestContext, article: Article): Promise<string> {
   for (const translation of article.translations) {
-    const [photoId] = bodyPhotoIds(translation.body);
+    const [photoId] = translation.body === null ? [] : bodyPhotoIds(translation.body);
     if (photoId) return photoId;
   }
   const fields = photoUploadFieldsSchema.parse({

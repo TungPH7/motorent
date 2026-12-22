@@ -220,6 +220,7 @@
     },
     "staleLabel": "Bản tiếng Việt đã thay đổi",
     "staleLink": "Xem bản tiếng Việt",
+    "bodyUnreadable": "Không đọc được thân bài đã lưu của tab này nên trình soạn để trống. Gõ lại thân bài rồi lưu nháp; thân bài cũ chỉ mất khi bạn lưu.",
     "saveDraft": "Lưu nháp",
     "saved": "Đã lưu nháp {language}.",
     "created": "Đã tạo bài.",
