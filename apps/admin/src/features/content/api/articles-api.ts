@@ -1,11 +1,12 @@
 import {
   articleListItemSchema,
   articleSchema,
+  articleTargetsSchema,
   articleVersionSchema,
   previewResponseSchema,
   type Article,
-  type ArticleKind,
   type ArticleListItem,
+  type ArticleTargets,
   type ArticleVersion,
   type CreateArticleRequest,
   type PreviewResponse,
@@ -25,8 +26,11 @@ const translationPath = (id: string, locale: SiteLocale) =>
   `${articlePath(id)}/translations/${locale}`;
 
 export const articlesApi = {
-  list: async (kind: ArticleKind): Promise<ArticleListItem[]> =>
-    (await apiFetch(`/articles?kind=${kind}`, { schema: articleListSchema })).data,
+  /** Every article, of every kind, newest change first. */
+  list: async (): Promise<ArticleListItem[]> =>
+    (await apiFetch('/articles', { schema: articleListSchema })).data,
+  targets: (): Promise<ArticleTargets> =>
+    apiFetch('/articles/targets', { schema: articleTargetsSchema }),
   /** The numbers from A2 an article can show, each with what it is now. */
   shopValues: async (): Promise<ShopValueChoice[]> =>
     (await apiFetch('/articles/shop-values', { schema: shopValuesSchema })).data,

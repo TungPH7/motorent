@@ -1,4 +1,4 @@
-import { EMPTY_CHAT_CHANNELS } from '@motorent/contracts/chat';
+import { DEFAULT_SECOND_APP, EMPTY_CHAT_CHANNELS } from '@motorent/contracts/chat';
 import type { SessionUser } from '@motorent/contracts/auth';
 import type { Customer, Driver } from '@motorent/contracts/customers';
 import type { ProblemDetails } from '@motorent/contracts/errors';
@@ -73,6 +73,7 @@ export const shopSettingsFixture: ShopSettings = {
   })),
   delivery: { freeDistanceMeters: 2_000, feePerKmVnd: 15_000 },
   chatChannels: EMPTY_CHAT_CHANNELS,
+  secondApps: DEFAULT_SECOND_APP,
   googleReviewUrl: '',
 };
 

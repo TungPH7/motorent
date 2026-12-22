@@ -1,4 +1,4 @@
-import type { Article } from '@motorent/contracts/articles';
+import type { Article, ArticleTarget } from '@motorent/contracts/articles';
 import { useTranslations } from 'use-intl';
 import { PageHeader } from '~/components/ui/page-header/page-header';
 import { BodyFlushContext } from '../../model/body-flush';
@@ -9,17 +9,34 @@ import styles from './article-editor-page.module.css';
 import { LeaveDialog } from './leave-dialog';
 import { LocaleTabs, localeTabId, localePanelId } from './locale-tabs';
 
-/** The loaded article (null: a new one) with its six tabs. */
-export function ArticleEditor({ article }: { article: Article | null }) {
+export interface ArticleEditorProps {
+  /** The loaded article; null for a new one. */
+  article: Article | null;
+  /** What the article is for; for a new one, what it will be created for. */
+  target: ArticleTarget;
+  /** The model a model description is about. */
+  modelName: string | null;
+}
+
+/** The article with its six tabs. */
+export function ArticleEditor({ article, target, modelName }: ArticleEditorProps) {
   const t = useTranslations('content');
-  const editor = useArticleEditor(article);
+  const editor = useArticleEditor(article, target);
   const { locale, tabs, dirtyLocales } = editor;
+  // The screen is named after what is written: a page, a model, or "new"/"edit" for a guide.
+  const heading = (() => {
+    switch (target.kind) {
+      case 'PAGE':
+        return t(`pages.${target.page}`);
+      case 'MODEL':
+        return modelName ?? '';
+      case 'GUIDE':
+        return editor.isNew ? t('createTitle') : t('editTitle');
+    }
+  })();
   return (
     <section className={styles.page}>
-      <PageHeader
-        title={editor.isNew ? t('createTitle') : t('editTitle')}
-        back={{ to: '/content', label: t('back') }}
-      />
+      <PageHeader title={heading} back={{ to: '/content', label: t('back') }} />
       <LocaleTabs active={locale} tabs={tabs} locked={editor.isNew} onSelect={editor.selectTab} />
       {editor.isNew && <p className={styles.hint}>{t('newTabsHint')}</p>}
       <div
@@ -36,6 +53,7 @@ export function ArticleEditor({ article }: { article: Article | null }) {
             locale={locale}
             tab={tabs[locale]}
             articleId={editor.articleId}
+            target={target}
             dirty={dirtyLocales.includes(locale)}
             isSaving={editor.isSaving}
             onSave={() => void editor.save()}

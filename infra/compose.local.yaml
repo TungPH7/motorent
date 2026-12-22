@@ -23,6 +23,10 @@ services:
       # about 45 times in 3 minutes over two browsers, and one minute over the limit blocks the
       # rest. 100 is the most env.validation.ts takes; production keeps 5.
       LOGIN_THROTTLE_LIMIT: '100'
+      # The same goes for every other request: two browsers share one address, and the admin suite
+      # can pass 100 requests in a minute. Over it, A2 waits out the 429s (up to a minute), and a
+      # page is still loading when the test gives up. Production keeps 100.
+      THROTTLE_LIMIT: '1000'
       # Photos go to S3Mock: the api reaches it on the internal network, the browser on 9090.
       S3_ENDPOINT: http://s3mock:9090
       S3_BROWSER_ENDPOINT: http://127.0.0.1:9090

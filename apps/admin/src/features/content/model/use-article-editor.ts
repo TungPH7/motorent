@@ -1,4 +1,4 @@
-import { ARTICLE_TAB_ORDER, type Article } from '@motorent/contracts/articles';
+import { ARTICLE_TAB_ORDER, type Article, type ArticleTarget } from '@motorent/contracts/articles';
 import { ERROR_CODES } from '@motorent/contracts/errors';
 import type { SiteLocale } from '@motorent/contracts/locales';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
@@ -12,7 +12,7 @@ import { formResolver } from '~/lib/forms/form-resolver';
 import { ApiError } from '~/lib/http/api-error';
 import { errorMessage } from '~/lib/http/error-message';
 import { articlesApi } from '../api/articles-api';
-import { articleListKey, EDITED_ARTICLE_KIND } from './articles-query';
+import { ARTICLE_TARGETS_KEY, articleListKey } from './articles-query';
 import {
   editorValuesOf,
   editorValuesSchema,
@@ -41,9 +41,9 @@ interface SaveInput {
 
 /**
  * ADM-CMS02: one form holds the typing of all six tabs, so switching tabs loses nothing. `article`
- * is null on /content/new, where the first save creates the article.
+ * is null on /content/new, where the first save creates the article for `newTarget`.
  */
-export function useArticleEditor(article: Article | null) {
+export function useArticleEditor(article: Article | null, newTarget: ArticleTarget) {
   const t = useDynamicTranslations();
   const toast = useToast();
   const navigate = useNavigate();
@@ -74,7 +74,11 @@ export function useArticleEditor(article: Article | null) {
   const saving = useMutation({
     mutationFn: ({ locale: target, values, baseRevision, seenViRevision }: SaveInput) =>
       article === null
-        ? articlesApi.create({ kind: EDITED_ARTICLE_KIND, locale: target, draft: values })
+        ? articlesApi.create({
+            target: newTarget,
+            locale: target,
+            draft: values,
+          })
         : articlesApi.saveTranslation(article.id, target, {
             baseRevision,
             ...(target === 'vi' ? {} : { seenViRevision }),
@@ -110,8 +114,22 @@ export function useArticleEditor(article: Article | null) {
   const afterCreate = async (created: Article) => {
     guard.allowNextMove();
     toast.show(t('content.created'), 'info');
-    await queryClient.invalidateQueries({ queryKey: articleListKey(EDITED_ARTICLE_KIND) });
+    await Promise.all([
+      queryClient.invalidateQueries({ queryKey: articleListKey() }),
+      queryClient.invalidateQueries({ queryKey: ARTICLE_TARGETS_KEY }),
+    ]);
     await navigate(`/content/${created.id}?tab=${locale}`, { replace: true });
+  };
+
+  /** Someone wrote the article for this page or model first: say so, and go to the list. */
+  const afterExists = async (error: unknown) => {
+    guard.allowNextMove();
+    toast.show(errorMessage(t, error), 'error');
+    await Promise.all([
+      queryClient.invalidateQueries({ queryKey: articleListKey() }),
+      queryClient.invalidateQueries({ queryKey: ARTICLE_TARGETS_KEY }),
+    ]);
+    await navigate('/content', { replace: true });
   };
 
   const afterSave = (saved: Article, sent: TranslationValues) => {
@@ -121,7 +139,7 @@ export function useArticleEditor(article: Article | null) {
       const stored = valuesOf(translationOf(saved, locale));
       form.reset(replaceTab(form.getValues(), locale, stored));
     }
-    void queryClient.invalidateQueries({ queryKey: articleListKey(EDITED_ARTICLE_KIND) });
+    void queryClient.invalidateQueries({ queryKey: articleListKey() });
     toast.show(t('content.saved', { language: t(`content.locales.${locale}`) }), 'info');
   };
 
@@ -145,7 +163,15 @@ export function useArticleEditor(article: Article | null) {
       else afterSave(saved, values);
       return saved;
     } catch (error) {
-      showFailure(locale, error);
+      if (
+        article === null &&
+        error instanceof ApiError &&
+        error.code === ERROR_CODES.CONFLICT_ARTICLE_EXISTS
+      ) {
+        await afterExists(error);
+      } else {
+        showFailure(locale, error);
+      }
       return null;
     }
   };

@@ -1,0 +1,62 @@
+.faq {
+  display: grid;
+  gap: var(--space-24);
+  max-inline-size: var(--size-article);
+}
+
+.items {
+  display: grid;
+  border-block-start: var(--border-width) solid var(--color-line);
+}
+
+.item {
+  border-block-end: var(--border-width) solid var(--color-line);
+}
+
+/* The summary is always one line of the same height whether open or shut, so opening one moves
+   only what is under it. */
+.summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-16);
+  min-block-size: var(--size-hit);
+  padding-block: var(--space-12);
+  cursor: pointer;
+  list-style: none;
+}
+
+.summary::-webkit-details-marker {
+  display: none;
+}
+
+.summary:focus-visible {
+  outline: var(--focus-width) solid var(--color-brand-text);
+  outline-offset: var(--focus-offset);
+}
+
+.question {
+  margin: 0;
+  font-size: var(--text-lg);
+  font-weight: var(--weight-bold);
+  line-height: var(--leading-heading);
+}
+
+/* A chevron drawn with two borders: it points down when shut and up when open. */
+.marker {
+  flex: none;
+  inline-size: var(--space-8);
+  block-size: var(--space-8);
+  margin-inline-end: var(--space-4);
+  border-inline-end: var(--border-strong) solid var(--color-muted);
+  border-block-end: var(--border-strong) solid var(--color-muted);
+  transform: translateY(calc(var(--space-2) * -1)) rotate(45deg);
+}
+
+.item[open] .marker {
+  transform: translateY(var(--space-2)) rotate(225deg);
+}
+
+.answer {
+  padding-block-end: var(--space-16);
+}

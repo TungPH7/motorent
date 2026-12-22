@@ -1,5 +1,5 @@
-import { CHAT_APPS } from '@motorent/contracts/chat';
-import { screen, waitFor } from '@testing-library/react';
+import { CHAT_APPS, DEFAULT_SECOND_APP, SECOND_APP_CHOICES } from '@motorent/contracts/chat';
+import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { HttpResponse, http } from 'msw';
 import { describe, expect, it } from 'vitest';
@@ -49,9 +49,32 @@ describe('ChatSettingsPage', () => {
             ? { app: name, handle: '84905123456', enabled: true }
             : { app: name, handle: '', enabled: false },
         ),
+        secondApps: DEFAULT_SECOND_APP,
         googleReviewUrl: 'https://g.page/r/fake/review',
       },
     ]);
+  });
+
+  it('saves the second app chosen for a language, listing every app but WhatsApp', async () => {
+    const sent: unknown[] = [];
+    serve((body) => {
+      sent.push(body);
+      return HttpResponse.json({ ...shopSettingsFixture, ...(body as object) });
+    });
+    renderWithProviders(<AppRoutes />, { route: '/settings/chat' });
+    const user = userEvent.setup();
+    const korean = await screen.findByLabelText(translateVi('content.locales.ko'));
+    expect(screen.getAllByRole('combobox')).toHaveLength(6);
+    expect(
+      within(korean)
+        .getAllByRole('option')
+        .map((option) => option.textContent),
+    ).toEqual(SECOND_APP_CHOICES.map((name) => app(name)));
+    expect(korean).toHaveValue('KAKAOTALK');
+    await user.selectOptions(korean, 'LINE');
+    await user.click(screen.getByRole('button', { name: translateVi('common.save') }));
+    expect(await screen.findByText(label('saved'))).toBeInTheDocument();
+    expect(sent).toMatchObject([{ secondApps: { ...DEFAULT_SECOND_APP, ko: 'LINE' } }]);
   });
 
   it("shows the api's refusal at the channel's own field", async () => {

@@ -9,15 +9,13 @@ import type {
 import { slugSchema } from '@motorent/contracts/slug';
 import { Clock } from '../../common/clock/clock';
 import { notFound } from '../../common/errors/http-errors';
+import { LISTED_MODEL } from '../../common/listed-model';
 import { rentalSegments, SCHEDULED_RENTAL_INCLUDE } from '../../common/schedule/find-conflicts';
 import { PrismaService } from '../../database/prisma.service';
 import type { Prisma } from '../../generated/prisma/client';
 import { ExchangeRatesService } from '../exchange-rates/exchange-rates.service';
 import { SettingsService } from '../settings/settings.service';
 import { StorageService } from '../storage/storage.service';
-
-/** A model on the site: in use, with at least one bike in use. */
-const LISTED_MODEL = { isActive: true, vehicles: { some: { isActive: true } } } as const;
 
 type ModelRow = Prisma.BikeModelGetPayload<{
   include: { vehicles: { select: { id: true; technicalStatus: true } } };
@@ -59,6 +57,7 @@ export class PublicSiteService {
       openingHours: settings.openingHours,
       delivery: settings.delivery,
       chatChannels,
+      secondApps: settings.secondApps,
       wechatQrUrl: qr ? this.storage.publicUrl(qr.storageKey) : null,
       rates,
     };

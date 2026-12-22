@@ -22,6 +22,9 @@ export default defineConfig({
     setupFiles: ['./src/testing/setup.ts'],
     include: ['src/**/*.test.{ts,tsx}'],
     css: false,
+    // Cold imports of next-intl take over the default 5 s when every workspace tests in parallel.
+    testTimeout: 15_000,
+    hookTimeout: 15_000,
     clearMocks: true,
     restoreMocks: true,
     // next-intl ships ESM that imports next/navigation: inline it so the mocks apply.

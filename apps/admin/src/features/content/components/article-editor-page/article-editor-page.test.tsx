@@ -9,9 +9,13 @@ import userEvent from '@testing-library/user-event';
 import { HttpResponse, http } from 'msw';
 import { Route, Routes } from 'react-router';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { articleFixture, translationFixture } from '~/testing/article-fixtures';
+import {
+  articleFixture,
+  articleTargetsFixture,
+  translationFixture,
+} from '~/testing/article-fixtures';
 import { LocationProbe } from '~/testing/location-probe';
-import { apiUrl, photoFixture, problem } from '~/testing/msw/handlers';
+import { apiUrl, ownerUser, photoFixture, problem, signedInAs } from '~/testing/msw/handlers';
 import { mswServer } from '~/testing/msw/server';
 import { renderWithProviders } from '~/testing/render-with-providers';
 import { translateVi } from '~/testing/translate-vi';
@@ -70,7 +74,7 @@ describe('ArticleEditorPage', () => {
 
     await waitFor(() => expect(location()).toHaveTextContent('/content/a1?tab=vi'));
     expect(sent).toEqual({
-      kind: 'GUIDE',
+      target: { kind: 'GUIDE' },
       locale: 'vi',
       draft: {
         title: 'Thuê xe máy',
@@ -485,6 +489,34 @@ describe('ArticleEditorPage', () => {
     expect(screen.getByText(translateVi('content.previewNeedsSave'))).toBeInTheDocument();
   });
 
+  it('starts an unreadable body empty and says so', async () => {
+    const unreadable = articleFixture([
+      translationFixture('vi', { title: 'Tiêu đề vi', slug: 'tieu-de-vi', revision: 3 }),
+      translationFixture('en', { title: 'Title en', slug: 'title-en', body: null }),
+    ]);
+    serveArticle(unreadable);
+    let sent: { body?: unknown } | undefined;
+    mswServer.use(
+      http.put(apiUrl('/articles/a1/translations/en'), async ({ request }) => {
+        sent = (await request.json()) as { body?: unknown };
+        return HttpResponse.json(unreadable);
+      }),
+    );
+    renderAt('/content/a1?tab=en');
+    const user = userEvent.setup();
+    const body = await screen.findByRole('textbox', { name: field('body') });
+    expect(screen.getByRole('alert')).toHaveTextContent(translateVi('content.bodyUnreadable'));
+    expect(preview()).toBeEnabled();
+    await user.click(body);
+    await user.keyboard('Hi');
+    await user.click(save());
+    await waitFor(() => expect(sent).toBeDefined());
+    expect(sent?.body).toEqual({
+      type: 'doc',
+      content: [{ type: 'paragraph', content: [{ type: 'text', text: 'Hi' }] }],
+    });
+  });
+
   describe('typing the body editor still holds', () => {
     /** The article loads with one image; PUTs are recorded. */
     function serveWithImage() {
@@ -588,5 +620,147 @@ describe('ArticleEditorPage', () => {
       fireEvent.click(screen.getByRole('link', { name: translateVi('content.back') }));
       expect(await screen.findByRole('dialog')).toBeInTheDocument();
     });
+  });
+});
+
+describe('ArticleEditorPage by target', () => {
+  const serveTargets = () =>
+    mswServer.use(
+      http.get(apiUrl('/articles/targets'), () =>
+        HttpResponse.json(
+          articleTargetsFixture({
+            models: [{ modelId: 'm1', name: 'Honda Lead', retired: false, articleId: null }],
+          }),
+        ),
+      ),
+    );
+
+  it('hides slug and title for a model description', async () => {
+    serveTargets();
+    renderAt('/content/new?model=m1');
+    expect(await screen.findByLabelText(field('description'))).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Honda Lead' })).toBeInTheDocument();
+    expect(screen.queryByLabelText(field('title'))).toBeNull();
+    expect(screen.queryByLabelText(field('slug'))).toBeNull();
+  });
+
+  it('sends an empty title and slug for a model description', async () => {
+    let sent: unknown;
+    serveTargets();
+    mswServer.use(
+      http.post(apiUrl('/articles'), async ({ request }) => {
+        sent = await request.json();
+        return HttpResponse.json(articleFixture([translationFixture('vi')]), { status: 201 });
+      }),
+      http.get(apiUrl('/articles/a1'), () => HttpResponse.json(articleFixture([]))),
+    );
+    renderAt('/content/new?model=m1');
+    const user = userEvent.setup();
+    await user.type(await screen.findByLabelText(field('description')), 'Xe tay ga');
+    await user.click(save());
+    await waitFor(() => expect(sent).toBeDefined());
+    expect(sent).toMatchObject({
+      target: { kind: 'MODEL', modelId: 'm1' },
+      draft: { title: '', slug: '', description: 'Xe tay ga' },
+    });
+  });
+
+  it('names the editor after the page', async () => {
+    renderAt('/content/new?page=FAQ');
+    expect(
+      await screen.findByRole('heading', { name: translateVi('content.pages.FAQ') }),
+    ).toBeInTheDocument();
+    expect(screen.getByLabelText(field('title'))).toBeInTheDocument();
+    expect(screen.queryByLabelText(field('slug'))).toBeNull();
+    expect(screen.getByText(translateVi('content.faqHint'))).toBeInTheDocument();
+  });
+
+  it('names the editor of a saved description after its model', async () => {
+    serveArticle(
+      articleFixture([translationFixture('vi', { title: '', slug: '' })], {
+        target: { kind: 'MODEL', modelId: 'm1' },
+        modelName: 'Honda Lead',
+      }),
+    );
+    renderAt('/content/a1');
+    expect(await screen.findByRole('heading', { name: 'Honda Lead' })).toBeInTheDocument();
+    expect(screen.queryByLabelText(field('slug'))).toBeNull();
+  });
+
+  it('creates a page with its target', async () => {
+    let sent: unknown;
+    mswServer.use(
+      http.post(apiUrl('/articles'), async ({ request }) => {
+        sent = await request.json();
+        return HttpResponse.json(
+          articleFixture([translationFixture('vi')], { target: { kind: 'PAGE', page: 'TERMS' } }),
+          { status: 201 },
+        );
+      }),
+      http.get(apiUrl('/articles/a1'), () =>
+        HttpResponse.json(
+          articleFixture([translationFixture('vi')], { target: { kind: 'PAGE', page: 'TERMS' } }),
+        ),
+      ),
+    );
+    renderAt('/content/new?page=TERMS');
+    const user = userEvent.setup();
+    await user.type(await screen.findByLabelText(field('title')), 'Điều khoản');
+    await user.type(screen.getByLabelText(field('description')), 'Mô tả');
+    await user.click(save());
+    await waitFor(() => expect(location()).toHaveTextContent('/content/a1?tab=vi'));
+    expect(sent).toEqual({
+      target: { kind: 'PAGE', page: 'TERMS' },
+      locale: 'vi',
+      draft: { title: 'Điều khoản', slug: '', description: 'Mô tả', body: EMPTY_ARTICLE_BODY },
+    });
+  });
+
+  it('sends the second writer back to the list', async () => {
+    mswServer.use(http.post(apiUrl('/articles'), () => problem(409, 'CONFLICT_ARTICLE_EXISTS')));
+    renderAt('/content/new?page=TERMS');
+    const user = userEvent.setup();
+    await user.type(await screen.findByLabelText(field('title')), 'Điều khoản');
+    await user.click(save());
+    expect(await screen.findByText(translateVi('errors.CONFLICT_ARTICLE_EXISTS'))).toBeVisible();
+    await waitFor(() => expect(location()).toHaveTextContent('/content'));
+    expect(screen.getByText('list page')).toBeInTheDocument();
+  });
+
+  it('shows the not-found screen for a target it cannot read', async () => {
+    renderAt('/content/new?page=HOME');
+    expect(await screen.findByText(translateVi('notFound.title'))).toBeInTheDocument();
+    expect(screen.queryByLabelText(field('title'))).toBeNull();
+  });
+
+  it('shows the not-found screen for a model that is not in the list', async () => {
+    serveTargets();
+    renderAt('/content/new?model=ghost');
+    expect(await screen.findByText(translateVi('notFound.title'))).toBeInTheDocument();
+    expect(screen.queryByLabelText(field('description'))).toBeNull();
+  });
+
+  it('translates a FAQ without questions', async () => {
+    const faq = articleFixture(
+      [translationFixture('vi', { title: 'Hỏi đáp', slug: '', revision: 3 })],
+      { target: { kind: 'PAGE', page: 'FAQ' } },
+    );
+    mswServer.use(
+      signedInAs(ownerUser),
+      http.post(apiUrl('/articles/a1/translations/vi/publish'), () =>
+        problem(422, 'ARTICLE_NOT_PUBLISHABLE', {
+          errors: [{ field: 'body', message: 'QUESTION_REQUIRED' }],
+        }),
+      ),
+    );
+    serveArticle(faq);
+    renderAt('/content/a1?tab=vi');
+    const user = userEvent.setup();
+    await user.click(
+      await screen.findByRole('button', { name: translateVi('content.publish.publish') }),
+    );
+    expect(
+      await screen.findByText(translateVi('content.problems.body.QUESTION_REQUIRED')),
+    ).toBeInTheDocument();
   });
 });

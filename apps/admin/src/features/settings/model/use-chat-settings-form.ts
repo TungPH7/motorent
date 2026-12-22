@@ -17,13 +17,17 @@ import { SHOP_SETTINGS_QUERY_KEY } from '~/lib/settings/settings-query';
 
 export type ChatSettingsForm = UseFormReturn<ChatSettingsInput, unknown, UpdateChatSettingsRequest>;
 
-/** ADM-SET05: every chat app and the review link, saved together (PUT /settings/chat). */
+/** ADM-SET05: every chat app, each language's second app and the review link, saved together (PUT /settings/chat). */
 export function useChatSettingsForm(settings: ShopSettings) {
   const t = useDynamicTranslations();
   const toast = useToast();
   const queryClient = useQueryClient();
   const values = useMemo<ChatSettingsInput>(
-    () => ({ chatChannels: settings.chatChannels, googleReviewUrl: settings.googleReviewUrl }),
+    () => ({
+      chatChannels: settings.chatChannels,
+      secondApps: settings.secondApps,
+      googleReviewUrl: settings.googleReviewUrl,
+    }),
     [settings],
   );
   const form: ChatSettingsForm = useForm({

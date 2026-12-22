@@ -69,3 +69,19 @@ test('the sitemap lists every language of the seed models', async ({ request }) 
   expect(sitemap).toMatch(new RegExp(`/vi/bikes/${SEED_MODELS.evo.slug}</loc>`));
   expect(sitemap).toContain('hreflang="zh-Hans"');
 });
+
+test('the FAQ page has FAQPage structured data', async ({ page }) => {
+  await page.goto('/en/faq');
+  const structured = await page
+    .locator('script[type="application/ld+json"]')
+    .evaluateAll((scripts) =>
+      scripts.map((script) => JSON.parse(script.textContent ?? '') as unknown),
+    );
+  expect(JSON.stringify(structured)).toContain('"@type":"FAQPage"');
+});
+
+test('the sitemap lists a page only in its languages', async ({ request }) => {
+  const sitemap = await (await request.get('/sitemap.xml')).text();
+  expect(sitemap).toMatch(/\/en\/faq<\/loc>/);
+  expect(sitemap).not.toContain('/en/about');
+});

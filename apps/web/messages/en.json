@@ -8,7 +8,14 @@
     "mainLabel": "Main",
     "bikes": "Bikes",
     "prices": "Prices",
-    "privacy": "Privacy",
+    "home": "Home",
+    "pages": {
+      "ABOUT": "About",
+      "CONTACT": "Contact",
+      "FAQ": "FAQ",
+      "TERMS": "Terms",
+      "PRIVACY": "Privacy"
+    },
     "guides": "Travel guide"
   },
   "preview": {
@@ -123,6 +130,7 @@
     "deposit": "Deposit",
     "depositNone": "None",
     "specsHeading": "Specs",
+    "aboutHeading": "About this bike",
     "specs": {
       "engine": "Engine",
       "motor": "Motor",
@@ -170,5 +178,14 @@
     "contactHeading": "Questions",
     "contact": "To ask about your information, write or call us:",
     "updated": "Last updated: {date}"
+  },
+  "pages": {
+    "terms": {
+      "signedNote": "The contract you sign at the shop is the bilingual Vietnamese–English version."
+    },
+    "contact": {
+      "openMap": "Open in Google Maps",
+      "chatHeading": "Chat with us"
+    }
   }
 }

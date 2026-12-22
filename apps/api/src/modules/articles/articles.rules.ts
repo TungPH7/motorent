@@ -1,20 +1,24 @@
-import { BadRequestException, ConflictException } from '@nestjs/common';
-import { articleBodySchema } from '@motorent/contracts/article-body';
+import { BadRequestException, ConflictException, Logger } from '@nestjs/common';
 import {
   type Article,
   type ArticleListItem,
   type ArticleStatus,
+  type ArticleTarget,
   type ArticleTranslation,
   ARTICLE_TAB_ORDER,
+  SITE_PAGES,
+  type SitePage,
 } from '@motorent/contracts/articles';
 import { ERROR_CODES } from '@motorent/contracts/errors';
 import type { Prisma } from '../../generated/prisma/client';
+import { parseStoredBody } from './stored-body';
 
 /** A request deeper than this is no article body (the real ones nest about 25 levels). */
 export const ARTICLE_REQUEST_MAX_DEPTH = 64;
 
 /** What the api loads for one article: the tabs with their live version and last editor. */
 export const ARTICLE_INCLUDE = {
+  bikeModel: { select: { name: true } },
   translations: {
     include: {
       publishedVersion: { select: { number: true, slug: true, publishedAt: true } },
@@ -26,6 +30,7 @@ export const ARTICLE_INCLUDE = {
 export type ArticleRow = Prisma.ArticleGetPayload<{ include: typeof ARTICLE_INCLUDE }>;
 /** What the article list needs of each tab: everything it maps, and no body. */
 export const ARTICLE_LIST_INCLUDE = {
+  bikeModel: { select: { name: true } },
   translations: {
     select: {
       locale: true,
@@ -68,7 +73,13 @@ function byTabOrder(a: { locale: string }, b: { locale: string }): number {
   return tabIndex(a.locale) - tabIndex(b.locale);
 }
 
-function toTranslation(row: TranslationRow, viRevision: number): ArticleTranslation {
+const logger = new Logger('Articles');
+
+function toTranslation(
+  row: TranslationRow,
+  articleId: string,
+  viRevision: number,
+): ArticleTranslation {
   const live = row.publishedVersion
     ? {
         number: row.publishedVersion.number,
@@ -76,13 +87,17 @@ function toTranslation(row: TranslationRow, viRevision: number): ArticleTranslat
         publishedAt: row.publishedVersion.publishedAt.toISOString(),
       }
     : null;
+  const body = parseStoredBody(row.body);
+  if (body === null) {
+    // Ids only: the stored content is never written to the log.
+    logger.warn(`Stored body no longer parses: article ${articleId}, locale ${row.locale}`);
+  }
   return {
     locale: articleLocale(row.locale),
     title: row.title,
     slug: row.slug ?? '',
     description: row.description,
-    // Written only through the validated body schema; parsing again keeps the type honest.
-    body: articleBodySchema.parse(row.body),
+    body,
     revision: row.revision,
     status: translationStatus({
       live,
@@ -102,14 +117,36 @@ function articleLocale(value: string): ArticleTranslation['locale'] {
   return known;
 }
 
+/** The target the row's kind, page and model id stand for; the CHECK on the table keeps them in step. */
+export function toTarget(row: {
+  id: string;
+  kind: string;
+  page: string | null;
+  modelId: string | null;
+}): ArticleTarget {
+  if (row.kind === 'PAGE' && row.page !== null) {
+    return { kind: 'PAGE', page: sitePage(row.page) };
+  }
+  if (row.kind === 'MODEL' && row.modelId !== null) return { kind: 'MODEL', modelId: row.modelId };
+  if (row.kind === 'GUIDE') return { kind: 'GUIDE' };
+  throw new Error(`Article ${row.id} has no target for its kind`);
+}
+
+function sitePage(value: string): SitePage {
+  const known = SITE_PAGES.find((page) => page === value);
+  if (known === undefined) throw new Error(`Unknown site page ${value}`);
+  return known;
+}
+
 export function toArticle(row: ArticleRow, viRevision: number): Article {
   return {
     id: row.id,
-    kind: row.kind,
+    target: toTarget(row),
+    modelName: row.bikeModel?.name ?? null,
     viRevision,
     translations: [...row.translations]
       .sort(byTabOrder)
-      .map((translation) => toTranslation(translation, viRevision)),
+      .map((translation) => toTranslation(translation, row.id, viRevision)),
     createdAt: row.createdAt.toISOString(),
   };
 }
@@ -120,7 +157,8 @@ export function toListItem(row: ArticleListRow): ArticleListItem {
   const edited = [row.updatedAt, ...translations.map((t) => t.updatedAt)];
   return {
     id: row.id,
-    kind: row.kind,
+    target: toTarget(row),
+    modelName: row.bikeModel?.name ?? null,
     title: first?.title ?? '',
     tabs: translations.map((t) => ({
       locale: articleLocale(t.locale),
@@ -169,6 +207,22 @@ export function articleSlugTaken(): ConflictException {
     code: ERROR_CODES.CONFLICT_SLUG_TAKEN,
     message: 'Another article has this slug in this language.',
     errors: [{ field: 'slug', message: ERROR_CODES.CONFLICT_SLUG_TAKEN }],
+  });
+}
+
+/** The page or the bike model already has its article. */
+export function articleExists(): ConflictException {
+  return new ConflictException({
+    code: ERROR_CODES.CONFLICT_ARTICLE_EXISTS,
+    message: 'This page or bike model already has an article.',
+  });
+}
+
+/** A page or a model description has no address of its own, so a slug is refused. */
+export function slugNotAllowed(): BadRequestException {
+  return new BadRequestException({
+    code: ERROR_CODES.VALIDATION_FAILED,
+    errors: [{ field: 'slug', message: 'articleSlugNotAllowed' }],
   });
 }
 

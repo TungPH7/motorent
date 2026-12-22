@@ -1,15 +1,22 @@
 import { Injectable } from '@nestjs/common';
 import { bodyPhotoIds } from '@motorent/contracts/article-body';
-import type {
-  Article,
-  ArticleKind,
-  ArticleListItem,
+import {
+  ARTICLE_KIND_RULES,
+  SITE_PAGES,
+  type Article,
+  type ArticleKind,
+  type ArticleListItem,
+  type ArticleTargets,
   CreateArticleRequest,
   SaveTranslationRequest,
 } from '@motorent/contracts/articles';
 import type { SiteLocale } from '@motorent/contracts/locales';
 import { isDeepStrictEqual } from 'node:util';
-import { isSlugViolation, notFound } from '../../common/errors/http-errors';
+import {
+  isArticleTargetViolation,
+  isSlugViolation,
+  notFound,
+} from '../../common/errors/http-errors';
 import { PrismaService } from '../../database/prisma.service';
 import { Prisma } from '../../generated/prisma/client';
 import { AuditService } from '../audit/audit.service';
@@ -17,9 +24,11 @@ import {
   ARTICLE_INCLUDE,
   ARTICLE_LIST_INCLUDE,
   articleChanged,
+  articleExists,
   articleSlugTaken,
   foreignPhoto,
   seenAfterSave,
+  slugNotAllowed,
   toArticle,
   toListItem,
 } from './articles.rules';
@@ -40,8 +49,21 @@ export class ArticlesService {
   async create(actorId: string, input: CreateArticleRequest): Promise<Article> {
     try {
       return await this.prisma.$transaction(async (tx) => {
+        const { target } = input;
+        if (target.kind === 'MODEL') {
+          const model = await tx.bikeModel.findUnique({
+            where: { id: target.modelId },
+            select: { id: true },
+          });
+          if (!model) throw notFound('No such bike model.');
+        }
         const row = await tx.article.create({
-          data: { kind: input.kind, createdById: actorId },
+          data: {
+            kind: target.kind,
+            page: target.kind === 'PAGE' ? target.page : null,
+            modelId: target.kind === 'MODEL' ? target.modelId : null,
+            createdById: actorId,
+          },
           select: { id: true },
         });
         await this.audit.record(tx, {
@@ -50,7 +72,7 @@ export class ArticlesService {
           entityType: 'Article',
           entityId: row.id,
           before: null,
-          after: { id: row.id, kind: input.kind, locale: input.locale },
+          after: { id: row.id, target, locale: input.locale },
         });
         return this.saveDraftIn(tx, actorId, row.id, input.locale, {
           ...input.draft,
@@ -59,8 +81,36 @@ export class ArticlesService {
       });
     } catch (error) {
       if (isSlugViolation(error)) throw articleSlugTaken();
+      if (isArticleTargetViolation(error)) throw articleExists();
       throw error;
     }
+  }
+
+  /** Every page and every model that can have an article, with the article it has, if any. */
+  async targets(): Promise<ArticleTargets> {
+    const [pages, models] = await Promise.all([
+      this.prisma.article.findMany({
+        where: { page: { not: null } },
+        select: { id: true, page: true },
+      }),
+      this.prisma.bikeModel.findMany({
+        where: { OR: [{ isActive: true }, { article: { isNot: null } }] },
+        select: { id: true, name: true, isActive: true, article: { select: { id: true } } },
+        orderBy: { name: 'asc' },
+      }),
+    ]);
+    return {
+      pages: SITE_PAGES.map((page) => ({
+        page,
+        articleId: pages.find((row) => row.page === page)?.id ?? null,
+      })),
+      models: models.map((model) => ({
+        modelId: model.id,
+        name: model.name,
+        retired: !model.isActive,
+        articleId: model.article?.id ?? null,
+      })),
+    };
   }
 
   async list(kind: ArticleKind | undefined): Promise<ArticleListItem[]> {
@@ -115,6 +165,7 @@ export class ArticlesService {
     });
     if ((current?.revision ?? null) !== input.baseRevision) throw articleChanged();
 
+    if (!ARTICLE_KIND_RULES[article.kind].slug && input.slug !== '') throw slugNotAllowed();
     await this.assertPhotosBelong(tx, articleId, input);
     await assertSlugFree(tx, article.kind, articleId, locale, input.slug);
 
@@ -228,12 +279,19 @@ export class ArticlesService {
 export async function lockArticle(
   tx: Prisma.TransactionClient,
   id: string,
-): Promise<{ kind: ArticleKind; viRevision: number } | null> {
-  const rows = await tx.$queryRaw<{ kind: ArticleKind; vi_revision: number }[]>(
-    Prisma.sql`SELECT kind, vi_revision FROM articles WHERE id = ${id} FOR UPDATE`,
-  );
+): Promise<{
+  kind: ArticleKind;
+  page: string | null;
+  modelId: string | null;
+  viRevision: number;
+} | null> {
+  const rows = await tx.$queryRaw<
+    { kind: ArticleKind; page: string | null; model_id: string | null; vi_revision: number }[]
+  >(Prisma.sql`SELECT kind, page, model_id, vi_revision FROM articles WHERE id = ${id} FOR UPDATE`);
   const row = rows[0];
-  return row ? { kind: row.kind, viRevision: row.vi_revision } : null;
+  return row
+    ? { kind: row.kind, page: row.page, modelId: row.model_id, viRevision: row.vi_revision }
+    : null;
 }
 
 /**

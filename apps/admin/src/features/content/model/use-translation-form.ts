@@ -1,4 +1,8 @@
-import { ARTICLE_DESCRIPTION_MAX } from '@motorent/contracts/articles';
+import {
+  ARTICLE_DESCRIPTION_MAX,
+  ARTICLE_KIND_RULES,
+  type ArticleTarget,
+} from '@motorent/contracts/articles';
 import type { SiteLocale } from '@motorent/contracts/locales';
 import { useContext, useEffect, type ChangeEvent } from 'react';
 import { useWatch, type UseFormRegisterReturn } from 'react-hook-form';
@@ -28,6 +32,8 @@ export interface TranslationFormArgs {
   tab: TabState;
   /** Null while the article has never been saved. */
   articleId: string | null;
+  /** What the article is for: it decides which fields the tab has. */
+  target: ArticleTarget;
   /** The tab has typing the server has not seen. */
   dirty: boolean;
   onPreviewFailure: (error: unknown) => void;
@@ -39,11 +45,15 @@ export function useTranslationForm({
   locale,
   tab,
   articleId,
+  target,
   dirty,
   onPreviewFailure,
 }: TranslationFormArgs) {
   const t = useDynamicTranslations();
   const { register, getValues, setValue, control, clearErrors } = form;
+  // A field a kind does not have stays in the form, empty, and is sent empty.
+  const { slug: showsSlug, title: showsTitle } = ARTICLE_KIND_RULES[target.kind];
+  const showsFaqHint = target.kind === 'PAGE' && target.page === 'FAQ';
   const errors = form.formState.errors[locale];
   const titleName = fieldName(locale, 'title');
   const slugName = fieldName(locale, 'slug');
@@ -57,10 +67,10 @@ export function useTranslationForm({
 
   // A tab starts with the address it can take from elsewhere (ko, zh and ja: the English one).
   useEffect(() => {
-    if (savedSlug !== '' || getValues(slugName) !== '') return;
+    if (!showsSlug || savedSlug !== '' || getValues(slugName) !== '') return;
     const suggested = slugFromTitle(getValues(titleName), locale, getValues('en.slug') || null);
     if (suggested !== '') setValue(slugName, suggested);
-  }, [getValues, setValue, locale, savedSlug, slugName, titleName]);
+  }, [getValues, setValue, locale, savedSlug, slugName, titleName, showsSlug]);
 
   const title = register(titleName);
   /**
@@ -68,7 +78,7 @@ export function useTranslationForm({
    * an address saved: that one is the page's web address.
    */
   const onTitleChange = (event: ChangeEvent<HTMLInputElement>) => {
-    if (savedSlug === '') {
+    if (showsSlug && savedSlug === '') {
       const slug = getValues(slugName);
       const before = slugFromTitle(getValues(titleName), locale, englishSlug());
       if (slug === '' || slug === before) {
@@ -91,6 +101,9 @@ export function useTranslationForm({
   const bodyError = errors?.body;
 
   return {
+    showsTitle,
+    showsSlug,
+    showsFaqHint,
     titleField: { ...title, onChange: onTitleChange },
     slugField: clearingOnChange(register(slugName), () => clearErrors(slugName)),
     descriptionField: clearingOnChange(register(descriptionName), () =>

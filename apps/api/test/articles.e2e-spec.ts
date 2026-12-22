@@ -1,13 +1,22 @@
 import { ConfigService } from '@nestjs/config';
 import type { NestExpressApplication } from '@nestjs/platform-express';
-import type { Article, ArticleListItem, ArticleVersion } from '@motorent/contracts/articles';
+import type {
+  Article,
+  ArticleListItem,
+  ArticleTargets,
+  ArticleVersion,
+} from '@motorent/contracts/articles';
 import type { ShopValueChoice } from '@motorent/contracts/shop-values';
 import { randomUUID } from 'node:crypto';
-import { PREVIEW_TOKEN_TTL_MS } from '@motorent/contracts/articles';
+import { PREVIEW_TOKEN_TTL_MS, SITE_PAGES } from '@motorent/contracts/articles';
 import { PrismaService } from '../src/database/prisma.service';
 import { createTestApp, csrf, loginAgent } from './support/http';
 import { verifyPreviewToken } from '../src/modules/articles/preview-token';
-import { isSlugViolation, isUniqueViolation } from '../src/common/errors/http-errors';
+import {
+  isArticleTargetViolation,
+  isSlugViolation,
+  isUniqueViolation,
+} from '../src/common/errors/http-errors';
 import { seedUser } from './support/seed-user';
 
 /** The site address with a trailing slash, which the preview link drops. */
@@ -48,7 +57,7 @@ describe('Articles (e2e)', () => {
     agent
       .post('/api/v1/articles')
       .set(csrf)
-      .send({ kind: 'GUIDE', locale, draft: draft(over) });
+      .send({ target: { kind: 'GUIDE' }, locale, draft: draft(over) });
 
   const save = (
     agent: Agent,
@@ -384,16 +393,114 @@ describe('Articles (e2e)', () => {
       .set(csrf)
       .set('Content-Type', 'application/json')
       .send(
-        `{"kind":"GUIDE","locale":"vi","draft":{"title":"","slug":"","description":"","body":{"type":"doc","content":[${node}]}}}`,
+        `{"target":{"kind":"GUIDE"},"locale":"vi","draft":{"title":"","slug":"","description":"","body":{"type":"doc","content":[${node}]}}}`,
       )
       .expect(400);
     expect((createRes.body as Problem).code).toBe('VALIDATION_FAILED');
+  });
+
+  const createFor = (agent: Agent, target: Record<string, unknown>, over = {}) =>
+    agent
+      .post('/api/v1/articles')
+      .set(csrf)
+      .send({ target, locale: 'vi', draft: draft({ title: '', ...over }) });
+
+  const modelRow = (name: string, isActive = true) =>
+    prisma.bikeModel.create({ data: modelData(name, isActive) });
+
+  it('creates one article per page and per model', async () => {
+    const first = await createFor(
+      owner,
+      { kind: 'PAGE', page: 'ABOUT' },
+      { title: 'About' },
+    ).expect(201);
+    expect((first.body as Article).target).toEqual({ kind: 'PAGE', page: 'ABOUT' });
+    expect((first.body as Article).modelName).toBeNull();
+    const again = await createFor(owner, { kind: 'PAGE', page: 'ABOUT' }).expect(409);
+    expect((again.body as Problem).code).toBe('CONFLICT_ARTICLE_EXISTS');
+
+    const model = await modelRow('Vision Target');
+    const made = await createFor(owner, { kind: 'MODEL', modelId: model.id }).expect(201);
+    expect((made.body as Article).target).toEqual({ kind: 'MODEL', modelId: model.id });
+    expect((made.body as Article).modelName).toBe('Vision Target');
+    const second = await createFor(owner, { kind: 'MODEL', modelId: model.id }).expect(409);
+    expect((second.body as Problem).code).toBe('CONFLICT_ARTICLE_EXISTS');
+    const missing = await createFor(owner, { kind: 'MODEL', modelId: 'no-such-model' }).expect(404);
+    expect((missing.body as Problem).code).toBe('NOT_FOUND');
+    const audit = await prisma.auditLog.findFirstOrThrow({
+      where: { action: 'ARTICLE_CREATED', entityId: (made.body as Article).id },
+    });
+    expect(audit.after).toMatchObject({ target: { kind: 'MODEL', modelId: model.id } });
+    const listed = (await owner.get('/api/v1/articles').expect(200)).body as {
+      data: ArticleListItem[];
+    };
+    expect(listed.data.find((item) => item.id === (made.body as Article).id)).toMatchObject({
+      target: { kind: 'MODEL', modelId: model.id },
+      modelName: 'Vision Target',
+      title: '',
+    });
+  });
+
+  it('refuses two articles for one page at once', async () => {
+    const results = await Promise.all([
+      createFor(owner, { kind: 'PAGE', page: 'FAQ' }, { title: 'One' }),
+      createFor(owner, { kind: 'PAGE', page: 'FAQ' }, { title: 'Two' }),
+    ]);
+    expect(results.map((res) => res.status).sort()).toEqual([201, 409]);
+    const refused = results.find((res) => res.status === 409);
+    expect((refused?.body as Problem).code).toBe('CONFLICT_ARTICLE_EXISTS');
+    expect(await prisma.article.count({ where: { page: 'FAQ' } })).toBe(1);
+  });
+
+  it('keeps pages and model descriptions without a slug', async () => {
+    const page = (
+      await createFor(owner, { kind: 'PAGE', page: 'CONTACT' }, { title: 'Contact' }).expect(201)
+    ).body as Article;
+    const refused = await save(owner, page.id, 'vi', 1, {
+      title: 'Contact',
+      slug: 'contact',
+    }).expect(400);
+    expect((refused.body as Problem).code).toBe('VALIDATION_FAILED');
+    expect(problems(refused)).toEqual(['slug:articleSlugNotAllowed']);
+    const kept = (await save(owner, page.id, 'vi', 1, { title: 'Contact 2', slug: '' }).expect(200))
+      .body as Article;
+    expect(tab(kept, 'vi')).toMatchObject({ slug: '', title: 'Contact 2' });
+    const stored = await prisma.articleTranslation.findFirstOrThrow({
+      where: { articleId: page.id },
+    });
+    expect(stored.slug).toBeNull();
+  });
+
+  it('lists the targets', async () => {
+    await createFor(owner, { kind: 'PAGE', page: 'PRIVACY' }, { title: 'Privacy' }).expect(201);
+    const live = await modelRow('Targets Live');
+    const retiredWith = await modelRow('Targets Retired With', false);
+    const retiredWithout = await modelRow('Targets Retired Without', false);
+    const made = (await createFor(owner, { kind: 'MODEL', modelId: retiredWith.id }).expect(201))
+      .body as Article;
+    const res = await writer.get('/api/v1/articles/targets').expect(200);
+    const targets = res.body as ArticleTargets;
+    expect(targets.pages.map((entry) => entry.page)).toEqual([...SITE_PAGES]);
+    expect(targets.pages.find((entry) => entry.page === 'PRIVACY')?.articleId).toEqual(
+      expect.any(String),
+    );
+    expect(targets.pages.find((entry) => entry.page === 'TERMS')?.articleId).toBeNull();
+    const byId = new Map(targets.models.map((entry) => [entry.modelId, entry]));
+    expect(byId.get(live.id)).toMatchObject({ retired: false, articleId: null });
+    expect(byId.get(retiredWith.id)).toMatchObject({ retired: true, articleId: made.id });
+    expect(byId.has(retiredWithout.id)).toBe(false);
+    const names = targets.models.map((entry) => entry.name);
+    expect(names).toEqual([...names].sort());
+    await staff.get('/api/v1/articles/targets').expect(403);
   });
 
   it('lists articles newest edit first, and by kind', async () => {
     const older = (await create(owner, 'en', { title: 'Older' }).expect(201)).body as Article;
     const newer = (await create(owner, 'ko', { title: 'Newer' }).expect(201)).body as Article;
     await save(owner, older.id, 'vi', null, { title: 'Cũ nhất' }).expect(200);
+    const model = await modelRow('List By Kind');
+    const described = (await createFor(owner, { kind: 'MODEL', modelId: model.id }).expect(201))
+      .body as Article;
     const res = await writer.get('/api/v1/articles').query({ kind: 'GUIDE' }).expect(200);
     const data = (res.body as { data: ArticleListItem[] }).data;
     expect(data[0]?.id).toBe(older.id);
@@ -401,7 +508,14 @@ describe('Articles (e2e)', () => {
     const item = data.find((entry) => entry.id === newer.id);
     expect(item).toMatchObject({ title: 'Newer', tabs: [{ locale: 'ko', status: 'DRAFT' }] });
     const all = await writer.get('/api/v1/articles').expect(200);
-    expect((all.body as { data: unknown[] }).data.length).toBe(data.length);
+    const everything = (all.body as { data: ArticleListItem[] }).data;
+    expect(everything.length).toBeGreaterThan(data.length);
+    expect(everything.find((entry) => entry.id === described.id)?.target.kind).toBe('MODEL');
+    expect(data.some((entry) => entry.id === described.id)).toBe(false);
+    expect(data.every((entry) => entry.target.kind === 'GUIDE')).toBe(true);
+    expect(everything.map((entry) => entry.id)).toEqual(
+      expect.arrayContaining(data.map((entry) => entry.id)),
+    );
     await writer.get('/api/v1/articles').query({ kind: 'NEWS' }).expect(400);
     await staff.get('/api/v1/articles').expect(403);
     await staff.get(`/api/v1/articles/${older.id}`).expect(403);
@@ -417,7 +531,7 @@ describe('Articles (e2e)', () => {
     await staff
       .post('/api/v1/articles')
       .set(csrf)
-      .send({ kind: 'GUIDE', locale: 'vi', draft: draft() })
+      .send({ target: { kind: 'GUIDE' }, locale: 'vi', draft: draft() })
       .expect(403);
   });
 
@@ -500,6 +614,45 @@ describe('Articles (e2e)', () => {
     expect((res.body as Problem).code).toBe('ARTICLE_NOT_PUBLISHABLE');
     expect(problems(res)).toEqual(['body:INVALID']);
     expect(JSON.stringify(res.body)).not.toMatch(/zod|invalid_/i);
+  });
+
+  it('opens and unpublishes an article whose stored body no longer parses', async () => {
+    const created = await ready({ title: 'Broken' });
+    await save(owner, created.id, 'en', null, {
+      title: 'English',
+      slug: 'broken-en',
+      description: 'About it',
+    }).expect(200);
+    await publish(owner, created.id, 'en', 1).expect(200);
+    await prisma.articleTranslation.updateMany({
+      where: { articleId: created.id, locale: 'en' },
+      data: { body: { type: 'doc', content: [{ type: 'codeBlock' }] } },
+    });
+
+    const opened = (await owner.get(`/api/v1/articles/${created.id}`).expect(200)).body as {
+      translations: { locale: string; body: unknown }[];
+    };
+    expect(opened.translations.find((t) => t.locale === 'en')?.body).toBeNull();
+    expect(opened.translations.find((t) => t.locale === 'vi')?.body).not.toBeNull();
+
+    const gone = (
+      await owner
+        .post(`/api/v1/articles/${created.id}/translations/en/unpublish`)
+        .set(csrf)
+        .expect(200)
+    ).body as Article;
+    expect(tab(gone, 'en')).toMatchObject({ status: 'DRAFT', live: null, body: null });
+
+    const fixed = (
+      await save(owner, created.id, 'en', 1, {
+        title: 'English',
+        slug: 'broken-en',
+        body: doc('Fixed'),
+      }).expect(200)
+    ).body as Article;
+    expect(tab(fixed, 'en')?.body).toEqual(doc('Fixed'));
+    const again = (await owner.get(`/api/v1/articles/${created.id}`).expect(200)).body as Article;
+    expect(tab(again, 'en')?.body).toEqual(doc('Fixed'));
   });
 
   it('refuses to publish what is incomplete or stale', async () => {
@@ -758,6 +911,42 @@ describe('Articles (e2e)', () => {
     expect(isSlugViolation(second)).toBe(false);
     // Anything whose constraint cannot be read is not a slug violation.
     expect(isSlugViolation(new Error('slug'))).toBe(false);
+  });
+
+  it('tells a model index violation from any other unique violation', async () => {
+    const model = await modelRow('Target Violation');
+    const article = await prisma.article.create({
+      data: { kind: 'MODEL', modelId: model.id, createdById: ownerId },
+    });
+    const caught = (run: Promise<unknown>): Promise<unknown> =>
+      run.then(
+        () => {
+          throw new Error('expected a unique violation');
+        },
+        (error: unknown) => error,
+      );
+    const byModel = await caught(
+      prisma.article.create({ data: { kind: 'MODEL', modelId: model.id, createdById: ownerId } }),
+    );
+    expect(isUniqueViolation(byModel)).toBe(true);
+    expect(isArticleTargetViolation(byModel)).toBe(true);
+    expect(isSlugViolation(byModel)).toBe(false);
+
+    const version = {
+      articleId: article.id,
+      locale: 'en',
+      number: 1,
+      title: 'T',
+      slug: '',
+      description: 'D',
+      body: {},
+      publishedById: ownerId,
+    };
+    await prisma.articleVersion.create({ data: version });
+    const second = await caught(prisma.articleVersion.create({ data: version }));
+    expect(isUniqueViolation(second)).toBe(true);
+    expect(isArticleTargetViolation(second)).toBe(false);
+    expect(isArticleTargetViolation(new Error('model_id'))).toBe(false);
   });
 
   it('lists the shop values', async () => {

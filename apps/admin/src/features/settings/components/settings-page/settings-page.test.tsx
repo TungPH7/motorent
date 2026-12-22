@@ -45,7 +45,7 @@ describe('SettingsPage', () => {
     // PUT /settings never carries the chat settings: they have their own route.
     expect(sent).toEqual([
       {
-        ...withoutKeys(shopSettingsFixture, 'chatChannels', 'googleReviewUrl'),
+        ...withoutKeys(shopSettingsFixture, 'chatChannels', 'secondApps', 'googleReviewUrl'),
         delivery: { freeDistanceMeters: 2_000, feePerKmVnd: 20_000 },
       },
     ]);

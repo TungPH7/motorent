@@ -108,6 +108,24 @@ describe('LanguagePicker', () => {
       expect(hrefs()).toEqual(['/en/guides', '/ko/', '/fr/', '/zh/', '/ja/', '/vi/guides']);
     });
 
+    it('links a site page only in the languages it is published in, and privacy in all', () => {
+      const aboutVi = articleEntryFixture({
+        kind: 'PAGE',
+        page: 'ABOUT',
+        locale: 'vi',
+        slug: '',
+        alternates: {},
+      });
+      pathname = '/about';
+      renderWithIntl(
+        <LanguageTargetsProvider targets={languageTargets([aboutVi], 'vi')}>
+          <LanguagePicker />
+        </LanguageTargetsProvider>,
+        { locale: 'vi' },
+      );
+      expect(hrefs()).toEqual(['/en/', '/ko/', '/fr/', '/zh/', '/ja/', '/vi/about']);
+    });
+
     it('leaves every other page at the same path', () => {
       renderOn('/bikes/honda-lead', 'en');
       expect(hrefs()).toEqual([

@@ -8,12 +8,7 @@ import { useToast } from '~/components/ui/toast/use-toast';
 import { useDynamicTranslations } from '~/i18n/use-dynamic-translations';
 import { ApiError } from '~/lib/http/api-error';
 import { articlesApi } from '../api/articles-api';
-import {
-  articleKey,
-  articleListKey,
-  articleVersionsPrefix,
-  EDITED_ARTICLE_KIND,
-} from './articles-query';
+import { articleKey, articleListKey, articleVersionsPrefix } from './articles-query';
 import { replaceTab, translationOf, valuesOf, type EditorValues } from './editor-values';
 import { fieldProblemsOf } from './publish-problems';
 import { isTabDirty, mergeServerArticle, mergeServerStatus, type TabStates } from './tab-states';
@@ -77,7 +72,7 @@ export function usePublication({
   /** The server's copy of the article goes to the cache; the list and versions read again. */
   const remember = (updated: Article) => {
     queryClient.setQueryData(articleKey(updated.id), updated);
-    void queryClient.invalidateQueries({ queryKey: articleListKey(EDITED_ARTICLE_KIND) });
+    void queryClient.invalidateQueries({ queryKey: articleListKey() });
     void queryClient.invalidateQueries({ queryKey: articleVersionsPrefix(updated.id) });
   };
 

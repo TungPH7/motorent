@@ -46,3 +46,15 @@ export function isSlugViolation(error: unknown): boolean {
   const fields = violatedFields(error);
   return fields.includes('slug') || fields.includes('published_slug');
 }
+
+/**
+ * A unique violation on the index of a page or of a bike model (one article each), and on nothing
+ * else. An error whose constraint cannot be read is not one.
+ */
+export function isArticleTargetViolation(error: unknown): boolean {
+  if (!isUniqueViolation(error) || !(error instanceof Prisma.PrismaClientKnownRequestError)) {
+    return false;
+  }
+  const fields = violatedFields(error);
+  return fields.includes('page') || fields.includes('model_id');
+}

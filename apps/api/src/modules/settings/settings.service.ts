@@ -1,5 +1,10 @@
 import { Injectable } from '@nestjs/common';
-import { CHAT_APPS, chatAppSchema, type ChatChannel } from '@motorent/contracts/chat';
+import {
+  CHAT_APPS,
+  chatAppSchema,
+  resolveSecondApps,
+  type ChatChannel,
+} from '@motorent/contracts/chat';
 import {
   openingHoursSchema,
   type ShopSettings,
@@ -41,6 +46,7 @@ export function toShopSettings(row: ShopSettingsRow): ShopSettings {
       feePerKmVnd: row.deliveryFeePerKmVnd,
     },
     chatChannels: toChatChannels(row.chatChannels),
+    secondApps: resolveSecondApps(row.secondApps),
     googleReviewUrl: row.googleReviewUrl,
   };
 }
@@ -93,6 +99,7 @@ export class SettingsService {
   updateChat(actorId: string, input: UpdateChatSettingsRequest): Promise<ShopSettings> {
     return this.save(actorId, {
       chatChannels: input.chatChannels,
+      secondApps: input.secondApps,
       googleReviewUrl: input.googleReviewUrl,
     });
   }

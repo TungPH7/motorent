@@ -156,6 +156,8 @@ model BikeModel {
   vehicles        Vehicle[]
   /// Rentals priced by this model, whatever bike they end on.
   pricedContracts Contract[]
+  /// The description article of this model, if one was started.
+  article         Article?
   createdAt       DateTime     @default(now()) @map("created_at")
   updatedAt       DateTime     @updatedAt @map("updated_at")
 
@@ -220,6 +222,8 @@ model ShopSettings {
   deliveryFeePerKmVnd Int      @map("delivery_fee_per_km_vnd")
   /// Every chat app with its handle and switch; null until the owner saves them.
   chatChannels        Json?    @map("chat_channels")
+  /// The second chat app per site language; null until the owner saves it (defaults apply).
+  secondApps          Json?    @map("second_apps")
   googleReviewUrl     String   @default("") @map("google_review_url")
   updatedAt           DateTime @updatedAt @map("updated_at")
 
@@ -774,12 +778,30 @@ model BackupRun {
 
 enum ArticleKind {
   GUIDE
+  PAGE
+  MODEL
+}
+
+/// The fixed pages of the site a CMS article can fill.
+enum SitePage {
+  ABOUT
+  CONTACT
+  FAQ
+  TERMS
+  PRIVACY
 }
 
 /// A content article (§6.5): one row per article, its text lives in the six translations.
+/// The table also carries the SQL CHECK `articles_target_check` (not expressible here): `page` is set
+/// exactly when `kind` is PAGE, and `modelId` exactly when `kind` is MODEL.
 model Article {
   id           String               @id @default(cuid())
   kind         ArticleKind
+  /// The site page this article fills (kind PAGE); one article per page.
+  page         SitePage?            @unique
+  /// The bike model this article describes (kind MODEL); one article per model.
+  modelId      String?              @unique @map("model_id")
+  bikeModel    BikeModel?           @relation(fields: [modelId], references: [id], onDelete: Restrict)
   /// Goes up each time the Vietnamese draft is saved with different content.
   viRevision   Int                  @default(0) @map("vi_revision")
   createdById  String               @map("created_by_id")

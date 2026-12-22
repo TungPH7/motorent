@@ -1,6 +1,8 @@
+import type { PublicArticle } from '@motorent/contracts/public-articles';
 import type { PublicBikeModel, Rates } from '@motorent/contracts/public-site';
 import Image from 'next/image';
 import { useTranslations } from 'next-intl';
+import type { ReactNode } from 'react';
 import type { Locale } from '~/config/i18n';
 import { ROUTES } from '~/config/routes';
 import { Link } from '~/i18n/navigation';
@@ -21,10 +23,21 @@ export interface BikeDetailPageProps {
   locale: Locale;
   rates: Rates | null;
   now: Date;
+  /** The model's published description (or its draft in preview), when the CMS has one. */
+  description: PublicArticle | null;
+  /** The description's body, drawn by the page (a feature does not import another): after the prices. */
+  descriptionBody: ReactNode;
 }
 
 /** One model: photos, today's status, the plans it is rented by, the deposit and its specs. */
-export function BikeDetailPage({ model, locale, rates, now }: BikeDetailPageProps) {
+export function BikeDetailPage({
+  model,
+  locale,
+  rates,
+  now,
+  description,
+  descriptionBody,
+}: BikeDetailPageProps) {
   const t = useTranslations('bikes');
   const status = availabilityView(model.availability, locale);
   const photos = modelPhotoPaths(model);
@@ -62,7 +75,9 @@ export function BikeDetailPage({ model, locale, rates, now }: BikeDetailPageProp
           ))}
         </ul>
       )}
-      <p className={page.lead}>{modelSummary(model, locale, t)}</p>
+      <p className={page.lead}>
+        {description ? description.description : modelSummary(model, locale, t)}
+      </p>
       <section aria-labelledby="bike-plans" className={styles.section}>
         <h2 id="bike-plans" className={page.heading}>
           {t('plansHeading')}
@@ -86,6 +101,14 @@ export function BikeDetailPage({ model, locale, rates, now }: BikeDetailPageProp
           </div>
         </dl>
       </section>
+      {description && (
+        <section aria-labelledby="bike-about" className={styles.section}>
+          <h2 id="bike-about" className={page.heading}>
+            {t('aboutHeading')}
+          </h2>
+          {descriptionBody}
+        </section>
+      )}
       {specs.length > 0 && (
         <section aria-labelledby="bike-specs" className={styles.section}>
           <h2 id="bike-specs" className={page.heading}>

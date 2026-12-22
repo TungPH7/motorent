@@ -56,3 +56,21 @@
     transform: translateY(calc(var(--space-2) * -1));
   }
 }
+
+.section {
+  display: grid;
+  gap: var(--space-12);
+}
+
+.sectionHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-12);
+}
+
+.sectionTitle {
+  font-size: var(--font-size-xl);
+  font-weight: var(--font-weight-semibold);
+}

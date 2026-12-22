@@ -11,7 +11,10 @@ import {
   createArticleRequestSchema,
   publishRequestSchema,
   saveTranslationRequestSchema,
+  articleTargetsSchema,
   type Article,
+  type ArticleTarget,
+  type SitePage,
 } from '@motorent/contracts/articles';
 import {
   bikeModelSchema,
@@ -23,6 +26,7 @@ import {
 import { locationListResponseSchema, locationSchema } from '@motorent/contracts/locations';
 import { photoSchema, photoUploadFieldsSchema } from '@motorent/contracts/photos';
 import { publicBikeModelListSchema } from '@motorent/contracts/public-site';
+import type { SiteLocale } from '@motorent/contracts/locales';
 import { shopValueChoiceSchema } from '@motorent/contracts/shop-values';
 import { chromium, type APIRequestContext } from '@playwright/test';
 import { z } from 'zod';
@@ -257,7 +261,7 @@ async function seedModelId(api: APIRequestContext): Promise<string> {
 
 async function guidePhotoId(api: APIRequestContext, article: Article): Promise<string> {
   for (const translation of article.translations) {
-    const [photoId] = bodyPhotoIds(translation.body);
+    const [photoId] = translation.body === null ? [] : bodyPhotoIds(translation.body);
     if (photoId) return photoId;
   }
   const fields = photoUploadFieldsSchema.parse({
@@ -319,7 +323,7 @@ export async function seedGuide(api: APIRequestContext): Promise<void> {
     : await articleOf(
         await api.post('/api/v1/articles', {
           data: createArticleRequestSchema.parse({
-            kind: 'GUIDE',
+            target: { kind: 'GUIDE' },
             locale: 'vi',
             draft: {
               title: SEED_GUIDE.vi.title,
@@ -359,4 +363,152 @@ export async function seedGuide(api: APIRequestContext): Promise<void> {
       );
     }
   }
+}
+
+/** One language of a seed page or model description: its words, and the body's paragraphs. */
+interface SeedTranslation {
+  locale: SiteLocale;
+  title: string;
+  description: string;
+  body: ArticleBody;
+}
+
+const paragraph = (text: string) => ({ type: 'paragraph', content: [{ type: 'text', text }] });
+const question = (text: string) => ({
+  type: 'heading',
+  attrs: { level: 2 },
+  content: [{ type: 'text', text }],
+});
+
+/** The FAQ the site's e2e reads: three questions, each with its answer below it. */
+export const SEED_FAQ = {
+  questions: [
+    { ask: 'Do I need a licence?', answer: 'Yes, bring your licence.' },
+    { ask: 'Can I pay by card?', answer: 'Yes, we take cards at the shop.' },
+    { ask: 'Is a helmet included?', answer: 'Yes, two helmets come with each bike.' },
+  ],
+} as const;
+/** The About page exists in Vietnamese only, so the site shows it in that language alone. */
+export const SEED_ABOUT_VI = 'Tiệm cho thuê xe máy ở Đà Nẵng, mở cửa mỗi ngày.';
+export const SEED_TERMS_EN = 'The made-up terms of the e2e shop.';
+export const SEED_MODEL_DESCRIPTION_EN = 'A made-up description of the e2e Evo.';
+
+const seedPageTranslations: Record<Exclude<SitePage, 'CONTACT' | 'PRIVACY'>, SeedTranslation[]> = {
+  FAQ: [
+    {
+      locale: 'en',
+      title: 'e2e FAQ',
+      description: 'Questions the site tests ask.',
+      body: articleBodySchema.parse({
+        type: 'doc',
+        content: SEED_FAQ.questions.flatMap((item) => [question(item.ask), paragraph(item.answer)]),
+      }),
+    },
+  ],
+  ABOUT: [
+    {
+      locale: 'vi',
+      title: 'e2e giới thiệu',
+      description: 'Trang giới thiệu giả cho các bài test của web.',
+      body: articleBodySchema.parse({ type: 'doc', content: [paragraph(SEED_ABOUT_VI)] }),
+    },
+  ],
+  TERMS: [
+    {
+      locale: 'en',
+      title: 'e2e terms',
+      description: 'Made-up terms the site tests read.',
+      body: articleBodySchema.parse({ type: 'doc', content: [paragraph(SEED_TERMS_EN)] }),
+    },
+  ],
+};
+
+/**
+ * Writes and publishes the given languages of one page or model description, whether or not it has
+ * an article yet (a page has at most one: a second one answers 409), and finishes what an earlier
+ * run left half done.
+ */
+async function seedTarget(
+  api: APIRequestContext,
+  target: Extract<ArticleTarget, { kind: 'PAGE' | 'MODEL' }>,
+  existingId: string | null,
+  translations: readonly SeedTranslation[],
+): Promise<void> {
+  const articleOf = async (response: Awaited<ReturnType<APIRequestContext['get']>>, what: string) =>
+    articleSchema.parse(await json(response, what));
+  const [first] = translations;
+  if (!first) return;
+  let article = existingId
+    ? await articleOf(await api.get(`/api/v1/articles/${existingId}`), 'GET article')
+    : await articleOf(
+        await api.post('/api/v1/articles', {
+          data: createArticleRequestSchema.parse({
+            target,
+            locale: first.locale,
+            draft: {
+              title: first.title,
+              slug: '',
+              description: first.description,
+              body: first.body,
+            },
+          }),
+        }),
+        'POST article',
+      );
+  for (const text of translations) {
+    const existing = article.translations.find((entry) => entry.locale === text.locale);
+    article = await articleOf(
+      await api.put(`/api/v1/articles/${article.id}/translations/${text.locale}`, {
+        data: saveTranslationRequestSchema.parse({
+          baseRevision: existing?.revision ?? null,
+          title: text.title,
+          slug: '',
+          description: text.description,
+          body: text.body,
+        }),
+      }),
+      `PUT article ${text.locale}`,
+    );
+    const saved = article.translations.find((entry) => entry.locale === text.locale);
+    if (saved && saved.status !== 'PUBLISHED') {
+      article = await articleOf(
+        await api.post(`/api/v1/articles/${article.id}/translations/${text.locale}/publish`, {
+          data: publishRequestSchema.parse({ revision: saved.revision }),
+        }),
+        `POST publish ${text.locale}`,
+      );
+    }
+  }
+}
+
+/**
+ * Makes the seed pages (FAQ in English with three questions, About in Vietnamese only, Terms in
+ * English) and the seed model's English description through the api as the owner would. The
+ * privacy page is left unwritten: the site shows its built-in text. Call it after `seedModels`.
+ */
+export async function seedPages(api: APIRequestContext): Promise<void> {
+  const targets = articleTargetsSchema.parse(
+    await json(await api.get('/api/v1/articles/targets'), 'GET article targets'),
+  );
+  for (const page of Object.keys(seedPageTranslations) as (keyof typeof seedPageTranslations)[]) {
+    await seedTarget(
+      api,
+      { kind: 'PAGE', page },
+      targets.pages.find((entry) => entry.page === page)?.articleId ?? null,
+      seedPageTranslations[page],
+    );
+  }
+  const model = targets.models.find((entry) => entry.name === SEED_MODELS.evo.name);
+  if (!model) throw new Error('The seed model is not among the description targets.');
+  await seedTarget(api, { kind: 'MODEL', modelId: model.modelId }, model.articleId, [
+    {
+      locale: 'en',
+      title: '',
+      description: 'About the e2e Evo.',
+      body: articleBodySchema.parse({
+        type: 'doc',
+        content: [paragraph(SEED_MODEL_DESCRIPTION_EN)],
+      }),
+    },
+  ]);
 }

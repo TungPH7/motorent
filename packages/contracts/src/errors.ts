@@ -73,6 +73,8 @@ export const ERROR_CODES = {
   ODOMETER_BELOW_HANDOVER: 'ODOMETER_BELOW_HANDOVER',
   /** A fee table item the owner no longer uses. */
   FEE_ITEM_INACTIVE: 'FEE_ITEM_INACTIVE',
+  /** The page or bike model already has its article: open it instead of starting another. */
+  CONFLICT_ARTICLE_EXISTS: 'CONFLICT_ARTICLE_EXISTS',
   /** Someone saved this article tab since the form read it: read it again. */
   ARTICLE_CHANGED: 'ARTICLE_CHANGED',
   /** The tab lacks something a published article needs (title, slug, description, text). */

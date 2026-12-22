@@ -1,6 +1,6 @@
 import type { Page } from '@playwright/test';
 import { expect, test } from './support/csp-test';
-import { SEED_GUIDE, SEED_MODELS } from './support/seed';
+import { SEED_FAQ, SEED_GUIDE, SEED_MODEL_DESCRIPTION_EN, SEED_MODELS } from './support/seed';
 import { ADMIN_URL } from './support/shop-api';
 
 const { evo, lead } = SEED_MODELS;
@@ -39,7 +39,14 @@ test("a model's page shows its prices, specs and summary", async ({ page }) => {
   await expect(specs).toContainText('1,500 W');
   await expect(specs).toContainText('80 km');
   await expect(specs).not.toContainText('Engine');
-  await expect(page.getByText(/^e2e Evo — electric scooter: /)).toBeVisible();
+});
+
+test('a model with no description in the language leads with its spec sentence', async ({
+  page,
+}) => {
+  // The seed gives the Evo an English description only, so Vietnamese falls back to the specs.
+  await page.goto(`/vi/bikes/${evo.slug}`);
+  await expect(page.getByText(`${evo.name} — xe điện: `)).toBeVisible();
 });
 
 test('an unknown model answers 404', async ({ page }) => {
@@ -64,6 +71,35 @@ test('the privacy page names the shop', async ({ page, request }) => {
   await page.goto('/en/privacy');
   await expect(page.getByRole('heading', { level: 1, name: 'Privacy' })).toBeVisible();
   await expect(page.getByText(`${site.shortName || site.shopName} runs this site.`)).toBeVisible();
+});
+
+test('answers a question in place', async ({ page }) => {
+  await page.goto('/en/faq');
+  const [, second] = SEED_FAQ.questions;
+  const answer = page.getByText(second.answer);
+  await expect(answer).toBeHidden();
+  await page.getByRole('heading', { level: 2, name: second.ask }).click();
+  await expect(answer).toBeVisible();
+  await expect(page).toHaveURL(/\/en\/faq$/);
+});
+
+test('has pages only in their languages', async ({ page }) => {
+  expect((await page.goto('/vi/about'))?.status()).toBe(200);
+  expect((await page.goto('/en/about'))?.status()).toBe(404);
+  await page.goto('/en');
+  const footer = page.getByRole('contentinfo');
+  await expect(footer.getByRole('link', { name: 'FAQ', exact: true })).toBeVisible();
+  await expect(footer.getByRole('link', { name: 'About', exact: true })).toHaveCount(0);
+});
+
+test('keeps a privacy page in every language', async ({ page }) => {
+  expect((await page.goto('/ko/privacy'))?.status()).toBe(200);
+});
+
+test("shows a model's description", async ({ page }) => {
+  await page.goto(`/en/bikes/${evo.slug}`);
+  await expect(page.getByRole('heading', { name: 'About this bike' })).toBeVisible();
+  await expect(page.getByText(SEED_MODEL_DESCRIPTION_EN)).toBeVisible();
 });
 
 test.describe('on a 375 px phone', () => {

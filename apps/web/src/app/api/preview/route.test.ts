@@ -58,6 +58,49 @@ describe('GET /api/preview', () => {
     expect(redirect.mock.calls[0]?.[0]).not.toContain(TOKEN);
   });
 
+  it('redirects the draft of a page or a model description to its own page', async () => {
+    vi.stubEnv('SITE_URL', 'http://localhost:3000');
+    server.use(
+      http.get(apiUrl('/article-previews/:token'), () =>
+        HttpResponse.json(
+          articleFixture({ kind: 'PAGE', page: 'TERMS', locale: 'fr', slug: '', preview: true }),
+        ),
+      ),
+    );
+    await expect(call(`?token=${TOKEN}`)).rejects.toThrow('NEXT_REDIRECT /fr/terms');
+
+    server.use(
+      http.get(apiUrl('/article-previews/:token'), () =>
+        HttpResponse.json(
+          articleFixture({
+            kind: 'MODEL',
+            modelSlug: 'e2e-evo',
+            locale: 'vi',
+            slug: '',
+            preview: true,
+          }),
+        ),
+      ),
+    );
+    await expect(call(`?token=${TOKEN}`)).rejects.toThrow('NEXT_REDIRECT /vi/bikes/e2e-evo');
+  });
+
+  it('refuses a draft with no place to show it, as it refuses a bad token', async () => {
+    server.use(
+      http.get(apiUrl('/article-previews/:token'), () =>
+        HttpResponse.json(
+          articleFixture({ kind: 'MODEL', modelSlug: null, slug: '', preview: true }),
+        ),
+      ),
+    );
+    const response = await call(`?token=${TOKEN}`);
+    expect(response.status).toBe(404);
+    expect(response.headers.get('cache-control')).toBe('no-store');
+    expect(await response.text()).toBe(en.preview.invalid);
+    expect(enable).not.toHaveBeenCalled();
+    expect(setCookie).not.toHaveBeenCalled();
+  });
+
   it('marks the cookie secure when the site is https', async () => {
     vi.stubEnv('SITE_URL', 'https://motorent.example');
     server.use(

@@ -1,3 +1,4 @@
+import type { ArticleTarget } from '@motorent/contracts/articles';
 import type { SiteLocale } from '@motorent/contracts/locales';
 import type { ReactNode } from 'react';
 import { Controller } from 'react-hook-form';
@@ -16,6 +17,7 @@ export interface TranslationTabProps {
   locale: SiteLocale;
   tab: TabState;
   articleId: string | null;
+  target: ArticleTarget;
   /** The tab has typing the server has not seen. */
   dirty: boolean;
   isSaving: boolean;
@@ -35,6 +37,7 @@ export function TranslationTab({
   locale,
   tab,
   articleId,
+  target,
   dirty,
   isSaving,
   onSave,
@@ -45,7 +48,15 @@ export function TranslationTab({
   publishBar,
 }: TranslationTabProps) {
   const t = useTranslations('content');
-  const fields = useTranslationForm({ form, locale, tab, articleId, dirty, onPreviewFailure });
+  const fields = useTranslationForm({
+    form,
+    locale,
+    tab,
+    articleId,
+    target,
+    dirty,
+    onPreviewFailure,
+  });
   return (
     <form
       className={styles.tab}
@@ -72,22 +83,31 @@ export function TranslationTab({
           </Button>
         </div>
       )}
-      <TextField
-        label={t('fields.title')}
-        autoComplete="off"
-        error={fields.errors.title}
-        {...fields.titleField}
-      />
-      <TextField
-        label={t('fields.slug')}
-        hint={t('fields.slugHint')}
-        autoComplete="off"
-        autoCapitalize="none"
-        autoCorrect="off"
-        spellCheck={false}
-        error={fields.errors.slug}
-        {...fields.slugField}
-      />
+      {tab.bodyUnreadable && (
+        <p role="alert" className={styles.unreadable}>
+          {t('bodyUnreadable')}
+        </p>
+      )}
+      {fields.showsTitle && (
+        <TextField
+          label={t('fields.title')}
+          autoComplete="off"
+          error={fields.errors.title}
+          {...fields.titleField}
+        />
+      )}
+      {fields.showsSlug && (
+        <TextField
+          label={t('fields.slug')}
+          hint={t('fields.slugHint')}
+          autoComplete="off"
+          autoCapitalize="none"
+          autoCorrect="off"
+          spellCheck={false}
+          error={fields.errors.slug}
+          {...fields.slugField}
+        />
+      )}
       <TextField
         label={t('fields.description')}
         hint={fields.descriptionCount}
@@ -112,6 +132,7 @@ export function TranslationTab({
             />
           )}
         />
+        {fields.showsFaqHint && <p className={styles.hint}>{t('faqHint')}</p>}
         {fields.errors.body !== undefined && (
           <p className={styles.bodyError}>{fields.errors.body}</p>
         )}

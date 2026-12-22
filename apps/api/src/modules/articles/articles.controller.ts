@@ -10,6 +10,7 @@ import {
   type Article,
   type ArticleKind,
   type ArticleListItem,
+  type ArticleTargets,
   type ArticleVersion,
   type CreateArticleRequest,
   type PreviewResponse,
@@ -68,12 +69,19 @@ export class ArticlesController {
     return { data: await this.articles.list(query.kind) };
   }
 
-  // Declared before `:id` so the word is not read as an article id.
+  // `targets` and `shop-values` are declared before `:id` so a word is not read as an article id.
   @Get('shop-values')
   @CheckPolicies((ability) => ability.can(Action.Read, 'Article'))
   @ApiOperation({ summary: 'The numbers from A2 an article can show.' })
   async listShopValues(): Promise<{ data: ShopValueChoice[] }> {
     return { data: await this.shopValues.list() };
+  }
+
+  @Get('targets')
+  @CheckPolicies((ability) => ability.can(Action.Read, 'Article'))
+  @ApiOperation({ summary: 'The pages and bike models an article can be written for.' })
+  targets(): Promise<ArticleTargets> {
+    return this.articles.targets();
   }
 
   @Get(':id')

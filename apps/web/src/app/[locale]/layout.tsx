@@ -1,3 +1,4 @@
+import { SITE_PAGES } from '@motorent/contracts/articles';
 import { shopDateOf } from '@motorent/contracts/shop-time';
 import type { Metadata, Viewport } from 'next';
 import { NextIntlClientProvider } from 'next-intl';
@@ -13,7 +14,8 @@ import { ThemeFirstFrame } from '~/components/theme/theme-first-frame';
 import { serverEnv } from '~/config/env/server-env';
 import { brandLatin, brandVietnamese } from '~/config/fonts';
 import { defaultLocale, isLocale, localeSettings } from '~/config/i18n';
-import { getGuideEntries, guideEntriesOf } from '~/lib/api/articles-data';
+import { getArticleEntries } from '~/lib/api/articles-data';
+import { isPageEntry } from '~/lib/articles/page-entries';
 import { getSite } from '~/lib/api/site-data';
 import { languageTargets } from '~/lib/i18n/language-targets';
 import { clientMessages } from '~/lib/i18n/client-messages';
@@ -59,7 +61,11 @@ export default async function LocaleLayout({
   const { locale } = await params;
   if (!isLocale(locale)) notFound();
   setRequestLocale(locale);
-  const [site, guideEntries] = await Promise.all([getSite(), getGuideEntries()]);
+  const [site, articleEntries] = await Promise.all([getSite(), getArticleEntries()]);
+  const targets = languageTargets(articleEntries, locale);
+  const livePages = SITE_PAGES.filter((page) =>
+    articleEntries.some((entry) => isPageEntry(entry, page, locale)),
+  );
   const env = serverEnv();
   const graph = siteGraph({
     site,
@@ -81,14 +87,14 @@ export default async function LocaleLayout({
       <body>
         <ThemeFirstFrame />
         <NextIntlClientProvider messages={clientMessages(await getMessages())}>
-          <LanguageTargetsProvider targets={languageTargets(guideEntries, locale)}>
+          <LanguageTargetsProvider targets={targets}>
             <SkipLink />
             <SiteHeader
               shopName={shopDisplayName(site)}
-              showGuides={guideEntriesOf(guideEntries, locale).length > 0}
+              showGuides={targets.guideLocales.includes(locale)}
             />
             {children}
-            <SiteFooter site={site} year={year} />
+            <SiteFooter site={site} year={year} livePages={livePages} />
           </LanguageTargetsProvider>
         </NextIntlClientProvider>
         <JsonLd data={graph} />

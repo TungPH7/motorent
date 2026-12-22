@@ -102,14 +102,25 @@
   },
   "content": {
     "title": "Nội dung",
-    "subtitle": "Cẩm nang và các bài viết trên web, viết riêng cho từng thứ tiếng.",
-    "create": "Bài mới",
+    "subtitle": "Các trang, cẩm nang và mô tả dòng xe trên web, viết riêng cho từng thứ tiếng.",
+    "writeGuide": "Viết cẩm nang",
+    "sections": { "pages": "Trang", "guides": "Cẩm nang", "models": "Mô tả dòng xe" },
+    "pages": {
+      "ABOUT": "Giới thiệu",
+      "CONTACT": "Liên hệ",
+      "FAQ": "Hỏi đáp",
+      "TERMS": "Điều khoản thuê xe",
+      "PRIVACY": "Chính sách riêng tư"
+    },
+    "notWritten": "Chưa viết",
+    "retired": "Đã ngừng",
+    "faqHint": "Mỗi câu hỏi là một tiêu đề cấp 2, câu trả lời viết ngay bên dưới.",
     "createTitle": "Bài mới",
     "editTitle": "Soạn bài",
     "back": "Về danh sách bài",
     "empty": "Chưa có bài nào.",
     "untitled": "(Chưa có tiêu đề)",
-    "kinds": { "GUIDE": "Cẩm nang" },
+    "kinds": { "GUIDE": "Cẩm nang", "PAGE": "Trang", "MODEL": "Mô tả dòng xe" },
     "locales": {
       "vi": "Tiếng Việt",
       "en": "Tiếng Anh",
@@ -220,6 +231,7 @@
     },
     "staleLabel": "Bản tiếng Việt đã thay đổi",
     "staleLink": "Xem bản tiếng Việt",
+    "bodyUnreadable": "Không đọc được thân bài đã lưu của tab này nên trình soạn để trống. Gõ lại thân bài rồi lưu nháp; thân bài cũ chỉ mất khi bạn lưu.",
     "saveDraft": "Lưu nháp",
     "saved": "Đã lưu nháp {language}.",
     "created": "Đã tạo bài.",
@@ -269,7 +281,8 @@
         "ALT_REQUIRED": "Có ảnh chưa có mô tả (alt)",
         "PHOTO_MISSING": "Có ảnh đã bị ẩn hoặc không còn",
         "SHOP_VALUE_MISSING": "Có con số của dòng xe đã ngừng hoặc chưa cài giờ mở cửa",
-        "INVALID": "Nội dung có khối không hợp lệ"
+        "INVALID": "Nội dung có khối không hợp lệ",
+        "QUESTION_REQUIRED": "Trang hỏi đáp cần ít nhất một câu hỏi (tiêu đề cấp 2)"
       }
     },
     "versions": {
@@ -349,6 +362,8 @@
     "PHOTO_TOO_LARGE": "Ảnh quá lớn. Hãy chụp lại.",
     "PAYLOAD_TOO_LARGE": "Nội dung quá lớn để lưu. Hãy rút ngắn bài.",
     "ARTICLE_CHANGED": "Bài đã được người khác lưu. Tải bản mới để xem.",
+    "CONFLICT_ARTICLE_EXISTS": "Trang hay dòng xe này đã có bài. Hãy mở bài đó để sửa.",
+    "articleSlugNotAllowed": "Trang và mô tả dòng xe không có địa chỉ riêng.",
     "articlePhotoForeign": "Ảnh này thuộc bài khác. Hãy tải ảnh lên bài này rồi chèn lại.",
     "ARTICLE_NOT_PUBLISHABLE": "Bài chưa đăng được. Xem các ô được đánh dấu.",
     "PREVIEW_UNAVAILABLE": "Chưa xem thử được: địa chỉ trang web chưa được cài.",
@@ -484,7 +499,7 @@
     "title": "Kênh chat và đánh giá",
     "subtitle": "Các nút chat trên web, và link xin khách đánh giá trên Google.",
     "channelsCard": "Kênh chat trên web",
-    "channelsHint": "Web luôn hiện WhatsApp, cộng một app theo ngôn ngữ của trang: Messenger (tiếng Anh, Pháp), KakaoTalk (Hàn), LINE (Nhật), WeChat (Trung), Zalo (Việt). App nào tắt thì không hiện.",
+    "channelsHint": "Web luôn hiện WhatsApp, cộng một app theo ngôn ngữ của trang (chọn ở thẻ App thứ hai theo ngôn ngữ). App nào tắt thì không hiện.",
     "apps": {
       "WHATSAPP": "WhatsApp",
       "MESSENGER": "Messenger",
@@ -515,6 +530,8 @@
     "qrAdd": "Chụp hoặc chọn mã QR",
     "qrNone": "Chưa có mã QR.",
     "qrAlt": "Mã QR WeChat của tiệm",
+    "secondAppsCard": "App thứ hai theo ngôn ngữ",
+    "secondAppsHint": "WhatsApp luôn có. Khi app chọn đang tắt, web dùng app đang bật kế tiếp.",
     "reviewCard": "Đánh giá Google",
     "reviewUrl": "Link đánh giá Google",
     "reviewHint": "Link https của trang viết đánh giá trên Google Maps. Có link này, hợp đồng đã trả xe có nút xin khách đánh giá qua WhatsApp.",

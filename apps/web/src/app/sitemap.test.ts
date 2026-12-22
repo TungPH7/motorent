@@ -1,16 +1,16 @@
 // @vitest-environment node
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { getGuideEntries } from '~/lib/api/articles-data';
+import { getArticleEntries } from '~/lib/api/articles-data';
 import { getBikeModels } from '~/lib/api/site-data';
 import { articleEntryFixture, bikeModelFixture } from '~/testing/msw/public-api';
 import sitemap from './sitemap';
 
 vi.mock('~/lib/api/site-data', () => ({ getBikeModels: vi.fn() }));
-vi.mock('~/lib/api/articles-data', () => ({ getGuideEntries: vi.fn() }));
+vi.mock('~/lib/api/articles-data', () => ({ getArticleEntries: vi.fn() }));
 
 beforeEach(() => {
   vi.mocked(getBikeModels).mockResolvedValue([bikeModelFixture({ slug: 'honda-lead' })]);
-  vi.mocked(getGuideEntries).mockResolvedValue([]);
+  vi.mocked(getArticleEntries).mockResolvedValue([]);
 });
 
 describe('sitemap.xml', () => {
@@ -43,6 +43,29 @@ describe('sitemap.xml', () => {
     });
   });
 
+  it('lists the CMS pages only in the languages they are published in, with those alternates', async () => {
+    vi.mocked(getArticleEntries).mockResolvedValue([
+      articleEntryFixture({ kind: 'PAGE', page: 'ABOUT', locale: 'vi', slug: '', alternates: {} }),
+      articleEntryFixture({ kind: 'PAGE', page: 'ABOUT', locale: 'ko', slug: '', alternates: {} }),
+    ]);
+    const entries = await sitemap();
+    const urls = entries.map((entry) => entry.url);
+    expect(urls).toContain('https://site.test/vi/about');
+    expect(urls).toContain('https://site.test/ko/about');
+    expect(urls).not.toContain('https://site.test/en/about');
+    expect(urls.some((url) => url.endsWith('/faq'))).toBe(false);
+    expect(urls).toContain('https://site.test/en/privacy');
+    expect(entries.find((entry) => entry.url === 'https://site.test/vi/about')?.alternates).toEqual(
+      {
+        languages: {
+          ko: 'https://site.test/ko/about',
+          vi: 'https://site.test/vi/about',
+          'x-default': 'https://site.test/ko/about',
+        },
+      },
+    );
+  });
+
   it('still lists the pages when the api has no models', async () => {
     vi.mocked(getBikeModels).mockResolvedValue([]);
     const urls = (await sitemap()).map((entry) => entry.url);
@@ -51,7 +74,7 @@ describe('sitemap.xml', () => {
   });
 
   it('lists the guides in the languages they are published in, with their own alternates', async () => {
-    vi.mocked(getGuideEntries).mockResolvedValue([
+    vi.mocked(getArticleEntries).mockResolvedValue([
       articleEntryFixture({
         slug: 'riding',
         alternates: { en: 'riding', vi: 'chay-xe' },

@@ -57,7 +57,7 @@ test('owner makes a writer; the writer drafts a guide with a photo and a price; 
 
   // A new guide: the Vietnamese tab first. The address follows the title.
   await page.goto('/content');
-  await page.getByRole('link', { name: 'Bài mới' }).click();
+  await page.getByRole('link', { name: 'Viết cẩm nang' }).click();
   await page.getByLabel('Tiêu đề', { exact: true }).fill(title);
   const slug = page.getByLabel('Đường dẫn', { exact: true });
   await expect(slug).toHaveValue(/^thue-xe-o-da-nang-/);
@@ -135,4 +135,36 @@ test('owner makes a writer; the writer drafts a guide with a photo and a price; 
   await expect(page.getByRole('button', { name: 'Gỡ khỏi web' })).toBeVisible();
   await page.getByRole('button', { name: 'Phiên bản' }).click();
   await expect(page.getByRole('dialog', { name: 'Phiên bản đã đăng' })).toContainText('Bản 1');
+});
+
+/** Each browser writes its own page, so the two never create or save the same article. */
+const PAGE_BY_BROWSER: Record<string, string> = { chromium: 'Giới thiệu', webkit: 'Liên hệ' };
+
+test('the owner writes a site page', async ({ page, browserName }) => {
+  const pageName = PAGE_BY_BROWSER[browserName];
+  if (!pageName) throw new Error(`No page is set aside for ${browserName}.`);
+  const run = runId(browserName);
+  await page.goto('/content');
+  await signIn(page, 'chu', requiredEnv('E2E_OWNER_PASSWORD'));
+  await expect(page.getByRole('heading', { name: 'Nội dung', level: 1 })).toBeVisible();
+
+  // The row is "not written" on a fresh stack; with an article (a re-run, or the web's seed) it
+  // opens that one, and the edit below makes it ready to publish again either way.
+  await page.getByRole('link', { name: new RegExp(`^${pageName}`) }).click();
+  await page.getByLabel('Tiêu đề', { exact: true }).fill(`${pageName} của tiệm`);
+  await page.getByLabel('Mô tả cho Google', { exact: true }).fill(`Tiệm xe máy ở Đà Nẵng ${run}.`);
+  await page.locator(EDITOR).click();
+  await page.keyboard.type(`Tiệm mở cửa mỗi ngày ${run}. `);
+  await page.getByRole('button', { name: 'Lưu nháp' }).click();
+  await expect(page.getByRole('status').filter({ hasText: /Đã (tạo bài|lưu nháp)/ })).toBeVisible();
+
+  await page.getByRole('button', { name: 'Đăng', exact: true }).click();
+  await expect(
+    page.getByRole('status').filter({ hasText: 'Đã đăng Tiếng Việt lên web.' }),
+  ).toBeVisible();
+
+  await page.goto('/content');
+  await expect(page.getByRole('link', { name: new RegExp(`^${pageName}`) })).toContainText(
+    'Đã đăng',
+  );
 });

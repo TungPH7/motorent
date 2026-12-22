@@ -32,6 +32,11 @@ export interface ArticleBodyProps {
   /** The shop's numbers by `shopValueId`. */
   shopValues: Record<string, ShopValue | null>;
   locale: Locale;
+  /**
+   * Whether the first image is fetched at once (the page's LCP). Off where something else on the
+   * page is the LCP, or the body starts closed.
+   */
+  prioritizeFirstImage?: boolean;
 }
 
 function Mark({ mark, children }: { mark: ArticleMark; children: ReactNode }) {
@@ -59,7 +64,13 @@ function Mark({ mark, children }: { mark: ArticleMark; children: ReactNode }) {
 }
 
 /** The article as React elements, walked from its JSON: text is always text, never HTML. */
-export function ArticleBody({ body, photos, shopValues, locale }: ArticleBodyProps) {
+export function ArticleBody({
+  body,
+  photos,
+  shopValues,
+  locale,
+  prioritizeFirstImage = true,
+}: ArticleBodyProps) {
   const t = useTranslations('guides');
   const closed = useTranslations('footer')('closed');
   const labels: ShopValueLabels = {
@@ -91,7 +102,7 @@ export function ArticleBody({ body, photos, shopValues, locale }: ArticleBodyPro
   function image(node: ArticleImageNode): ReactNode {
     const photo = photos[node.attrs.photoId];
     if (!photo) return null;
-    const isFirst = node === firstImage;
+    const isFirst = prioritizeFirstImage && node === firstImage;
     const loading = {
       loading: isFirst ? ('eager' as const) : ('lazy' as const),
       ...(isFirst && { fetchPriority: 'high' as const }),

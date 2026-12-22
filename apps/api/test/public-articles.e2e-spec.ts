@@ -7,6 +7,7 @@ import request from 'supertest';
 import { PrismaService } from '../src/database/prisma.service';
 import { createTestApp, csrf, loginAgent } from './support/http';
 import { s3Env, TEST_PUBLIC_BUCKET } from './support/s3mock';
+import { seedFleet } from './support/seed-fleet';
 import { seedUser } from './support/seed-user';
 
 const S3_BASE = 'http://s3.test';
@@ -35,7 +36,7 @@ describe('Public articles (e2e)', () => {
         .post('/api/v1/articles')
         .set(csrf)
         .send({
-          kind: 'GUIDE',
+          target: { kind: 'GUIDE' },
           locale,
           draft: {
             title: `Title ${locale}`,
@@ -123,6 +124,135 @@ describe('Public articles (e2e)', () => {
 
   afterAll(async () => {
     await app.close();
+  });
+
+  /** A tab of a page or model description, which has no slug of its own. */
+  const createFor = async (
+    target: Record<string, unknown>,
+    over: Record<string, unknown> = {},
+  ): Promise<Article> =>
+    (
+      await owner
+        .post('/api/v1/articles')
+        .set(csrf)
+        .send({
+          target,
+          locale: 'en',
+          draft: { title: '', slug: '', description: 'About it', body: doc('Hello'), ...over },
+        })
+        .expect(201)
+    ).body as Article;
+
+  it('publishes a page without a slug', async () => {
+    const page = await createFor({ kind: 'PAGE', page: 'ABOUT' }, { title: 'About us' });
+    await publish(page, 'en');
+    const entry = mine(await list(), page)[0];
+    expect(publicArticleEntrySchema.parse(entry)).toMatchObject({
+      kind: 'PAGE',
+      page: 'ABOUT',
+      slug: '',
+      modelSlug: null,
+      formerSlugs: [],
+      alternates: { en: '' },
+    });
+    const full = await site().get(`/api/v1/public/articles/${page.id}/en`).expect(200);
+    expect(publicArticleSchema.parse(full.body)).toMatchObject({ page: 'ABOUT', slug: '' });
+    const stored = await prisma.articleTranslation.findFirstOrThrow({
+      where: { articleId: page.id, locale: 'en' },
+    });
+    expect(stored.publishedSlug).toBeNull();
+    const version = await prisma.articleVersion.findFirstOrThrow({ where: { articleId: page.id } });
+    expect(version.slug).toBe('');
+    const guides = (await site().get('/api/v1/public/articles?kind=GUIDE').expect(200))
+      .body as ListBody;
+    expect(guides.data.some((item) => item.id === page.id)).toBe(false);
+  });
+
+  it("publishes a model description and follows the model's slug", async () => {
+    const fleet = await seedFleet(prisma, [`43B1-${randomUUID().slice(0, 3)}.01`.toUpperCase()]);
+    const model = await prisma.bikeModel.findUniqueOrThrow({ where: { id: fleet.bikeModelId } });
+    const article = await createFor({ kind: 'MODEL', modelId: model.id });
+    await publish(article, 'en');
+    expect(mine(await list(), article)[0]).toMatchObject({
+      kind: 'MODEL',
+      page: null,
+      modelSlug: model.slug,
+      slug: '',
+      title: '',
+    });
+
+    const renamed = unique('renamed');
+    await prisma.bikeModel.update({ where: { id: model.id }, data: { slug: renamed } });
+    expect(mine(await list(), article)[0]).toMatchObject({ modelSlug: renamed });
+    const full = await site().get(`/api/v1/public/articles/${article.id}/en`).expect(200);
+    expect(publicArticleSchema.parse(full.body)).toMatchObject({ modelSlug: renamed });
+
+    await prisma.bikeModel.update({ where: { id: model.id }, data: { isActive: false } });
+    expect(mine(await list(), article)).toEqual([]);
+    const models = (await site().get('/api/v1/public/articles?kind=MODEL').expect(200))
+      .body as ListBody;
+    expect(mine(models.data, article)).toEqual([]);
+    await site().get(`/api/v1/public/articles/${article.id}/en`).expect(404);
+  });
+
+  it('hides a model description while the model has no bike in use', async () => {
+    const model = await prisma.bikeModel.create({
+      data: {
+        name: 'Bare',
+        slug: unique('bare'),
+        type: 'SCOOTER',
+        licenseClass: 'A1',
+        dayVnd: 1,
+        weekVnd: 1,
+        monthVnd: 1,
+        hourVnd: 1,
+        depositVnd: 1,
+      },
+    });
+    const article = await createFor({ kind: 'MODEL', modelId: model.id });
+    await publish(article, 'en');
+    expect(mine(await list(), article)).toEqual([]);
+    await site().get(`/api/v1/public/articles/${article.id}/en`).expect(404);
+  });
+
+  it('asks a FAQ for a question', async () => {
+    const faq = await createFor({ kind: 'PAGE', page: 'FAQ' }, { title: 'FAQ' });
+    const res = await owner
+      .post(`/api/v1/articles/${faq.id}/translations/en/publish`)
+      .set(csrf)
+      .send({ revision: revisionOf(faq, 'en') })
+      .expect(422);
+    expect(res.body).toMatchObject({
+      code: 'ARTICLE_NOT_PUBLISHABLE',
+      errors: [{ field: 'body', message: 'QUESTION_REQUIRED' }],
+    });
+    const asked = await save(faq, 'en', {
+      slug: '',
+      body: {
+        type: 'doc',
+        content: [
+          { type: 'heading', attrs: { level: 2 }, content: [{ type: 'text', text: 'Why?' }] },
+        ],
+      },
+    });
+    await publish(asked, 'en');
+  });
+
+  it('previews a page without a slug', async () => {
+    const page = await createFor({ kind: 'PAGE', page: 'TERMS' }, { title: 'Terms' });
+    const issued = (
+      await owner.post(`/api/v1/articles/${page.id}/translations/en/preview`).set(csrf).expect(200)
+    ).body as { url: string };
+    const token = new URL(issued.url).searchParams.get('token') ?? '';
+    const res = await site()
+      .get(`/api/v1/public/article-previews/${encodeURIComponent(token)}`)
+      .expect(200);
+    expect(publicArticleSchema.parse(res.body)).toMatchObject({
+      page: 'TERMS',
+      modelSlug: null,
+      slug: '',
+      preview: true,
+    });
   });
 
   it('lists only what is live, with alternates', async () => {

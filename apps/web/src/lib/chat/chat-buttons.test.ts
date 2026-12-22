@@ -1,4 +1,4 @@
-import { chatLink } from '@motorent/contracts/chat';
+import { chatLink, DEFAULT_SECOND_APP } from '@motorent/contracts/chat';
 import { describe, expect, it } from 'vitest';
 import { ALL_CHANNELS, channelsOn, HANDLES } from '~/testing/chat-fixtures';
 import { CHAT_ORDER, chatButtons } from './chat-buttons';
@@ -6,6 +6,7 @@ import { CHAT_ORDER, chatButtons } from './chat-buttons';
 const PREFILL = 'Hello!';
 const site = (overrides: Partial<Parameters<typeof chatButtons>[1]> = {}) => ({
   chatChannels: ALL_CHANNELS,
+  secondApps: DEFAULT_SECOND_APP,
   phone: '+84 905 000 111',
   wechatQrUrl: null,
   ...overrides,
@@ -25,6 +26,29 @@ describe('chatButtons', () => {
     expect(apps(main)).toEqual(['WHATSAPP', second]);
     expect(apps(more)).toEqual(CHAT_ORDER.filter((app) => app !== 'WHATSAPP' && app !== second));
     expect(main[0]?.href).toBe(chatLink('WHATSAPP', HANDLES.WHATSAPP, PREFILL));
+  });
+
+  it("shows the app the shop chose for the language, not the language's default", () => {
+    const secondApps = { ...DEFAULT_SECOND_APP, ko: 'LINE' } as const;
+    const ko = chatButtons('ko', site({ secondApps }), PREFILL);
+    expect(apps(ko.main)).toEqual(['WHATSAPP', 'LINE']);
+    expect(apps(ko.more)).toEqual(['ZALO', 'KAKAOTALK', 'WECHAT', 'MESSENGER']);
+    expect(apps(chatButtons('ja', site({ secondApps }), PREFILL).main)).toEqual([
+      'WHATSAPP',
+      'LINE',
+    ]);
+  });
+
+  it('fills in the next app switched on when the chosen app is off', () => {
+    const secondApps = { ...DEFAULT_SECOND_APP, ko: 'LINE' } as const;
+    const ko = chatButtons(
+      'ko',
+      site({ secondApps, chatChannels: channelsOn('WHATSAPP', 'KAKAOTALK', 'ZALO', 'WECHAT') }),
+      PREFILL,
+    );
+    expect(apps(ko.main)).toEqual(['WHATSAPP', 'ZALO']);
+    expect(apps(ko.more)).toEqual(['KAKAOTALK', 'WECHAT']);
+    for (const button of ko.main) expect(button.href).not.toBeNull();
   });
 
   it("fills in the next app switched on when the language's app is off", () => {

@@ -1,7 +1,9 @@
 import { EMPTY_ARTICLE_BODY } from '@motorent/contracts/article-body';
 import {
+  SITE_PAGES,
   type Article,
   type ArticleListItem,
+  type ArticleTargets,
   type ArticleTranslation,
 } from '@motorent/contracts/articles';
 import type { SiteLocale } from '@motorent/contracts/locales';
@@ -35,16 +37,34 @@ export function articleFixture(
   translations: ArticleTranslation[],
   overrides: Partial<Article> = {},
 ): Article {
-  return { id: 'a1', kind: 'GUIDE', viRevision: 1, translations, createdAt: STAMP, ...overrides };
+  return {
+    id: 'a1',
+    target: { kind: 'GUIDE' },
+    modelName: null,
+    viRevision: 1,
+    translations,
+    createdAt: STAMP,
+    ...overrides,
+  };
 }
 
 export function articleListItemFixture(overrides: Partial<ArticleListItem> = {}): ArticleListItem {
   return {
     id: 'a1',
-    kind: 'GUIDE',
+    target: { kind: 'GUIDE' },
+    modelName: null,
     title: 'Thuê xe máy ở Đà Nẵng',
     tabs: [],
     updatedAt: STAMP,
+    ...overrides,
+  };
+}
+
+/** What `GET /articles/targets` lists: the five pages unwritten, and the given models. */
+export function articleTargetsFixture(overrides: Partial<ArticleTargets> = {}): ArticleTargets {
+  return {
+    pages: SITE_PAGES.map((page) => ({ page, articleId: null })),
+    models: [],
     ...overrides,
   };
 }

@@ -19,6 +19,8 @@ export interface TabState {
   stale: boolean;
   /** What the web shows now; null when this tab is not on the web. */
   live: ArticleTranslation['live'];
+  /** The stored body no longer parses, so the tab opened with an empty one. */
+  bodyUnreadable: boolean;
 }
 
 export type TabStates = Record<SiteLocale, TabState>;
@@ -32,6 +34,7 @@ function tabStateOf(article: Article | null, locale: SiteLocale): TabState {
     status: translation?.status ?? null,
     stale: translation?.stale ?? false,
     live: translation?.live ?? null,
+    bodyUnreadable: translation?.body === null,
   };
 }
 

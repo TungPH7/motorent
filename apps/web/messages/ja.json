@@ -8,7 +8,14 @@
     "mainLabel": "メインメニュー",
     "bikes": "バイク",
     "prices": "料金",
-    "privacy": "プライバシー",
+    "home": "ホーム",
+    "pages": {
+      "ABOUT": "私たちについて",
+      "CONTACT": "お問い合わせ",
+      "FAQ": "よくある質問",
+      "TERMS": "利用規約",
+      "PRIVACY": "プライバシー"
+    },
     "guides": "旅行ガイド"
   },
   "preview": {
@@ -123,6 +130,7 @@
     "deposit": "デポジット",
     "depositNone": "不要",
     "specsHeading": "仕様",
+    "aboutHeading": "このバイクについて",
     "specs": {
       "engine": "エンジン",
       "motor": "モーター",
@@ -170,5 +178,14 @@
     "contactHeading": "お問い合わせ",
     "contact": "お客様の情報についてのお問い合わせは、メールまたはお電話でどうぞ：",
     "updated": "最終更新日：{date}"
+  },
+  "pages": {
+    "terms": {
+      "signedNote": "店舗で署名いただく契約書は、ベトナム語・英語の2言語版です。"
+    },
+    "contact": {
+      "openMap": "Googleマップで開く",
+      "chatHeading": "チャットで連絡"
+    }
   }
 }

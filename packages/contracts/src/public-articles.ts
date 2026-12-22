@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { articleBodySchema } from './article-body.js';
-import { articleKindSchema, articleLocaleSchema } from './articles.js';
+import { articleKindSchema, articleLocaleSchema, sitePageSchema } from './articles.js';
 import { timestampSchema } from './dates.js';
 import { entityIdSchema } from './ids.js';
 import { SITE_LOCALES } from './locales.js';
@@ -11,6 +11,11 @@ export const publicArticleEntrySchema = z.object({
   id: entityIdSchema,
   kind: articleKindSchema,
   locale: articleLocaleSchema,
+  /** The site page a PAGE article fills; null for the other kinds. */
+  page: sitePageSchema.nullable(),
+  /** The current slug of the bike model a MODEL article describes; null for the other kinds. */
+  modelSlug: z.string().nullable(),
+  /** Empty for an article without a slug of its own (a page or a model description). */
   slug: z.string(),
   title: z.string(),
   description: z.string(),
