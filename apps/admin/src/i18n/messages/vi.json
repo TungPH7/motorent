@@ -102,8 +102,19 @@
   },
   "content": {
     "title": "Nội dung",
-    "subtitle": "Cẩm nang và các bài viết trên web, viết riêng cho từng thứ tiếng.",
-    "create": "Bài mới",
+    "subtitle": "Các trang, cẩm nang và mô tả dòng xe trên web, viết riêng cho từng thứ tiếng.",
+    "writeGuide": "Viết cẩm nang",
+    "sections": { "pages": "Trang", "guides": "Cẩm nang", "models": "Mô tả dòng xe" },
+    "pages": {
+      "ABOUT": "Giới thiệu",
+      "CONTACT": "Liên hệ",
+      "FAQ": "Hỏi đáp",
+      "TERMS": "Điều khoản thuê xe",
+      "PRIVACY": "Chính sách riêng tư"
+    },
+    "notWritten": "Chưa viết",
+    "retired": "Đã ngừng",
+    "faqHint": "Mỗi câu hỏi là một tiêu đề cấp 2, câu trả lời viết ngay bên dưới.",
     "createTitle": "Bài mới",
     "editTitle": "Soạn bài",
     "back": "Về danh sách bài",
@@ -270,7 +281,8 @@
         "ALT_REQUIRED": "Có ảnh chưa có mô tả (alt)",
         "PHOTO_MISSING": "Có ảnh đã bị ẩn hoặc không còn",
         "SHOP_VALUE_MISSING": "Có con số của dòng xe đã ngừng hoặc chưa cài giờ mở cửa",
-        "INVALID": "Nội dung có khối không hợp lệ"
+        "INVALID": "Nội dung có khối không hợp lệ",
+        "QUESTION_REQUIRED": "Trang hỏi đáp cần ít nhất một câu hỏi (tiêu đề cấp 2)"
       }
     },
     "versions": {

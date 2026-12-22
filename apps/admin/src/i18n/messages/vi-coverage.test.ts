@@ -1,3 +1,4 @@
+import { PUBLISH_PROBLEM_CODES, SITE_PAGES } from '@motorent/contracts/articles';
 import { AUDIT_ACTIONS, AUDIT_ENTITY_TYPES } from '@motorent/contracts/audit';
 import { ERROR_CODES } from '@motorent/contracts/errors';
 import { PHOTO_KINDS, PHOTO_OWNER_TYPES } from '@motorent/contracts/photos';
@@ -10,6 +11,7 @@ const NEW_ERROR_CODES = [
   ERROR_CODES.ARTICLE_CHANGED,
   ERROR_CODES.ARTICLE_NOT_PUBLISHABLE,
   ERROR_CODES.PREVIEW_UNAVAILABLE,
+  ERROR_CODES.CONFLICT_ARTICLE_EXISTS,
 ] as const;
 
 function keysOf(namespace: object): string[] {
@@ -23,6 +25,13 @@ describe('vi.json covers what the contracts name', () => {
 
   it('translates the article error codes', () => {
     expect(keysOf(vi.errors)).toEqual(expect.arrayContaining([...NEW_ERROR_CODES]));
+  });
+
+  it('names every site page and every body problem', () => {
+    expect(keysOf(vi.content.pages)).toEqual(expect.arrayContaining([...SITE_PAGES]));
+    expect(keysOf(vi.content.problems.body)).toEqual(
+      expect.arrayContaining([PUBLISH_PROBLEM_CODES.QUESTION_REQUIRED]),
+    );
   });
 
   it('labels every audit action and entity type', () => {

@@ -1,10 +1,9 @@
-import type { ArticleKind } from '@motorent/contracts/articles';
 import { useQuery } from '@tanstack/react-query';
 import { articlesApi } from '../api/articles-api';
 import { articleKey, articleListKey } from './articles-query';
 
-export function useArticleList(kind: ArticleKind) {
-  return useQuery({ queryKey: articleListKey(kind), queryFn: () => articlesApi.list(kind) });
+export function useArticleList() {
+  return useQuery({ queryKey: articleListKey(), queryFn: articlesApi.list });
 }
 
 /**
