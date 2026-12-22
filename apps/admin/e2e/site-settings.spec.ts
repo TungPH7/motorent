@@ -127,7 +127,8 @@ test("the owner picks a language's second chat app", async ({ page, browserName 
   try {
     await save({ label: mine.app }, mine.value);
   } finally {
-    // Put the language back on what it was, so the shop's other tests see what they expect.
+    // Restore this browser's language only. Each save sends the whole form, so it may write the other
+    // browser's stale value; the web global setup pins every `secondApps` before the web suite.
     await page.goto('/settings/chat');
     await expect(select).toBeVisible();
     await save({ value: original }, original);

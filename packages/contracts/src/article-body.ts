@@ -179,9 +179,19 @@ export function bodyHasContent(body: ArticleBody): boolean {
   return found;
 }
 
-/** True when the body has a level 2 heading at the top: a question of the FAQ page. */
+/**
+ * True when the body has a level 2 heading at the top with some text (or a number): a question of
+ * the FAQ page. A heading of spaces asks nothing.
+ */
 export function bodyHasQuestion(body: ArticleBody): boolean {
-  return body.content.some((block) => block.type === 'heading' && block.attrs.level === 2);
+  return body.content.some(
+    (block) =>
+      block.type === 'heading' &&
+      block.attrs.level === 2 &&
+      (block.content ?? []).some(
+        (node) => node.type === 'shopValue' || (node.type === 'text' && node.text.trim() !== ''),
+      ),
+  );
 }
 
 /** The photos the body shows, once each, in reading order. */

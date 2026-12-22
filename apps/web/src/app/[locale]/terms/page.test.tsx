@@ -46,7 +46,7 @@ describe('terms page', () => {
     renderWithIntl(await Page(params()));
     expect(screen.getByRole('heading', { level: 1, name: 'Rental terms' })).toBeInTheDocument();
     const note = screen.getByText(
-      'The contract you sign at the shop is the Vietnamese–English version.',
+      'The contract you sign at the shop is the bilingual Vietnamese–English version.',
     );
     expect(
       note.compareDocumentPosition(screen.getByText('Hi')) & Node.DOCUMENT_POSITION_FOLLOWING,

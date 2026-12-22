@@ -189,6 +189,26 @@ describe('bodyHasQuestion', () => {
     );
   });
 
+  it('is false for a level 2 heading with no text or only spaces', () => {
+    const empty = { type: 'heading', attrs: { level: 2 } };
+    const blank = {
+      type: 'heading',
+      attrs: { level: 2 },
+      content: [{ type: 'text', text: '   ' }],
+    };
+    expect(bodyHasQuestion(articleBodySchema.parse({ type: 'doc', content: [empty] }))).toBe(false);
+    expect(bodyHasQuestion(articleBodySchema.parse({ type: 'doc', content: [blank] }))).toBe(false);
+  });
+
+  it('is true for a level 2 heading that holds only a shop value', () => {
+    const value = {
+      type: 'heading',
+      attrs: { level: 2 },
+      content: [{ type: 'shopValue', attrs: { key: 'MODEL_DAY', modelId: 'm1' } }],
+    };
+    expect(bodyHasQuestion(articleBodySchema.parse({ type: 'doc', content: [value] }))).toBe(true);
+  });
+
   it('is false for a level 3 heading or a body without headings', () => {
     expect(bodyHasQuestion(articleBodySchema.parse({ type: 'doc', content: [heading(3)] }))).toBe(
       false,

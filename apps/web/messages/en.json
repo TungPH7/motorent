@@ -8,7 +8,6 @@
     "mainLabel": "Main",
     "bikes": "Bikes",
     "prices": "Prices",
-    "privacy": "Privacy",
     "home": "Home",
     "pages": {
       "ABOUT": "About",
@@ -182,7 +181,7 @@
   },
   "pages": {
     "terms": {
-      "signedNote": "The contract you sign at the shop is the Vietnamese–English version."
+      "signedNote": "The contract you sign at the shop is the bilingual Vietnamese–English version."
     },
     "contact": {
       "openMap": "Open in Google Maps",

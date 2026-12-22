@@ -39,7 +39,14 @@ test("a model's page shows its prices, specs and summary", async ({ page }) => {
   await expect(specs).toContainText('1,500 W');
   await expect(specs).toContainText('80 km');
   await expect(specs).not.toContainText('Engine');
-  await expect(page.getByText(/^e2e Evo — electric scooter: /)).toBeVisible();
+});
+
+test('a model with no description in the language leads with its spec sentence', async ({
+  page,
+}) => {
+  // The seed gives the Evo an English description only, so Vietnamese falls back to the specs.
+  await page.goto(`/vi/bikes/${evo.slug}`);
+  await expect(page.getByText(`${evo.name} — xe điện: `)).toBeVisible();
 });
 
 test('an unknown model answers 404', async ({ page }) => {

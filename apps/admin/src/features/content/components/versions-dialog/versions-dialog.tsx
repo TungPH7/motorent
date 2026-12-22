@@ -33,7 +33,7 @@ export function VersionsDialog({ canRestore, hasTyping, restoring, ...args }: Ve
                   <span className={styles.number}>{t('number', { number: version.number })}</span>
                   {version.live && <span className={styles.live}>{t('live')}</span>}
                 </div>
-                <p className={styles.title}>{version.title}</p>
+                {version.title !== '' && <p className={styles.title}>{version.title}</p>}
                 <p className={styles.note}>
                   {t('publishedBy', {
                     time: dialog.publishedAt(version.publishedAt),

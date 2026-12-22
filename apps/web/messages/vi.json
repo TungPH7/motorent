@@ -8,7 +8,6 @@
     "mainLabel": "Điều hướng chính",
     "bikes": "Xe",
     "prices": "Bảng giá",
-    "privacy": "Bảo mật",
     "home": "Trang chủ",
     "pages": {
       "ABOUT": "Giới thiệu",
@@ -186,7 +185,7 @@
     },
     "contact": {
       "openMap": "Mở trong Google Maps",
-      "chatHeading": "Nhắn tin cho chúng tôi"
+      "chatHeading": "Nhắn tin cho tiệm"
     }
   }
 }

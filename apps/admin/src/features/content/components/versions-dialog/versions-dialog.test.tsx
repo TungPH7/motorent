@@ -75,6 +75,21 @@ describe('VersionsDialog', () => {
     expect(items[1]).not.toHaveTextContent(text('versions.live'));
   });
 
+  it('leaves out the title line when a version has no title (a model description)', async () => {
+    mswServer.use(signedInAs(ownerUser));
+    renderEditor();
+    mswServer.use(
+      http.get(apiUrl('/articles/a1/translations/vi/versions'), () =>
+        HttpResponse.json({ data: [{ ...VERSIONS[0]!, title: '' }] }),
+      ),
+    );
+    const { dialog } = await openVersions();
+    const [item] = await within(dialog).findAllByRole('listitem');
+    const lines = [...item!.querySelectorAll('p')];
+    expect(lines).toHaveLength(1);
+    expect(lines.every((line) => line.textContent !== '')).toBe(true);
+  });
+
   it('restores a version into the draft', async () => {
     mswServer.use(signedInAs(ownerUser));
     let sent: unknown;
