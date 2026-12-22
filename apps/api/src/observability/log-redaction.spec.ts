@@ -129,6 +129,27 @@ describe('request logs through a Nest app (as nestjs-pino mounts pino-http)', ()
     expect(logged).not.toContain(TOKEN);
   });
 
+  it('logs the params of a preview request as an object without the path', async () => {
+    await request(server()).get(`/api/v1/public/article-previews/${TOKEN}`);
+    const entry = JSON.parse(lines[lines.length - 1] ?? '{}') as { req: { params: unknown } };
+    expect(entry.req.params).toEqual({ redacted: true });
+  });
+
+  it.each([
+    ['an encoded hyphen', `/api/v1/public/article%2Dpreviews/${TOKEN}`],
+    ['a doubled slash', `/api/v1/public/article-previews//${TOKEN}`],
+    ['a dot segment', `/api/v1/public/./article-previews/${TOKEN}`],
+  ])(
+    'keeps the token out of the log for a target Express does not route (%s)',
+    async (_n, path) => {
+      // Express answers 404 for these, but the target and the decoded params are still logged.
+      await request(server()).get(path);
+      const logged = lines.join('\n');
+      expect(logged).toContain('"msg":"request completed"');
+      expect(logged).not.toContain(TOKEN);
+    },
+  );
+
   it('still logs the remote address, port, params and query of a normal request', async () => {
     await request(server()).get('/api/v1/public/articles?kind=GUIDE');
     const entry = JSON.parse(lines[lines.length - 1] ?? '{}') as {

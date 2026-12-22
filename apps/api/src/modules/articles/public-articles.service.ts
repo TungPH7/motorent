@@ -28,14 +28,21 @@ type LiveRow = LiveTab & { publishedVersion: NonNullable<LiveTab['publishedVersi
 
 const isLive = (tab: LiveTab): tab is LiveRow => tab.publishedVersion !== null;
 
-/** The list needs no body: only the version fields an entry shows. */
-const LISTED_TAB_INCLUDE = {
+/**
+ * What the list reads of a tab: its ids, kind, language and address, and the version fields an
+ * entry shows. A `select`, not an `include`: an include would also load the tab's draft body.
+ */
+const LISTED_TAB_SELECT = {
+  articleId: true,
+  kind: true,
+  locale: true,
+  publishedSlug: true,
   publishedVersion: {
     select: { id: true, slug: true, title: true, description: true, publishedAt: true },
   },
-} satisfies Prisma.ArticleTranslationInclude;
+} satisfies Prisma.ArticleTranslationSelect;
 
-type ListedTab = Prisma.ArticleTranslationGetPayload<{ include: typeof LISTED_TAB_INCLUDE }>;
+type ListedTab = Prisma.ArticleTranslationGetPayload<{ select: typeof LISTED_TAB_SELECT }>;
 
 /** A listed tab with its version; a full `LiveRow` fits too. */
 type ListedRow = ListedTab & { publishedVersion: NonNullable<ListedTab['publishedVersion']> };
@@ -59,7 +66,7 @@ export class PublicArticlesService {
   async list(kind: ArticleKind | undefined): Promise<{ data: PublicArticleEntry[] }> {
     const rows = await this.prisma.articleTranslation.findMany({
       where: { publishedVersionId: { not: null }, ...(kind === undefined ? {} : { kind }) },
-      include: LISTED_TAB_INCLUDE,
+      select: LISTED_TAB_SELECT,
       orderBy: [{ kind: 'asc' }, { locale: 'asc' }, { publishedSlug: 'asc' }],
     });
     const live = rows.filter(isListed);

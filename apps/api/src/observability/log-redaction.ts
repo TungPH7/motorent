@@ -10,14 +10,43 @@ export const LOG_REDACT_PATHS = [
   'res.headers["set-cookie"]',
 ];
 
-/** The path segment that carries a preview token; the token opens a draft, so it is never logged. */
-const PREVIEW_TOKEN_SEGMENT = /(\/public\/article-previews\/)[^/?#]+/i;
+/** The path segment that names the preview route; what follows it is the token. */
+const PREVIEW_SEGMENT = 'article-previews';
+
+/**
+ * The preview segment (a percent-encoded hyphen too, any case) and everything after it up to the
+ * query: Express treats `//`, `/./` and the like as no match, but the target is still logged, so the
+ * redaction does not depend on the target being well formed.
+ */
+const PREVIEW_TOKEN_SEGMENT = /(article(?:-|%2d)previews)(?=\/|%2f|\?|#|$)(?:(?:\/|%2f)[^?#]*)?/i;
 
 export const REDACTED_SEGMENT = '[redacted]';
 
-/** The request url as it may be logged: a preview token is replaced, the rest stays. */
+function decoded(text: string): string {
+  try {
+    return decodeURIComponent(text).toLowerCase();
+  } catch {
+    return text.toLowerCase();
+  }
+}
+
+function mentionsPreview(text: string): boolean {
+  return decoded(text).includes(PREVIEW_SEGMENT);
+}
+
+/**
+ * The request url as it may be logged: what follows the preview segment is replaced, the rest
+ * stays. A target that names the segment only after decoding loses its whole path.
+ */
 export function redactRequestUrl(url: string): string {
-  return url.replace(PREVIEW_TOKEN_SEGMENT, `$1${REDACTED_SEGMENT}`);
+  const replaced = url.replace(PREVIEW_TOKEN_SEGMENT, `$1/${REDACTED_SEGMENT}`);
+  if (replaced !== url || !mentionsPreview(url.split(/[?#]/, 1)[0] ?? '')) return replaced;
+  return `/${REDACTED_SEGMENT}${url.slice((url.split(/[?#]/, 1)[0] ?? '').length)}`;
+}
+
+/** What replaces the route params of a preview request. */
+export interface RedactedParams {
+  redacted: true;
 }
 
 /** The fields of pino's serialized request that preview redaction reads or replaces. */
@@ -30,13 +59,15 @@ interface SerializedRequestFields {
  * Custom request serializer for pino-http. pino-http already runs pino's std request serializer
  * and hands us its result (pino-std-serializers `wrapRequestSerializer`), so this only redacts: it
  * must not serialize again, which would lose `remoteAddress` and `remotePort`.
- * For a preview request the url and the route params (Express fills them with the matched path)
- * lose the token; every other request is returned untouched.
+ * A request is a preview request when its url, or its decoded route params (Express fills them
+ * with the matched path), name the preview segment: then the url loses what follows the segment and
+ * the params are replaced. Every other request is returned untouched.
  */
-export function serializeRequest<T extends SerializedRequestFields>(serialized: T): T {
-  if (typeof serialized.url === 'string' && PREVIEW_TOKEN_SEGMENT.test(serialized.url)) {
-    serialized.url = redactRequestUrl(serialized.url);
-    serialized.params = REDACTED_SEGMENT;
-  }
-  return serialized;
+export function serializeRequest<T extends SerializedRequestFields>(
+  serialized: T,
+): T | (Omit<T, 'params'> & { params: RedactedParams }) {
+  const url = typeof serialized.url === 'string' ? serialized.url : '';
+  const paramsText = serialized.params === undefined ? '' : JSON.stringify(serialized.params);
+  if (!mentionsPreview(url) && !mentionsPreview(paramsText)) return serialized;
+  return { ...serialized, url: redactRequestUrl(url), params: { redacted: true } };
 }
