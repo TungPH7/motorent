@@ -9,6 +9,14 @@
     "bikes": "Motos",
     "prices": "Tarifs",
     "privacy": "Confidentialité",
+    "home": "Accueil",
+    "pages": {
+      "ABOUT": "À propos",
+      "CONTACT": "Nous contacter",
+      "FAQ": "Questions fréquentes",
+      "TERMS": "Conditions",
+      "PRIVACY": "Confidentialité"
+    },
     "guides": "Guide"
   },
   "preview": {
@@ -170,5 +178,14 @@
     "contactHeading": "Vos questions",
     "contact": "Pour toute question sur vos informations, écrivez-nous ou appelez-nous :",
     "updated": "Dernière mise à jour : {date}"
+  },
+  "pages": {
+    "terms": {
+      "signedNote": "Le contrat que vous signez en boutique est la version bilingue vietnamien–anglais."
+    },
+    "contact": {
+      "openMap": "Ouvrir dans Google Maps",
+      "chatHeading": "Écrivez-nous"
+    }
   }
 }

@@ -37,9 +37,10 @@ async function refusal(
 
 /**
  * Opens a preview: the api's signed token turns draft mode on and is kept in an httpOnly cookie
- * (not in the redirect), then the browser goes to the draft's own page (a guide, a site page or a bike model). A token the api refuses
- * (or none) is a 401; an api that does not answer is a 503, so "open it again" is told apart from
- * "try again".
+ * (not in the redirect), then the browser goes to the draft's own page (a guide, a site page or a
+ * bike model). A token the api refuses (or none) is a 401; a draft with no page or model to show
+ * on is a 404; an api that does not answer is a 503, so "open it again" is told apart from "try
+ * again".
  */
 export async function GET(request: Request): Promise<Response> {
   const token = new URL(request.url).searchParams.get('token');
@@ -49,7 +50,7 @@ export async function GET(request: Request): Promise<Response> {
   if (read.status === 'unavailable') return refusal(request, 503, 'unavailable');
   const article = read.article;
   const path = previewPath(article);
-  // A draft with no place to show (no page or model named) is answered as a token that does not work.
+  // A draft with no place to show (no page or model named) is a 404.
   if (!path) return refusal(request, 404, 'invalid');
   (await draftMode()).enable();
   (await cookies()).set(PREVIEW_COOKIE, token, {

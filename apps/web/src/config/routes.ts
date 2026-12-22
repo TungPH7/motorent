@@ -26,3 +26,8 @@ export const PAGE_PATHS: Record<SitePage, string> = {
   TERMS: ROUTES.terms,
   PRIVACY: ROUTES.privacy,
 };
+
+/** The site page at a path, the reverse of PAGE_PATHS (a plain map, so the client needs no schema). */
+export const PATH_PAGES: ReadonlyMap<string, SitePage> = new Map(
+  (Object.entries(PAGE_PATHS) as [SitePage, string][]).map(([page, path]) => [path, page]),
+);

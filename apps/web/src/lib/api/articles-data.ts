@@ -10,6 +10,7 @@ import { cookies, draftMode } from 'next/headers';
 import { cache } from 'react';
 import { z } from 'zod';
 import type { Locale } from '~/config/i18n';
+import { isPageEntry } from '~/lib/articles/page-entries';
 import { ROUTES } from '~/config/routes';
 import { KeyedLastGoodReader } from './keyed-last-good-reader';
 import { LastGoodReader } from './last-good-reader';
@@ -199,9 +200,7 @@ export function findPageEntry(
   page: SitePage,
   locale: Locale,
 ): PublicArticleEntry | undefined {
-  return entries.find(
-    (entry) => entry.kind === 'PAGE' && entry.page === page && entry.locale === locale,
-  );
+  return entries.find((entry) => isPageEntry(entry, page, locale));
 }
 
 /** The privacy page has a minimal version of its own, so its failures are never an error page. */

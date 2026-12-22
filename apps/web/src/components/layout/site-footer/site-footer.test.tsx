@@ -10,7 +10,7 @@ vi.mock('~/i18n/navigation', async () =>
 
 describe('SiteFooter', () => {
   it("shows the shop's contacts, hours and year from the api", () => {
-    renderWithIntl(<SiteFooter site={siteFixture()} year={2026} />);
+    renderWithIntl(<SiteFooter site={siteFixture()} year={2026} livePages={[]} />);
     expect(screen.getByRole('link', { name: '+84 905 000 111' })).toHaveAttribute(
       'href',
       'tel:+84905000111',
@@ -24,8 +24,19 @@ describe('SiteFooter', () => {
   });
 
   it('links to the privacy policy', () => {
-    renderWithIntl(<SiteFooter site={siteFixture()} year={2026} />);
+    renderWithIntl(<SiteFooter site={siteFixture()} year={2026} livePages={[]} />);
     expect(screen.getByRole('link', { name: 'Privacy' })).toHaveAttribute('href', '/privacy');
+  });
+
+  it('links the live pages in the order of the site, and Privacy even when none is live', () => {
+    renderWithIntl(<SiteFooter site={siteFixture()} year={2026} livePages={['FAQ', 'ABOUT']} />);
+    const names = screen
+      .getAllByRole('link')
+      .map((link) => link.textContent)
+      .filter((name) => ['About', 'Contact', 'FAQ', 'Terms', 'Privacy'].includes(name ?? ''));
+    expect(names).toEqual(['About', 'FAQ', 'Privacy']);
+    expect(screen.getByRole('link', { name: 'About' })).toHaveAttribute('href', '/about');
+    expect(screen.queryByRole('link', { name: 'Terms' })).not.toBeInTheDocument();
   });
 
   it('leaves out what the shop has not set, headings included', () => {
@@ -33,6 +44,7 @@ describe('SiteFooter', () => {
       <SiteFooter
         site={siteFixture({ phone: '', address: '', email: '', openingHours: null })}
         year={2026}
+        livePages={[]}
       />,
     );
     expect(screen.queryByRole('heading', { name: 'Contact' })).not.toBeInTheDocument();

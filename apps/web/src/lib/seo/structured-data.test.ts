@@ -1,7 +1,7 @@
 import { WEEKDAYS } from '@motorent/contracts/settings';
 import { describe, expect, it } from 'vitest';
 import { siteFixture } from '~/testing/msw/public-api';
-import { breadcrumbs, siteGraph } from './structured-data';
+import { breadcrumbs, faqPage, siteGraph } from './structured-data';
 
 const INPUT = {
   shopName: 'Tiệm Thử',
@@ -130,5 +130,20 @@ describe('breadcrumbs', () => {
         },
       ],
     });
+  });
+});
+
+describe('faqPage', () => {
+  it('is a FAQPage of questions with their answers, leaving out a question with no answer', () => {
+    const page = faqPage([
+      { question: 'Q1', answer: 'A1' },
+      { question: 'Q2', answer: '' },
+      { question: 'Q3', answer: 'A3' },
+    ]);
+    expect(page['@type']).toBe('FAQPage');
+    expect(page.mainEntity).toEqual([
+      { '@type': 'Question', name: 'Q1', acceptedAnswer: { '@type': 'Answer', text: 'A1' } },
+      { '@type': 'Question', name: 'Q3', acceptedAnswer: { '@type': 'Answer', text: 'A3' } },
+    ]);
   });
 });

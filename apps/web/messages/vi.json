@@ -9,6 +9,14 @@
     "bikes": "Xe",
     "prices": "Bảng giá",
     "privacy": "Bảo mật",
+    "home": "Trang chủ",
+    "pages": {
+      "ABOUT": "Giới thiệu",
+      "CONTACT": "Liên hệ",
+      "FAQ": "Hỏi đáp",
+      "TERMS": "Điều khoản",
+      "PRIVACY": "Bảo mật"
+    },
     "guides": "Cẩm nang"
   },
   "preview": {
@@ -170,5 +178,14 @@
     "contactHeading": "Câu hỏi",
     "contact": "Muốn hỏi về thông tin của bạn, hãy viết thư hoặc gọi cho tiệm:",
     "updated": "Cập nhật lần cuối: {date}"
+  },
+  "pages": {
+    "terms": {
+      "signedNote": "Bản bạn ký tại tiệm là bản song ngữ Việt–Anh."
+    },
+    "contact": {
+      "openMap": "Mở trong Google Maps",
+      "chatHeading": "Nhắn tin cho chúng tôi"
+    }
   }
 }

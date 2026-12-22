@@ -9,6 +9,14 @@
     "bikes": "오토바이",
     "prices": "요금",
     "privacy": "개인정보",
+    "home": "홈",
+    "pages": {
+      "ABOUT": "소개",
+      "CONTACT": "문의",
+      "FAQ": "자주 묻는 질문",
+      "TERMS": "이용약관",
+      "PRIVACY": "개인정보"
+    },
     "guides": "여행 가이드"
   },
   "preview": {
@@ -170,5 +178,14 @@
     "contactHeading": "문의",
     "contact": "여러분의 정보에 대해 문의하려면 연락해 주세요:",
     "updated": "최종 수정일: {date}"
+  },
+  "pages": {
+    "terms": {
+      "signedNote": "매장에서 서명하시는 계약서는 베트남어–영어 이중 언어본입니다."
+    },
+    "contact": {
+      "openMap": "Google 지도에서 열기",
+      "chatHeading": "채팅으로 문의하기"
+    }
   }
 }

@@ -120,3 +120,18 @@ export function breadcrumbs(items: readonly { name: string; url: string }[]) {
     })),
   };
 }
+
+/** A FAQPage of questions and their plain-text answers; a question with no answer is left out. */
+export function faqPage(items: readonly { question: string; answer: string }[]) {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: items
+      .filter((item) => item.answer.trim() !== '')
+      .map((item) => ({
+        '@type': 'Question',
+        name: item.question,
+        acceptedAnswer: { '@type': 'Answer', text: item.answer },
+      })),
+  };
+}

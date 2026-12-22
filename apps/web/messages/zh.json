@@ -9,6 +9,14 @@
     "bikes": "车辆",
     "prices": "价格",
     "privacy": "隐私",
+    "home": "首页",
+    "pages": {
+      "ABOUT": "关于我们",
+      "CONTACT": "联系我们",
+      "FAQ": "常见问题",
+      "TERMS": "条款",
+      "PRIVACY": "隐私"
+    },
     "guides": "旅行指南"
   },
   "preview": {
@@ -170,5 +178,14 @@
     "contactHeading": "问题",
     "contact": "如需咨询您的信息，请写信或致电：",
     "updated": "最后更新：{date}"
+  },
+  "pages": {
+    "terms": {
+      "signedNote": "您在店内签署的合同为越南语–英语双语版本。"
+    },
+    "contact": {
+      "openMap": "在 Google 地图中打开",
+      "chatHeading": "在线聊天联系我们"
+    }
   }
 }

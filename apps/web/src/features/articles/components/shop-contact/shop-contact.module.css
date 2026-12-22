@@ -1,0 +1,17 @@
+.contact {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--size-footer-column)), 1fr));
+  gap: var(--space-32);
+  max-inline-size: var(--size-article);
+}
+
+.block {
+  display: grid;
+  align-content: start;
+  gap: var(--space-12);
+}
+
+.heading {
+  font-size: var(--text-md);
+  font-weight: var(--weight-bold);
+}
