@@ -17,8 +17,12 @@ services:
     environment:
       # Plain http on 127.0.0.1: the browser would drop Secure cookies.
       COOKIE_SECURE: 'false'
-      # Every Playwright sign-in reaches the api from the same address; production keeps 5.
-      LOGIN_THROTTLE_LIMIT: '30'
+      # Where article previews open: A1 on its published port.
+      SITE_URL: http://127.0.0.1:3000
+      # Every Playwright sign-in reaches the api from the same address: the admin suite signs in
+      # about 45 times in 3 minutes over two browsers, and one minute over the limit blocks the
+      # rest. 100 is the most env.validation.ts takes; production keeps 5.
+      LOGIN_THROTTLE_LIMIT: '100'
       # Photos go to S3Mock: the api reaches it on the internal network, the browser on 9090.
       S3_ENDPOINT: http://s3mock:9090
       S3_BROWSER_ENDPOINT: http://127.0.0.1:9090

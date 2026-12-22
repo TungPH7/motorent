@@ -8,7 +8,26 @@
     "mainLabel": "メインメニュー",
     "bikes": "バイク",
     "prices": "料金",
-    "privacy": "プライバシー"
+    "privacy": "プライバシー",
+    "guides": "旅行ガイド"
+  },
+  "preview": {
+    "banner": "下書きプレビュー",
+    "exit": "プレビューを終了",
+    "invalid": "このプレビューのリンクは期限切れか無効です。管理サイトからもう一度プレビューを開いてください。",
+    "unavailable": "プレビューを開けませんでした。もう一度お試しください。"
+  },
+  "guides": {
+    "title": "旅行ガイド",
+    "description": "バイクでダナンを巡るためのヒントを、バイクを貸す私たちがお伝えします。",
+    "updatedOn": "{date} 更新",
+    "distanceKm": "{km, number}km",
+    "dayRange": "{from}〜{to}",
+    "hoursGroup": "{days} {hours}",
+    "tone": {
+      "info": "補足",
+      "warning": "注意"
+    }
   },
   "theme": {
     "toDark": "ダークモードに切り替え",

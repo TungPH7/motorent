@@ -57,6 +57,8 @@ export const ERROR_CODES = {
   PHOTO_INVALID: 'PHOTO_INVALID',
   /** The upload is larger than a compressed photo can be. */
   PHOTO_TOO_LARGE: 'PHOTO_TOO_LARGE',
+  /** The request body is larger than the api reads (a JSON body past 1 MB). */
+  PAYLOAD_TOO_LARGE: 'PAYLOAD_TOO_LARGE',
   /** The contract changed since the correction form read it (an addendum, another correction). */
   CONTRACT_CHANGED: 'CONTRACT_CHANGED',
   /** The contract is returned: no more addenda, returns or corrections. */
@@ -71,6 +73,12 @@ export const ERROR_CODES = {
   ODOMETER_BELOW_HANDOVER: 'ODOMETER_BELOW_HANDOVER',
   /** A fee table item the owner no longer uses. */
   FEE_ITEM_INACTIVE: 'FEE_ITEM_INACTIVE',
+  /** Someone saved this article tab since the form read it: read it again. */
+  ARTICLE_CHANGED: 'ARTICLE_CHANGED',
+  /** The tab lacks something a published article needs (title, slug, description, text). */
+  ARTICLE_NOT_PUBLISHABLE: 'ARTICLE_NOT_PUBLISHABLE',
+  /** The preview address cannot be made: the site address is not set. */
+  PREVIEW_UNAVAILABLE: 'PREVIEW_UNAVAILABLE',
   RATE_LIMITED: 'RATE_LIMITED',
   INTERNAL_ERROR: 'INTERNAL_ERROR',
 } as const;

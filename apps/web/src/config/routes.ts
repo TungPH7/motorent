@@ -1,6 +1,6 @@
 /**
  * The site's pages, after the language prefix: the same English segments in every language
- * (only CMS articles get a slug per language, in Phase 2). The one place paths are written.
+ * (only CMS articles, the guides, get a slug per language). The one place paths are written.
  */
 export const ROUTES = {
   home: '/',
@@ -8,4 +8,6 @@ export const ROUTES = {
   bike: (slug: string) => `/bikes/${slug}`,
   prices: '/prices',
   privacy: '/privacy',
+  guides: '/guides',
+  guide: (slug: string) => `/guides/${slug}`,
 } as const;

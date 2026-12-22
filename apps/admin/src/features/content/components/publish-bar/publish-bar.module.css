@@ -1,0 +1,27 @@
+.bar {
+  display: grid;
+  gap: var(--space-8);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-8);
+}
+
+.note {
+  color: var(--color-muted);
+  font-size: var(--font-size-sm);
+}
+
+.dialogBody {
+  margin: 0 0 var(--space-16);
+  color: var(--color-muted);
+}
+
+.dialogActions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--space-8);
+}

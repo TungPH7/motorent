@@ -1,0 +1,168 @@
+import type {
+  ArticleBlock,
+  ArticleBody as ArticleBodyContent,
+  ArticleInline,
+  ArticleList,
+  ArticleMark,
+} from '@motorent/contracts/article-body';
+import { shopValueId } from '@motorent/contracts/shop-values';
+import type { ShopValue } from '@motorent/contracts/shop-values';
+import Image from 'next/image';
+import { useTranslations } from 'next-intl';
+import { Fragment, type ReactNode } from 'react';
+import type { Locale } from '~/config/i18n';
+import { Link } from '~/i18n/navigation';
+import { shopValueText, type ShopValueLabels } from '~/lib/format/shop-value';
+import type { ArticlePhoto } from '~/lib/photos/article-photos';
+import styles from './article-body.module.css';
+import {
+  firstDrawnImage,
+  hasVisibleInline,
+  linkKind,
+  type ArticleImageNode,
+} from './use-article-body';
+
+/** A photo's width: about the reading column on a wide screen, the screen on a phone. */
+const PHOTO_SIZES = '(min-width: 48rem) 42rem, 100vw';
+
+export interface ArticleBodyProps {
+  body: ArticleBodyContent;
+  /** The article's photos by id, already as the site serves them. */
+  photos: Record<string, ArticlePhoto>;
+  /** The shop's numbers by `shopValueId`. */
+  shopValues: Record<string, ShopValue | null>;
+  locale: Locale;
+}
+
+function Mark({ mark, children }: { mark: ArticleMark; children: ReactNode }) {
+  switch (mark.type) {
+    case 'bold':
+      return <strong>{children}</strong>;
+    case 'italic':
+      return <em>{children}</em>;
+    case 'link': {
+      const { href } = mark.attrs;
+      switch (linkKind(href)) {
+        case 'internal':
+          return <Link href={href}>{children}</Link>;
+        case 'external':
+          return (
+            <a href={href} rel="noopener">
+              {children}
+            </a>
+          );
+        case 'plain':
+          return <a href={href}>{children}</a>;
+      }
+    }
+  }
+}
+
+/** The article as React elements, walked from its JSON: text is always text, never HTML. */
+export function ArticleBody({ body, photos, shopValues, locale }: ArticleBodyProps) {
+  const t = useTranslations('guides');
+  const closed = useTranslations('footer')('closed');
+  const labels: ShopValueLabels = {
+    closed,
+    distance: (km) => t('distanceKm', { km }),
+    dayRange: (from, to) => t('dayRange', { from, to }),
+    hoursGroup: (days, hours) => t('hoursGroup', { days, hours }),
+  };
+  const firstImage = firstDrawnImage(body, photos);
+
+  function inline(node: ArticleInline, index: number): ReactNode {
+    switch (node.type) {
+      case 'hardBreak':
+        return <br key={index} />;
+      case 'shopValue':
+        return shopValueText(shopValues[shopValueId(node.attrs)], locale, labels);
+      case 'text':
+        return (node.marks ?? []).reduceRight<ReactNode>(
+          (children, mark, markIndex) => (
+            <Mark key={`${index}-${markIndex}`} mark={mark}>
+              {children}
+            </Mark>
+          ),
+          node.text,
+        );
+    }
+  }
+
+  function image(node: ArticleImageNode): ReactNode {
+    const photo = photos[node.attrs.photoId];
+    if (!photo) return null;
+    const isFirst = node === firstImage;
+    const loading = {
+      loading: isFirst ? ('eager' as const) : ('lazy' as const),
+      ...(isFirst && { fetchPriority: 'high' as const }),
+    };
+    return (
+      <figure className={styles.figure}>
+        {photo.width !== null && photo.height !== null ? (
+          <Image
+            src={photo.src}
+            alt={node.attrs.alt}
+            width={photo.width}
+            height={photo.height}
+            sizes={PHOTO_SIZES}
+            className={styles.photo}
+            {...loading}
+          />
+        ) : (
+          <div className={styles.frame}>
+            <Image
+              src={photo.src}
+              alt={node.attrs.alt}
+              fill
+              sizes={PHOTO_SIZES}
+              className={styles.cover}
+              {...loading}
+            />
+          </div>
+        )}
+        {node.attrs.caption !== '' && <figcaption>{node.attrs.caption}</figcaption>}
+      </figure>
+    );
+  }
+
+  function list(node: ArticleList, key: number): ReactNode {
+    const items = node.content.map((item, itemIndex) => (
+      <li key={itemIndex}>{item.content.map((child, childIndex) => block(child, childIndex))}</li>
+    ));
+    return node.type === 'orderedList' ? (
+      <ol key={key} start={node.attrs?.start}>
+        {items}
+      </ol>
+    ) : (
+      <ul key={key}>{items}</ul>
+    );
+  }
+
+  function block(node: ArticleBlock, key: number): ReactNode {
+    switch (node.type) {
+      case 'paragraph':
+        return node.content?.length ? <p key={key}>{node.content.map(inline)}</p> : null;
+      case 'heading':
+        if (!hasVisibleInline(node.content ?? [])) return null;
+        return node.attrs.level === 2 ? (
+          <h2 key={key}>{(node.content ?? []).map(inline)}</h2>
+        ) : (
+          <h3 key={key}>{(node.content ?? []).map(inline)}</h3>
+        );
+      case 'bulletList':
+      case 'orderedList':
+        return list(node, key);
+      case 'callout':
+        return (
+          <aside key={key} role="note" data-tone={node.attrs.tone} className={styles.callout}>
+            <p className={styles.tone}>{t(`tone.${node.attrs.tone}`)}</p>
+            {node.content.map((child, index) => block(child, index))}
+          </aside>
+        );
+      case 'image':
+        return <Fragment key={key}>{image(node)}</Fragment>;
+    }
+  }
+
+  return <div className={styles.body}>{body.content.map(block)}</div>;
+}

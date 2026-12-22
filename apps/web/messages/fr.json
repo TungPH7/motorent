@@ -8,7 +8,26 @@
     "mainLabel": "Principal",
     "bikes": "Motos",
     "prices": "Tarifs",
-    "privacy": "Confidentialité"
+    "privacy": "Confidentialité",
+    "guides": "Guide"
+  },
+  "preview": {
+    "banner": "Aperçu du brouillon",
+    "exit": "Quitter l'aperçu",
+    "invalid": "Ce lien d'aperçu a expiré ou n'est pas valide. Rouvrez l'aperçu depuis le site d'administration.",
+    "unavailable": "L'aperçu n'a pas pu être ouvert. Veuillez réessayer."
+  },
+  "guides": {
+    "title": "Guides de voyage",
+    "description": "Des conseils pour découvrir Da Nang à moto, de la part de ceux qui les louent.",
+    "updatedOn": "Mis à jour le {date}",
+    "distanceKm": "{km, number} km",
+    "dayRange": "du {from} au {to}",
+    "hoursGroup": "{days} {hours}",
+    "tone": {
+      "info": "Remarque",
+      "warning": "Attention"
+    }
   },
   "theme": {
     "toDark": "Passer en mode sombre",

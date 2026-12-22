@@ -22,3 +22,10 @@ export const PHOTO_JPEG_QUALITY = 0.82;
 export const PHOTO_RETRY_DELAYS_MS = [5_000, 15_000, 60_000, 300_000] as const;
 /** An upload with no answer by then counts as a dropped network: the queue tries again. */
 export const PHOTO_UPLOAD_TIMEOUT_MS = 60_000;
+
+/**
+ * The article editor tells the form about typing this long after the last key (and at once when it
+ * loses focus or closes). Turning the text into the api's JSON and checking it costs 4-12 ms on a
+ * desktop for a body of the largest size, several times that on a phone: not on every key.
+ */
+export const BODY_EMIT_DEBOUNCE_MS = 200;

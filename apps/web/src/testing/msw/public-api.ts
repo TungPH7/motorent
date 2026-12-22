@@ -1,3 +1,4 @@
+import type { PublicArticle, PublicArticleEntry } from '@motorent/contracts/public-articles';
 import type { PublicBikeModel, PublicSite } from '@motorent/contracts/public-site';
 import { WEEKDAYS } from '@motorent/contracts/settings';
 
@@ -47,6 +48,39 @@ export function bikeModelFixture(overrides: Partial<PublicBikeModel> = {}): Publ
     depositVnd: 2_000_000,
     photos: [],
     availability: { status: 'AVAILABLE_TODAY', availableFrom: null },
+    ...overrides,
+  };
+}
+
+/** One published tab of a guide, as the api lists it. */
+export function articleEntryFixture(
+  overrides: Partial<PublicArticleEntry> = {},
+): PublicArticleEntry {
+  return {
+    id: 'art1',
+    kind: 'GUIDE',
+    locale: 'en',
+    slug: 'riding-in-da-nang',
+    title: 'Riding in Da Nang',
+    description: 'What to know before you ride.',
+    publishedAt: '2026-12-10T03:00:00.000Z',
+    formerSlugs: [],
+    alternates: { en: 'riding-in-da-nang' },
+    ...overrides,
+  };
+}
+
+/** A live article with a one-paragraph body. */
+export function articleFixture(overrides: Partial<PublicArticle> = {}): PublicArticle {
+  return {
+    ...articleEntryFixture(),
+    body: {
+      type: 'doc',
+      content: [{ type: 'paragraph', content: [{ type: 'text', text: 'Hi' }] }],
+    },
+    photos: {},
+    shopValues: {},
+    preview: false,
     ...overrides,
   };
 }

@@ -8,7 +8,7 @@ import { ThemeToggle } from '../theme-toggle/theme-toggle';
 import styles from './site-header.module.css';
 
 /** The bar on every page: the shop (from A2, §6.9) linking home, the languages, light and dark. */
-export function SiteHeader({ shopName }: { shopName: string }) {
+export function SiteHeader({ shopName, showGuides }: { shopName: string; showGuides: boolean }) {
   const t = useTranslations('site');
   const name = shopName || t('fallbackName');
   return (
@@ -25,7 +25,7 @@ export function SiteHeader({ shopName }: { shopName: string }) {
           />
           <span className={styles.name}>{name}</span>
         </Link>
-        <SiteNav />
+        <SiteNav showGuides={showGuides} />
         <div className={styles.tools}>
           <LanguagePicker />
           <ThemeToggle />

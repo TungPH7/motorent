@@ -1,0 +1,67 @@
+import type { Article } from '@motorent/contracts/articles';
+import { useTranslations } from 'use-intl';
+import { PageHeader } from '~/components/ui/page-header/page-header';
+import { BodyFlushContext } from '../../model/body-flush';
+import { useArticleEditor } from '../../model/use-article-editor';
+import { PublishBar } from '../publish-bar/publish-bar';
+import { TranslationTab } from '../translation-tab/translation-tab';
+import styles from './article-editor-page.module.css';
+import { LeaveDialog } from './leave-dialog';
+import { LocaleTabs, localeTabId, localePanelId } from './locale-tabs';
+
+/** The loaded article (null: a new one) with its six tabs. */
+export function ArticleEditor({ article }: { article: Article | null }) {
+  const t = useTranslations('content');
+  const editor = useArticleEditor(article);
+  const { locale, tabs, dirtyLocales } = editor;
+  return (
+    <section className={styles.page}>
+      <PageHeader
+        title={editor.isNew ? t('createTitle') : t('editTitle')}
+        back={{ to: '/content', label: t('back') }}
+      />
+      <LocaleTabs active={locale} tabs={tabs} locked={editor.isNew} onSelect={editor.selectTab} />
+      {editor.isNew && <p className={styles.hint}>{t('newTabsHint')}</p>}
+      <div
+        role="tabpanel"
+        id={localePanelId(locale)}
+        aria-labelledby={localeTabId(locale)}
+        className={styles.panel}
+      >
+        <BodyFlushContext value={editor.bodyFlush}>
+          <TranslationTab
+            // Each tab mounts fresh, so it starts from its own typing in the form.
+            key={locale}
+            form={editor.form}
+            locale={locale}
+            tab={tabs[locale]}
+            articleId={editor.articleId}
+            dirty={dirtyLocales.includes(locale)}
+            isSaving={editor.isSaving}
+            onSave={() => void editor.save()}
+            hasConflict={editor.hasConflict}
+            isReloading={editor.isReloading}
+            onReload={() => void editor.reload()}
+            onPreviewFailure={(error) => editor.showFailure(locale, error)}
+            publishBar={
+              editor.articleId === null ? undefined : (
+                <PublishBar
+                  articleId={editor.articleId}
+                  locale={locale}
+                  tab={tabs[locale]}
+                  dirty={dirtyLocales.includes(locale)}
+                  publication={editor.publication}
+                />
+              )
+            }
+          />
+        </BodyFlushContext>
+      </div>
+      <LeaveDialog
+        open={editor.guard.isAsking}
+        onStay={editor.guard.stay}
+        onLeave={editor.guard.leave}
+      />
+    </section>
+  );
+}

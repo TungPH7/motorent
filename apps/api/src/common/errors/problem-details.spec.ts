@@ -14,6 +14,20 @@ function prismaError(code: string, message = 'prisma error'): Error {
 }
 
 describe('toProblemDetails', () => {
+  it('turns a body past the size limit into a 413 problem', () => {
+    const tooLarge = Object.assign(new Error('request entity too large'), {
+      type: 'entity.too.large',
+      status: 413,
+    });
+    const { status, body } = toProblemDetails(tooLarge, '/api/v1/users', undefined);
+    expect(status).toBe(413);
+    expect(body).toMatchObject({
+      status: 413,
+      title: 'Payload Too Large',
+      code: 'PAYLOAD_TOO_LARGE',
+    });
+  });
+
   it('turns a NotFoundException into a 404 problem with code NOT_FOUND', () => {
     const { status, body } = toProblemDetails(
       new NotFoundException('User not found'),

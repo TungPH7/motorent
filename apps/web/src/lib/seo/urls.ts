@@ -5,16 +5,36 @@ export function localizedUrl(siteUrl: string, locale: Locale, path: string): str
   return `${siteUrl}/${locale}${path === '/' ? '' : path}`;
 }
 
+/** The path of a page in each language it exists in (a page whose slug differs by language). */
+export type LanguagePaths = Partial<Record<Locale, string>>;
+
 /**
- * The page in every language, keyed by hreflang (zh-Hans for zh), and x-default on the English
- * one (§6.6.2): one list for the head's alternates and the sitemap's.
+ * The page in each language it exists in, keyed by hreflang (zh-Hans for zh), and x-default (§6.6.2):
+ * one list for the head's alternates and the sitemap's. A single path is the page in every language
+ * with x-default on English; per-language paths list only those languages, x-default on English if
+ * it is there, else on the first language in the site's order.
  */
-export function languageAlternates(siteUrl: string, path: string): Record<string, string> {
+export function languageAlternates(
+  siteUrl: string,
+  paths: string | LanguagePaths,
+): Record<string, string> {
+  const byLocale: LanguagePaths =
+    typeof paths === 'string'
+      ? Object.fromEntries(locales.map((locale) => [locale, paths]))
+      : paths;
+  const present = locales.filter((locale) => byLocale[locale] !== undefined);
   const languages: Record<string, string> = {};
-  for (const locale of locales) {
-    languages[localeSettings[locale].languageTag] = localizedUrl(siteUrl, locale, path);
+  for (const locale of present) {
+    languages[localeSettings[locale].languageTag] = localizedUrl(
+      siteUrl,
+      locale,
+      byLocale[locale] ?? '/',
+    );
   }
-  languages['x-default'] = localizedUrl(siteUrl, defaultLocale, path);
+  const fallback = present.includes(defaultLocale) ? defaultLocale : present[0];
+  if (fallback !== undefined) {
+    languages['x-default'] = localizedUrl(siteUrl, fallback, byLocale[fallback] ?? '/');
+  }
   return languages;
 }
 

@@ -1,0 +1,23 @@
+.page {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-10);
+  padding: var(--space-56) var(--space-16);
+  text-align: center;
+}
+
+.icon {
+  width: var(--size-control);
+  height: var(--size-control);
+  color: var(--accent-text);
+}
+
+.title {
+  font-size: var(--font-size-2xl);
+  font-weight: var(--font-weight-semibold);
+}
+
+.link {
+  color: var(--accent-text);
+  font-weight: var(--font-weight-semibold);
+}

@@ -1,0 +1,68 @@
+.tab {
+  display: grid;
+  gap: var(--space-16);
+}
+
+.stale {
+  padding: var(--space-10) var(--space-14);
+  border-radius: var(--radius-stage);
+  background: var(--color-changed-fill);
+  color: var(--color-changed);
+  font-weight: var(--font-weight-semibold);
+}
+
+.staleLink {
+  color: inherit;
+}
+
+.conflict {
+  display: grid;
+  justify-items: start;
+  gap: var(--space-6);
+  padding: var(--space-12) var(--space-14);
+  border-radius: var(--radius-stage);
+  background: var(--color-warn-fill);
+  color: var(--color-on-warn);
+}
+
+.conflictTitle {
+  font-weight: var(--font-weight-bold);
+}
+
+.body {
+  display: grid;
+  gap: var(--space-6);
+}
+
+.bodyLabel {
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-muted);
+}
+
+.bodyError {
+  color: var(--color-bad);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-semibold);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-8);
+}
+
+.hint {
+  color: var(--color-faint);
+  font-size: var(--font-size-xs);
+}
+
+.previewLink {
+  color: var(--accent-text);
+  font-weight: var(--font-weight-semibold);
+}
+
+/* Where the owner's publish controls go; empty for a writer. */
+.publishBar:empty {
+  display: none;
+}

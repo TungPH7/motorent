@@ -1,5 +1,5 @@
-/** The only folders of the public bucket the site serves: bike model photos and the shop's QR. */
-export const PHOTO_KEY_PREFIXES = ['bike-models/', 'shop/'] as const;
+/** The only folders of the public bucket the site serves: bike model, article photos and the shop's QR. */
+export const PHOTO_KEY_PREFIXES = ['bike-models/', 'articles/', 'shop/'] as const;
 
 const SAFE_KEY = /^[A-Za-z0-9._/-]+$/;
 

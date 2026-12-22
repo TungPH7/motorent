@@ -1,0 +1,95 @@
+import {
+  ARTICLE_TAB_ORDER,
+  saveTranslationRequestSchema,
+  type Article,
+  type ArticleTranslation,
+} from '@motorent/contracts/articles';
+import { EMPTY_ARTICLE_BODY } from '@motorent/contracts/article-body';
+import type { SiteLocale } from '@motorent/contracts/locales';
+import { z } from 'zod';
+
+/** What one tab edits: a save without the revision it was read at. */
+export const translationValuesSchema = saveTranslationRequestSchema.omit({ baseRevision: true });
+export type TranslationValues = z.infer<typeof translationValuesSchema>;
+
+/** One form for the whole article: a block of values per language, named by the language code. */
+export const editorValuesSchema = z.object({
+  vi: translationValuesSchema,
+  en: translationValuesSchema,
+  ko: translationValuesSchema,
+  zh: translationValuesSchema,
+  ja: translationValuesSchema,
+  fr: translationValuesSchema,
+});
+export type EditorValues = z.infer<typeof editorValuesSchema>;
+
+export const EMPTY_TRANSLATION: TranslationValues = {
+  title: '',
+  slug: '',
+  description: '',
+  body: EMPTY_ARTICLE_BODY,
+};
+
+/** The form values of a saved translation; an empty tab for a language nobody has written. */
+export function valuesOf(translation: ArticleTranslation | undefined): TranslationValues {
+  if (translation === undefined) return EMPTY_TRANSLATION;
+  const { title, slug, description, body } = translation;
+  return { title, slug, description, body };
+}
+
+/** The dotted name of one field of one tab in the form (`en.title`). */
+export function fieldName<K extends keyof TranslationValues>(
+  locale: SiteLocale,
+  key: K,
+): `${SiteLocale}.${K}` {
+  return `${locale}.${key}`;
+}
+
+/** True when two tabs hold the same title, address, description and body. */
+export function sameValues(a: TranslationValues, b: TranslationValues): boolean {
+  return (
+    a.title === b.title &&
+    a.slug === b.slug &&
+    a.description === b.description &&
+    JSON.stringify(a.body) === JSON.stringify(b.body)
+  );
+}
+
+/** Every tab starts as the server has it. */
+export function editorValuesOf(
+  translations: readonly ArticleTranslation[],
+): Record<SiteLocale, TranslationValues> {
+  const byLocale = new Map(translations.map((translation) => [translation.locale, translation]));
+  return {
+    vi: valuesOf(byLocale.get('vi')),
+    en: valuesOf(byLocale.get('en')),
+    ko: valuesOf(byLocale.get('ko')),
+    zh: valuesOf(byLocale.get('zh')),
+    ja: valuesOf(byLocale.get('ja')),
+    fr: valuesOf(byLocale.get('fr')),
+  };
+}
+
+/** The tab named by `?tab=`; Vietnamese when it names none. */
+export function tabFromParam(param: string | null): SiteLocale {
+  return ARTICLE_TAB_ORDER.find((locale) => locale === param) ?? 'vi';
+}
+
+/** The form values with one tab swapped for `values`. */
+export function replaceTab(
+  all: EditorValues,
+  locale: SiteLocale,
+  values: TranslationValues,
+): EditorValues {
+  const next: EditorValues = { ...all };
+  next[locale] = values;
+  return next;
+}
+
+/** The translation of one language in an article, when it has one. */
+export function translationOf(
+  article: Article,
+  locale: SiteLocale,
+): ArticleTranslation | undefined {
+  return article.translations.find((translation) => translation.locale === locale);
+}

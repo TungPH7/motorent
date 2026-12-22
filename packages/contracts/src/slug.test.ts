@@ -23,6 +23,19 @@ describe('slugify', () => {
   });
 });
 
+describe('slugify with a longer limit', () => {
+  it('cuts at the given length, not at the model limit', () => {
+    const slug = slugify(`${'a'.repeat(70)} bike`, 80);
+    expect(slug.length).toBeGreaterThan(SLUG_MAX);
+    expect(slug.length).toBeLessThanOrEqual(80);
+    expect(slug.endsWith('-')).toBe(false);
+  });
+
+  it('keeps the model limit when no length is given', () => {
+    expect(slugify('a'.repeat(100)).length).toBe(SLUG_MAX);
+  });
+});
+
 describe('slugSchema', () => {
   it('takes lower-case words joined by single dashes, up to 60 characters', () => {
     expect(slugSchema.safeParse('honda-lead').success).toBe(true);

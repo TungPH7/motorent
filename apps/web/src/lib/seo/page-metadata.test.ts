@@ -71,4 +71,20 @@ describe('pageMetadata', () => {
     expect(metadata.title).toEqual({ absolute: 'Motorbike rental · Tiệm Thử' });
     expect(metadata.openGraph?.title).toBe('Motorbike rental');
   });
+
+  it('lists only the languages a page is published in, in hreflang and Open Graph', () => {
+    const metadata = pageMetadata({
+      ...PAGE,
+      locale: 'vi',
+      path: '/guides/xe-may',
+      languagePaths: { en: '/guides/scooters', vi: '/guides/xe-may' },
+    });
+    expect(metadata.alternates?.canonical).toBe('https://site.test/vi/guides/xe-may');
+    expect(metadata.alternates?.languages).toEqual({
+      en: 'https://site.test/en/guides/scooters',
+      vi: 'https://site.test/vi/guides/xe-may',
+      'x-default': 'https://site.test/en/guides/scooters',
+    });
+    expect(metadata.openGraph).toMatchObject({ locale: 'vi_VN', alternateLocale: ['en_US'] });
+  });
 });

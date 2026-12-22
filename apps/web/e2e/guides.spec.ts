@@ -1,0 +1,138 @@
+import AxeBuilder from '@axe-core/playwright';
+import { previewResponseSchema } from '@motorent/contracts/articles';
+import { publicArticleEntrySchema } from '@motorent/contracts/public-articles';
+import { z } from 'zod';
+import { expect, test } from './support/csp-test';
+import { SEED_GUIDE } from './support/seed';
+import { ownerApi } from './support/shop-api';
+
+const AXE_TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
+const GUIDE_PATH = `/en/guides/${SEED_GUIDE.en.slug}`;
+
+test('the guide page shows its title, photo and the shop price in the reader language', async ({
+  page,
+}) => {
+  const response = await page.goto(GUIDE_PATH);
+  expect(response?.status()).toBe(200);
+  await expect(page.getByRole('heading', { level: 1, name: SEED_GUIDE.en.title })).toBeVisible();
+
+  // The price is the shop's day price of the seed model, written the English way.
+  await expect(page.getByText(`${SEED_GUIDE.en.intro}₫90,000.`)).toBeVisible();
+
+  const photo = page.getByRole('img', { name: SEED_GUIDE.en.alt, exact: true });
+  await expect(photo).toBeVisible();
+  await expect
+    .poll(() => photo.evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth > 0))
+    .toBe(true);
+  await expect(page.getByText(SEED_GUIDE.en.caption, { exact: true })).toBeVisible();
+
+  // The Vietnamese page has its own slug, text and number format.
+  await page.goto(`/vi/guides/${SEED_GUIDE.vi.slug}`);
+  await expect(page.getByRole('heading', { level: 1, name: SEED_GUIDE.vi.title })).toBeVisible();
+  await expect(page.getByText(/^Một ngày thuê e2e Evo giá 90\.000\s?₫\.$/)).toBeVisible();
+});
+
+test('a language the guide was not published in answers 404', async ({ page }) => {
+  const response = await page.goto(`/ko/guides/${SEED_GUIDE.en.slug}`);
+  expect(response?.status()).toBe(404);
+});
+
+test("another language's slug is not a page of this language", async ({ page }) => {
+  const response = await page.goto(`/en/guides/${SEED_GUIDE.vi.slug}`);
+  expect(response?.status()).toBe(404);
+});
+
+test('the guide list links to the guide', async ({ page }) => {
+  await page.goto('/en/guides');
+  await expect(page.getByRole('heading', { level: 1, name: 'Travel guides' })).toBeVisible();
+  await page.getByRole('link', { name: SEED_GUIDE.en.title, exact: true }).click();
+  await expect(page).toHaveURL(new RegExp(`${GUIDE_PATH}$`));
+});
+
+test('the guide names its published languages for search engines, and no other', async ({
+  page,
+}) => {
+  await page.goto(GUIDE_PATH);
+  const links = page.locator('head link[rel="alternate"][hreflang]');
+  await expect(links).toHaveCount(3);
+  const alternates = await links.evaluateAll((elements) =>
+    elements.map((element) => [
+      element.getAttribute('hreflang'),
+      new URL(element.getAttribute('href') ?? '').pathname,
+    ]),
+  );
+  expect(Object.fromEntries(alternates)).toEqual({
+    en: GUIDE_PATH,
+    vi: `/vi/guides/${SEED_GUIDE.vi.slug}`,
+    'x-default': GUIDE_PATH,
+  });
+});
+
+test('the sitemap lists the guide in both of its languages', async ({ request }) => {
+  const sitemap = await (await request.get('/sitemap.xml')).text();
+  expect(sitemap).toContain(`${GUIDE_PATH}</loc>`);
+  expect(sitemap).toContain(`/vi/guides/${SEED_GUIDE.vi.slug}</loc>`);
+  expect(sitemap).not.toContain(`/ko/guides/${SEED_GUIDE.en.slug}`);
+});
+
+for (const colorScheme of ['light', 'dark'] as const) {
+  test.describe(`${colorScheme} mode`, () => {
+    test.use({ colorScheme });
+
+    for (const path of ['/en/guides', GUIDE_PATH]) {
+      test(`${path} has no WCAG 2.2 AA violation`, async ({ page }) => {
+        await page.goto(path);
+        await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+        const { violations } = await new AxeBuilder({ page }).withTags(AXE_TAGS).analyze();
+        expect(
+          violations.map(
+            (violation) => `${violation.id}: ${violation.nodes.map((n) => n.target).join(' | ')}`,
+          ),
+        ).toEqual([]);
+      });
+    }
+  });
+}
+
+test('a preview address from the api shows the draft with a banner and noindex', async ({
+  page,
+  context,
+  browserName,
+}) => {
+  // Next marks its draft-mode cookie Secure, as it should on the HTTPS of production; WebKit does
+  // not send a Secure cookie over the plain http of the local stack, so it never sees the draft.
+  test.skip(browserName === 'webkit', 'WebKit drops the Secure draft-mode cookie over plain http');
+  const api = await ownerApi();
+  try {
+    const listed = z
+      .object({ data: z.array(publicArticleEntrySchema) })
+      .parse(await (await api.get('/api/v1/public/articles?kind=GUIDE')).json());
+    const entry = listed.data.find(
+      (candidate) => candidate.locale === 'en' && candidate.slug === SEED_GUIDE.en.slug,
+    );
+    if (!entry) throw new Error('The seed guide is not on the web.');
+
+    const response = await api.post(`/api/v1/articles/${entry.id}/translations/en/preview`);
+    expect(response.ok()).toBe(true);
+    const { url } = previewResponseSchema.parse(await response.json());
+    expect(new URL(url).pathname).toBe('/api/preview');
+
+    // The address points at the site (SITE_URL of the api), where the draft mode starts.
+    await page.goto(url);
+  } finally {
+    await api.dispose();
+  }
+  await expect(page).toHaveURL(new RegExp(`${GUIDE_PATH}$`));
+  const banner = page.getByRole('status').filter({ hasText: 'Draft preview' });
+  await expect(banner).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: SEED_GUIDE.en.title })).toBeVisible();
+  // Weak on this stack: it runs with SITE_INDEXING=false, so every page is noindex. The rule that a
+  // preview is noindex on an indexable site is checked by the page's unit test (guides/[slug]).
+  await expect(page.locator('head meta[name="robots"]')).toHaveAttribute('content', /noindex/);
+  const cookies = await context.cookies();
+  expect(cookies.find((cookie) => cookie.name === 'motorent-preview')?.httpOnly).toBe(true);
+
+  await banner.getByRole('link', { name: 'Exit preview' }).click();
+  await expect(page).toHaveURL(new RegExp(`${GUIDE_PATH}$`));
+  await expect(page.getByRole('status').filter({ hasText: 'Draft preview' })).toHaveCount(0);
+});

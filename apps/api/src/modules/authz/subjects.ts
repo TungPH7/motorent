@@ -17,6 +17,10 @@ export type AppSubject =
   | 'Contract'
   | 'Payment'
   | 'Photo'
+  /** The CMS articles and their drafts: the owner and the writer; staff have no rights here. */
+  | 'Article'
+  /** Publishing, unpublishing, restoring a version and dismissing the "Vietnamese changed" label (owner). */
+  | 'ArticlePublication'
   /** A drawer counted and handed in; only the owner confirms one (update). */
   | 'CashClosing'
   /** The printed books of paper contracts and their voided sheets (owner). */

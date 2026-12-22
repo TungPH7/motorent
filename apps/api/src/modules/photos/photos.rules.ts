@@ -23,6 +23,7 @@ const PREFIX_BY_OWNER: Record<PhotoOwnerType, string> = {
   DRIVER: 'drivers',
   BIKE_MODEL: 'bike-models',
   SHOP: 'shop',
+  ARTICLE: 'articles',
 };
 
 /** Where a photo lives in its bucket; the phone's id is unique and known before the row exists. */
@@ -35,11 +36,15 @@ export function storageKeyFor(
 }
 
 /**
- * Model photos and the shop's WeChat QR are public (the site shows them); every other photo is
- * evidence, kept private.
+ * Model photos, article photos and the shop's WeChat QR are public (the site shows them); every
+ * other photo is evidence, kept private.
  */
 export const isPublicOwner = (ownerType: PhotoOwnerType): boolean =>
-  ownerType === 'BIKE_MODEL' || ownerType === 'SHOP';
+  ownerType === 'BIKE_MODEL' || ownerType === 'SHOP' || ownerType === 'ARTICLE';
+
+/** Photos the owner can hide from the site; evidence photos are never changed. */
+export const isHideableOwner = (ownerType: PhotoOwnerType): boolean =>
+  ownerType === 'BIKE_MODEL' || ownerType === 'ARTICLE';
 
 export const PHOTO_INCLUDE = {
   uploadedBy: { select: { id: true, displayName: true } },
@@ -58,6 +63,8 @@ export function toPhoto(row: PhotoWithUploader): Photo {
     receivedAt: row.receivedAt.toISOString(),
     uploadedBy: row.uploadedBy,
     hidden: row.hidden,
+    width: row.width,
+    height: row.height,
   };
 }
 
@@ -76,6 +83,13 @@ export function photoTooLarge(): PayloadTooLargeException {
   });
 }
 
+export function photoForbidden(): ForbiddenException {
+  return new ForbiddenException({
+    code: ERROR_CODES.FORBIDDEN,
+    message: 'Your role does not reach these photos.',
+  });
+}
+
 export function ownerOnly(): ForbiddenException {
   return new ForbiddenException({
     code: ERROR_CODES.FORBIDDEN,
@@ -86,7 +100,8 @@ export function ownerOnly(): ForbiddenException {
 export function onlyModelPhotosHide(): UnprocessableEntityException {
   return new UnprocessableEntityException({
     code: ERROR_CODES.VALIDATION_FAILED,
-    message: 'Evidence photos are never changed or removed; only model photos can be hidden.',
+    message:
+      'Evidence photos are never changed or removed; only model and article photos can be hidden.',
     errors: [{ field: 'id', message: 'onlyModelPhotosHide' }],
   });
 }

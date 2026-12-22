@@ -1,0 +1,20 @@
+.list {
+  display: grid;
+  gap: var(--space-24);
+  max-inline-size: var(--size-article);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.item {
+  display: grid;
+  gap: var(--space-8);
+  padding-block-end: var(--space-24);
+  border-block-end: var(--border-width) solid var(--color-line);
+}
+
+.link {
+  color: inherit;
+  text-underline-offset: var(--space-2);
+}

@@ -1,6 +1,6 @@
 import type { Page } from '@playwright/test';
 import { expect, test } from './support/csp-test';
-import { SEED_MODELS } from './support/seed';
+import { SEED_GUIDE, SEED_MODELS } from './support/seed';
 import { ADMIN_URL } from './support/shop-api';
 
 const { evo, lead } = SEED_MODELS;
@@ -70,7 +70,15 @@ test.describe('on a 375 px phone', () => {
   test.use({ viewport: { width: 375, height: 812 } });
 
   test('no page scrolls sideways', async ({ page }) => {
-    for (const path of ['/en', '/vi/bikes', `/ko/bikes/${evo.slug}`, '/fr/prices', '/vi/privacy']) {
+    for (const path of [
+      '/en',
+      '/vi/bikes',
+      `/ko/bikes/${evo.slug}`,
+      '/fr/prices',
+      '/vi/privacy',
+      '/en/guides',
+      `/en/guides/${SEED_GUIDE.en.slug}`,
+    ]) {
       await page.goto(path);
       await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
       expect(

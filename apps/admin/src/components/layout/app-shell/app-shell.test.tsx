@@ -71,7 +71,7 @@ describe('AppShell', () => {
   it('closes the "Thêm" list when a screen is picked or the page is tapped elsewhere', async () => {
     renderWithProviders(
       <AppShell user={user('OWNER')} onLogout={vi.fn()}>
-        <p>Nội dung</p>
+        <p>Phần chính</p>
       </AppShell>,
     );
     const more = screen.getByRole('button', { name: 'Thêm' });
@@ -86,6 +86,7 @@ describe('AppShell', () => {
       'Xe',
       'Tiền cuối ngày',
       'Tra phạt nguội',
+      'Nội dung',
       'Doanh thu',
       'Nhật ký',
       'Người dùng',
@@ -95,7 +96,7 @@ describe('AppShell', () => {
     expect(screen.queryByRole('list', { name: 'Các mục khác' })).toBeNull();
 
     await userEvent.click(more);
-    await userEvent.click(screen.getByText('Nội dung'));
+    await userEvent.click(screen.getByText('Phần chính'));
     expect(screen.queryByRole('list', { name: 'Các mục khác' })).toBeNull();
   });
 
@@ -111,5 +112,31 @@ describe('AppShell', () => {
       'page',
     );
     expect(screen.getByRole('link', { name: 'Hôm nay' })).not.toHaveAttribute('aria-current');
+  });
+
+  it('gives a writer one item, in the phone bar, with nothing under "Thêm"', () => {
+    renderWithProviders(
+      <AppShell user={user('WRITER')} onLogout={vi.fn()}>
+        x
+      </AppShell>,
+    );
+    const nav = screen.getByRole('navigation', { name: 'Điều hướng chính' });
+    const items = within(nav).getAllByRole('listitem');
+    expect(items.map((item) => item.textContent)).toEqual(['Nội dung']);
+    expect(items[0]?.dataset.phone).toBe('bar');
+    expect(within(nav).queryByRole('button', { name: 'Thêm' })).toBeNull();
+  });
+
+  it('leaves the phone bar of the owner as it was', () => {
+    renderWithProviders(
+      <AppShell user={user('OWNER')} onLogout={vi.fn()}>
+        x
+      </AppShell>,
+    );
+    const nav = screen.getByRole('navigation', { name: 'Điều hướng chính' });
+    const bar = within(nav)
+      .getAllByRole('listitem')
+      .filter((item) => item.dataset.phone === 'bar');
+    expect(bar.map((item) => item.textContent)).toEqual(['Hôm nay', 'Lịch xe', 'Đơn giữ', 'Khách']);
   });
 });

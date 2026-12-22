@@ -8,7 +8,26 @@
     "mainLabel": "Điều hướng chính",
     "bikes": "Xe",
     "prices": "Bảng giá",
-    "privacy": "Bảo mật"
+    "privacy": "Bảo mật",
+    "guides": "Cẩm nang"
+  },
+  "preview": {
+    "banner": "Bản nháp",
+    "exit": "Thoát",
+    "invalid": "Liên kết xem thử đã hết hạn hoặc không hợp lệ. Hãy bấm Xem thử lại trong trang quản lý.",
+    "unavailable": "Chưa mở được bản xem thử. Hãy thử lại."
+  },
+  "guides": {
+    "title": "Cẩm nang du lịch",
+    "description": "Mẹo đi lại ở Đà Nẵng bằng xe máy, từ chính những người cho thuê xe.",
+    "updatedOn": "Cập nhật {date}",
+    "distanceKm": "{km, number} km",
+    "dayRange": "{from} đến {to}",
+    "hoursGroup": "{days} {hours}",
+    "tone": {
+      "info": "Lưu ý",
+      "warning": "Cảnh báo"
+    }
   },
   "theme": {
     "toDark": "Chuyển sang nền tối",

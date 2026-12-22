@@ -1,0 +1,58 @@
+.page {
+  display: grid;
+  gap: var(--space-18);
+}
+
+.addIcon {
+  width: var(--size-icon-sm);
+  height: var(--size-icon-sm);
+}
+
+.error {
+  display: flex;
+  align-items: center;
+  gap: var(--space-12);
+}
+
+.list {
+  display: grid;
+  gap: var(--gap);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.card {
+  display: grid;
+  gap: var(--space-6);
+  padding: var(--space-18);
+  border-radius: var(--radius-tile);
+  background: var(--color-surface-glass);
+  box-shadow: var(--shadow-depth), var(--shadow-drop);
+  color: inherit;
+  text-decoration: none;
+  transition: transform var(--duration-fast) var(--ease-ui);
+}
+
+.name {
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-semibold);
+}
+
+.kind {
+  color: var(--color-faint);
+  font-size: var(--font-size-sm);
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-6);
+  margin-block-start: var(--space-4);
+}
+
+@media (hover: hover) {
+  .card:hover {
+    transform: translateY(calc(var(--space-2) * -1));
+  }
+}

@@ -13,6 +13,14 @@ export class ApiUnavailableError extends Error {
   }
 }
 
+/** The api answered 404: the thing asked for is not there (an unavailable answer, but a settled one). */
+export class ApiNotFoundError extends ApiUnavailableError {
+  constructor(path: string) {
+    super(path, 'HTTP 404');
+    this.name = 'ApiNotFoundError';
+  }
+}
+
 /** One read of the public api (no sign-in), checked against the contracts' schema. */
 export async function fetchPublic<T>(
   path: string,
@@ -29,6 +37,7 @@ export async function fetchPublic<T>(
   } catch (error) {
     throw new ApiUnavailableError(path, error instanceof Error ? error.message : String(error));
   }
+  if (response.status === 404) throw new ApiNotFoundError(path);
   if (!response.ok) throw new ApiUnavailableError(path, `HTTP ${response.status}`);
   let body: unknown;
   try {

@@ -34,6 +34,9 @@
        alone, says which. */
     --color-status-available: #15803d;
     --color-status-busy: #c2410c;
+    /* A guide's callouts: the bar and its label, 4.5:1 on the grey surface. */
+    --color-callout-info: #1d4ed8;
+    --color-callout-warning: #b45309;
 
     /* Type: Google Sans Flex for Latin and Vietnamese; Korean, Japanese and Chinese use the device's
        fonts (base.css). The Vietnamese face comes first: it covers only Vietnamese letters, so the
@@ -85,8 +88,12 @@
     --size-gallery: 32rem;
     --size-facts: 32rem;
     --size-prose: 44rem;
+    /* A guide's reading column: about 68 characters a line. */
+    --size-article: 68ch;
     /* Every photo frame: fixed, so a photo arriving never moves the page (CLS 0). */
     --ratio-photo: 4 / 3;
+    /* A guide's photo of unknown size. */
+    --ratio-article-photo: 3 / 2;
     --size-hit: 2.75rem;
     --size-icon: 1.25rem;
     --size-logo: 2.25rem;
@@ -98,6 +105,8 @@
     --icon-stroke: 2;
     --border-width: 1px;
     --border-strong: 1.5px;
+    /* The bar down the side of a callout. */
+    --border-accent: 4px;
     --focus-width: 2px;
     --focus-offset: 2px;
     --radius-sm: 0.5rem;
@@ -137,5 +146,7 @@
     --color-chat-ring: rgba(244, 244, 245, 0.2);
     --color-status-available: #4ade80;
     --color-status-busy: #fb923c;
+    --color-callout-info: #93c5fd;
+    --color-callout-warning: #fbbf24;
   }
 }

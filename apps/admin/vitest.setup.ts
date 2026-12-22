@@ -5,6 +5,7 @@ import { cleanup, configure } from '@testing-library/react';
 import { afterAll, afterEach, beforeAll } from 'vitest';
 import { z } from 'zod';
 import { createZodErrorMap } from '~/i18n/zod-error-map';
+import { installLayoutStubs } from '~/testing/layout-stubs';
 import { mswServer } from '~/testing/msw/server';
 import { translateVi } from '~/testing/translate-vi';
 
@@ -50,3 +51,6 @@ if (typeof HTMLDialogElement.prototype.showModal !== 'function') {
     this.dispatchEvent(new Event('close'));
   };
 }
+
+// ProseMirror (the article editor) asks for the position of text, which jsdom cannot answer.
+installLayoutStubs();

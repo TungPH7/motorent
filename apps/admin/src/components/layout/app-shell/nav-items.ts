@@ -8,6 +8,7 @@ import {
   History,
   House,
   NotebookPen,
+  Newspaper,
   ScanSearch,
   Settings,
   Users,
@@ -27,6 +28,7 @@ export interface NavItem {
     | 'fleet'
     | 'cash'
     | 'lookup'
+    | 'content'
     | 'revenue'
     | 'audit'
     | 'users'
@@ -69,6 +71,13 @@ export const NAV_ITEMS: readonly NavItem[] = [
     labelKey: 'lookup',
     icon: ScanSearch,
     allowed: ['OWNER', 'STAFF'],
+    phone: 'more',
+  },
+  {
+    to: '/content',
+    labelKey: 'content',
+    icon: Newspaper,
+    allowed: ['OWNER', 'WRITER'],
     phone: 'more',
   },
   { to: '/revenue', labelKey: 'revenue', icon: ChartColumn, allowed: ['OWNER'], phone: 'more' },

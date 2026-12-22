@@ -18,12 +18,15 @@ import { AuditService } from '../audit/audit.service';
 import type { AuthUser } from '../auth/types/jwt-payload';
 import { Action, CaslAbilityFactory } from '../authz/casl-ability.factory';
 import { StorageService } from '../storage/storage.service';
+import { jpegSize } from './jpeg-size';
 import {
+  isHideableOwner,
   isJpeg,
   isPublicOwner,
   onlyModelPhotosHide,
   ownerOnly,
   PHOTO_INCLUDE,
+  photoForbidden,
   photoInvalid,
   storageKeyFor,
   toPhoto,
@@ -57,12 +60,19 @@ export class PhotosService {
     fields: PhotoUploadFields,
     file: Buffer | undefined,
   ): Promise<SavedPhoto> {
+    const ownerType = fields.ownerType;
+    this.assertMayHandle(actor, ownerType, Action.Create);
     const saved = await this.findByClientId(fields.clientId);
     if (saved) return { photo: saved, created: false };
     if (file === undefined || !isJpeg(file)) throw photoInvalid();
-    const ownerType = fields.ownerType;
-    if (isPublicOwner(ownerType) && !this.canManagePublic(actor, ownerType)) throw ownerOnly();
+    if (
+      ownerType !== 'ARTICLE' &&
+      isPublicOwner(ownerType) &&
+      !this.canManagePublic(actor, ownerType)
+    )
+      throw ownerOnly();
     await this.assertOwnerExists(ownerType, fields.ownerId);
+    const size = jpegSize(file);
 
     const storageKey = storageKeyFor(ownerType, fields.ownerId, fields.clientId);
     if (isPublicOwner(ownerType)) await this.storage.putPublic(storageKey, file, JPEG_CONTENT_TYPE);
@@ -80,6 +90,8 @@ export class PhotosService {
             takenAt: fields.takenAt === null ? null : new Date(fields.takenAt),
             receivedAt: this.clock.now(),
             uploadedById: actor.userId,
+            width: size?.width ?? null,
+            height: size?.height ?? null,
           },
           include: PHOTO_INCLUDE,
         });
@@ -107,6 +119,7 @@ export class PhotosService {
 
   /** The photos of one contract, rider or model; hidden model photos only for the owner. */
   async list(actor: AuthUser, query: PhotoListQuery): Promise<PhotoListResponse> {
+    this.assertMayHandle(actor, query.ownerType, Action.Read);
     const showHidden = query.ownerType === 'BIKE_MODEL' && this.canManageModels(actor);
     const rows = await this.prisma.photo.findMany({
       where: {
@@ -127,6 +140,7 @@ export class PhotosService {
   async view(actor: AuthUser, id: string): Promise<PhotoView> {
     const row = await this.prisma.photo.findUnique({ where: { id } });
     if (!row) throw notFound('No such photo.');
+    this.assertMayHandle(actor, row.ownerType, Action.Read);
     if (isPublicOwner(row.ownerType)) {
       return { url: this.storage.publicUrl(row.storageKey), expiresAt: null };
     }
@@ -143,12 +157,12 @@ export class PhotosService {
     return { url, expiresAt: new Date(now.getTime() + PHOTO_VIEW_SECONDS * 1000).toISOString() };
   }
 
-  /** Hides a model photo from the site; evidence photos are never changed (§6.3.1). */
+  /** Hides a model or article photo from the site; evidence photos are never changed (§6.3.1). */
   hide(actor: AuthUser, id: string): Promise<Photo> {
     return this.prisma.$transaction(async (tx) => {
       const current = await tx.photo.findUnique({ where: { id }, include: PHOTO_INCLUDE });
       if (!current) throw notFound('No such photo.');
-      if (current.ownerType !== 'BIKE_MODEL') throw onlyModelPhotosHide();
+      if (!isHideableOwner(current.ownerType)) throw onlyModelPhotosHide();
       const row = await tx.photo.update({
         where: { id },
         data: { hidden: true },
@@ -172,11 +186,25 @@ export class PhotosService {
     return row ? toPhoto(row) : null;
   }
 
+  /**
+   * Who may touch a photo of this owner type: article photos follow the article rights (a writer
+   * drafts them, staff have none); every other photo is evidence or shop data, so it needs the
+   * contract rights, which a writer lacks.
+   */
+  private assertMayHandle(actor: AuthUser, ownerType: PhotoOwnerType, action: Action): void {
+    const ability = this.abilities.createForUser(actor);
+    const allowed =
+      ownerType === 'ARTICLE'
+        ? ability.can(action === Action.Create ? Action.Update : Action.Read, 'Article')
+        : ability.can(action, 'Contract');
+    if (!allowed) throw photoForbidden();
+  }
+
   private canManageModels(actor: AuthUser): boolean {
     return this.abilities.createForUser(actor).can(Action.Update, 'BikeModel');
   }
 
-  /** Model photos follow the model's rights; the shop's own photos, the settings'. */
+  /** Model photos follow the model's rights, the shop's own photos the settings'. */
   private canManagePublic(actor: AuthUser, ownerType: PhotoOwnerType): boolean {
     if (ownerType === 'SHOP') {
       return this.abilities.createForUser(actor).can(Action.Update, 'ShopSettings');
@@ -214,7 +242,7 @@ export class PhotosService {
 
   /**
    * The record a photo is filed under must exist: the contract for its handover and its return,
-   * the addendum for a swap or an extension, the rider, the model.
+   * the addendum for a swap or an extension, the rider, the model, the article.
    */
   private async assertOwnerExists(ownerType: PhotoOwnerType, ownerId: string): Promise<void> {
     const where = { where: { id: ownerId }, select: { id: true } } as const;
@@ -227,6 +255,7 @@ export class PhotosService {
       DRIVER: () => this.prisma.driver.findUnique(where),
       BIKE_MODEL: () => this.prisma.bikeModel.findUnique(where),
       SHOP: () => Promise.resolve(ownerId === SHOP_PHOTO_OWNER_ID ? { id: ownerId } : null),
+      ARTICLE: () => this.prisma.article.findUnique(where),
     };
     if (!(await lookups[ownerType]())) throw notFound('No such record for this photo.');
   }

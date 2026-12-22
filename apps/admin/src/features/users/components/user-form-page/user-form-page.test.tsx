@@ -86,4 +86,35 @@ describe('UserFormPage (new)', () => {
     });
     expect(screen.getByRole('status')).toHaveTextContent('Đã thêm Minh.');
   });
+
+  it('lets the owner create a writer', async () => {
+    let sent: unknown;
+    mswServer.use(
+      http.post(apiUrl('/users'), async ({ request }) => {
+        sent = await request.json();
+        return HttpResponse.json(
+          {
+            id: 'u10',
+            username: 'minh',
+            displayName: 'Minh',
+            role: 'WRITER',
+            isActive: true,
+            lastLoginAt: null,
+            createdAt: '2026-12-12T01:00:00.000Z',
+          },
+          { status: 201 },
+        );
+      }),
+    );
+    renderNewUser();
+    await userEvent.selectOptions(screen.getByLabelText('Vai trò'), 'Người viết');
+    await fill('minh-password-1');
+    expect(await screen.findByTestId('location')).toHaveTextContent('/users');
+    expect(sent).toEqual({
+      username: 'minh',
+      displayName: 'Minh',
+      password: 'minh-password-1',
+      role: 'WRITER',
+    });
+  });
 });

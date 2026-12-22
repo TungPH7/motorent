@@ -1,13 +1,16 @@
 // @vitest-environment node
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { getGuideEntries } from '~/lib/api/articles-data';
 import { getBikeModels } from '~/lib/api/site-data';
-import { bikeModelFixture } from '~/testing/msw/public-api';
+import { articleEntryFixture, bikeModelFixture } from '~/testing/msw/public-api';
 import sitemap from './sitemap';
 
 vi.mock('~/lib/api/site-data', () => ({ getBikeModels: vi.fn() }));
+vi.mock('~/lib/api/articles-data', () => ({ getGuideEntries: vi.fn() }));
 
 beforeEach(() => {
   vi.mocked(getBikeModels).mockResolvedValue([bikeModelFixture({ slug: 'honda-lead' })]);
+  vi.mocked(getGuideEntries).mockResolvedValue([]);
 });
 
 describe('sitemap.xml', () => {
@@ -45,5 +48,45 @@ describe('sitemap.xml', () => {
     const urls = (await sitemap()).map((entry) => entry.url);
     expect(urls).toHaveLength(4 * 6);
     expect(urls).toContain('https://site.test/vi/bikes');
+  });
+
+  it('lists the guides in the languages they are published in, with their own alternates', async () => {
+    vi.mocked(getGuideEntries).mockResolvedValue([
+      articleEntryFixture({
+        slug: 'riding',
+        alternates: { en: 'riding', vi: 'chay-xe' },
+      }),
+      articleEntryFixture({
+        locale: 'vi',
+        slug: 'chay-xe',
+        alternates: { en: 'riding', vi: 'chay-xe' },
+      }),
+    ]);
+    const entries = await sitemap();
+    const urls = entries.map((entry) => entry.url);
+    expect(urls).toContain('https://site.test/en/guides/riding');
+    expect(urls).toContain('https://site.test/vi/guides/chay-xe');
+    expect(urls.some((url) => url.startsWith('https://site.test/ko/guides'))).toBe(false);
+    expect(urls).toContain('https://site.test/en/guides');
+    expect(urls).toContain('https://site.test/vi/guides');
+    expect(urls).not.toContain('https://site.test/ko/guides');
+    expect(
+      entries.find((entry) => entry.url === 'https://site.test/en/guides/riding')?.alternates,
+    ).toEqual({
+      languages: {
+        en: 'https://site.test/en/guides/riding',
+        vi: 'https://site.test/vi/guides/chay-xe',
+        'x-default': 'https://site.test/en/guides/riding',
+      },
+    });
+    expect(
+      entries.find((entry) => entry.url === 'https://site.test/vi/guides')?.alternates,
+    ).toEqual({
+      languages: {
+        en: 'https://site.test/en/guides',
+        vi: 'https://site.test/vi/guides',
+        'x-default': 'https://site.test/en/guides',
+      },
+    });
   });
 });

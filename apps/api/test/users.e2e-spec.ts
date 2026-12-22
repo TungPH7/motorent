@@ -61,6 +61,16 @@ describe('Users (e2e)', () => {
     await loginAgent(app, 'minh', 'minh-password-1');
   });
 
+  it('creates a writer account that can sign in', async () => {
+    const res = await owner
+      .post('/api/v1/users')
+      .set(csrf)
+      .send({ username: 'viet', displayName: 'Viet', password: 'viet-password-1', role: 'WRITER' })
+      .expect(201);
+    expect(res.body).toMatchObject({ username: 'viet', role: 'WRITER', isActive: true });
+    await loginAgent(app, 'viet', 'viet-password-1');
+  });
+
   it('treats "MINH " as the taken name "minh"', async () => {
     const res = await owner
       .post('/api/v1/users')

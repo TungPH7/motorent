@@ -1,10 +1,15 @@
 import { fireEvent, screen, within } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import { renderWithIntl } from '~/testing/render';
+import { languageTargets } from '~/lib/i18n/language-targets';
+import { articleEntryFixture } from '~/testing/msw/public-api';
 import { LanguagePicker } from './language-picker';
+import { LanguageTargetsProvider } from './language-targets';
+
+let pathname = '/xe/honda-lead';
 
 vi.mock('~/i18n/navigation', () => ({
-  usePathname: () => '/xe/honda-lead',
+  usePathname: () => pathname,
   getPathname: ({ locale, href }: { locale: string; href: string }) => `/${locale}${href}`,
 }));
 
@@ -50,5 +55,69 @@ describe('LanguagePicker', () => {
     expect(menu).toHaveAttribute('open');
     fireEvent.pointerDown(screen.getByText('Elsewhere'));
     expect(menu).not.toHaveAttribute('open');
+  });
+
+  describe('on a guide', () => {
+    const ENTRIES = [
+      articleEntryFixture({ slug: 'riding', alternates: { en: 'riding', vi: 'chay-xe' } }),
+      articleEntryFixture({
+        locale: 'vi',
+        slug: 'chay-xe',
+        alternates: { en: 'riding', vi: 'chay-xe' },
+      }),
+      articleEntryFixture({
+        id: 'art2',
+        locale: 'vi',
+        slug: 'chi-vi',
+        alternates: { vi: 'chi-vi' },
+      }),
+    ];
+    const hrefs = () =>
+      within(screen.getByRole('list'))
+        .getAllByRole('link')
+        .map((link) => link.getAttribute('href'));
+    const renderOn = (path: string, locale: 'en' | 'vi') => {
+      pathname = path;
+      renderWithIntl(
+        <LanguageTargetsProvider targets={languageTargets(ENTRIES, locale)}>
+          <LanguagePicker />
+        </LanguageTargetsProvider>,
+        { locale },
+      );
+    };
+
+    it("links each language to the guide's own slug there", () => {
+      renderOn('/guides/riding', 'en');
+      expect(hrefs()).toEqual([
+        '/en/guides/riding',
+        '/ko/',
+        '/fr/',
+        '/zh/',
+        '/ja/',
+        '/vi/guides/chay-xe',
+      ]);
+    });
+
+    it('sends a language that lacks the guide to its guide list, or else to its home page', () => {
+      renderOn('/guides/chi-vi', 'vi');
+      expect(hrefs()).toEqual(['/en/guides', '/ko/', '/fr/', '/zh/', '/ja/', '/vi/guides/chi-vi']);
+    });
+
+    it('does the same from the guide list', () => {
+      renderOn('/guides', 'en');
+      expect(hrefs()).toEqual(['/en/guides', '/ko/', '/fr/', '/zh/', '/ja/', '/vi/guides']);
+    });
+
+    it('leaves every other page at the same path', () => {
+      renderOn('/bikes/honda-lead', 'en');
+      expect(hrefs()).toEqual([
+        '/en/bikes/honda-lead',
+        '/ko/bikes/honda-lead',
+        '/fr/bikes/honda-lead',
+        '/zh/bikes/honda-lead',
+        '/ja/bikes/honda-lead',
+        '/vi/bikes/honda-lead',
+      ]);
+    });
   });
 });

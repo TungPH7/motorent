@@ -16,6 +16,7 @@ export const PHOTO_KINDS = [
   'DAMAGE',
   'MESSAGE',
   'WECHAT_QR',
+  'ARTICLE_IMAGE',
 ] as const;
 export type PhotoKind = (typeof PHOTO_KINDS)[number];
 export const photoKindSchema = z.enum(PHOTO_KINDS);
@@ -33,6 +34,7 @@ export const PHOTO_OWNER_TYPES = [
   'DRIVER',
   'BIKE_MODEL',
   'SHOP',
+  'ARTICLE',
 ] as const;
 export type PhotoOwnerType = (typeof PHOTO_OWNER_TYPES)[number];
 export const photoOwnerTypeSchema = z.enum(PHOTO_OWNER_TYPES);
@@ -69,6 +71,7 @@ export const PHOTO_KINDS_BY_OWNER: Record<PhotoOwnerType, readonly PhotoKind[]> 
   DRIVER: ['DRIVER_LICENSE'],
   BIKE_MODEL: ['BIKE_MODEL'],
   SHOP: ['WECHAT_QR'],
+  ARTICLE: ['ARTICLE_IMAGE'],
 };
 
 /** The photos an occasion is not complete without (§6.3.3; returns and swaps like a handover). */
@@ -81,6 +84,7 @@ export const REQUIRED_PHOTO_KINDS: Record<PhotoOwnerType, readonly PhotoKind[]> 
   DRIVER: [],
   BIKE_MODEL: [],
   SHOP: [],
+  ARTICLE: [],
 };
 
 /** The required kinds of an occasion not among `present`, in checklist order. */
@@ -125,6 +129,9 @@ export const photoSchema = z.object({
   ownerId: entityIdSchema,
   takenAt: timestampSchema.nullable(),
   receivedAt: timestampSchema,
+  /** Pixels, read from the JPEG when it is uploaded; null for photos saved before that. */
+  width: z.number().int().nullable(),
+  height: z.number().int().nullable(),
   uploadedBy: z.object({ id: entityIdSchema, displayName: z.string() }),
   /** Only model photos can be hidden; evidence photos are never changed or removed. */
   hidden: z.boolean(),

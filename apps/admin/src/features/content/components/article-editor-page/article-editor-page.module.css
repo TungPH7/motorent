@@ -1,0 +1,20 @@
+.page {
+  display: grid;
+  gap: var(--space-18);
+  max-width: calc(var(--size-form-max) * 1.6);
+}
+
+.error {
+  display: flex;
+  align-items: center;
+  gap: var(--space-12);
+}
+
+.hint {
+  color: var(--color-faint);
+  font-size: var(--font-size-sm);
+}
+
+.panel {
+  min-width: 0;
+}
