@@ -1,4 +1,5 @@
 import type { NestExpressApplication } from '@nestjs/platform-express';
+import type { ArticleTargets } from '@motorent/contracts/articles';
 import type { Photo } from '@motorent/contracts/photos';
 import { randomUUID } from 'node:crypto';
 import { PrismaService } from '../src/database/prisma.service';
@@ -118,6 +119,29 @@ describe('Writer role (e2e)', () => {
       },
     });
     await writer.post(`/api/v1/photos/${contractPhoto.id}/view`).set(csrf).expect(403);
+  });
+
+  it('lets a writer start a page and read the targets, and keeps staff out', async () => {
+    const created = await writer
+      .post('/api/v1/articles')
+      .set(csrf)
+      .send({
+        target: { kind: 'PAGE', page: 'TERMS' },
+        locale: 'vi',
+        draft: {
+          title: 'Terms',
+          slug: '',
+          description: '',
+          body: { type: 'doc', content: [{ type: 'paragraph' }] },
+        },
+      })
+      .expect(201);
+    const targets = (await writer.get('/api/v1/articles/targets').expect(200))
+      .body as ArticleTargets;
+    expect(targets.pages.find((entry) => entry.page === 'TERMS')?.articleId).toBe(
+      (created.body as { id: string }).id,
+    );
+    await staff.get('/api/v1/articles/targets').expect(403);
   });
 
   it('gives staff no rights on article photos', async () => {

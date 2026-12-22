@@ -9,9 +9,29 @@ import { timestampSchema } from './dates.js';
 import { entityIdSchema, personRefSchema } from './ids.js';
 import { SITE_LOCALES, type SiteLocale } from './locales.js';
 
-export const ARTICLE_KINDS = ['GUIDE'] as const;
+export const ARTICLE_KINDS = ['GUIDE', 'PAGE', 'MODEL'] as const;
 export type ArticleKind = (typeof ARTICLE_KINDS)[number];
 export const articleKindSchema = z.enum(ARTICLE_KINDS);
+
+/** The fixed pages of the site that a CMS article can fill. */
+export const SITE_PAGES = ['ABOUT', 'CONTACT', 'FAQ', 'TERMS', 'PRIVACY'] as const;
+export type SitePage = (typeof SITE_PAGES)[number];
+export const sitePageSchema = z.enum(SITE_PAGES);
+
+/** What each kind of article needs: its own address, and a title of its own. */
+export const ARTICLE_KIND_RULES: Record<ArticleKind, { slug: boolean; title: boolean }> = {
+  GUIDE: { slug: true, title: true },
+  PAGE: { slug: false, title: true },
+  MODEL: { slug: false, title: false },
+};
+
+/** What an article is for: a guide, one of the site's fixed pages, or one bike model's description. */
+export const articleTargetSchema = z.discriminatedUnion('kind', [
+  z.object({ kind: z.literal('GUIDE') }),
+  z.object({ kind: z.literal('PAGE'), page: sitePageSchema }),
+  z.object({ kind: z.literal('MODEL'), modelId: entityIdSchema }),
+]);
+export type ArticleTarget = z.infer<typeof articleTargetSchema>;
 
 export const ARTICLE_SLUG_MAX = 80;
 export const ARTICLE_TITLE_MAX = 100;
@@ -55,7 +75,7 @@ export const saveTranslationRequestSchema = z.object({
 export type SaveTranslationRequest = z.infer<typeof saveTranslationRequestSchema>;
 
 export const createArticleRequestSchema = z.object({
-  kind: articleKindSchema,
+  target: articleTargetSchema,
   locale: articleLocaleSchema,
   draft: saveTranslationRequestSchema.omit({ baseRevision: true, seenViRevision: true }),
 });
@@ -83,7 +103,9 @@ export type ArticleTranslation = z.infer<typeof articleTranslationSchema>;
 
 export const articleSchema = z.object({
   id: entityIdSchema,
-  kind: articleKindSchema,
+  target: articleTargetSchema,
+  /** The model's current name when the target is a model, else null. */
+  modelName: z.string().nullable(),
   /** Counts the saves of the Vietnamese tab that changed its words. */
   viRevision: z.number().int().min(0),
   translations: z.array(articleTranslationSchema),
@@ -93,7 +115,9 @@ export type Article = z.infer<typeof articleSchema>;
 
 export const articleListItemSchema = z.object({
   id: entityIdSchema,
-  kind: articleKindSchema,
+  target: articleTargetSchema,
+  /** The model's current name when the target is a model, else null. */
+  modelName: z.string().nullable(),
   /** The first non-empty title in `ARTICLE_TAB_ORDER` (Vietnamese first); empty when no tab has one. */
   title: z.string(),
   tabs: z.array(
@@ -102,6 +126,20 @@ export const articleListItemSchema = z.object({
   updatedAt: timestampSchema,
 });
 export type ArticleListItem = z.infer<typeof articleListItemSchema>;
+
+/** Where an article can still be written: every page and model with its article, if any. */
+export const articleTargetsSchema = z.object({
+  pages: z.array(z.object({ page: sitePageSchema, articleId: entityIdSchema.nullable() })),
+  models: z.array(
+    z.object({
+      modelId: entityIdSchema,
+      name: z.string(),
+      retired: z.boolean(),
+      articleId: entityIdSchema.nullable(),
+    }),
+  ),
+});
+export type ArticleTargets = z.infer<typeof articleTargetsSchema>;
 
 export const articleVersionSchema = z.object({
   number: z.number().int(),

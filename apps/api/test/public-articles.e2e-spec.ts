@@ -35,7 +35,7 @@ describe('Public articles (e2e)', () => {
         .post('/api/v1/articles')
         .set(csrf)
         .send({
-          kind: 'GUIDE',
+          target: { kind: 'GUIDE' },
           locale,
           draft: {
             title: `Title ${locale}`,

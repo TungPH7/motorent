@@ -109,7 +109,7 @@
     "back": "Về danh sách bài",
     "empty": "Chưa có bài nào.",
     "untitled": "(Chưa có tiêu đề)",
-    "kinds": { "GUIDE": "Cẩm nang" },
+    "kinds": { "GUIDE": "Cẩm nang", "PAGE": "Trang", "MODEL": "Mô tả dòng xe" },
     "locales": {
       "vi": "Tiếng Việt",
       "en": "Tiếng Anh",
@@ -350,6 +350,8 @@
     "PHOTO_TOO_LARGE": "Ảnh quá lớn. Hãy chụp lại.",
     "PAYLOAD_TOO_LARGE": "Nội dung quá lớn để lưu. Hãy rút ngắn bài.",
     "ARTICLE_CHANGED": "Bài đã được người khác lưu. Tải bản mới để xem.",
+    "CONFLICT_ARTICLE_EXISTS": "Trang hay dòng xe này đã có bài. Hãy mở bài đó để sửa.",
+    "articleSlugNotAllowed": "Trang và mô tả dòng xe không có địa chỉ riêng.",
     "articlePhotoForeign": "Ảnh này thuộc bài khác. Hãy tải ảnh lên bài này rồi chèn lại.",
     "ARTICLE_NOT_PUBLISHABLE": "Bài chưa đăng được. Xem các ô được đánh dấu.",
     "PREVIEW_UNAVAILABLE": "Chưa xem thử được: địa chỉ trang web chưa được cài.",

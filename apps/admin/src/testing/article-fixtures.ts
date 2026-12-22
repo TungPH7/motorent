@@ -35,13 +35,22 @@ export function articleFixture(
   translations: ArticleTranslation[],
   overrides: Partial<Article> = {},
 ): Article {
-  return { id: 'a1', kind: 'GUIDE', viRevision: 1, translations, createdAt: STAMP, ...overrides };
+  return {
+    id: 'a1',
+    target: { kind: 'GUIDE' },
+    modelName: null,
+    viRevision: 1,
+    translations,
+    createdAt: STAMP,
+    ...overrides,
+  };
 }
 
 export function articleListItemFixture(overrides: Partial<ArticleListItem> = {}): ArticleListItem {
   return {
     id: 'a1',
-    kind: 'GUIDE',
+    target: { kind: 'GUIDE' },
+    modelName: null,
     title: 'Thuê xe máy ở Đà Nẵng',
     tabs: [],
     updatedAt: STAMP,

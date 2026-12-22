@@ -74,7 +74,11 @@ export function useArticleEditor(article: Article | null) {
   const saving = useMutation({
     mutationFn: ({ locale: target, values, baseRevision, seenViRevision }: SaveInput) =>
       article === null
-        ? articlesApi.create({ kind: EDITED_ARTICLE_KIND, locale: target, draft: values })
+        ? articlesApi.create({
+            target: { kind: EDITED_ARTICLE_KIND },
+            locale: target,
+            draft: values,
+          })
         : articlesApi.saveTranslation(article.id, target, {
             baseRevision,
             ...(target === 'vi' ? {} : { seenViRevision }),

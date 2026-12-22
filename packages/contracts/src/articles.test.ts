@@ -3,7 +3,10 @@ import { EMPTY_ARTICLE_BODY, articleBodySchema } from './article-body.js';
 import {
   ARTICLE_SLUG_MAX,
   PREVIEW_TOKEN_TTL_MS,
+  ARTICLE_KIND_RULES,
   PUBLISH_PROBLEM_CODES,
+  SITE_PAGES,
+  articleTargetSchema,
   articleSlugSchema,
   createArticleRequestSchema,
   publishProblems,
@@ -40,7 +43,8 @@ describe('saveTranslationRequestSchema', () => {
     };
     expect(saveTranslationRequestSchema.safeParse(draft).success).toBe(true);
     expect(
-      createArticleRequestSchema.safeParse({ kind: 'GUIDE', locale: 'vi', draft }).success,
+      createArticleRequestSchema.safeParse({ target: { kind: 'GUIDE' }, locale: 'vi', draft })
+        .success,
     ).toBe(true);
   });
 
@@ -132,5 +136,28 @@ describe('publish problem codes', () => {
       'REQUIRED',
       'SHOP_VALUE_MISSING',
     ]);
+  });
+});
+
+describe('articleTargetSchema', () => {
+  it('needs the page for a page and the model id for a model', () => {
+    expect(articleTargetSchema.safeParse({ kind: 'GUIDE' }).success).toBe(true);
+    expect(articleTargetSchema.safeParse({ kind: 'PAGE' }).success).toBe(false);
+    expect(articleTargetSchema.safeParse({ kind: 'PAGE', page: 'ABOUT' }).success).toBe(true);
+    expect(articleTargetSchema.safeParse({ kind: 'PAGE', page: 'HOME' }).success).toBe(false);
+    expect(articleTargetSchema.safeParse({ kind: 'MODEL' }).success).toBe(false);
+    expect(articleTargetSchema.safeParse({ kind: 'MODEL', modelId: 'clx1' }).success).toBe(true);
+  });
+
+  it('lists the five site pages in order', () => {
+    expect(SITE_PAGES).toEqual(['ABOUT', 'CONTACT', 'FAQ', 'TERMS', 'PRIVACY']);
+  });
+});
+
+describe('ARTICLE_KIND_RULES', () => {
+  it('gives only guides a slug and only model descriptions no title', () => {
+    expect(ARTICLE_KIND_RULES.GUIDE).toEqual({ slug: true, title: true });
+    expect(ARTICLE_KIND_RULES.PAGE).toEqual({ slug: false, title: true });
+    expect(ARTICLE_KIND_RULES.MODEL).toEqual({ slug: false, title: false });
   });
 });

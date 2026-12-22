@@ -42,7 +42,7 @@ export function ContentPage() {
               <span className={styles.name}>
                 {article.title === '' ? t('content.untitled') : article.title}
               </span>
-              <span className={styles.kind}>{t(`content.kinds.${article.kind}`)}</span>
+              <span className={styles.kind}>{t(`content.kinds.${article.target.kind}`)}</span>
               <span className={styles.chips}>
                 {ARTICLE_TAB_ORDER.map((locale) => {
                   const tab = article.tabs.find((candidate) => candidate.locale === locale);

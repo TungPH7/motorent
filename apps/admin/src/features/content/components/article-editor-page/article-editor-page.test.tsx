@@ -70,7 +70,7 @@ describe('ArticleEditorPage', () => {
 
     await waitFor(() => expect(location()).toHaveTextContent('/content/a1?tab=vi'));
     expect(sent).toEqual({
-      kind: 'GUIDE',
+      target: { kind: 'GUIDE' },
       locale: 'vi',
       draft: {
         title: 'Thuê xe máy',
