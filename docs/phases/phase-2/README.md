@@ -6,25 +6,28 @@
 
 Mỗi kế hoạch cho ra phần mềm chạy được. Kế hoạch sau chỉ viết khi kế hoạch trước đã xong. Thứ tự đã chốt với chủ dự án ngày 21/12/2026.
 
-| #   | Kế hoạch                                                                                | Kết quả dùng được                                                                            | Trạng thái |
-| --- | --------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------- | ---------- |
-| 1   | [CMS lõi và cẩm nang trên A1](../../superpowers/plans/2026-12-21-phase-2-01-cms-loi.md) | Soạn, xem thử, đăng, phiên bản, nhãn bản dịch cũ; vai trò Người viết; cẩm nang trên A1       | Xong       |
-| 2   | Các trang nội dung                                                                      | Hỏi đáp, giới thiệu, liên hệ, điều khoản, mô tả dòng xe từ CMS; khối video, bản đồ, nút chat | Chưa làm   |
-| 3   | Agent viết bài                                                                          | Token riêng thu hồi được cho tài khoản Người viết; subagent viết 6 thứ tiếng                 | Chưa làm   |
-| 4   | Theme dịp lễ                                                                            | 4 theme tự bật/tắt theo ngày, cài trong A2, áp cho A1 và A2                                  | Chưa làm   |
-| 5   | Trang chủ 3D                                                                            | Storyboard 9 khung; chờ chốt nguồn model VinFast Evo (§9)                                    | Chưa làm   |
-| 6   | Đo lường và Naver                                                                       | GA4, Google Ads, banner cookie, Naver Search Advisor; làm gần ngày ra mắt                    | Chưa làm   |
+| #   | Kế hoạch                                                                                | Kết quả dùng được                                                                          | Trạng thái |
+| --- | --------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------ | ---------- |
+| 1   | [CMS lõi và cẩm nang trên A1](../../superpowers/plans/2026-12-21-phase-2-01-cms-loi.md) | Soạn, xem thử, đăng, phiên bản, nhãn bản dịch cũ; vai trò Người viết; cẩm nang trên A1     | Xong       |
+| 2a  | [Các trang nội dung](../../superpowers/plans/2026-12-22-phase-2-02a-trang-noi-dung.md)  | 5 trang cố định và mô tả dòng xe từ CMS; app chat thứ hai theo ngôn ngữ                    | Đang làm   |
+| 2b  | Video, bản đồ và đánh giá Google                                                        | Khối video, bản đồ, nút chat trong bài; bản đồ vùng 2 km ở trang giá; điểm đánh giá Google | Chưa làm   |
+| 3   | Agent viết bài                                                                          | Token riêng thu hồi được cho tài khoản Người viết; subagent viết 6 thứ tiếng               | Chưa làm   |
+| 4   | Theme dịp lễ                                                                            | 4 theme tự bật/tắt theo ngày, cài trong A2, áp cho A1 và A2                                | Chưa làm   |
+| 5   | Trang chủ 3D                                                                            | Storyboard 9 khung; chờ chốt nguồn model VinFast Evo (§9)                                  | Chưa làm   |
+| 6   | Đo lường và Naver                                                                       | GA4, Google Ads, banner cookie, Naver Search Advisor; làm gần ngày ra mắt                  | Chưa làm   |
 
 ## Tính năng
 
-| Mã                         | Tính năng                 | Trạng thái |
-| -------------------------- | ------------------------- | ---------- |
-| [F2.01](F2.01-cms.md)      | CMS và vai trò Người viết | Xong       |
-| [F2.02](F2.02-cam-nang.md) | Cẩm nang trên A1          | Xong       |
+| Mã                                       | Tính năng                      | Trạng thái |
+| ---------------------------------------- | ------------------------------ | ---------- |
+| [F2.01](F2.01-cms.md)                    | CMS và vai trò Người viết      | Xong       |
+| [F2.02](F2.02-cam-nang.md)               | Cẩm nang trên A1               | Xong       |
+| [F2.03](F2.03-trang-noi-dung.md)         | Các trang nội dung             | Đang làm   |
+| [F2.04](F2.04-app-chat-theo-ngon-ngu.md) | App chat thứ hai theo ngôn ngữ | Đang làm   |
 
 Kế hoạch 1 xong ngày 22/12/2026: CI của PR #8 qua, Lighthouse đủ 6 trang.
 
-Các tính năng của kế hoạch 2 đến 6 sẽ thêm vào bảng này khi kế hoạch của chúng được viết.
+Các tính năng của kế hoạch 2b đến 6 sẽ thêm vào bảng này khi kế hoạch của chúng được viết.
 
 ## Ngoài code
 
