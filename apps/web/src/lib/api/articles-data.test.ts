@@ -7,11 +7,18 @@ import type { Locale } from '~/config/i18n';
 import { articleEntryFixture, articleFixture, apiUrl } from '~/testing/msw/public-api';
 import { server } from '~/testing/msw/server';
 
+// Mutable per-test state read by the single next/headers mock. Registering the same module
+// twice with vi.doMock does not reliably let the second factory win.
+const headers: { draft: boolean; token: string | undefined } = { draft: false, token: undefined };
+
 beforeEach(() => {
   vi.resetModules();
+  headers.draft = false;
+  headers.token = undefined;
   vi.doMock('next/headers', () => ({
-    draftMode: () => Promise.resolve({ isEnabled: false }),
-    cookies: () => Promise.resolve({ get: () => undefined }),
+    draftMode: () => Promise.resolve({ isEnabled: headers.draft }),
+    cookies: () =>
+      Promise.resolve({ get: () => (headers.token ? { value: headers.token } : undefined) }),
   }));
   vi.spyOn(console, 'warn').mockImplementation(() => undefined);
 });
@@ -368,10 +375,8 @@ describe('previews of pages and model descriptions', () => {
 
   // React's cache outlives vi.resetModules, so each test uses a token of its own.
   async function loadWithDraft(token: string) {
-    vi.doMock('next/headers', () => ({
-      draftMode: () => Promise.resolve({ isEnabled: true }),
-      cookies: () => Promise.resolve({ get: () => ({ value: token }) }),
-    }));
+    headers.draft = true;
+    headers.token = token;
     return load();
   }
 
