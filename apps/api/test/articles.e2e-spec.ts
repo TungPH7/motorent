@@ -473,7 +473,8 @@ describe('Articles (e2e)', () => {
         where: { action: 'ARTICLE_UNPUBLISHED', entityId: created.id },
       }),
     ).toBe(1);
-    // Publishing the revision that is on the web again adds nothing.
+    // Publishing again after the take-down puts the web back on a new version (number 3), even
+    // though the revision is the one that was live before.
     const third = (await publish(owner, created.id, 'vi', 2).expect(200)).body as Article;
     expect(tab(third, 'vi')?.live?.number).toBe(3);
   });

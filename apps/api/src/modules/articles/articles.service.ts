@@ -15,6 +15,7 @@ import { Prisma } from '../../generated/prisma/client';
 import { AuditService } from '../audit/audit.service';
 import {
   ARTICLE_INCLUDE,
+  ARTICLE_LIST_INCLUDE,
   articleChanged,
   articleSlugTaken,
   foreignPhoto,
@@ -65,7 +66,7 @@ export class ArticlesService {
   async list(kind: ArticleKind | undefined): Promise<ArticleListItem[]> {
     const rows = await this.prisma.article.findMany({
       where: kind === undefined ? {} : { kind },
-      include: ARTICLE_INCLUDE,
+      include: ARTICLE_LIST_INCLUDE,
     });
     return rows.map(toListItem).sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
   }

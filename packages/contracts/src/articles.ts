@@ -93,7 +93,7 @@ export type Article = z.infer<typeof articleSchema>;
 export const articleListItemSchema = z.object({
   id: entityIdSchema,
   kind: articleKindSchema,
-  /** The Vietnamese title, else the first one in `ARTICLE_TAB_ORDER`. */
+  /** The first non-empty title in `ARTICLE_TAB_ORDER` (Vietnamese first); empty when no tab has one. */
   title: z.string(),
   tabs: z.array(
     z.object({ locale: articleLocaleSchema, status: articleStatusSchema, stale: z.boolean() }),

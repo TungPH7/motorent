@@ -1,3 +1,6 @@
+import { Controller, Get, Param, type INestApplication } from '@nestjs/common';
+import { Test } from '@nestjs/testing';
+import { LoggerModule } from 'nestjs-pino';
 import { createServer, type Server } from 'node:http';
 import { Writable } from 'node:stream';
 import pino from 'pino';
@@ -9,6 +12,7 @@ import {
   redactRequestUrl,
   serializeRequest,
 } from './log-redaction';
+import { createPinoHttpOptions } from './logging.module';
 
 const SECRET = 'session-secret-value';
 
@@ -65,5 +69,75 @@ describe('preview token in the request url', () => {
     expect(logged).toContain('"statusCode":200');
     expect(logged).toContain(REDACTED_SEGMENT);
     expect(logged).not.toContain(TOKEN);
+  });
+});
+
+describe('request logs through a Nest app (as nestjs-pino mounts pino-http)', () => {
+  const TOKEN = 'abc123.def456_signed-token';
+
+  @Controller('v1/public')
+  class PreviewController {
+    @Get('article-previews/:token')
+    preview(@Param('token') token: string): { token: string } {
+      return { token };
+    }
+
+    @Get('articles')
+    list(): { data: string[] } {
+      return { data: [] };
+    }
+  }
+
+  let app: INestApplication;
+  const server = (): Server => app.getHttpServer() as Server;
+  const lines: string[] = [];
+
+  beforeAll(async () => {
+    const sink = new Writable({
+      write(chunk: Buffer, _encoding, done) {
+        lines.push(chunk.toString());
+        done();
+      },
+    });
+    const moduleRef = await Test.createTestingModule({
+      imports: [LoggerModule.forRoot({ pinoHttp: [createPinoHttpOptions('info', false), sink] })],
+      controllers: [PreviewController],
+    }).compile();
+    app = moduleRef.createNestApplication();
+    app.setGlobalPrefix('api');
+    await app.init();
+  });
+
+  afterAll(async () => {
+    await app.close();
+  });
+
+  beforeEach(() => {
+    lines.length = 0;
+  });
+
+  it.each([
+    ['lower-case', `/api/v1/public/article-previews/${TOKEN}`],
+    ['upper-case', `/API/V1/PUBLIC/ARTICLE-PREVIEWS/${TOKEN}`],
+    ['with a query', `/api/v1/public/article-previews/${TOKEN}?x=1`],
+  ])('keeps the token out of every log line (%s path)', async (_name, path) => {
+    const res = await request(server()).get(path);
+    expect(res.status).toBe(200);
+    const logged = lines.join('\n');
+    expect(logged).toContain('"statusCode":200');
+    expect(logged).toContain(REDACTED_SEGMENT);
+    expect(logged).not.toContain(TOKEN);
+  });
+
+  it('still logs the remote address, port, params and query of a normal request', async () => {
+    await request(server()).get('/api/v1/public/articles?kind=GUIDE');
+    const entry = JSON.parse(lines[lines.length - 1] ?? '{}') as {
+      req: Record<string, unknown>;
+    };
+    expect(entry.req.url).toBe('/api/v1/public/articles?kind=GUIDE');
+    expect(entry.req.remoteAddress).toEqual(expect.any(String));
+    expect(entry.req.remotePort).toEqual(expect.any(Number));
+    expect(entry.req.query).toEqual({ kind: 'GUIDE' });
+    expect(entry.req.params).toBeDefined();
   });
 });

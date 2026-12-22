@@ -24,6 +24,22 @@ export const ARTICLE_INCLUDE = {
 } satisfies Prisma.ArticleInclude;
 
 export type ArticleRow = Prisma.ArticleGetPayload<{ include: typeof ARTICLE_INCLUDE }>;
+/** What the article list needs of each tab: everything it maps, and no body. */
+export const ARTICLE_LIST_INCLUDE = {
+  translations: {
+    select: {
+      locale: true,
+      title: true,
+      revision: true,
+      publishedRevision: true,
+      viRevisionSeen: true,
+      updatedAt: true,
+      publishedVersion: { select: { number: true } },
+    },
+  },
+} satisfies Prisma.ArticleInclude;
+
+export type ArticleListRow = Prisma.ArticleGetPayload<{ include: typeof ARTICLE_LIST_INCLUDE }>;
 type TranslationRow = ArticleRow['translations'][number];
 
 /** DRAFT: never published; PUBLISHED: the draft is what is live; CHANGED: the draft moved on. */
@@ -98,7 +114,7 @@ export function toArticle(row: ArticleRow, viRevision: number): Article {
   };
 }
 
-export function toListItem(row: ArticleRow): ArticleListItem {
+export function toListItem(row: ArticleListRow): ArticleListItem {
   const translations = [...row.translations].sort(byTabOrder);
   const first = firstTitled(translations);
   const edited = [row.updatedAt, ...translations.map((t) => t.updatedAt)];
