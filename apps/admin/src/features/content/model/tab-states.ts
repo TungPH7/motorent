@@ -56,10 +56,11 @@ export function tabStatesOf(article: Article | null): TabStates {
 }
 
 /**
- * The article as the server now has it. The tab just saved (or reloaded) starts over from it, except
- * for the Vietnamese revision held (see `heldViRevision`); the
+ * The article as the server now has it. The tab just saved (or reloaded) starts over from it. The
  * other tabs keep what they were read at, so their typing is still checked against their own
- * revision, and only their state chip and label follow the server.
+ * revision, and only their state chip and label follow the server. The Vietnamese revision held
+ * (see `heldViRevision`) is renewed only when the tab saved, reloaded or restored is the
+ * Vietnamese one.
  */
 export function mergeServerArticle(
   states: TabStates,

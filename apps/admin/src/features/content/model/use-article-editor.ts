@@ -35,7 +35,7 @@ interface SaveInput {
   locale: SiteLocale;
   values: TranslationValues;
   baseRevision: number | null;
-  /** The article's `viRevision` the tab's form was loaded with; the Vietnamese tab sends none. */
+  /** The `viRevision` of the Vietnamese text this editor holds (`heldViRevision`); the vi tab sends none. */
   seenViRevision: number;
 }
 
