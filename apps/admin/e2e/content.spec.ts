@@ -137,7 +137,12 @@ test('owner makes a writer; the writer drafts a guide with a photo and a price; 
   await expect(page.getByRole('dialog', { name: 'Phiên bản đã đăng' })).toContainText('Bản 1');
 });
 
-test('the owner writes the about page', async ({ page, browserName }) => {
+/** Each browser writes its own page, so the two never create or save the same article. */
+const PAGE_BY_BROWSER: Record<string, string> = { chromium: 'Giới thiệu', webkit: 'Liên hệ' };
+
+test('the owner writes a site page', async ({ page, browserName }) => {
+  const pageName = PAGE_BY_BROWSER[browserName];
+  if (!pageName) throw new Error(`No page is set aside for ${browserName}.`);
   const run = runId(browserName);
   await page.goto('/content');
   await signIn(page, 'chu', requiredEnv('E2E_OWNER_PASSWORD'));
@@ -145,8 +150,8 @@ test('the owner writes the about page', async ({ page, browserName }) => {
 
   // The row is "not written" on a fresh stack; with an article (a re-run, or the web's seed) it
   // opens that one, and the edit below makes it ready to publish again either way.
-  await page.getByRole('link', { name: /^Giới thiệu/ }).click();
-  await page.getByLabel('Tiêu đề', { exact: true }).fill('Giới thiệu tiệm');
+  await page.getByRole('link', { name: new RegExp(`^${pageName}`) }).click();
+  await page.getByLabel('Tiêu đề', { exact: true }).fill(`${pageName} của tiệm`);
   await page.getByLabel('Mô tả cho Google', { exact: true }).fill(`Tiệm xe máy ở Đà Nẵng ${run}.`);
   await page.locator(EDITOR).click();
   await page.keyboard.type(`Tiệm mở cửa mỗi ngày ${run}. `);
@@ -159,5 +164,7 @@ test('the owner writes the about page', async ({ page, browserName }) => {
   ).toBeVisible();
 
   await page.goto('/content');
-  await expect(page.getByRole('link', { name: /^Giới thiệu/ })).toContainText('Đã đăng');
+  await expect(page.getByRole('link', { name: new RegExp(`^${pageName}`) })).toContainText(
+    'Đã đăng',
+  );
 });

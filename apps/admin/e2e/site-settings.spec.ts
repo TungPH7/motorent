@@ -1,4 +1,5 @@
 import { slugify } from '@motorent/contracts/slug';
+import type { Page } from '@playwright/test';
 import { expect, test } from './support/csp-test';
 import { requiredEnv } from './support/env';
 import { addBike, makeContract, runId, shopInput, signIn } from './support/rental';
@@ -6,6 +7,24 @@ import { addBike, makeContract, runId, shopInput, signIn } from './support/renta
 const MINUTE_MS = 60_000;
 const DAY_MS = 24 * 60 * MINUTE_MS;
 const REVIEW_LINK = 'https://g.page/r/fake-shop/review';
+
+/**
+ * Both browsers and both tests save the whole chat form, so each fills the channels the public-api
+ * assertion expects: whoever saves last writes the same values.
+ */
+async function fillChannels(page: Page) {
+  await page.getByLabel('Bật WhatsApp', { exact: true }).check();
+  await page.getByLabel('Số WhatsApp', { exact: true }).fill('+84 905 000 111');
+  await page.getByLabel('Bật Zalo', { exact: true }).check();
+  await page.getByLabel('Số Zalo', { exact: true }).fill('0905 000 111');
+  await page.getByLabel('Link đánh giá Google', { exact: true }).fill(REVIEW_LINK);
+}
+
+/** Each browser owns one language's second app, so the two never write the same select. */
+const SECOND_APP_BY_BROWSER: Record<string, { language: string; app: string }> = {
+  chromium: { language: 'Tiếng Hàn', app: 'LINE' },
+  webkit: { language: 'Tiếng Nhật', app: 'Zalo' },
+};
 
 interface PublicSiteBody {
   chatChannels: { app: string; handle: string }[];
@@ -33,11 +52,7 @@ test('the owner sets the chat channels; a returned rental offers a review reques
   await expect(page.getByText('Đã lưu cài đặt.')).toBeVisible();
 
   await page.getByRole('link', { name: /Kênh chat và đánh giá/ }).click();
-  await page.getByLabel('Bật WhatsApp', { exact: true }).check();
-  await page.getByLabel('Số WhatsApp', { exact: true }).fill('+84 905 000 111');
-  await page.getByLabel('Bật Zalo', { exact: true }).check();
-  await page.getByLabel('Số Zalo', { exact: true }).fill('0905 000 111');
-  await page.getByLabel('Link đánh giá Google', { exact: true }).fill(REVIEW_LINK);
+  await fillChannels(page);
   await page.getByRole('button', { name: 'Lưu', exact: true }).click();
   await expect(page.getByText('Đã lưu kênh chat.')).toBeVisible();
 
@@ -79,23 +94,29 @@ test('the owner sets the chat channels; a returned rental offers a review reques
   });
 });
 
-test("the owner picks Korean's second chat app", async ({ page }) => {
+test("the owner picks a language's second chat app", async ({ page, browserName }) => {
+  const mine = SECOND_APP_BY_BROWSER[browserName];
+  if (!mine) throw new Error(`No language is set aside for ${browserName}.`);
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto('/settings/chat');
   await signIn(page, 'chu', requiredEnv('E2E_OWNER_PASSWORD'));
-  const korean = page.getByLabel('Tiếng Hàn', { exact: true });
-  const save = async (app: string) => {
-    await korean.selectOption({ label: app });
+  const select = page.getByLabel(mine.language, { exact: true });
+  const original = await select.inputValue();
+  const save = async (choice: { label: string } | { value: string }) => {
+    await select.selectOption(choice);
+    await fillChannels(page);
     await page.getByRole('button', { name: 'Lưu', exact: true }).click();
     await expect(page.getByText('Đã lưu kênh chat.')).toBeVisible();
   };
 
-  await save('LINE');
-  await page.reload();
-  await expect(korean).toHaveValue('LINE');
-
-  // Put Korean back on its default, so the shop's other tests see what they expect.
-  await save('KakaoTalk');
-  await page.reload();
-  await expect(korean).toHaveValue('KAKAOTALK');
+  try {
+    await save({ label: mine.app });
+    await page.reload();
+    await expect(select.locator('option:checked')).toHaveText(mine.app);
+  } finally {
+    // Put the language back on what it was, so the shop's other tests see what they expect.
+    await page.goto('/settings/chat');
+    await expect(select).toBeVisible();
+    await save({ value: original });
+  }
 });
