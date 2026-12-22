@@ -1,4 +1,4 @@
-import { createTranslator, type Messages } from 'next-intl';
+import { createTranslator } from 'next-intl';
 import { cookies, draftMode } from 'next/headers';
 import { redirect } from 'next/navigation';
 import { serverEnv } from '~/config/env/server-env';
@@ -7,6 +7,7 @@ import { ROUTES } from '~/config/routes';
 import { readPreview, type PreviewRead } from '~/lib/api/articles-data';
 import { PREVIEW_COOKIE, PREVIEW_COOKIE_MAX_AGE_S } from '~/lib/api/preview-cookie';
 import { localeFromAcceptLanguage } from '~/lib/i18n/accept-language';
+import { loadMessages } from '~/lib/i18n/load-messages';
 
 export const dynamic = 'force-dynamic';
 
@@ -19,8 +20,11 @@ async function refusal(
   key: 'invalid' | 'unavailable',
 ): Promise<Response> {
   const locale: Locale = localeFromAcceptLanguage(request.headers.get('accept-language'));
-  const imported = (await import(`../../../../messages/${locale}.json`)) as { default: Messages };
-  const t = createTranslator({ locale, messages: imported.default, namespace: 'preview' });
+  const t = createTranslator({
+    locale,
+    messages: await loadMessages(locale),
+    namespace: 'preview',
+  });
   return new Response(t(key), {
     status,
     headers: {
