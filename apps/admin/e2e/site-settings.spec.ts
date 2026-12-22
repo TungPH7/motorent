@@ -21,9 +21,12 @@ async function fillChannels(page: Page) {
 }
 
 /** Each browser owns one language's second app, so the two never write the same select. */
-const SECOND_APP_BY_BROWSER: Record<string, { language: string; app: string }> = {
-  chromium: { language: 'Tiếng Hàn', app: 'LINE' },
-  webkit: { language: 'Tiếng Nhật', app: 'Zalo' },
+const SECOND_APP_BY_BROWSER: Record<
+  string,
+  { language: string; locale: string; app: string; value: string }
+> = {
+  chromium: { language: 'Tiếng Hàn', locale: 'ko', app: 'LINE', value: 'LINE' },
+  webkit: { language: 'Tiếng Nhật', locale: 'ja', app: 'Zalo', value: 'ZALO' },
 };
 
 interface PublicSiteBody {
@@ -102,21 +105,31 @@ test("the owner picks a language's second chat app", async ({ page, browserName 
   await signIn(page, 'chu', requiredEnv('E2E_OWNER_PASSWORD'));
   const select = page.getByLabel(mine.language, { exact: true });
   const original = await select.inputValue();
-  const save = async (choice: { label: string } | { value: string }) => {
+  // The form sends every language, and the other browser saves the same card at the same time:
+  // what this browser's save sent is checked, never what a reload reads back.
+  const save = async (choice: { label: string } | { value: string }, expected: string) => {
     await select.selectOption(choice);
     await fillChannels(page);
+    const sent = page.waitForRequest(
+      (request) => request.method() === 'PUT' && request.url().endsWith('/api/v1/settings/chat'),
+    );
+    const answered = page.waitForResponse(
+      (response) =>
+        response.request().method() === 'PUT' && response.url().endsWith('/api/v1/settings/chat'),
+    );
     await page.getByRole('button', { name: 'Lưu', exact: true }).click();
+    const body = (await sent).postDataJSON() as { secondApps: Record<string, string> };
+    expect(body.secondApps[mine.locale]).toBe(expected);
+    expect((await answered).ok()).toBe(true);
     await expect(page.getByText('Đã lưu kênh chat.')).toBeVisible();
   };
 
   try {
-    await save({ label: mine.app });
-    await page.reload();
-    await expect(select.locator('option:checked')).toHaveText(mine.app);
+    await save({ label: mine.app }, mine.value);
   } finally {
     // Put the language back on what it was, so the shop's other tests see what they expect.
     await page.goto('/settings/chat');
     await expect(select).toBeVisible();
-    await save({ value: original });
+    await save({ value: original }, original);
   }
 });

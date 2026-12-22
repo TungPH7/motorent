@@ -57,7 +57,7 @@ test('owner makes a writer; the writer drafts a guide with a photo and a price; 
 
   // A new guide: the Vietnamese tab first. The address follows the title.
   await page.goto('/content');
-  await page.getByRole('link', { name: 'Bài mới' }).click();
+  await page.getByRole('link', { name: 'Viết cẩm nang' }).click();
   await page.getByLabel('Tiêu đề', { exact: true }).fill(title);
   const slug = page.getByLabel('Đường dẫn', { exact: true });
   await expect(slug).toHaveValue(/^thue-xe-o-da-nang-/);
