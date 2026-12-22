@@ -57,6 +57,7 @@ export class PublicSiteService {
       openingHours: settings.openingHours,
       delivery: settings.delivery,
       chatChannels,
+      secondApps: settings.secondApps,
       wechatQrUrl: qr ? this.storage.publicUrl(qr.storageKey) : null,
       rates,
     };

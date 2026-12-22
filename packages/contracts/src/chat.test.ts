@@ -2,9 +2,12 @@ import { describe, expect, it } from 'vitest';
 import {
   CHAT_APPS,
   DEFAULT_SECOND_APP,
+  SECOND_APP_CHOICES,
   chatChannelsSchema,
   chatLink,
   normalizeHandle,
+  resolveSecondApps,
+  secondAppsSchema,
   whatsAppNumber,
   type ChatChannel,
 } from './chat.js';
@@ -100,5 +103,32 @@ describe('chat channels', () => {
       'https://line.me/R/oaMessage/@redride/?Hi%20%26%20hello',
     );
     expect(chatLink('LINE', 'redride')).toBe('https://line.me/R/ti/p/@redride');
+  });
+});
+
+describe('second chat apps', () => {
+  it('offers every app but WhatsApp, which always shows', () => {
+    expect(SECOND_APP_CHOICES).toEqual(CHAT_APPS.filter((app) => app !== 'WHATSAPP'));
+  });
+
+  it('needs a choice for every language and refuses WhatsApp', () => {
+    expect(secondAppsSchema.safeParse(DEFAULT_SECOND_APP).success).toBe(true);
+    expect(secondAppsSchema.safeParse({ ...DEFAULT_SECOND_APP, ko: 'WHATSAPP' }).success).toBe(
+      false,
+    );
+    expect(secondAppsSchema.safeParse({ ...DEFAULT_SECOND_APP, ko: undefined }).success).toBe(
+      false,
+    );
+  });
+
+  it('falls back to the language default for what is missing or broken', () => {
+    expect(resolveSecondApps(null)).toEqual(DEFAULT_SECOND_APP);
+    expect(resolveSecondApps('nope')).toEqual(DEFAULT_SECOND_APP);
+    expect(resolveSecondApps({ ko: 'LINE', ja: 'NOPE', en: 'WHATSAPP' })).toEqual({
+      ...DEFAULT_SECOND_APP,
+      ko: 'LINE',
+      ja: 'LINE',
+      en: 'MESSENGER',
+    });
   });
 });

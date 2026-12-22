@@ -1,4 +1,5 @@
 import 'server-only';
+import { DEFAULT_SECOND_APP } from '@motorent/contracts/chat';
 import {
   publicBikeModelListSchema,
   publicSiteSchema,
@@ -27,6 +28,7 @@ export const SAFE_SITE: PublicSite = {
   openingHours: null,
   delivery: { freeDistanceMeters: 0, feePerKmVnd: 0 },
   chatChannels: [],
+  secondApps: DEFAULT_SECOND_APP,
   wechatQrUrl: null,
   rates: null,
 };

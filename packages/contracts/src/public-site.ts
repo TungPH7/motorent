@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { modelAvailabilitySchema } from './availability.js';
-import { chatAppSchema } from './chat.js';
+import { chatAppSchema, secondAppsSchema } from './chat.js';
 import { timestampSchema } from './dates.js';
 import { licenseClassSchema, vehicleTypeSchema } from './fleet.js';
 import type { SiteLocale } from './locales.js';
@@ -44,6 +44,8 @@ export const publicSiteSchema = z.object({
   openingHours: openingHoursSchema.nullable(),
   delivery: deliveryRuleSchema,
   chatChannels: z.array(publicChatChannelSchema),
+  /** The app that goes beside WhatsApp, per page language. */
+  secondApps: secondAppsSchema,
   wechatQrUrl: z.url().nullable(),
   /** null until the first rates arrive. */
   rates: ratesSchema.nullable(),

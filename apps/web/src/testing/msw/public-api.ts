@@ -1,3 +1,4 @@
+import { DEFAULT_SECOND_APP } from '@motorent/contracts/chat';
 import type { PublicArticle, PublicArticleEntry } from '@motorent/contracts/public-articles';
 import type { PublicBikeModel, PublicSite } from '@motorent/contracts/public-site';
 import { WEEKDAYS } from '@motorent/contracts/settings';
@@ -22,6 +23,7 @@ export function siteFixture(overrides: Partial<PublicSite> = {}): PublicSite {
     })),
     delivery: { freeDistanceMeters: 2_000, feePerKmVnd: 15_000 },
     chatChannels: [],
+    secondApps: DEFAULT_SECOND_APP,
     wechatQrUrl: null,
     rates: null,
     ...overrides,

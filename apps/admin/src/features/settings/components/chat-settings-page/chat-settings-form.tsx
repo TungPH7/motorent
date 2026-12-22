@@ -5,9 +5,10 @@ import { Card } from '~/components/ui/card/card';
 import { TextField } from '~/components/ui/text-field/text-field';
 import { useChatSettingsForm } from '../../model/use-chat-settings-form';
 import { ChatChannelFields } from './chat-channel-fields';
+import { SecondAppFields } from './second-app-fields';
 import styles from './chat-settings-page.module.css';
 
-/** The two cards of ADM-SET05 in one form: the apps, then the review link. */
+/** The three cards of ADM-SET05 in one form: the apps, each language's second app, the review link. */
 export function ChatSettingsForm({ settings }: { settings: ShopSettings }) {
   const t = useTranslations('chat');
   const tc = useTranslations('common');
@@ -22,6 +23,9 @@ export function ChatSettingsForm({ settings }: { settings: ShopSettings }) {
             <ChatChannelFields key={channel.app} form={form} app={channel.app} index={index} />
           ))}
         </div>
+      </Card>
+      <Card title={t('secondAppsCard')}>
+        <SecondAppFields form={form} />
       </Card>
       <Card title={t('reviewCard')}>
         <TextField

@@ -499,7 +499,7 @@
     "title": "Kênh chat và đánh giá",
     "subtitle": "Các nút chat trên web, và link xin khách đánh giá trên Google.",
     "channelsCard": "Kênh chat trên web",
-    "channelsHint": "Web luôn hiện WhatsApp, cộng một app theo ngôn ngữ của trang: Messenger (tiếng Anh, Pháp), KakaoTalk (Hàn), LINE (Nhật), WeChat (Trung), Zalo (Việt). App nào tắt thì không hiện.",
+    "channelsHint": "Web luôn hiện WhatsApp, cộng một app theo ngôn ngữ của trang (chọn ở thẻ App thứ hai theo ngôn ngữ). App nào tắt thì không hiện.",
     "apps": {
       "WHATSAPP": "WhatsApp",
       "MESSENGER": "Messenger",
@@ -530,6 +530,8 @@
     "qrAdd": "Chụp hoặc chọn mã QR",
     "qrNone": "Chưa có mã QR.",
     "qrAlt": "Mã QR WeChat của tiệm",
+    "secondAppsCard": "App thứ hai theo ngôn ngữ",
+    "secondAppsHint": "WhatsApp luôn có. Khi app chọn đang tắt, web dùng app đang bật kế tiếp.",
     "reviewCard": "Đánh giá Google",
     "reviewUrl": "Link đánh giá Google",
     "reviewHint": "Link https của trang viết đánh giá trên Google Maps. Có link này, hợp đồng đã trả xe có nút xin khách đánh giá qua WhatsApp.",

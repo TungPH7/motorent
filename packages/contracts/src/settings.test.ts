@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { CHAT_APPS } from './chat.js';
+import { CHAT_APPS, DEFAULT_SECOND_APP } from './chat.js';
 import { createFeeItemRequestSchema } from './fee-items.js';
 import { createLocationRequestSchema } from './locations.js';
 import {
@@ -101,10 +101,24 @@ describe('locations and fee items', () => {
 });
 
 describe('chat settings', () => {
+  it('needs the second app of every language', () => {
+    const chatChannels = CHAT_APPS.map((app) => ({ app, handle: '', enabled: false }));
+    const parse = (secondApps: unknown) =>
+      updateChatSettingsRequestSchema.safeParse({ chatChannels, googleReviewUrl: '', secondApps })
+        .success;
+    expect(parse(DEFAULT_SECOND_APP)).toBe(true);
+    expect(parse({ ...DEFAULT_SECOND_APP, ko: 'WHATSAPP' })).toBe(false);
+    expect(parse(undefined)).toBe(false);
+  });
+
   it('takes an https Google review link or none', () => {
     const chatChannels = CHAT_APPS.map((app) => ({ app, handle: '', enabled: false }));
     const parse = (googleReviewUrl: string) =>
-      updateChatSettingsRequestSchema.safeParse({ chatChannels, googleReviewUrl }).success;
+      updateChatSettingsRequestSchema.safeParse({
+        chatChannels,
+        googleReviewUrl,
+        secondApps: DEFAULT_SECOND_APP,
+      }).success;
     expect(parse('')).toBe(true);
     expect(parse('https://g.page/r/fake/review')).toBe(true);
     expect(parse('http://g.page/r/fake/review')).toBe(false);

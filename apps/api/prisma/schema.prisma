@@ -222,6 +222,8 @@ model ShopSettings {
   deliveryFeePerKmVnd Int      @map("delivery_fee_per_km_vnd")
   /// Every chat app with its handle and switch; null until the owner saves them.
   chatChannels        Json?    @map("chat_channels")
+  /// The second chat app per site language; null until the owner saves it (defaults apply).
+  secondApps          Json?    @map("second_apps")
   googleReviewUrl     String   @default("") @map("google_review_url")
   updatedAt           DateTime @updatedAt @map("updated_at")
 

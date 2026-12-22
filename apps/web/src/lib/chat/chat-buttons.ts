@@ -1,4 +1,4 @@
-import { chatLink, DEFAULT_SECOND_APP, type ChatApp } from '@motorent/contracts/chat';
+import { chatLink, type ChatApp } from '@motorent/contracts/chat';
 import type { SiteLocale } from '@motorent/contracts/locales';
 import type { PublicSite } from '@motorent/contracts/public-site';
 import { telHref } from '~/lib/site/tel-href';
@@ -36,16 +36,16 @@ export interface ChatButtons {
 }
 
 /**
- * The floating chat buttons for a page (§6.6.4): WhatsApp and the language's app (A2's defaults)
+ * The floating chat buttons for a page (§6.6.4): WhatsApp and the language's app (the shop's choice in A2)
  * up front; when one is switched off, the next app switched on takes its place. Every link
  * carries the ready message where the app takes one.
  */
 export function chatButtons(
   locale: SiteLocale,
-  site: Pick<PublicSite, 'chatChannels' | 'phone' | 'wechatQrUrl'>,
+  site: Pick<PublicSite, 'chatChannels' | 'secondApps' | 'phone' | 'wechatQrUrl'>,
   prefill: string,
 ): ChatButtons {
-  const preferred: ChatApp[] = ['WHATSAPP', DEFAULT_SECOND_APP[locale]];
+  const preferred: ChatApp[] = ['WHATSAPP', site.secondApps[locale]];
   const on = [...site.chatChannels].sort(
     (a, b) => CHAT_ORDER.indexOf(a.app) - CHAT_ORDER.indexOf(b.app),
   );

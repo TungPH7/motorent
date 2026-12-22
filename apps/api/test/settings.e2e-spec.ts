@@ -1,5 +1,5 @@
 import type { NestExpressApplication } from '@nestjs/platform-express';
-import { CHAT_APPS } from '@motorent/contracts/chat';
+import { CHAT_APPS, DEFAULT_SECOND_APP } from '@motorent/contracts/chat';
 import { WEEKDAYS } from '@motorent/contracts/settings';
 import { PrismaService } from '../src/database/prisma.service';
 import { createTestApp, csrf, loginAgent } from './support/http';
@@ -60,6 +60,7 @@ describe('Shop settings, locations and fee items (e2e)', () => {
       openingHours: null,
       delivery: { freeDistanceMeters: 2_000, feePerKmVnd: 15_000 },
       chatChannels: chat({}),
+      secondApps: DEFAULT_SECOND_APP,
       googleReviewUrl: '',
     });
   });
@@ -67,7 +68,12 @@ describe('Shop settings, locations and fee items (e2e)', () => {
   it('lets the owner change the settings, with an audit row', async () => {
     const res = await owner.put('/api/v1/settings').set(csrf).send(settings).expect(200);
     // The chat settings are saved apart (PUT /settings/chat) and left as they were.
-    const saved = { ...settings, chatChannels: chat({}), googleReviewUrl: '' };
+    const saved = {
+      ...settings,
+      chatChannels: chat({}),
+      secondApps: DEFAULT_SECOND_APP,
+      googleReviewUrl: '',
+    };
     expect(res.body).toEqual(saved);
     expect((await owner.get('/api/v1/settings').expect(200)).body).toEqual(saved);
     const audit = await auditRow('SETTINGS_UPDATED');
@@ -82,7 +88,11 @@ describe('Shop settings, locations and fee items (e2e)', () => {
     const refused = await owner
       .put('/api/v1/settings/chat')
       .set(csrf)
-      .send({ chatChannels: chat({ ZALO: { handle: '', enabled: true } }), googleReviewUrl: '' })
+      .send({
+        chatChannels: chat({ ZALO: { handle: '', enabled: true } }),
+        googleReviewUrl: '',
+        secondApps: DEFAULT_SECOND_APP,
+      })
       .expect(400);
     expect(refused.body).toMatchObject({
       code: 'VALIDATION_FAILED',
@@ -99,6 +109,7 @@ describe('Shop settings, locations and fee items (e2e)', () => {
           LINE: { handle: 'x', enabled: false },
         }),
         googleReviewUrl: '',
+        secondApps: DEFAULT_SECOND_APP,
       })
       .expect(200);
     expect(saved.body).toMatchObject({
@@ -114,8 +125,30 @@ describe('Shop settings, locations and fee items (e2e)', () => {
     await staff
       .put('/api/v1/settings/chat')
       .set(csrf)
-      .send({ chatChannels: chat({}), googleReviewUrl: '' })
+      .send({ chatChannels: chat({}), googleReviewUrl: '', secondApps: DEFAULT_SECOND_APP })
       .expect(403);
+  });
+
+  it("keeps each language's second app, audited with the channels, and refuses WhatsApp", async () => {
+    const send = (secondApps: unknown) =>
+      owner
+        .put('/api/v1/settings/chat')
+        .set(csrf)
+        .send({ chatChannels: chat({}), googleReviewUrl: '', secondApps });
+    await send({ ...DEFAULT_SECOND_APP, ko: 'WHATSAPP' }).expect(400);
+    const secondApps = { ...DEFAULT_SECOND_APP, ko: 'LINE' };
+    const saved = await send(secondApps).expect(200);
+    expect(saved.body).toMatchObject({ secondApps });
+    expect((await owner.get('/api/v1/settings').expect(200)).body).toMatchObject({ secondApps });
+    const rows = await prisma.auditLog.findMany({
+      where: { action: 'SETTINGS_UPDATED' },
+      orderBy: { createdAt: 'desc' },
+      take: 1,
+    });
+    expect(rows[0]).toMatchObject({
+      before: { secondApps: DEFAULT_SECOND_APP },
+      after: { secondApps },
+    });
   });
 
   it('keeps a Google review link, https only', async () => {
@@ -123,12 +156,16 @@ describe('Shop settings, locations and fee items (e2e)', () => {
     await owner
       .put('/api/v1/settings/chat')
       .set(csrf)
-      .send({ chatChannels: chat({}), googleReviewUrl: 'http://g.page/r/fake-shop/review' })
+      .send({
+        chatChannels: chat({}),
+        googleReviewUrl: 'http://g.page/r/fake-shop/review',
+        secondApps: DEFAULT_SECOND_APP,
+      })
       .expect(400);
     const saved = await owner
       .put('/api/v1/settings/chat')
       .set(csrf)
-      .send({ chatChannels: chat({}), googleReviewUrl: link })
+      .send({ chatChannels: chat({}), googleReviewUrl: link, secondApps: DEFAULT_SECOND_APP })
       .expect(200);
     expect(saved.body).toMatchObject({ googleReviewUrl: link });
     // The shop's other settings are left as they were.

@@ -1,5 +1,5 @@
 import type { NestExpressApplication } from '@nestjs/platform-express';
-import { CHAT_APPS, type ChatApp } from '@motorent/contracts/chat';
+import { CHAT_APPS, DEFAULT_SECOND_APP, type ChatApp } from '@motorent/contracts/chat';
 import type {
   PublicBikeModel,
   PublicBikeModelList,
@@ -175,6 +175,7 @@ describe('Public site (e2e)', () => {
           enabled: app === 'WHATSAPP' || app === 'WECHAT',
         })),
         googleReviewUrl: 'https://g.page/r/fake/review',
+        secondApps: { ...DEFAULT_SECOND_APP, ko: 'LINE' },
       })
       .expect(200);
     await prisma.photo.create({
@@ -246,6 +247,7 @@ describe('Public site (e2e)', () => {
       { app: 'WHATSAPP', handle: '84905000000' },
       { app: 'WECHAT', handle: 'redride_dn' },
     ]);
+    expect(body.secondApps).toEqual({ ...DEFAULT_SECOND_APP, ko: 'LINE' });
     expect(body.wechatQrUrl).toMatch(/^http:\/\/s3\.test\/.+\/shop\/shop\/qr\.jpg$/);
     expect(body.delivery).toEqual({ freeDistanceMeters: 2_000, feePerKmVnd: 15_000 });
     expect(body).not.toHaveProperty('googleReviewUrl');

@@ -1,4 +1,4 @@
-import { CHAT_APPS, type ChatApp } from '@motorent/contracts/chat';
+import { CHAT_APPS, DEFAULT_SECOND_APP, type ChatApp } from '@motorent/contracts/chat';
 import type { FullConfig } from '@playwright/test';
 import { SEED_GUIDE, SEED_MODELS, seedGuide, seedModels } from './seed';
 import { ownerApi, readSettings, writeChatSettings, writeShopSettings } from './shop-api';
@@ -31,6 +31,7 @@ export default async function globalSetup(config: FullConfig): Promise<() => Pro
   const restore = async () => {
     await writeChatSettings(api, {
       chatChannels: saved.chatChannels,
+      secondApps: saved.secondApps,
       googleReviewUrl: saved.googleReviewUrl,
     });
     await writeShopSettings(api, saved);
@@ -43,6 +44,7 @@ export default async function globalSetup(config: FullConfig): Promise<() => Pro
     await writeShopSettings(api, { ...saved, phone: TEST_PHONE, delivery: TEST_DELIVERY });
     await writeChatSettings(api, {
       chatChannels: CHAT_APPS.map((app) => ({ app, handle: TEST_HANDLES[app], enabled: true })),
+      secondApps: DEFAULT_SECOND_APP,
       googleReviewUrl: saved.googleReviewUrl,
     });
 

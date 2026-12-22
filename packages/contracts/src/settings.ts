@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { chatAppSchema, chatChannelsSchema } from './chat.js';
+import { chatAppSchema, chatChannelsSchema, secondAppsSchema } from './chat.js';
 import type { DeliveryRule } from './delivery-fee.js';
 import { vndSchema } from './money.js';
 
@@ -80,6 +80,8 @@ export const shopSettingsSchema = z.object({
   ...shopSettingsShape,
   /** Every app, in CHAT_APPS order. */
   chatChannels: z.array(storedChatChannelSchema),
+  /** The second chat app of every site language. */
+  secondApps: secondAppsSchema,
   googleReviewUrl: z.string(),
 });
 export type ShopSettings = z.infer<typeof shopSettingsSchema>;
@@ -91,6 +93,7 @@ export type UpdateShopSettingsRequest = z.infer<typeof updateShopSettingsRequest
 /** The chat section of the settings (ADM-SET05): every app, and the review link. */
 export const updateChatSettingsRequestSchema = z.strictObject({
   chatChannels: chatChannelsSchema,
+  secondApps: secondAppsSchema,
   googleReviewUrl: googleReviewUrlSchema,
 });
 export type UpdateChatSettingsRequest = z.output<typeof updateChatSettingsRequestSchema>;
