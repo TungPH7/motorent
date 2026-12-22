@@ -46,7 +46,7 @@ export default async function Page({ params }: { params: Promise<{ locale: strin
       {!article.preview && (
         <>
           <JsonLd data={await pageBreadcrumbs(PAGE, article, locale)} />
-          <JsonLd data={faq} />
+          {faq.mainEntity.length > 0 && <JsonLd data={faq} />}
         </>
       )}
       <SiteArticlePage

@@ -20,17 +20,18 @@ export interface FaqBodyProps {
  * the one H2 of the <summary> (the one heading a summary may hold), so the page's outline lists them.
  */
 export function FaqBody({ intro, items, photos, shopValues, locale }: FaqBodyProps) {
-  const body = (content: ArticleBlock[]) => (
+  const body = (content: ArticleBlock[], prioritizeFirstImage: boolean) => (
     <ArticleBody
       body={{ type: 'doc', content }}
       photos={photos}
       shopValues={shopValues}
       locale={locale}
+      prioritizeFirstImage={prioritizeFirstImage}
     />
   );
   return (
     <div className={styles.faq}>
-      {intro.length > 0 && body(intro)}
+      {intro.length > 0 && body(intro, true)}
       <div className={styles.items}>
         {items.map((item, index) => (
           <details key={index} className={styles.item}>
@@ -38,7 +39,9 @@ export function FaqBody({ intro, items, photos, shopValues, locale }: FaqBodyPro
               <h2 className={styles.question}>{item.question}</h2>
               <span className={styles.marker} aria-hidden="true" />
             </summary>
-            {item.answer.length > 0 && <div className={styles.answer}>{body(item.answer)}</div>}
+            {item.answer.length > 0 && (
+              <div className={styles.answer}>{body(item.answer, false)}</div>
+            )}
           </details>
         ))}
       </div>

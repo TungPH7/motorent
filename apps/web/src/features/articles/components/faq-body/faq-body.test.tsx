@@ -50,4 +50,23 @@ describe('FaqBody', () => {
     await user.click(questions[0] as HTMLElement);
     expect(first).toHaveAttribute('open');
   });
+
+  it("keeps an answer's image lazy, since the answer starts closed", () => {
+    const image: ArticleBlock = {
+      type: 'image',
+      attrs: { photoId: 'pic', alt: 'Pic', caption: '' },
+    };
+    renderWithIntl(
+      <FaqBody
+        intro={[]}
+        items={[{ question: 'Q1', answer: [image] }]}
+        photos={{ pic: { src: '/photos/articles/a1/pic.jpg', width: 800, height: 600 } }}
+        shopValues={{}}
+        locale="en"
+      />,
+    );
+    const rendered = screen.getByRole('img', { hidden: true, name: 'Pic' });
+    expect(rendered).toHaveAttribute('loading', 'lazy');
+    expect(rendered).not.toHaveAttribute('fetchpriority');
+  });
 });

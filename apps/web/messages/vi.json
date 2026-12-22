@@ -131,6 +131,7 @@
     "deposit": "Tiền cọc",
     "depositNone": "Không cần",
     "specsHeading": "Thông số",
+    "aboutHeading": "Giới thiệu xe",
     "specs": {
       "engine": "Động cơ",
       "motor": "Động cơ điện",

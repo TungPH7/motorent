@@ -1,6 +1,7 @@
+import type { PublicArticle } from '@motorent/contracts/public-articles';
 import { screen, within } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
-import { bikeModelFixture } from '~/testing/msw/public-api';
+import { articleFixture, bikeModelFixture } from '~/testing/msw/public-api';
 import { renderWithIntl } from '~/testing/render';
 import { BikeDetailPage } from './bike-detail-page';
 
@@ -9,9 +10,27 @@ vi.mock('~/i18n/navigation', async () =>
 );
 
 const NOW = new Date('2026-12-13T06:00:00Z');
-const detail = (overrides: Parameters<typeof bikeModelFixture>[0] = {}) =>
+const DESCRIPTION = articleFixture({
+  kind: 'MODEL',
+  description: 'A light scooter for the coast road.',
+  body: {
+    type: 'doc',
+    content: [{ type: 'paragraph', content: [{ type: 'text', text: 'Easy to ride all day.' }] }],
+  },
+});
+const detail = (
+  overrides: Parameters<typeof bikeModelFixture>[0] = {},
+  description: PublicArticle | null = null,
+) =>
   renderWithIntl(
-    <BikeDetailPage model={bikeModelFixture(overrides)} locale="en" rates={null} now={NOW} />,
+    <BikeDetailPage
+      model={bikeModelFixture(overrides)}
+      locale="en"
+      rates={null}
+      now={NOW}
+      description={description}
+      descriptionBody={description && <p>Easy to ride all day.</p>}
+    />,
   );
 
 describe('BikeDetailPage', () => {
@@ -56,5 +75,19 @@ describe('BikeDetailPage', () => {
   it("says today's status in words", () => {
     detail({ availability: { status: 'MAINTENANCE', availableFrom: null } });
     expect(screen.getByText('In maintenance')).toBeInTheDocument();
+  });
+
+  it('shows the CMS description when there is one', () => {
+    detail({}, DESCRIPTION);
+    expect(screen.getByText('A light scooter for the coast road.')).toBeInTheDocument();
+    expect(screen.queryByText(/125 cc engine/)).not.toBeInTheDocument();
+    const about = screen.getByRole('region', { name: 'About this bike' });
+    expect(within(about).getByText('Easy to ride all day.')).toBeInTheDocument();
+  });
+
+  it('keeps the spec sentence without one', () => {
+    detail();
+    expect(screen.queryByRole('heading', { name: 'About this bike' })).not.toBeInTheDocument();
+    expect(screen.getByText(/125 cc engine/)).toBeInTheDocument();
   });
 });

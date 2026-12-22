@@ -263,4 +263,20 @@ describe('ArticleBody', () => {
     ]);
     expect(screen.getByText('—')).toBeInTheDocument();
   });
+
+  it('loads no image at once when it is told not to prioritize the first', () => {
+    const content: ArticleBodyContent['content'] = [
+      { type: 'image', attrs: { photoId: 'sized', alt: 'One', caption: '' } },
+      { type: 'image', attrs: { photoId: 'unsized', alt: 'Two', caption: '' } },
+    ];
+    const { unmount } = render(content);
+    expect(screen.getByRole('img', { name: 'One' })).toHaveAttribute('fetchpriority', 'high');
+    unmount();
+    render(content, { prioritizeFirstImage: false });
+    for (const name of ['One', 'Two']) {
+      const image = screen.getByRole('img', { name });
+      expect(image).toHaveAttribute('loading', 'lazy');
+      expect(image).not.toHaveAttribute('fetchpriority');
+    }
+  });
 });

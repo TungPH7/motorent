@@ -10,8 +10,12 @@ import { metadataLocale } from '~/lib/i18n/metadata-locale';
 import { sitePageMetadata } from '~/lib/seo/site-page-metadata';
 import { notFound } from 'next/navigation';
 import { BikeDetailPage } from '~/features/bikes/components/bike-detail-page/bike-detail-page';
+import { ArticleBody } from '~/features/articles/components/article-body/article-body';
+import { PreviewBanner } from '~/features/articles/components/preview-banner/preview-banner';
 import { SiteChatDock } from '~/features/chat/components/chat-dock/site-chat-dock';
+import { loadModelDescription } from '~/lib/api/articles-data';
 import { getBikeModels, getSite } from '~/lib/api/site-data';
+import { articlePhotos } from '~/lib/photos/article-photos';
 import { pageLocale } from '~/lib/i18n/page-locale';
 
 type Params = Promise<{ locale: string; slug: string }>;
@@ -21,21 +25,34 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
   const { slug } = await params;
   const model = (await getBikeModels()).find((candidate) => candidate.slug === slug);
   if (!model) return {};
-  const t = await getTranslations({ locale, namespace: 'bikes' });
-  return sitePageMetadata({
+  const [t, description] = await Promise.all([
+    getTranslations({ locale, namespace: 'bikes' }),
+    loadModelDescription(model.slug, locale),
+  ]);
+  const metadata = await sitePageMetadata({
     locale,
     path: ROUTES.bike(model.slug),
     imagePath: ROUTES.bike(model.slug),
     title: model.name,
-    description: modelSummary(model, locale, t),
+    description: description ? description.description : modelSummary(model, locale, t),
   });
+  // A draft is for the shop's eyes only.
+  return description?.preview ? { ...metadata, robots: { index: false, follow: false } } : metadata;
 }
 
-/** A model's page, found in the list the site already holds; an unknown slug is a 404. */
+/**
+ * A model's page, found in the list the site already holds; an unknown slug is a 404. Its CMS
+ * description, when published in the language (or the draft, in draft mode), replaces the
+ * sentence built from its specs.
+ */
 export default async function Page({ params }: { params: Params }) {
   const locale = await pageLocale(params);
   const { slug } = await params;
-  const [site, models] = await Promise.all([getSite(), getBikeModels()]);
+  const [site, models, description] = await Promise.all([
+    getSite(),
+    getBikeModels(),
+    loadModelDescription(slug, locale),
+  ]);
   const model = models.find((candidate) => candidate.slug === slug);
   if (!model) notFound();
   const t = await getTranslations({ locale, namespace: 'bikes' });
@@ -47,7 +64,26 @@ export default async function Page({ params }: { params: Params }) {
   return (
     <>
       <JsonLd data={trail} />
-      <BikeDetailPage model={model} locale={locale} rates={site.rates} now={new Date()} />
+      {description?.preview && <PreviewBanner path={`/${locale}${ROUTES.bike(model.slug)}`} />}
+      <BikeDetailPage
+        model={model}
+        locale={locale}
+        rates={site.rates}
+        now={new Date()}
+        description={description}
+        descriptionBody={
+          description && (
+            <ArticleBody
+              body={description.body}
+              photos={articlePhotos(description.photos)}
+              shopValues={description.shopValues}
+              locale={locale}
+              // The bike photo is this page's LCP.
+              prioritizeFirstImage={false}
+            />
+          )
+        }
+      />
       <SiteChatDock locale={locale} bikeName={model.name} />
     </>
   );

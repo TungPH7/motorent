@@ -131,6 +131,7 @@
     "deposit": "Deposit",
     "depositNone": "None",
     "specsHeading": "Specs",
+    "aboutHeading": "About this bike",
     "specs": {
       "engine": "Engine",
       "motor": "Motor",

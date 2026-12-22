@@ -92,6 +92,15 @@ describe('faq page', () => {
     expect(jsonLd().some((data) => data['@type'] === 'BreadcrumbList')).toBe(true);
   });
 
+  it('emits no FAQPage when no question has an answer', async () => {
+    vi.mocked(loadPageOrPreview).mockResolvedValue(
+      faq({ body: { type: 'doc', content: [heading('Q1'), heading('Q2')] } }),
+    );
+    renderWithIntl(await Page(params));
+    expect(jsonLd().some((data) => data['@type'] === 'FAQPage')).toBe(false);
+    expect(jsonLd().some((data) => data['@type'] === 'BreadcrumbList')).toBe(true);
+  });
+
   it('answers 404 when the page is not published in the language', async () => {
     vi.mocked(loadPageOrPreview).mockResolvedValue(null);
     await expect(Page(params)).rejects.toThrow(/NEXT_HTTP_ERROR_FALLBACK;404/);
