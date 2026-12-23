@@ -3,6 +3,7 @@ import {
   articleListItemSchema,
   articleLocaleSchema,
   articleSchema,
+  BACK_TRANSLATION_MAX,
   isBackTranslatedLocale,
   type Article,
   type ArticleTarget,
@@ -97,11 +98,16 @@ interface ReadDraft {
 }
 
 /** Reads a draft file; any problem is reported with its line number in the whole file. */
-function readDraft(file: string): ReadDraft {
+function readDraft(file: string, locale: SiteLocale): ReadDraft {
   const front = parseDraftFile(file);
   if (!front.ok) {
     throw new CommandError(
       `Draft file, line ${front.line}: ${FRONT_MATTER_MESSAGES[front.reason]}`,
+    );
+  }
+  if (locale === 'vi' && front.draft.viRevisionLine !== undefined) {
+    throw new CommandError(
+      `Draft file, line ${front.draft.viRevisionLine}: the Vietnamese tab has no viRevision field`,
     );
   }
   const body = markdownToBody(front.draft.markdown);
@@ -156,6 +162,11 @@ export async function list(client: ApiClient): Promise<CommandResult> {
   return { out: lines.join('\n') };
 }
 
+/** `show` records the Vietnamese revision a translation is made from; the Vietnamese tab has none. */
+function viRevisionOf(locale: SiteLocale, article: Article): { viRevision?: number } {
+  return locale === 'vi' ? {} : { viRevision: article.viRevision };
+}
+
 export async function show(
   client: ApiClient,
   input: { id: string; locale: string },
@@ -164,7 +175,15 @@ export async function show(
   const article = await client.get(`/articles/${encodeURIComponent(input.id)}`, articleSchema);
   const tab = article.translations.find((candidate) => candidate.locale === locale);
   if (tab === undefined) {
-    return { out: formatDraftFile({ title: '', slug: '', description: '', markdown: '' }) };
+    return {
+      out: formatDraftFile({
+        title: '',
+        slug: '',
+        description: '',
+        markdown: '',
+        ...viRevisionOf(locale, article),
+      }),
+    };
   }
   if (tab.body === null) {
     throw new CommandError(`The stored body of ${locale} cannot be read; write it again with save`);
@@ -175,6 +194,7 @@ export async function show(
       slug: tab.slug,
       description: tab.description,
       markdown: bodyToMarkdown(tab.body),
+      ...viRevisionOf(locale, article),
     }),
     note: SHOW_NOTE,
   };
@@ -205,7 +225,7 @@ export async function createGuide(
   input: { locale: string; file: string },
 ): Promise<CommandResult> {
   const locale = localeOf(input.locale);
-  const { draft, body } = readDraft(input.file);
+  const { draft, body } = readDraft(input.file, locale);
   const created = await client.send(
     'POST',
     '/articles',
@@ -219,13 +239,30 @@ export async function createGuide(
   return { out: created.id };
 }
 
+/** Drops a byte order mark and turns CRLF into LF; refuses a text the api would refuse. */
+function cleanBackTranslation(text: string): string {
+  const clean = text.replace(/^\uFEFF/, '').replace(/\r\n/g, '\n');
+  if (clean.length > BACK_TRANSLATION_MAX) {
+    throw new CommandError(
+      `The back translation is ${clean.length} characters; the limit is ${BACK_TRANSLATION_MAX}`,
+    );
+  }
+  return clean;
+}
+
+/** Printed when a file does not say which Vietnamese revision it was written from. */
+export const NO_VI_REVISION_NOTE =
+  'Warning: the file has no viRevision line, so the current Vietnamese revision was used. ' +
+  'If the Vietnamese text changed since you read it, the label "Vietnamese changed" may be lost.';
+
 export async function save(
   client: ApiClient,
   input: { id: string; locale: string; file: string; backFile?: string },
 ): Promise<CommandResult> {
   const locale = localeOf(input.locale);
   checkBack(locale, input.backFile);
-  const { draft, body } = readDraft(input.file);
+  const { draft, body } = readDraft(input.file, locale);
+  const back = input.backFile === undefined ? undefined : cleanBackTranslation(input.backFile);
 
   const path = `/articles/${encodeURIComponent(input.id)}`;
   const current: Article = await client.get(path, articleSchema);
@@ -233,12 +270,12 @@ export async function save(
   const request: SaveTranslationRequest = {
     baseRevision: tab?.revision ?? null,
     // As A2 does: the Vietnamese tab sends none, the others the Vietnamese revision just read.
-    ...(locale === 'vi' ? {} : { seenViRevision: current.viRevision }),
+    ...(locale === 'vi' ? {} : { seenViRevision: draft.viRevision ?? current.viRevision }),
     title: draft.title,
     slug: draft.slug,
     description: draft.description,
     body,
-    ...(input.backFile === undefined ? {} : { backTranslation: input.backFile }),
+    ...(back === undefined ? {} : { backTranslation: back }),
   };
   try {
     const saved = await client.send(
@@ -250,6 +287,7 @@ export async function save(
     const revision = saved.translations.find((candidate) => candidate.locale === locale)?.revision;
     return {
       out: `Saved ${saved.id} ${locale}${revision === undefined ? '' : ` (revision ${revision})`}`,
+      ...(locale !== 'vi' && draft.viRevision === undefined ? { note: NO_VI_REVISION_NOTE } : {}),
     };
   } catch (error) {
     if (

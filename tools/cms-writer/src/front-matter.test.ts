@@ -58,6 +58,37 @@ describe('parseDraftFile', () => {
   });
 });
 
+describe('viRevision', () => {
+  const head = '---\ntitle: a\nslug:\ndescription:\n';
+  it('is optional, and read as a number with its line', () => {
+    expect(parseDraftFile(head + 'viRevision: 12\n---\nB')).toMatchObject({
+      ok: true,
+      draft: { viRevision: 12, viRevisionLine: 5, markdownStartLine: 7 },
+    });
+    expect(parseDraftFile(head + '---\nB')).toMatchObject({ ok: true, draft: {} });
+  });
+
+  it.each(['-1', '1.5', 'x', '', '"3"', '1e2'])('refuses the value %j', (value) => {
+    expect(parseDraftFile(head + `viRevision: ${value}\n---\n`)).toEqual({
+      ok: false,
+      line: 5,
+      reason: 'bad-value',
+    });
+  });
+
+  it('is written by formatDraftFile and read back', () => {
+    const text = formatDraftFile({
+      title: 'a',
+      slug: '',
+      description: '',
+      markdown: '',
+      viRevision: 3,
+    });
+    expect(text).toBe(head + 'viRevision: 3\n---\n');
+    expect(parseDraftFile(text)).toMatchObject({ ok: true, draft: { viRevision: 3 } });
+  });
+});
+
 describe('formatDraftFile', () => {
   it('writes a file that parses back to the same draft', () => {
     const draft = { title: ' odd "title"', slug: '', description: 'a: b', markdown: 'Body\n' };

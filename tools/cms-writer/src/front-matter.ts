@@ -1,6 +1,9 @@
 /** The fields at the top of a draft file, in the order `show` writes them. */
 export const FRONT_MATTER_KEYS = ['title', 'slug', 'description'] as const;
 type FrontMatterKey = (typeof FRONT_MATTER_KEYS)[number];
+/** Optional field of a non-Vietnamese tab: the Vietnamese revision the translation was made from. */
+export const VI_REVISION_KEY = 'viRevision';
+const NON_NEGATIVE_INTEGER = /^\d+$/;
 
 const FENCE = '---';
 const KEY_LINE = /^([A-Za-z_]+):(?: (.*))?$/;
@@ -17,6 +20,10 @@ export interface Draft extends DraftFields {
   markdown: string;
   /** Line of the whole file where `markdown` starts, so a Markdown line maps to a file line. */
   markdownStartLine: number;
+  /** The Vietnamese revision this tab was written from, when the file says so. */
+  viRevision?: number;
+  /** Line of the `viRevision` field, for messages. */
+  viRevisionLine?: number;
 }
 
 export type FrontMatterProblem =
@@ -58,11 +65,23 @@ export function parseDraftFile(text: string): DraftFileResult {
   if (close === -1) return { ok: false, line: 1, reason: 'missing-close' };
 
   const found: Partial<Record<FrontMatterKey, string>> = {};
+  let viRevision: number | undefined;
+  let viRevisionLine: number | undefined;
   for (let index = 1; index < close; index += 1) {
     const no = index + 1;
     const match = KEY_LINE.exec(lines[index] ?? '');
     if (match === null) return { ok: false, line: no, reason: 'bad-line' };
     const key = match[1] ?? '';
+    if (key === VI_REVISION_KEY) {
+      if (viRevisionLine !== undefined) return { ok: false, line: no, reason: 'duplicate-key' };
+      const raw = (match[2] ?? '').trim();
+      if (!NON_NEGATIVE_INTEGER.test(raw) || !Number.isSafeInteger(Number(raw))) {
+        return { ok: false, line: no, reason: 'bad-value' };
+      }
+      viRevision = Number(raw);
+      viRevisionLine = no;
+      continue;
+    }
     if (!isKey(key)) return { ok: false, line: no, reason: 'unknown-key' };
     if (found[key] !== undefined) return { ok: false, line: no, reason: 'duplicate-key' };
     const value = readValue(match[2] ?? '');
@@ -81,6 +100,8 @@ export function parseDraftFile(text: string): DraftFileResult {
       description,
       markdown: lines.slice(close + 1).join('\n'),
       markdownStartLine: close + 2,
+      ...(viRevision === undefined ? {} : { viRevision }),
+      ...(viRevisionLine === undefined ? {} : { viRevisionLine }),
     },
   };
 }
@@ -91,12 +112,15 @@ function writeValue(value: string): string {
 }
 
 /** The text of a draft file: what `show` prints and `parseDraftFile` reads back. */
-export function formatDraftFile(draft: DraftFields & { markdown: string }): string {
+export function formatDraftFile(
+  draft: DraftFields & { markdown: string; viRevision?: number },
+): string {
   const head = [
     FENCE,
     ...FRONT_MATTER_KEYS.map(
       (key) => `${key}:${draft[key] === '' ? '' : ` ${writeValue(draft[key])}`}`,
     ),
+    ...(draft.viRevision === undefined ? [] : [`${VI_REVISION_KEY}: ${draft.viRevision}`]),
     FENCE,
   ];
   const body =

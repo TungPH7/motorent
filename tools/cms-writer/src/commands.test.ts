@@ -1,4 +1,5 @@
 import type { Article } from '@motorent/contracts/articles';
+import { BACK_TRANSLATION_MAX } from '@motorent/contracts/articles';
 import { describe, expect, it } from 'vitest';
 import { createApiClient } from './api-client.js';
 import {
@@ -173,20 +174,110 @@ describe('save', () => {
   });
 });
 
+describe('save and the Vietnamese revision', () => {
+  const WITH_REVISION = '---\ntitle: T\nslug:\ndescription: D\nviRevision: 2\n---\nHello\n';
+
+  it('sends the viRevision of the file, not the current one, and does not warn', async () => {
+    const { fake, run } = setup(jsonResponse(article()), jsonResponse(article()));
+    const result = await run((client) =>
+      save(client, { id: 'a1', locale: 'ko', file: WITH_REVISION }),
+    );
+    const sent = JSON.parse(fake.requests[1]?.body ?? '{}') as Record<string, unknown>;
+    expect(sent['seenViRevision']).toBe(2);
+    expect(result.note).toBeUndefined();
+  });
+
+  it('falls back to the current viRevision and warns when the file has none', async () => {
+    const { fake, run } = setup(jsonResponse(article()), jsonResponse(article()));
+    const result = await run((client) =>
+      save(client, { id: 'a1', locale: 'ko', file: DRAFT_FILE }),
+    );
+    const sent = JSON.parse(fake.requests[1]?.body ?? '{}') as Record<string, unknown>;
+    expect(sent['seenViRevision']).toBe(4);
+    expect(result.note).toContain('viRevision');
+  });
+
+  it('refuses the field in a Vietnamese file, with its line, and sends nothing', async () => {
+    const { fake, run } = setup();
+    const error = await run((client) =>
+      save(client, { id: 'a1', locale: 'vi', file: WITH_REVISION }),
+    ).catch((caught: unknown) => caught);
+    expect(error).toBeInstanceOf(CommandError);
+    expect((error as CommandError).message).toContain('line 5');
+    expect(fake.requests).toHaveLength(0);
+  });
+
+  it('refuses a bad value with its line, and sends nothing', async () => {
+    const { fake, run } = setup();
+    const file = '---\ntitle: T\nslug:\ndescription: D\nviRevision: x\n---\n';
+    const error = await run((client) => save(client, { id: 'a1', locale: 'ko', file })).catch(
+      (caught: unknown) => caught,
+    );
+    expect((error as CommandError).message).toContain('line 5');
+    expect(fake.requests).toHaveLength(0);
+  });
+
+  it('puts the stored body back unchanged when show output is saved as it is', async () => {
+    const stored = article();
+    const shown = await setup(jsonResponse(stored)).run((client) =>
+      show(client, { id: 'a1', locale: 'ko' }),
+    );
+    const { fake, run } = setup(jsonResponse(stored), jsonResponse(stored));
+    const result = await run((client) => save(client, { id: 'a1', locale: 'ko', file: shown.out }));
+    const sent = JSON.parse(fake.requests[1]?.body ?? '{}') as Record<string, unknown>;
+    expect(sent['body']).toEqual(stored.translations[1]?.body);
+    expect(sent).toMatchObject({
+      title: 'Thuê xe',
+      slug: 'thue-xe',
+      baseRevision: 7,
+      seenViRevision: 4,
+    });
+    expect(result.note).toBeUndefined();
+  });
+
+  it('cleans the back translation text and refuses one that is too long', async () => {
+    const { fake, run } = setup(jsonResponse(article()), jsonResponse(article()));
+    await run((client) =>
+      save(client, { id: 'a1', locale: 'ko', file: DRAFT_FILE, backFile: '\uFEFFa\r\nb\r\n' }),
+    );
+    const sent = JSON.parse(fake.requests[1]?.body ?? '{}') as Record<string, unknown>;
+    expect(sent['backTranslation']).toBe('a\nb\n');
+
+    const none = setup();
+    await expect(
+      none.run((client) =>
+        save(client, {
+          id: 'a1',
+          locale: 'ko',
+          file: DRAFT_FILE,
+          backFile: 'x'.repeat(BACK_TRANSLATION_MAX + 1),
+        }),
+      ),
+    ).rejects.toBeInstanceOf(CommandError);
+    expect(none.fake.requests).toHaveLength(0);
+  });
+});
+
 describe('show', () => {
   it('prints a draft file that save accepts', async () => {
     const { run } = setup(jsonResponse(article()));
     const result = await run((client) => show(client, { id: 'a1', locale: 'ko' }));
     expect(result.out).toBe(
-      '---\ntitle: Thuê xe\nslug: thue-xe\ndescription: Mô tả\n---\nXin chào\n',
+      '---\ntitle: Thuê xe\nslug: thue-xe\ndescription: Mô tả\nviRevision: 4\n---\nXin chào\n',
     );
     expect(result.note).toBeDefined();
+  });
+
+  it('does not write viRevision for the Vietnamese tab', async () => {
+    const { run } = setup(jsonResponse(article()));
+    const result = await run((client) => show(client, { id: 'a1', locale: 'vi' }));
+    expect(result.out).not.toContain('viRevision');
   });
 
   it('prints an empty draft for a tab that does not exist yet', async () => {
     const { run } = setup(jsonResponse(article({ translations: [] })));
     const result = await run((client) => show(client, { id: 'a1', locale: 'fr' }));
-    expect(result.out).toBe('---\ntitle:\nslug:\ndescription:\n---\n');
+    expect(result.out).toBe('---\ntitle:\nslug:\ndescription:\nviRevision: 4\n---\n');
   });
 
   it('refuses a tab whose stored body cannot be read', async () => {

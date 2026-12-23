@@ -104,6 +104,44 @@ describe('runCli', () => {
     expect(err.join('')).toContain('nope.md');
   });
 
+  it('scrubs the token from whatever a failure says', async () => {
+    const leaky = deps();
+    leaky.value.fetch = () => Promise.reject(new Error(`boom ${TOKEN}`));
+    expect(await runCli(['list'], leaky.value)).toBe(1);
+    expect(leaky.out.join('') + leaky.err.join('')).not.toContain(TOKEN);
+
+    const echoing = deps([
+      new Response(
+        JSON.stringify({
+          type: 'about:blank',
+          title: 'x',
+          status: 400,
+          code: 'VALIDATION_FAILED',
+          errors: [{ field: 'title', message: `bad ${TOKEN} here` }],
+        }),
+        { status: 400, headers: { 'content-type': 'application/problem+json' } },
+      ),
+    ]);
+    expect(await runCli(['list'], echoing.value)).toBe(1);
+    expect(echoing.err.join('')).toContain('[token]');
+    expect(echoing.out.join('') + echoing.err.join('')).not.toContain(TOKEN);
+
+    const thrown = deps([], { 'd.md': 'x' });
+    thrown.value.readFile = () => {
+      throw new Error(`cannot ${TOKEN}`);
+    };
+    expect(await runCli(['save', 'a1', 'ko', 'd.md'], thrown.value)).toBe(1);
+    expect(thrown.out.join('') + thrown.err.join('')).not.toContain(TOKEN);
+  });
+
+  it('exits 2 and names MOTORENT_API_URL for a clear-text remote address', async () => {
+    const { value, fake, err } = deps();
+    value.env = { MOTORENT_API_URL: 'http://api.example.com', MOTORENT_API_TOKEN: TOKEN };
+    expect(await runCli(['whoami'], value)).toBe(2);
+    expect(err.join('')).toContain('MOTORENT_API_URL');
+    expect(fake.requests).toHaveLength(0);
+  });
+
   it('never prints the token, even for an api failure', async () => {
     const { value, out, err } = deps([problemResponse(401, 'AUTH_REQUIRED')]);
     expect(await runCli(['list'], value)).toBe(1);

@@ -76,18 +76,22 @@ function write(sink: (text: string) => void, text: string): void {
   if (text !== '') sink(text.endsWith('\n') ? text : `${text}\n`);
 }
 
-/** Runs one command line; returns the exit code (0 done, 1 failed, 2 wrong use or setup). */
-export async function runCli(argv: readonly string[], deps: CliDeps): Promise<number> {
-  let parsed: ReturnType<
-    typeof parseArgs<{ options: { back: { type: 'string' } }; allowPositionals: true }>
-  >;
+function parseCommandLine(argv: readonly string[]) {
   try {
-    parsed = parseArgs({
+    return parseArgs({
       args: [...argv],
       options: { back: { type: 'string' } },
       allowPositionals: true,
     });
   } catch {
+    return null;
+  }
+}
+
+/** Runs one command line; returns the exit code (0 done, 1 failed, 2 wrong use or setup). */
+export async function runCli(argv: readonly string[], deps: CliDeps): Promise<number> {
+  const parsed = parseCommandLine(argv);
+  if (parsed === null) {
     write(deps.stderr, USAGE);
     return EXIT_USAGE;
   }
@@ -105,7 +109,12 @@ export async function runCli(argv: readonly string[], deps: CliDeps): Promise<nu
 
   const env = readEnvironment(deps.env);
   if (!env.ok) {
-    write(deps.stderr, `Missing environment variable ${env.missing}`);
+    write(
+      deps.stderr,
+      env.reason === 'missing'
+        ? `Missing environment variable ${env.variable}`
+        : `${env.variable} must be an https address (http only for localhost, 127.0.0.1 or [::1])`,
+    );
     return EXIT_USAGE;
   }
   const client = createApiClient({ baseUrl: env.baseUrl, token: env.token, fetch: deps.fetch });
