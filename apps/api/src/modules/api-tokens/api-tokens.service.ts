@@ -1,4 +1,4 @@
-import { ConflictException, Injectable, NotFoundException } from '@nestjs/common';
+import { ConflictException, Injectable, Logger, NotFoundException } from '@nestjs/common';
 import {
   API_TOKEN_PREFIX,
   API_TOKEN_SHOWN_PREFIX_LENGTH,
@@ -10,7 +10,7 @@ import { ERROR_CODES } from '@motorent/contracts/errors';
 import { createHash, randomBytes } from 'node:crypto';
 import { Clock } from '../../common/clock/clock';
 import { PrismaService } from '../../database/prisma.service';
-import type { ApiToken as ApiTokenRow, User } from '../../generated/prisma/client';
+import type { ApiToken as ApiTokenRow, Prisma, User } from '../../generated/prisma/client';
 import { AuditService } from '../audit/audit.service';
 import type { AuthUser } from '../auth/types/jwt-payload';
 import { API_TOKEN_SECRET_BYTES, API_TOKEN_TOUCH_INTERVAL_MS } from './api-tokens.constants';
@@ -47,6 +47,8 @@ const WITH_CREATOR = { createdBy: { select: { displayName: true } } } as const;
  */
 @Injectable()
 export class ApiTokensService {
+  private readonly logger = new Logger(ApiTokensService.name);
+
   constructor(
     private readonly prisma: PrismaService,
     private readonly clock: Clock,
@@ -100,6 +102,13 @@ export class ApiTokensService {
   }
 
   async list(userId: string): Promise<ApiToken[]> {
+    const account = await this.prisma.user.findUnique({
+      where: { id: userId },
+      select: { id: true },
+    });
+    if (!account) {
+      throw new NotFoundException({ code: ERROR_CODES.NOT_FOUND, message: 'No such account.' });
+    }
     const rows = await this.prisma.apiToken.findMany({
       where: { userId },
       include: WITH_CREATOR,
@@ -118,21 +127,57 @@ export class ApiTokensService {
         throw new NotFoundException({ code: ERROR_CODES.NOT_FOUND, message: 'No such token.' });
       }
       if (row.revokedAt !== null) return toApiToken(row);
-      const revoked = await tx.apiToken.update({
+      const revokedAt = this.clock.now();
+      // Atomic: of two concurrent revokes only one flips the row, and only that one is audited.
+      const { count } = await tx.apiToken.updateMany({
+        where: { id: tokenId, userId, revokedAt: null },
+        data: { revokedAt },
+      });
+      const current = await tx.apiToken.findUniqueOrThrow({
         where: { id: tokenId },
-        data: { revokedAt: this.clock.now() },
         include: WITH_CREATOR,
       });
+      if (count === 1) {
+        await this.audit.record(tx, {
+          actorId,
+          action: 'API_TOKEN_REVOKED',
+          entityType: 'ApiToken',
+          entityId: tokenId,
+          before: { ...auditView(row), revokedAt: null },
+          after: { ...auditView(current), revokedAt: revokedAt.toISOString() },
+        });
+      }
+      return toApiToken(current);
+    });
+  }
+
+  /**
+   * Revokes every unrevoked token of an account, in the caller's transaction, one audit row each.
+   * Called when the account is disabled, leaves the writer role or gets a new password, so a token
+   * never comes back to life when the account is enabled or made a writer again.
+   */
+  async revokeAllForUser(
+    tx: Prisma.TransactionClient,
+    actorId: string,
+    userId: string,
+  ): Promise<void> {
+    const open = await tx.apiToken.findMany({ where: { userId, revokedAt: null } });
+    if (open.length === 0) return;
+    const revokedAt = this.clock.now();
+    await tx.apiToken.updateMany({
+      where: { userId, revokedAt: null, id: { in: open.map((row) => row.id) } },
+      data: { revokedAt },
+    });
+    for (const row of open) {
       await this.audit.record(tx, {
         actorId,
         action: 'API_TOKEN_REVOKED',
         entityType: 'ApiToken',
-        entityId: tokenId,
-        before: auditView(row),
-        after: auditView(revoked),
+        entityId: row.id,
+        before: { ...auditView(row), revokedAt: null },
+        after: { ...auditView(row), revokedAt: revokedAt.toISOString() },
       });
-      return toApiToken(revoked);
-    });
+    }
   }
 
   /** The writer behind a token, or null when it is unknown, revoked, or its account no longer qualifies. */
@@ -144,17 +189,7 @@ export class ApiTokensService {
     if (!row || row.revokedAt !== null) return null;
     const { user } = row;
     if (!user.isActive || user.role !== 'WRITER' || user.id !== row.userId) return null;
-    const now = this.clock.now();
-    await this.prisma.apiToken.updateMany({
-      where: {
-        id: row.id,
-        OR: [
-          { lastUsedAt: null },
-          { lastUsedAt: { lt: new Date(now.getTime() - API_TOKEN_TOUCH_INTERVAL_MS) } },
-        ],
-      },
-      data: { lastUsedAt: now },
-    });
+    await this.touch(row);
     return {
       userId: user.id,
       username: user.username,
@@ -163,5 +198,27 @@ export class ApiTokensService {
       sessionId: null,
       tokenId: row.id,
     };
+  }
+
+  /** Best-effort `lastUsedAt`: skipped inside the interval, and a failed write never fails the request. */
+  private async touch(row: ApiTokenRow): Promise<void> {
+    const now = this.clock.now();
+    if (row.lastUsedAt && now.getTime() - row.lastUsedAt.getTime() < API_TOKEN_TOUCH_INTERVAL_MS) {
+      return;
+    }
+    try {
+      await this.prisma.apiToken.updateMany({
+        where: {
+          id: row.id,
+          OR: [
+            { lastUsedAt: null },
+            { lastUsedAt: { lt: new Date(now.getTime() - API_TOKEN_TOUCH_INTERVAL_MS) } },
+          ],
+        },
+        data: { lastUsedAt: now },
+      });
+    } catch (error) {
+      this.logger.warn(`Could not record the use of token ${row.id}: ${String(error)}`);
+    }
   }
 }

@@ -87,11 +87,12 @@ describe('Writer API tokens (e2e)', () => {
 
   it('refuses a state-changing token request without the csrf header', async () => {
     const created = await issue(writerId);
-    await http()
+    const res = await http()
       .post('/api/v1/articles')
       .set(bearer(created.token))
       .send({ target: { kind: 'GUIDE' }, locale: 'vi', draft })
       .expect(403);
+    expect((res.body as Problem).code).toBe('CSRF_HEADER_MISSING');
   });
 
   it('stops a token at once', async () => {
@@ -115,17 +116,67 @@ describe('Writer API tokens (e2e)', () => {
     expect(
       await prisma.auditLog.count({ where: { action: 'API_TOKEN_REVOKED', entityId: revoked.id } }),
     ).toBe(1);
+    const audit = await prisma.auditLog.findFirstOrThrow({
+      where: { action: 'API_TOKEN_REVOKED', entityId: revoked.id },
+    });
+    expect((audit.before as { revokedAt: unknown }).revokedAt).toBeNull();
+    expect((audit.after as { revokedAt: unknown }).revokedAt).toBe(
+      (res.body as ApiToken).revokedAt,
+    );
 
     const disabled = await issue(id, 'Disabled');
     await http().get('/api/v1/auth/me').set(bearer(disabled.token)).expect(200);
     await owner.patch(`/api/v1/users/${id}`).set(csrf).send({ isActive: false }).expect(200);
     await http().get('/api/v1/auth/me').set(bearer(disabled.token)).expect(401);
 
+    // Enabling the account again does not bring the old token back.
     await owner.patch(`/api/v1/users/${id}`).set(csrf).send({ isActive: true }).expect(200);
+    await http().get('/api/v1/auth/me').set(bearer(disabled.token)).expect(401);
     const demoted = await issue(id, 'Demoted');
     await http().get('/api/v1/auth/me').set(bearer(demoted.token)).expect(200);
     await owner.patch(`/api/v1/users/${id}`).set(csrf).send({ role: 'STAFF' }).expect(200);
     await http().get('/api/v1/auth/me').set(bearer(demoted.token)).expect(401);
+    // Nor does making the account a writer again.
+    await owner.patch(`/api/v1/users/${id}`).set(csrf).send({ role: 'WRITER' }).expect(200);
+    await http().get('/api/v1/auth/me').set(bearer(demoted.token)).expect(401);
+    expect(
+      await prisma.auditLog.count({
+        where: { action: 'API_TOKEN_REVOKED', entityId: disabled.id },
+      }),
+    ).toBe(1);
+    const row = await prisma.apiToken.findUniqueOrThrow({ where: { id: disabled.id } });
+    expect(row.revokedAt).not.toBeNull();
+  });
+
+  it('revokes the tokens of an account whose password is reset', async () => {
+    const id = await newWriter('reset');
+    const created = await issue(id);
+    await http().get('/api/v1/auth/me').set(bearer(created.token)).expect(200);
+    await owner
+      .post(`/api/v1/users/${id}/password`)
+      .set(csrf)
+      .send({ password: 'another-password-12' })
+      .expect(204);
+    await http().get('/api/v1/auth/me').set(bearer(created.token)).expect(401);
+  });
+
+  it('answers 404 for tokens of an unknown account or another account', async () => {
+    await owner.get(tokensPath('missing-user')).expect(404);
+    const mine = await newWriter('mine');
+    const other = await newWriter('other');
+    const token = await issue(other);
+    await owner
+      .post(`${tokensPath(mine)}/${token.id}/revoke`)
+      .set(csrf)
+      .expect(404);
+    await http().get('/api/v1/auth/me').set(bearer(token.token)).expect(200);
+  });
+
+  it('matches the bearer scheme in any case, even with a cookie session', async () => {
+    const id = await newWriter('case');
+    const created = await issue(id);
+    await http().get('/api/v1/auth/me').set('Authorization', `bearer ${created.token}`).expect(200);
+    await owner.get('/api/v1/auth/me').set('Authorization', 'bearer mrw_wrong').expect(401);
   });
 
   it('keeps tokens to writers, five at most', async () => {
@@ -136,6 +187,20 @@ describe('Writer API tokens (e2e)', () => {
       .expect(409);
     expect((forStaff.body as Problem).code).toBe('API_TOKEN_WRITER_ONLY');
     await owner.post(tokensPath('missing-user')).set(csrf).send({ name: 'Nope' }).expect(404);
+    const inactive = (
+      await seedUser(prisma, {
+        username: 'idle',
+        password: WRITER_PASSWORD,
+        role: 'WRITER',
+        isActive: false,
+      })
+    ).id;
+    const idle = await owner
+      .post(tokensPath(inactive))
+      .set(csrf)
+      .send({ name: 'Nope' })
+      .expect(409);
+    expect((idle.body as Problem).code).toBe('API_TOKEN_WRITER_ONLY');
 
     const id = await newWriter('limit');
     const first = await issue(id, 'one');
@@ -150,12 +215,26 @@ describe('Writer API tokens (e2e)', () => {
     await issue(id, 'six');
 
     const writer = await loginAgent(app, 'viet', WRITER_PASSWORD);
-    await writer.post(tokensPath(writerId)).set(csrf).send({ name: 'Mine' }).expect(403);
+    const own = await writer
+      .post(tokensPath(writerId))
+      .set(csrf)
+      .send({ name: 'Mine' })
+      .expect(403);
+    expect((own.body as Problem).code).toBe('FORBIDDEN');
     await writer.get(tokensPath(writerId)).expect(403);
+    const viaToken = await issue(writerId, 'Self');
+    const self = await http()
+      .post(tokensPath(writerId))
+      .set(bearer(viaToken.token))
+      .set(csrf)
+      .send({ name: 'Again' })
+      .expect(403);
+    expect((self.body as Problem).code).toBe('FORBIDDEN');
   });
 
   it('refuses session routes with a token', async () => {
     const id = await newWriter('session');
+    const session = await loginAgent(app, 'session', WRITER_PASSWORD);
     const created = await issue(id);
     const logout = await http()
       .post('/api/v1/auth/logout')
@@ -172,7 +251,6 @@ describe('Writer API tokens (e2e)', () => {
     expect((password.body as Problem).code).toBe('API_TOKEN_NOT_ALLOWED');
 
     // The writer's own cookie session is untouched by all of this.
-    const session = await loginAgent(app, 'session', WRITER_PASSWORD);
     await session.get('/api/v1/auth/me').expect(200);
   });
 

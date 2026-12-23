@@ -10,6 +10,7 @@ import * as argon2 from 'argon2';
 import { Clock } from '../../common/clock/clock';
 import { PrismaService } from '../../database/prisma.service';
 import { Prisma, type User } from '../../generated/prisma/client';
+import { ApiTokensService } from '../api-tokens/api-tokens.service';
 import { AuditService } from '../audit/audit.service';
 import { SessionsService } from '../sessions/sessions.service';
 import { leavesNoActiveOwner, toUserSummary } from './users.rules';
@@ -33,6 +34,7 @@ export class UsersService {
     private readonly clock: Clock,
     private readonly audit: AuditService,
     private readonly sessions: SessionsService,
+    private readonly apiTokens: ApiTokensService,
   ) {}
 
   /** The account with this (already normalised) username, if any. */
@@ -110,6 +112,10 @@ export class UsersService {
         before: { ...toUserSummary(target) },
         after: { ...toUserSummary(user) },
       });
+      // A token must not come back when the account is enabled or made a writer again.
+      if (!user.isActive || (target.role === 'WRITER' && user.role !== 'WRITER')) {
+        await this.apiTokens.revokeAllForUser(tx, actorId, id);
+      }
       return user;
     });
     if (!updated.isActive) {
@@ -134,6 +140,7 @@ export class UsersService {
         before: summary,
         after: summary,
       });
+      await this.apiTokens.revokeAllForUser(tx, actorId, id);
     });
     await this.sessions.revokeAllForUser(id);
   }
