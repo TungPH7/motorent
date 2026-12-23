@@ -1,7 +1,6 @@
 import type { Page } from '@playwright/test';
 import { expect, test } from './support/csp-test';
 import { TEST_REVIEW_URL } from './support/global-setup';
-import { blockOutsideTraffic } from './support/outside-traffic';
 import { SEED_FAQ, SEED_GUIDE, SEED_MODEL_DESCRIPTION_EN, SEED_MODELS } from './support/seed';
 import { ADMIN_URL } from './support/shop-api';
 
@@ -129,8 +128,8 @@ test.describe('on a 375 px phone', () => {
   });
 });
 
-test('loads the delivery map only once the guest scrolls', async ({ page }) => {
-  const { tileRequests } = await blockOutsideTraffic(page);
+test('loads the delivery map only once the guest scrolls', async ({ page, outside }) => {
+  const { tileRequests } = outside;
   await page.goto('/en/prices', { waitUntil: 'load' });
   const map = page.getByRole('figure').filter({ hasText: 'Open in Google Maps' });
   await expect(map).toBeAttached();
@@ -140,8 +139,13 @@ test('loads the delivery map only once the guest scrolls', async ({ page }) => {
 
   await map.scrollIntoViewIfNeeded();
   // A map already on screen needs a nudge: the tiles wait for the guest's first move.
-  await page.mouse.wheel(0, 1);
-  await expect.poll(() => tileRequests.length).toBeGreaterThan(0);
+  // The nudge repeats inside the poll: a page still hydrating would swallow a single one.
+  await expect
+    .poll(async () => {
+      await page.mouse.wheel(0, 1);
+      return tileRequests.length;
+    })
+    .toBeGreaterThan(0);
 
   await expect(map.getByRole('link', { name: 'Open in Google Maps' })).toHaveAttribute(
     'href',

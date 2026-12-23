@@ -4,7 +4,6 @@ import { previewResponseSchema } from '@motorent/contracts/articles';
 import { publicArticleEntrySchema } from '@motorent/contracts/public-articles';
 import { z } from 'zod';
 import { expect, test } from './support/csp-test';
-import { blockOutsideTraffic } from './support/outside-traffic';
 import { SEED_GUIDE, SEED_MEDIA_GUIDE } from './support/seed';
 import { ownerApi } from './support/shop-api';
 import en from '../messages/en.json' with { type: 'json' };
@@ -142,15 +141,17 @@ test('a preview address from the api shows the draft with a banner and noindex',
 });
 
 test('plays a video in place', async ({ page }) => {
-  await blockOutsideTraffic(page);
   await page.goto(MEDIA_PATH);
   // Nothing of YouTube's is on the page until the guest asks for it.
   await expect(page.locator('iframe')).toHaveCount(0);
-  await page
-    .getByRole('link', { name: `Play the video: ${SEED_MEDIA_GUIDE.videoTitle}`, exact: true })
-    .click();
   const player = page.locator('iframe');
-  await expect(player).toHaveCount(1);
+  // A click before the page hydrates follows the link's real address, so click again until it plays.
+  await expect(async () => {
+    await page
+      .getByRole('link', { name: `Play the video: ${SEED_MEDIA_GUIDE.videoTitle}`, exact: true })
+      .click({ timeout: 2_000 });
+    await expect(player).toHaveCount(1, { timeout: 2_000 });
+  }).toPass();
   await expect(player).toHaveAttribute(
     'src',
     new RegExp(`^https://www\\.youtube-nocookie\\.com/embed/${SEED_MEDIA_GUIDE.videoId}`),
@@ -169,7 +170,6 @@ test('has chat buttons in an article', async ({ page }) => {
 });
 
 test("shows an article's map with its label and the way to Google Maps", async ({ page }) => {
-  await blockOutsideTraffic(page);
   await page.goto(GUIDE_PATH);
   const map = page.getByRole('figure').filter({ hasText: SEED_GUIDE.en.mapLabel });
   await expect(map).toBeVisible();

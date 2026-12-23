@@ -36,9 +36,10 @@ const POLL_MS = 3_000;
 const CACHE_WAIT_MS = 150_000;
 
 /**
- * Every chat app on, a shop phone, a delivery rule, the shop's map point and Google score, so each test sees the same page; the shop's
- * own settings come back when the run ends (the admin's e2e expects its own channels), and also
- * when this setup fails half-way. The seed models and guide (seed.ts) stay.
+ * Every chat app on, a shop phone, a delivery rule, the shop's map point and Google score, so each
+ * test sees the same page; the shop's own settings come back when the run ends (the admin's e2e
+ * expects its own channels), and also when this setup fails half-way. The seed models and guide
+ * (seed.ts) stay.
  */
 export default async function globalSetup(config: FullConfig): Promise<() => Promise<void>> {
   const api = await ownerApi();
@@ -79,6 +80,7 @@ export default async function globalSetup(config: FullConfig): Promise<() => Pro
       const html = await (await fetch(`${baseURL}/ko`)).text();
       const bikes = await (await fetch(`${baseURL}/en/bikes`)).text();
       const guide = await fetch(`${baseURL}/en/guides/${SEED_GUIDE.en.slug}`);
+      const guideHtml = guide.status === 200 ? await guide.text() : '';
       const media = await fetch(`${baseURL}/en/guides/${SEED_MEDIA_GUIDE.slug}`);
       const prices = await (await fetch(`${baseURL}/en/prices`)).text();
       const home = await (await fetch(`${baseURL}/en`)).text();
@@ -90,7 +92,7 @@ export default async function globalSetup(config: FullConfig): Promise<() => Pro
         html.includes('href="tel:+84905000222"') &&
         bikes.includes(SEED_MODELS.evo.name) &&
         bikes.includes(SEED_MODELS.lead.name) &&
-        guide.status === 200 &&
+        guideHtml.includes(SEED_GUIDE.en.mapLabel) &&
         media.status === 200 &&
         prices.includes('Open in Google Maps') &&
         home.includes(TEST_REVIEW_URL) &&

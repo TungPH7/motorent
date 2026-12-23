@@ -1,3 +1,4 @@
+import type { Page } from '@playwright/test';
 import { expect, test } from './support/csp-test';
 import { requiredEnv } from './support/env';
 import { photoFile, runId, signIn } from './support/rental';
@@ -169,6 +170,15 @@ test('the owner writes a site page', async ({ page, browserName }) => {
   );
 });
 
+/**
+ * Puts the caret at the end of the first paragraph. The middle of the editor is a block once one is
+ * in (its title field, its buttons), and selecting a block makes the next insert replace it.
+ */
+async function endOfFirstParagraph(page: Page) {
+  await page.locator(EDITOR).locator('p').first().click();
+  await page.keyboard.press('End');
+}
+
 test('the owner writes a guide with a video, a map and chat buttons', async ({
   page,
   browserName,
@@ -190,26 +200,25 @@ test('the owner writes a guide with a video, a map and chat buttons', async ({
   await page.getByRole('button', { name: 'Lưu nháp' }).click();
   await expect(page.getByRole('status').filter({ hasText: 'Đã tạo bài.' })).toBeVisible();
 
-  await editor.click();
-  await page.keyboard.press('Control+End');
+  await endOfFirstParagraph(page);
   await page.getByRole('button', { name: 'Video', exact: true }).click();
   const video = page.getByRole('dialog', { name: 'Video' });
   await video.getByLabel('Link YouTube', { exact: true }).fill('https://youtu.be/dQw4w9WgXcQ');
   await video.getByLabel('Tiêu đề video', { exact: true }).fill(videoTitle);
   await video.getByRole('button', { name: 'Chèn video' }).click();
   await expect(video).toBeHidden();
+  await expect(page.getByLabel('Tiêu đề video', { exact: true })).toHaveValue(videoTitle);
 
-  await editor.click();
-  await page.keyboard.press('Control+End');
+  await endOfFirstParagraph(page);
   await page.getByRole('button', { name: 'Bản đồ', exact: true }).click();
   const map = page.getByRole('dialog', { name: 'Bản đồ' });
   await map.getByLabel('Tọa độ hoặc link Google Maps', { exact: true }).fill('16.0611, 108.2277');
   await map.getByLabel('Tên địa điểm', { exact: true }).fill(placeName);
   await map.getByRole('button', { name: 'Chèn bản đồ' }).click();
   await expect(map).toBeHidden();
+  await expect(page.getByLabel('Tên địa điểm', { exact: true })).toHaveValue(placeName);
 
-  await editor.click();
-  await page.keyboard.press('Control+End');
+  await endOfFirstParagraph(page);
   await page.getByRole('button', { name: 'Nút chat', exact: true }).click();
   await expect(page.getByText('Nút chat: WhatsApp và app của ngôn ngữ này')).toBeVisible();
   await expect(page.getByLabel('Tiêu đề video', { exact: true })).toHaveValue(videoTitle);
