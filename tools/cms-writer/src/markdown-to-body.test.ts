@@ -207,6 +207,12 @@ describe('markdownToBody refuses what it does not know', () => {
     ['a list of four levels', '- a\n  - b\n    - c\n      - d', 4, 'list-too-deep'],
     ['an odd indent', '- a\n - b', 2, 'bad-list-indent'],
     ['an indent that jumps', '- a\n    - b', 2, 'bad-list-indent'],
+    ['a tab before a nested item', '- a\n\t- b', 2, 'bad-list-indent'],
+    ['a tab before a list item', 'Text\n\n\t- a', 3, 'bad-list-indent'],
+    ['a tab before text of an item', '- a\n\tmore', 2, 'bad-list-indent'],
+    ['a space and a tab before an item', '- a\n \t- b', 2, 'bad-list-indent'],
+    ['indented text after a blank line', '- a\n\n  more', 3, 'bad-list-indent'],
+    ['an indented item after a blank line', '- a\n- b\n\n  - c', 4, 'bad-list-indent'],
     ['an unknown shop value', 'Cost\n\nis {{PRICE}}', 3, 'unknown-shop-value'],
     ['a model price without a model', '{{MODEL_DAY}}', 1, 'unknown-shop-value'],
     ['a shop value with a needless model', '{{OPENING_HOURS:m1}}', 1, 'unknown-shop-value'],
@@ -231,5 +237,19 @@ describe('markdownToBody refuses what it does not know', () => {
     ],
   ] as const)('%s', (_name, markdown, line, reason) => {
     expect(markdownToBody(markdown)).toEqual({ ok: false, line, reason });
+  });
+});
+
+describe('markdownToBody after a list', () => {
+  it('starts a paragraph for text at the margin after a blank line', () => {
+    const result = markdownToBody('- a\n\nplain');
+    expect(result.ok && result.body.content.map((block) => block.type)).toEqual([
+      'bulletList',
+      'paragraph',
+    ]);
+  });
+
+  it('accepts an indented paragraph that does not follow a list', () => {
+    expect(markdownToBody('Text\n\n  indented').ok).toBe(true);
   });
 });

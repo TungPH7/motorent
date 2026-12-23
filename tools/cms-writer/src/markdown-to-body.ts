@@ -48,6 +48,7 @@ interface ListEntry {
 }
 
 const LIST_ITEM = /^( *)(?:-|(\d+)\.) (.*)$/;
+const LIST_MARKER_AFTER_INDENT = /^(?:-|\d+\.) /;
 const HEADING = /^(#+)(?: (.*))?$/;
 /** A number as plain digits: no hex, no exponent, no empty text. */
 const PLAIN_DECIMAL = /^-?\d+(?:\.\d+)?$/;
@@ -83,6 +84,8 @@ function parseBlocks(lines: readonly Line[], inCallout: boolean): Located[] {
   const blocks: Located[] = [];
   let paragraph: Line[] = [];
   let entries: ListEntry[] = [];
+  // True from a blank line that ended a list until the next line of text.
+  let afterList = false;
 
   const fail = (line: Line, reason: MarkdownProblem): never => {
     throw new MarkdownError(line.no, reason);
@@ -110,7 +113,10 @@ function parseBlocks(lines: readonly Line[], inCallout: boolean): Located[] {
     const trimmed = text.trim();
 
     if (trimmed === '') {
+      afterList = afterList || entries.length > 0;
       flush();
+    } else if (isStrayListIndent(text, entries.length > 0, afterList)) {
+      fail(line, 'bad-list-indent');
     } else if (CODE_FENCE.test(text)) {
       fail(line, 'unsupported-code');
     } else if (HTML_START.test(trimmed)) {
@@ -142,6 +148,7 @@ function parseBlocks(lines: readonly Line[], inCallout: boolean): Located[] {
     } else {
       paragraph.push(line);
     }
+    if (trimmed !== '') afterList = false;
   }
   flush();
 
@@ -152,6 +159,18 @@ function parseBlocks(lines: readonly Line[], inCallout: boolean): Located[] {
     }
   }
   return blocks;
+}
+
+/**
+ * An indent that cannot be told from a list's: a tab in the indent of a list item or of a line
+ * inside a list, or an indented line after a blank line that ended a list (it would split the list).
+ */
+function isStrayListIndent(text: string, inList: boolean, afterList: boolean): boolean {
+  const indent = /^[ \t]*/.exec(text)?.[0] ?? '';
+  if (indent === '') return false;
+  if (afterList) return true;
+  if (!indent.includes('\t')) return false;
+  return inList || LIST_MARKER_AFTER_INDENT.test(text.slice(indent.length));
 }
 
 /**
