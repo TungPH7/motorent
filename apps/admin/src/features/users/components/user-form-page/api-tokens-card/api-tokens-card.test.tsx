@@ -59,7 +59,7 @@ afterEach(() => vi.unstubAllGlobals());
 describe('ApiTokensCard', () => {
   it("lists a writer's tokens", async () => {
     serve('WRITER', [
-      token({ id: 't1' }),
+      token({ id: 't1', lastUsedAt: '2026-12-22T03:30:00.000Z' }),
       token({ id: 't2', name: 'Máy cũ', revokedAt: '2026-12-21T01:00:00.000Z' }),
     ]);
     renderEdit();
@@ -68,7 +68,9 @@ describe('ApiTokensCard', () => {
     expect(screen.getAllByRole('button', { name: /^Thu hồi/ })).toHaveLength(1);
     expect(screen.getAllByText('Đã thu hồi')).toHaveLength(1);
     expect(screen.getAllByText('mrw_ab12…')).toHaveLength(2);
-    expect(screen.getAllByText(/Chưa dùng/)).toHaveLength(2);
+    expect(screen.getAllByText(/Chưa dùng/)).toHaveLength(1);
+    // 03:30 UTC is 10:30 on the shop's clock.
+    expect(screen.getByText(/^Dùng lần cuối 10:30 22\/12\/26$/)).toBeInTheDocument();
   });
 
   it('shows a new token once', async () => {
@@ -117,13 +119,15 @@ describe('ApiTokensCard', () => {
   it('revokes after asking', async () => {
     serve('WRITER', [token({ id: 't1' })]);
     let revoked = false;
+    let revokeRequest: { method: string; path: string } | undefined;
     mswServer.use(
       http.get(apiUrl('/users/u-w/tokens'), () =>
         HttpResponse.json({
           data: [token({ id: 't1', revokedAt: revoked ? '2026-12-22T01:00:00.000Z' : null })],
         }),
       ),
-      http.post(apiUrl('/users/u-w/tokens/t1/revoke'), () => {
+      http.post(apiUrl('/users/u-w/tokens/t1/revoke'), ({ request }) => {
+        revokeRequest = { method: request.method, path: new URL(request.url).pathname };
         revoked = true;
         return HttpResponse.json(token({ id: 't1', revokedAt: '2026-12-22T01:00:00.000Z' }));
       }),
@@ -138,6 +142,33 @@ describe('ApiTokensCard', () => {
       ),
     ).toBeInTheDocument();
     await user.click(within(dialog).getByRole('button', { name: 'Thu hồi' }));
+    expect(await screen.findByText('Đã thu hồi')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /^Thu hồi/ })).toBeNull();
+    expect(revokeRequest).toEqual({
+      method: 'POST',
+      path: new URL(apiUrl('/users/u-w/tokens/t1/revoke')).pathname,
+    });
+  });
+
+  it('refreshes the tokens after a password reset', async () => {
+    let reset = false;
+    mswServer.use(
+      http.get(apiUrl('/users'), () => HttpResponse.json({ data: [account('WRITER')] })),
+      http.get(apiUrl('/users/u-w/tokens'), () =>
+        HttpResponse.json({
+          data: [token({ id: 't1', revokedAt: reset ? '2026-12-22T01:00:00.000Z' : null })],
+        }),
+      ),
+      http.post(apiUrl('/users/u-w/password'), () => {
+        reset = true;
+        return new HttpResponse(null, { status: 204 });
+      }),
+    );
+    const user = userEvent.setup();
+    renderEdit();
+    expect(await screen.findByRole('button', { name: /^Thu hồi/ })).toBeInTheDocument();
+    await user.type(screen.getByLabelText('Mật khẩu mới'), 'mat-khau-moi-1234');
+    await user.click(screen.getByRole('button', { name: 'Đặt lại mật khẩu' }));
     expect(await screen.findByText('Đã thu hồi')).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /^Thu hồi/ })).toBeNull();
   });

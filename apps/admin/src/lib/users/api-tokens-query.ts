@@ -3,7 +3,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { apiTokensApi } from './api-tokens-api';
 
 /** Under the users key, so saving the account (which can revoke its tokens) refreshes the list. */
-const tokensKey = (userId: string) => ['users', 'tokens', userId] as const;
+export const tokensKey = (userId: string) => ['users', 'tokens', userId] as const;
 
 export function useApiTokens(userId: string) {
   return useQuery({ queryKey: tokensKey(userId), queryFn: () => apiTokensApi.list(userId) });
