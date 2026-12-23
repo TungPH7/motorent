@@ -203,7 +203,10 @@ export type ArticleBody = z.infer<typeof articleBodySchema>;
 
 export const EMPTY_ARTICLE_BODY: ArticleBody = { type: 'doc', content: [{ type: 'paragraph' }] };
 
-/** True when the body has some text, an image, a video, a map or a number: spaces and empty paragraphs do not count. */
+/**
+ * True when the body has some text, an image, a video, a map or a number: spaces and empty
+ * paragraphs do not count.
+ */
 export function bodyHasContent(body: ArticleBody): boolean {
   let found = false;
   visit(body.content, (node) => {
@@ -212,8 +215,9 @@ export function bodyHasContent(body: ArticleBody): boolean {
       node.type === 'video' ||
       node.type === 'map' ||
       node.type === 'shopValue'
-    )
+    ) {
       found = true;
+    }
     if (node.type === 'text' && node.text.trim() !== '') found = true;
   });
   return found;
