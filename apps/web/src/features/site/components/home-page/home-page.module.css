@@ -4,6 +4,23 @@
   gap: var(--space-32);
 }
 
+/* Always there, so a theme starting or ending never moves the title (CLS 0). */
+.greetingSlot {
+  min-block-size: var(--size-greeting);
+  margin-block-end: var(--space-8);
+}
+
+.greeting {
+  display: inline-block;
+  max-inline-size: 100%;
+  padding: var(--space-4) var(--space-12);
+  border-radius: var(--radius-pill);
+  background: var(--color-accent-tint);
+  color: var(--color-accent);
+  font-size: var(--text-xs);
+  font-weight: var(--weight-bold);
+}
+
 .heroFrame {
   position: relative;
   aspect-ratio: var(--ratio-photo);

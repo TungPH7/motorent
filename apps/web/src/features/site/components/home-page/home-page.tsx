@@ -32,6 +32,7 @@ export interface HomePageProps {
  */
 export function HomePage({ site, models, locale, now }: HomePageProps) {
   const t = useTranslations('home');
+  const tGreeting = useTranslations('themes.greeting');
   const tBikes = useTranslations('bikes');
   const hero = heroModel(models);
   const heroPhoto = hero ? modelPhotoPaths(hero)[0] : undefined;
@@ -42,6 +43,9 @@ export function HomePage({ site, models, locale, now }: HomePageProps) {
     <main id="main" className={page.main}>
       <section className={`${page.container} ${styles.hero}`}>
         <div>
+          <div className={styles.greetingSlot} data-greeting-slot="">
+            {site.activeTheme && <p className={styles.greeting}>{tGreeting(site.activeTheme)}</p>}
+          </div>
           <h1 className={page.title}>{t('title')}</h1>
           <p className={page.lead}>{t('lead')}</p>
           <Link href={ROUTES.bikes} className={page.action}>

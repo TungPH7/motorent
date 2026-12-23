@@ -94,6 +94,14 @@
     "ratingCount": "{count, plural, other {{label} 条评价}}",
     "ratingLink": "在 Google 上查看评价"
   },
+  "themes": {
+    "greeting": {
+      "TET": "新春快乐！",
+      "FIREWORKS": "岘港烟花季来啦！",
+      "MID_AUTUMN": "中秋节快乐！",
+      "CHRISTMAS": "圣诞快乐，新年快乐！"
+    }
+  },
   "notFound": {
     "title": "找不到页面",
     "body": "您要找的页面不存在或已移动。",

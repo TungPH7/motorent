@@ -81,4 +81,27 @@ describe('HomePage', () => {
     );
     expect(screen.queryByRole('heading', { name: 'Rated on Google' })).not.toBeInTheDocument();
   });
+
+  describe('the holiday greeting', () => {
+    it('sits above the title, in the language of the page', () => {
+      renderWithIntl(
+        <HomePage site={siteFixture({ activeTheme: 'TET' })} models={[]} locale="ko" now={NOW} />,
+        { locale: 'ko' },
+      );
+      const greeting = screen.getByText('새해 복 많이 받으세요!');
+      const title = screen.getByRole('heading', { level: 1 });
+      expect(greeting.tagName).toBe('P');
+      expect(
+        greeting.compareDocumentPosition(title) & Node.DOCUMENT_POSITION_FOLLOWING,
+      ).toBeTruthy();
+    });
+
+    it('is not there without a theme, and the slot stays so the hero keeps its height', () => {
+      const { container } = renderWithIntl(
+        <HomePage site={siteFixture({ activeTheme: null })} models={[]} locale="en" now={NOW} />,
+      );
+      expect(screen.queryByText('Happy Lunar New Year!')).not.toBeInTheDocument();
+      expect(container.querySelector('[data-greeting-slot]')).toBeInTheDocument();
+    });
+  });
 });

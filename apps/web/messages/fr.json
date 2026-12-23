@@ -94,6 +94,14 @@
     "ratingCount": "{count, plural, one {{label} avis} other {{label} avis}}",
     "ratingLink": "Lire les avis sur Google"
   },
+  "themes": {
+    "greeting": {
+      "TET": "Bonne année lunaire !",
+      "FIREWORKS": "La saison des feux d'artifice de Da Nang est arrivée !",
+      "MID_AUTUMN": "Joyeuse fête de la mi-automne !",
+      "CHRISTMAS": "Joyeux Noël et bonne année !"
+    }
+  },
   "notFound": {
     "title": "Page introuvable",
     "body": "La page que vous cherchez n'existe pas ou a été déplacée.",

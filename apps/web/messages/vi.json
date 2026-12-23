@@ -94,6 +94,14 @@
     "ratingCount": "{count, plural, other {{label} đánh giá}}",
     "ratingLink": "Xem đánh giá trên Google"
   },
+  "themes": {
+    "greeting": {
+      "TET": "Chúc mừng năm mới!",
+      "FIREWORKS": "Mùa pháo hoa Đà Nẵng đã về!",
+      "MID_AUTUMN": "Trung thu vui vẻ!",
+      "CHRISTMAS": "Giáng sinh an lành, năm mới vui vẻ!"
+    }
+  },
   "notFound": {
     "title": "Không tìm thấy trang",
     "body": "Trang bạn tìm không có hoặc đã chuyển đi chỗ khác.",

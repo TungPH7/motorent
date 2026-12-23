@@ -94,6 +94,14 @@
     "ratingCount": "{count, plural, one {{label} review} other {{label} reviews}}",
     "ratingLink": "Read the reviews on Google"
   },
+  "themes": {
+    "greeting": {
+      "TET": "Happy Lunar New Year!",
+      "FIREWORKS": "Da Nang fireworks season is here!",
+      "MID_AUTUMN": "Happy Mid-Autumn Festival!",
+      "CHRISTMAS": "Merry Christmas and Happy New Year!"
+    }
+  },
   "notFound": {
     "title": "Page not found",
     "body": "The page you are looking for does not exist or has moved.",

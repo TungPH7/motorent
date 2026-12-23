@@ -94,6 +94,14 @@
     "ratingCount": "{count, plural, other {{label}件の口コミ}}",
     "ratingLink": "Googleで口コミを見る"
   },
+  "themes": {
+    "greeting": {
+      "TET": "旧正月おめでとうございます！",
+      "FIREWORKS": "ダナンの花火シーズンがやってきました！",
+      "MID_AUTUMN": "楽しい中秋節を！",
+      "CHRISTMAS": "メリークリスマス、そして良いお年を！"
+    }
+  },
   "notFound": {
     "title": "ページが見つかりません",
     "body": "お探しのページは存在しないか、移動しました。",
