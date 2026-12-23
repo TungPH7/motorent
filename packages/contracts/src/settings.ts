@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { chatAppSchema, chatChannelsSchema, secondAppsSchema } from './chat.js';
 import type { DeliveryRule } from './delivery-fee.js';
+import { geoPointSchema } from './geo.js';
 import { vndSchema } from './money.js';
 
 export const WEEKDAYS = ['MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT', 'SUN'] as const;
@@ -60,6 +61,8 @@ const shopSettingsShape = {
   email: z.union([z.literal(''), z.email().max(254)]),
   /** null until the owner sets them. */
   openingHours: openingHoursSchema.nullable(),
+  /** Where the shop is on the map; null until the owner sets it, and then the site shows no map. */
+  mapPoint: geoPointSchema.nullable(),
   delivery: deliveryRuleSchema,
 };
 
@@ -68,6 +71,25 @@ export const googleReviewUrlSchema = z.union([
   z.literal(''),
   z.url({ protocol: /^https$/ }).max(500),
 ]);
+
+/** More than a million reviews is a typo. */
+export const GOOGLE_REVIEW_COUNT_MAX = 1_000_000;
+
+/** Google shows stars in tenths (4.8), so a value is a whole number of tenths. */
+function hasOneDecimal(stars: number): boolean {
+  return Math.abs(stars * 10 - Math.round(stars * 10)) < 1e-9;
+}
+
+/** The shop's Google score as the owner types it from Google Maps (spec §6.6.5). */
+export const googleRatingSchema = z.strictObject({
+  stars: z
+    .number()
+    .min(1)
+    .max(5)
+    .refine(hasOneDecimal, { params: { key: 'ratingStep' } }),
+  reviewCount: z.int().min(1).max(GOOGLE_REVIEW_COUNT_MAX),
+});
+export type GoogleRating = z.infer<typeof googleRatingSchema>;
 
 /** A chat app as stored: switched off ones keep whatever handle was typed. */
 const storedChatChannelSchema = z.object({
@@ -83,6 +105,7 @@ export const shopSettingsSchema = z.object({
   /** The second chat app of every site language. */
   secondApps: secondAppsSchema,
   googleReviewUrl: z.string(),
+  googleRating: googleRatingSchema.nullable(),
 });
 export type ShopSettings = z.infer<typeof shopSettingsSchema>;
 
@@ -95,6 +118,7 @@ export const updateChatSettingsRequestSchema = z.strictObject({
   chatChannels: chatChannelsSchema,
   secondApps: secondAppsSchema,
   googleReviewUrl: googleReviewUrlSchema,
+  googleRating: googleRatingSchema.nullable(),
 });
 export type UpdateChatSettingsRequest = z.output<typeof updateChatSettingsRequestSchema>;
 export type ChatSettingsInput = z.input<typeof updateChatSettingsRequestSchema>;

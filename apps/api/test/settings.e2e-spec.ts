@@ -1,6 +1,7 @@
 import type { NestExpressApplication } from '@nestjs/platform-express';
 import { CHAT_APPS, DEFAULT_SECOND_APP } from '@motorent/contracts/chat';
 import { WEEKDAYS } from '@motorent/contracts/settings';
+import request from 'supertest';
 import { PrismaService } from '../src/database/prisma.service';
 import { createTestApp, csrf, loginAgent } from './support/http';
 import { seedUser } from './support/seed-user';
@@ -21,6 +22,7 @@ const settings = {
   address: '1 Bạch Đằng, Đà Nẵng',
   email: 'shop@example.com',
   openingHours: week,
+  mapPoint: null,
   delivery: { freeDistanceMeters: 3_000, feePerKmVnd: 20_000 },
 };
 
@@ -58,10 +60,12 @@ describe('Shop settings, locations and fee items (e2e)', () => {
       address: '',
       email: '',
       openingHours: null,
+      mapPoint: null,
       delivery: { freeDistanceMeters: 2_000, feePerKmVnd: 15_000 },
       chatChannels: chat({}),
       secondApps: DEFAULT_SECOND_APP,
       googleReviewUrl: '',
+      googleRating: null,
     });
   });
 
@@ -73,6 +77,7 @@ describe('Shop settings, locations and fee items (e2e)', () => {
       chatChannels: chat({}),
       secondApps: DEFAULT_SECOND_APP,
       googleReviewUrl: '',
+      googleRating: null,
     };
     expect(res.body).toEqual(saved);
     expect((await owner.get('/api/v1/settings').expect(200)).body).toEqual(saved);
@@ -90,6 +95,7 @@ describe('Shop settings, locations and fee items (e2e)', () => {
       .set(csrf)
       .send({
         chatChannels: chat({ ZALO: { handle: '', enabled: true } }),
+        googleRating: null,
         googleReviewUrl: '',
         secondApps: DEFAULT_SECOND_APP,
       })
@@ -108,6 +114,7 @@ describe('Shop settings, locations and fee items (e2e)', () => {
           // Switched off: its handle is kept as typed and not checked.
           LINE: { handle: 'x', enabled: false },
         }),
+        googleRating: null,
         googleReviewUrl: '',
         secondApps: DEFAULT_SECOND_APP,
       })
@@ -125,7 +132,12 @@ describe('Shop settings, locations and fee items (e2e)', () => {
     await staff
       .put('/api/v1/settings/chat')
       .set(csrf)
-      .send({ chatChannels: chat({}), googleReviewUrl: '', secondApps: DEFAULT_SECOND_APP })
+      .send({
+        chatChannels: chat({}),
+        googleRating: null,
+        googleReviewUrl: '',
+        secondApps: DEFAULT_SECOND_APP,
+      })
       .expect(403);
   });
 
@@ -134,7 +146,7 @@ describe('Shop settings, locations and fee items (e2e)', () => {
       owner
         .put('/api/v1/settings/chat')
         .set(csrf)
-        .send({ chatChannels: chat({}), googleReviewUrl: '', secondApps });
+        .send({ chatChannels: chat({}), googleRating: null, googleReviewUrl: '', secondApps });
     await send({ ...DEFAULT_SECOND_APP, ko: 'WHATSAPP' }).expect(400);
     const secondApps = { ...DEFAULT_SECOND_APP, ko: 'LINE' };
     const saved = await send(secondApps).expect(200);
@@ -158,6 +170,7 @@ describe('Shop settings, locations and fee items (e2e)', () => {
       .set(csrf)
       .send({
         chatChannels: chat({}),
+        googleRating: null,
         googleReviewUrl: 'http://g.page/r/fake-shop/review',
         secondApps: DEFAULT_SECOND_APP,
       })
@@ -165,12 +178,102 @@ describe('Shop settings, locations and fee items (e2e)', () => {
     const saved = await owner
       .put('/api/v1/settings/chat')
       .set(csrf)
-      .send({ chatChannels: chat({}), googleReviewUrl: link, secondApps: DEFAULT_SECOND_APP })
+      .send({
+        chatChannels: chat({}),
+        googleRating: null,
+        googleReviewUrl: link,
+        secondApps: DEFAULT_SECOND_APP,
+      })
       .expect(200);
     expect(saved.body).toMatchObject({ googleReviewUrl: link });
     // The shop's other settings are left as they were.
     const shop = (await owner.get('/api/v1/settings').expect(200)).body as { shopName: string };
     expect(shop.shopName).toBe(settings.shopName);
+  });
+
+  it("keeps the shop's map point", async () => {
+    const mapPoint = { lat: 16.0544, lng: 108.2022 };
+    const saved = await owner
+      .put('/api/v1/settings')
+      .set(csrf)
+      .send({ ...settings, mapPoint })
+      .expect(200);
+    expect(saved.body).toMatchObject({ mapPoint });
+    expect((await owner.get('/api/v1/settings').expect(200)).body).toMatchObject({ mapPoint });
+    expect(
+      (await request(app.getHttpServer()).get('/api/v1/public/site').expect(200)).body,
+    ).toMatchObject({
+      mapPoint,
+    });
+    const audit = await prisma.auditLog.findFirst({
+      where: { action: 'SETTINGS_UPDATED' },
+      orderBy: { createdAt: 'desc' },
+    });
+    expect(audit).toMatchObject({ before: { mapPoint: null }, after: { mapPoint } });
+
+    await owner.put('/api/v1/settings').set(csrf).send(settings).expect(200);
+    expect((await owner.get('/api/v1/settings').expect(200)).body).toMatchObject({
+      mapPoint: null,
+    });
+    expect(
+      (await request(app.getHttpServer()).get('/api/v1/public/site').expect(200)).body,
+    ).toMatchObject({
+      mapPoint: null,
+    });
+    await owner
+      .put('/api/v1/settings')
+      .set(csrf)
+      .send({ ...settings, mapPoint: { lat: 108.2022, lng: 16.0544 } })
+      .expect(400);
+  });
+
+  it('keeps the Google rating', async () => {
+    const body = {
+      chatChannels: chat({}),
+      googleReviewUrl: 'https://g.page/r/fake-shop/review',
+      secondApps: DEFAULT_SECOND_APP,
+    };
+    const googleRating = { stars: 4.8, reviewCount: 120 };
+    const saved = await owner
+      .put('/api/v1/settings/chat')
+      .set(csrf)
+      .send({ ...body, googleRating })
+      .expect(200);
+    expect(saved.body).toMatchObject({ googleRating });
+    expect(
+      (await request(app.getHttpServer()).get('/api/v1/public/site').expect(200)).body,
+    ).toMatchObject({ googleRating, googleReviewUrl: body.googleReviewUrl });
+    const audit = await prisma.auditLog.findFirst({
+      where: { action: 'SETTINGS_UPDATED' },
+      orderBy: { createdAt: 'desc' },
+    });
+    expect(audit).toMatchObject({ before: { googleRating: null }, after: { googleRating } });
+
+    await owner
+      .put('/api/v1/settings/chat')
+      .set(csrf)
+      .send({ ...body, googleRating: { stars: 4.85, reviewCount: 120 } })
+      .expect(400);
+    await owner
+      .put('/api/v1/settings/chat')
+      .set(csrf)
+      .send({ ...body, googleRating: null })
+      .expect(200);
+    expect((await owner.get('/api/v1/settings').expect(200)).body).toMatchObject({
+      googleRating: null,
+    });
+  });
+
+  it('refuses half a rating in the database', async () => {
+    await expect(
+      prisma.shopSettings.update({
+        where: { id: 1 },
+        data: { googleRatingTenths: 48, googleReviewCount: null },
+      }),
+    ).rejects.toThrow();
+    await expect(
+      prisma.shopSettings.update({ where: { id: 1 }, data: { mapLat: 16.05, mapLng: null } }),
+    ).rejects.toThrow();
   });
 
   it('rejects opening hours that close before they open, naming the field', async () => {

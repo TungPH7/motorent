@@ -1,4 +1,4 @@
-import { fireEvent, screen, within } from '@testing-library/react';
+import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { HttpResponse, http } from 'msw';
 import { describe, expect, it } from 'vitest';
@@ -45,7 +45,13 @@ describe('SettingsPage', () => {
     // PUT /settings never carries the chat settings: they have their own route.
     expect(sent).toEqual([
       {
-        ...withoutKeys(shopSettingsFixture, 'chatChannels', 'secondApps', 'googleReviewUrl'),
+        ...withoutKeys(
+          shopSettingsFixture,
+          'chatChannels',
+          'secondApps',
+          'googleReviewUrl',
+          'googleRating',
+        ),
         delivery: { freeDistanceMeters: 2_000, feePerKmVnd: 20_000 },
       },
     ]);
@@ -70,6 +76,44 @@ describe('SettingsPage', () => {
     await save(user);
     await screen.findByText(translateVi('settings.saved'));
     expect(sent[0]).toMatchObject({ delivery: { freeDistanceMeters: 2_500 } });
+  });
+
+  it('saves the map point pasted from Google Maps, and shows the saved one as lat, lng', async () => {
+    const sent = serve({ ...shopSettingsFixture, mapPoint: { lat: 16.0471, lng: 108.2068 } });
+    renderWithProviders(<SettingsPage />, { route: '/settings' });
+    const user = userEvent.setup();
+    const field = await screen.findByLabelText(translateVi('settings.mapPoint'));
+    expect(field).toHaveValue('16.0471, 108.2068');
+    await user.clear(field);
+    await user.click(field);
+    await user.paste('16.0544, 108.2022');
+    await save(user);
+    await screen.findByText(translateVi('settings.saved'));
+    expect(sent[0]).toMatchObject({ mapPoint: { lat: 16.0544, lng: 108.2022 } });
+  });
+
+  it('sends no map point when the field is empty', async () => {
+    const sent = serve();
+    renderWithProviders(<SettingsPage />, { route: '/settings' });
+    const user = userEvent.setup();
+    await screen.findByLabelText(translateVi('settings.mapPoint'));
+    await save(user);
+    await screen.findByText(translateVi('settings.saved'));
+    expect(sent[0]).toMatchObject({ mapPoint: null });
+  });
+
+  it('flags a point that cannot be read at its field and sends nothing', async () => {
+    const sent = serve();
+    renderWithProviders(<SettingsPage />, { route: '/settings' });
+    const user = userEvent.setup();
+    const field = await screen.findByLabelText(translateVi('settings.mapPoint'));
+    await user.click(field);
+    await user.paste('108.2022, 16.0544');
+    await save(user);
+    await waitFor(() =>
+      expect(field).toHaveAccessibleDescription(translateVi('validation.mapPointFormat')),
+    );
+    expect(sent).toEqual([]);
   });
 
   it('flags closing before opening on that day and sends nothing', async () => {

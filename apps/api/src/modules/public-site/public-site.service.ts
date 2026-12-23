@@ -55,9 +55,12 @@ export class PublicSiteService {
       address: settings.address,
       email: settings.email,
       openingHours: settings.openingHours,
+      mapPoint: settings.mapPoint,
       delivery: settings.delivery,
       chatChannels,
       secondApps: settings.secondApps,
+      googleRating: settings.googleRating,
+      googleReviewUrl: settings.googleReviewUrl,
       wechatQrUrl: qr ? this.storage.publicUrl(qr.storageKey) : null,
       rates,
     };

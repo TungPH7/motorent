@@ -39,6 +39,7 @@ export default async function globalSetup(config: FullConfig): Promise<() => Pro
     await writeChatSettings(api, {
       chatChannels: saved.chatChannels,
       secondApps: saved.secondApps,
+      googleRating: saved.googleRating,
       googleReviewUrl: saved.googleReviewUrl,
     });
     await writeShopSettings(api, saved);
@@ -53,6 +54,7 @@ export default async function globalSetup(config: FullConfig): Promise<() => Pro
     await writeChatSettings(api, {
       chatChannels: CHAT_APPS.map((app) => ({ app, handle: TEST_HANDLES[app], enabled: true })),
       secondApps: DEFAULT_SECOND_APP,
+      googleRating: saved.googleRating,
       googleReviewUrl: saved.googleReviewUrl,
     });
 

@@ -18,6 +18,9 @@ import { Prisma, type ShopSettings as ShopSettingsRow } from '../../generated/pr
 import { AuditService } from '../audit/audit.service';
 import { DEFAULT_DELIVERY_RULE, SHOP_SETTINGS_ID } from './settings.defaults';
 
+/** Stars are stored in tenths (4.8 is 48). */
+const RATING_TENTHS = 10;
+
 type Db = Prisma.TransactionClient | PrismaService;
 
 const storedChannelsSchema = z
@@ -32,6 +35,17 @@ function toChatChannels(stored: Prisma.JsonValue): ChatChannel[] {
   );
 }
 
+/** The point and the rating are stored in pairs: the database refuses half of either. */
+function toMapPoint(row: ShopSettingsRow): ShopSettings['mapPoint'] {
+  return row.mapLat === null || row.mapLng === null ? null : { lat: row.mapLat, lng: row.mapLng };
+}
+
+function toGoogleRating(row: ShopSettingsRow): ShopSettings['googleRating'] {
+  return row.googleRatingTenths === null || row.googleReviewCount === null
+    ? null
+    : { stars: row.googleRatingTenths / RATING_TENTHS, reviewCount: row.googleReviewCount };
+}
+
 export function toShopSettings(row: ShopSettingsRow): ShopSettings {
   return {
     shopName: row.shopName,
@@ -41,6 +55,7 @@ export function toShopSettings(row: ShopSettingsRow): ShopSettings {
     email: row.email,
     // Written only through the validated request schema; parsing again keeps the type honest.
     openingHours: openingHoursSchema.nullable().parse(row.openingHours),
+    mapPoint: toMapPoint(row),
     delivery: {
       freeDistanceMeters: row.deliveryFreeMeters,
       feePerKmVnd: row.deliveryFeePerKmVnd,
@@ -48,6 +63,7 @@ export function toShopSettings(row: ShopSettingsRow): ShopSettings {
     chatChannels: toChatChannels(row.chatChannels),
     secondApps: resolveSecondApps(row.secondApps),
     googleReviewUrl: row.googleReviewUrl,
+    googleRating: toGoogleRating(row),
   };
 }
 
@@ -90,6 +106,8 @@ export class SettingsService {
       address: input.address,
       email: input.email,
       openingHours: input.openingHours ?? Prisma.DbNull,
+      mapLat: input.mapPoint?.lat ?? null,
+      mapLng: input.mapPoint?.lng ?? null,
       deliveryFreeMeters: input.delivery.freeDistanceMeters,
       deliveryFeePerKmVnd: input.delivery.feePerKmVnd,
     });
@@ -101,6 +119,10 @@ export class SettingsService {
       chatChannels: input.chatChannels,
       secondApps: input.secondApps,
       googleReviewUrl: input.googleReviewUrl,
+      googleRatingTenths: input.googleRating
+        ? Math.round(input.googleRating.stars * RATING_TENTHS)
+        : null,
+      googleReviewCount: input.googleRating?.reviewCount ?? null,
     });
   }
 

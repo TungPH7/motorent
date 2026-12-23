@@ -174,6 +174,7 @@ describe('Public site (e2e)', () => {
           handle: HANDLES[app] ?? '',
           enabled: app === 'WHATSAPP' || app === 'WECHAT',
         })),
+        googleRating: { stars: 4.8, reviewCount: 120 },
         googleReviewUrl: 'https://g.page/r/fake/review',
         secondApps: { ...DEFAULT_SECOND_APP, ko: 'LINE' },
       })
@@ -250,7 +251,9 @@ describe('Public site (e2e)', () => {
     expect(body.secondApps).toEqual({ ...DEFAULT_SECOND_APP, ko: 'LINE' });
     expect(body.wechatQrUrl).toMatch(/^http:\/\/s3\.test\/.+\/shop\/shop\/qr\.jpg$/);
     expect(body.delivery).toEqual({ freeDistanceMeters: 2_000, feePerKmVnd: 15_000 });
-    expect(body).not.toHaveProperty('googleReviewUrl');
+    expect(body.googleRating).toEqual({ stars: 4.8, reviewCount: 120 });
+    expect(body.googleReviewUrl).toBe('https://g.page/r/fake/review');
+    expect(body.mapPoint).toBeNull();
   });
 
   it('sends a short public cache header', async () => {

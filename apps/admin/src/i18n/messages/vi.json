@@ -431,6 +431,8 @@
     "articleBodyTooLong": "Bài dài quá giới hạn. Phần vừa gõ chưa lấy vào bài, hãy rút bớt.",
     "articleLink": "Link phải bắt đầu bằng https://, http://, mailto:, tel: hoặc /.",
     "timeOfDay": "Giờ chưa đúng, ví dụ 08:00.",
+    "mapPointFormat": "Chưa đọc được vị trí. Dán hai số từ Google Maps, ví dụ 16.0544, 108.2022.",
+    "ratingStep": "Điểm có tối đa một chữ số sau dấu phẩy, từ 1 đến 5.",
     "weekdayOrder": "Thứ tự các ngày trong tuần không đúng.",
     "closesBeforeOpens": "Giờ đóng cửa phải sau giờ mở cửa.",
     "electricNeedsWatts": "Xe điện cần công suất (W).",
@@ -497,6 +499,8 @@
     "shortNameHint": "Dùng ở chỗ hẹp, như thanh tiêu đề trên điện thoại.",
     "phone": "Số điện thoại",
     "address": "Địa chỉ",
+    "mapPoint": "Vị trí trên bản đồ",
+    "mapPointHint": "Trên Google Maps, bấm chuột phải vào tiệm, bấm dòng số đầu tiên để chép, rồi dán vào đây. Để trống nếu chưa muốn hiện bản đồ.",
     "email": "Email",
     "hoursCard": "Giờ mở cửa",
     "open": "Mở cửa",
@@ -567,6 +571,9 @@
     "reviewCard": "Đánh giá Google",
     "reviewUrl": "Link đánh giá Google",
     "reviewHint": "Link https của trang viết đánh giá trên Google Maps. Có link này, hợp đồng đã trả xe có nút xin khách đánh giá qua WhatsApp.",
+    "googleStars": "Điểm trên Google",
+    "googleStarsHint": "Số sao hiện trên Google Maps, ví dụ 4,8. Để trống cả hai ô nếu chưa muốn hiện điểm.",
+    "googleReviewCount": "Số lượt đánh giá",
     "saved": "Đã lưu kênh chat."
   },
   "fees": {

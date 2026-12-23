@@ -2,10 +2,11 @@ import { z } from 'zod';
 import { modelAvailabilitySchema } from './availability.js';
 import { chatAppSchema, secondAppsSchema } from './chat.js';
 import { timestampSchema } from './dates.js';
+import { geoPointSchema } from './geo.js';
 import { licenseClassSchema, vehicleTypeSchema } from './fleet.js';
 import type { SiteLocale } from './locales.js';
 import { vndSchema } from './money.js';
-import { deliveryRuleSchema, openingHoursSchema } from './settings.js';
+import { deliveryRuleSchema, googleRatingSchema, openingHoursSchema } from './settings.js';
 import { slugSchema } from './slug.js';
 
 /** Currencies a price is shown in, next to VND, as an estimate (spec §6.6.5). */
@@ -42,10 +43,16 @@ export const publicSiteSchema = z.object({
   address: z.string(),
   email: z.string(),
   openingHours: openingHoursSchema.nullable(),
+  /** null until the owner sets it: the site shows no map then. */
+  mapPoint: geoPointSchema.nullable(),
   delivery: deliveryRuleSchema,
   chatChannels: z.array(publicChatChannelSchema),
   /** The app that goes beside WhatsApp, per page language. */
   secondApps: secondAppsSchema,
+  /** The shop's Google score, typed by the owner; null until set. */
+  googleRating: googleRatingSchema.nullable(),
+  /** The shop's Google review page; empty until set. */
+  googleReviewUrl: z.string(),
   wechatQrUrl: z.url().nullable(),
   /** null until the first rates arrive. */
   rates: ratesSchema.nullable(),
