@@ -1,0 +1,77 @@
+import {
+  THEME_KEYS,
+  nextOccurrence,
+  themeOverlaps,
+  type ThemeKey,
+} from '@motorent/contracts/themes';
+import { addCalendarDays } from '@motorent/contracts/shop-time';
+import { useState } from 'react';
+import { useTranslations } from 'use-intl';
+import { useFormatCalendarDay } from '~/lib/format/use-format-calendar-day';
+import { useShopSettings } from '~/lib/settings/settings-query';
+import { usePublicSite } from '~/lib/site/public-site-query';
+import { shopDate } from '~/lib/time/shop-time';
+import { useDynamicTranslations } from '~/i18n/use-dynamic-translations';
+import { errorMessage } from '~/lib/http/error-message';
+
+/** What a theme's card says about it, read from the saved settings. */
+export interface ThemeCardView {
+  key: ThemeKey;
+  /** Whether the site shows this theme now. */
+  active: boolean;
+  /** The days of its run today or next, as the shop reads them; null when there is none. */
+  next: { from: string; to: string } | null;
+  /** The anchor day of that run (Tết's 1st, the full moon); only for the lunar themes. */
+  anchor: { year: number; date: string } | null;
+}
+
+type LunarThemeKey = 'TET' | 'MID_AUTUMN';
+const isLunar = (key: ThemeKey): key is LunarThemeKey => key === 'TET' || key === 'MID_AUTUMN';
+
+export function useThemesPage() {
+  const t = useTranslations();
+  const dynamic = useDynamicTranslations();
+  const formatDay = useFormatCalendarDay();
+  const settingsQuery = useShopSettings();
+  const site = usePublicSite();
+  // The shop's day when the page opened; a page left open overnight is refreshed by reloading.
+  const [today] = useState(() => shopDate(new Date()));
+  const themes = settingsQuery.data?.themes;
+  const activeTheme = site.data?.activeTheme ?? null;
+
+  const cards: ThemeCardView[] = themes
+    ? THEME_KEYS.map((key) => {
+        const run = nextOccurrence(themes, key, today);
+        const anchorDay =
+          run !== null && isLunar(key)
+            ? addCalendarDays(run.startsOn, -themes[key].startOffset)
+            : null;
+        return {
+          key,
+          active: activeTheme === key,
+          next: run === null ? null : { from: formatDay(run.startsOn), to: formatDay(run.endsOn) },
+          anchor:
+            anchorDay === null
+              ? null
+              : { year: Number(anchorDay.slice(0, 4)), date: formatDay(anchorDay) },
+        };
+      })
+    : [];
+  const overlaps = themes
+    ? themeOverlaps(themes, today).map(({ first, second }) =>
+        t('themes.overlap', {
+          first: t(`themes.names.${first}`),
+          second: t(`themes.names.${second}`),
+        }),
+      )
+    : [];
+  return {
+    settings: settingsQuery.data,
+    isLoading: settingsQuery.isPending,
+    errorText: settingsQuery.isError ? errorMessage(dynamic, settingsQuery.error) : null,
+    retry: () => void settingsQuery.refetch(),
+    today,
+    cards,
+    overlaps,
+  };
+}

@@ -8,6 +8,7 @@ import type { Contract } from '@motorent/contracts/contracts';
 import { REQUIRED_PHOTO_KINDS, type Photo } from '@motorent/contracts/photos';
 import type { BikeModel, Vehicle } from '@motorent/contracts/fleet';
 import type { Location } from '@motorent/contracts/locations';
+import type { PublicSite } from '@motorent/contracts/public-site';
 import { WEEKDAYS, type ShopSettings } from '@motorent/contracts/settings';
 import { DEFAULT_THEME_SETTINGS } from '@motorent/contracts/themes';
 import { API_PREFIX } from '@motorent/contracts/http';
@@ -310,3 +311,22 @@ export function photoFixture(overrides: Partial<Photo> = {}): Photo {
     ...overrides,
   };
 }
+
+/** The public site as GET /public/site returns it; no theme runs unless a test says so. */
+export const publicSiteFixture: PublicSite = {
+  shopName: 'Tiệm Thử',
+  shortName: 'Thử',
+  phone: '0905 000 000',
+  address: '1 Bạch Đằng, Đà Nẵng',
+  email: '',
+  openingHours: null,
+  mapPoint: null,
+  delivery: { freeDistanceMeters: 2_000, feePerKmVnd: 15_000 },
+  chatChannels: [],
+  secondApps: DEFAULT_SECOND_APP,
+  googleRating: null,
+  googleReviewUrl: '',
+  wechatQrUrl: null,
+  rates: null,
+  activeTheme: null,
+};

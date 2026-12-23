@@ -1,4 +1,4 @@
-import { BookOpen, ChevronRight, MapPin, MessageCircle, ReceiptText } from 'lucide-react';
+import { BookOpen, ChevronRight, MapPin, MessageCircle, Palette, ReceiptText } from 'lucide-react';
 import { Link } from 'react-router';
 import { useTranslations } from 'use-intl';
 import { Button } from '~/components/ui/button/button';
@@ -29,6 +29,12 @@ export function SettingsPage() {
       icon: MessageCircle,
       title: t('chat.title'),
       hint: t('settings.chatHint'),
+    },
+    {
+      to: '/settings/themes',
+      icon: Palette,
+      title: t('themes.title'),
+      hint: t('settings.themesHint'),
     },
     {
       to: '/settings/books',

@@ -1,0 +1,122 @@
+.page {
+  display: grid;
+  gap: var(--space-18);
+}
+
+.form {
+  display: grid;
+  gap: var(--gap);
+}
+
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--size-card-min)), 1fr));
+  gap: var(--gap);
+}
+
+.card {
+  display: grid;
+  align-content: start;
+  gap: var(--space-12);
+  margin: 0;
+  padding: var(--space-18);
+  border: none;
+  border-radius: var(--radius-tile);
+  background: var(--color-surface-glass);
+  box-shadow: var(--shadow-depth), var(--shadow-drop);
+}
+
+.name {
+  padding: 0;
+  font-size: var(--font-size-xl);
+  font-weight: var(--font-weight-bold);
+}
+
+.swatches {
+  display: flex;
+  gap: var(--space-8);
+}
+
+.swatch {
+  width: var(--size-icon);
+  height: var(--size-icon);
+  border-radius: var(--radius-round);
+  box-shadow: inset 0 0 0 var(--size-hairline) var(--color-line-strong);
+}
+
+.light[data-theme-key='TET'] {
+  background: var(--theme-tet-accent-light);
+}
+
+.dark[data-theme-key='TET'] {
+  background: var(--theme-tet-accent-dark);
+}
+
+.light[data-theme-key='FIREWORKS'] {
+  background: var(--theme-fireworks-accent-light);
+}
+
+.dark[data-theme-key='FIREWORKS'] {
+  background: var(--theme-fireworks-accent-dark);
+}
+
+.light[data-theme-key='MID_AUTUMN'] {
+  background: var(--theme-mid-autumn-accent-light);
+}
+
+.dark[data-theme-key='MID_AUTUMN'] {
+  background: var(--theme-mid-autumn-accent-dark);
+}
+
+.light[data-theme-key='CHRISTMAS'] {
+  background: var(--theme-christmas-accent-light);
+}
+
+.dark[data-theme-key='CHRISTMAS'] {
+  background: var(--theme-christmas-accent-dark);
+}
+
+.status {
+  margin: 0;
+  color: var(--color-muted);
+  font-size: var(--font-size-sm);
+}
+
+.statusActive {
+  margin: 0;
+  color: var(--color-good);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-bold);
+}
+
+.days {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--size-field-min)), 1fr));
+  gap: var(--space-12);
+}
+
+.hint {
+  margin: 0;
+  color: var(--color-muted);
+  font-size: var(--font-size-sm);
+}
+
+.warning {
+  margin: 0;
+  padding: var(--space-12) var(--space-14);
+  border-radius: var(--radius-stage);
+  background: var(--color-surface-glass);
+  color: var(--color-warn);
+  font-weight: var(--font-weight-semibold);
+}
+
+.actions {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.error {
+  display: flex;
+  align-items: center;
+  gap: var(--space-12);
+}

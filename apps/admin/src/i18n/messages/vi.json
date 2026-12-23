@@ -505,6 +505,7 @@
     "periodShape": "Kỳ không đúng dạng.",
     "rangeBackwards": "Ngày kết thúc phải từ ngày bắt đầu trở đi.",
     "themeRangeTooLong": "Pháo hoa kéo dài tối đa {max} ngày.",
+    "themeYearOutOfRange": "Chọn ngày trong các năm {min} đến {max}.",
     "themeDatesIncomplete": "Nhập cả ngày bắt đầu và ngày kết thúc, hoặc để trống cả hai.",
     "rangeTooLong": "Mỗi lần xuất tối đa 366 ngày.",
     "bookPrefixLetters": "Chữ đầu chỉ gồm chữ cái.",
@@ -566,7 +567,37 @@
     "feesHint": "Các khoản thu thêm, như mất mũ hay mất chìa khóa.",
     "locationsHint": "Nơi để xe và nơi tính quãng đường giao xe.",
     "booksHint": "Các cuốn hợp đồng in sẵn số; A2 báo số bị bỏ qua.",
-    "chatHint": "Các nút WhatsApp, Zalo, KakaoTalk… trên web và link đánh giá Google."
+    "chatHint": "Các nút WhatsApp, Zalo, KakaoTalk… trên web và link đánh giá Google.",
+    "themesHint": "Màu của web và của phần mềm này đổi theo Tết, Trung thu, Giáng sinh và Pháo hoa."
+  },
+  "themes": {
+    "title": "Theme dịp lễ",
+    "subtitle": "Web và phần mềm này đổi màu nhấn trong các dịp lễ. Tết, Trung thu và Giáng sinh tự lặp lại mỗi năm.",
+    "names": {
+      "TET": "Tết Nguyên Đán",
+      "FIREWORKS": "Lễ hội Pháo hoa Quốc tế Đà Nẵng",
+      "MID_AUTUMN": "Trung thu",
+      "CHRISTMAS": "Giáng sinh và Năm mới"
+    },
+    "enable": "Bật",
+    "from": "Từ",
+    "to": "Đến",
+    "swatchLight": "Màu nhấn, nền sáng",
+    "swatchDark": "Màu nhấn, nền tối",
+    "status": {
+      "active": "Đang bật",
+      "next": "Lần tới: {from} – {to}",
+      "noDates": "Chưa có ngày"
+    },
+    "anchor": {
+      "TET": "Mùng 1 Tết năm {year}: {date}",
+      "MID_AUTUMN": "Rằm tháng Tám năm {year}: {date}"
+    },
+    "reset": "Đặt lại theo mặc định",
+    "resetLunar": "Điền theo âm lịch",
+    "fireworksNote": "Lễ hội thường từ cuối tháng 5 tới giữa tháng 7; nhập ngày mỗi năm.",
+    "overlap": "{first} và {second} trùng ngày; {first} được ưu tiên.",
+    "saved": "Đã lưu theme dịp lễ."
   },
   "chat": {
     "title": "Kênh chat và đánh giá",

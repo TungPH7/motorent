@@ -180,6 +180,19 @@
   --motion-clip-enter: 4%;
   --motion-clip-out: -36px;
 
+  /*
+   * Placeholder accents of the holiday themes, shown as swatches in Cài đặt > Theme dịp lễ. They are the
+   * same in light and dark mode: the swatches show both. The real theme tokens replace them.
+   */
+  --theme-tet-accent-light: #b91c1c;
+  --theme-tet-accent-dark: #f87171;
+  --theme-fireworks-accent-light: #6d28d9;
+  --theme-fireworks-accent-dark: #a78bfa;
+  --theme-mid-autumn-accent-light: #b45309;
+  --theme-mid-autumn-accent-dark: #fbbf24;
+  --theme-christmas-accent-light: #15803d;
+  --theme-christmas-accent-dark: #4ade80;
+
   color-scheme: light;
 }
 
