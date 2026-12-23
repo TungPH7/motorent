@@ -1,6 +1,7 @@
 // @vitest-environment node
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { THEME_KEYS, themeAttributeValue } from '@motorent/contracts/themes';
 import { describe, expect, it } from 'vitest';
 
 const css = readFileSync(join(import.meta.dirname, 'tokens.css'), 'utf8');
@@ -31,27 +32,76 @@ function contrast(a: string, b: string): number {
 const light = colours(/:root \{([\s\S]*?)\n {2}\}/);
 const dark = { ...light, ...colours(/:root\[data-mode='dark'\] \{([\s\S]*?)\n {2}\}/) };
 
+const PAGE_AND_SURFACE = ['color-bg', 'color-surface'];
+
+/** The tokens of one mode with no holiday theme, or with the named one on top. */
+function modeTokens(mode: 'light' | 'dark', theme: string | null): Record<string, string> {
+  const base = mode === 'light' ? light : dark;
+  if (theme === null) return base;
+  const themed = colours(new RegExp(`:root\\[data-theme='${theme}'\\] \\{([\\s\\S]*?)\\n {2}\\}`));
+  const themedDark =
+    mode === 'dark'
+      ? colours(
+          new RegExp(
+            `:root\\[data-theme='${theme}'\\]\\[data-mode='dark'\\] \\{([\\s\\S]*?)\\n {2}\\}`,
+          ),
+        )
+      : {};
+  return { ...base, ...themed, ...themedDark };
+}
+
+function failures(
+  tokens: Record<string, string>,
+  texts: string[],
+  backgrounds: string[],
+): string[] {
+  return texts.flatMap((text) =>
+    backgrounds.flatMap((background) => {
+      const ratio = contrast(tokens[text] ?? '', tokens[background] ?? '');
+      return ratio >= 4.5 ? [] : [`${text} on ${background}: ${ratio.toFixed(2)}`];
+    }),
+  );
+}
+
 describe('text colours', () => {
-  for (const [mode, tokens] of [
-    ['light', light],
-    ['dark', dark],
-  ] as const) {
+  for (const mode of ['light', 'dark'] as const) {
     it(`reach 4.5:1 on the page and on the surface in ${mode} mode (WCAG 1.4.3)`, () => {
-      const failures = [
-        'color-ink',
-        'color-muted',
-        'color-brand-text',
-        'color-status-available',
-        'color-status-busy',
-        'color-callout-info',
-        'color-callout-warning',
-      ].flatMap((text) =>
-        ['color-bg', 'color-surface'].flatMap((background) => {
-          const ratio = contrast(tokens[text] ?? '', tokens[background] ?? '');
-          return ratio >= 4.5 ? [] : [`${text} on ${background}: ${ratio.toFixed(2)}`];
-        }),
-      );
-      expect(failures).toEqual([]);
+      expect(
+        failures(
+          modeTokens(mode, null),
+          [
+            'color-ink',
+            'color-muted',
+            'color-brand-text',
+            'color-accent',
+            'color-status-available',
+            'color-status-busy',
+            'color-callout-info',
+            'color-callout-warning',
+          ],
+          PAGE_AND_SURFACE,
+        ),
+      ).toEqual([]);
     });
+  }
+});
+
+describe('holiday theme accents', () => {
+  for (const key of THEME_KEYS) {
+    const theme = themeAttributeValue(key);
+    for (const mode of ['light', 'dark'] as const) {
+      const tokens = modeTokens(mode, theme);
+
+      it(`${theme} sets its own accent and tint in ${mode} mode`, () => {
+        expect(tokens['color-accent']).not.toBe(modeTokens(mode, null)['color-accent']);
+        expect(tokens['color-accent-tint']).not.toBe(modeTokens(mode, null)['color-accent-tint']);
+      });
+
+      it(`${theme} accent reaches 4.5:1 on the page, the surface and its tint in ${mode} mode`, () => {
+        expect(
+          failures(tokens, ['color-accent'], [...PAGE_AND_SURFACE, 'color-accent-tint']),
+        ).toEqual([]);
+      });
+    }
   }
 });

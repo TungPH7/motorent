@@ -208,3 +208,11 @@ export function themeOverlaps(
   });
   return overlaps;
 }
+
+/** The attribute on <html> that says which holiday theme is showing; absent when none is. */
+export const THEME_ATTRIBUTE_NAME = 'data-theme';
+
+/** The attribute's value for a theme: lower case, words joined by a hyphen (`MID_AUTUMN` → `mid-autumn`). */
+export function themeAttributeValue(key: ThemeKey): string {
+  return key.toLowerCase().replaceAll('_', '-');
+}

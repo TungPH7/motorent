@@ -2,11 +2,14 @@ import { describe, expect, it } from 'vitest';
 import type { z } from 'zod';
 import {
   DEFAULT_THEME_SETTINGS,
+  THEME_ATTRIBUTE_NAME,
+  THEME_KEYS,
   activeThemeOn,
   datedThemeSchema,
   nextOccurrence,
   offsetsFromDates,
   recurringThemeSchema,
+  themeAttributeValue,
   themeOccurrences,
   themeOverlaps,
   themeSettingsSchema,
@@ -291,5 +294,20 @@ describe('themeOccurrences', () => {
   it('ignores whether the theme is switched on', () => {
     const settings: ThemeSettings = { ...defaults, TET: { ...defaults.TET, enabled: false } };
     expect(themeOccurrences(settings, 'TET', '2027-03-01')).toHaveLength(3);
+  });
+});
+
+describe('theme attribute', () => {
+  it('is data-theme', () => {
+    expect(THEME_ATTRIBUTE_NAME).toBe('data-theme');
+  });
+
+  it('has a lower case, hyphenated value for every theme', () => {
+    expect(THEME_KEYS.map(themeAttributeValue)).toEqual([
+      'tet',
+      'fireworks',
+      'mid-autumn',
+      'christmas',
+    ]);
   });
 });

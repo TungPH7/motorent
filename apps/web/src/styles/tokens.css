@@ -9,6 +9,10 @@
        too (tokens-contrast.test.ts). */
     --color-brand: #e11d2e;
     --color-brand-text: #d41b2b;
+    /* Emphasis text and its pale wash: the brand red, unless a holiday theme (below) recolours them.
+       Logo and buttons stay on --color-brand. */
+    --color-accent: #d41b2b;
+    --color-accent-tint: #fdecee;
     --color-on-brand: #ffffff;
     --color-bg: #ffffff;
     --color-surface: #f4f4f5;
@@ -150,6 +154,8 @@
 
   :root[data-mode='dark'] {
     --color-brand-text: #ff5a6a;
+    --color-accent: #ff5a6a;
+    --color-accent-tint: #2a1417;
     --color-bg: #111113;
     --color-surface: #1d1d21;
     --color-ink: #f4f4f5;
@@ -161,5 +167,53 @@
     --color-status-busy: #fb923c;
     --color-callout-info: #93c5fd;
     --color-callout-warning: #fbbf24;
+  }
+
+  /* Holiday themes (mockup 05): the accent and its tint. They come after the dark block so that a
+     theme in dark mode wins over both. Admin's tokens.css carries the same values. */
+  /* tet */
+  :root[data-theme='tet'] {
+    --color-accent: #8a5a00;
+    --color-accent-tint: #fff3d1;
+  }
+
+  :root[data-theme='tet'][data-mode='dark'] {
+    --color-accent: #f5c542;
+    --color-accent-tint: #2b2410;
+  }
+
+  /* fireworks */
+  :root[data-theme='fireworks'] {
+    --color-accent: #4338ca;
+    --color-accent-tint: #eef0ff;
+  }
+
+  :root[data-theme='fireworks'][data-mode='dark'] {
+    --color-accent: #a5b4fc;
+    --color-accent-tint: #191b33;
+  }
+
+  /* mid-autumn: the mockup's #b45309 is 4.0:1 on the admin's grey page and 4.5:1 on its own tint, with
+     no margin; darkened to #a74d08 (4.5:1 and up on every background in both apps). */
+  :root[data-theme='mid-autumn'] {
+    --color-accent: #a74d08;
+    --color-accent-tint: #fff1e0;
+  }
+
+  :root[data-theme='mid-autumn'][data-mode='dark'] {
+    --color-accent: #fdba74;
+    --color-accent-tint: #2b1d10;
+  }
+
+  /* christmas: the mockup's #15803d is 4.0:1 on the admin's grey page and 4.48:1 on its own tint;
+     darkened to #147739 (4.5:1 and up on every background in both apps). */
+  :root[data-theme='christmas'] {
+    --color-accent: #147739;
+    --color-accent-tint: #e6f6ec;
+  }
+
+  :root[data-theme='christmas'][data-mode='dark'] {
+    --color-accent: #4ade80;
+    --color-accent-tint: #0f2617;
   }
 }

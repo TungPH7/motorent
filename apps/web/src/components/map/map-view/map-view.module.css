@@ -41,7 +41,7 @@
 }
 
 .caption a {
-  color: var(--color-brand-text);
+  color: var(--color-accent);
 }
 
 .credit {

@@ -181,19 +181,53 @@
   --motion-clip-out: -36px;
 
   /*
-   * Placeholder accents of the holiday themes, shown as swatches in Cài đặt > Theme dịp lễ. They are the
-   * same in light and dark mode: the swatches show both. The real theme tokens replace them.
+   * The holiday themes' accent text and its pale wash (mockup 05), light and dark. They are the one
+   * source of both the themed accent tokens below and the swatches in Cài đặt > Theme dịp lễ, which
+   * show both modes at once. The site's tokens.css carries the same values.
+   * Mid-autumn and Christmas in light mode are darker than the mockup's #b45309 and #15803d, which
+   * fall to 4.0:1 on this page's grey (WCAG 1.4.3); these reach 4.5:1 on it, the surface and the wash.
    */
-  --theme-tet-accent-light: #b91c1c;
-  --theme-tet-accent-dark: #f87171;
-  --theme-fireworks-accent-light: #6d28d9;
-  --theme-fireworks-accent-dark: #a78bfa;
-  --theme-mid-autumn-accent-light: #b45309;
-  --theme-mid-autumn-accent-dark: #fbbf24;
-  --theme-christmas-accent-light: #15803d;
+  --theme-tet-accent-light: #8a5a00;
+  --theme-tet-accent-dark: #f5c542;
+  --theme-tet-tint-light: #fff3d1;
+  --theme-tet-tint-dark: #2b2410;
+  --theme-fireworks-accent-light: #4338ca;
+  --theme-fireworks-accent-dark: #a5b4fc;
+  --theme-fireworks-tint-light: #eef0ff;
+  --theme-fireworks-tint-dark: #191b33;
+  --theme-mid-autumn-accent-light: #a74d08;
+  --theme-mid-autumn-accent-dark: #fdba74;
+  --theme-mid-autumn-tint-light: #fff1e0;
+  --theme-mid-autumn-tint-dark: #2b1d10;
+  --theme-christmas-accent-light: #147739;
   --theme-christmas-accent-dark: #4ade80;
+  --theme-christmas-tint-light: #e6f6ec;
+  --theme-christmas-tint-dark: #0f2617;
 
   color-scheme: light;
+}
+
+/* Holiday themes: the buttons' --accent stays red; only accent text and its wash follow the theme.
+   Light blocks come before the dark-mode block and the dark ones after it, so a theme in dark mode
+   wins over both. */
+html[data-theme='tet'] {
+  --accent-text: var(--theme-tet-accent-light);
+  --accent-soft: var(--theme-tet-tint-light);
+}
+
+html[data-theme='fireworks'] {
+  --accent-text: var(--theme-fireworks-accent-light);
+  --accent-soft: var(--theme-fireworks-tint-light);
+}
+
+html[data-theme='mid-autumn'] {
+  --accent-text: var(--theme-mid-autumn-accent-light);
+  --accent-soft: var(--theme-mid-autumn-tint-light);
+}
+
+html[data-theme='christmas'] {
+  --accent-text: var(--theme-christmas-accent-light);
+  --accent-soft: var(--theme-christmas-tint-light);
 }
 
 html[data-mode='dark'] {
@@ -248,4 +282,24 @@ html[data-mode='dark'] {
     0 8px 18px -8px #0009;
 
   color-scheme: dark;
+}
+
+html[data-theme='tet'][data-mode='dark'] {
+  --accent-text: var(--theme-tet-accent-dark);
+  --accent-soft: var(--theme-tet-tint-dark);
+}
+
+html[data-theme='fireworks'][data-mode='dark'] {
+  --accent-text: var(--theme-fireworks-accent-dark);
+  --accent-soft: var(--theme-fireworks-tint-dark);
+}
+
+html[data-theme='mid-autumn'][data-mode='dark'] {
+  --accent-text: var(--theme-mid-autumn-accent-dark);
+  --accent-soft: var(--theme-mid-autumn-tint-dark);
+}
+
+html[data-theme='christmas'][data-mode='dark'] {
+  --accent-text: var(--theme-christmas-accent-dark);
+  --accent-soft: var(--theme-christmas-tint-dark);
 }
