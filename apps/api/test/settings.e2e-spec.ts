@@ -3,6 +3,7 @@ import { CHAT_APPS, DEFAULT_SECOND_APP } from '@motorent/contracts/chat';
 import { WEEKDAYS } from '@motorent/contracts/settings';
 import request from 'supertest';
 import { PrismaService } from '../src/database/prisma.service';
+import { SHOP_SETTINGS_ID } from '../src/modules/settings/settings.defaults';
 import { createTestApp, csrf, loginAgent } from './support/http';
 import { seedUser } from './support/seed-user';
 
@@ -267,13 +268,35 @@ describe('Shop settings, locations and fee items (e2e)', () => {
   it('refuses half a rating in the database', async () => {
     await expect(
       prisma.shopSettings.update({
-        where: { id: 1 },
+        where: { id: SHOP_SETTINGS_ID },
         data: { googleRatingTenths: 48, googleReviewCount: null },
       }),
     ).rejects.toThrow();
     await expect(
-      prisma.shopSettings.update({ where: { id: 1 }, data: { mapLat: 16.05, mapLng: null } }),
+      prisma.shopSettings.update({
+        where: { id: SHOP_SETTINGS_ID },
+        data: { mapLat: 16.05, mapLng: null },
+      }),
     ).rejects.toThrow();
+  });
+
+  it('refuses a map point or a rating out of range in the database', async () => {
+    const where = { id: SHOP_SETTINGS_ID };
+    const refused: Record<string, Parameters<typeof prisma.shopSettings.update>[0]['data']> = {
+      latitude: { mapLat: 100, mapLng: 10 },
+      longitude: { mapLat: 10, mapLng: 181 },
+      'rating below 1.0': { googleRatingTenths: 9, googleReviewCount: 5 },
+      'rating above 5.0': { googleRatingTenths: 51, googleReviewCount: 5 },
+      'no reviews': { googleRatingTenths: 48, googleReviewCount: 0 },
+      'too many reviews': { googleRatingTenths: 48, googleReviewCount: 1_000_001 },
+    };
+    for (const [name, data] of Object.entries(refused)) {
+      const outcome = await prisma.shopSettings.update({ where, data }).then(
+        () => 'stored',
+        () => 'refused',
+      );
+      expect({ name, outcome }).toEqual({ name, outcome: 'refused' });
+    }
   });
 
   it('rejects opening hours that close before they open, naming the field', async () => {
