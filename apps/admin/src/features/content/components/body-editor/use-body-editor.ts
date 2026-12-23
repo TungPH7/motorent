@@ -7,10 +7,11 @@ import { useTranslations } from 'use-intl';
 import { BODY_EMIT_DEBOUNCE_MS } from '~/config/app-config';
 import { useDynamicTranslations } from '~/i18n/use-dynamic-translations';
 import { BodyFlushContext } from '../../model/body-flush';
+import { YOUTUBE_PROVIDER } from '../../model/youtube-id';
 import { createAltFocusRequest } from './body-editor-context';
 import { EDITOR_EXTENSIONS } from './editor-extensions';
 
-export type EditorDialogName = 'link' | 'photos' | 'shopValue';
+export type EditorDialogName = 'link' | 'photos' | 'video' | 'shopValue';
 
 export interface BodyEditorArgs {
   value: ArticleBody;
@@ -166,6 +167,17 @@ export function useBodyEditor({ value, onChange }: BodyEditorArgs) {
         .focus()
         .insertContent({ type: 'shopValue', attrs: { key: ref.key, modelId: ref.modelId } })
         .run();
+    },
+    insertVideo: ({ videoId, title }: { videoId: string; title: string }) => {
+      setDialog(null);
+      editor
+        .chain()
+        .focus()
+        .insertContent({ type: 'video', attrs: { provider: YOUTUBE_PROVIDER, videoId, title } })
+        .run();
+    },
+    insertChatButtons: () => {
+      editor.chain().focus().insertContent({ type: 'chatButtons' }).run();
     },
     insertImage: (photo: Photo) => {
       setDialog(null);

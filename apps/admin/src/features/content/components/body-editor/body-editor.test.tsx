@@ -2,6 +2,7 @@ import {
   ARTICLE_IMAGE_ALT_MAX,
   ARTICLE_BODY_MAX_CHARS,
   ARTICLE_IMAGE_CAPTION_MAX,
+  ARTICLE_VIDEO_TITLE_MAX,
   EMPTY_ARTICLE_BODY,
   articleBodySchema,
   type ArticleBody,
@@ -543,6 +544,92 @@ describe('BodyEditor', () => {
           { type: 'callout', attrs: { tone: 'warning' } },
         ]),
       );
+    });
+  });
+
+  describe('videos and chat buttons', () => {
+    const videoBlocks = (onChange: ReturnType<typeof vi.fn>) =>
+      articleBodySchema.parse(lastBody(onChange)).content.filter((block) => block.type === 'video');
+
+    it('inserts a video from a YouTube link', async () => {
+      serveApi();
+      const { onChange, user } = renderEditor();
+      await user.click(await bodyField());
+      await user.click(tool('video'));
+      const dialog = await screen.findByRole('dialog');
+      await user.type(
+        within(dialog).getByLabelText(translateVi('content.editor.video.link')),
+        'https://youtu.be/dQw4w9WgXcQ',
+      );
+      await user.type(
+        within(dialog).getByLabelText(translateVi('content.editor.video.title')),
+        'Đường đèo Hải Vân',
+      );
+      await user.click(
+        within(dialog).getByRole('button', { name: translateVi('content.editor.video.insert') }),
+      );
+      await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+      await leave(user);
+      expect(videoBlocks(onChange)).toEqual([
+        {
+          type: 'video',
+          attrs: { provider: 'youtube', videoId: 'dQw4w9WgXcQ', title: 'Đường đèo Hải Vân' },
+        },
+      ]);
+    });
+
+    it('refuses a link without a video', async () => {
+      serveApi();
+      const { onChange, user } = renderEditor();
+      await user.click(await bodyField());
+      await user.click(tool('video'));
+      const dialog = await screen.findByRole('dialog');
+      await user.type(
+        within(dialog).getByLabelText(translateVi('content.editor.video.link')),
+        'https://www.youtube.com/playlist?list=PL123',
+      );
+      await user.click(
+        within(dialog).getByRole('button', { name: translateVi('content.editor.video.insert') }),
+      );
+      expect(
+        await within(dialog).findByText(translateVi('content.editor.video.badLink')),
+      ).toBeInTheDocument();
+      await leave(user);
+      expect(onChange.mock.calls.length === 0 || videoBlocks(onChange).length === 0).toBe(true);
+    });
+
+    it('inserts chat buttons', async () => {
+      serveApi();
+      const { onChange, user } = renderEditor();
+      await user.click(await bodyField());
+      await user.click(tool('chatButtons'));
+      expect(
+        await screen.findByText(translateVi('content.editor.chatButtons.summary')),
+      ).toBeInTheDocument();
+      await leave(user);
+      expect(articleBodySchema.parse(lastBody(onChange)).content).toContainEqual({
+        type: 'chatButtons',
+      });
+    });
+
+    it('edits the title of a video in place', async () => {
+      serveApi();
+      const body: ArticleBody = {
+        type: 'doc',
+        content: [
+          { type: 'video', attrs: { provider: 'youtube', videoId: 'dQw4w9WgXcQ', title: '' } },
+          { type: 'paragraph' },
+        ],
+      };
+      const { onChange, user } = renderEditor({ value: body });
+      const title = await screen.findByLabelText(translateVi('content.editor.video.title'));
+      expect(title).toHaveAttribute('maxlength', String(ARTICLE_VIDEO_TITLE_MAX));
+      expect(
+        screen.getByRole('link', { name: translateVi('content.editor.video.open') }),
+      ).toHaveAttribute('href', 'https://www.youtube.com/watch?v=dQw4w9WgXcQ');
+      await user.type(title, 'Cầu Rồng{Enter}');
+      await leave(user);
+      expect(videoBlocks(onChange)).toMatchObject([{ attrs: { title: 'Cầu Rồng' } }]);
     });
   });
 });

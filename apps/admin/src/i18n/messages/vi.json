@@ -161,6 +161,8 @@
         "orderedList": "Danh sách số",
         "callout": "Ô lưu ý",
         "image": "Ảnh",
+        "video": "Video",
+        "chatButtons": "Nút chat",
         "shopValue": "Con số",
         "undo": "Hoàn tác",
         "redo": "Làm lại",
@@ -184,6 +186,18 @@
         "failed": "Chưa tải được ảnh.",
         "remove": "Bỏ ảnh khỏi bài",
         "unnamed": "Ảnh của bài"
+      },
+      "video": {
+        "link": "Link YouTube",
+        "title": "Tiêu đề video",
+        "badLink": "Không đọc được link này. Dán link của một video YouTube.",
+        "open": "Mở trên YouTube",
+        "remove": "Bỏ video",
+        "insert": "Chèn video"
+      },
+      "chatButtons": {
+        "summary": "Nút chat: WhatsApp và app của ngôn ngữ này",
+        "remove": "Bỏ nút chat"
       },
       "photos": {
         "title": "Ảnh của bài",
