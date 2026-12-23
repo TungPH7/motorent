@@ -137,7 +137,7 @@ describe('ThemesPage', () => {
     serve();
     renderWithProviders(<AppRoutes />, { route: '/settings/themes' });
     await card('TET');
-    expect(screen.queryByText(/trùng ngày/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/được ưu tiên/)).not.toBeInTheDocument();
   });
 
   it('refuses fireworks longer than 90 days, and sends nothing', async () => {
@@ -179,7 +179,7 @@ describe('ThemesPage', () => {
       .click(screen.getByRole('button', { name: translateVi('common.save') }));
     await waitFor(() =>
       expect(tet.getByLabelText(label('from'))).toHaveAccessibleDescription(
-        translateVi('validation.tooSmall', { minimum: -45 }),
+        translateVi('validation.themeOffsetOutOfRange', { days: 45, anchor: '06/02/2027' }),
       ),
     );
     expect(sent).toEqual([]);
@@ -226,6 +226,78 @@ describe('ThemesPage', () => {
       ),
     );
     expect(fireworks.getByLabelText(label('to'))).not.toHaveAccessibleDescription(/\{max\}/);
+  });
+
+  it('saves nulls when both fireworks dates are cleared', async () => {
+    const sent: unknown[] = [];
+    serve({
+      themes: {
+        ...DEFAULT_THEME_SETTINGS,
+        FIREWORKS: { enabled: false, startsOn: '2027-06-01', endsOn: '2027-07-15' },
+      },
+      onPut: (body) => {
+        sent.push(body);
+        return HttpResponse.json({ ...shopSettingsFixture, themes: body });
+      },
+    });
+    renderWithProviders(<AppRoutes />, { route: '/settings/themes' });
+    const fireworks = await card('FIREWORKS');
+    expect(fireworks.getByLabelText(label('from'))).toHaveValue('2027-06-01');
+    fireEvent.change(fireworks.getByLabelText(label('from')), { target: { value: '' } });
+    fireEvent.change(fireworks.getByLabelText(label('to')), { target: { value: '' } });
+    await userEvent
+      .setup({ advanceTimers: vi.advanceTimersByTime })
+      .click(screen.getByRole('button', { name: translateVi('common.save') }));
+    expect(await screen.findByText(label('saved'))).toBeInTheDocument();
+    expect(sent).toEqual([DEFAULT_THEME_SETTINGS]);
+  });
+
+  it('asks for the other fireworks date when only one is typed', async () => {
+    const sent: unknown[] = [];
+    serve({
+      onPut: (body) => {
+        sent.push(body);
+        return HttpResponse.json(shopSettingsFixture);
+      },
+    });
+    renderWithProviders(<AppRoutes />, { route: '/settings/themes' });
+    const fireworks = await card('FIREWORKS');
+    fireEvent.change(fireworks.getByLabelText(label('from')), { target: { value: '2027-06-01' } });
+    await userEvent
+      .setup({ advanceTimers: vi.advanceTimersByTime })
+      .click(screen.getByRole('button', { name: translateVi('common.save') }));
+    await waitFor(() =>
+      expect(fireworks.getByLabelText(label('to'))).toHaveAccessibleDescription(
+        translateVi('validation.themeDatesIncomplete'),
+      ),
+    );
+    expect(sent).toEqual([]);
+  });
+
+  it('shows fireworks days that are over as past', async () => {
+    serve({
+      themes: {
+        ...DEFAULT_THEME_SETTINGS,
+        FIREWORKS: { enabled: true, startsOn: '2026-06-01', endsOn: '2026-07-15' },
+      },
+    });
+    renderWithProviders(<AppRoutes />, { route: '/settings/themes' });
+    const fireworks = await card('FIREWORKS');
+    expect(
+      fireworks.getByText(label('status.past', { from: '01/06/2026', to: '15/07/2026' })),
+    ).toBeInTheDocument();
+  });
+
+  it('puts Christmas back to its default days: 20 Dec to 1 Jan', async () => {
+    serve();
+    renderWithProviders(<AppRoutes />, { route: '/settings/themes' });
+    const christmas = await card('CHRISTMAS');
+    fireEvent.change(christmas.getByLabelText(label('to')), { target: { value: '2027-02-01' } });
+    await userEvent
+      .setup({ advanceTimers: vi.advanceTimersByTime })
+      .click(christmas.getByRole('button', { name: label('reset') }));
+    expect(christmas.getByLabelText(label('from'))).toHaveValue('2026-12-20');
+    expect(christmas.getByLabelText(label('to'))).toHaveValue('2027-01-01');
   });
 
   it('fills the dates back from the lunar calendar', async () => {

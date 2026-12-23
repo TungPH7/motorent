@@ -6,10 +6,13 @@ import {
 } from '@motorent/contracts/settings';
 import {
   FIREWORKS_MAX_DAYS,
+  THEME_OFFSET_MAX,
+  THEME_OFFSET_MIN,
   offsetsFromDates,
   type RecurringThemeKey,
   type ThemeKey,
 } from '@motorent/contracts/themes';
+import { addCalendarDays } from '@motorent/contracts/shop-time';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useMemo } from 'react';
 import { useForm, type UseFormReturn } from 'react-hook-form';
@@ -17,10 +20,12 @@ import { z } from 'zod';
 import { useToast } from '~/components/ui/toast/use-toast';
 import { useDynamicTranslations } from '~/i18n/use-dynamic-translations';
 import { applyServerErrors } from '~/lib/forms/apply-server-errors';
+import { useFormatCalendarDay } from '~/lib/format/use-format-calendar-day';
 import { formResolver } from '~/lib/forms/form-resolver';
 import { renameFieldErrors } from '~/lib/forms/rename-field-errors';
 import { errorMessage } from '~/lib/http/error-message';
 import { settingsApi } from '~/lib/settings/settings-api';
+import { PUBLIC_SITE_QUERY_KEY } from '~/lib/site/public-site-query';
 import { SHOP_SETTINGS_QUERY_KEY } from '~/lib/settings/settings-query';
 import { defaultThemeDays, themeFormValues, type ThemesFormValues } from './theme-form-values';
 
@@ -49,76 +54,116 @@ const isDay = (value: string): value is IsoDate => calendarDateSchema.safeParse(
 
 /**
  * The form's days become the request: a recurring theme's two days turn into offsets from its anchor
- * (a day left empty is flagged), and a dated theme's empty day is none. The request schema then
- * checks the result, its errors showing under the days they were typed in.
+ * (a day left empty is flagged, and so is a day too far from the anchor), and a dated theme's empty
+ * day is none. The request schema then checks the result, its errors showing under the days they
+ * were typed in. `formatDay` writes the anchor into the "too far" message.
  */
-const themesFormSchema = z
-  .object({
-    TET: entrySchema,
-    FIREWORKS: entrySchema,
-    MID_AUTUMN: entrySchema,
-    CHRISTMAS: entrySchema,
-  })
-  .superRefine((values, ctx) => {
-    for (const key of RECURRING_KEYS) {
-      for (const field of ['startsOn', 'endsOn'] as const) {
-        const day = values[key][field];
-        if (!isDay(day)) {
-          ctx.addIssue({ code: 'custom', path: [key, field], params: { key: 'required' } });
-        } else if (
-          Number(day.slice(0, 4)) < THEME_DAY_MIN_YEAR ||
-          Number(day.slice(0, 4)) > THEME_DAY_MAX_YEAR
-        ) {
-          ctx.addIssue({
-            code: 'custom',
-            path: [key, field],
-            params: {
-              key: 'themeYearOutOfRange',
-              min: THEME_DAY_MIN_YEAR,
-              max: THEME_DAY_MAX_YEAR,
-            },
-          });
+function createThemesFormSchema(formatDay: (day: string) => string) {
+  return z
+    .object({
+      TET: entrySchema,
+      FIREWORKS: entrySchema,
+      MID_AUTUMN: entrySchema,
+      CHRISTMAS: entrySchema,
+    })
+    .superRefine((values, ctx) => {
+      for (const key of RECURRING_KEYS) {
+        const { startsOn, endsOn } = values[key];
+        const fields = [
+          ['startsOn', startsOn],
+          ['endsOn', endsOn],
+        ] as const;
+        let readable = true;
+        for (const [field, day] of fields) {
+          if (!isDay(day)) {
+            readable = false;
+            ctx.addIssue({ code: 'custom', path: [key, field], params: { key: 'required' } });
+          } else if (
+            Number(day.slice(0, 4)) < THEME_DAY_MIN_YEAR ||
+            Number(day.slice(0, 4)) > THEME_DAY_MAX_YEAR
+          ) {
+            readable = false;
+            ctx.addIssue({
+              code: 'custom',
+              path: [key, field],
+              params: {
+                key: 'themeYearOutOfRange',
+                min: THEME_DAY_MIN_YEAR,
+                max: THEME_DAY_MAX_YEAR,
+              },
+            });
+          }
+        }
+        if (!readable || !isDay(startsOn) || !isDay(endsOn)) continue;
+        const offsets = offsetsFromDates(key, startsOn, endsOn);
+        for (const [field, day, offset] of [
+          ['startsOn', startsOn, offsets.startOffset],
+          ['endsOn', endsOn, offsets.endOffset],
+        ] as const) {
+          if (offset < THEME_OFFSET_MIN || offset > THEME_OFFSET_MAX) {
+            ctx.addIssue({
+              code: 'custom',
+              path: [key, field],
+              params: {
+                key: 'themeOffsetOutOfRange',
+                days: THEME_OFFSET_MAX,
+                anchor: formatDay(addCalendarDays(day, -offset)),
+              },
+            });
+          }
         }
       }
-    }
-  })
-  .transform((values) => {
-    const recurring = (key: RecurringThemeKey) => {
-      const { enabled, startsOn, endsOn } = values[key];
-      return isDay(startsOn) && isDay(endsOn)
-        ? { enabled, ...offsetsFromDates(key, startsOn, endsOn) }
-        : { enabled, startOffset: 0, endOffset: 0 };
-    };
-    const { enabled, startsOn, endsOn } = values.FIREWORKS;
-    return {
-      TET: recurring('TET'),
-      FIREWORKS: {
-        enabled,
-        startsOn: startsOn === '' ? null : startsOn,
-        endsOn: endsOn === '' ? null : endsOn,
-      },
-      MID_AUTUMN: recurring('MID_AUTUMN'),
-      CHRISTMAS: recurring('CHRISTMAS'),
-    };
-  })
-  .pipe(updateThemeSettingsRequestSchema);
+    })
+    .transform((values) => {
+      // The days were checked above, so parsing them cannot fail here.
+      const recurring = (key: RecurringThemeKey) => {
+        const { enabled, startsOn, endsOn } = values[key];
+        return {
+          enabled,
+          ...offsetsFromDates(
+            key,
+            calendarDateSchema.parse(startsOn),
+            calendarDateSchema.parse(endsOn),
+          ),
+        };
+      };
+      const { enabled, startsOn, endsOn } = values.FIREWORKS;
+      return {
+        TET: recurring('TET'),
+        FIREWORKS: {
+          enabled,
+          startsOn: startsOn === '' ? null : startsOn,
+          endsOn: endsOn === '' ? null : endsOn,
+        },
+        MID_AUTUMN: recurring('MID_AUTUMN'),
+        CHRISTMAS: recurring('CHRISTMAS'),
+      };
+    })
+    .pipe(updateThemeSettingsRequestSchema);
+}
 
 /** ADM-SET06: the four holiday themes, saved together (PUT /settings/themes). */
 export function useThemesForm(settings: ShopSettings, today: string) {
   const t = useDynamicTranslations();
+  const formatDay = useFormatCalendarDay();
   const toast = useToast();
   const queryClient = useQueryClient();
   const values = useMemo(() => themeFormValues(settings.themes, today), [settings, today]);
+  const resolver = formResolver<ThemesFormValues, UpdateThemeSettingsRequest>(
+    createThemesFormSchema(formatDay),
+    FORM_FIELD_OF,
+  );
   const form: ThemesForm = useForm({
-    resolver: formResolver<ThemesFormValues, UpdateThemeSettingsRequest>(
-      themesFormSchema,
-      FORM_FIELD_OF,
-    ),
+    resolver,
     values,
   });
   const mutation = useMutation({
     mutationFn: settingsApi.updateThemes,
-    onSuccess: (saved) => queryClient.setQueryData(SHOP_SETTINGS_QUERY_KEY, saved),
+    onSuccess: async (saved) => {
+      queryClient.setQueryData(SHOP_SETTINGS_QUERY_KEY, saved);
+      // The "Đang bật" badge reads the public site; if that request fails the card just shows no badge.
+      await queryClient.invalidateQueries({ queryKey: PUBLIC_SITE_QUERY_KEY });
+    },
   });
   const onSubmit = form.handleSubmit(async (body) => {
     try {

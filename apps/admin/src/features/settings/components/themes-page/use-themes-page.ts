@@ -21,6 +21,8 @@ export interface ThemeCardView {
   active: boolean;
   /** The days of its run today or next, as the shop reads them; null when there is none. */
   next: { from: string; to: string } | null;
+  /** A dated theme whose saved days are over; null otherwise. */
+  past: { from: string; to: string } | null;
   /** The anchor day of that run (Tết's 1st, the full moon); only for the lunar themes. */
   anchor: { year: number; date: string } | null;
 }
@@ -49,6 +51,16 @@ export function useThemesPage() {
         return {
           key,
           active: activeTheme === key,
+          past:
+            run === null &&
+            key === 'FIREWORKS' &&
+            themes.FIREWORKS.startsOn !== null &&
+            themes.FIREWORKS.endsOn !== null
+              ? {
+                  from: formatDay(themes.FIREWORKS.startsOn),
+                  to: formatDay(themes.FIREWORKS.endsOn),
+                }
+              : null,
           next: run === null ? null : { from: formatDay(run.startsOn), to: formatDay(run.endsOn) },
           anchor:
             anchorDay === null

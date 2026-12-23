@@ -505,6 +505,7 @@
     "periodShape": "Kỳ không đúng dạng.",
     "rangeBackwards": "Ngày kết thúc phải từ ngày bắt đầu trở đi.",
     "themeRangeTooLong": "Pháo hoa kéo dài tối đa {max} ngày.",
+    "themeOffsetOutOfRange": "Chọn ngày trong vòng {days} ngày quanh ngày lễ ({anchor}).",
     "themeYearOutOfRange": "Chọn ngày trong các năm {min} đến {max}.",
     "themeDatesIncomplete": "Nhập cả ngày bắt đầu và ngày kết thúc, hoặc để trống cả hai.",
     "rangeTooLong": "Mỗi lần xuất tối đa 366 ngày.",
@@ -572,7 +573,7 @@
   },
   "themes": {
     "title": "Theme dịp lễ",
-    "subtitle": "Web và phần mềm này đổi màu nhấn trong các dịp lễ. Tết, Trung thu và Giáng sinh tự lặp lại mỗi năm.",
+    "subtitle": "Web và phần mềm này đổi màu nhấn trong các dịp lễ. Tết, Trung thu và Giáng sinh tự lặp lại mỗi năm. Dòng \"Lần tới\" và cảnh báo trùng ngày cập nhật sau khi lưu.",
     "names": {
       "TET": "Tết Nguyên Đán",
       "FIREWORKS": "Lễ hội Pháo hoa Quốc tế Đà Nẵng",
@@ -587,7 +588,8 @@
     "status": {
       "active": "Đang bật",
       "next": "Lần tới: {from} – {to}",
-      "noDates": "Chưa có ngày"
+      "noDates": "Chưa có ngày",
+      "past": "Đã qua: {from} – {to}"
     },
     "anchor": {
       "TET": "Mùng 1 Tết năm {year}: {date}",
