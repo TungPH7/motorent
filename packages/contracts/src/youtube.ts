@@ -1,4 +1,4 @@
-import { YOUTUBE_VIDEO_ID_PATTERN } from '@motorent/contracts/article-body';
+import { YOUTUBE_VIDEO_ID_PATTERN } from './article-body.js';
 
 const WATCH_HOSTS = new Set(['youtube.com', 'www.youtube.com', 'm.youtube.com']);
 const EMBED_HOSTS = new Set([...WATCH_HOSTS, 'www.youtube-nocookie.com', 'youtube-nocookie.com']);

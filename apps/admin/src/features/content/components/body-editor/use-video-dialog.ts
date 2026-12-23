@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { applyOnEnter } from './prevent-enter-submit';
-import { parseYouTubeId } from '../../model/youtube-id';
+import { parseYouTubeId } from '@motorent/contracts/youtube';
 
 export interface VideoChoice {
   videoId: string;

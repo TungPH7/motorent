@@ -8,7 +8,7 @@ import { useTranslations } from 'use-intl';
 import { BODY_EMIT_DEBOUNCE_MS } from '~/config/app-config';
 import { useDynamicTranslations } from '~/i18n/use-dynamic-translations';
 import { BodyFlushContext } from '../../model/body-flush';
-import { YOUTUBE_PROVIDER } from '../../model/youtube-id';
+import { YOUTUBE_PROVIDER } from '@motorent/contracts/youtube';
 import { createAltFocusRequest } from './body-editor-context';
 import { EDITOR_EXTENSIONS } from './editor-extensions';
 import type { MapChoice } from './use-map-dialog';
