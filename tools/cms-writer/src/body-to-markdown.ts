@@ -201,6 +201,8 @@ function renderLine(line: readonly Cell[]): string {
         italic: linkAllHas(element.cells, 'italic'),
       };
       shiftTo(inherited);
+      // `![` would read as an image, so a bang right before a link is escaped.
+      if (out.endsWith('!')) out = `${out.slice(0, -1)}\\!`;
       out += '[';
       for (const cell of element.cells) {
         shiftTo(cell);
@@ -240,8 +242,11 @@ function imageLine(attrs: { photoId: string; alt: string; caption: string }): st
   return `${IMAGE_PREFIX} ${fields.map(escape).join(` ${IMAGE_FIELD_SEPARATOR} `)} ${IMAGE_SUFFIX}`;
 }
 
+const endsWithBreak = (line: string): boolean => (/\\+$/.exec(line)?.[0].length ?? 0) % 2 === 1;
+
 function listLines(list: ArticleList, depth: number): string[] {
   const indent = LIST_INDENT.repeat(depth);
+  const textIndent = `${indent}${LIST_INDENT}`;
   const start = list.attrs?.start ?? 1;
   const lines: string[] = [];
   list.content.forEach((item, index) => {
@@ -250,21 +255,41 @@ function listLines(list: ArticleList, depth: number): string[] {
     const head = first?.type === 'paragraph' ? inlineLines(first.content, false) : [];
     const remaining = first?.type === 'paragraph' ? rest : item.content;
     lines.push(`${indent}${marker} ${head[0] ?? ''}`);
-    for (const line of head.slice(1)) lines.push(`${indent}${LIST_INDENT}${line}`);
+    for (const line of head.slice(1)) lines.push(`${textIndent}${line}`);
+    let afterList = first?.type !== 'paragraph';
     for (const child of remaining) {
-      if (child.type === 'paragraph') {
-        // A second paragraph of one item reads as the same paragraph after a line break.
-        const extra = inlineLines(child.content, true);
-        if (extra.length === 0) continue;
-        const previous = lines.length - 1;
-        lines[previous] = `${lines[previous] ?? ''}${HARD_BREAK_MARKER}`;
-        for (const line of extra) lines.push(`${indent}${LIST_INDENT}${line}`);
-      } else {
+      if (child.type !== 'paragraph') {
         lines.push(...listLines(child, depth + 1));
+        afterList = true;
+        continue;
       }
+      const extra = inlineLines(child.content, true);
+      if (extra.length === 0) continue;
+      if (!afterList) {
+        // A second paragraph right after the first reads as the same paragraph after a break.
+        const previous = lines.length - 1;
+        if (endsWithBreak(lines[previous] ?? '')) lines.push(`${textIndent}${HARD_BREAK_MARKER}`);
+        else lines[previous] = `${lines[previous] ?? ''}${HARD_BREAK_MARKER}`;
+      }
+      // After a nested list, a line at the text indent of this item starts a paragraph of the item.
+      for (const line of extra) lines.push(`${textIndent}${line}`);
+      afterList = false;
     }
   });
   return lines;
+}
+
+/** A number in plain digits (`1e-7` as `0.0000001`), the same value. */
+function plainDecimal(value: number): string {
+  const text = String(value);
+  const match = /^(-?)(\d)(?:\.(\d+))?e([+-]\d+)$/.exec(text);
+  if (match === null) return text;
+  const [, sign = '', whole = '', fraction = '', exponent = '0'] = match;
+  const digits = `${whole}${fraction}`;
+  const shift = Number(exponent);
+  return shift < 0
+    ? `${sign}0.${'0'.repeat(-shift - 1)}${digits}`
+    : `${sign}${digits.padEnd(shift + 1, '0')}`;
 }
 
 function blockLines(block: ArticleBlock): string[] {
@@ -286,7 +311,11 @@ function blockLines(block: ArticleBlock): string[] {
       const inner = joinBlocks(block.content.map(blockLines)).map((line) =>
         line === '' ? QUOTE_MARKER : `${QUOTE_MARKER} ${line}`,
       );
-      return [`${QUOTE_MARKER} [!${header.toUpperCase()}]`, ...inner];
+      // A callout with nothing in it keeps one empty quote line, which reads as an empty paragraph.
+      return [
+        `${QUOTE_MARKER} [!${header.toUpperCase()}]`,
+        ...(inner.length > 0 ? inner : [QUOTE_MARKER]),
+      ];
     }
     case 'image':
       return [imageLine(block.attrs)];
@@ -296,7 +325,9 @@ function blockLines(block: ArticleBlock): string[] {
       ];
     case 'map': {
       const { lat, lng, zoom, label } = block.attrs;
-      return [`${MAP_DIRECTIVE}[${escapeWith(label, /[\\\]]/g)}](${lat},${lng},${zoom})`];
+      return [
+        `${MAP_DIRECTIVE}[${escapeWith(label, /[\\\]]/g)}](${plainDecimal(lat)},${plainDecimal(lng)},${zoom})`,
+      ];
     }
     case 'chatButtons':
       return [CHAT_DIRECTIVE];
@@ -323,10 +354,13 @@ function joinBlocks(blocks: readonly string[][]): string[] {
  *   whitespace on its inside);
  * - neighbouring text with the same marks is one node, and marks come as bold, italic, link;
  * - an empty paragraph is left out;
- * - a hard break in a heading becomes a space;
- * - a list item with several paragraphs becomes one paragraph with hard breaks, and an item that
- *   starts with a nested list gets an empty first paragraph;
- * - two lists of the same type, one after the other inside one list item, merge into one.
+ * - a hard break in a heading becomes a space, and a newline character inside text becomes a space;
+ * - a list item with two paragraphs in a row (no nested list between them) becomes one paragraph
+ *   with a hard break between; a paragraph after a nested list keeps its place;
+ * - an item that starts with a nested list gets an empty first paragraph;
+ * - two lists of the same type, one after the other inside one list item with nothing between
+ *   them, merge into one;
+ * - an empty callout reads back with one empty paragraph.
  */
 export function bodyToMarkdown(body: ArticleBody): string {
   const lines = joinBlocks(body.content.map(blockLines));

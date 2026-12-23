@@ -36,10 +36,14 @@ interface Located {
   line: number;
 }
 
+/** A list item, or (`paragraph`) a paragraph that goes on in an item after its nested lists. */
 interface ListEntry {
   depth: number;
   ordered: boolean;
   start: number;
+  paragraph: boolean;
+  /** Columns of indent at which text belongs to this entry's item. */
+  contentIndent: number;
   lines: Line[];
 }
 
@@ -134,8 +138,7 @@ function parseBlocks(lines: readonly Line[], inCallout: boolean): Located[] {
       if (paragraph.length > 0) flush();
       entries.push(listEntryOf(line, entries[entries.length - 1]));
     } else if (entries.length > 0) {
-      // A line of text right after a list item goes on with that item.
-      (entries[entries.length - 1] as ListEntry).lines.push(line);
+      entries.push(...textAfterListItem(entries[entries.length - 1] as ListEntry, line));
     } else {
       paragraph.push(line);
     }
@@ -149,6 +152,29 @@ function parseBlocks(lines: readonly Line[], inCallout: boolean): Located[] {
     }
   }
   return blocks;
+}
+
+/**
+ * A line of text right after a list entry. Indented as deep as the entry's text (or not indented
+ * evenly), it goes on with that entry. Indented at the text of an outer item, it is a new paragraph
+ * of that item, after its nested lists.
+ */
+function textAfterListItem(last: ListEntry, line: Line): ListEntry[] {
+  const indent = line.text.length - line.text.trimStart().length;
+  if (indent >= last.contentIndent || indent < 2 || indent % 2 !== 0) {
+    last.lines.push(line);
+    return [];
+  }
+  return [
+    {
+      depth: indent / 2,
+      ordered: false,
+      start: 1,
+      paragraph: true,
+      contentIndent: indent,
+      lines: [line],
+    },
+  ];
 }
 
 function isCalloutContent(block: ArticleBlock): block is CalloutContent {
@@ -190,6 +216,8 @@ function listEntryOf(line: Line, previous: ListEntry | undefined): ListEntry {
     depth,
     ordered: number !== undefined,
     start: number === undefined ? 1 : Number(number),
+    paragraph: false,
+    contentIndent: indent + 2,
     lines: [{ text: match?.[3] ?? '', no: line.no }],
   };
 }
@@ -197,18 +225,29 @@ function listEntryOf(line: Line, previous: ListEntry | undefined): ListEntry {
 /** The lists that start at `cursor` and sit at `depth`, with the deeper ones inside their items. */
 function buildLists(entries: readonly ListEntry[], cursor: { pos: number }, depth: number) {
   const lists: ArticleList[] = [];
-  while (entries[cursor.pos]?.depth === depth) {
+  const isItem = (entry: ListEntry | undefined): entry is ListEntry =>
+    entry !== undefined && !entry.paragraph && entry.depth === depth;
+  while (isItem(entries[cursor.pos])) {
     const first = entries[cursor.pos] as ListEntry;
     const items: ArticleListItemNode[] = [];
     for (
       let entry = entries[cursor.pos];
-      entry !== undefined && entry.depth === depth && entry.ordered === first.ordered;
+      isItem(entry) && entry.ordered === first.ordered;
       entry = entries[cursor.pos]
     ) {
       cursor.pos += 1;
       const content: ArticleListItemNode['content'] = [paragraphOf(entry.lines)];
-      if ((entries[cursor.pos]?.depth ?? 0) > depth) {
-        content.push(...buildLists(entries, cursor, depth + 1));
+      for (let next = entries[cursor.pos]; next !== undefined; next = entries[cursor.pos]) {
+        if (next.paragraph && next.depth === depth) {
+          cursor.pos += 1;
+          content.push(paragraphOf(next.lines));
+        } else if (!next.paragraph && next.depth > depth) {
+          const before = cursor.pos;
+          content.push(...buildLists(entries, cursor, depth + 1));
+          if (cursor.pos === before) break;
+        } else {
+          break;
+        }
       }
       items.push({ type: 'listItem', content });
     }
@@ -237,6 +276,8 @@ function calloutOf(quote: readonly Line[]): ArticleBlock {
     text: line.text.slice(QUOTE_MARKER.length).replace(/^ /, ''),
   }));
   const content = parseBlocks(inner, true).map((item) => item.block);
+  // A quote line with nothing on it is an empty paragraph; a header alone is a callout left open.
+  if (content.length === 0 && inner.length > 0) content.push({ type: 'paragraph' });
   const [first, ...rest] = content;
   if (first === undefined || !isCalloutContent(first)) {
     throw new MarkdownError(header.no, 'unclosed-callout');

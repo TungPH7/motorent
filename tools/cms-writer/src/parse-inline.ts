@@ -35,7 +35,7 @@ export function joinLines(lines: readonly Line[]): JoinedLines {
     let hardBreak = false;
     const slashes = part.length - part.replace(/\\+$/, '').length;
     if (slashes % 2 === 1) {
-      part = part.slice(0, -1);
+      part = part.slice(0, -1).trimEnd();
       hardBreak = true;
     }
     part = part.trimStart();
