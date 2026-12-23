@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { EMPTY_ARTICLE_BODY, articleBodySchema } from './article-body.js';
 import {
   ARTICLE_SLUG_MAX,
+  BACK_TRANSLATED_LOCALES,
   type ArticleTarget,
   PREVIEW_TOKEN_TTL_MS,
   ARTICLE_KIND_RULES,
@@ -210,5 +211,34 @@ describe('ARTICLE_KIND_RULES', () => {
     expect(ARTICLE_KIND_RULES.GUIDE).toEqual({ slug: true, title: true });
     expect(ARTICLE_KIND_RULES.PAGE).toEqual({ slug: false, title: true });
     expect(ARTICLE_KIND_RULES.MODEL).toEqual({ slug: false, title: false });
+  });
+});
+
+describe('saveTranslationRequestSchema backTranslation', () => {
+  const base = {
+    baseRevision: 1,
+    title: 't',
+    slug: '',
+    description: 'd',
+    body: EMPTY_ARTICLE_BODY,
+  };
+
+  it('names the locales that have one', () => {
+    expect(BACK_TRANSLATED_LOCALES).toEqual(['ko', 'zh', 'ja', 'fr']);
+  });
+
+  it('takes a string, null or nothing, up to 20,000 characters', () => {
+    expect(saveTranslationRequestSchema.safeParse(base).success).toBe(true);
+    expect(saveTranslationRequestSchema.safeParse({ ...base, backTranslation: null }).success).toBe(
+      true,
+    );
+    expect(
+      saveTranslationRequestSchema.safeParse({ ...base, backTranslation: 'x'.repeat(20_000) })
+        .success,
+    ).toBe(true);
+    expect(
+      saveTranslationRequestSchema.safeParse({ ...base, backTranslation: 'x'.repeat(20_001) })
+        .success,
+    ).toBe(false);
   });
 });

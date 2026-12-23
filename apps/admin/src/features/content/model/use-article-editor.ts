@@ -14,6 +14,7 @@ import { errorMessage } from '~/lib/http/error-message';
 import { articlesApi } from '../api/articles-api';
 import { ARTICLE_TARGETS_KEY, articleListKey } from './articles-query';
 import {
+  draftOf,
   editorValuesOf,
   editorValuesSchema,
   replaceTab,
@@ -33,7 +34,7 @@ export type EditorForm = UseFormReturn<EditorValues, unknown, EditorValues>;
 
 interface SaveInput {
   locale: SiteLocale;
-  values: TranslationValues;
+  values: ReturnType<typeof draftOf>;
   baseRevision: number | null;
   /** The `viRevision` of the Vietnamese text this editor holds (`heldViRevision`); the vi tab sends none. */
   seenViRevision: number;
@@ -155,7 +156,7 @@ export function useArticleEditor(article: Article | null, newTarget: ArticleTarg
     try {
       const saved = await saving.mutateAsync({
         locale,
-        values,
+        values: draftOf(locale, values, tabs[locale].values),
         baseRevision: tabs[locale].revision,
         seenViRevision: heldViRevision(tabs),
       });

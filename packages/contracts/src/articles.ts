@@ -62,6 +62,10 @@ export const ARTICLE_STATUSES = ['DRAFT', 'PUBLISHED', 'CHANGED'] as const;
 export type ArticleStatus = (typeof ARTICLE_STATUSES)[number];
 export const articleStatusSchema = z.enum(ARTICLE_STATUSES);
 
+/** The languages whose draft keeps a Vietnamese back translation beside it. */
+export const BACK_TRANSLATED_LOCALES = ['ko', 'zh', 'ja', 'fr'] as const;
+export const BACK_TRANSLATION_MAX = 20_000;
+
 /** A draft may lack words: only the lengths are checked here, `publishProblems` asks for the rest. */
 export const saveTranslationRequestSchema = z.object({
   /** The revision the form read; null for a tab that was never saved. */
@@ -76,6 +80,11 @@ export const saveTranslationRequestSchema = z.object({
   slug: z.union([z.literal(''), articleSlugSchema]),
   description: z.string().max(ARTICLE_DESCRIPTION_MAX),
   body: articleBodySchema,
+  /**
+   * Vietnamese back translation of this draft (only for `BACK_TRANSLATED_LOCALES`). Absent keeps
+   * the stored one, a string replaces it, null clears it.
+   */
+  backTranslation: z.string().max(BACK_TRANSLATION_MAX).nullable().optional(),
 });
 export type SaveTranslationRequest = z.infer<typeof saveTranslationRequestSchema>;
 
@@ -94,6 +103,10 @@ export const articleTranslationSchema = z.object({
   /** Null when the stored body no longer parses: A2 opens the tab empty and says so. */
   body: articleBodySchema.nullable(),
   revision: z.number().int(),
+  /** Vietnamese back translation of the draft; null when none (and always for vi and en). */
+  backTranslation: z.string().nullable(),
+  /** The `revision` the back translation was written for; null when there is none. */
+  backTranslationRevision: z.number().int().nullable(),
   status: articleStatusSchema,
   /** The Vietnamese tab changed since this tab was last saved or dismissed. */
   stale: z.boolean(),

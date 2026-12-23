@@ -259,6 +259,11 @@
         }
       }
     },
+    "backTranslation": {
+      "summary": "Bản dịch ngược sang tiếng Việt",
+      "field": "Bản dịch ngược",
+      "stale": "Bản dịch ngược viết cho lần lưu thứ {revision, number}; bài đã sửa sau đó."
+    },
     "staleLabel": "Bản tiếng Việt đã thay đổi",
     "staleLink": "Xem bản tiếng Việt",
     "bodyUnreadable": "Không đọc được thân bài đã lưu của tab này nên trình soạn để trống. Gõ lại thân bài rồi lưu nháp; thân bài cũ chỉ mất khi bạn lưu.",
@@ -422,6 +427,7 @@
     "ARTICLE_CHANGED": "Bài đã được người khác lưu. Tải bản mới để xem.",
     "CONFLICT_ARTICLE_EXISTS": "Trang hay dòng xe này đã có bài. Hãy mở bài đó để sửa.",
     "articleSlugNotAllowed": "Trang và mô tả dòng xe không có địa chỉ riêng.",
+    "articleBackTranslationNotAllowed": "Chỉ bản nháp tiếng Hàn, Trung, Nhật và Pháp có bản dịch ngược.",
     "articlePhotoForeign": "Ảnh này thuộc bài khác. Hãy tải ảnh lên bài này rồi chèn lại.",
     "ARTICLE_NOT_PUBLISHABLE": "Bài chưa đăng được. Xem các ô được đánh dấu.",
     "PREVIEW_UNAVAILABLE": "Chưa xem thử được: địa chỉ trang web chưa được cài.",

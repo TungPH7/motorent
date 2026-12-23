@@ -1,0 +1,64 @@
+.details {
+  display: grid;
+  gap: var(--space-8);
+}
+
+.summary {
+  cursor: pointer;
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-muted);
+}
+
+.content {
+  display: grid;
+  gap: var(--space-8);
+  margin-top: var(--space-8);
+}
+
+.stale {
+  padding: var(--space-10) var(--space-14);
+  border-radius: var(--radius-stage);
+  background: var(--color-changed-fill);
+  color: var(--color-changed);
+  font-weight: var(--font-weight-semibold);
+}
+
+.label {
+  display: grid;
+  gap: var(--space-6);
+}
+
+.labelText {
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-muted);
+}
+
+.control {
+  width: 100%;
+  padding: var(--space-10) var(--space-14);
+  border: var(--size-hairline) solid var(--color-line-strong);
+  border-radius: var(--radius-stage);
+  background: var(--color-surface-2);
+  font: inherit;
+  /* 16px stops iOS from zooming into the field. */
+  font-size: max(16px, var(--font-size-base));
+  resize: vertical;
+}
+
+.control:focus-visible {
+  outline: var(--size-focus-ring) solid var(--accent-line);
+  outline-offset: 0;
+  border-color: var(--accent-line);
+}
+
+.control[aria-invalid='true'] {
+  border-color: var(--color-bad);
+}
+
+.error {
+  color: var(--color-bad);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-semibold);
+}

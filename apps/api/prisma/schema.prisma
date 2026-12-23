@@ -824,29 +824,33 @@ model Article {
 
 /// The draft of one language of an article, and what is live for it.
 model ArticleTranslation {
-  id                 String          @id @default(cuid())
-  articleId          String          @map("article_id")
-  article            Article         @relation(fields: [articleId], references: [id], onDelete: Restrict)
+  id                      String          @id @default(cuid())
+  articleId               String          @map("article_id")
+  article                 Article         @relation(fields: [articleId], references: [id], onDelete: Restrict)
   /// Copied from the article, so the slug constraints can name it.
-  kind               ArticleKind
-  locale             String
-  title              String          @default("")
-  slug               String?
-  description        String          @default("")
+  kind                    ArticleKind
+  locale                  String
+  title                   String          @default("")
+  slug                    String?
+  description             String          @default("")
   /// TipTap JSON, checked by the contracts' article body schema.
-  body               Json
+  body                    Json
   /// Goes up with each save; a save made on an older number is refused.
-  revision           Int             @default(1)
+  revision                Int             @default(1)
+  /// A Vietnamese back translation of the draft (ko, zh, ja, fr only); not versioned, not published.
+  backTranslation         String?         @map("back_translation")
+  /// The `revision` the back translation was written for.
+  backTranslationRevision Int?            @map("back_translation_revision")
   /// The Vietnamese revision this tab's writer has seen.
-  viRevisionSeen     Int             @default(0) @map("vi_revision_seen")
-  publishedVersionId String?         @unique @map("published_version_id")
-  publishedVersion   ArticleVersion? @relation("PublishedVersion", fields: [publishedVersionId], references: [id], onDelete: Restrict)
+  viRevisionSeen          Int             @default(0) @map("vi_revision_seen")
+  publishedVersionId      String?         @unique @map("published_version_id")
+  publishedVersion        ArticleVersion? @relation("PublishedVersion", fields: [publishedVersionId], references: [id], onDelete: Restrict)
   /// The live slug and the revision it was published from, kept here so the slug is unique.
-  publishedSlug      String?         @map("published_slug")
-  publishedRevision  Int?            @map("published_revision")
-  updatedById        String          @map("updated_by_id")
-  updatedBy          User            @relation("ArticleTranslationEditor", fields: [updatedById], references: [id], onDelete: Restrict)
-  updatedAt          DateTime        @updatedAt @map("updated_at")
+  publishedSlug           String?         @map("published_slug")
+  publishedRevision       Int?            @map("published_revision")
+  updatedById             String          @map("updated_by_id")
+  updatedBy               User            @relation("ArticleTranslationEditor", fields: [updatedById], references: [id], onDelete: Restrict)
+  updatedAt               DateTime        @updatedAt @map("updated_at")
 
   @@unique([articleId, locale])
   @@unique([kind, locale, slug])

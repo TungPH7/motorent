@@ -173,6 +173,102 @@ describe('Articles (e2e)', () => {
     );
   });
 
+  it('keeps a back translation beside the Korean draft', async () => {
+    const created = (
+      await create(writer, 'vi', { title: 'Thuê xe', slug: 'thue-xe-bt' }).expect(201)
+    ).body as Article;
+    const first = (
+      await save(writer, created.id, 'ko', null, {
+        title: '렌트',
+        slug: 'rent-ko-bt',
+        backTranslation: 'Thuê xe',
+      }).expect(200)
+    ).body as Article;
+    expect(tab(first, 'ko')).toMatchObject({
+      revision: 1,
+      backTranslation: 'Thuê xe',
+      backTranslationRevision: 1,
+    });
+    expect(tab(first, 'vi')).toMatchObject({
+      backTranslation: null,
+      backTranslationRevision: null,
+    });
+    const audit = await prisma.auditLog.findFirstOrThrow({
+      where: {
+        action: 'ARTICLE_DRAFT_SAVED',
+        entityId: created.id,
+        after: { path: ['locale'], equals: 'ko' },
+      },
+    });
+    expect(JSON.stringify(audit.after)).not.toContain('Thuê xe');
+
+    // No field: the text stays, the revision moves on.
+    const kept = (
+      await save(writer, created.id, 'ko', 1, { title: '렌트 2', slug: 'rent-ko-bt' }).expect(200)
+    ).body as Article;
+    expect(tab(kept, 'ko')).toMatchObject({
+      revision: 2,
+      backTranslation: 'Thuê xe',
+      backTranslationRevision: 1,
+    });
+    const read = (await writer.get(`/api/v1/articles/${created.id}`).expect(200)).body as Article;
+    expect(tab(read, 'ko')).toMatchObject({
+      backTranslation: 'Thuê xe',
+      backTranslationRevision: 1,
+    });
+
+    // A new string takes the new revision.
+    const set = (
+      await save(writer, created.id, 'ko', 2, {
+        title: '렌트 2',
+        slug: 'rent-ko-bt',
+        backTranslation: 'Thuê xe máy',
+      }).expect(200)
+    ).body as Article;
+    expect(tab(set, 'ko')).toMatchObject({
+      backTranslation: 'Thuê xe máy',
+      backTranslationRevision: 3,
+    });
+
+    // null clears both.
+    const cleared = (
+      await save(writer, created.id, 'ko', 3, {
+        title: '렌트 2',
+        slug: 'rent-ko-bt',
+        backTranslation: null,
+      }).expect(200)
+    ).body as Article;
+    expect(tab(cleared, 'ko')).toMatchObject({
+      backTranslation: null,
+      backTranslationRevision: null,
+    });
+
+    // English has none.
+    const refused = await save(writer, created.id, 'en', null, {
+      title: 'Rent',
+      slug: 'rent-en-bt',
+      backTranslation: 'Thuê xe',
+    }).expect(400);
+    expect(problems(refused)).toEqual(['backTranslation:articleBackTranslationNotAllowed']);
+    await save(writer, created.id, 'en', null, {
+      title: 'Rent',
+      slug: 'rent-en-bt',
+      backTranslation: null,
+    }).expect(400);
+  });
+
+  it('lets a new guide start with a back translation', async () => {
+    const made = (
+      await create(writer, 'zh', {
+        title: '租车',
+        slug: 'rent-zh-bt',
+        backTranslation: 'Thuê',
+      }).expect(201)
+    ).body as Article;
+    expect(tab(made, 'zh')).toMatchObject({ backTranslation: 'Thuê', backTranslationRevision: 1 });
+    await create(writer, 'vi', { backTranslation: 'x' }).expect(400);
+  });
+
   it('refuses a save over a newer one', async () => {
     const created = (await create(owner, 'vi', { title: 'First' }).expect(201)).body as Article;
     await save(owner, created.id, 'vi', 1, { title: 'Mine' }).expect(200);

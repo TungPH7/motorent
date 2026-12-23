@@ -2,6 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { bodyPhotoIds } from '@motorent/contracts/article-body';
 import {
   ARTICLE_KIND_RULES,
+  BACK_TRANSLATED_LOCALES,
   SITE_PAGES,
   type Article,
   type ArticleKind,
@@ -28,6 +29,7 @@ import {
   articleSlugTaken,
   foreignPhoto,
   seenAfterSave,
+  backTranslationNotAllowed,
   slugNotAllowed,
   toArticle,
   toListItem,
@@ -165,6 +167,9 @@ export class ArticlesService {
     });
     if ((current?.revision ?? null) !== input.baseRevision) throw articleChanged();
 
+    if (input.backTranslation !== undefined && !hasBackTranslation(locale)) {
+      throw backTranslationNotAllowed();
+    }
     if (!ARTICLE_KIND_RULES[article.kind].slug && input.slug !== '') throw slugNotAllowed();
     await this.assertPhotosBelong(tx, articleId, input);
     await assertSlugFree(tx, article.kind, articleId, locale, input.slug);
@@ -176,7 +181,8 @@ export class ArticlesService {
       current.title === input.title &&
       current.slug === slug &&
       current.description === input.description &&
-      isDeepStrictEqual(current.body, body);
+      isDeepStrictEqual(current.body, body) &&
+      (input.backTranslation === undefined || input.backTranslation === current.backTranslation);
 
     // A non-Vietnamese save has seen only the Vietnamese text its form was loaded with.
     const seenAfter =
@@ -210,6 +216,13 @@ export class ArticlesService {
       revision,
       viRevisionSeen: seenAfter,
       updatedById: actorId,
+      // Absent keeps both columns; a string is written for this very revision; null clears.
+      ...(input.backTranslation === undefined
+        ? {}
+        : {
+            backTranslation: input.backTranslation,
+            backTranslationRevision: input.backTranslation === null ? null : revision,
+          }),
     };
     await tx.articleTranslation.upsert({
       where: { articleId_locale: { articleId, locale } },
@@ -225,7 +238,16 @@ export class ArticlesService {
         current === null
           ? null
           : { locale, title: current.title, slug: current.slug ?? '', revision: current.revision },
-      after: { locale, title: input.title, slug: input.slug, revision },
+      // Only a summary of the back translation: the text itself is never logged.
+      after: {
+        locale,
+        title: input.title,
+        slug: input.slug,
+        revision,
+        ...(input.backTranslation === undefined
+          ? {}
+          : { backTranslation: input.backTranslation === null ? 'cleared' : 'set' }),
+      },
     });
     return this.load(tx, articleId);
   }
@@ -316,4 +338,8 @@ async function assertSlugFree(
     select: { id: true },
   });
   if (other) throw articleSlugTaken();
+}
+
+function hasBackTranslation(locale: SiteLocale): boolean {
+  return BACK_TRANSLATED_LOCALES.some((entry) => entry === locale);
 }

@@ -99,6 +99,8 @@ function toTranslation(
     description: row.description,
     body,
     revision: row.revision,
+    backTranslation: row.backTranslation,
+    backTranslationRevision: row.backTranslationRevision,
     status: translationStatus({
       live,
       revision: row.revision,
@@ -223,6 +225,14 @@ export function slugNotAllowed(): BadRequestException {
   return new BadRequestException({
     code: ERROR_CODES.VALIDATION_FAILED,
     errors: [{ field: 'slug', message: 'articleSlugNotAllowed' }],
+  });
+}
+
+/** A back translation was sent for a language that has none. */
+export function backTranslationNotAllowed(): BadRequestException {
+  return new BadRequestException({
+    code: ERROR_CODES.VALIDATION_FAILED,
+    errors: [{ field: 'backTranslation', message: 'articleBackTranslationNotAllowed' }],
   });
 }
 

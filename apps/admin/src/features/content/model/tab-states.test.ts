@@ -12,6 +12,7 @@ describe('tabStatesOf', () => {
       values: EMPTY_TRANSLATION,
       revision: null,
       seenViRevision: 1,
+      backTranslationRevision: null,
       status: null,
       stale: false,
       live: null,

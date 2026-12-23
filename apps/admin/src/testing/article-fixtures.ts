@@ -24,6 +24,8 @@ export function translationFixture(
     description: `Description ${locale}`,
     body: EMPTY_ARTICLE_BODY,
     revision: 1,
+    backTranslation: null,
+    backTranslationRevision: null,
     status: 'DRAFT',
     stale: false,
     live: null,
