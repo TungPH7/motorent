@@ -15,4 +15,13 @@ describe('released article bodies', () => {
     const file: unknown = JSON.parse(readFileSync(join(TESTING_DIR, name), 'utf8'));
     expect(articleBodySchema.parse(file)).toEqual(file);
   });
+
+  it('keeps every block of 2026-12 verbatim at the start of 2026-12b', () => {
+    const read = (name: string) => {
+      const file: unknown = JSON.parse(readFileSync(join(TESTING_DIR, name), 'utf8'));
+      return articleBodySchema.parse(file).content;
+    };
+    const old = read('article-body-2026-12.json');
+    expect(read('article-body-2026-12b.json').slice(0, old.length)).toEqual(old);
+  });
 });

@@ -89,6 +89,51 @@ describe('getGuideEntriesOrThrow', () => {
   });
 });
 
+describe('getArticleEntries', () => {
+  it('keeps the readable entries when one entry is broken', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+    const { locale: _locale, ...broken } = articleEntryFixture({
+      id: 'broken',
+      title: 'Secret broken title',
+    });
+    server.use(
+      http.get(apiUrl(LIST), () =>
+        HttpResponse.json({
+          data: [articleEntryFixture({ id: 'a' }), broken, articleEntryFixture({ id: 'c' })],
+        }),
+      ),
+    );
+    const { getArticleEntries } = await load();
+    const entries = await getArticleEntries();
+    expect(entries.map((entry) => entry.id)).toEqual(['a', 'c']);
+    expect(warn).toHaveBeenCalledTimes(1);
+    const logged = JSON.stringify(warn.mock.calls);
+    expect(logged).toContain('broken');
+    expect(logged).not.toContain('Secret broken title');
+  });
+
+  it('keeps the last good list when the envelope is wrong', async () => {
+    let wrong = false;
+    server.use(
+      http.get(apiUrl(LIST), () =>
+        wrong
+          ? HttpResponse.json({ items: [] })
+          : HttpResponse.json({ data: [articleEntryFixture()] }),
+      ),
+    );
+    const { getArticleEntries } = await load();
+    vi.useFakeTimers({ toFake: ['Date'] });
+    try {
+      await expect(getArticleEntries()).resolves.toHaveLength(1);
+      wrong = true;
+      vi.setSystemTime(Date.now() + 60_000);
+      await expect(getArticleEntries()).resolves.toHaveLength(1);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+});
+
 describe('getArticle', () => {
   beforeEach(() => {
     server.use(

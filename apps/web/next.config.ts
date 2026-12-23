@@ -14,6 +14,10 @@ const nextConfig: NextConfig = {
     // Photos come from the public bucket through /photos (src/app/photos): resized here, as WebP
     // only (AVIF costs too much CPU on the shop's one-core VPS), kept a year (keys never change).
     localPatterns: [{ pathname: '/photos/**' }],
+    // A video's cover (lib/articles/youtube): YouTube's still, resized here like a photo.
+    remotePatterns: [
+      { protocol: 'https', hostname: 'i.ytimg.com', pathname: '/vi/*/hqdefault.jpg' },
+    ],
     formats: ['image/webp'],
     minimumCacheTTL: 31_536_000,
   },

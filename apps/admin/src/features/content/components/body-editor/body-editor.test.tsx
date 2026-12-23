@@ -2,11 +2,15 @@ import {
   ARTICLE_IMAGE_ALT_MAX,
   ARTICLE_BODY_MAX_CHARS,
   ARTICLE_IMAGE_CAPTION_MAX,
+  ARTICLE_MAP_LABEL_MAX,
+  ARTICLE_VIDEO_TITLE_MAX,
   EMPTY_ARTICLE_BODY,
   articleBodySchema,
   type ArticleBody,
 } from '@motorent/contracts/article-body';
 import { act, fireEvent, screen, waitFor, within } from '@testing-library/react';
+import { NodeSelection } from '@tiptap/pm/state';
+import type { Editor } from '@tiptap/react';
 import userEvent from '@testing-library/user-event';
 import { HttpResponse, http } from 'msw';
 import { useState } from 'react';
@@ -117,6 +121,9 @@ function typesIn(json: unknown): Set<string> {
   walk(json);
   return found;
 }
+
+/** TipTap keeps its editor on the element it draws into. */
+const editorOf = (field: HTMLElement) => (field as HTMLElement & { editor: Editor }).editor;
 
 describe('BodyEditor', () => {
   it('shows the body it is given, and does not call onChange for it', async () => {
@@ -543,6 +550,262 @@ describe('BodyEditor', () => {
           { type: 'callout', attrs: { tone: 'warning' } },
         ]),
       );
+    });
+  });
+
+  describe('videos and chat buttons', () => {
+    const videoBlocks = (onChange: ReturnType<typeof vi.fn>) =>
+      articleBodySchema.parse(lastBody(onChange)).content.filter((block) => block.type === 'video');
+
+    it('inserts a video from a YouTube link', async () => {
+      serveApi();
+      const { onChange, user } = renderEditor();
+      await user.click(await bodyField());
+      await user.click(tool('video'));
+      const dialog = await screen.findByRole('dialog');
+      await user.type(
+        within(dialog).getByLabelText(translateVi('content.editor.video.link')),
+        'https://youtu.be/dQw4w9WgXcQ',
+      );
+      await user.type(
+        within(dialog).getByLabelText(translateVi('content.editor.video.title')),
+        'Đường đèo Hải Vân',
+      );
+      await user.click(
+        within(dialog).getByRole('button', { name: translateVi('content.editor.video.insert') }),
+      );
+      await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+      await leave(user);
+      expect(videoBlocks(onChange)).toEqual([
+        {
+          type: 'video',
+          attrs: { provider: 'youtube', videoId: 'dQw4w9WgXcQ', title: 'Đường đèo Hải Vân' },
+        },
+      ]);
+    });
+
+    it('refuses a link without a video', async () => {
+      serveApi();
+      const { onChange, user } = renderEditor();
+      await user.click(await bodyField());
+      await user.click(tool('video'));
+      const dialog = await screen.findByRole('dialog');
+      await user.type(
+        within(dialog).getByLabelText(translateVi('content.editor.video.link')),
+        'https://www.youtube.com/playlist?list=PL123',
+      );
+      await user.click(
+        within(dialog).getByRole('button', { name: translateVi('content.editor.video.insert') }),
+      );
+      expect(
+        await within(dialog).findByText(translateVi('content.editor.video.badLink')),
+      ).toBeInTheDocument();
+      await leave(user);
+      expect(onChange.mock.calls.length === 0 || videoBlocks(onChange).length === 0).toBe(true);
+    });
+
+    it('inserts chat buttons', async () => {
+      serveApi();
+      const { onChange, user } = renderEditor();
+      await user.click(await bodyField());
+      await user.click(tool('chatButtons'));
+      expect(
+        await screen.findByText(translateVi('content.editor.chatButtons.summary')),
+      ).toBeInTheDocument();
+      await leave(user);
+      expect(articleBodySchema.parse(lastBody(onChange)).content).toContainEqual({
+        type: 'chatButtons',
+      });
+    });
+
+    it('edits the title of a video in place', async () => {
+      serveApi();
+      const body: ArticleBody = {
+        type: 'doc',
+        content: [
+          { type: 'video', attrs: { provider: 'youtube', videoId: 'dQw4w9WgXcQ', title: '' } },
+          { type: 'paragraph' },
+        ],
+      };
+      const { onChange, user } = renderEditor({ value: body });
+      const title = await screen.findByLabelText(translateVi('content.editor.video.title'));
+      expect(title).toHaveAttribute('maxlength', String(ARTICLE_VIDEO_TITLE_MAX));
+      expect(
+        screen.getByRole('link', { name: translateVi('content.editor.video.open') }),
+      ).toHaveAttribute('href', 'https://www.youtube.com/watch?v=dQw4w9WgXcQ');
+      await user.type(title, 'Cầu Rồng{Enter}');
+      await leave(user);
+      expect(videoBlocks(onChange)).toMatchObject([{ attrs: { title: 'Cầu Rồng' } }]);
+    });
+  });
+
+  describe('inserting at a selected block', () => {
+    it('puts a map after a selected video instead of replacing it', async () => {
+      serveApi();
+      const video: ArticleBody = {
+        type: 'doc',
+        content: [
+          {
+            type: 'video',
+            attrs: { provider: 'youtube', videoId: 'dQw4w9WgXcQ', title: 'Cầu Rồng' },
+          },
+          { type: 'paragraph' },
+        ],
+      };
+      const { onChange, user } = renderEditor({ value: video });
+      const editor = editorOf(await bodyField());
+      act(() => {
+        editor.commands.setNodeSelection(0);
+      });
+      expect(editor.state.selection).toBeInstanceOf(NodeSelection);
+      await user.click(tool('map'));
+      const dialog = await screen.findByRole('dialog');
+      await user.type(
+        within(dialog).getByLabelText(translateVi('content.editor.map.point')),
+        '16.0544, 108.2022',
+      );
+      await user.type(
+        within(dialog).getByLabelText(translateVi('content.editor.map.label')),
+        'Cầu Rồng',
+      );
+      await user.click(
+        within(dialog).getByRole('button', { name: translateVi('content.editor.map.insert') }),
+      );
+      await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+      await leave(user);
+      const types = articleBodySchema.parse(lastBody(onChange)).content.map((block) => block.type);
+      expect(types.slice(0, 2)).toEqual(['video', 'map']);
+    });
+
+    it('still replaces selected text with a shop value', async () => {
+      serveApi();
+      const { onChange, user } = renderEditor({ value: WITH_TEXT });
+      const editor = editorOf(await bodyField());
+      act(() => {
+        editor.commands.selectAll();
+      });
+      await user.click(tool('shopValue'));
+      const picker = await screen.findByRole('dialog', {
+        name: translateVi('content.editor.shopValue.title'),
+      });
+      await user.selectOptions(
+        await within(picker).findByLabelText(translateVi('content.editor.shopValue.kind')),
+        translateVi('content.editor.shopValue.keys.MODEL_DAY'),
+      );
+      await user.selectOptions(
+        within(picker).getByLabelText(translateVi('content.editor.shopValue.model')),
+        'Honda Lead',
+      );
+      await user.click(
+        within(picker).getByRole('button', {
+          name: translateVi('content.editor.shopValue.insert'),
+        }),
+      );
+      await leave(user);
+      expect(JSON.stringify(lastBody(onChange))).not.toContain('Xin chào');
+      expect(typesIn(lastBody(onChange)).has('shopValue')).toBe(true);
+    });
+  });
+
+  describe('maps', () => {
+    const mapBlocks = (onChange: ReturnType<typeof vi.fn>) =>
+      articleBodySchema.parse(lastBody(onChange)).content.filter((block) => block.type === 'map');
+
+    it('inserts a map from pasted coordinates', async () => {
+      serveApi();
+      const { onChange, user } = renderEditor();
+      await user.click(await bodyField());
+      await user.click(tool('map'));
+      const dialog = await screen.findByRole('dialog');
+      await user.type(
+        within(dialog).getByLabelText(translateVi('content.editor.map.point')),
+        '16.0544, 108.2022',
+      );
+      await user.type(
+        within(dialog).getByLabelText(translateVi('content.editor.map.label')),
+        'Cầu Rồng',
+      );
+      await user.click(
+        within(dialog).getByRole('radio', { name: translateVi('content.editor.map.zooms.STREET') }),
+      );
+      await user.click(
+        within(dialog).getByRole('button', { name: translateVi('content.editor.map.insert') }),
+      );
+      await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+      await leave(user);
+      expect(mapBlocks(onChange)).toEqual([
+        { type: 'map', attrs: { lat: 16.0544, lng: 108.2022, zoom: 16, label: 'Cầu Rồng' } },
+      ]);
+      expect(
+        screen.getByRole('link', { name: translateVi('content.editor.map.open') }),
+      ).toHaveAttribute(
+        'href',
+        'https://www.openstreetmap.org/?mlat=16.0544&mlon=108.2022#map=16/16.0544/108.2022',
+      );
+      expect(
+        screen.getByText(`16.05440, 108.20220 · ${translateVi('content.editor.map.zooms.STREET')}`),
+      ).toBeInTheDocument();
+    });
+
+    it('preselects the area zoom', async () => {
+      serveApi();
+      const { onChange, user } = renderEditor();
+      await user.click(await bodyField());
+      await user.click(tool('map'));
+      const dialog = await screen.findByRole('dialog');
+      await user.type(
+        within(dialog).getByLabelText(translateVi('content.editor.map.point')),
+        '16.0544 108.2022',
+      );
+      await user.click(
+        within(dialog).getByRole('button', { name: translateVi('content.editor.map.insert') }),
+      );
+      await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+      await leave(user);
+      expect(mapBlocks(onChange)).toMatchObject([{ attrs: { zoom: 14, label: '' } }]);
+    });
+
+    it('refuses a short Google Maps link', async () => {
+      serveApi();
+      const { onChange, user } = renderEditor();
+      await user.click(await bodyField());
+      await user.click(tool('map'));
+      const dialog = await screen.findByRole('dialog');
+      await user.type(
+        within(dialog).getByLabelText(translateVi('content.editor.map.point')),
+        'https://maps.app.goo.gl/abc123',
+      );
+      await user.click(
+        within(dialog).getByRole('button', { name: translateVi('content.editor.map.insert') }),
+      );
+      expect(
+        await within(dialog).findByText(translateVi('content.editor.map.badPoint')),
+      ).toBeInTheDocument();
+      expect(screen.getByRole('dialog')).toBeInTheDocument();
+      await leave(user);
+      expect(
+        onChange.mock.calls.flatMap(([body]) =>
+          articleBodySchema.parse(body).content.filter((block) => block.type === 'map'),
+        ),
+      ).toEqual([]);
+    });
+
+    it('edits the label of a map in place and keeps an odd zoom', async () => {
+      serveApi();
+      const body: ArticleBody = {
+        type: 'doc',
+        content: [
+          { type: 'map', attrs: { lat: 16.0544, lng: 108.2022, zoom: 9, label: '' } },
+          { type: 'paragraph' },
+        ],
+      };
+      const { onChange, user } = renderEditor({ value: body });
+      const label = await screen.findByLabelText(translateVi('content.editor.map.label'));
+      expect(label).toHaveAttribute('maxlength', String(ARTICLE_MAP_LABEL_MAX));
+      expect(screen.getByText('16.05440, 108.20220 · 9')).toBeInTheDocument();
+      await user.type(label, 'Hội An{Enter}');
+      await leave(user);
+      expect(mapBlocks(onChange)).toMatchObject([{ attrs: { label: 'Hội An', zoom: 9 } }]);
     });
   });
 });

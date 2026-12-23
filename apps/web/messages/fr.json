@@ -24,10 +24,17 @@
     "invalid": "Ce lien d'aperçu a expiré ou n'est pas valide. Rouvrez l'aperçu depuis le site d'administration.",
     "unavailable": "L'aperçu n'a pas pu être ouvert. Veuillez réessayer."
   },
+  "map": {
+    "open": "Ouvrir dans Google Maps",
+    "attribution": "© OpenStreetMap contributors"
+  },
   "guides": {
     "title": "Guides de voyage",
     "description": "Des conseils pour découvrir Da Nang à moto, de la part de ceux qui les louent.",
     "updatedOn": "Mis à jour le {date}",
+    "video": {
+      "play": "Lire la vidéo : {title}"
+    },
     "distanceKm": "{km, number} km",
     "dayRange": "du {from} au {to}",
     "hoursGroup": "{days} {hours}",
@@ -45,6 +52,7 @@
   },
   "chat": {
     "dockLabel": "Nous contacter",
+    "articleLabel": "Discuter avec la boutique",
     "more": "Autres moyens de nous contacter",
     "close": "Fermer",
     "call": "Nous appeler",
@@ -80,7 +88,11 @@
     "fromPrice": "Motos à partir de {price} par jour",
     "deliveryFree": "Livraison gratuite dans un rayon de {km, number} km",
     "pricesHeading": "Tarifs et livraison",
-    "seePrices": "Tous les tarifs et la livraison"
+    "seePrices": "Tous les tarifs et la livraison",
+    "ratingHeading": "Noté sur Google",
+    "ratingValue": "{stars} sur 5",
+    "ratingCount": "{count, plural, one {{label} avis} other {{label} avis}}",
+    "ratingLink": "Lire les avis sur Google"
   },
   "notFound": {
     "title": "Page introuvable",
@@ -162,7 +174,8 @@
     "deliveryAlwaysFree": "La livraison à votre hôtel est gratuite.",
     "deliveryPaid": "La livraison coûte {perKm} par km, arrondi au km le plus proche.",
     "lateHeading": "Retour en retard",
-    "late": "Moins d’une heure de retard est gratuit. Ensuite, chaque heure commencée coûte le prix horaire de la moto, et un jour de retard ne coûte jamais plus d’une journée de votre formule."
+    "late": "Moins d’une heure de retard est gratuit. Ensuite, chaque heure commencée coûte le prix horaire de la moto, et un jour de retard ne coûte jamais plus d’une journée de votre formule.",
+    "deliveryMap": "Le cercle marque {freeKm, number} km autour de la boutique à vol d’oiseau. Les frais de livraison suivent la distance par la route."
   },
   "privacy": {
     "title": "Confidentialité",

@@ -11,9 +11,13 @@ import Image from 'next/image';
 import { useTranslations } from 'next-intl';
 import { Fragment, type ReactNode } from 'react';
 import type { Locale } from '~/config/i18n';
+import type { ChatSite } from '~/lib/chat/chat-buttons';
 import { Link } from '~/i18n/navigation';
+import { MapView } from '~/components/map/map-view/map-view';
 import { shopValueText, type ShopValueLabels } from '~/lib/format/shop-value';
 import type { ArticlePhoto } from '~/lib/photos/article-photos';
+import { ArticleChat } from '../article-chat/article-chat';
+import { ArticleVideo } from '../article-video/article-video';
 import styles from './article-body.module.css';
 import {
   firstDrawnImage,
@@ -37,6 +41,8 @@ export interface ArticleBodyProps {
    * page is the LCP, or the body starts closed.
    */
   prioritizeFirstImage?: boolean;
+  /** The shop's chat apps, for the chat buttons block; without it that block draws nothing. */
+  chatSite?: ChatSite | null;
 }
 
 function Mark({ mark, children }: { mark: ArticleMark; children: ReactNode }) {
@@ -70,6 +76,7 @@ export function ArticleBody({
   shopValues,
   locale,
   prioritizeFirstImage = true,
+  chatSite = null,
 }: ArticleBodyProps) {
   const t = useTranslations('guides');
   const closed = useTranslations('footer')('closed');
@@ -172,6 +179,26 @@ export function ArticleBody({
         );
       case 'image':
         return <Fragment key={key}>{image(node)}</Fragment>;
+      case 'video':
+        return (
+          <ArticleVideo
+            key={key}
+            video={node}
+            playLabel={t('video.play', { title: node.attrs.title })}
+            prioritize={prioritizeFirstImage && node === firstImage}
+          />
+        );
+      case 'chatButtons':
+        return chatSite ? <ArticleChat key={key} site={chatSite} locale={locale} /> : null;
+      case 'map':
+        return (
+          <MapView
+            key={key}
+            center={{ lat: node.attrs.lat, lng: node.attrs.lng }}
+            zoom={node.attrs.zoom}
+            caption={node.attrs.label}
+          />
+        );
     }
   }
 

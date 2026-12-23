@@ -51,8 +51,66 @@ describe('ChatSettingsPage', () => {
         ),
         secondApps: DEFAULT_SECOND_APP,
         googleReviewUrl: 'https://g.page/r/fake/review',
+        googleRating: null,
       },
     ]);
+  });
+
+  it('saves the Google rating typed with a comma or a dot', async () => {
+    const sent: unknown[] = [];
+    serve((body) => {
+      sent.push(body);
+      return HttpResponse.json({ ...shopSettingsFixture, ...(body as object) });
+    });
+    renderWithProviders(<AppRoutes />, { route: '/settings/chat' });
+    const user = userEvent.setup();
+    await user.type(await screen.findByLabelText(label('googleStars')), '4,8');
+    await user.type(screen.getByLabelText(label('googleReviewCount')), '120');
+    await user.click(screen.getByRole('button', { name: translateVi('common.save') }));
+    expect(await screen.findByText(label('saved'))).toBeInTheDocument();
+    expect(sent).toMatchObject([{ googleRating: { stars: 4.8, reviewCount: 120 } }]);
+    await user.clear(screen.getByLabelText(label('googleStars')));
+    await user.type(screen.getByLabelText(label('googleStars')), '4.5');
+    await user.click(screen.getByRole('button', { name: translateVi('common.save') }));
+    await waitFor(() => expect(sent).toHaveLength(2));
+    expect(sent[1]).toMatchObject({ googleRating: { stars: 4.5, reviewCount: 120 } });
+  });
+
+  it('asks for the review count when only the score is typed, and sends nothing', async () => {
+    const sent: unknown[] = [];
+    serve((body) => {
+      sent.push(body);
+      return HttpResponse.json(shopSettingsFixture);
+    });
+    renderWithProviders(<AppRoutes />, { route: '/settings/chat' });
+    const user = userEvent.setup();
+    await user.type(await screen.findByLabelText(label('googleStars')), '4,8');
+    await user.click(screen.getByRole('button', { name: translateVi('common.save') }));
+    await waitFor(() =>
+      expect(screen.getByLabelText(label('googleReviewCount'))).toHaveAccessibleDescription(
+        translateVi('validation.required'),
+      ),
+    );
+    expect(sent).toEqual([]);
+  });
+
+  it('explains a score with more than one decimal', async () => {
+    const sent: unknown[] = [];
+    serve((body) => {
+      sent.push(body);
+      return HttpResponse.json(shopSettingsFixture);
+    });
+    renderWithProviders(<AppRoutes />, { route: '/settings/chat' });
+    const user = userEvent.setup();
+    await user.type(await screen.findByLabelText(label('googleStars')), '4,85');
+    await user.type(screen.getByLabelText(label('googleReviewCount')), '120');
+    await user.click(screen.getByRole('button', { name: translateVi('common.save') }));
+    await waitFor(() =>
+      expect(screen.getByLabelText(label('googleStars'))).toHaveAccessibleDescription(
+        translateVi('validation.ratingStep'),
+      ),
+    );
+    expect(sent).toEqual([]);
   });
 
   it('saves the second app chosen for a language, listing every app but WhatsApp', async () => {

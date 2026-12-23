@@ -26,9 +26,12 @@ export const SAFE_SITE: PublicSite = {
   address: '',
   email: '',
   openingHours: null,
+  mapPoint: null,
   delivery: { freeDistanceMeters: 0, feePerKmVnd: 0 },
   chatChannels: [],
   secondApps: DEFAULT_SECOND_APP,
+  googleRating: null,
+  googleReviewUrl: '',
   wechatQrUrl: null,
   rates: null,
 };

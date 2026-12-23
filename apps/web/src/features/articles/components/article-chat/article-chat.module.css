@@ -1,0 +1,23 @@
+.group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-12);
+}
+
+/* The article's own link colour would win over these (".body a"), so the selector is a step more specific. */
+.group a.link {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: var(--size-hit);
+  padding-inline: var(--space-24);
+  border-radius: var(--radius-pill);
+  background: var(--color-brand);
+  color: var(--color-on-brand);
+  font-weight: var(--weight-semibold);
+  text-decoration: none;
+}
+
+.id {
+  font-weight: var(--weight-semibold);
+}

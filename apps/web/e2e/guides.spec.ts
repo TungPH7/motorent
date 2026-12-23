@@ -1,13 +1,16 @@
 import AxeBuilder from '@axe-core/playwright';
+import { chatLink } from '@motorent/contracts/chat';
 import { previewResponseSchema } from '@motorent/contracts/articles';
 import { publicArticleEntrySchema } from '@motorent/contracts/public-articles';
 import { z } from 'zod';
 import { expect, test } from './support/csp-test';
-import { SEED_GUIDE } from './support/seed';
+import { SEED_GUIDE, SEED_MEDIA_GUIDE } from './support/seed';
 import { ownerApi } from './support/shop-api';
+import en from '../messages/en.json' with { type: 'json' };
 
 const AXE_TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
 const GUIDE_PATH = `/en/guides/${SEED_GUIDE.en.slug}`;
+const MEDIA_PATH = `/en/guides/${SEED_MEDIA_GUIDE.slug}`;
 
 test('the guide page shows its title, photo and the shop price in the reader language', async ({
   page,
@@ -135,4 +138,45 @@ test('a preview address from the api shows the draft with a banner and noindex',
   await banner.getByRole('link', { name: 'Exit preview' }).click();
   await expect(page).toHaveURL(new RegExp(`${GUIDE_PATH}$`));
   await expect(page.getByRole('status').filter({ hasText: 'Draft preview' })).toHaveCount(0);
+});
+
+test('plays a video in place', async ({ page }) => {
+  await page.goto(MEDIA_PATH);
+  // Nothing of YouTube's is on the page until the guest asks for it.
+  await expect(page.locator('iframe')).toHaveCount(0);
+  const player = page.locator('iframe');
+  // A click before the page hydrates follows the link's real address, so click again until it plays.
+  await expect(async () => {
+    // A click before hydration left for YouTube (a stub here): come back before clicking again.
+    if (!page.url().endsWith(MEDIA_PATH)) await page.goto(MEDIA_PATH);
+    await page
+      .getByRole('link', { name: `Play the video: ${SEED_MEDIA_GUIDE.videoTitle}`, exact: true })
+      .click({ timeout: 2_000 });
+    await expect(player).toHaveCount(1, { timeout: 2_000 });
+  }).toPass();
+  await expect(player).toHaveAttribute(
+    'src',
+    new RegExp(`^https://www\\.youtube-nocookie\\.com/embed/${SEED_MEDIA_GUIDE.videoId}`),
+  );
+  await expect(page).toHaveURL(new RegExp(`${MEDIA_PATH}$`));
+});
+
+test('has chat buttons in an article', async ({ page }) => {
+  await page.goto(GUIDE_PATH);
+  const group = page.getByRole('group', { name: 'Chat with the shop' });
+  await expect(group).toBeVisible();
+  await expect(group.getByRole('link', { name: 'WhatsApp' })).toHaveAttribute(
+    'href',
+    chatLink('WHATSAPP', '84905000111', en.chat.prefill) ?? '',
+  );
+});
+
+test("shows an article's map with its label and the way to Google Maps", async ({ page }) => {
+  await page.goto(GUIDE_PATH);
+  const map = page.getByRole('figure').filter({ hasText: SEED_GUIDE.en.mapLabel });
+  await expect(map).toBeVisible();
+  await expect(map.getByRole('link', { name: 'Open in Google Maps' })).toHaveAttribute(
+    'href',
+    /google\.com\/maps/,
+  );
 });

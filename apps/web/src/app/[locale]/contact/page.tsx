@@ -36,7 +36,12 @@ export default async function Page({ params }: { params: Promise<{ locale: strin
   return (
     <>
       {!article.preview && <JsonLd data={await pageBreadcrumbs(PAGE, article, locale)} />}
-      <SiteArticlePage article={article} photos={articlePhotos(article.photos)} locale={locale}>
+      <SiteArticlePage
+        article={article}
+        photos={articlePhotos(article.photos)}
+        locale={locale}
+        chatSite={site}
+      >
         <ShopContact site={site} locale={locale} />
       </SiteArticlePage>
       <SiteChatDock locale={locale} />

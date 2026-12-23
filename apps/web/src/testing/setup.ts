@@ -1,6 +1,6 @@
 import '@testing-library/jest-dom/vitest';
 import { cleanup } from '@testing-library/react';
-import { afterAll, afterEach, beforeAll } from 'vitest';
+import { afterAll, afterEach, beforeAll, beforeEach, vi } from 'vitest';
 import { server } from './msw/server';
 
 // jsdom has no modal dialogs: open and close by the attribute, firing close as browsers do.
@@ -33,6 +33,13 @@ if (typeof window !== 'undefined' && typeof window.matchMedia !== 'function') {
     }),
   });
 }
+
+// jsdom has no canvas: getContext reports "unsupported" without its "not implemented" warning.
+beforeEach(() => {
+  if (typeof HTMLCanvasElement !== 'undefined') {
+    vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null);
+  }
+});
 
 beforeAll(() => {
   // A request no handler answers is a test bug, never a silent pass.

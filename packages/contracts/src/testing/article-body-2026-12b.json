@@ -1,0 +1,394 @@
+{
+  "type": "doc",
+  "content": [
+    {
+      "type": "heading",
+      "attrs": {
+        "level": 2
+      },
+      "content": [
+        {
+          "type": "text",
+          "text": "Renting a bike"
+        }
+      ]
+    },
+    {
+      "type": "paragraph",
+      "content": [
+        {
+          "type": "text",
+          "text": "Plain, "
+        },
+        {
+          "type": "text",
+          "text": "bold",
+          "marks": [
+            {
+              "type": "bold"
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "text": ", "
+        },
+        {
+          "type": "text",
+          "text": "italic",
+          "marks": [
+            {
+              "type": "italic"
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "text": " and "
+        },
+        {
+          "type": "text",
+          "text": "both",
+          "marks": [
+            {
+              "type": "bold"
+            },
+            {
+              "type": "italic"
+            }
+          ]
+        },
+        {
+          "type": "hardBreak"
+        },
+        {
+          "type": "text",
+          "text": "after a line break."
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "attrs": {
+        "level": 3
+      },
+      "content": [
+        {
+          "type": "text",
+          "text": "Links"
+        }
+      ]
+    },
+    {
+      "type": "paragraph",
+      "content": [
+        {
+          "type": "text",
+          "text": "Web",
+          "marks": [
+            {
+              "type": "link",
+              "attrs": {
+                "href": "https://example.com/rent"
+              }
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "text": " "
+        },
+        {
+          "type": "text",
+          "text": "mail",
+          "marks": [
+            {
+              "type": "link",
+              "attrs": {
+                "href": "mailto:hello@example.com"
+              }
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "text": " "
+        },
+        {
+          "type": "text",
+          "text": "call",
+          "marks": [
+            {
+              "type": "link",
+              "attrs": {
+                "href": "tel:+84000000000"
+              }
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "text": " "
+        },
+        {
+          "type": "text",
+          "text": "page",
+          "marks": [
+            {
+              "type": "link",
+              "attrs": {
+                "href": "/guide"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "bulletList",
+      "content": [
+        {
+          "type": "listItem",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "One"
+                }
+              ]
+            },
+            {
+              "type": "orderedList",
+              "attrs": {
+                "start": 3
+              },
+              "content": [
+                {
+                  "type": "listItem",
+                  "content": [
+                    {
+                      "type": "paragraph",
+                      "content": [
+                        {
+                          "type": "text",
+                          "text": "Three"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "bulletList",
+                      "content": [
+                        {
+                          "type": "listItem",
+                          "content": [
+                            {
+                              "type": "paragraph",
+                              "content": [
+                                {
+                                  "type": "text",
+                                  "text": "Deep"
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "listItem",
+                  "content": [
+                    {
+                      "type": "paragraph",
+                      "content": [
+                        {
+                          "type": "text",
+                          "text": "Four"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "listItem",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Two"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "orderedList",
+      "attrs": {
+        "start": 5
+      },
+      "content": [
+        {
+          "type": "listItem",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Five"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "callout",
+      "attrs": {
+        "tone": "info"
+      },
+      "content": [
+        {
+          "type": "paragraph",
+          "content": [
+            {
+              "type": "text",
+              "text": "Good to know"
+            }
+          ]
+        },
+        {
+          "type": "image",
+          "attrs": {
+            "photoId": "photo-info",
+            "alt": "A scooter",
+            "caption": "Parked"
+          }
+        }
+      ]
+    },
+    {
+      "type": "callout",
+      "attrs": {
+        "tone": "warning"
+      },
+      "content": [
+        {
+          "type": "paragraph",
+          "content": [
+            {
+              "type": "text",
+              "text": "Careful"
+            }
+          ]
+        },
+        {
+          "type": "bulletList",
+          "content": [
+            {
+              "type": "listItem",
+              "content": [
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "Wear a helmet"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "image",
+          "attrs": {
+            "photoId": "photo-warn",
+            "alt": "A helmet",
+            "caption": ""
+          }
+        }
+      ]
+    },
+    {
+      "type": "image",
+      "attrs": {
+        "photoId": "photo-main",
+        "alt": "A scooter by the sea",
+        "caption": "Mỹ Khê beach"
+      }
+    },
+    {
+      "type": "image",
+      "attrs": {
+        "photoId": "photo-decor",
+        "alt": "",
+        "caption": ""
+      }
+    },
+    {
+      "type": "paragraph",
+      "content": [
+        {
+          "type": "text",
+          "text": "A day costs "
+        },
+        {
+          "type": "shopValue",
+          "attrs": {
+            "key": "MODEL_DAY",
+            "modelId": "model-1"
+          }
+        },
+        {
+          "type": "text",
+          "text": ". We open "
+        },
+        {
+          "type": "shopValue",
+          "attrs": {
+            "key": "OPENING_HOURS",
+            "modelId": null
+          }
+        },
+        {
+          "type": "text",
+          "text": "."
+        }
+      ]
+    },
+    {
+      "type": "video",
+      "attrs": {
+        "provider": "youtube",
+        "videoId": "dQw4w9WgXcQ",
+        "title": "How to ride a scooter"
+      }
+    },
+    {
+      "type": "map",
+      "attrs": {
+        "lat": 16.0544,
+        "lng": 108.2022,
+        "zoom": 14,
+        "label": "Our shop in Da Nang"
+      }
+    },
+    {
+      "type": "chatButtons"
+    }
+  ]
+}

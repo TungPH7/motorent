@@ -18,7 +18,31 @@ import { PREVIEW_COOKIE } from './preview-cookie';
 import { ApiNotFoundError, ApiUnavailableError, fetchPublic } from './public-api';
 import { FRESH_FOR_MS, RETRY_AFTER_MS } from './site-data';
 
-const articleListSchema = z.object({ data: z.array(publicArticleEntrySchema) });
+/** Each entry is read on its own (see readEntries), so one unreadable entry does not drop the list. */
+const articleListSchema = z.object({ data: z.array(z.unknown()) });
+
+const SKIPPED_ENTRY = 'Skipped an unreadable public article entry';
+
+/**
+ * The entries that parse, in order. An unreadable one is skipped with one warning that carries its
+ * id (when it has one) and never its content.
+ */
+function readEntries(
+  items: readonly unknown[],
+  warn: (message: string) => void,
+): PublicArticleEntry[] {
+  const entries: PublicArticleEntry[] = [];
+  for (const item of items) {
+    const parsed = publicArticleEntrySchema.safeParse(item);
+    if (parsed.success) {
+      entries.push(parsed.data);
+      continue;
+    }
+    const id = typeof item === 'object' && item !== null && 'id' in item ? item.id : undefined;
+    warn(typeof id === 'string' ? `${SKIPPED_ENTRY}: ${id}` : SKIPPED_ENTRY);
+  }
+  return entries;
+}
 
 /** True once the api has answered the list at least once in this process. */
 let articleListRead = false;
@@ -31,7 +55,7 @@ const articleEntriesReader = new LastGoodReader<PublicArticleEntry[]>({
   read: async () => {
     const { data } = await fetchPublic('/articles', articleListSchema);
     articleListRead = true;
-    return data;
+    return readEntries(data, (message) => console.warn(message));
   },
 });
 

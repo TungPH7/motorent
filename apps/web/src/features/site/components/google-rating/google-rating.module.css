@@ -1,0 +1,64 @@
+.section {
+  display: grid;
+  gap: var(--space-16);
+  margin-block-start: var(--space-48);
+}
+
+.summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-8) var(--space-16);
+}
+
+.score {
+  font-size: var(--text-display);
+  font-weight: var(--weight-heavy);
+  line-height: var(--leading-heading);
+}
+
+/* Two rows of five stars on top of each other: the grey ones, and the brand ones cut at the score. */
+.stars {
+  position: relative;
+  display: inline-block;
+  line-height: 0;
+}
+
+.row,
+.fill {
+  display: inline-flex;
+  white-space: nowrap;
+}
+
+.row {
+  color: var(--color-line);
+}
+
+.fill {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-start: 0;
+  overflow: hidden;
+  inline-size: var(--rating-fill);
+  color: var(--color-brand);
+}
+
+.star {
+  flex: none;
+  inline-size: var(--size-star);
+  block-size: var(--size-star);
+  fill: currentColor;
+}
+
+.count {
+  color: var(--color-muted);
+}
+
+.visuallyHidden {
+  position: absolute;
+  inline-size: var(--border-width);
+  block-size: var(--border-width);
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

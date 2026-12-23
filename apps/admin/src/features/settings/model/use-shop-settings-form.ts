@@ -9,23 +9,43 @@ import {
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useMemo } from 'react';
 import { useForm, type UseFormReturn } from 'react-hook-form';
+import { z } from 'zod';
 import { useToast } from '~/components/ui/toast/use-toast';
 import { useDynamicTranslations } from '~/i18n/use-dynamic-translations';
 import { applyServerErrors } from '~/lib/forms/apply-server-errors';
 import { formResolver, type WithEmptyNumbers } from '~/lib/forms/form-resolver';
+import { formatCoordinates } from '~/lib/geo/format-coordinates';
+import { parseCoordinates } from '~/lib/geo/parse-coordinates';
 import { errorMessage } from '~/lib/http/error-message';
 import { settingsApi } from '~/lib/settings/settings-api';
 import { defaultOpeningHours } from '~/lib/settings/default-opening-hours';
 import { SHOP_SETTINGS_QUERY_KEY } from '~/lib/settings/settings-query';
 
-/** The settings as the form holds them: hours always present, delivery numbers possibly empty. */
+/** The settings as the form holds them: hours always present, the map point as pasted text, delivery numbers possibly empty. */
 export type ShopSettingsFormValues = Omit<
   UpdateShopSettingsRequest,
-  'openingHours' | 'delivery'
+  'openingHours' | 'delivery' | 'mapPoint'
 > & {
   openingHours: OpeningHours;
+  /** "lat, lng" as Google Maps copies it; empty for no map. */
+  mapPoint: string;
   delivery: WithEmptyNumbers<DeliveryRule>;
 };
+
+/** Empty text is no point; text that is not a point is flagged at its field. */
+const mapPointTextSchema = z.string().transform((text, ctx) => {
+  if (text.trim() === '') return null;
+  const point = parseCoordinates(text);
+  if (point === null) {
+    ctx.addIssue({ code: 'custom', params: { key: 'mapPointFormat' } });
+    return z.NEVER;
+  }
+  return point;
+});
+
+const shopSettingsFormSchema = updateShopSettingsRequestSchema.extend({
+  mapPoint: mapPointTextSchema,
+});
 
 export type ShopSettingsForm = UseFormReturn<
   ShopSettingsFormValues,
@@ -42,6 +62,7 @@ export function toFormValues(settings: ShopSettings): ShopSettingsFormValues {
     address: settings.address,
     email: settings.email,
     openingHours: settings.openingHours ?? defaultOpeningHours(),
+    mapPoint: settings.mapPoint === null ? '' : formatCoordinates(settings.mapPoint),
     delivery: settings.delivery,
   };
 }
@@ -54,7 +75,7 @@ export function useShopSettingsForm(settings: ShopSettings) {
   const values = useMemo(() => toFormValues(settings), [settings]);
   const form: ShopSettingsForm = useForm({
     resolver: formResolver<ShopSettingsFormValues, UpdateShopSettingsRequest>(
-      updateShopSettingsRequestSchema,
+      shopSettingsFormSchema,
     ),
     values,
   });

@@ -3,6 +3,10 @@ import { isLocale } from '~/config/i18n';
 import type { ArticlePhoto } from '~/lib/photos/article-photos';
 
 export type ArticleImageNode = Extract<ArticleBlock, { type: 'image' }>;
+export type ArticleVideoNode = Extract<ArticleBlock, { type: 'video' }>;
+
+/** A block that draws a picture of its own: an image, or a video's cover. */
+export type ArticleVisualNode = ArticleImageNode | ArticleVideoNode;
 
 /** How a link of the body is drawn: through the language-aware Link, or as a plain <a>. */
 export type LinkKind = 'internal' | 'external' | 'plain';
@@ -19,20 +23,25 @@ export function linkKind(href: string): LinkKind {
   return isLocale(first) ? 'plain' : 'internal';
 }
 
-function imagesOf(blocks: readonly ArticleBlock[]): ArticleImageNode[] {
+function visualsOf(blocks: readonly ArticleBlock[]): ArticleVisualNode[] {
   return blocks.flatMap((block) => {
-    if (block.type === 'image') return [block];
-    if (block.type === 'callout') return imagesOf(block.content);
+    if (block.type === 'image' || block.type === 'video') return [block];
+    if (block.type === 'callout') return visualsOf(block.content);
     return [];
   });
 }
 
-/** The first image of the body the page will draw: the only one fetched at once. */
+/**
+ * The first picture of the body the page will draw, in reading order: an image whose photo is
+ * known, or a video's cover. The only one fetched at once.
+ */
 export function firstDrawnImage(
   body: ArticleBody,
   photos: Record<string, ArticlePhoto>,
-): ArticleImageNode | undefined {
-  return imagesOf(body.content).find((image) => photos[image.attrs.photoId] !== undefined);
+): ArticleVisualNode | undefined {
+  return visualsOf(body.content).find(
+    (visual) => visual.type === 'video' || photos[visual.attrs.photoId] !== undefined,
+  );
 }
 
 /** A line of inline nodes shows something: a word, or a number from the shop (not blanks only). */

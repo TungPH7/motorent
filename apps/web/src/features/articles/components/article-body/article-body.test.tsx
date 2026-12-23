@@ -5,6 +5,7 @@ import type {
 import { WEEKDAYS } from '@motorent/contracts/settings';
 import { screen, within } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
+import { siteFixture } from '~/testing/msw/public-api';
 import { renderWithIntl } from '~/testing/render';
 import { ArticleBody, type ArticleBodyProps } from './article-body';
 
@@ -278,5 +279,41 @@ describe('ArticleBody', () => {
       expect(image).toHaveAttribute('loading', 'lazy');
       expect(image).not.toHaveAttribute('fetchpriority');
     }
+  });
+
+  it('prioritizes the cover of a video that comes first; the image after it stays lazy', () => {
+    const { container } = render([
+      {
+        type: 'video',
+        attrs: { provider: 'youtube', videoId: 'dQw4w9WgXcQ', title: 'Hai Van Pass' },
+      },
+      { type: 'image', attrs: { photoId: 'sized', alt: 'After', caption: '' } },
+    ]);
+    expect(screen.getByRole('link', { name: 'Play the video: Hai Van Pass' })).toBeInTheDocument();
+    expect(container.querySelector('a img')).toHaveAttribute('fetchpriority', 'high');
+    expect(screen.getByRole('img', { name: 'After' })).toHaveAttribute('loading', 'lazy');
+    expect(screen.getByRole('img', { name: 'After' })).not.toHaveAttribute('fetchpriority');
+  });
+
+  it("draws the chat buttons only when it is given the shop's chat", () => {
+    const content: ArticleBodyContent['content'] = [{ type: 'chatButtons' }];
+    const { unmount } = render(content);
+    expect(screen.queryByRole('group')).not.toBeInTheDocument();
+    unmount();
+    render(content, {
+      chatSite: siteFixture({ chatChannels: [{ app: 'WHATSAPP', handle: '84905000111' }] }),
+    });
+    expect(screen.getByRole('group', { name: 'Chat with the shop' })).toBeInTheDocument();
+  });
+
+  it('draws a map block as a figure named by the place', () => {
+    const { container } = render([
+      { type: 'map', attrs: { lat: 16.0544, lng: 108.2022, zoom: 14, label: 'Dragon Bridge' } },
+    ]);
+    expect(container.querySelector('figure')).toHaveTextContent('Dragon Bridge');
+    expect(screen.getByRole('link', { name: 'Open in Google Maps' })).toHaveAttribute(
+      'href',
+      'https://www.google.com/maps/search/?api=1&query=16.0544,108.2022',
+    );
   });
 });

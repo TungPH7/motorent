@@ -52,6 +52,15 @@ export function ShopSettingsForm({ settings }: { settings: ShopSettings }) {
             error={errors.address?.message}
             {...form.register('address')}
           />
+          <TextField
+            label={t('mapPoint')}
+            hint={t('mapPointHint')}
+            autoComplete="off"
+            inputMode="text"
+            className={styles.wide}
+            error={errors.mapPoint?.message}
+            {...form.register('mapPoint')}
+          />
         </div>
       </Card>
       <OpeningHoursField form={form} onApplyToAll={applyMondayToAll} />

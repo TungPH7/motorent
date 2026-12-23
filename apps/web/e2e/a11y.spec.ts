@@ -1,6 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from './support/csp-test';
-import { SEED_MODELS } from './support/seed';
+import { SEED_MEDIA_GUIDE, SEED_MODELS } from './support/seed';
 
 const TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
 
@@ -15,6 +15,7 @@ for (const colorScheme of ['light', 'dark'] as const) {
       '/en/bikes',
       `/en/bikes/${SEED_MODELS.evo.slug}`,
       '/en/prices',
+      `/en/guides/${SEED_MEDIA_GUIDE.slug}`,
       '/en/privacy',
       '/ko/bikes',
     ]) {

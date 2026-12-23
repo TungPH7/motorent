@@ -6,6 +6,8 @@ import { addBike, makeContract, runId, shopInput, signIn } from './support/renta
 
 const MINUTE_MS = 60_000;
 const DAY_MS = 24 * 60 * MINUTE_MS;
+/** What the shop's map point reads back as: `formatCoordinates` of the typed pair. */
+const MAP_POINT = '16.0544, 108.2022';
 const REVIEW_LINK = 'https://g.page/r/fake-shop/review';
 
 /**
@@ -132,5 +134,72 @@ test("the owner picks a language's second chat app", async ({ page, browserName 
     await page.goto('/settings/chat');
     await expect(select).toBeVisible();
     await save({ value: original }, original);
+  }
+});
+
+test('the owner sets the map point and the Google rating', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('/settings');
+  await signIn(page, 'chu', requiredEnv('E2E_OWNER_PASSWORD'));
+  const point = page.getByLabel('Vị trí trên bản đồ', { exact: true });
+  await expect(point).toBeVisible();
+  const originalPoint = await point.inputValue();
+
+  // What this browser's save sent is checked, never what a reload reads back: the other browser's
+  // tests save these whole forms too, with whatever they loaded.
+  const savePoint = async (text: string) => {
+    await point.fill(text);
+    const sent = page.waitForRequest(
+      (request) => request.method() === 'PUT' && request.url().endsWith('/api/v1/settings'),
+    );
+    const answered = page.waitForResponse(
+      (response) =>
+        response.request().method() === 'PUT' && response.url().endsWith('/api/v1/settings'),
+    );
+    await page.getByRole('button', { name: 'Lưu', exact: true }).click();
+    const body = (await sent).postDataJSON() as { mapPoint: unknown };
+    expect((await answered).ok()).toBe(true);
+    await expect(page.getByText('Đã lưu cài đặt.')).toBeVisible();
+    return body;
+  };
+  expect((await savePoint(MAP_POINT)).mapPoint).toEqual({ lat: 16.0544, lng: 108.2022 });
+
+  await page.goto('/settings/chat');
+  const stars = page.getByLabel('Điểm trên Google', { exact: true });
+  const count = page.getByLabel('Số lượt đánh giá', { exact: true });
+  await expect(stars).toBeVisible();
+  const original = { stars: await stars.inputValue(), count: await count.inputValue() };
+  const saveRating = async (values: { stars: string; count: string }) => {
+    await fillChannels(page);
+    await stars.fill(values.stars);
+    await count.fill(values.count);
+    const sent = page.waitForRequest(
+      (request) => request.method() === 'PUT' && request.url().endsWith('/api/v1/settings/chat'),
+    );
+    const answered = page.waitForResponse(
+      (response) =>
+        response.request().method() === 'PUT' && response.url().endsWith('/api/v1/settings/chat'),
+    );
+    await page.getByRole('button', { name: 'Lưu', exact: true }).click();
+    const body = (await sent).postDataJSON() as { googleRating: unknown };
+    expect((await answered).ok()).toBe(true);
+    await expect(page.getByText('Đã lưu kênh chat.')).toBeVisible();
+    return body;
+  };
+
+  try {
+    expect((await saveRating({ stars: '4,8', count: '120' })).googleRating).toEqual({
+      stars: 4.8,
+      reviewCount: 120,
+    });
+  } finally {
+    // Put the shop's own values back. A stale restore from a parallel browser is harmless: the web
+    // global setup pins and restores every one of these around its own run.
+    await page.goto('/settings/chat');
+    await expect(stars).toBeVisible();
+    await saveRating(original);
+    await page.goto('/settings');
+    await expect(point).toBeVisible();
+    await savePoint(originalPoint);
   }
 });

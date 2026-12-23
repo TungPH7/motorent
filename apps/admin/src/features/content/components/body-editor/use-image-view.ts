@@ -1,8 +1,9 @@
 import type { Photo } from '@motorent/contracts/photos';
-import { useContext, useEffect, type KeyboardEvent, type RefObject } from 'react';
+import { useContext, useEffect, type RefObject } from 'react';
 import { useArticlePhotos } from '../../model/use-article-photos';
 import { AltFocusContext, ArticleIdContext } from './body-editor-context';
 import { useSyncedText } from './use-synced-text';
+import { preventEnterSubmit } from './prevent-enter-submit';
 
 export type ImagePhotoState =
   { kind: 'ready'; photo: Photo } | { kind: 'loading' } | { kind: 'failed' } | { kind: 'gone' };
@@ -39,9 +40,6 @@ export function useImageView({ altRef, photoId, alt, caption, update }: ImageVie
     photo: state,
     alt: useSyncedText(alt, (text) => update({ alt: text })),
     caption: useSyncedText(caption, (text) => update({ caption: text })),
-    /** Enter in these boxes must not save the draft: the editor sits inside the article's form. */
-    keepFormFromSubmitting: (event: KeyboardEvent<HTMLInputElement>) => {
-      if (event.key === 'Enter') event.preventDefault();
-    },
+    keepFormFromSubmitting: preventEnterSubmit,
   };
 }

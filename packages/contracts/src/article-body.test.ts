@@ -4,6 +4,8 @@ import {
   EMPTY_ARTICLE_BODY,
   articleBodySchema,
   bodyHasBlankAlt,
+  bodyHasBlankMapLabel,
+  bodyHasBlankVideoTitle,
   bodyHasContent,
   bodyHasQuestion,
   bodyPhotoIds,
@@ -214,5 +216,67 @@ describe('bodyHasQuestion', () => {
       false,
     );
     expect(bodyHasQuestion(EMPTY_ARTICLE_BODY)).toBe(false);
+  });
+});
+
+const video = (over: Record<string, unknown> = {}) => ({
+  type: 'video',
+  attrs: { provider: 'youtube', videoId: 'dQw4w9WgXcQ', title: 'How to ride', ...over },
+});
+const map = (over: Record<string, unknown> = {}) => ({
+  type: 'map',
+  attrs: { lat: 16.0544, lng: 108.2022, zoom: 14, label: 'Our shop', ...over },
+});
+const chatButtons = { type: 'chatButtons' };
+
+describe('video, map and chat button blocks', () => {
+  it('accepts the three blocks', () => {
+    const body = doc(video(), map(), chatButtons);
+    expect(articleBodySchema.parse(body)).toEqual(body);
+  });
+
+  it('refuses a video id that is not 11 characters, or a provider other than youtube', () => {
+    expect(articleBodySchema.safeParse(doc(video({ videoId: 'dQw4w9WgXc' }))).success).toBe(false);
+    expect(articleBodySchema.safeParse(doc(video({ provider: 'vimeo' }))).success).toBe(false);
+    expect(articleBodySchema.safeParse(doc(video({ videoId: 'dQw4w9WgXc!' }))).success).toBe(false);
+  });
+
+  it('refuses a video title or map label that is too long', () => {
+    expect(articleBodySchema.safeParse(doc(video({ title: 'x'.repeat(201) }))).success).toBe(false);
+    expect(articleBodySchema.safeParse(doc(map({ label: 'x'.repeat(121) }))).success).toBe(false);
+  });
+
+  it('refuses a zoom out of range or not a whole number', () => {
+    for (const zoom of [2, 19, 14.5]) {
+      expect(articleBodySchema.safeParse(doc(map({ zoom }))).success).toBe(false);
+    }
+    expect(articleBodySchema.safeParse(doc(map({ zoom: 3 }))).success).toBe(true);
+    expect(articleBodySchema.safeParse(doc(map({ zoom: 18 }))).success).toBe(true);
+  });
+
+  it('refuses a map point out of range or not finite', () => {
+    expect(articleBodySchema.safeParse(doc(map({ lat: 91 }))).success).toBe(false);
+    expect(articleBodySchema.safeParse(doc(map({ lng: Number.POSITIVE_INFINITY }))).success).toBe(
+      false,
+    );
+  });
+
+  it('drops attrs that chat buttons do not have', () => {
+    const parsed = articleBodySchema.parse(doc({ type: 'chatButtons', attrs: { x: 1 } }));
+    expect(parsed.content).toEqual([chatButtons]);
+  });
+
+  it('counts a video or a map as content, but not chat buttons', () => {
+    expect(bodyHasContent(articleBodySchema.parse(doc(map())))).toBe(true);
+    expect(bodyHasContent(articleBodySchema.parse(doc(video())))).toBe(true);
+    expect(bodyHasContent(articleBodySchema.parse(doc(chatButtons)))).toBe(false);
+  });
+
+  it('finds a video without a title and a map without a label', () => {
+    expect(bodyHasBlankVideoTitle(articleBodySchema.parse(doc(video({ title: '  ' }))))).toBe(true);
+    expect(bodyHasBlankVideoTitle(articleBodySchema.parse(doc(video())))).toBe(false);
+    expect(bodyHasBlankMapLabel(articleBodySchema.parse(doc(map({ label: '' }))))).toBe(true);
+    expect(bodyHasBlankMapLabel(articleBodySchema.parse(doc(map())))).toBe(false);
+    expect(bodyHasBlankMapLabel(articleBodySchema.parse(doc(video({ title: ' ' }))))).toBe(false);
   });
 });

@@ -71,10 +71,12 @@ export const shopSettingsFixture: ShopSettings = {
     opensAt: '08:00',
     closesAt: '20:00',
   })),
+  mapPoint: null,
   delivery: { freeDistanceMeters: 2_000, feePerKmVnd: 15_000 },
   chatChannels: EMPTY_CHAT_CHANNELS,
   secondApps: DEFAULT_SECOND_APP,
   googleReviewUrl: '',
+  googleRating: null,
 };
 
 export function locationFixture(overrides: Partial<Location> = {}): Location {

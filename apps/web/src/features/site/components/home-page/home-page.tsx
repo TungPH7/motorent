@@ -8,6 +8,7 @@ import { ROUTES } from '~/config/routes';
 import { Link } from '~/i18n/navigation';
 import { heroModel } from '~/lib/bikes/hero-model';
 import { formatVnd } from '~/lib/format/money';
+import { GoogleRating } from '../google-rating/google-rating';
 import { modelPhotoPaths } from '~/lib/photos/model-photos';
 import page from '~/styles/page.module.css';
 import styles from './home-page.module.css';
@@ -82,6 +83,9 @@ export function HomePage({ site, models, locale, now }: HomePageProps) {
           <p>{tBikes('empty')}</p>
         )}
       </section>
+      {site.googleRating !== null && (
+        <GoogleRating rating={site.googleRating} reviewUrl={site.googleReviewUrl} locale={locale} />
+      )}
       {cheapest !== null && (
         <section aria-labelledby="home-prices" className={`${page.container} ${styles.section}`}>
           <h2 id="home-prices" className={page.heading}>

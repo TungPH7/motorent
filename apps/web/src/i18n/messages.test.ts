@@ -23,9 +23,12 @@ function leaves(tree: MessageTree, prefix = ''): [string, string][] {
 
 const english = new Map(leaves(readMessages(defaultLocale)));
 
-/** Text that may stay as in English: the chat apps' names (brands), and "Email", a loanword. */
+/**
+ * Text that may stay as in English: the chat apps' names (brands), "Email" (a loanword), and the
+ * map's credit line, whose wording OpenStreetMap asks for.
+ */
 const SAME_IN_EVERY_LANGUAGE =
-  /^chat\.apps\.|^footer\.email$|^bikes\.summary\.(sentence|bare)$|^bikes\.types\.SCOOTER$|^bikes\.specValues\.|^guides\.(hoursGroup|distanceKm)$/;
+  /^chat\.apps\.|^footer\.email$|^bikes\.summary\.(sentence|bare)$|^bikes\.types\.SCOOTER$|^bikes\.specValues\.|^guides\.(hoursGroup|distanceKm)$|^map\.attribution$/;
 
 /** A value for every argument the messages use. */
 const SAMPLE_VALUES = {
@@ -33,6 +36,7 @@ const SAMPLE_VALUES = {
   shop: 'Shop name',
   id: 'shop_id',
   app: 'App name',
+  title: 'Hai Van Pass',
   date: 'Friday, December 11',
   price: '₫150,000',
   name: 'Honda Lead',
@@ -51,6 +55,8 @@ const SAMPLE_VALUES = {
   bike: 'Honda Lead',
   freeKm: 2,
   perKm: '₫15,000',
+  stars: '4.8',
+  label: '1,200',
   from: 'Monday',
   to: 'Saturday',
   days: 'Monday',

@@ -1,16 +1,34 @@
 import { articleBodySchema, type ArticleBody } from '@motorent/contracts/article-body';
 import type { Photo } from '@motorent/contracts/photos';
 import type { ShopValueRef } from '@motorent/contracts/shop-values';
-import { useEditor, type Editor } from '@tiptap/react';
+import { NodeSelection } from '@tiptap/pm/state';
+import { useEditor, type Editor, type JSONContent } from '@tiptap/react';
 import { useCallback, useContext, useEffect, useRef, useState } from 'react';
 import { useTranslations } from 'use-intl';
 import { BODY_EMIT_DEBOUNCE_MS } from '~/config/app-config';
 import { useDynamicTranslations } from '~/i18n/use-dynamic-translations';
 import { BodyFlushContext } from '../../model/body-flush';
+import { YOUTUBE_PROVIDER } from '../../model/youtube-id';
 import { createAltFocusRequest } from './body-editor-context';
 import { EDITOR_EXTENSIONS } from './editor-extensions';
+import type { MapChoice } from './use-map-dialog';
 
-export type EditorDialogName = 'link' | 'photos' | 'shopValue';
+export type EditorDialogName = 'link' | 'photos' | 'video' | 'map' | 'shopValue';
+
+/**
+ * Puts a node at the cursor. A selected block (an image, video, map or chat buttons) is not
+ * replaced: the new node goes after it. Selected text is replaced, as typing over it would.
+ */
+function insertNode(editor: Editor, node: JSONContent) {
+  const { selection } = editor.state;
+  const chain = editor.chain().focus();
+  if (selection instanceof NodeSelection && selection.node.isAtom) {
+    chain.insertContentAt(selection.to, node);
+  } else {
+    chain.insertContent(node);
+  }
+  chain.run();
+}
 
 export interface BodyEditorArgs {
   value: ArticleBody;
@@ -161,20 +179,23 @@ export function useBodyEditor({ value, onChange }: BodyEditorArgs) {
     },
     insertShopValue: (ref: ShopValueRef) => {
       setDialog(null);
-      editor
-        .chain()
-        .focus()
-        .insertContent({ type: 'shopValue', attrs: { key: ref.key, modelId: ref.modelId } })
-        .run();
+      insertNode(editor, { type: 'shopValue', attrs: { key: ref.key, modelId: ref.modelId } });
+    },
+    insertVideo: ({ videoId, title }: { videoId: string; title: string }) => {
+      setDialog(null);
+      insertNode(editor, { type: 'video', attrs: { provider: YOUTUBE_PROVIDER, videoId, title } });
+    },
+    insertMap: ({ lat, lng, zoom, label }: MapChoice) => {
+      setDialog(null);
+      insertNode(editor, { type: 'map', attrs: { lat, lng, zoom, label } });
+    },
+    insertChatButtons: () => {
+      insertNode(editor, { type: 'chatButtons' });
     },
     insertImage: (photo: Photo) => {
       setDialog(null);
       altFocus.request();
-      editor
-        .chain()
-        .focus()
-        .insertContent({ type: 'image', attrs: { photoId: photo.id, alt: '', caption: '' } })
-        .run();
+      insertNode(editor, { type: 'image', attrs: { photoId: photo.id, alt: '', caption: '' } });
     },
     altFocus,
   };

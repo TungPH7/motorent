@@ -10,9 +10,12 @@ import {
   Link as LinkIcon,
   List,
   ListOrdered,
+  MapPin,
+  MessageCircle,
   Pilcrow,
   Redo2,
   Undo2,
+  Video,
   type LucideIcon,
 } from 'lucide-react';
 import { useId, type MouseEvent } from 'react';
@@ -27,6 +30,9 @@ export interface EditorToolbarProps {
   canAddImage: boolean;
   onLink: () => void;
   onImage: () => void;
+  onVideo: () => void;
+  onMap: () => void;
+  onChatButtons: () => void;
   onShopValue: () => void;
 }
 
@@ -76,6 +82,9 @@ export function EditorToolbar({
   canAddImage,
   onLink,
   onImage,
+  onVideo,
+  onMap,
+  onChatButtons,
   onShopValue,
 }: EditorToolbarProps) {
   const t = useTranslations('content.editor.toolbar');
@@ -152,6 +161,9 @@ export function EditorToolbar({
           describedBy={canAddImage ? undefined : hintId}
           onClick={onImage}
         />
+        <ToolButton label={t('video')} icon={Video} onClick={onVideo} />
+        <ToolButton label={t('map')} icon={MapPin} onClick={onMap} />
+        <ToolButton label={t('chatButtons')} icon={MessageCircle} onClick={onChatButtons} />
         <ToolButton label={t('shopValue')} icon={BadgeDollarSign} onClick={onShopValue} />
         <ToolButton
           label={t('undo')}

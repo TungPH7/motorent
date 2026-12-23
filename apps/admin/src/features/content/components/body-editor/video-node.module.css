@@ -1,0 +1,59 @@
+.video {
+  display: grid;
+  gap: var(--space-8);
+  padding: var(--space-8);
+  border: var(--size-hairline) solid var(--color-line);
+  border-radius: var(--radius-stage);
+  background: var(--color-well);
+  /* The text around it is pre-wrap; the boxes are not text. */
+  white-space: normal;
+}
+
+.field {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.label {
+  color: var(--color-muted);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-semibold);
+}
+
+.input {
+  min-height: var(--size-control-sm);
+  width: 100%;
+  padding: 0 var(--space-10);
+  border: var(--size-hairline) solid var(--color-line-strong);
+  border-radius: var(--radius-tip);
+  background: var(--color-surface-2);
+  color: inherit;
+  /* 16px stops iOS from zooming into the field. */
+  font-size: max(16px, var(--font-size-base));
+}
+
+.input:focus-visible {
+  border-color: var(--accent-line);
+  outline: var(--size-focus-ring) solid var(--accent-line);
+  outline-offset: 0;
+}
+
+.id {
+  margin: 0;
+  color: var(--color-muted);
+  font-family: var(--font-mono, monospace);
+  font-size: var(--font-size-sm);
+  overflow-wrap: anywhere;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-12);
+}
+
+.open {
+  color: var(--accent-line);
+  font-size: var(--font-size-sm);
+}

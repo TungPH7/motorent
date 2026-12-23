@@ -24,10 +24,17 @@
     "invalid": "This preview link has expired or is not valid. Open the preview again from the admin site.",
     "unavailable": "The preview could not be opened. Please try again."
   },
+  "map": {
+    "open": "Open in Google Maps",
+    "attribution": "© OpenStreetMap contributors"
+  },
   "guides": {
     "title": "Travel guides",
     "description": "Tips for getting around Da Nang by motorbike, from the people who rent them.",
     "updatedOn": "Updated {date}",
+    "video": {
+      "play": "Play the video: {title}"
+    },
     "distanceKm": "{km, number} km",
     "dayRange": "{from}–{to}",
     "hoursGroup": "{days} {hours}",
@@ -45,6 +52,7 @@
   },
   "chat": {
     "dockLabel": "Contact us",
+    "articleLabel": "Chat with the shop",
     "more": "More ways to contact us",
     "close": "Close",
     "call": "Call us",
@@ -80,7 +88,11 @@
     "fromPrice": "Bikes from {price} a day",
     "deliveryFree": "Free delivery within {km, number} km",
     "pricesHeading": "Prices and delivery",
-    "seePrices": "All prices and delivery"
+    "seePrices": "All prices and delivery",
+    "ratingHeading": "Rated on Google",
+    "ratingValue": "{stars} out of 5",
+    "ratingCount": "{count, plural, one {{label} review} other {{label} reviews}}",
+    "ratingLink": "Read the reviews on Google"
   },
   "notFound": {
     "title": "Page not found",
@@ -162,7 +174,8 @@
     "deliveryAlwaysFree": "Delivery to your hotel is free.",
     "deliveryPaid": "Delivery costs {perKm} per km, rounded to the nearest km.",
     "lateHeading": "Returning late",
-    "late": "Less than an hour late is free. After that, each started hour costs the bike’s hourly price, and a late day never costs more than one day of your plan."
+    "late": "Less than an hour late is free. After that, each started hour costs the bike’s hourly price, and a late day never costs more than one day of your plan.",
+    "deliveryMap": "The circle marks {freeKm, number} km around the shop as the crow flies. The delivery fee follows the distance by road."
   },
   "privacy": {
     "title": "Privacy",

@@ -37,6 +37,10 @@
     /* A guide's callouts: the bar and its label, 4.5:1 on the grey surface. */
     --color-callout-info: #1d4ed8;
     --color-callout-warning: #b45309;
+    /* A map's pin and distance circle, over the pale tiles. */
+    --color-map-pin: var(--color-brand);
+    --color-map-range: var(--color-brand);
+    --color-map-range-fill: rgba(225, 29, 46, 0.16);
 
     /* Type: Google Sans Flex for Latin and Vietnamese; Korean, Japanese and Chinese use the device's
        fonts (base.css). The Vietnamese face comes first: it covers only Vietnamese letters, so the
@@ -94,6 +98,15 @@
     --ratio-photo: 4 / 3;
     /* A guide's photo of unknown size. */
     --ratio-article-photo: 3 / 2;
+    /* A video box in a guide. */
+    --ratio-video: 16 / 9;
+    /* A map in a guide or on a page: the drawing's ratio, and the width of its pin's and circle's lines. */
+    --ratio-map: 640 / 400;
+    --stroke-map: 2;
+    /* The five stars of the Google rating. */
+    --size-star: 1.5rem;
+    --size-play: 4.5rem;
+    --play-hover-scale: 1.08;
     --size-hit: 2.75rem;
     --size-icon: 1.25rem;
     --size-logo: 2.25rem;

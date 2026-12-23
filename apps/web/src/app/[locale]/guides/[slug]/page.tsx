@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { getSite } from '~/lib/api/site-data';
 import { getTranslations } from 'next-intl/server';
 import { notFound, permanentRedirect } from 'next/navigation';
 import { JsonLd } from '~/components/seo/json-ld';
@@ -48,6 +49,7 @@ export default async function Page({ params }: { params: Params }) {
   if (!guide) notFound();
   if ('redirectTo' in guide) permanentRedirect(`/${locale}${guide.redirectTo}`);
   const { article } = guide;
+  const site = await getSite();
   const t = await getTranslations({ locale, namespace: 'guides' });
   const siteUrl = serverEnv().SITE_URL;
   const path = ROUTES.guide(article.slug);
@@ -58,7 +60,12 @@ export default async function Page({ params }: { params: Params }) {
   return (
     <>
       {article.preview ? <PreviewBanner path={`/${locale}${path}`} /> : <JsonLd data={trail} />}
-      <GuidePage article={article} photos={articlePhotos(article.photos)} locale={locale} />
+      <GuidePage
+        article={article}
+        photos={articlePhotos(article.photos)}
+        locale={locale}
+        chatSite={site}
+      />
       <SiteChatDock locale={locale} />
     </>
   );

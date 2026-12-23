@@ -19,6 +19,9 @@ export const CHAT_ORDER: readonly ChatApp[] = [
 /** The most chat apps shown without opening the list (§6.6.4). */
 export const MAIN_APPS = 2;
 
+/** What the chat buttons need of the shop. */
+export type ChatSite = Pick<PublicSite, 'chatChannels' | 'secondApps' | 'phone' | 'wechatQrUrl'>;
+
 /** One app's button; `href` is null for WeChat, which opens its QR sheet instead. */
 export interface ChatButton {
   app: ChatApp;
@@ -40,11 +43,7 @@ export interface ChatButtons {
  * up front; when one is switched off, the next app switched on takes its place. Every link
  * carries the ready message where the app takes one.
  */
-export function chatButtons(
-  locale: SiteLocale,
-  site: Pick<PublicSite, 'chatChannels' | 'secondApps' | 'phone' | 'wechatQrUrl'>,
-  prefill: string,
-): ChatButtons {
+export function chatButtons(locale: SiteLocale, site: ChatSite, prefill: string): ChatButtons {
   const preferred: ChatApp[] = ['WHATSAPP', site.secondApps[locale]];
   const on = [...site.chatChannels].sort(
     (a, b) => CHAT_ORDER.indexOf(a.app) - CHAT_ORDER.indexOf(b.app),

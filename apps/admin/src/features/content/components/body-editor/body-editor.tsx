@@ -9,7 +9,9 @@ import { AltFocusContext, ArticleIdContext } from './body-editor-context';
 import styles from './body-editor.module.css';
 import { EditorToolbar } from './editor-toolbar';
 import { LinkDialog } from './link-dialog';
+import { MapDialog } from './map-dialog';
 import { useBodyEditor } from './use-body-editor';
+import { VideoDialog } from './video-dialog';
 
 export interface BodyEditorProps {
   value: ArticleBody;
@@ -36,6 +38,9 @@ export function BodyEditor({ value, onChange, articleId, locale }: BodyEditorPro
             canAddImage={articleId !== null}
             onLink={() => body.open('link')}
             onImage={() => body.open('photos')}
+            onVideo={() => body.open('video')}
+            onMap={() => body.open('map')}
+            onChatButtons={body.insertChatButtons}
             onShopValue={() => body.open('shopValue')}
           />
           <EditorContent editor={body.editor} className={styles.content} lang={locale} />
@@ -51,6 +56,12 @@ export function BodyEditor({ value, onChange, articleId, locale }: BodyEditorPro
             onRemove={body.removeLink}
             onClose={body.close}
           />
+          <VideoDialog
+            open={body.dialog === 'video'}
+            onApply={body.insertVideo}
+            onClose={body.close}
+          />
+          <MapDialog open={body.dialog === 'map'} onApply={body.insertMap} onClose={body.close} />
           <ShopValueDialog
             open={body.dialog === 'shopValue'}
             onPick={body.insertShopValue}

@@ -2,6 +2,8 @@ import { z } from 'zod';
 import {
   articleBodySchema,
   bodyHasBlankAlt,
+  bodyHasBlankMapLabel,
+  bodyHasBlankVideoTitle,
   bodyHasContent,
   bodyHasQuestion,
   type ArticleBody,
@@ -168,6 +170,10 @@ export type PreviewResponse = z.infer<typeof previewResponseSchema>;
 export const PUBLISH_PROBLEM_CODES = {
   REQUIRED: 'REQUIRED',
   ALT_REQUIRED: 'ALT_REQUIRED',
+  /** A video of the body has no title. */
+  VIDEO_TITLE_REQUIRED: 'VIDEO_TITLE_REQUIRED',
+  /** A map of the body has no label. */
+  MAP_LABEL_REQUIRED: 'MAP_LABEL_REQUIRED',
   PHOTO_MISSING: 'PHOTO_MISSING',
   SHOP_VALUE_MISSING: 'SHOP_VALUE_MISSING',
   /** The stored body no longer matches the body schema. */
@@ -182,6 +188,8 @@ export type PublishProblem = {
   code:
     | typeof PUBLISH_PROBLEM_CODES.REQUIRED
     | typeof PUBLISH_PROBLEM_CODES.ALT_REQUIRED
+    | typeof PUBLISH_PROBLEM_CODES.VIDEO_TITLE_REQUIRED
+    | typeof PUBLISH_PROBLEM_CODES.MAP_LABEL_REQUIRED
     | typeof PUBLISH_PROBLEM_CODES.QUESTION_REQUIRED;
 };
 
@@ -206,6 +214,10 @@ export function publishProblems(
     problems.push({ field: 'body', code: PUBLISH_PROBLEM_CODES.REQUIRED });
   if (bodyHasBlankAlt(draft.body))
     problems.push({ field: 'body', code: PUBLISH_PROBLEM_CODES.ALT_REQUIRED });
+  if (bodyHasBlankVideoTitle(draft.body))
+    problems.push({ field: 'body', code: PUBLISH_PROBLEM_CODES.VIDEO_TITLE_REQUIRED });
+  if (bodyHasBlankMapLabel(draft.body))
+    problems.push({ field: 'body', code: PUBLISH_PROBLEM_CODES.MAP_LABEL_REQUIRED });
   if (target.kind === 'PAGE' && target.page === FAQ_PAGE && !bodyHasQuestion(draft.body))
     problems.push({ field: 'body', code: PUBLISH_PROBLEM_CODES.QUESTION_REQUIRED });
   return problems;

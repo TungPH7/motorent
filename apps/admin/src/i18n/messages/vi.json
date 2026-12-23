@@ -161,6 +161,9 @@
         "orderedList": "Danh sách số",
         "callout": "Ô lưu ý",
         "image": "Ảnh",
+        "video": "Video",
+        "map": "Bản đồ",
+        "chatButtons": "Nút chat",
         "shopValue": "Con số",
         "undo": "Hoàn tác",
         "redo": "Làm lại",
@@ -184,6 +187,33 @@
         "failed": "Chưa tải được ảnh.",
         "remove": "Bỏ ảnh khỏi bài",
         "unnamed": "Ảnh của bài"
+      },
+      "video": {
+        "link": "Link YouTube",
+        "title": "Tiêu đề video",
+        "badLink": "Không đọc được link này. Dán link của một video YouTube.",
+        "open": "Mở trên YouTube",
+        "remove": "Bỏ video",
+        "insert": "Chèn video"
+      },
+      "map": {
+        "point": "Tọa độ hoặc link Google Maps",
+        "pointHint": "Trên Google Maps, bấm chuột phải vào địa điểm, bấm dòng số đầu tiên để chép, rồi dán vào đây.",
+        "label": "Tên địa điểm",
+        "zoom": "Mức phóng to",
+        "zooms": {
+          "CITY": "Thành phố",
+          "AREA": "Khu vực",
+          "STREET": "Đường phố"
+        },
+        "badPoint": "Không đọc được tọa độ. Dán hai số kiểu 16.0544, 108.2022.",
+        "open": "Xem trên OpenStreetMap",
+        "remove": "Bỏ bản đồ",
+        "insert": "Chèn bản đồ"
+      },
+      "chatButtons": {
+        "summary": "Nút chat: WhatsApp và app của ngôn ngữ này",
+        "remove": "Bỏ nút chat"
       },
       "photos": {
         "title": "Ảnh của bài",
@@ -279,6 +309,8 @@
       "body": {
         "REQUIRED": "Cần nội dung",
         "ALT_REQUIRED": "Có ảnh chưa có mô tả (alt)",
+        "VIDEO_TITLE_REQUIRED": "Video còn thiếu tiêu đề.",
+        "MAP_LABEL_REQUIRED": "Bản đồ còn thiếu tên địa điểm.",
         "PHOTO_MISSING": "Có ảnh đã bị ẩn hoặc không còn",
         "SHOP_VALUE_MISSING": "Có con số của dòng xe đã ngừng hoặc chưa cài giờ mở cửa",
         "INVALID": "Nội dung có khối không hợp lệ",
@@ -399,6 +431,8 @@
     "articleBodyTooLong": "Bài dài quá giới hạn. Phần vừa gõ chưa lấy vào bài, hãy rút bớt.",
     "articleLink": "Link phải bắt đầu bằng https://, http://, mailto:, tel: hoặc /.",
     "timeOfDay": "Giờ chưa đúng, ví dụ 08:00.",
+    "mapPointFormat": "Chưa đọc được vị trí. Dán hai số từ Google Maps, ví dụ 16.0544, 108.2022.",
+    "ratingStep": "Điểm có tối đa một chữ số sau dấu phẩy, từ 1 đến 5.",
     "weekdayOrder": "Thứ tự các ngày trong tuần không đúng.",
     "closesBeforeOpens": "Giờ đóng cửa phải sau giờ mở cửa.",
     "electricNeedsWatts": "Xe điện cần công suất (W).",
@@ -465,6 +499,8 @@
     "shortNameHint": "Dùng ở chỗ hẹp, như thanh tiêu đề trên điện thoại.",
     "phone": "Số điện thoại",
     "address": "Địa chỉ",
+    "mapPoint": "Vị trí trên bản đồ",
+    "mapPointHint": "Trên Google Maps, bấm chuột phải vào tiệm, bấm dòng số đầu tiên để chép, rồi dán vào đây. Để trống nếu chưa muốn hiện bản đồ.",
     "email": "Email",
     "hoursCard": "Giờ mở cửa",
     "open": "Mở cửa",
@@ -535,6 +571,9 @@
     "reviewCard": "Đánh giá Google",
     "reviewUrl": "Link đánh giá Google",
     "reviewHint": "Link https của trang viết đánh giá trên Google Maps. Có link này, hợp đồng đã trả xe có nút xin khách đánh giá qua WhatsApp.",
+    "googleStars": "Điểm trên Google",
+    "googleStarsHint": "Số sao hiện trên Google Maps, ví dụ 4,8. Để trống cả hai ô nếu chưa muốn hiện điểm.",
+    "googleReviewCount": "Số lượt đánh giá",
     "saved": "Đã lưu kênh chat."
   },
   "fees": {
