@@ -1,5 +1,6 @@
 import { linkHrefSchema } from '@motorent/contracts/article-body';
-import { useState, type KeyboardEvent } from 'react';
+import { useState } from 'react';
+import { applyOnEnter } from './prevent-enter-submit';
 
 /** The address typed for a link, checked with the rule the api applies. */
 export function useLinkDialog(initialHref: string, onApply: (href: string) => void) {
@@ -24,10 +25,6 @@ export function useLinkDialog(initialHref: string, onApply: (href: string) => vo
     },
     apply,
     /** Enter applies the link; it must not save the article's draft (the form around the editor). */
-    onKeyDown: (event: KeyboardEvent<HTMLInputElement>) => {
-      if (event.key !== 'Enter') return;
-      event.preventDefault();
-      apply();
-    },
+    onKeyDown: applyOnEnter(apply),
   };
 }

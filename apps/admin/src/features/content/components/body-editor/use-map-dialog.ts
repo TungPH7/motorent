@@ -1,5 +1,6 @@
 import { MAP_ZOOM_CHOICES, type MapZoomChoice } from '@motorent/contracts/geo';
-import { useState, type KeyboardEvent } from 'react';
+import { useState } from 'react';
+import { applyOnEnter } from './prevent-enter-submit';
 import { parseCoordinates } from '~/lib/geo/parse-coordinates';
 
 export interface MapChoice {
@@ -44,10 +45,6 @@ export function useMapDialog(onApply: (map: MapChoice) => void) {
     changeZoom: setZoom,
     apply,
     /** Enter inserts the map; it must not save the article's draft (the form around the editor). */
-    onKeyDown: (event: KeyboardEvent<HTMLInputElement>) => {
-      if (event.key !== 'Enter') return;
-      event.preventDefault();
-      apply();
-    },
+    onKeyDown: applyOnEnter(apply),
   };
 }

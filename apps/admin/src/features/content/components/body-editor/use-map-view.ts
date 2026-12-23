@@ -1,6 +1,6 @@
 import { MAP_ZOOM_CHOICES, type MapZoomChoice } from '@motorent/contracts/geo';
-import type { KeyboardEvent } from 'react';
 import { useSyncedText } from './use-synced-text';
+import { preventEnterSubmit } from './prevent-enter-submit';
 
 /** Decimals shown for a coordinate: about a metre. */
 const COORDINATE_DECIMALS = 5;
@@ -27,9 +27,6 @@ export function useMapView({ lat, lng, zoom, label, update }: MapViewArgs) {
     point: `${lat.toFixed(COORDINATE_DECIMALS)}, ${lng.toFixed(COORDINATE_DECIMALS)}`,
     zoomChoice: zoomChoiceOf(zoom),
     openUrl: `${OSM_VIEW_URL}?mlat=${lat}&mlon=${lng}#map=${zoom}/${lat}/${lng}`,
-    /** Enter in the box must not save the draft: the editor sits inside the article's form. */
-    keepFormFromSubmitting: (event: KeyboardEvent<HTMLInputElement>) => {
-      if (event.key === 'Enter') event.preventDefault();
-    },
+    keepFormFromSubmitting: preventEnterSubmit,
   };
 }

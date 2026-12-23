@@ -708,8 +708,13 @@ describe('BodyEditor', () => {
       expect(
         await within(dialog).findByText(translateVi('content.editor.map.badPoint')),
       ).toBeInTheDocument();
+      expect(screen.getByRole('dialog')).toBeInTheDocument();
       await leave(user);
-      expect(onChange.mock.calls.length === 0 || mapBlocks(onChange).length === 0).toBe(true);
+      expect(
+        onChange.mock.calls.flatMap(([body]) =>
+          articleBodySchema.parse(body).content.filter((block) => block.type === 'map'),
+        ),
+      ).toEqual([]);
     });
 
     it('edits the label of a map in place and keeps an odd zoom', async () => {

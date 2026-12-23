@@ -1,5 +1,5 @@
-import type { KeyboardEvent } from 'react';
 import { useSyncedText } from './use-synced-text';
+import { preventEnterSubmit } from './prevent-enter-submit';
 
 export interface VideoViewArgs {
   title: string;
@@ -10,9 +10,6 @@ export interface VideoViewArgs {
 export function useVideoView({ title, update }: VideoViewArgs) {
   return {
     title: useSyncedText(title, (text) => update({ title: text })),
-    /** Enter in the box must not save the draft: the editor sits inside the article's form. */
-    keepFormFromSubmitting: (event: KeyboardEvent<HTMLInputElement>) => {
-      if (event.key === 'Enter') event.preventDefault();
-    },
+    keepFormFromSubmitting: preventEnterSubmit,
   };
 }

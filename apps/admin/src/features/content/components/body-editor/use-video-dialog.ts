@@ -1,4 +1,5 @@
-import { useState, type KeyboardEvent } from 'react';
+import { useState } from 'react';
+import { applyOnEnter } from './prevent-enter-submit';
 import { parseYouTubeId } from '../../model/youtube-id';
 
 export interface VideoChoice {
@@ -32,10 +33,6 @@ export function useVideoDialog(onApply: (video: VideoChoice) => void) {
     changeTitle: setTitle,
     apply,
     /** Enter inserts the video; it must not save the article's draft (the form around the editor). */
-    onKeyDown: (event: KeyboardEvent<HTMLInputElement>) => {
-      if (event.key !== 'Enter') return;
-      event.preventDefault();
-      apply();
-    },
+    onKeyDown: applyOnEnter(apply),
   };
 }
