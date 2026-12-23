@@ -2,6 +2,7 @@ import type { PublicBikeModel, PublicSite } from '@motorent/contracts/public-sit
 import { METERS_PER_KM } from '@motorent/contracts/delivery-fee';
 import Image from 'next/image';
 import { useTranslations } from 'next-intl';
+import { ThemeDecor } from '~/components/theme-decor/theme-decor';
 import { ModelGrid } from '~/components/bikes/model-grid/model-grid';
 import type { Locale } from '~/config/i18n';
 import { ROUTES } from '~/config/routes';
@@ -42,7 +43,8 @@ export function HomePage({ site, models, locale, now }: HomePageProps) {
   return (
     <main id="main" className={page.main}>
       <section className={`${page.container} ${styles.hero}`}>
-        <div>
+        <ThemeDecor theme={site.activeTheme} />
+        <div className={styles.copy}>
           {site.activeTheme && <p className={styles.greeting}>{tGreeting(site.activeTheme)}</p>}
           <h1 className={page.title}>{t('title')}</h1>
           <p className={page.lead}>{t('lead')}</p>

@@ -82,6 +82,31 @@ describe('HomePage', () => {
     expect(screen.queryByRole('heading', { name: 'Rated on Google' })).not.toBeInTheDocument();
   });
 
+  describe('the holiday decoration', () => {
+    it('sits in the hero behind the text on a theme day', () => {
+      const { container } = renderWithIntl(
+        <HomePage
+          site={siteFixture({ activeTheme: 'CHRISTMAS' })}
+          models={[]}
+          locale="en"
+          now={NOW}
+        />,
+      );
+      const layer = container.querySelector('[aria-hidden="true"] svg')?.parentElement;
+      expect(layer).not.toBeNull();
+      const hero = layer?.parentElement;
+      expect(hero?.tagName).toBe('SECTION');
+      expect(hero).toContainElement(screen.getByRole('heading', { level: 1 }));
+    });
+
+    it('is not there without a theme', () => {
+      const { container } = renderWithIntl(
+        <HomePage site={siteFixture({ activeTheme: null })} models={[]} locale="en" now={NOW} />,
+      );
+      expect(container.querySelector('[aria-hidden="true"] svg')).toBeNull();
+    });
+  });
+
   describe('the holiday greeting', () => {
     it('sits above the title, in the language of the page', () => {
       renderWithIntl(

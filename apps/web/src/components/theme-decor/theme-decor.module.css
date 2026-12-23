@@ -1,0 +1,231 @@
+/* The drawings behind the home page title on a holiday (mockup 05). The layer fills the hero, sits
+   under its text, never takes a click, and cuts off whatever leaves it, so the page never grows
+   sideways. Only transform and opacity move. */
+.decor {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+  container-type: size;
+}
+
+.sky {
+  background: radial-gradient(ellipse 90% 45% at 80% 0%, var(--decor-sky) 0%, transparent 70%);
+}
+
+.art {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-end: 0;
+  opacity: var(--decor-opacity);
+}
+
+.mai {
+  inline-size: var(--size-decor-mai);
+}
+
+.fireworks {
+  inline-size: var(--size-decor-fireworks);
+}
+
+.moon {
+  inline-size: var(--size-decor-moon);
+}
+
+.branch {
+  fill: none;
+  stroke: var(--decor-mai-branch);
+  stroke-linecap: round;
+}
+
+.maiPetal {
+  fill: var(--decor-mai-petal);
+}
+
+.maiCore {
+  fill: var(--decor-mai-core);
+}
+
+.burst {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: burst var(--duration-decor-burst) ease-out infinite;
+}
+
+.burst:nth-child(2) {
+  animation-delay: var(--decor-burst-step);
+}
+
+.burst:nth-child(3) {
+  animation-delay: calc(var(--decor-burst-step) * 2);
+}
+
+.red {
+  color: var(--decor-burst-red);
+}
+
+.gold {
+  color: var(--decor-burst-gold);
+}
+
+.indigo {
+  color: var(--decor-burst-indigo);
+}
+
+.moonDisc {
+  fill: var(--decor-moon);
+  filter: drop-shadow(0 0 var(--space-8) var(--decor-moon-glow));
+}
+
+.moonCrater {
+  fill: var(--decor-moon-crater);
+  opacity: 0.7;
+}
+
+.swing {
+  transform-box: fill-box;
+  transform-origin: top center;
+  animation: swing var(--duration-decor-swing) ease-in-out infinite alternate;
+}
+
+.lanternString {
+  stroke: var(--decor-lantern-string);
+}
+
+.lanternStar {
+  fill: var(--decor-lantern);
+  stroke: var(--decor-lantern-trim);
+}
+
+.lanternTrim {
+  stroke: var(--decor-lantern-trim);
+}
+
+.lanternTassel {
+  fill: var(--decor-lantern-trim);
+}
+
+/* Falling petals and snow: the whole hero is their sky. */
+.fall {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  opacity: var(--decor-opacity);
+}
+
+.particle {
+  transform-box: fill-box;
+  transform-origin: center;
+  opacity: 0;
+  animation: fall var(--duration-decor-fall) linear infinite;
+}
+
+.particle:nth-child(3n + 1) {
+  animation-duration: var(--duration-decor-fall);
+}
+
+.particle:nth-child(3n + 2) {
+  animation-duration: calc(var(--duration-decor-fall) * 0.75);
+}
+
+.particle:nth-child(3n) {
+  animation-duration: calc(var(--duration-decor-fall) * 1.25);
+}
+
+.particle:nth-child(4n + 1) {
+  animation-delay: calc(var(--duration-decor-fall) * -0.1);
+}
+
+.particle:nth-child(4n + 2) {
+  animation-delay: calc(var(--duration-decor-fall) * -0.35);
+}
+
+.particle:nth-child(4n + 3) {
+  animation-delay: calc(var(--duration-decor-fall) * -0.6);
+}
+
+.particle:nth-child(4n) {
+  animation-delay: calc(var(--duration-decor-fall) * -0.85);
+}
+
+.petal {
+  fill: var(--decor-mai-petal);
+}
+
+.flake {
+  fill: var(--decor-snow);
+}
+
+@keyframes fall {
+  from {
+    opacity: 0;
+    transform: translate(0, 0) rotate(0deg);
+  }
+
+  10% {
+    opacity: 1;
+  }
+
+  90% {
+    opacity: 1;
+  }
+
+  to {
+    opacity: 0;
+    transform: translate(var(--decor-fall-drift), calc(100cqh + var(--decor-fall-exit)))
+      rotate(var(--decor-fall-turn));
+  }
+}
+
+@keyframes burst {
+  0% {
+    opacity: 0;
+    transform: scale(0.2);
+  }
+
+  15% {
+    opacity: 1;
+  }
+
+  70% {
+    opacity: 0.9;
+    transform: scale(1);
+  }
+
+  100% {
+    opacity: 0;
+    transform: scale(1.08);
+  }
+}
+
+@keyframes swing {
+  from {
+    transform: rotate(calc(var(--decor-swing-angle) * -1));
+  }
+
+  to {
+    transform: rotate(var(--decor-swing-angle));
+  }
+}
+
+/* Beside the photo the drawings stand at the end of the text column, not under the photo. */
+@media (min-width: 64rem) {
+  .art {
+    inset-inline-end: 50%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .particle,
+  .burst,
+  .swing {
+    animation: none;
+  }
+
+  /* A frozen row of pieces at the top would look like dirt, so they go; the drawings stay. */
+  .fall {
+    display: none;
+  }
+}

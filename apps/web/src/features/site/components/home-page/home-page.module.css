@@ -1,7 +1,15 @@
 .hero {
+  position: relative;
+  isolation: isolate;
   display: grid;
   align-items: center;
   gap: var(--space-32);
+}
+
+/* The text sits above the holiday drawings (ThemeDecor, z-index 0). */
+.copy {
+  position: relative;
+  z-index: 1;
 }
 
 .greeting {
@@ -20,6 +28,7 @@
 
 .heroFrame {
   position: relative;
+  z-index: 1;
   aspect-ratio: var(--ratio-photo);
   overflow: hidden;
   border-radius: var(--radius-md);

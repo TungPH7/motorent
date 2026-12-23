@@ -146,6 +146,35 @@
     --chat-more-turn: 45deg;
     --skip-hidden-shift: -200%;
 
+    /* Holiday decorations (mockup 05): opacity keeps the muted text over them at 4.5:1 or more; the
+       lower dark value does the same on the near-black page. */
+    --decor-opacity: 0.3;
+    --decor-mai-branch: #7c4a1e;
+    --decor-mai-petal: #f5c542;
+    --decor-mai-core: #c2410c;
+    --decor-burst-red: #e11d2e;
+    --decor-burst-gold: #f5c542;
+    --decor-burst-indigo: #6366f1;
+    --decor-sky: #eef0ff;
+    --decor-moon: #fde68a;
+    --decor-moon-crater: #f6d365;
+    --decor-moon-glow: transparent;
+    --decor-lantern: #e11d2e;
+    --decor-lantern-trim: #f5c542;
+    --decor-lantern-string: #888888;
+    --decor-snow: #c7d2e0;
+    --size-decor-mai: 8.125rem;
+    --size-decor-fireworks: 9.375rem;
+    --size-decor-moon: 6.875rem;
+    --decor-fall-drift: 1.5rem;
+    --decor-fall-turn: 300deg;
+    --decor-fall-exit: 1rem;
+    --decor-swing-angle: 6deg;
+    --duration-decor-fall: 9s;
+    --duration-decor-burst: 2.6s;
+    --duration-decor-swing: 3.2s;
+    --decor-burst-step: 0.9s;
+
     /* Layers. */
     --z-header: 10;
     --z-dock: 20;
@@ -167,6 +196,10 @@
     --color-status-busy: #fb923c;
     --color-callout-info: #93c5fd;
     --color-callout-warning: #fbbf24;
+    --decor-opacity: 0.2;
+    --decor-sky: #1b2250;
+    --decor-moon-glow: rgba(253, 230, 138, 0.55);
+    --decor-snow: #ffffff;
   }
 
   /* Holiday themes (mockup 05): the accent and its tint. They come after the dark block so that a
