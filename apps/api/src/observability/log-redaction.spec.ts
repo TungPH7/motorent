@@ -64,6 +64,37 @@ describe('preview token in the request url', () => {
     );
   });
 
+  it('reads only the path: a query that names the segment changes nothing', () => {
+    expect(redactRequestUrl('/api/v1/public/articles?ref=article-previews')).toBe(
+      '/api/v1/public/articles?ref=article-previews',
+    );
+  });
+
+  it.each([
+    [
+      'an encoded letter',
+      `/api/v1/public/%61rticle-previews/${TOKEN}`,
+      `/api/v1/public/article-previews/${REDACTED_SEGMENT}`,
+    ],
+    [
+      'an encoded letter and a query naming the segment',
+      `/api/v1/public/%61rticle-previews/${TOKEN}?q=article-previews`,
+      `/api/v1/public/article-previews/${REDACTED_SEGMENT}?q=article-previews`,
+    ],
+    [
+      'a doubly encoded letter',
+      `/api/v1/public/%2561rticle-previews/${TOKEN}`,
+      `/api/v1/public/article-previews/${REDACTED_SEGMENT}`,
+    ],
+    [
+      'a malformed escape before the segment',
+      `/api/v1/%E0%A4%A/article-previews/${TOKEN}`,
+      `/api/v1/%E0%A4%A/article-previews/${REDACTED_SEGMENT}`,
+    ],
+  ])('replaces the token when the segment is spelled with %s', (_name, url, expected) => {
+    expect(redactRequestUrl(url)).toBe(expected);
+  });
+
   it('keeps the token out of the logged request', async () => {
     const logged = await logOneRequest(`/api/v1/public/article-previews/${TOKEN}`);
     expect(logged).toContain('"statusCode":200');
@@ -139,6 +170,11 @@ describe('request logs through a Nest app (as nestjs-pino mounts pino-http)', ()
     ['an encoded hyphen', `/api/v1/public/article%2Dpreviews/${TOKEN}`],
     ['a doubled slash', `/api/v1/public/article-previews//${TOKEN}`],
     ['a dot segment', `/api/v1/public/./article-previews/${TOKEN}`],
+    [
+      'an encoded letter and a query naming the segment',
+      `/api/v1/public/%61rticle-previews/${TOKEN}?q=article-previews`,
+    ],
+    ['a doubly encoded letter', `/api/v1/public/%2561rticle-previews/${TOKEN}`],
   ])(
     'keeps the token out of the log for a target Express does not route (%s)',
     async (_n, path) => {
@@ -160,5 +196,14 @@ describe('request logs through a Nest app (as nestjs-pino mounts pino-http)', ()
     expect(entry.req.remotePort).toEqual(expect.any(Number));
     expect(entry.req.query).toEqual({ kind: 'GUIDE' });
     expect(entry.req.params).toBeDefined();
+  });
+
+  it('logs a normal request whose query names the preview segment as it came', async () => {
+    await request(server()).get('/api/v1/public/articles?ref=article-previews');
+    const entry = JSON.parse(lines[lines.length - 1] ?? '{}') as {
+      req: Record<string, unknown>;
+    };
+    expect(entry.req.url).toBe('/api/v1/public/articles?ref=article-previews');
+    expect(entry.req.params).not.toEqual({ redacted: true });
   });
 });
