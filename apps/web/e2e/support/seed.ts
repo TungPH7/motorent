@@ -214,6 +214,7 @@ export const SEED_GUIDE = {
     alt: 'A red test photo',
     caption: 'A caption in English',
     intro: 'A day with the e2e Evo costs ',
+    mapLabel: 'The e2e meeting point',
   },
   vi: {
     title: 'e2e cẩm nang',
@@ -222,7 +223,21 @@ export const SEED_GUIDE = {
     alt: 'Ảnh đỏ để thử',
     caption: 'Chú thích tiếng Việt',
     intro: 'Một ngày thuê e2e Evo giá ',
+    mapLabel: 'Điểm hẹn e2e',
   },
+} as const;
+
+/** Where the seed guide's map block points: a made-up spot by the Han river. */
+const SEED_GUIDE_MAP = { lat: 16.0611, lng: 108.2277, zoom: 14 } as const;
+
+/** The English-only guide with a video, for the tests of the player. */
+export const SEED_MEDIA_GUIDE = {
+  title: 'e2e media guide',
+  slug: 'e2e-media',
+  description: 'A made-up guide with a video.',
+  intro: 'Watch the ride before you book.',
+  videoId: 'dQw4w9WgXcQ',
+  videoTitle: 'The e2e ride',
 } as const;
 
 type GuideLocale = 'en' | 'vi';
@@ -242,6 +257,9 @@ function guideBody(locale: GuideLocale, photoId: string, modelId: string): Artic
         ],
       },
       { type: 'image', attrs: { photoId, alt: text.alt, caption: text.caption } },
+      // Last, after the text the other tests read: the map and the chat buttons Lighthouse audits.
+      { type: 'map', attrs: { ...SEED_GUIDE_MAP, label: text.mapLabel } },
+      { type: 'chatButtons' },
     ],
   });
 }
@@ -362,6 +380,74 @@ export async function seedGuide(api: APIRequestContext): Promise<void> {
         `POST publish ${locale}`,
       );
     }
+  }
+}
+
+/**
+ * Makes the English-only guide with one video (draft, publish), and finishes whatever an earlier
+ * run left half done. It has no photo or price, so it needs nothing else seeded first.
+ */
+export async function seedMediaGuide(api: APIRequestContext): Promise<void> {
+  const listed = z
+    .object({ data: z.array(articleListItemSchema) })
+    .parse(await json(await api.get('/api/v1/articles?kind=GUIDE'), 'GET articles'));
+  const body = articleBodySchema.parse({
+    type: 'doc',
+    content: [
+      { type: 'paragraph', content: [{ type: 'text', text: SEED_MEDIA_GUIDE.intro }] },
+      {
+        type: 'video',
+        attrs: {
+          provider: 'youtube',
+          videoId: SEED_MEDIA_GUIDE.videoId,
+          title: SEED_MEDIA_GUIDE.videoTitle,
+        },
+      },
+    ],
+  });
+  const found = listed.data.find((item) => item.title === SEED_MEDIA_GUIDE.title);
+  let article = articleSchema.parse(
+    found
+      ? await json(await api.get(`/api/v1/articles/${found.id}`), 'GET article')
+      : await json(
+          await api.post('/api/v1/articles', {
+            data: createArticleRequestSchema.parse({
+              target: { kind: 'GUIDE' },
+              locale: 'en',
+              draft: {
+                title: SEED_MEDIA_GUIDE.title,
+                slug: SEED_MEDIA_GUIDE.slug,
+                description: SEED_MEDIA_GUIDE.description,
+                body: EMPTY_ARTICLE_BODY,
+              },
+            }),
+          }),
+          'POST article',
+        ),
+  );
+  const existing = article.translations.find((translation) => translation.locale === 'en');
+  article = articleSchema.parse(
+    await json(
+      await api.put(`/api/v1/articles/${article.id}/translations/en`, {
+        data: saveTranslationRequestSchema.parse({
+          baseRevision: existing?.revision ?? null,
+          title: SEED_MEDIA_GUIDE.title,
+          slug: SEED_MEDIA_GUIDE.slug,
+          description: SEED_MEDIA_GUIDE.description,
+          body,
+        }),
+      }),
+      'PUT article en',
+    ),
+  );
+  const saved = article.translations.find((translation) => translation.locale === 'en');
+  if (saved && saved.status !== 'PUBLISHED') {
+    await json(
+      await api.post(`/api/v1/articles/${article.id}/translations/en/publish`, {
+        data: publishRequestSchema.parse({ revision: saved.revision }),
+      }),
+      'POST publish en',
+    );
   }
 }
 

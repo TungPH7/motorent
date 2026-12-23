@@ -2,9 +2,11 @@ import { CHAT_APPS, DEFAULT_SECOND_APP, type ChatApp } from '@motorent/contracts
 import type { FullConfig } from '@playwright/test';
 import {
   SEED_GUIDE,
+  SEED_MEDIA_GUIDE,
   SEED_MODEL_DESCRIPTION_EN,
   SEED_MODELS,
   seedGuide,
+  seedMediaGuide,
   seedModels,
   seedPages,
 } from './seed';
@@ -23,12 +25,18 @@ export const TEST_PHONE = '+84 905 000 222';
 /** Free within 2 km, then 15 000 a km: the prices page's delivery rule. */
 export const TEST_DELIVERY = { freeDistanceMeters: 2_000, feePerKmVnd: 15_000 };
 
+/** Where the shop is: the delivery map on the prices page is drawn around it. */
+export const TEST_MAP_POINT = { lat: 16.0544, lng: 108.2022 };
+/** The shop's score on Google, and the page where guests read the reviews. */
+export const TEST_RATING = { stars: 4.8, reviewCount: 120 };
+export const TEST_REVIEW_URL = 'https://example.com/e2e-reviews';
+
 const POLL_MS = 3_000;
 /** The site caches the api's answers for 45 s, and serves the old answer once more while it reads. */
 const CACHE_WAIT_MS = 150_000;
 
 /**
- * Every chat app on, a shop phone and a delivery rule, so each test sees the same page; the shop's
+ * Every chat app on, a shop phone, a delivery rule, the shop's map point and Google score, so each test sees the same page; the shop's
  * own settings come back when the run ends (the admin's e2e expects its own channels), and also
  * when this setup fails half-way. The seed models and guide (seed.ts) stay.
  */
@@ -49,13 +57,19 @@ export default async function globalSetup(config: FullConfig): Promise<() => Pro
   try {
     await seedModels(api);
     await seedGuide(api);
+    await seedMediaGuide(api);
     await seedPages(api);
-    await writeShopSettings(api, { ...saved, phone: TEST_PHONE, delivery: TEST_DELIVERY });
+    await writeShopSettings(api, {
+      ...saved,
+      phone: TEST_PHONE,
+      delivery: TEST_DELIVERY,
+      mapPoint: TEST_MAP_POINT,
+    });
     await writeChatSettings(api, {
       chatChannels: CHAT_APPS.map((app) => ({ app, handle: TEST_HANDLES[app], enabled: true })),
       secondApps: DEFAULT_SECOND_APP,
-      googleRating: saved.googleRating,
-      googleReviewUrl: saved.googleReviewUrl,
+      googleRating: TEST_RATING,
+      googleReviewUrl: TEST_REVIEW_URL,
     });
 
     // Wait until the site shows them: KakaoTalk on the Korean page, the call link, the seed bikes and guide.
@@ -65,6 +79,9 @@ export default async function globalSetup(config: FullConfig): Promise<() => Pro
       const html = await (await fetch(`${baseURL}/ko`)).text();
       const bikes = await (await fetch(`${baseURL}/en/bikes`)).text();
       const guide = await fetch(`${baseURL}/en/guides/${SEED_GUIDE.en.slug}`);
+      const media = await fetch(`${baseURL}/en/guides/${SEED_MEDIA_GUIDE.slug}`);
+      const prices = await (await fetch(`${baseURL}/en/prices`)).text();
+      const home = await (await fetch(`${baseURL}/en`)).text();
       const faq = await fetch(`${baseURL}/en/faq`);
       const about = await fetch(`${baseURL}/vi/about`);
       const bike = await (await fetch(`${baseURL}/en/bikes/${SEED_MODELS.evo.slug}`)).text();
@@ -74,6 +91,9 @@ export default async function globalSetup(config: FullConfig): Promise<() => Pro
         bikes.includes(SEED_MODELS.evo.name) &&
         bikes.includes(SEED_MODELS.lead.name) &&
         guide.status === 200 &&
+        media.status === 200 &&
+        prices.includes('Open in Google Maps') &&
+        home.includes(TEST_REVIEW_URL) &&
         faq.status === 200 &&
         about.status === 200 &&
         bike.includes(SEED_MODEL_DESCRIPTION_EN)

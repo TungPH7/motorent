@@ -1,9 +1,13 @@
 import type { Page } from '@playwright/test';
 import { expect, test } from './support/csp-test';
+import { TEST_REVIEW_URL } from './support/global-setup';
+import { blockOutsideTraffic } from './support/outside-traffic';
 import { SEED_FAQ, SEED_GUIDE, SEED_MODEL_DESCRIPTION_EN, SEED_MODELS } from './support/seed';
 import { ADMIN_URL } from './support/shop-api';
 
 const { evo, lead } = SEED_MODELS;
+/** How long the page stands still before the test counts the tile requests. */
+const QUIET_MS = 1_000;
 const card = (page: Page, name: string) =>
   page.getByRole('article').filter({ has: page.getByRole('heading', { name, exact: true }) });
 
@@ -123,4 +127,40 @@ test.describe('on a 375 px phone', () => {
       ).toBe(375);
     }
   });
+});
+
+test('loads the delivery map only once the guest scrolls', async ({ page }) => {
+  const { tileRequests } = await blockOutsideTraffic(page);
+  await page.goto('/en/prices', { waitUntil: 'load' });
+  const map = page.getByRole('figure').filter({ hasText: 'Open in Google Maps' });
+  await expect(map).toBeAttached();
+  // A guest who has not moved has cost the tile server nothing, however long the page stands.
+  await page.waitForTimeout(QUIET_MS);
+  expect(tileRequests).toEqual([]);
+
+  await map.scrollIntoViewIfNeeded();
+  // A map already on screen needs a nudge: the tiles wait for the guest's first move.
+  await page.mouse.wheel(0, 1);
+  await expect.poll(() => tileRequests.length).toBeGreaterThan(0);
+
+  await expect(map.getByRole('link', { name: 'Open in Google Maps' })).toHaveAttribute(
+    'href',
+    /^https:\/\/www\.google\.com\/maps\/search\/\?api=1&query=16\.0544,108\.2022$/,
+  );
+  await expect(map.getByRole('link', { name: '© OpenStreetMap contributors' })).toHaveAttribute(
+    'href',
+    'https://www.openstreetmap.org/copyright',
+  );
+});
+
+test('shows the Google rating', async ({ page }) => {
+  await page.goto('/en');
+  const rating = page.getByRole('region', { name: 'Rated on Google' });
+  await expect(rating.getByRole('heading', { level: 2, name: 'Rated on Google' })).toBeVisible();
+  await expect(rating.getByText('4.8', { exact: true })).toBeVisible();
+  await expect(rating).toContainText('120 reviews');
+  await expect(rating.getByRole('link', { name: 'Read the reviews on Google' })).toHaveAttribute(
+    'href',
+    TEST_REVIEW_URL,
+  );
 });

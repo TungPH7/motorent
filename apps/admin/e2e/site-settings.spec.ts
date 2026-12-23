@@ -6,6 +6,8 @@ import { addBike, makeContract, runId, shopInput, signIn } from './support/renta
 
 const MINUTE_MS = 60_000;
 const DAY_MS = 24 * 60 * MINUTE_MS;
+/** What the shop's map point reads back as: `formatCoordinates` of the typed pair. */
+const MAP_POINT = '16.0544, 108.2022';
 const REVIEW_LINK = 'https://g.page/r/fake-shop/review';
 
 /**
@@ -132,5 +134,49 @@ test("the owner picks a language's second chat app", async ({ page, browserName 
     await page.goto('/settings/chat');
     await expect(select).toBeVisible();
     await save({ value: original }, original);
+  }
+});
+
+test('the owner sets the map point and the Google rating', async ({ page, browserName }) => {
+  // One browser only: both would write, and then restore, the one shop's point and score.
+  test.skip(browserName !== 'chromium', 'one browser edits the shared map point and score');
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('/settings');
+  await signIn(page, 'chu', requiredEnv('E2E_OWNER_PASSWORD'));
+  const point = page.getByLabel('Vị trí trên bản đồ', { exact: true });
+  const originalPoint = await point.inputValue();
+  await point.fill(MAP_POINT);
+  await page.getByRole('button', { name: 'Lưu', exact: true }).click();
+  await expect(page.getByText('Đã lưu cài đặt.')).toBeVisible();
+  await page.reload();
+  await expect(point).toHaveValue(MAP_POINT);
+
+  await page.goto('/settings/chat');
+  const stars = page.getByLabel('Điểm trên Google', { exact: true });
+  const count = page.getByLabel('Số lượt đánh giá', { exact: true });
+  await expect(stars).toBeVisible();
+  const original = { stars: await stars.inputValue(), count: await count.inputValue() };
+  const save = async (values: { stars: string; count: string }) => {
+    await fillChannels(page);
+    await stars.fill(values.stars);
+    await count.fill(values.count);
+    await page.getByRole('button', { name: 'Lưu', exact: true }).click();
+    await expect(page.getByText('Đã lưu kênh chat.')).toBeVisible();
+  };
+
+  try {
+    await save({ stars: '4,8', count: '120' });
+    await page.reload();
+    await expect(stars).toHaveValue(/^4[.,]8$/);
+    await expect(count).toHaveValue('120');
+  } finally {
+    // Put the shop's own values back, as the other tests of this file do.
+    await page.goto('/settings/chat');
+    await expect(stars).toBeVisible();
+    await save(original);
+    await page.goto('/settings');
+    await point.fill(originalPoint);
+    await page.getByRole('button', { name: 'Lưu', exact: true }).click();
+    await expect(page.getByText('Đã lưu cài đặt.')).toBeVisible();
   }
 });
