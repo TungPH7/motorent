@@ -186,10 +186,17 @@ export class ArticlesService {
     if (same && input.backTranslation !== undefined) {
       // Only the back translation is sent: it moves in place, at the current revision, so the
       // tab keeps its status and a saver holding this revision is not refused. A string always
-      // re-confirms the text for this revision, even when it is the same string.
+      // re-confirms the text for this revision, even when it is the same string. The saver's
+      // view of the Vietnamese text is recorded like in any other save (no revision bump).
       await tx.articleTranslation.update({
         where: { id: current.id },
         data: {
+          viRevisionSeen: seenAfterSave(
+            current.viRevisionSeen,
+            input.seenViRevision,
+            article.viRevision,
+          ),
+          updatedById: actorId,
           backTranslation: input.backTranslation,
           backTranslationRevision: input.backTranslation === null ? null : current.revision,
         },
