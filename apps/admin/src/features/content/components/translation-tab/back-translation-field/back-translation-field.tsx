@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { useTranslations } from 'use-intl';
 import styles from './back-translation-field.module.css';
 import {
@@ -9,8 +10,14 @@ import {
 export function BackTranslationField(props: BackTranslationFieldArgs) {
   const t = useTranslations('content.backTranslation');
   const { field, maxLength, staleFrom, error } = useBackTranslationField(props);
+  // Open at first when there is a text; after that the user's toggle decides.
+  const [open, setOpen] = useState(props.tab.backTranslationRevision !== null);
   return (
-    <details className={styles.details} open={props.tab.backTranslationRevision !== null}>
+    <details
+      className={styles.details}
+      open={open}
+      onToggle={(event) => setOpen(event.currentTarget.open)}
+    >
       <summary className={styles.summary}>{t('summary')}</summary>
       <div className={styles.content}>
         {staleFrom !== null && (

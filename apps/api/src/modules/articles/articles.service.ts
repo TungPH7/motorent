@@ -2,7 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { bodyPhotoIds } from '@motorent/contracts/article-body';
 import {
   ARTICLE_KIND_RULES,
-  BACK_TRANSLATED_LOCALES,
+  isBackTranslatedLocale,
   SITE_PAGES,
   type Article,
   type ArticleKind,
@@ -167,7 +167,7 @@ export class ArticlesService {
     });
     if ((current?.revision ?? null) !== input.baseRevision) throw articleChanged();
 
-    if (input.backTranslation !== undefined && !hasBackTranslation(locale)) {
+    if (input.backTranslation !== undefined && !isBackTranslatedLocale(locale)) {
       throw backTranslationNotAllowed();
     }
     if (!ARTICLE_KIND_RULES[article.kind].slug && input.slug !== '') throw slugNotAllowed();
@@ -181,8 +181,40 @@ export class ArticlesService {
       current.title === input.title &&
       current.slug === slug &&
       current.description === input.description &&
-      isDeepStrictEqual(current.body, body) &&
-      (input.backTranslation === undefined || input.backTranslation === current.backTranslation);
+      isDeepStrictEqual(current.body, body);
+
+    if (same && input.backTranslation !== undefined) {
+      // Only the back translation is sent: it moves in place, at the current revision, so the
+      // tab keeps its status and a saver holding this revision is not refused. A string always
+      // re-confirms the text for this revision, even when it is the same string.
+      await tx.articleTranslation.update({
+        where: { id: current.id },
+        data: {
+          backTranslation: input.backTranslation,
+          backTranslationRevision: input.backTranslation === null ? null : current.revision,
+        },
+      });
+      await this.audit.record(tx, {
+        actorId,
+        action,
+        entityType: 'Article',
+        entityId: articleId,
+        before: {
+          locale,
+          title: current.title,
+          slug: current.slug ?? '',
+          revision: current.revision,
+        },
+        after: {
+          locale,
+          title: input.title,
+          slug: input.slug,
+          revision: current.revision,
+          backTranslation: input.backTranslation === null ? 'cleared' : 'set',
+        },
+      });
+      return this.load(tx, articleId);
+    }
 
     // A non-Vietnamese save has seen only the Vietnamese text its form was loaded with.
     const seenAfter =
@@ -338,8 +370,4 @@ async function assertSlugFree(
     select: { id: true },
   });
   if (other) throw articleSlugTaken();
-}
-
-function hasBackTranslation(locale: SiteLocale): boolean {
-  return BACK_TRANSLATED_LOCALES.some((entry) => entry === locale);
 }

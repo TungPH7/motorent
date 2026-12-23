@@ -1,6 +1,6 @@
 import {
   ARTICLE_TAB_ORDER,
-  BACK_TRANSLATED_LOCALES,
+  isBackTranslatedLocale,
   BACK_TRANSLATION_MAX,
   saveTranslationRequestSchema,
   type Article,
@@ -71,11 +71,6 @@ export function sameValues(a: TranslationValues, b: TranslationValues): boolean 
   );
 }
 
-/** True for the languages whose tab has a back translation. */
-export function hasBackTranslation(locale: SiteLocale): boolean {
-  return BACK_TRANSLATED_LOCALES.some((entry) => entry === locale);
-}
-
 /**
  * What a save sends for a tab: the back translation only when it was edited since the tab was
  * loaded or saved (`saved`), and null when the edited field is empty.
@@ -86,7 +81,7 @@ export function draftOf(
   saved: TranslationValues,
 ): Omit<TranslationValues, 'backTranslation'> & { backTranslation?: string | null } {
   const { backTranslation, ...rest } = values;
-  if (!hasBackTranslation(locale) || backTranslation === saved.backTranslation) return rest;
+  if (!isBackTranslatedLocale(locale) || backTranslation === saved.backTranslation) return rest;
   return { ...rest, backTranslation: backTranslation === '' ? null : backTranslation };
 }
 

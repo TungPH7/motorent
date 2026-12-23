@@ -66,6 +66,11 @@ export const articleStatusSchema = z.enum(ARTICLE_STATUSES);
 export const BACK_TRANSLATED_LOCALES = ['ko', 'zh', 'ja', 'fr'] as const;
 export const BACK_TRANSLATION_MAX = 20_000;
 
+/** True for the languages whose draft keeps a back translation. */
+export function isBackTranslatedLocale(locale: string): boolean {
+  return BACK_TRANSLATED_LOCALES.some((entry) => entry === locale);
+}
+
 /** A draft may lack words: only the lengths are checked here, `publishProblems` asks for the rest. */
 export const saveTranslationRequestSchema = z.object({
   /** The revision the form read; null for a tab that was never saved. */

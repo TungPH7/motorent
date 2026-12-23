@@ -217,7 +217,7 @@ describe('Articles (e2e)', () => {
       backTranslationRevision: 1,
     });
 
-    // A new string takes the new revision.
+    // A new string with the draft unchanged moves in place, at the current revision.
     const set = (
       await save(writer, created.id, 'ko', 2, {
         title: '렌트 2',
@@ -226,13 +226,14 @@ describe('Articles (e2e)', () => {
       }).expect(200)
     ).body as Article;
     expect(tab(set, 'ko')).toMatchObject({
+      revision: 2,
       backTranslation: 'Thuê xe máy',
-      backTranslationRevision: 3,
+      backTranslationRevision: 2,
     });
 
     // null clears both.
     const cleared = (
-      await save(writer, created.id, 'ko', 3, {
+      await save(writer, created.id, 'ko', 2, {
         title: '렌트 2',
         slug: 'rent-ko-bt',
         backTranslation: null,
@@ -267,6 +268,76 @@ describe('Articles (e2e)', () => {
     ).body as Article;
     expect(tab(made, 'zh')).toMatchObject({ backTranslation: 'Thuê', backTranslationRevision: 1 });
     await create(writer, 'vi', { backTranslation: 'x' }).expect(400);
+  });
+
+  it('moves a back translation in place, without touching the draft revision', async () => {
+    const created = await ready();
+    const ko = {
+      title: '렌트',
+      slug: `rent-ko-${randomUUID().slice(0, 8)}`,
+      description: '설명',
+      seenViRevision: 1,
+    };
+    await save(owner, created.id, 'ko', null, ko).expect(200);
+    await publish(owner, created.id, 'ko', 1).expect(200);
+    const row = () =>
+      prisma.articleTranslation.findFirstOrThrow({
+        where: { articleId: created.id, locale: 'ko' },
+      });
+
+    const set = (
+      await save(owner, created.id, 'ko', 1, { ...ko, backTranslation: 'Thuê xe' }).expect(200)
+    ).body as Article;
+    expect(tab(set, 'ko')).toMatchObject({
+      status: 'PUBLISHED',
+      revision: 1,
+      backTranslation: 'Thuê xe',
+      backTranslationRevision: 1,
+    });
+    // The same base revision still saves: nothing moved under the writer agent.
+    const again = (
+      await save(owner, created.id, 'ko', 1, { ...ko, backTranslation: 'Thuê xe máy' }).expect(200)
+    ).body as Article;
+    expect(tab(again, 'ko')).toMatchObject({ revision: 1, backTranslation: 'Thuê xe máy' });
+    expect((await row()).publishedRevision).toBe(1);
+    const audit = await prisma.auditLog.findFirstOrThrow({
+      where: {
+        action: 'ARTICLE_DRAFT_SAVED',
+        entityId: created.id,
+        after: { path: ['backTranslation'], equals: 'set' },
+      },
+    });
+    expect(JSON.stringify(audit.after)).not.toContain('Thuê xe');
+
+    // A draft edit makes the text stale; the same text sent again re-confirms it.
+    const edited = (await save(owner, created.id, 'ko', 1, { ...ko, title: '렌트 2' }).expect(200))
+      .body as Article;
+    expect(tab(edited, 'ko')).toMatchObject({
+      status: 'CHANGED',
+      revision: 2,
+      backTranslationRevision: 1,
+    });
+    const confirmed = (
+      await save(owner, created.id, 'ko', 2, {
+        ...ko,
+        title: '렌트 2',
+        backTranslation: 'Thuê xe máy',
+      }).expect(200)
+    ).body as Article;
+    expect(tab(confirmed, 'ko')).toMatchObject({ revision: 2, backTranslationRevision: 2 });
+
+    const cleared = (
+      await save(owner, created.id, 'ko', 2, {
+        ...ko,
+        title: '렌트 2',
+        backTranslation: null,
+      }).expect(200)
+    ).body as Article;
+    expect(tab(cleared, 'ko')).toMatchObject({
+      revision: 2,
+      backTranslation: null,
+      backTranslationRevision: null,
+    });
   });
 
   it('refuses a save over a newer one', async () => {
