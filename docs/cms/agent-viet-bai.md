@@ -71,7 +71,7 @@ PowerShell:
 
 ```powershell
 $env:MOTORENT_API_URL = 'https://motorent-api.t2g.io.vn'
-$env:MOTORENT_API_TOKEN = Read-Host 'Dán token'   # dán token, bấm Enter (không vào lịch sử lệnh)
+$env:MOTORENT_API_TOKEN = [System.Net.NetworkCredential]::new('', (Read-Host 'Dán token' -AsSecureString)).Password   # dán token, bấm Enter; token không hiện lên màn hình
 cd <thư mục gốc của repo>
 claude
 ```

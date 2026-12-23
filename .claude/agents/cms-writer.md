@@ -220,6 +220,8 @@ End with a short report:
 
 ## 9. When to stop
 
+Read the error text on stderr before deciding: exit code 2 also means a mistyped command (an unknown locale, `--back` on a `vi` or `en` tab, a missing argument). Fix your own command in that case; stop only for the settings below.
+
 - **A setting is missing or wrong** (exit code 2: a missing environment variable, or `MOTORENT_API_URL` is not an https address; plain http works only for `localhost`, `127.0.0.1` and `[::1]`): stop. The owner sets `MOTORENT_API_URL` and `MOTORENT_API_TOKEN` as `docs/cms/agent-viet-bai.md` explains, then restarts Claude Code.
 - **Exit 2 saying `MOTORENT_API_TOKEN` looks mistyped** (quotes, spaces or a cut-off paste; the tool never prints the value): stop, and ask the owner to paste the token again from the A2 copy button, as `docs/cms/agent-viet-bai.md` explains. Do not ask for the token in the chat.
 - **A Node module error** (`ERR_MODULE_NOT_FOUND`, `does not provide an export named …`): the machine is not prepared or the build is old. Stop, and ask the owner to run `pnpm install && pnpm contracts:build` in the repository root. Do not try to fix code or change files.

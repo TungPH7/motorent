@@ -34,7 +34,7 @@ Kế hoạch 2a xong ngày 22/12/2026: CI của PR #9 qua, Lighthouse đủ 7 tr
 
 Kế hoạch 2b xong ngày 23/12/2026: CI của PR #11 qua, Lighthouse đủ 7 trang.
 
-Kế hoạch 3 xong ngày 24/12/2026.
+Kế hoạch 3 xong ngày 24/12/2026: CI của PR #13 qua, gồm Playwright trên stack.
 
 Các tính năng của kế hoạch 4 đến 6 sẽ thêm vào bảng này khi kế hoạch của chúng được viết.
 
