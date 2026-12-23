@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, Logger } from '@nestjs/common';
 import {
   CHAT_APPS,
   chatAppSchema,
@@ -10,8 +10,15 @@ import {
   type ShopSettings,
   type UpdateChatSettingsRequest,
   type UpdateShopSettingsRequest,
+  type UpdateThemeSettingsRequest,
 } from '@motorent/contracts/settings';
+import {
+  DEFAULT_THEME_SETTINGS,
+  themeSettingsSchema,
+  type ThemeSettings,
+} from '@motorent/contracts/themes';
 import { z } from 'zod';
+import type { AuditAction } from '@motorent/contracts/audit';
 import { isUniqueViolation } from '../../common/errors/http-errors';
 import { PrismaService } from '../../database/prisma.service';
 import { Prisma, type ShopSettings as ShopSettingsRow } from '../../generated/prisma/client';
@@ -46,6 +53,15 @@ function toGoogleRating(row: ShopSettingsRow): ShopSettings['googleRating'] {
     : { stars: row.googleRatingTenths / RATING_TENTHS, reviewCount: row.googleReviewCount };
 }
 
+/** The stored themes; a missing or damaged value reads as the defaults. */
+function toThemes(stored: Prisma.JsonValue): ThemeSettings {
+  if (stored === null) return DEFAULT_THEME_SETTINGS;
+  const parsed = themeSettingsSchema.safeParse(stored);
+  if (parsed.success) return parsed.data;
+  new Logger('SettingsService').warn('Stored theme settings are invalid; using the defaults.');
+  return DEFAULT_THEME_SETTINGS;
+}
+
 export function toShopSettings(row: ShopSettingsRow): ShopSettings {
   return {
     shopName: row.shopName,
@@ -64,6 +80,7 @@ export function toShopSettings(row: ShopSettingsRow): ShopSettings {
     secondApps: resolveSecondApps(row.secondApps),
     googleReviewUrl: row.googleReviewUrl,
     googleRating: toGoogleRating(row),
+    themes: toThemes(row.siteThemes),
   };
 }
 
@@ -126,14 +143,23 @@ export class SettingsService {
     });
   }
 
-  private save(actorId: string, data: Prisma.ShopSettingsUpdateInput): Promise<ShopSettings> {
+  /** The holiday themes (ADM-SET06). */
+  updateThemes(actorId: string, input: UpdateThemeSettingsRequest): Promise<ShopSettings> {
+    return this.save(actorId, { siteThemes: input }, 'SETTINGS_THEMES_UPDATED');
+  }
+
+  private save(
+    actorId: string,
+    data: Prisma.ShopSettingsUpdateInput,
+    action: AuditAction = 'SETTINGS_UPDATED',
+  ): Promise<ShopSettings> {
     return this.prisma.$transaction(async (tx) => {
       const before = toShopSettings(await ensureRow(tx));
       const row = await tx.shopSettings.update({ where: { id: SHOP_SETTINGS_ID }, data });
       const after = toShopSettings(row);
       await this.audit.record(tx, {
         actorId,
-        action: 'SETTINGS_UPDATED',
+        action,
         entityType: 'ShopSettings',
         entityId: String(SHOP_SETTINGS_ID),
         before,

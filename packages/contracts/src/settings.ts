@@ -3,6 +3,7 @@ import { chatAppSchema, chatChannelsSchema, secondAppsSchema } from './chat.js';
 import type { DeliveryRule } from './delivery-fee.js';
 import { geoPointSchema } from './geo.js';
 import { vndSchema } from './money.js';
+import { themeSettingsSchema } from './themes.js';
 
 export const WEEKDAYS = ['MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT', 'SUN'] as const;
 export type Weekday = (typeof WEEKDAYS)[number];
@@ -106,6 +107,8 @@ export const shopSettingsSchema = z.object({
   secondApps: secondAppsSchema,
   googleReviewUrl: z.string(),
   googleRating: googleRatingSchema.nullable(),
+  /** The holiday themes: which are on and when they run. */
+  themes: themeSettingsSchema,
 });
 export type ShopSettings = z.infer<typeof shopSettingsSchema>;
 
@@ -122,3 +125,7 @@ export const updateChatSettingsRequestSchema = z.strictObject({
 });
 export type UpdateChatSettingsRequest = z.output<typeof updateChatSettingsRequestSchema>;
 export type ChatSettingsInput = z.input<typeof updateChatSettingsRequestSchema>;
+
+/** The holiday themes section of the settings (ADM-SET06): the whole set is replaced. */
+export const updateThemeSettingsRequestSchema = themeSettingsSchema;
+export type UpdateThemeSettingsRequest = z.output<typeof updateThemeSettingsRequestSchema>;

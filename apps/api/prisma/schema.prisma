@@ -233,6 +233,8 @@ model ShopSettings {
   /// The Google score in tenths of a star (48 = 4.8) and its review count; both or neither.
   googleRatingTenths  Int?     @map("google_rating_tenths") @db.SmallInt
   googleReviewCount   Int?     @map("google_review_count")
+  /// The holiday themes (offsets and dates); null until the owner saves them (defaults apply).
+  siteThemes          Json?    @map("site_themes")
   updatedAt           DateTime @updatedAt @map("updated_at")
 
   @@map("shop_settings")

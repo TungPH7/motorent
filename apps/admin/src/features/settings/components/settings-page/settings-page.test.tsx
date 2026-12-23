@@ -42,7 +42,7 @@ describe('SettingsPage', () => {
     const user = await setFeePerKm('20000');
     await save(user);
     expect(await screen.findByText(translateVi('settings.saved'))).toBeInTheDocument();
-    // PUT /settings never carries the chat settings: they have their own route.
+    // PUT /settings never carries the chat or theme settings: they have their own routes.
     expect(sent).toEqual([
       {
         ...withoutKeys(
@@ -51,6 +51,7 @@ describe('SettingsPage', () => {
           'secondApps',
           'googleReviewUrl',
           'googleRating',
+          'themes',
         ),
         delivery: { freeDistanceMeters: 2_000, feePerKmVnd: 20_000 },
       },

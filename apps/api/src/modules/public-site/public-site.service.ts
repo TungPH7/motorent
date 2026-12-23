@@ -6,7 +6,9 @@ import type {
   PublicBikeModelList,
   PublicSite,
 } from '@motorent/contracts/public-site';
+import { shopDateOf } from '@motorent/contracts/shop-time';
 import { slugSchema } from '@motorent/contracts/slug';
+import { activeThemeOn } from '@motorent/contracts/themes';
 import { Clock } from '../../common/clock/clock';
 import { notFound } from '../../common/errors/http-errors';
 import { LISTED_MODEL } from '../../common/listed-model';
@@ -63,6 +65,7 @@ export class PublicSiteService {
       googleReviewUrl: settings.googleReviewUrl,
       wechatQrUrl: qr ? this.storage.publicUrl(qr.storageKey) : null,
       rates,
+      activeTheme: activeThemeOn(settings.themes, shopDateOf(this.clock.now())),
     };
   }
 

@@ -8,6 +8,7 @@ import type { SiteLocale } from './locales.js';
 import { vndSchema } from './money.js';
 import { deliveryRuleSchema, googleRatingSchema, openingHoursSchema } from './settings.js';
 import { slugSchema } from './slug.js';
+import { THEME_KEYS } from './themes.js';
 
 /** Currencies a price is shown in, next to VND, as an estimate (spec §6.6.5). */
 export const RATE_CURRENCIES = ['USD', 'EUR', 'KRW', 'JPY', 'CNY'] as const;
@@ -56,6 +57,8 @@ export const publicSiteSchema = z.object({
   wechatQrUrl: z.url().nullable(),
   /** null until the first rates arrive. */
   rates: ratesSchema.nullable(),
+  /** The holiday theme running today in the shop's time zone; null when none. */
+  activeTheme: z.enum(THEME_KEYS).nullable(),
 });
 export type PublicSite = z.infer<typeof publicSiteSchema>;
 

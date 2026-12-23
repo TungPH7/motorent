@@ -29,6 +29,7 @@ export function siteFixture(overrides: Partial<PublicSite> = {}): PublicSite {
     googleReviewUrl: '',
     wechatQrUrl: null,
     rates: null,
+    activeTheme: null,
     ...overrides,
   };
 }

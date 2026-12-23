@@ -34,6 +34,7 @@ export const SAFE_SITE: PublicSite = {
   googleReviewUrl: '',
   wechatQrUrl: null,
   rates: null,
+  activeTheme: null,
 };
 
 const siteReader = new LastGoodReader<PublicSite>({
