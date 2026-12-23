@@ -17,7 +17,7 @@ import { createPinoHttpOptions } from './logging.module';
 const SECRET = 'session-secret-value';
 
 /** One request through pino-http with our redaction; returns what was logged. */
-async function logOneRequest(path = '/'): Promise<string> {
+async function logOneRequest(path = '/', authorization = SECRET): Promise<string> {
   const lines: string[] = [];
   const sink = new Writable({
     write(chunk: Buffer, _encoding, done) {
@@ -34,7 +34,10 @@ async function logOneRequest(path = '/'): Promise<string> {
     res.setHeader('Set-Cookie', [`mr_at=${SECRET}; HttpOnly`, `mr_rt=${SECRET}; HttpOnly`]);
     res.end('ok');
   });
-  await request(server).get(path).set('Cookie', `mr_rt=${SECRET}`).set('Authorization', SECRET);
+  await request(server)
+    .get(path)
+    .set('Cookie', `mr_rt=${SECRET}`)
+    .set('Authorization', authorization);
   return lines.join('\n');
 }
 
@@ -43,6 +46,13 @@ describe('log redaction', () => {
     const logged = await logOneRequest();
     expect(logged).toContain('"statusCode":200');
     expect(logged).not.toContain(SECRET);
+  });
+
+  it('keeps a writer API token out of the log of a bearer request', async () => {
+    const token = 'mrw_secret-writer-token-value';
+    const logged = await logOneRequest('/', `Bearer ${token}`);
+    expect(logged).toContain('"statusCode":200');
+    expect(logged).not.toContain(token);
   });
 });
 

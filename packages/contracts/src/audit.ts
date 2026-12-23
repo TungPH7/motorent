@@ -45,6 +45,8 @@ export const AUDIT_ACTIONS = [
   'ARTICLE_UNPUBLISHED',
   'ARTICLE_RESTORED',
   'ARTICLE_STALE_DISMISSED',
+  'API_TOKEN_CREATED',
+  'API_TOKEN_REVOKED',
 ] as const;
 
 export type AuditAction = (typeof AUDIT_ACTIONS)[number];
@@ -69,6 +71,7 @@ export const AUDIT_ENTITY_TYPES = [
   'ContractBook',
   'AlertAcknowledgement',
   'Article',
+  'ApiToken',
 ] as const;
 
 export type AuditEntityType = (typeof AUDIT_ENTITY_TYPES)[number];

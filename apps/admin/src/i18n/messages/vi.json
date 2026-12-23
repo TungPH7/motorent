@@ -399,6 +399,9 @@
     "articlePhotoForeign": "Ảnh này thuộc bài khác. Hãy tải ảnh lên bài này rồi chèn lại.",
     "ARTICLE_NOT_PUBLISHABLE": "Bài chưa đăng được. Xem các ô được đánh dấu.",
     "PREVIEW_UNAVAILABLE": "Chưa xem thử được: địa chỉ trang web chưa được cài.",
+    "API_TOKEN_WRITER_ONLY": "Chỉ tài khoản Người viết đang dùng mới có token.",
+    "API_TOKEN_LIMIT": "Mỗi người viết có tối đa 5 token chưa thu hồi.",
+    "API_TOKEN_NOT_ALLOWED": "Việc này cần đăng nhập bằng mật khẩu, không làm được bằng token.",
     "CONTRACT_NOT_ACTIVE": "Hợp đồng đã trả xe, không sửa hay thêm phụ lục được nữa.",
     "EXTENSION_NOT_LATER": "Giờ trả mới phải sau giờ trả hiện tại.",
     "SWAP_SAME_VEHICLE": "Khách đang dùng chính xe này; hãy chọn xe khác.",
@@ -1378,7 +1381,9 @@
       "ARTICLE_PUBLISHED": "Đăng bài viết",
       "ARTICLE_UNPUBLISHED": "Gỡ bài viết khỏi web",
       "ARTICLE_RESTORED": "Khôi phục phiên bản bài viết",
-      "ARTICLE_STALE_DISMISSED": "Tắt nhãn bản tiếng Việt đã thay đổi"
+      "ARTICLE_STALE_DISMISSED": "Tắt nhãn bản tiếng Việt đã thay đổi",
+      "API_TOKEN_CREATED": "Tạo token cho người viết",
+      "API_TOKEN_REVOKED": "Thu hồi token của người viết"
     },
     "entities": {
       "User": "Người dùng",
@@ -1399,7 +1404,8 @@
       "CashClosing": "Lần chốt tiền",
       "ContractBook": "Cuốn hợp đồng",
       "AlertAcknowledgement": "Cảnh báo đã xem",
-      "Article": "Bài viết"
+      "Article": "Bài viết",
+      "ApiToken": "Token người viết"
     },
     "values": {
       "OWNER": "Chủ tiệm",
