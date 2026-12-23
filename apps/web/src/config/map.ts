@@ -13,6 +13,10 @@ export const MAP_VIEW = { width: 640, height: 400 } as const;
 export const MAP_CIRCLE_MAX_RADIUS_PX = 160;
 /** The pin's radius in the drawing space. */
 export const MAP_PIN_RADIUS_PX = 9;
+/** Web Mercator's latitude limit: past it the projection runs to infinity. */
+export const MAP_MAX_LATITUDE = 85.05112878;
+/** Keeps a tile edge that falls exactly on the view's edge from counting its neighbour. */
+export const TILE_EDGE_EPSILON = 1e-9;
 /** The earth's circumference at the equator, in metres (Web Mercator). */
 export const EARTH_CIRCUMFERENCE_M = 40_075_016.686;
 

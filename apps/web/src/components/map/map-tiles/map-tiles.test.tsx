@@ -7,7 +7,10 @@ const TILES: MapTile[] = [
   { key: '1/1/0', url: 'https://tile.test/1/1/0.png', left: 256, top: 0 },
 ];
 
-let observers: { callback: IntersectionObserverCallback; disconnect: () => void }[] = [];
+let observers: {
+  callback: IntersectionObserverCallback;
+  options: IntersectionObserverInit | undefined;
+}[] = [];
 let images: FakeImage[] = [];
 const context = { setTransform: vi.fn(), drawImage: vi.fn() };
 
@@ -28,8 +31,8 @@ class FakeImage {
 }
 
 class FakeObserver {
-  constructor(callback: IntersectionObserverCallback) {
-    observers.push({ callback, disconnect: () => undefined });
+  constructor(callback: IntersectionObserverCallback, options?: IntersectionObserverInit) {
+    observers.push({ callback, options });
   }
   observe() {}
   disconnect() {}
@@ -106,6 +109,27 @@ describe('MapTiles', () => {
     see();
     await interact();
     expect(images).toHaveLength(0);
+  });
+
+  it('watches for the map to come within 200px of the screen', async () => {
+    await mount();
+    expect(observers[0]?.options).toMatchObject({ rootMargin: '200px' });
+  });
+
+  it('sizes the canvas for the screen, up to twice the drawing', async () => {
+    vi.stubGlobal('devicePixelRatio', 3);
+    const { container } = await mount();
+    const canvas = container.querySelector('canvas');
+    expect(canvas?.width).toBe(1280);
+    expect(canvas?.height).toBe(800);
+  });
+
+  it('counts the map as seen where IntersectionObserver is missing', async () => {
+    vi.stubGlobal('IntersectionObserver', undefined);
+    await mount();
+    expect(images).toHaveLength(0);
+    await interact();
+    expect(images).toHaveLength(TILES.length);
   });
 
   it('loads nothing off screen', async () => {

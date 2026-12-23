@@ -2,8 +2,10 @@ import { MAP_MAX_ZOOM, MAP_MIN_ZOOM, type GeoPoint } from '@motorent/contracts/g
 import {
   EARTH_CIRCUMFERENCE_M,
   MAP_CIRCLE_MAX_RADIUS_PX,
+  MAP_MAX_LATITUDE,
   MAP_VIEW,
   OSM_TILE_URL,
+  TILE_EDGE_EPSILON,
   TILE_SIZE,
 } from '~/config/map';
 
@@ -21,7 +23,7 @@ const toRadians = (degrees: number) => (degrees * Math.PI) / 180;
 /** A point's pixel on the whole world's picture at `zoom` (Web Mercator). */
 export function projectToPixels(point: GeoPoint, zoom: number): { x: number; y: number } {
   const size = worldSize(zoom);
-  const phi = toRadians(point.lat);
+  const phi = toRadians(Math.max(-MAP_MAX_LATITUDE, Math.min(MAP_MAX_LATITUDE, point.lat)));
   return {
     x: ((point.lng + 180) / 360) * size,
     y: ((1 - Math.log(Math.tan(phi) + 1 / Math.cos(phi)) / Math.PI) / 2) * size,
@@ -52,9 +54,9 @@ export function tileLayout(center: GeoPoint, zoom: number): MapTile[] {
   const originX = x - MAP_VIEW.width / 2;
   const originY = y - MAP_VIEW.height / 2;
   const firstColumn = Math.floor(originX / TILE_SIZE);
-  const lastColumn = Math.floor((originX + MAP_VIEW.width - 1e-9) / TILE_SIZE);
+  const lastColumn = Math.floor((originX + MAP_VIEW.width - TILE_EDGE_EPSILON) / TILE_SIZE);
   const firstRow = Math.floor(originY / TILE_SIZE);
-  const lastRow = Math.floor((originY + MAP_VIEW.height - 1e-9) / TILE_SIZE);
+  const lastRow = Math.floor((originY + MAP_VIEW.height - TILE_EDGE_EPSILON) / TILE_SIZE);
 
   const tiles: MapTile[] = [];
   for (let row = firstRow; row <= lastRow; row += 1) {

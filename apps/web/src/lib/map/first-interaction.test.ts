@@ -28,11 +28,16 @@ describe('whenUserInteracts', () => {
     expect(whenUserInteracts()).toBe(whenUserInteracts());
   });
 
-  it('removes its listeners once done', async () => {
+  it('listens passively to all six events, and removes every listener once done', async () => {
+    const add = vi.spyOn(window, 'addEventListener');
     const remove = vi.spyOn(window, 'removeEventListener');
     const promise = whenUserInteracts();
     window.dispatchEvent(new Event('keydown'));
     await promise;
-    expect(remove).toHaveBeenCalled();
+    const names = ['scroll', 'wheel', 'pointermove', 'pointerdown', 'keydown', 'touchstart'];
+    for (const name of names) {
+      expect(add).toHaveBeenCalledWith(name, expect.any(Function), { passive: true });
+      expect(remove).toHaveBeenCalledWith(name, expect.any(Function));
+    }
   });
 });

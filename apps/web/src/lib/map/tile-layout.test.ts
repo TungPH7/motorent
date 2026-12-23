@@ -39,16 +39,30 @@ describe('tileLayout', () => {
     expect(tiles[4]?.url).toBe('https://tile.openstreetmap.org/14/13116/7451.png');
   });
 
+  const column = (tile: { key: string }) => Number(tile.key.split('/')[1]);
+  const row = (tile: { key: string }) => Number(tile.key.split('/')[2]);
+  const distinct = (values: number[]) => [...new Set(values)];
+
   it('wraps tiles across the 180th meridian', () => {
     const tiles = tileLayout({ lat: 0, lng: 179.99 }, 3);
-    expect(tiles.some((tile) => tile.url.includes('/3/0/'))).toBe(true);
+    expect(distinct(tiles.map(column))).toEqual([6, 7, 0, 1]);
   });
 
-  it('leaves out rows beyond the poles', () => {
-    const tiles = tileLayout({ lat: 80, lng: 0 }, 3);
-    expect(tiles.every((tile) => !/\/-\d/.test(tile.url))).toBe(true);
-    const top = tileLayout({ lat: 85.05, lng: 0 }, 3);
-    expect(top.every((tile) => Number(tile.url.split('/')[5]?.replace('.png', '')) >= 0)).toBe(
+  it('leaves out the rows beyond the north pole', () => {
+    // The view reaches above the world: row -1 does not exist.
+    expect(distinct(tileLayout({ lat: 85.05, lng: 0 }, 3).map(row))).toEqual([0]);
+  });
+
+  it('leaves out the rows beyond the south pole', () => {
+    expect(distinct(tileLayout({ lat: -85.05, lng: 0 }, 3).map(row))).toEqual([7]);
+  });
+
+  it('keeps the poles finite', () => {
+    const { x, y } = projectToPixels({ lat: 90, lng: 0 }, 3);
+    expect(Number.isFinite(x) && Number.isFinite(y)).toBe(true);
+    const tiles = tileLayout({ lat: 90, lng: 0 }, 3);
+    expect(tiles.length).toBeGreaterThan(0);
+    expect(tiles.every((tile) => Number.isFinite(tile.left) && Number.isFinite(tile.top))).toBe(
       true,
     );
   });
