@@ -24,6 +24,10 @@
     "invalid": "Ce lien d'aperçu a expiré ou n'est pas valide. Rouvrez l'aperçu depuis le site d'administration.",
     "unavailable": "L'aperçu n'a pas pu être ouvert. Veuillez réessayer."
   },
+  "map": {
+    "open": "Ouvrir dans Google Maps",
+    "attribution": "© OpenStreetMap contributors"
+  },
   "guides": {
     "title": "Guides de voyage",
     "description": "Des conseils pour découvrir Da Nang à moto, de la part de ceux qui les louent.",

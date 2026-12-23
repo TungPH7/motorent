@@ -1,0 +1,50 @@
+/* A map: a box that keeps the drawing's ratio, so tiles arriving never move the page. */
+.map {
+  display: grid;
+  gap: var(--space-8);
+  margin: 0;
+}
+
+.frame {
+  position: relative;
+  aspect-ratio: var(--ratio-map);
+  overflow: hidden;
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+}
+
+.overlay {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+}
+
+.range {
+  fill: var(--color-map-range-fill);
+  stroke: var(--color-map-range);
+  stroke-width: var(--stroke-map);
+}
+
+.pin {
+  fill: var(--color-map-pin);
+  stroke: var(--color-on-brand);
+  stroke-width: var(--stroke-map);
+}
+
+.caption {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-4) var(--space-16);
+  color: var(--color-muted);
+  font-size: var(--text-sm);
+}
+
+.caption a {
+  color: var(--color-brand-text);
+}
+
+.credit {
+  margin-inline-start: auto;
+  font-size: var(--text-xs);
+}

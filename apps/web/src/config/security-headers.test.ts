@@ -12,8 +12,8 @@ describe('securityHeaders', () => {
     expect(production).toContain("default-src 'self'");
     expect(production).toContain("frame-ancestors 'none'");
     expect(production).toContain("object-src 'none'");
-    // Photos come through the site itself (/photos, /_next/image).
-    expect(production).toContain("img-src 'self' data:;");
+    // Photos come through the site itself (/photos, /_next/image); map tiles come from OpenStreetMap.
+    expect(production).toContain("img-src 'self' data: https://tile.openstreetmap.org;");
     expect(production).toContain('upgrade-insecure-requests');
     expect(production).not.toContain('unsafe-eval');
     // A production build served over plain http (the local stack): WebKit would fail every request.
@@ -25,6 +25,10 @@ describe('securityHeaders', () => {
     expect(csp({ https: true, dev: false })).toContain(
       'frame-src https://www.youtube-nocookie.com;',
     );
+  });
+
+  it("lets a page load images from OpenStreetMap's tile server", () => {
+    expect(csp({ https: true, dev: false })).toContain('https://tile.openstreetmap.org');
   });
 
   it('sends HSTS only over https, and the other headers always', () => {

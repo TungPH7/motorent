@@ -24,6 +24,10 @@
     "invalid": "このプレビューのリンクは期限切れか無効です。管理サイトからもう一度プレビューを開いてください。",
     "unavailable": "プレビューを開けませんでした。もう一度お試しください。"
   },
+  "map": {
+    "open": "Googleマップで開く",
+    "attribution": "© OpenStreetMap contributors"
+  },
   "guides": {
     "title": "旅行ガイド",
     "description": "バイクでダナンを巡るためのヒントを、バイクを貸す私たちがお伝えします。",

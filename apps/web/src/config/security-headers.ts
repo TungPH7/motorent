@@ -1,3 +1,4 @@
+import { OSM_TILE_ORIGIN } from './map';
 import { YOUTUBE_EMBED_ORIGIN } from '../lib/articles/youtube';
 
 export interface SecurityHeaderOptions {
@@ -22,8 +23,9 @@ function contentSecurityPolicy({ https, dev }: SecurityHeaderOptions): string {
     `default-src 'self'`,
     `script-src 'self' 'unsafe-inline'${dev ? ` 'unsafe-eval'` : ''}`,
     `style-src 'self' 'unsafe-inline'`,
-    // Photos come through the site itself: /photos and Next's image optimiser.
-    `img-src 'self' data:`,
+    // Photos come through the site itself: /photos and Next's image optimiser. Map tiles come from
+    // OpenStreetMap.
+    `img-src 'self' data: ${OSM_TILE_ORIGIN}`,
     `font-src 'self'`,
     `connect-src 'self'${dev ? ' ws: wss:' : ''}`,
     // Videos play in YouTube's privacy-enhanced player, and nothing else may be framed.

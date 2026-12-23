@@ -305,4 +305,15 @@ describe('ArticleBody', () => {
     });
     expect(screen.getByRole('group', { name: 'Chat with the shop' })).toBeInTheDocument();
   });
+
+  it('draws a map block as a figure named by the place', () => {
+    const { container } = render([
+      { type: 'map', attrs: { lat: 16.0544, lng: 108.2022, zoom: 14, label: 'Dragon Bridge' } },
+    ]);
+    expect(container.querySelector('figure')).toHaveTextContent('Dragon Bridge');
+    expect(screen.getByRole('link', { name: 'Open in Google Maps' })).toHaveAttribute(
+      'href',
+      'https://www.google.com/maps/search/?api=1&query=16.0544,108.2022',
+    );
+  });
 });

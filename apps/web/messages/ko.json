@@ -24,6 +24,10 @@
     "invalid": "이 미리보기 링크는 만료되었거나 유효하지 않습니다. 관리 사이트에서 미리보기를 다시 여세요.",
     "unavailable": "미리보기를 열 수 없습니다. 다시 시도해 주세요."
   },
+  "map": {
+    "open": "Google 지도에서 열기",
+    "attribution": "© OpenStreetMap contributors"
+  },
   "guides": {
     "title": "여행 가이드",
     "description": "오토바이로 다낭을 여행하는 데 도움이 되는 팁을 모았습니다.",

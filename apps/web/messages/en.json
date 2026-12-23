@@ -24,6 +24,10 @@
     "invalid": "This preview link has expired or is not valid. Open the preview again from the admin site.",
     "unavailable": "The preview could not be opened. Please try again."
   },
+  "map": {
+    "open": "Open in Google Maps",
+    "attribution": "© OpenStreetMap contributors"
+  },
   "guides": {
     "title": "Travel guides",
     "description": "Tips for getting around Da Nang by motorbike, from the people who rent them.",

@@ -24,6 +24,10 @@
     "invalid": "Liên kết xem thử đã hết hạn hoặc không hợp lệ. Hãy bấm Xem thử lại trong trang quản lý.",
     "unavailable": "Chưa mở được bản xem thử. Hãy thử lại."
   },
+  "map": {
+    "open": "Mở trong Google Maps",
+    "attribution": "© OpenStreetMap contributors"
+  },
   "guides": {
     "title": "Cẩm nang du lịch",
     "description": "Mẹo đi lại ở Đà Nẵng bằng xe máy, từ chính những người cho thuê xe.",

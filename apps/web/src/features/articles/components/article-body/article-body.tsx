@@ -13,6 +13,7 @@ import { Fragment, type ReactNode } from 'react';
 import type { Locale } from '~/config/i18n';
 import type { ChatSite } from '~/lib/chat/chat-buttons';
 import { Link } from '~/i18n/navigation';
+import { MapView } from '~/components/map/map-view/map-view';
 import { shopValueText, type ShopValueLabels } from '~/lib/format/shop-value';
 import type { ArticlePhoto } from '~/lib/photos/article-photos';
 import { ArticleChat } from '../article-chat/article-chat';
@@ -190,8 +191,14 @@ export function ArticleBody({
       case 'chatButtons':
         return chatSite ? <ArticleChat key={key} site={chatSite} locale={locale} /> : null;
       case 'map':
-        // Drawn by a later task of plan 2b.
-        return null;
+        return (
+          <MapView
+            key={key}
+            center={{ lat: node.attrs.lat, lng: node.attrs.lng }}
+            zoom={node.attrs.zoom}
+            caption={node.attrs.label}
+          />
+        );
     }
   }
 
