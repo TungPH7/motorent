@@ -147,6 +147,8 @@ test('plays a video in place', async ({ page }) => {
   const player = page.locator('iframe');
   // A click before the page hydrates follows the link's real address, so click again until it plays.
   await expect(async () => {
+    // A click before hydration left for YouTube (a stub here): come back before clicking again.
+    if (!page.url().endsWith(MEDIA_PATH)) await page.goto(MEDIA_PATH);
     await page
       .getByRole('link', { name: `Play the video: ${SEED_MEDIA_GUIDE.videoTitle}`, exact: true })
       .click({ timeout: 2_000 });

@@ -12,12 +12,12 @@ describe('parseCoordinates', () => {
     expect(parseCoordinates('16.0544 108.2022')).toEqual(POINT);
   });
 
-  it('prefers the @ form of a Google Maps link', () => {
+  it('prefers the place pin (!3d!4d) over the map centre (@) of a Google Maps link', () => {
     expect(
       parseCoordinates(
         'https://www.google.com/maps/place/X/@16.0544,108.2022,15z/data=!3d16.0601!4d108.2101',
       ),
-    ).toEqual(POINT);
+    ).toEqual({ lat: 16.0601, lng: 108.2101 });
   });
 
   it('reads the !3d!4d form of a Google Maps link', () => {
@@ -53,10 +53,12 @@ describe('parseCoordinates', () => {
     expect(parseCoordinates('https://www.google.com/maps/@100,50,15z')).toBeNull();
   });
 
-  it('falls through to the !3d!4d form when the @ form is out of range', () => {
+  it('falls through to the @ form when the !3d!4d form is out of range', () => {
     expect(
-      parseCoordinates('https://www.google.com/maps/place/X/@95.0,10.0,15z/data=!3d16.06!4d108.21'),
-    ).toEqual({ lat: 16.06, lng: 108.21 });
+      parseCoordinates(
+        'https://www.google.com/maps/place/X/@16.0544,108.2022,15z/data=!3d95.0!4d10.0',
+      ),
+    ).toEqual(POINT);
   });
 
   it('refuses a short link', () => {

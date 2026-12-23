@@ -9,6 +9,8 @@ import {
   type ArticleBody,
 } from '@motorent/contracts/article-body';
 import { act, fireEvent, screen, waitFor, within } from '@testing-library/react';
+import { NodeSelection } from '@tiptap/pm/state';
+import type { Editor } from '@tiptap/react';
 import userEvent from '@testing-library/user-event';
 import { HttpResponse, http } from 'msw';
 import { useState } from 'react';
@@ -119,6 +121,9 @@ function typesIn(json: unknown): Set<string> {
   walk(json);
   return found;
 }
+
+/** TipTap keeps its editor on the element it draws into. */
+const editorOf = (field: HTMLElement) => (field as HTMLElement & { editor: Editor }).editor;
 
 describe('BodyEditor', () => {
   it('shows the body it is given, and does not call onChange for it', async () => {
@@ -631,6 +636,74 @@ describe('BodyEditor', () => {
       await user.type(title, 'Cầu Rồng{Enter}');
       await leave(user);
       expect(videoBlocks(onChange)).toMatchObject([{ attrs: { title: 'Cầu Rồng' } }]);
+    });
+  });
+
+  describe('inserting at a selected block', () => {
+    it('puts a map after a selected video instead of replacing it', async () => {
+      serveApi();
+      const video: ArticleBody = {
+        type: 'doc',
+        content: [
+          {
+            type: 'video',
+            attrs: { provider: 'youtube', videoId: 'dQw4w9WgXcQ', title: 'Cầu Rồng' },
+          },
+          { type: 'paragraph' },
+        ],
+      };
+      const { onChange, user } = renderEditor({ value: video });
+      const editor = editorOf(await bodyField());
+      act(() => {
+        editor.commands.setNodeSelection(0);
+      });
+      expect(editor.state.selection).toBeInstanceOf(NodeSelection);
+      await user.click(tool('map'));
+      const dialog = await screen.findByRole('dialog');
+      await user.type(
+        within(dialog).getByLabelText(translateVi('content.editor.map.point')),
+        '16.0544, 108.2022',
+      );
+      await user.type(
+        within(dialog).getByLabelText(translateVi('content.editor.map.label')),
+        'Cầu Rồng',
+      );
+      await user.click(
+        within(dialog).getByRole('button', { name: translateVi('content.editor.map.insert') }),
+      );
+      await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+      await leave(user);
+      const types = articleBodySchema.parse(lastBody(onChange)).content.map((block) => block.type);
+      expect(types.slice(0, 2)).toEqual(['video', 'map']);
+    });
+
+    it('still replaces selected text with a shop value', async () => {
+      serveApi();
+      const { onChange, user } = renderEditor({ value: WITH_TEXT });
+      const editor = editorOf(await bodyField());
+      act(() => {
+        editor.commands.selectAll();
+      });
+      await user.click(tool('shopValue'));
+      const picker = await screen.findByRole('dialog', {
+        name: translateVi('content.editor.shopValue.title'),
+      });
+      await user.selectOptions(
+        await within(picker).findByLabelText(translateVi('content.editor.shopValue.kind')),
+        translateVi('content.editor.shopValue.keys.MODEL_DAY'),
+      );
+      await user.selectOptions(
+        within(picker).getByLabelText(translateVi('content.editor.shopValue.model')),
+        'Honda Lead',
+      );
+      await user.click(
+        within(picker).getByRole('button', {
+          name: translateVi('content.editor.shopValue.insert'),
+        }),
+      );
+      await leave(user);
+      expect(JSON.stringify(lastBody(onChange))).not.toContain('Xin chào');
+      expect(typesIn(lastBody(onChange)).has('shopValue')).toBe(true);
     });
   });
 

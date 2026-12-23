@@ -27,6 +27,14 @@ describe('global CSS', () => {
     expect(read('tokens.css')).toMatch(/--size-header: [\d.]+rem;/);
   });
 
+  it("keeps the video cover's focus ring inside the frame that clips it (WCAG 2.4.7)", () => {
+    const css = read('../features/articles/components/article-video/article-video.module.css');
+    expect(css).toMatch(/\.frame \{[^}]*overflow: hidden;/);
+    expect(css).toMatch(
+      /\.cover:focus-visible \{[^}]*outline-offset: calc\(-1 \* \(var\(--focus-width\) \+ var\(--focus-offset\)\)\);/,
+    );
+  });
+
   it('skips laying out what starts below the first screen until it is scrolled to', () => {
     // The first layout shapes every text on the page (the footer's CJK language names included):
     // the footer and the model cards wait until they near the screen, with a token size meanwhile.

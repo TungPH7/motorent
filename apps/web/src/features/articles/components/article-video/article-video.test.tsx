@@ -1,4 +1,4 @@
-import { screen } from '@testing-library/react';
+import { fireEvent, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { renderWithIntl } from '~/testing/render';
 import { ArticleVideo } from './article-video';
@@ -37,10 +37,18 @@ describe('ArticleVideo', () => {
     expect(screen.queryByRole('link')).not.toBeInTheDocument();
   });
 
-  it('leaves a modified click to the browser', async () => {
-    const { container, user } = render();
-    await user.keyboard('{Control>}');
-    await user.click(screen.getByRole('link', { name: 'Play the video: Hai Van Pass' }));
+  it('leaves a modified click to the browser', () => {
+    const { container } = render();
+    const link = screen.getByRole('link', { name: 'Play the video: Hai Van Pass' });
+    // A bubbling listener sees the click after the component did; it then stops jsdom from
+    // trying to follow the link.
+    let defaultPreventedByComponent = true;
+    container.addEventListener('click', (event) => {
+      defaultPreventedByComponent = event.defaultPrevented;
+      event.preventDefault();
+    });
+    fireEvent.click(link, { ctrlKey: true });
+    expect(defaultPreventedByComponent).toBe(false);
     expect(container.querySelector('iframe')).toBeNull();
   });
 

@@ -35,11 +35,12 @@ Các tính năng của kế hoạch 3 đến 6 sẽ thêm vào bảng này khi k
 
 ## Ngoài code
 
-| Việc                                                             | Trạng thái |
-| ---------------------------------------------------------------- | ---------- |
-| Chủ tiệm tạo tài khoản Người viết thật và thử soạn một cẩm nang  | Chưa làm   |
-| Chủ tiệm nhập tọa độ tiệm (ADM-SET01) và điểm Google (ADM-SET05) | Chưa làm   |
-| Nguồn model 3D của VinFast Evo (§9)                              | Chưa làm   |
+| Việc                                                                                                                         | Trạng thái |
+| ---------------------------------------------------------------------------------------------------------------------------- | ---------- |
+| Chủ tiệm tạo tài khoản Người viết thật và thử soạn một cẩm nang                                                              | Chưa làm   |
+| Chủ tiệm nhập tọa độ tiệm (ADM-SET01) và điểm Google (ADM-SET05)                                                             | Chưa làm   |
+| Nguồn model 3D của VinFast Evo (§9)                                                                                          | Chưa làm   |
+| Trang chính sách bảo mật nói rõ bản đồ OpenStreetMap (gửi địa chỉ IP khi tải ô bản đồ) và video YouTube (khi khách bấm phát) | Chưa làm   |
 
 ## Điều kiện phát hành
 

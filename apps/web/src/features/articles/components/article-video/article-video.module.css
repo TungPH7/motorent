@@ -25,6 +25,11 @@
   place-items: center;
 }
 
+.cover:focus-visible {
+  /* Inside the frame: its overflow clip would hide the global outside ring (WCAG 2.4.7). */
+  outline-offset: calc(-1 * (var(--focus-width) + var(--focus-offset)));
+}
+
 .image {
   object-fit: cover;
 }

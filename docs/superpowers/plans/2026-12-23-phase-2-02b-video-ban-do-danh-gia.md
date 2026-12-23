@@ -333,8 +333,8 @@ docs/phases/phase-2/{README.md, F2.05-khoi-video-ban-do-chat.md, F2.06-ban-do-gi
 **Interfaces:**
 
 - **`parseCoordinates(text: string): GeoPoint | null`** (Task 7 dùng lại cho tọa độ tiệm). Thử lần lượt, lấy kết quả đầu tiên đọc được:
-  1. `@<lat>,<lng>` trong link Google Maps (`…/@16.0544,108.2022,15z`);
-  2. `!3d<lat>!4d<lng>` trong link Google Maps;
+  1. `!3d<lat>!4d<lng>` trong link Google Maps (chính địa điểm);
+  2. `@<lat>,<lng>` trong link Google Maps (`…/@16.0544,108.2022,15z`, tâm khung nhìn, có thể lệch khỏi địa điểm);
   3. cả chuỗi là hai số thập phân cách nhau bởi dấu phẩy và/hoặc khoảng trắng (`16.0544, 108.2022`, `16.0544 108.2022`).
   - Kết quả phải qua `geoPointSchema`; không qua thì trả `null`.
   - Không đoán đổi thứ tự lat/lng.
@@ -354,7 +354,7 @@ docs/phases/phase-2/{README.md, F2.05-khoi-video-ban-do-chat.md, F2.06-ban-do-gi
   - **`parse-coordinates.test.ts`:**
     - `16.0544, 108.2022` → `{ lat: 16.0544, lng: 108.2022 }`;
     - `16.0544 108.2022` → như trên;
-    - `https://www.google.com/maps/place/X/@16.0544,108.2022,15z/data=!3d16.0601!4d108.2101` → `{ lat: 16.0544, lng: 108.2022 }` (dạng `@` thắng);
+    - `https://www.google.com/maps/place/X/@16.0544,108.2022,15z/data=!3d16.0601!4d108.2101` → `{ lat: 16.0601, lng: 108.2101 }` (dạng `!3d!4d` thắng, vì `@` chỉ là tâm khung nhìn);
     - `https://www.google.com/maps/place/X/data=!3d16.0601!4d108.2101` → `{ lat: 16.0601, lng: 108.2101 }`;
     - `108.2022, 16.0544` → `null`;
     - `https://maps.app.goo.gl/abc123` → `null`;
