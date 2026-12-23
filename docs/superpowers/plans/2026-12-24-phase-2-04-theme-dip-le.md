@@ -168,7 +168,7 @@ docs/phases/phase-2/{README.md, F2.08-theme-dip-le.md}
     - 2027 → `2027-02-06`;
     - 2028 → `2028-01-26`;
     - 2029 → `2029-02-13`;
-    - 2030 → `2030-02-03`;
+    - 2030 → `2030-02-02` (Việt Nam; Trung Quốc là ngày 3);
     - 2007 → `2007-02-17` (Việt Nam; Trung Quốc là ngày 18);
     - 1985 → `1985-01-21` (Việt Nam).
   - **`midAutumn`:**
