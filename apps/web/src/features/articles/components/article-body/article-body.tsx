@@ -172,6 +172,11 @@ export function ArticleBody({
         );
       case 'image':
         return <Fragment key={key}>{image(node)}</Fragment>;
+      case 'video':
+      case 'map':
+      case 'chatButtons':
+        // Drawn by later tasks of plan 2b.
+        return null;
     }
   }
 

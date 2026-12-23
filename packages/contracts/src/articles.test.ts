@@ -125,6 +125,20 @@ describe('publishProblems', () => {
     ]);
   });
 
+  it('asks for the title of a video and the label of a map', () => {
+    const body = articleBodySchema.parse({
+      type: 'doc',
+      content: [
+        { type: 'video', attrs: { provider: 'youtube', videoId: 'dQw4w9WgXcQ', title: '  ' } },
+        { type: 'map', attrs: { lat: 16, lng: 108, zoom: 14, label: '' } },
+      ],
+    });
+    expect(publishProblems({ title: 'T', slug: 't', description: 'D', body }, GUIDE)).toEqual([
+      { field: 'body', code: 'VIDEO_TITLE_REQUIRED' },
+      { field: 'body', code: 'MAP_LABEL_REQUIRED' },
+    ]);
+  });
+
   it('asks a page for a title but not a slug', () => {
     expect(
       publishProblems({ title: '', slug: '', description: 'D', body: fullBody }, ABOUT),
@@ -162,14 +176,16 @@ describe('PREVIEW_TOKEN_TTL_MS', () => {
 });
 
 describe('publish problem codes', () => {
-  it('lists the six codes A2 translates', () => {
+  it('lists the eight codes A2 translates', () => {
     expect(Object.values(PUBLISH_PROBLEM_CODES).sort()).toEqual([
       'ALT_REQUIRED',
       'INVALID',
+      'MAP_LABEL_REQUIRED',
       'PHOTO_MISSING',
       'QUESTION_REQUIRED',
       'REQUIRED',
       'SHOP_VALUE_MISSING',
+      'VIDEO_TITLE_REQUIRED',
     ]);
   });
 });

@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { MAP_MAX_ZOOM, MAP_MIN_ZOOM, geoPointSchema } from './geo.js';
 import { entityIdSchema } from './ids.js';
 import { shopValueId, shopValueRefSchema, type ShopValueRef } from './shop-values.js';
 
@@ -6,7 +7,11 @@ import { shopValueId, shopValueRefSchema, type ShopValueRef } from './shop-value
 export const ARTICLE_BODY_MAX_CHARS = 300_000;
 export const ARTICLE_IMAGE_ALT_MAX = 200;
 export const ARTICLE_IMAGE_CAPTION_MAX = 300;
+export const ARTICLE_VIDEO_TITLE_MAX = 200;
+export const ARTICLE_MAP_LABEL_MAX = 120;
 export const ARTICLE_LINK_MAX = 2000;
+/** The id of a YouTube video: 11 characters of letters, digits, dash and underscore. */
+export const YOUTUBE_VIDEO_ID_PATTERN = /^[A-Za-z0-9_-]{11}$/;
 /** Lists inside lists (and inside a callout) go this deep and no deeper. */
 export const ARTICLE_LIST_MAX_DEPTH = 3;
 
@@ -112,6 +117,32 @@ const calloutSchema = z.object({
     .min(1),
 });
 
+/** A draft may keep a video without its title for now; publishing asks for it (`publishProblems`). */
+const videoSchema = z.object({
+  type: z.literal('video'),
+  attrs: z.object({
+    provider: z.literal('youtube'),
+    videoId: z.string().regex(YOUTUBE_VIDEO_ID_PATTERN),
+    title: z.string().max(ARTICLE_VIDEO_TITLE_MAX),
+  }),
+});
+export type ArticleVideo = z.infer<typeof videoSchema>;
+
+/** A draft may keep a map without its label for now; publishing asks for it (`publishProblems`). */
+const mapSchema = z.object({
+  type: z.literal('map'),
+  attrs: z.object({
+    ...geoPointSchema.shape,
+    zoom: z.int().min(MAP_MIN_ZOOM).max(MAP_MAX_ZOOM),
+    label: z.string().max(ARTICLE_MAP_LABEL_MAX),
+  }),
+});
+export type ArticleMap = z.infer<typeof mapSchema>;
+
+/** The chat buttons of the shop; the web draws them, so the block carries nothing. */
+const chatButtonsSchema = z.object({ type: z.literal('chatButtons') });
+export type ArticleChatButtons = z.infer<typeof chatButtonsSchema>;
+
 const blockSchema = z.union([
   paragraphSchema,
   headingSchema,
@@ -119,6 +150,9 @@ const blockSchema = z.union([
   orderedListSchema,
   calloutSchema,
   imageSchema,
+  videoSchema,
+  mapSchema,
+  chatButtonsSchema,
 ]);
 export type ArticleBlock = z.infer<typeof blockSchema>;
 
@@ -169,11 +203,17 @@ export type ArticleBody = z.infer<typeof articleBodySchema>;
 
 export const EMPTY_ARTICLE_BODY: ArticleBody = { type: 'doc', content: [{ type: 'paragraph' }] };
 
-/** True when the body has some text, an image or a number: spaces and empty paragraphs do not count. */
+/** True when the body has some text, an image, a video, a map or a number: spaces and empty paragraphs do not count. */
 export function bodyHasContent(body: ArticleBody): boolean {
   let found = false;
   visit(body.content, (node) => {
-    if (node.type === 'image' || node.type === 'shopValue') found = true;
+    if (
+      node.type === 'image' ||
+      node.type === 'video' ||
+      node.type === 'map' ||
+      node.type === 'shopValue'
+    )
+      found = true;
     if (node.type === 'text' && node.text.trim() !== '') found = true;
   });
   return found;
@@ -219,6 +259,24 @@ export function bodyHasBlankAlt(body: ArticleBody): boolean {
   let blank = false;
   visit(body.content, (node) => {
     if (node.type === 'image' && node.attrs.alt.trim() === '') blank = true;
+  });
+  return blank;
+}
+
+/** True when some video has no title (blank or spaces only). */
+export function bodyHasBlankVideoTitle(body: ArticleBody): boolean {
+  let blank = false;
+  visit(body.content, (node) => {
+    if (node.type === 'video' && node.attrs.title.trim() === '') blank = true;
+  });
+  return blank;
+}
+
+/** True when some map has no label (blank or spaces only). */
+export function bodyHasBlankMapLabel(body: ArticleBody): boolean {
+  let blank = false;
+  visit(body.content, (node) => {
+    if (node.type === 'map' && node.attrs.label.trim() === '') blank = true;
   });
   return blank;
 }

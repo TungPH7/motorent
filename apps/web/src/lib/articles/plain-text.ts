@@ -39,6 +39,9 @@ function blockText(block: ArticleBlock, values: (ref: ShopValueRef) => string): 
         .filter((text) => text !== '')
         .join(' ');
     case 'image':
+    case 'video':
+    case 'map':
+    case 'chatButtons':
       return '';
   }
 }

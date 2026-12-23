@@ -279,6 +279,8 @@
       "body": {
         "REQUIRED": "Cần nội dung",
         "ALT_REQUIRED": "Có ảnh chưa có mô tả (alt)",
+        "VIDEO_TITLE_REQUIRED": "Video còn thiếu tiêu đề.",
+        "MAP_LABEL_REQUIRED": "Bản đồ còn thiếu tên địa điểm.",
         "PHOTO_MISSING": "Có ảnh đã bị ẩn hoặc không còn",
         "SHOP_VALUE_MISSING": "Có con số của dòng xe đã ngừng hoặc chưa cài giờ mở cửa",
         "INVALID": "Nội dung có khối không hợp lệ",

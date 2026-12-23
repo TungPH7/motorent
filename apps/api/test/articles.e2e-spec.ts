@@ -17,6 +17,7 @@ import {
   isSlugViolation,
   isUniqueViolation,
 } from '../src/common/errors/http-errors';
+import request from 'supertest';
 import { seedUser } from './support/seed-user';
 
 /** The site address with a trailing slash, which the preview link drops. */
@@ -741,6 +742,42 @@ describe('Articles (e2e)', () => {
     });
     const taken = await publish(owner, clash.id, 'vi', 1).expect(422);
     expect(problems(taken)).toEqual(['slug:CONFLICT_SLUG_TAKEN']);
+  });
+
+  it('publishes video, map and chat blocks', async () => {
+    const blocks = (videoTitle: string) => ({
+      type: 'doc',
+      content: [
+        {
+          type: 'video',
+          attrs: { provider: 'youtube', videoId: 'dQw4w9WgXcQ', title: videoTitle },
+        },
+        { type: 'map', attrs: { lat: 16.0544, lng: 108.2022, zoom: 14, label: 'Our shop' } },
+        { type: 'chatButtons' },
+      ],
+    });
+    const created = (
+      await create(owner, 'en', {
+        title: 'Blocks',
+        slug: `blocks-${randomUUID().slice(0, 8)}`,
+        description: 'About it',
+        body: blocks(''),
+      }).expect(201)
+    ).body as Article;
+
+    const blank = await publish(owner, created.id, 'en', 1).expect(422);
+    expect(problems(blank)).toEqual(['body:VIDEO_TITLE_REQUIRED']);
+
+    await save(owner, created.id, 'en', 1, {
+      ...draftOf(created, 'en'),
+      body: blocks('How to ride'),
+    }).expect(200);
+    await publish(owner, created.id, 'en', 2).expect(200);
+
+    const site = await request(app.getHttpServer())
+      .get(`/api/v1/public/articles/${created.id}/en`)
+      .expect(200);
+    expect((site.body as { body: unknown }).body).toEqual(blocks('How to ride'));
   });
 
   it('restores a version into the draft', async () => {
