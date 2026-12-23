@@ -96,12 +96,12 @@ describe('HomePage', () => {
       ).toBeTruthy();
     });
 
-    it('is not there without a theme, and the slot stays so the hero keeps its height', () => {
-      const { container } = renderWithIntl(
+    it('is not there without a theme, and leaves no empty wrapper behind', () => {
+      renderWithIntl(
         <HomePage site={siteFixture({ activeTheme: null })} models={[]} locale="en" now={NOW} />,
       );
       expect(screen.queryByText('Happy Lunar New Year!')).not.toBeInTheDocument();
-      expect(container.querySelector('[data-greeting-slot]')).toBeInTheDocument();
+      expect(screen.getByRole('heading', { level: 1 }).previousElementSibling).toBeNull();
     });
   });
 });

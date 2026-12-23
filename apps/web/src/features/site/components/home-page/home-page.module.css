@@ -4,14 +4,11 @@
   gap: var(--space-32);
 }
 
-/* Always there, so a theme starting or ending never moves the title (CLS 0). */
-.greetingSlot {
-  min-block-size: var(--size-greeting);
-  margin-block-end: var(--space-8);
-}
-
 .greeting {
-  display: inline-block;
+  display: block;
+  inline-size: fit-content;
+  margin-block-end: var(--space-8);
+  overflow-wrap: anywhere;
   max-inline-size: 100%;
   padding: var(--space-4) var(--space-12);
   border-radius: var(--radius-pill);
