@@ -88,7 +88,11 @@
     "fromPrice": "하루 {price}부터",
     "deliveryFree": "{km, number}km 이내 무료 배달",
     "pricesHeading": "요금과 배달",
-    "seePrices": "전체 요금과 배달 안내"
+    "seePrices": "전체 요금과 배달 안내",
+    "ratingHeading": "Google 평점",
+    "ratingValue": "5점 만점에 {stars}점",
+    "ratingCount": "{count, plural, other {리뷰 {label}개}}",
+    "ratingLink": "Google에서 리뷰 보기"
   },
   "notFound": {
     "title": "페이지를 찾을 수 없습니다",
@@ -170,7 +174,8 @@
     "deliveryAlwaysFree": "호텔까지 배달은 무료입니다.",
     "deliveryPaid": "배달비는 1km당 {perKm}이며, km 단위로 반올림합니다.",
     "lateHeading": "늦은 반납",
-    "late": "1시간 미만의 지연은 무료입니다. 그 이후에는 시작된 시간마다 시간당 요금이 붙고, 하루 지연 요금은 이용 중인 요금제의 하루 요금을 넘지 않습니다."
+    "late": "1시간 미만의 지연은 무료입니다. 그 이후에는 시작된 시간마다 시간당 요금이 붙고, 하루 지연 요금은 이용 중인 요금제의 하루 요금을 넘지 않습니다.",
+    "deliveryMap": "원은 매장에서 직선거리 {freeKm, number}km를 나타냅니다. 배달비는 실제 도로 거리를 기준으로 계산합니다."
   },
   "privacy": {
     "title": "개인정보 처리방침",

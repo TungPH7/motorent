@@ -64,4 +64,21 @@ describe('HomePage', () => {
     expect(screen.queryByRole('img')).not.toBeInTheDocument();
     expect(screen.getByText(/No bikes to show right now/)).toBeInTheDocument();
   });
+
+  it('shows the Google rating after the bikes, and nothing without one', () => {
+    const { unmount } = renderWithIntl(
+      <HomePage
+        site={siteFixture({ googleRating: { stars: 4.8, reviewCount: 120 } })}
+        models={[]}
+        locale="en"
+        now={NOW}
+      />,
+    );
+    expect(screen.getByRole('heading', { name: 'Rated on Google' })).toBeInTheDocument();
+    unmount();
+    renderWithIntl(
+      <HomePage site={siteFixture({ googleRating: null })} models={[]} locale="en" now={NOW} />,
+    );
+    expect(screen.queryByRole('heading', { name: 'Rated on Google' })).not.toBeInTheDocument();
+  });
 });

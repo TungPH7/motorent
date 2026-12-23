@@ -2,6 +2,7 @@ import type { PublicBikeModel, PublicSite } from '@motorent/contracts/public-sit
 import { useTranslations } from 'next-intl';
 import { PriceTable } from '~/components/bikes/price-table/price-table';
 import type { Locale } from '~/config/i18n';
+import { DeliveryMap } from '../delivery-map/delivery-map';
 import { deliveryRuleView } from '~/lib/format/delivery';
 import { formatVnd } from '~/lib/format/money';
 import page from '~/styles/page.module.css';
@@ -43,6 +44,13 @@ export function PricesPage({ site, models, locale }: PricesPageProps) {
                 ? t('deliveryPaid', { perKm: formatVnd(delivery.perKmVnd, locale) })
                 : t('deliveryAlwaysFree')}
           </p>
+          {site.mapPoint !== null && delivery.key === 'delivery' && (
+            <DeliveryMap
+              point={site.mapPoint}
+              freeDistanceMeters={site.delivery.freeDistanceMeters}
+              freeKm={delivery.freeKm}
+            />
+          )}
         </section>
       )}
       <section aria-labelledby="prices-late" className={page.stackTight}>

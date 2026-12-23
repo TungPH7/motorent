@@ -88,7 +88,11 @@
     "fromPrice": "Bikes from {price} a day",
     "deliveryFree": "Free delivery within {km, number} km",
     "pricesHeading": "Prices and delivery",
-    "seePrices": "All prices and delivery"
+    "seePrices": "All prices and delivery",
+    "ratingHeading": "Rated on Google",
+    "ratingValue": "{stars} out of 5",
+    "ratingCount": "{count, plural, one {{label} review} other {{label} reviews}}",
+    "ratingLink": "Read the reviews on Google"
   },
   "notFound": {
     "title": "Page not found",
@@ -170,7 +174,8 @@
     "deliveryAlwaysFree": "Delivery to your hotel is free.",
     "deliveryPaid": "Delivery costs {perKm} per km, rounded to the nearest km.",
     "lateHeading": "Returning late",
-    "late": "Less than an hour late is free. After that, each started hour costs the bike’s hourly price, and a late day never costs more than one day of your plan."
+    "late": "Less than an hour late is free. After that, each started hour costs the bike’s hourly price, and a late day never costs more than one day of your plan.",
+    "deliveryMap": "The circle marks {freeKm, number} km around the shop as the crow flies. The delivery fee follows the distance by road."
   },
   "privacy": {
     "title": "Privacy",

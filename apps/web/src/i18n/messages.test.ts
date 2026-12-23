@@ -55,6 +55,8 @@ const SAMPLE_VALUES = {
   bike: 'Honda Lead',
   freeKm: 2,
   perKm: '₫15,000',
+  stars: '4.8',
+  label: '1,200',
   from: 'Monday',
   to: 'Saturday',
   days: 'Monday',

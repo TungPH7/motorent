@@ -36,4 +36,52 @@ describe('PricesPage', () => {
     );
     expect(screen.queryByRole('heading', { name: 'Delivery' })).not.toBeInTheDocument();
   });
+
+  describe('delivery map', () => {
+    const POINT = { lat: 16.0544, lng: 108.2022 };
+
+    it('draws the free delivery zone', () => {
+      renderWithIntl(
+        <PricesPage
+          site={siteFixture({
+            mapPoint: POINT,
+            delivery: { freeDistanceMeters: 2_000, feePerKmVnd: 15_000 },
+          })}
+          models={[]}
+          locale="en"
+        />,
+      );
+      const figure = screen.getByRole('figure');
+      expect(figure.querySelector('circle[data-role="range"]')).toBeInTheDocument();
+      expect(figure).toHaveTextContent(/2 km/);
+    });
+
+    it('has no map without a map point', () => {
+      renderWithIntl(
+        <PricesPage
+          site={siteFixture({
+            mapPoint: null,
+            delivery: { freeDistanceMeters: 2_000, feePerKmVnd: 15_000 },
+          })}
+          models={[]}
+          locale="en"
+        />,
+      );
+      expect(screen.queryByRole('figure')).not.toBeInTheDocument();
+    });
+
+    it('has no map when delivery is paid from the first km', () => {
+      renderWithIntl(
+        <PricesPage
+          site={siteFixture({
+            mapPoint: POINT,
+            delivery: { freeDistanceMeters: 0, feePerKmVnd: 15_000 },
+          })}
+          models={[]}
+          locale="en"
+        />,
+      );
+      expect(screen.queryByRole('figure')).not.toBeInTheDocument();
+    });
+  });
 });

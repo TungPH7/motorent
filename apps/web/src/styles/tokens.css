@@ -103,6 +103,8 @@
     /* A map in a guide or on a page: the drawing's ratio, and the width of its pin's and circle's lines. */
     --ratio-map: 640 / 400;
     --stroke-map: 2;
+    /* The five stars of the Google rating. */
+    --size-star: 1.5rem;
     --size-play: 4.5rem;
     --play-hover-scale: 1.08;
     --size-hit: 2.75rem;

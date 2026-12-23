@@ -88,7 +88,11 @@
     "fromPrice": "バイクは1日 {price} から",
     "deliveryFree": "{km, number}km以内は配達無料",
     "pricesHeading": "料金と配達",
-    "seePrices": "料金と配達のすべて"
+    "seePrices": "料金と配達のすべて",
+    "ratingHeading": "Googleでの評価",
+    "ratingValue": "5点満点中{stars}点",
+    "ratingCount": "{count, plural, other {{label}件の口コミ}}",
+    "ratingLink": "Googleで口コミを見る"
   },
   "notFound": {
     "title": "ページが見つかりません",
@@ -170,7 +174,8 @@
     "deliveryAlwaysFree": "ホテルへの配達は無料です。",
     "deliveryPaid": "配達料は1kmごとに{perKm}で、km単位で四捨五入します。",
     "lateHeading": "返却の遅れ",
-    "late": "1時間未満の遅れは無料です。それ以降は、始まった1時間ごとにバイクの時間料金がかかり、1日の遅れはご利用プランの1日分を超えません。"
+    "late": "1時間未満の遅れは無料です。それ以降は、始まった1時間ごとにバイクの時間料金がかかり、1日の遅れはご利用プランの1日分を超えません。",
+    "deliveryMap": "円は店舗から直線距離で{freeKm, number}kmの範囲です。配達料は実際の道のりに応じて決まります。"
   },
   "privacy": {
     "title": "プライバシー",

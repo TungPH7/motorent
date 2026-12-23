@@ -88,7 +88,11 @@
     "fromPrice": "Xe từ {price} một ngày",
     "deliveryFree": "Giao xe miễn phí trong {km, number} km",
     "pricesHeading": "Giá và giao xe",
-    "seePrices": "Xem bảng giá và phí giao xe"
+    "seePrices": "Xem bảng giá và phí giao xe",
+    "ratingHeading": "Điểm đánh giá trên Google",
+    "ratingValue": "{stars} trên 5",
+    "ratingCount": "{count, plural, other {{label} đánh giá}}",
+    "ratingLink": "Xem đánh giá trên Google"
   },
   "notFound": {
     "title": "Không tìm thấy trang",
@@ -170,7 +174,8 @@
     "deliveryAlwaysFree": "Giao xe tới khách sạn miễn phí.",
     "deliveryPaid": "Phí giao xe là {perKm} mỗi km, làm tròn tới km gần nhất.",
     "lateHeading": "Trả xe trễ",
-    "late": "Trễ dưới 1 giờ thì miễn phí. Sau đó, mỗi giờ bắt đầu tính theo giá giờ của xe, và mỗi ngày trễ không quá giá một ngày của gói bạn đang thuê."
+    "late": "Trễ dưới 1 giờ thì miễn phí. Sau đó, mỗi giờ bắt đầu tính theo giá giờ của xe, và mỗi ngày trễ không quá giá một ngày của gói bạn đang thuê.",
+    "deliveryMap": "Vòng tròn đánh dấu {freeKm, number} km quanh tiệm theo đường chim bay. Phí giao xe tính theo quãng đường đi thực tế."
   },
   "privacy": {
     "title": "Chính sách bảo mật",
