@@ -15,7 +15,12 @@ export function CreateTokenDialog({ userId, onClose }: CreateTokenDialogProps) {
   const t = useTranslations('users.apiTokens');
   const { form, onSubmit, isSubmitting, secret, copy } = useCreateTokenDialog(userId);
   return (
-    <Dialog open onClose={onClose} title={secret === null ? t('createTitle') : t('createdTitle')}>
+    <Dialog
+      open
+      onClose={onClose}
+      dismissible={secret === null}
+      title={secret === null ? t('createTitle') : t('createdTitle')}
+    >
       {secret === null ? (
         <form className={styles.form} onSubmit={(event) => void onSubmit(event)} noValidate>
           <TextField

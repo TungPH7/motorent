@@ -1,6 +1,6 @@
 import type { ApiToken } from '@motorent/contracts/api-tokens';
 import type { UserSummary } from '@motorent/contracts/users';
-import { screen, waitFor, within } from '@testing-library/react';
+import { createEvent, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { HttpResponse, http } from 'msw';
 import { Route, Routes } from 'react-router';
@@ -96,6 +96,10 @@ describe('ApiTokensCard', () => {
     expect(await screen.findByText(SECRET)).toBeInTheDocument();
     expect(sent).toEqual({ name: 'Agent mới' });
     expect(screen.getByText(/Token chỉ hiện một lần/)).toBeInTheDocument();
+    // Escape fires `cancel` on the dialog: once the secret is shown it must not close.
+    const shown = screen.getByRole('dialog');
+    expect(fireEvent(shown, createEvent('cancel', shown, { cancelable: true }))).toBe(false);
+    expect(screen.getByText(SECRET)).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Chép' }));
     expect(writeText).toHaveBeenCalledWith(SECRET);
     await user.click(screen.getByRole('button', { name: 'Đóng' }));

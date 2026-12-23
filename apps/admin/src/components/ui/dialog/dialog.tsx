@@ -7,14 +7,22 @@ export interface DialogProps {
   /** Escape, or the dialog's own buttons: the parent sets `open` to false. */
   onClose: () => void;
   title: string;
+  /** False keeps Escape from closing it: only the dialog's own buttons do. Default true. */
+  dismissible?: boolean;
   children: ReactNode;
 }
 
 /** A modal question over the page, on the browser's own <dialog>. */
-export function Dialog({ open, onClose, title, children }: DialogProps) {
-  const { ref, titleId } = useDialog(open);
+export function Dialog({ open, onClose, title, dismissible = true, children }: DialogProps) {
+  const { ref, titleId, onCancel } = useDialog(open, dismissible);
   return (
-    <dialog ref={ref} aria-labelledby={titleId} className={styles.dialog} onClose={onClose}>
+    <dialog
+      ref={ref}
+      aria-labelledby={titleId}
+      className={styles.dialog}
+      onCancel={onCancel}
+      onClose={onClose}
+    >
       {open && (
         <>
           <h2 id={titleId} className={styles.title}>
