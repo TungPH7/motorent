@@ -95,6 +95,15 @@ describe('preview token in the request url', () => {
     expect(redactRequestUrl(url)).toBe(expected);
   });
 
+  it('treats a request as a preview one when a malformed escape sits in another segment', () => {
+    const serialized = serializeRequest({
+      url: `/api/v1/%E0%A4%A/%61rticle-previews/${TOKEN}`,
+      params: {},
+    });
+    expect(serialized.url).toBe(`/api/v1/%E0%A4%A/article-previews/${REDACTED_SEGMENT}`);
+    expect(serialized.params).toEqual({ redacted: true });
+  });
+
   it('keeps the token out of the logged request', async () => {
     const logged = await logOneRequest(`/api/v1/public/article-previews/${TOKEN}`);
     expect(logged).toContain('"statusCode":200');

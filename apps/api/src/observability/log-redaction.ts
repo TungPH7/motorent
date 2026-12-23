@@ -82,16 +82,19 @@ interface SerializedRequestFields {
  * Custom request serializer for pino-http. pino-http already runs pino's std request serializer
  * and hands us its result (pino-std-serializers `wrapRequestSerializer`), so this only redacts: it
  * must not serialize again, which would lose `remoteAddress` and `remotePort`.
- * A request is a preview request when the path of its url, or its decoded route params (Express
- * fills them with the matched path), name the preview segment: then the url loses what follows the
- * segment and the params are replaced. Every other request, a query naming the segment included,
- * is returned untouched.
+ * A request is a preview request when a segment of its path (each read on its own, as
+ * `redactRequestUrl` reads it, so a malformed escape elsewhere hides nothing) or its decoded route
+ * params (Express fills them with the matched path) name the preview segment: then the url loses
+ * what follows the segment and the params are replaced. Every other request, a query naming the
+ * segment included, is returned untouched. A segment that only contains the name, such as a slug
+ * `how-article-previews-work`, counts too: losing that path in the log is the safe side.
  */
 export function serializeRequest<T extends SerializedRequestFields>(
   serialized: T,
 ): T | (Omit<T, 'params'> & { params: RedactedParams }) {
   const url = typeof serialized.url === 'string' ? serialized.url : '';
+  const redactedUrl = redactRequestUrl(url);
   const paramsText = serialized.params === undefined ? '' : JSON.stringify(serialized.params);
-  if (!mentionsPreview(splitPath(url).path) && !mentionsPreview(paramsText)) return serialized;
-  return { ...serialized, url: redactRequestUrl(url), params: { redacted: true } };
+  if (redactedUrl === url && !mentionsPreview(paramsText)) return serialized;
+  return { ...serialized, url: redactedUrl, params: { redacted: true } };
 }
