@@ -54,7 +54,7 @@ Chữ Trung viết bằng chữ giản thể. Ở những chỗ trang web (A1) �
 
 ### Ghi chú khi dùng bảng
 
-- **Giọng văn theo A1:** `ko` viết thể 합니다; `ja` viết thể です・ます; `zh` xưng 您; `fr` xưng _vous_; `vi` xưng "bạn".
+- **Giọng văn theo A1:** `ko` viết thể 합니다; `ja` viết thể です・ます; `zh` xưng 您; `fr` xưng "vous"; `vi` xưng "bạn".
 - **`fr`:** "moto" là xe máy nói chung (như menu "Motos" của A1), "scooter" là xe tay ga; cụm "thuê xe máy" là "location de scooters" như tiêu đề trang chủ A1. Lần đầu nhắc đèo Hải Vân có thể viết "col des Nuages (col de Hai Van)", vì khách Pháp biết cả hai tên.
 - **`en`:** "pick-up" là lúc khách nhận xe; khi tiệm tới lấy xe thì viết "collection from your hotel", để hai việc không lẫn vào nhau.
 - **Địa danh ở `ko`, `zh`, `ja`:** lần đầu nhắc có thể thêm tên Latin trong ngoặc, ví dụ "ハイヴァン峠（Hai Van Pass）", để khách tìm được trên bản đồ.
@@ -95,14 +95,14 @@ Nguồn: `apps/web/messages/vi.json` và `en.json` (bốn file còn lại cùng 
 
 ### B. Đã chốt trong thiết kế, A1 chưa có câu
 
-Nguồn: `docs/superpowers/specs/2026-12-11-motorent-design.md` (thiết kế đã duyệt) và `docs/hop-dong/mau-hop-dong.md`. Chỉ nói cách tiệm làm; không nêu điều luật nào làm lý do.
+Nguồn: `docs/superpowers/specs/2026-12-11-motorent-design.md` (thiết kế đã duyệt) và `docs/hop-dong/mau-hop-dong.md`. Chỉ nói cách tiệm làm; không nêu điều luật nào làm lý do. Dòng ghi "(đề xuất)" là đề xuất của Claude trong thiết kế mà chủ tiệm chưa phản đối: nói đúng như câu ở đây, không nói chắc hơn.
 
-| Chủ đề        | Được nói                                                                                                          | Nguồn                                                                                                                                                                                              |
-| ------------- | ----------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Hộ chiếu      | Tiệm không giữ bản gốc hộ chiếu hay căn cước của khách. Khi làm hợp đồng, tiệm chụp ảnh giấy tờ; tiền cọc tùy xe. | Thiết kế §5.2 (dòng "Đảm bảo khi thuê": B, chụp giấy tờ + tiền cọc), §3 ("Tiệm lại giữ bản gốc hộ chiếu hoặc CCCD" là thất bại), §6.6.3 khung 4 ("Không giữ hộ chiếu của bạn"); mẫu hợp đồng mục 9 |
-| Giữ xe        | Khách không đặt xe hay trả tiền trên web. Khách xem xe trên web rồi nhắn tin cho tiệm; tiệm giữ xe cho khách.     | Thiết kế §3 (không làm: đặt hay giữ xe trên A1, thanh toán online), §5.2 (dòng "Khách giữ xe thế nào": đơn giữ do nhân viên tạo)                                                                   |
-| Một ngày thuê | Một ngày thuê là 24 giờ, tính từ giờ nhận xe.                                                                     | Thiết kế §6.3.2; mẫu hợp đồng mục 6                                                                                                                                                                |
-| Gia hạn       | Muốn gia hạn, khách nhắn tin cho tiệm; tiệm làm phụ lục gia hạn gắn vào hợp đồng.                                 | Thiết kế §6.3.1 (phụ lục gia hạn lưu ảnh tin nhắn khách xin gia hạn); mẫu hợp đồng phần 5                                                                                                          |
+| Chủ đề            | Được nói                                                                                                                                 | Nguồn                                                                                                                                                                                              |
+| ----------------- | ---------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Hộ chiếu          | Tiệm không giữ bản gốc hộ chiếu hay căn cước của khách. Khi làm hợp đồng, tiệm chụp ảnh giấy tờ; tiền cọc tùy xe.                        | Thiết kế §5.2 (dòng "Đảm bảo khi thuê": B, chụp giấy tờ + tiền cọc), §3 ("Tiệm lại giữ bản gốc hộ chiếu hoặc CCCD" là thất bại), §6.6.3 khung 4 ("Không giữ hộ chiếu của bạn"); mẫu hợp đồng mục 9 |
+| Giữ xe            | Khách không đặt xe hay trả tiền trên web. Khách xem xe trên web rồi nhắn tin cho tiệm; tiệm giữ xe cho khách.                            | Thiết kế §3 (không làm: đặt hay giữ xe trên A1, thanh toán online), §5.2 (dòng "Khách giữ xe thế nào": đơn giữ do nhân viên tạo)                                                                   |
+| Một ngày thuê     | Một ngày thuê là 24 giờ, tính từ giờ nhận xe.                                                                                            | Thiết kế §6.3.2; mẫu hợp đồng mục 6                                                                                                                                                                |
+| Gia hạn (đề xuất) | Muốn gia hạn, khách nhắn tin cho tiệm. Tiệm gia hạn khi xe còn trống, bằng một phụ lục gắn vào hợp đồng. Không hứa chắc là gia hạn được. | Thiết kế §6.3.1: đề xuất của Claude mà chủ tiệm chưa phản đối, chưa phải quy tắc đã chốt; A2 kiểm lịch xe và có thể từ chối khi trùng đơn giữ của khách khác. Mẫu hợp đồng phần 5                  |
 
 ## Điều không được nói
 

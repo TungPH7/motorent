@@ -15,6 +15,8 @@ const TABLE_PREFIX = '|';
 const SEPARATOR_CELL = /^:?-+:?$/;
 /** Secondary keywords share one cell, separated by semicolons. */
 const KEYWORD_SEPARATOR = ';';
+/** The keyword table: the language, its main keyword, its secondary keywords. */
+const KEYWORD_COLUMNS = 3;
 
 interface Table {
   header: string[];
@@ -70,7 +72,9 @@ describe('the glossary of the writer agent', () => {
   });
 
   it('gives every language a main SEO keyword and secondary ones', () => {
-    const { rows } = tableUnder(glossary, KEYWORDS_HEADING);
+    const { header, rows } = tableUnder(glossary, KEYWORDS_HEADING);
+    expect(header).toHaveLength(KEYWORD_COLUMNS);
+    expect(rows.filter((row) => row.length !== KEYWORD_COLUMNS)).toEqual([]);
     expect(rows.map(([locale]) => locale)).toEqual([...ARTICLE_TAB_ORDER]);
     for (const [locale = '', main = '', secondary = ''] of rows) {
       // An empty cell splits into one empty keyword, so it fails here too.

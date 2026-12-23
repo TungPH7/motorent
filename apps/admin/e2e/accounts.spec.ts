@@ -87,7 +87,7 @@ test("a writer's token works until the owner revokes it", async ({
   const secretBox = page.getByRole('dialog').locator('code');
   await expect(secretBox).toHaveText(/^mrw_/);
   const token = (await secretBox.innerText()).trim();
-  await page.getByRole('button', { name: 'Đóng' }).click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Đóng' }).click();
 
   // `request` carries no cookies, so only the bearer token can sign this call in.
   const headers = { Authorization: `Bearer ${token}` };

@@ -36,7 +36,7 @@ Ghi nhớ:
 | `MOTORENT_API_URL`   | địa chỉ gốc của api, không kèm `/api/v1`, ví dụ `https://motorent-api.t2g.io.vn` |
 | `MOTORENT_API_TOKEN` | token vừa tạo ở bước 2                                                           |
 
-**Địa chỉ api phải là `https://`.** Công cụ từ chối `http://` thường, trừ `localhost` khi bạn chạy thử api trên máy mình (`http://localhost:3000`).
+**Địa chỉ api phải là `https://`.** Công cụ từ chối `http://` thường, trừ khi api chạy trên chính máy này (`localhost`, `127.0.0.1` hay `[::1]`, ví dụ `http://localhost:3000`).
 
 **Token là bí mật:**
 
@@ -54,7 +54,7 @@ Trên macOS hay Linux, thêm hai dòng `export` vào file cấu hình shell tron
 
 Kiểm tra: mở Claude Code ở thư mục gốc của repo và nhờ Claude chạy `pnpm --silent --filter @motorent/cms-writer cms whoami`. Kết quả đúng có tên hiển thị, tên đăng nhập và vai trò `WRITER`.
 
-**Lưu ý:** nếu tên miền của api còn bật basic auth (xem `infra/caddy/motorent.caddy.example`), công cụ không đi qua được, vì basic auth và token cùng dùng header `Authorization`. Theo thiết kế (§6.2), api bỏ basic auth khi Phase 1a chạy thật; trước đó chỉ dùng agent với api chạy trên máy bạn.
+**Lưu ý:** nếu tên miền của api còn bật basic auth (xem `infra/caddy/motorent.caddy.example`), công cụ không đi qua được, vì basic auth và token cùng dùng header `Authorization`. Cách bỏ basic auth của api: [`docs/runbook/truoc-khi-dung-that.md`](../runbook/truoc-khi-dung-that.md), mục 5 "Bỏ basic auth của A2 và A3" (thiết kế §6.2). Trước đó chỉ dùng agent với api chạy trên máy bạn. Khi gặp lỗi này, agent báo `401` kèm mã `UNKNOWN`; còn `401` kèm một mã khác nghĩa là token sai hoặc đã bị thu hồi.
 
 ## 4. Gọi agent `cms-writer` với chủ đề bài
 
@@ -88,7 +88,7 @@ Cuối cùng agent báo:
 1. Mở **Nội dung**, mục **Cẩm nang**, chọn bài theo tên hay theo id agent báo.
 2. Đọc từng tab:
    - **Tiếng Việt** là bản gốc. Kiểm từng điều agent nói về giá, giao xe, giấy tờ.
-   - Ở tab **Hàn, Trung, Nhật, Pháp**, mở **Bản dịch ngược sang tiếng Việt** để kiểm nghĩa. Nếu A2 báo bản dịch ngược viết cho một lần lưu cũ, thì bài đã sửa sau đó: nhờ agent viết lại bản dịch ngược, hoặc đọc kỹ tab đó trước khi đăng.
+   - Ở tab **Hàn, Trung, Nhật, Pháp**, mở **Bản dịch ngược sang tiếng Việt** để kiểm nghĩa. Nếu A2 báo bản dịch ngược viết cho một lần lưu cũ, thì chính tab đó đã được sửa sau khi viết bản dịch ngược: nhờ agent viết lại bản dịch ngược, hoặc đọc kỹ tab đó trước khi đăng.
 3. Kiểm những chỗ agent nêu trong báo cáo. Bản đồ và ảnh xem rõ nhất trong **Xem thử**.
 4. Bấm **Đăng** ở từng tab đã đạt. Thứ tiếng chưa đăng thì không có trên web.
 
