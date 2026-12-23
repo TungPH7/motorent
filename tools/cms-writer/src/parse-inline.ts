@@ -118,9 +118,25 @@ function tokenize(
       emitted += 1;
       i += 1;
     } else if (char === '*') {
-      const double = next === '*';
-      toggle(double ? 'bold' : 'italic', i);
-      i += double ? 2 : 1;
+      let runEnd = i;
+      while (runEnd < end && text.charAt(runEnd) === '*') runEnd += 1;
+      // CommonMark's flanking rule: a run followed by whitespace cannot open an emphasis, a run
+      // preceded by whitespace cannot close one; such a star is plain text (`2 * 3`).
+      const canOpen = runEnd < end && !/\s/.test(text.charAt(runEnd));
+      const canClose = i > start && !/\s/.test(text.charAt(i - 1));
+      let rest = runEnd - i;
+      while (rest > 0) {
+        const flag = rest >= 2 ? 'bold' : 'italic';
+        const length = flag === 'bold' ? 2 : 1;
+        if (flags[flag] ? canClose : canOpen) {
+          toggle(flag, runEnd - rest);
+        } else {
+          buffer += '*'.repeat(length);
+          emitted += 1;
+        }
+        rest -= length;
+      }
+      i = runEnd;
     } else if (char === '[') {
       if (inLink) throw new MarkdownError(lineAt(i), 'bad-link');
       flush();

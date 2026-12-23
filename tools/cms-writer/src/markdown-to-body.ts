@@ -45,6 +45,8 @@ interface ListEntry {
 
 const LIST_ITEM = /^( *)(?:-|(\d+)\.) (.*)$/;
 const HEADING = /^(#+)(?: (.*))?$/;
+/** A number as plain digits: no hex, no exponent, no empty text. */
+const PLAIN_DECIMAL = /^-?\d+(?:\.\d+)?$/;
 const HTML_START = /^<[A-Za-z/!]/;
 const CODE_FENCE = /^\s*(?:```|~~~)/;
 const RULE = /^(?:-{3,}|_{3,}|\*{3,})$/;
@@ -304,7 +306,9 @@ function directiveOf(line: Line): ArticleBlock {
     if (videoId === null) throw new MarkdownError(line.no, problem);
     return { type: 'video', attrs: { provider: 'youtube', videoId, title: parts.label } };
   }
-  const numbers = parts.target.split(',').map((part) => (part.trim() === '' ? NaN : Number(part)));
+  const numbers = parts.target
+    .split(',')
+    .map((part) => (PLAIN_DECIMAL.test(part.trim()) ? Number(part.trim()) : NaN));
   const [lat, lng, zoom] = numbers;
   const point = geoPointSchema.safeParse({ lat, lng });
   if (
