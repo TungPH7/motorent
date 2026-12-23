@@ -1,7 +1,7 @@
 import { z } from 'zod';
-import { calendarDateSchema } from './dates.js';
-import { midAutumn, vietnameseNewYear, type IsoDate } from './lunar.js';
-import { addCalendarDays } from './shop-time.js';
+import { calendarDateSchema, type IsoDate } from './dates.js';
+import { midAutumn, vietnameseNewYear } from './lunar.js';
+import { addCalendarDays, daysBetween } from './shop-time.js';
 
 /** The holiday themes, in priority order: when two overlap on a day, the earlier one wins. */
 export const THEME_KEYS = ['TET', 'FIREWORKS', 'MID_AUTUMN', 'CHRISTMAS'] as const;
@@ -17,7 +17,6 @@ export const THEME_OFFSET_MAX = 45;
 export const FIREWORKS_MAX_DAYS = 90;
 
 const OVERLAP_WINDOW_DAYS = 365;
-const MS_PER_DAY = 86_400_000;
 const CHRISTMAS_MONTH_DAY = '12-25';
 
 const offsetSchema = z.number().int().min(THEME_OFFSET_MIN).max(THEME_OFFSET_MAX);
@@ -28,13 +27,11 @@ export const recurringThemeSchema = z
     startOffset: offsetSchema,
     endOffset: offsetSchema,
   })
-  .refine((value) => value.startOffset <= value.endOffset, { path: ['endOffset'] });
+  .refine((value) => value.startOffset <= value.endOffset, {
+    path: ['endOffset'],
+    params: { key: 'rangeBackwards' },
+  });
 export type RecurringTheme = z.infer<typeof recurringThemeSchema>;
-
-/** Whole days from one calendar date to another (UTC, so no clock or zone involved). */
-function daysBetween(from: IsoDate, to: IsoDate): number {
-  return Math.round((Date.parse(`${to}T00:00:00Z`) - Date.parse(`${from}T00:00:00Z`)) / MS_PER_DAY);
-}
 
 export const datedThemeSchema = z
   .strictObject({
@@ -46,13 +43,21 @@ export const datedThemeSchema = z
     const { startsOn, endsOn } = value;
     if (startsOn === null && endsOn === null) return;
     if (startsOn === null || endsOn === null) {
-      ctx.addIssue({ code: 'custom', path: [startsOn === null ? 'startsOn' : 'endsOn'] });
+      ctx.addIssue({
+        code: 'custom',
+        path: [startsOn === null ? 'startsOn' : 'endsOn'],
+        params: { key: 'themeDatesIncomplete' },
+      });
       return;
     }
     if (startsOn > endsOn) {
-      ctx.addIssue({ code: 'custom', path: ['endsOn'] });
+      ctx.addIssue({ code: 'custom', path: ['endsOn'], params: { key: 'rangeBackwards' } });
     } else if (daysBetween(startsOn, endsOn) + 1 > FIREWORKS_MAX_DAYS) {
-      ctx.addIssue({ code: 'custom', path: ['endsOn'] });
+      ctx.addIssue({
+        code: 'custom',
+        path: ['endsOn'],
+        params: { key: 'themeRangeTooLong', max: FIREWORKS_MAX_DAYS },
+      });
     }
   });
 export type DatedTheme = z.infer<typeof datedThemeSchema>;
@@ -122,16 +127,36 @@ export function activeThemeOn(settings: ThemeSettings, date: IsoDate): ThemeKey 
   return THEME_KEYS.find((key) => isActiveOn(settings, key, date)) ?? null;
 }
 
+/** The runs around two dates joined, without repeats: a run may lie in the year before its anchor. */
+function runsAroundBoth(
+  settings: ThemeSettings,
+  key: ThemeKey,
+  first: IsoDate,
+  second: IsoDate,
+): ThemeRange[] {
+  const seen = new Set<string>();
+  return [
+    ...themeOccurrences(settings, key, first),
+    ...themeOccurrences(settings, key, second),
+  ].filter((run) => {
+    const id = `${run.startsOn}/${run.endsOn}`;
+    if (seen.has(id)) return false;
+    seen.add(id);
+    return true;
+  });
+}
+
 /**
  * The run that holds the date, or else the next one to start; `null` if there is none. Like
- * `themeOccurrences`, it ignores whether the theme is switched on.
+ * `themeOccurrences`, it ignores whether the theme is switched on. It looks a year ahead, because a run
+ * can lie in the December before its anchor.
  */
 export function nextOccurrence(
   settings: ThemeSettings,
   key: ThemeKey,
   date: IsoDate,
 ): ThemeRange | null {
-  const upcoming = themeOccurrences(settings, key, date)
+  const upcoming = runsAroundBoth(settings, key, date, addCalendarDays(date, OVERLAP_WINDOW_DAYS))
     .filter((run) => run.endsOn >= date)
     .sort((a, b) => a.startsOn.localeCompare(b.startsOn));
   return upcoming[0] ?? null;
@@ -163,12 +188,12 @@ export function themeOverlaps(
   settings: ThemeSettings,
   from: IsoDate,
 ): { first: ThemeKey; second: ThemeKey }[] {
+  const until = addCalendarDays(from, OVERLAP_WINDOW_DAYS - 1);
   const overlaps: { first: ThemeKey; second: ThemeKey }[] = [];
   const runs = THEME_KEYS.map((key) => ({
     key,
-    runs: settings[key].enabled ? themeOccurrences(settings, key, from) : [],
+    runs: settings[key].enabled ? runsAroundBoth(settings, key, from, until) : [],
   }));
-  const until = addCalendarDays(from, OVERLAP_WINDOW_DAYS - 1);
   runs.forEach((a, index) => {
     runs.slice(index + 1).forEach((b) => {
       const meet = a.runs.some((one) =>

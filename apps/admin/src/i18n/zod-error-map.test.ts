@@ -1,6 +1,7 @@
 import { usernameSchema } from '@motorent/contracts/auth';
 import { bikeModelInputSchema } from '@motorent/contracts/fleet';
 import { openingHoursSchema, WEEKDAYS } from '@motorent/contracts/settings';
+import { datedThemeSchema } from '@motorent/contracts/themes';
 import { newPasswordSchema } from '@motorent/contracts/users';
 import { describe, expect, it } from 'vitest';
 import { z } from 'zod';
@@ -34,6 +35,15 @@ describe('createZodErrorMap', () => {
     expect(usernameSchema.safeParse('la n').error?.issues[0]?.message).toBe(
       'Chỉ dùng chữ thường không dấu, số và . _ -, từ 3 đến 32 ký tự.',
     );
+  });
+
+  it('fills a placeholder from the params of a custom issue', () => {
+    const r = datedThemeSchema.safeParse({
+      enabled: true,
+      startsOn: '2027-01-01',
+      endsOn: '2027-12-31',
+    });
+    expect(r.error?.issues[0]?.message).toBe('Pháo hoa kéo dài tối đa 90 ngày.');
   });
 
   it('translates the cross-field rules of the contracts', () => {

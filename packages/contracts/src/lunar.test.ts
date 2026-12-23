@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { midAutumn, vietnameseNewYear } from './lunar.js';
+import { LUNAR_MAX_YEAR, LUNAR_MIN_YEAR, midAutumn, vietnameseNewYear } from './lunar.js';
 
 describe('vietnameseNewYear', () => {
   it.each([
@@ -14,6 +14,8 @@ describe('vietnameseNewYear', () => {
     // Vietnam differs from China (the 18th) because of the UTC+7 clock.
     [2007, '2007-02-17'],
     [1985, '1985-01-21'],
+    // The year before has a leap 11th month, which pushes month 1 one new moon later.
+    [2034, '2034-02-19'],
   ])('year %i starts on %s', (year, expected) => {
     expect(vietnameseNewYear(year)).toBe(expected);
   });
@@ -28,7 +30,21 @@ describe('midAutumn', () => {
     [2028, '2028-10-03'],
     [2029, '2029-09-22'],
     [2030, '2030-09-12'],
+    // The new moon falls just before midnight in Vietnam (UTC+7) and after it in China (UTC+8).
+    [2034, '2034-09-26'],
   ])('year %i falls on %s', (year, expected) => {
     expect(midAutumn(year)).toBe(expected);
+  });
+});
+
+describe('year range', () => {
+  it('accepts the bounds', () => {
+    expect(vietnameseNewYear(LUNAR_MIN_YEAR)).toMatch(/^1800-/);
+    expect(midAutumn(LUNAR_MAX_YEAR)).toMatch(/^2199-/);
+  });
+
+  it.each([LUNAR_MIN_YEAR - 1, LUNAR_MAX_YEAR + 1, 2026.5, Number.NaN])('rejects %s', (year) => {
+    expect(() => vietnameseNewYear(year)).toThrow(RangeError);
+    expect(() => midAutumn(year)).toThrow(RangeError);
   });
 });

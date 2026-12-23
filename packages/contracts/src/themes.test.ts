@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import type { z } from 'zod';
 import {
   DEFAULT_THEME_SETTINGS,
   activeThemeOn,
@@ -6,6 +7,7 @@ import {
   nextOccurrence,
   offsetsFromDates,
   recurringThemeSchema,
+  themeOccurrences,
   themeOverlaps,
   themeSettingsSchema,
   type ThemeSettings,
@@ -175,5 +177,119 @@ describe('schemas', () => {
 
   it('rejects unknown keys', () => {
     expect(themeSettingsSchema.safeParse({ ...defaults, EXTRA: 1 }).success).toBe(false);
+  });
+});
+
+/** The `params.key` of every issue the schema raises for a value. */
+function issueKeys(schema: z.ZodType, value: unknown): unknown[] {
+  const result = schema.safeParse(value);
+  return result.success
+    ? []
+    : result.error.issues.map((issue) => (issue as { params?: { key?: unknown } }).params?.key);
+}
+
+describe('schema issue keys', () => {
+  it('names the reversed offsets and dates', () => {
+    expect(
+      issueKeys(recurringThemeSchema, { enabled: true, startOffset: 3, endOffset: 2 }),
+    ).toEqual(['rangeBackwards']);
+    expect(
+      issueKeys(datedThemeSchema, { enabled: true, startsOn: '2027-02-01', endsOn: '2027-01-01' }),
+    ).toEqual(['rangeBackwards']);
+  });
+
+  it('names a fireworks run that is too long', () => {
+    expect(
+      issueKeys(datedThemeSchema, { enabled: true, startsOn: '2027-01-01', endsOn: '2027-04-01' }),
+    ).toEqual(['themeRangeTooLong']);
+  });
+
+  it('names a half-filled fireworks run', () => {
+    expect(
+      issueKeys(datedThemeSchema, { enabled: true, startsOn: '2027-01-01', endsOn: null }),
+    ).toEqual(['themeDatesIncomplete']);
+  });
+});
+
+describe('runs that start in the December before their anchor', () => {
+  const early = (startOffset: number, endOffset: number): ThemeSettings => ({
+    ...defaults,
+    TET: { enabled: true, startOffset, endOffset },
+  });
+
+  // Tết 2028 is 2028-01-26, so -45 days is 2027-12-12; Tết 2029 is 2029-02-13, so -45 is 2028-12-30.
+  it.each([
+    ['2026-12-27', '2027-12-12'],
+    ['2027-12-12', '2027-12-12'],
+    ['2027-12-17', '2028-12-30'],
+    ['2027-12-27', '2028-12-30'],
+  ])('nextOccurrence of a one-day run after %s starts on %s', (date, startsOn) => {
+    expect(nextOccurrence(early(-45, -45), 'TET', date)).toEqual({ startsOn, endsOn: startsOn });
+  });
+
+  it('nextOccurrence finds a December run of several days', () => {
+    expect(nextOccurrence(early(-45, -40), 'TET', '2027-12-14')).toEqual({
+      startsOn: '2027-12-12',
+      endsOn: '2027-12-17',
+    });
+    expect(nextOccurrence(early(-45, -40), 'TET', '2027-12-22')).toEqual({
+      startsOn: '2028-12-30',
+      endsOn: '2029-01-04',
+    });
+  });
+
+  it('themeOverlaps sees a Christmas run inside the window that overlaps such a run', () => {
+    const settings: ThemeSettings = {
+      ...early(-45, 6),
+      CHRISTMAS: { enabled: true, startOffset: -12, endOffset: -10 },
+    };
+    expect(activeThemeOn(settings, '2027-12-14')).toBe('TET');
+    expect(themeOverlaps(settings, '2026-12-26')).toEqual([{ first: 'TET', second: 'CHRISTMAS' }]);
+  });
+});
+
+describe('themeOverlaps window', () => {
+  const overlapping: ThemeSettings = {
+    ...defaults,
+    CHRISTMAS: { enabled: true, startOffset: -5, endOffset: 45 },
+  };
+  // Tết 2027 is 2027-02-06 and its run starts 2027-01-30, so the only shared days are 30 Jan to 8 Feb.
+
+  it('includes an overlap on the last day of the window', () => {
+    // 365 days from 2026-01-31 end on 2027-01-30, the first shared day.
+    expect(themeOverlaps(overlapping, '2026-01-31')).toHaveLength(1);
+  });
+
+  it('leaves out an overlap that starts the day after the window', () => {
+    // The window from 2025-01-30 ends on 2026-01-29; Tết 2026 starts 2026-02-10 with Christmas 2025 over.
+    expect(themeOverlaps(overlapping, '2026-01-29')).toEqual([]);
+  });
+
+  it('includes an overlap that ended on the first day of the window', () => {
+    // Christmas 2025 run ends 2026-02-08 (45 days after 25 Dec) and Tết 2026 run starts 2026-02-10.
+    expect(themeOverlaps(overlapping, '2027-02-08')).toEqual([
+      { first: 'TET', second: 'CHRISTMAS' },
+    ]);
+  });
+});
+
+describe('priority between other themes', () => {
+  it('lets FIREWORKS win over MID_AUTUMN', () => {
+    const settings: ThemeSettings = {
+      ...defaults,
+      FIREWORKS: { enabled: true, startsOn: '2026-09-20', endsOn: '2026-10-05' },
+    };
+    expect(activeThemeOn(settings, '2026-09-22')).toBe('FIREWORKS');
+    expect(activeThemeOn(settings, '2026-09-19')).toBe('MID_AUTUMN');
+    expect(themeOverlaps(settings, '2026-06-01')).toEqual([
+      { first: 'FIREWORKS', second: 'MID_AUTUMN' },
+    ]);
+  });
+});
+
+describe('themeOccurrences', () => {
+  it('ignores whether the theme is switched on', () => {
+    const settings: ThemeSettings = { ...defaults, TET: { ...defaults.TET, enabled: false } };
+    expect(themeOccurrences(settings, 'TET', '2027-03-01')).toHaveLength(3);
   });
 });

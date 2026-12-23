@@ -1,8 +1,4 @@
-import type { z } from 'zod';
-import type { calendarDateSchema } from './dates.js';
-
-/** A calendar day as `YYYY-MM-DD`. */
-export type IsoDate = z.infer<typeof calendarDateSchema>;
+import type { IsoDate } from './dates.js';
 
 /**
  * Vietnamese lunar calendar (Hồ Ngọc Đức's method, UTC+7).
@@ -22,7 +18,7 @@ const JD_OF_EPOCH = 2_440_588;
 const JD_NEW_MOON_ZERO = 2_415_021;
 const SYNODIC_MONTH = 29.530588853;
 const DEG = Math.PI / 180;
-/** Longest span, in days, of a lunar year without a leap month. */
+/** A lunar year longer than this many days has a leap month (the threshold of the original method). */
 const MAX_COMMON_YEAR_DAYS = 365;
 /** The 11th lunar month holds the winter solstice: its sun longitude sector is at least this. */
 const SOLSTICE_SECTOR = 9;
@@ -31,6 +27,9 @@ const MONTHS_PER_YEAR = 12;
 const MAX_MONTHS_SCANNED = 14;
 const MID_AUTUMN_MONTH = 8;
 const FULL_MOON_DAY_OFFSET = 14;
+/** The years the algorithm is meant for (and was checked against): inclusive bounds. */
+export const LUNAR_MIN_YEAR = 1800;
+export const LUNAR_MAX_YEAR = 2199;
 const MONTH_ELEVEN = 11;
 
 /** Julian day number of a Gregorian date. */
@@ -51,9 +50,7 @@ function julianDay(day: number, month: number, year: number): number {
 
 /** The `YYYY-MM-DD` of a Julian day number. */
 function isoOfJulianDay(jd: number): IsoDate {
-  return new Date((jd - JD_OF_EPOCH) * MS_PER_DAY + Date.UTC(1970, 0, 1))
-    .toISOString()
-    .slice(0, 10);
+  return new Date((jd - JD_OF_EPOCH) * MS_PER_DAY).toISOString().slice(0, 10);
 }
 
 /** Julian day number of the k-th new moon after the one of January 1900, on the Vietnamese clock. */
@@ -64,13 +61,10 @@ function newMoonDay(k: number): number {
   let jd = 2_415_020.75933 + 29.53058868 * k + 0.0001178 * t2 - 0.000000155 * t3;
   jd += 0.00033 * Math.sin((166.56 + 132.87 * t - 0.009173 * t2) * DEG);
   // Mean anomalies of the sun and the moon, and the moon's argument of latitude.
-  const sunAnomaly = 359.2242 + 29.10535608 * k - 0.0000333 * t2 - 0.00000347 * t3;
-  const moonAnomaly = 306.0253 + 385.81691806 * k + 0.0107306 * t2 + 0.00001236 * t3;
-  const latitude = 21.2964 + 390.67050646 * k - 0.0016528 * t2 - 0.00000239 * t3;
+  const sun = 359.2242 + 29.10535608 * k - 0.0000333 * t2 - 0.00000347 * t3;
+  const moon = 306.0253 + 385.81691806 * k + 0.0107306 * t2 + 0.00001236 * t3;
+  const lat = 21.2964 + 390.67050646 * k - 0.0016528 * t2 - 0.00000239 * t3;
   // Periodic terms of the new moon time (Meeus), each a sine of an angle in degrees.
-  const sun = sunAnomaly;
-  const moon = moonAnomaly;
-  const lat = latitude;
   const term = (coefficient: number, angle: number): number => coefficient * Math.sin(angle * DEG);
   const correction =
     term(0.1734 - 0.000393 * t, sun) +
@@ -142,6 +136,9 @@ interface LunarMonth {
  * `year`: that is the lunar year whose months 1 to 10 fall in Gregorian `year`.
  */
 function lunarMonthsOfYear(year: number): LunarMonth[] {
+  if (!Number.isInteger(year) || year < LUNAR_MIN_YEAR || year > LUNAR_MAX_YEAR) {
+    throw new RangeError(`Year ${year} is outside ${LUNAR_MIN_YEAR}-${LUNAR_MAX_YEAR}`);
+  }
   const first = monthElevenMoon(year - 1);
   const firstStart = newMoonDay(first);
   const endStart = newMoonDay(monthElevenMoon(year));

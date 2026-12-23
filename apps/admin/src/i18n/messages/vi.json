@@ -504,6 +504,8 @@
     "refundTooHigh": "Hoàn nhiều hơn số tiền thuê đã thu.",
     "periodShape": "Kỳ không đúng dạng.",
     "rangeBackwards": "Ngày kết thúc phải từ ngày bắt đầu trở đi.",
+    "themeRangeTooLong": "Pháo hoa kéo dài tối đa {max} ngày.",
+    "themeDatesIncomplete": "Nhập cả ngày bắt đầu và ngày kết thúc, hoặc để trống cả hai.",
     "rangeTooLong": "Mỗi lần xuất tối đa 366 ngày.",
     "bookPrefixLetters": "Chữ đầu chỉ gồm chữ cái.",
     "bookBackwards": "Số cuối phải từ số đầu trở đi.",

@@ -75,6 +75,15 @@ export function addCalendarDays(date: string, days: number): string {
   return new Date(Date.UTC(year, month - 1, day) + days * MS_PER_DAY).toISOString().slice(0, 10);
 }
 
+/** Whole days from one calendar date to another (negative if it is earlier); no clock or zone involved. */
+export function daysBetween(from: string, to: string): number {
+  const a = parseDate(from);
+  const b = parseDate(to);
+  return Math.round(
+    (Date.UTC(b.year, b.month - 1, b.day) - Date.UTC(a.year, a.month - 1, a.day)) / MS_PER_DAY,
+  );
+}
+
 /** The group an instant falls in: its shop day, month or year. */
 export function bucketOf(granularity: RevenueGranularity, at: Date): string {
   const date = shopDateOf(at);

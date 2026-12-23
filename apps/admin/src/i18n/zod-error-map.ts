@@ -14,7 +14,7 @@ function bound(value: number | bigint): number {
 
 /**
  * Zod error map that turns every issue into a message of vi.json (`validation.*`), installed once with
- * `z.config({ customError })`. A custom rule names its message with `params.key`.
+ * `z.config({ customError })`. A custom rule names its message with `params.key`; its other params fill the placeholders.
  */
 export function createZodErrorMap(t: Translate): CustomError {
   return (issue: RawIssue): string => {
@@ -36,8 +36,16 @@ export function createZodErrorMap(t: Translate): CustomError {
           ? t('validation.required')
           : t('validation.invalid');
       case 'custom': {
-        const key = (issue.params as Record<string, unknown> | undefined)?.key;
-        return typeof key === 'string' ? t(`validation.${key}`) : t('validation.invalid');
+        const params = (issue.params ?? {}) as Record<string, unknown>;
+        const { key, ...rest } = params;
+        // Numbers and texts the rule hands over (such as a maximum) fill the message's placeholders.
+        const values = Object.fromEntries(
+          Object.entries(rest).filter(
+            (entry): entry is [string, string | number] =>
+              typeof entry[1] === 'string' || typeof entry[1] === 'number',
+          ),
+        );
+        return typeof key === 'string' ? t(`validation.${key}`, values) : t('validation.invalid');
       }
       default:
         return t('validation.invalid');
