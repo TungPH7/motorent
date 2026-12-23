@@ -1,10 +1,20 @@
 import { expect, test } from './support/csp-test';
 import { requiredEnv } from './support/env';
-import { addBike, escapeRegExp, makeContract, runId, shopInput, signIn } from './support/rental';
+import {
+  addBike,
+  escapeRegExp,
+  makeContract,
+  runId,
+  shopDay,
+  shopInput,
+  signIn,
+} from './support/rental';
 
 const MINUTE_MS = 60_000;
 const HOUR_MS = 60 * MINUTE_MS;
 const DAY_MS = 24 * HOUR_MS;
+/** `YYYY-MM-DD`, the date part of a shop time field. */
+const DATE_LENGTH = 10;
 
 test('owner takes a bike back three hours late with a lost helmet, from the deposit', async ({
   page,
@@ -52,7 +62,11 @@ test('owner takes a bike back three hours late with a lost helmet, from the depo
   await page.goto('/contracts?status=RETURNED');
   await expect(page.getByRole('link', { name: new RegExp(escapeRegExp(guest)) })).toBeVisible();
 
+  // The calendar opens on a week from today. Between midnight and 03:00 shop time the rental ended
+  // yesterday, so it sits in the week before.
+  const endedYesterday = shopInput(dueBack).slice(0, DATE_LENGTH) < shopDay(0);
   await page.goto('/calendar');
+  if (endedYesterday) await page.getByRole('button', { name: 'Tuần trước', exact: true }).click();
   await expect(page.getByRole('link', { name: new RegExp(escapeRegExp(guest)) })).toHaveAttribute(
     'data-status',
     'RETURNED',
