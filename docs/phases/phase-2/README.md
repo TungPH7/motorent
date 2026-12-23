@@ -11,7 +11,7 @@ Mỗi kế hoạch cho ra phần mềm chạy được. Kế hoạch sau chỉ v
 | 1   | [CMS lõi và cẩm nang trên A1](../../superpowers/plans/2026-12-21-phase-2-01-cms-loi.md)                     | Soạn, xem thử, đăng, phiên bản, nhãn bản dịch cũ; vai trò Người viết; cẩm nang trên A1     | Xong       |
 | 2a  | [Các trang nội dung](../../superpowers/plans/2026-12-22-phase-2-02a-trang-noi-dung.md)                      | 5 trang cố định và mô tả dòng xe từ CMS; app chat thứ hai theo ngôn ngữ                    | Xong       |
 | 2b  | [Video, bản đồ và đánh giá Google](../../superpowers/plans/2026-12-23-phase-2-02b-video-ban-do-danh-gia.md) | Khối video, bản đồ, nút chat trong bài; bản đồ vùng 2 km ở trang giá; điểm đánh giá Google | Xong       |
-| 3   | [Agent viết bài](../../superpowers/plans/2026-12-24-phase-2-03-agent-viet-bai.md)                           | Token riêng thu hồi được cho tài khoản Người viết; subagent viết 6 thứ tiếng               | Đang làm   |
+| 3   | [Agent viết bài](../../superpowers/plans/2026-12-24-phase-2-03-agent-viet-bai.md)                           | Token riêng thu hồi được cho tài khoản Người viết; subagent viết 6 thứ tiếng               | Xong       |
 | 4   | Theme dịp lễ                                                                                                | 4 theme tự bật/tắt theo ngày, cài trong A2, áp cho A1 và A2                                | Chưa làm   |
 | 5   | Trang chủ 3D                                                                                                | Storyboard 9 khung; chờ chốt nguồn model VinFast Evo (§9)                                  | Chưa làm   |
 | 6   | Đo lường và Naver                                                                                           | GA4, Google Ads, banner cookie, Naver Search Advisor; làm gần ngày ra mắt                  | Chưa làm   |
@@ -26,13 +26,15 @@ Mỗi kế hoạch cho ra phần mềm chạy được. Kế hoạch sau chỉ v
 | [F2.04](F2.04-app-chat-theo-ngon-ngu.md)     | App chat thứ hai theo ngôn ngữ         | Xong       |
 | [F2.05](F2.05-khoi-video-ban-do-chat.md)     | Khối video, bản đồ, nút chat trong bài | Xong       |
 | [F2.06](F2.06-ban-do-giao-xe-va-danh-gia.md) | Bản đồ giao xe và điểm đánh giá Google | Xong       |
-| [F2.07](F2.07-agent-viet-bai.md)             | Agent viết bài                         | Đang làm   |
+| [F2.07](F2.07-agent-viet-bai.md)             | Agent viết bài                         | Xong       |
 
 Kế hoạch 1 xong ngày 22/12/2026: CI của PR #8 qua, Lighthouse đủ 6 trang.
 
 Kế hoạch 2a xong ngày 22/12/2026: CI của PR #9 qua, Lighthouse đủ 7 trang.
 
 Kế hoạch 2b xong ngày 23/12/2026: CI của PR #11 qua, Lighthouse đủ 7 trang.
+
+Kế hoạch 3 xong ngày 24/12/2026.
 
 Các tính năng của kế hoạch 4 đến 6 sẽ thêm vào bảng này khi kế hoạch của chúng được viết.
 

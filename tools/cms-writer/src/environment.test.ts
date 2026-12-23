@@ -19,6 +19,32 @@ describe('readEnvironment', () => {
   });
 
   it.each([
+    ['quotes', '"mrw_abc123"'],
+    ['single quotes', "'mrw_abc123'"],
+    ['a space inside', 'mrw_abc 123'],
+    ['a wrong prefix', 'abc_123'],
+    ['no secret', 'mrw_'],
+    ['an extra character', 'mrw_abc=123'],
+  ])('names MOTORENT_API_TOKEN when the token has %s', (_why, value) => {
+    expect(
+      readEnvironment({ MOTORENT_API_URL: 'https://api.test', MOTORENT_API_TOKEN: value }),
+    ).toEqual({
+      ok: false,
+      variable: 'MOTORENT_API_TOKEN',
+      reason: 'malformed',
+    });
+  });
+
+  it('ignores spaces and a newline around the token', () => {
+    expect(
+      readEnvironment({
+        MOTORENT_API_URL: 'https://api.test',
+        MOTORENT_API_TOKEN: ' mrw_a-B_9 \n',
+      }),
+    ).toMatchObject({ ok: true, token: 'mrw_a-B_9' });
+  });
+
+  it.each([
     'http://api.example.com',
     'ftp://api.test',
     'not a url',

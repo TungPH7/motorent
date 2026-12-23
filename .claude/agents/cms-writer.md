@@ -75,7 +75,7 @@ viRevision: <a number>
 - **`revision` and `viRevision`:** keep both lines exactly as `show` wrote them. Never edit them, never add them, never copy them from another file. To get newer numbers, run `show` again.
   - `revision` is the tab's revision when you ran `show` (`new` for a tab never saved). `save` sends it, so if someone saved that tab after your `show`, the api refuses your save (409) instead of overwriting their work (section 7).
   - `viRevision` (every tab but `vi`; the `vi` tab must not have one) is the revision of the Vietnamese text when you ran `show`. `save` sends it, so A2 knows which Vietnamese text your translation follows, and marks the tab when the Vietnamese text changes later.
-  - After a save succeeds, the file's `revision` is out of date (your save raised it). To change that tab again, run `show` again first; saving the old file again would be refused (409).
+  - After a save succeeds, the file's `revision` may be out of date. Run `show` again before changing that tab again; saving the old file again would be refused (409).
   - If `save` warns that a file has no `revision` or `viRevision` line, the file did not come from `show`: from then on, start from `show`.
 - **Values** run to the end of the line, trimmed. Put a value in double quotes (a JSON string) only when it must keep spaces at its ends or starts with a quote.
 - **`title`:** a guide (and a site page) needs one in each tab before the owner can publish that tab; a bike model description takes no title of its own. At most 100 characters (`ARTICLE_TITLE_MAX` in `packages/contracts/src/articles.ts`).
@@ -189,11 +189,11 @@ The CLI reads only this subset. Anything else stops it with the line number in t
 
 **Changes to an existing article**
 
-1. Do section 1, then `show` the `vi` tab and every other language that has a draft, each into its own file. Make every change in a file that `show` wrote.
-2. If the change touches the Vietnamese text, save `vi` first.
-3. Then, for every other language that has a draft, run `show` again, which brings the new `viRevision`, and revise the translation to match. Save it, with a new back translation for `ko`, `zh`, `ja`, `fr`.
-4. If the owner asks to change one language only, `show` it, change it and save it, with `--back` for `ko`, `zh`, `ja`, `fr`.
-5. If `list` marks a tab as stale because its Vietnamese text changed, run `show` for `vi` and that tab, then revise and save as in step 3.
+1. Do section 1, then `show` the `vi` tab into `<work>/vi.md`, and the other languages you will change later (to read them). Edit the Vietnamese file and, if the Vietnamese text changed, save `vi` first. Do not edit any other language's file yet: its `viRevision` is out of date once `vi` is saved.
+2. Then, for every other language that has a draft, run `show` again **into the same file name** (this replaces the copy from step 1, which you have not edited), so it carries the new `viRevision`; revise the translation in that file to match the new Vietnamese. Save it, with a new back translation for `ko`, `zh`, `ja`, `fr`.
+3. If the owner asks to change one language only, `show` it, change it and save it, with `--back` for `ko`, `zh`, `ja`, `fr`.
+4. If `list` marks a tab as stale because its Vietnamese text changed, run `show` for `vi` and that tab, then revise and save as in step 2.
+5. The rule: edit a file only after the `show` that wrote it is the last `show` you ran for that tab. Never run `show` into a file you have already edited.
 
 **When a save is refused because the tab changed** (409; the CLI says, in Vietnamese, that the article was changed since you read it): someone saved that tab after your `show`, and your save changed nothing. (A 409 `CONFLICT_SLUG_TAKEN` is different: choose another slug, section 4.)
 
@@ -221,8 +221,10 @@ End with a short report:
 ## 9. When to stop
 
 - **A setting is missing or wrong** (exit code 2: a missing environment variable, or `MOTORENT_API_URL` is not an https address; plain http works only for `localhost`, `127.0.0.1` and `[::1]`): stop. The owner sets `MOTORENT_API_URL` and `MOTORENT_API_TOKEN` as `docs/cms/agent-viet-bai.md` explains, then restarts Claude Code.
+- **Exit 2 saying `MOTORENT_API_TOKEN` looks mistyped** (quotes, spaces or a cut-off paste; the tool never prints the value): stop, and ask the owner to paste the token again from the A2 copy button, as `docs/cms/agent-viet-bai.md` explains. Do not ask for the token in the chat.
+- **A Node module error** (`ERR_MODULE_NOT_FOUND`, `does not provide an export named …`): the machine is not prepared or the build is old. Stop, and ask the owner to run `pnpm install && pnpm contracts:build` in the repository root. Do not try to fix code or change files.
 - **401:** the error names the status and the api's code.
   - **401 with the code `UNKNOWN`:** the answer has no api error body, so something in front of the api refused the request, most likely basic auth still on the api's host. Stop, and tell the owner to remove basic auth from the api (`docs/runbook/truoc-khi-dung-that.md` §5). Do not ask for a new token.
-  - **401 with any other code:** the token is wrong or was revoked. Stop, and tell the owner to create a new token (`docs/cms/agent-viet-bai.md` step 2).
+  - **401 with any other code:** the token is wrong or was revoked (the shape was fine, or exit 2 would have come first). Stop, and tell the owner to create a new token (`docs/cms/agent-viet-bai.md` step 2).
 - **The api cannot be reached:** stop and report the address the error names.
 - **A second conflict on the same tab**, or an error you cannot fix from its message: stop, report what you saved so far, and quote the error. Never quote the token.

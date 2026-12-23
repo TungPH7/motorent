@@ -12,6 +12,14 @@ import {
 } from './commands.js';
 import { readEnvironment } from './environment.js';
 
+function envProblem(variable: string, reason: 'missing' | 'insecure' | 'malformed'): string {
+  if (reason === 'missing') return `Missing environment variable ${variable}`;
+  if (reason === 'malformed') {
+    return `${variable} looks mistyped (quotes, spaces or a cut-off paste?); set it again from the token's copy button`;
+  }
+  return `${variable} must be an https address (http only for localhost, 127.0.0.1 or [::1])`;
+}
+
 export interface CliDeps {
   env: Record<string, string | undefined>;
   fetch: typeof fetch;
@@ -109,12 +117,7 @@ export async function runCli(argv: readonly string[], deps: CliDeps): Promise<nu
 
   const env = readEnvironment(deps.env);
   if (!env.ok) {
-    write(
-      deps.stderr,
-      env.reason === 'missing'
-        ? `Missing environment variable ${env.variable}`
-        : `${env.variable} must be an https address (http only for localhost, 127.0.0.1 or [::1])`,
-    );
+    write(deps.stderr, envProblem(env.variable, env.reason));
     return EXIT_USAGE;
   }
   const client = createApiClient({ baseUrl: env.baseUrl, token: env.token, fetch: deps.fetch });

@@ -29,7 +29,18 @@ Ghi nhớ:
 - Mỗi tài khoản có tối đa 5 token chưa thu hồi.
 - Khóa tài khoản, đổi vai trò khỏi Người viết, hay đặt lại mật khẩu đều thu hồi mọi token của tài khoản đó.
 
-## 3. Đặt hai biến môi trường trên máy chạy Claude Code
+## 3. Chuẩn bị máy và đặt hai biến môi trường
+
+### Chuẩn bị máy
+
+Công cụ của agent là một chương trình Node trong repo, dùng chung gói `packages/contracts` đã build. Máy chưa chuẩn bị thì lệnh đầu tiên báo `ERR_MODULE_NOT_FOUND` hay `does not provide an export named …`.
+
+1. Cài Node 24 trở lên và pnpm 11 (qua Corepack: `corepack enable`). Phiên bản đúng ghi ở `package.json` (`engines`, `packageManager`).
+2. Clone repo, hoặc `git pull` nếu đã có.
+3. Ở thư mục gốc repo chạy `pnpm install`, rồi `pnpm contracts:build`.
+4. **Sau mỗi lần `git pull`**, chạy lại cả hai lệnh. Bản build cũ làm công cụ báo lỗi module dù code đúng.
+
+### Đặt hai biến môi trường
 
 | Biến                 | Giá trị                                                                          |
 | -------------------- | -------------------------------------------------------------------------------- |
@@ -42,15 +53,30 @@ Ghi nhớ:
 
 - không ghi vào file nào trong repo, kể cả `.env`, và không commit;
 - không dán vào chat với Claude;
-- không gõ thẳng trong một lệnh, vì lịch sử lệnh lưu lại.
+- không gõ thẳng trong một lệnh, vì lịch sử lệnh lưu lại;
+- **không đặt thành biến môi trường của tài khoản Windows hay trong file cấu hình shell** (`~/.bashrc`, `$PROFILE`…): khi đó mọi chương trình và mọi phiên Claude Code đều thấy token.
 
-Cách đặt trên Windows 10:
+Chỉ đặt hai biến trong **cửa sổ terminal bạn dùng để mở Claude Code khi cần viết bài**, rồi mở Claude Code ngay trong cửa sổ đó. Đóng cửa sổ là hai biến mất.
 
-1. Bấm Start, gõ "environment variables", chọn **Edit environment variables for your account** (Chỉnh sửa biến môi trường cho tài khoản của bạn).
-2. Ở phần **User variables**, bấm **New** hai lần để thêm hai biến trên.
-3. Bấm **OK**, rồi đóng hết cửa sổ terminal và Claude Code đang mở. Chương trình mở trước khi bạn thêm biến sẽ không thấy biến mới.
+Git Bash:
 
-Trên macOS hay Linux, thêm hai dòng `export` vào file cấu hình shell trong thư mục home (ví dụ `~/.zshrc`), ngoài repo. Đặt quyền file là `600`.
+```sh
+export MOTORENT_API_URL=https://motorent-api.t2g.io.vn
+read -rs MOTORENT_API_TOKEN && export MOTORENT_API_TOKEN   # dán token, bấm Enter; màn hình không hiện token
+cd <thư mục gốc của repo>
+claude
+```
+
+PowerShell:
+
+```powershell
+$env:MOTORENT_API_URL = 'https://motorent-api.t2g.io.vn'
+$env:MOTORENT_API_TOKEN = Read-Host 'Dán token'   # dán token, bấm Enter (không vào lịch sử lệnh)
+cd <thư mục gốc của repo>
+claude
+```
+
+Nếu token từng bị in ra màn hình, dán vào chat hay vào một file, vào A2 thu hồi token đó (mục 2) rồi tạo token mới.
 
 Kiểm tra: mở Claude Code ở thư mục gốc của repo và nhờ Claude chạy `pnpm --silent --filter @motorent/cms-writer cms whoami`. Kết quả đúng có tên hiển thị, tên đăng nhập và vai trò `WRITER`.
 

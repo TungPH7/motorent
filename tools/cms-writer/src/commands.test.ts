@@ -150,6 +150,25 @@ describe('save', () => {
     expect(fake.requests).toHaveLength(0);
   });
 
+  it.each([
+    ['colour: red', 'viRevision'],
+    ['title', 'viRevision'],
+    ['revision: x', 'whole number, or new'],
+    ['viRevision: -1', 'viRevision must be a whole number'],
+  ])('explains front matter line %j', async (line, expected) => {
+    const { fake, run } = setup();
+    const file = `---\ntitle: a\nslug:\ndescription:\n${line}\n---\nHello\n`;
+    const error = await run((client) => save(client, { id: 'a1', locale: 'ko', file })).catch(
+      (caught: unknown) => caught,
+    );
+    expect(error).toBeInstanceOf(CommandError);
+    const message = (error as CommandError).message;
+    expect(message).toContain('line 5');
+    expect(message).toContain(expected);
+    expect(message).not.toContain('JSON');
+    expect(fake.requests).toHaveLength(0);
+  });
+
   it.each(['vi', 'en'])('refuses a back translation for %s before any request', async (locale) => {
     const { fake, run } = setup();
     const error = await run((client) =>

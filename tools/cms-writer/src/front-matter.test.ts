@@ -72,7 +72,7 @@ describe('viRevision', () => {
     expect(parseDraftFile(head + `viRevision: ${value}\n---\n`)).toEqual({
       ok: false,
       line: 5,
-      reason: 'bad-value',
+      reason: 'bad-revision',
     });
   });
 
@@ -107,7 +107,7 @@ describe('revision', () => {
     expect(parseDraftFile(head + `revision: ${value}\n---\n`)).toEqual({
       ok: false,
       line: 5,
-      reason: 'bad-value',
+      reason: 'bad-revision',
     });
   });
 

@@ -40,7 +40,8 @@ export type FrontMatterProblem =
   | 'unknown-key'
   | 'duplicate-key'
   | 'missing-key'
-  | 'bad-value';
+  | 'bad-value'
+  | 'bad-revision';
 
 export type DraftFileResult =
   { ok: true; draft: Draft } | { ok: false; line: number; reason: FrontMatterProblem };
@@ -89,7 +90,7 @@ export function parseDraftFile(text: string): DraftFileResult {
       } else if (NON_NEGATIVE_INTEGER.test(raw) && Number.isSafeInteger(Number(raw))) {
         revision = Number(raw);
       } else {
-        return { ok: false, line: no, reason: 'bad-value' };
+        return { ok: false, line: no, reason: 'bad-revision' };
       }
       revisionLine = no;
       continue;
@@ -98,7 +99,7 @@ export function parseDraftFile(text: string): DraftFileResult {
       if (viRevisionLine !== undefined) return { ok: false, line: no, reason: 'duplicate-key' };
       const raw = (match[2] ?? '').trim();
       if (!NON_NEGATIVE_INTEGER.test(raw) || !Number.isSafeInteger(Number(raw))) {
-        return { ok: false, line: no, reason: 'bad-value' };
+        return { ok: false, line: no, reason: 'bad-revision' };
       }
       viRevision = Number(raw);
       viRevisionLine = no;

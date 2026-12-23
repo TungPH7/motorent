@@ -54,11 +54,15 @@ export const SHOW_NOTE =
 const FRONT_MATTER_MESSAGES: Record<FrontMatterProblem, string> = {
   'missing-open': 'the file must start with a line of three dashes (---)',
   'missing-close': 'the front matter has no closing line of three dashes (---)',
-  'bad-line': 'expected `title:`, `slug:` or `description:` followed by a value',
-  'unknown-key': 'unknown field (only title, slug and description are allowed)',
+  'bad-line':
+    'expected `title:`, `slug:`, `description:`, `revision:` or `viRevision:` followed by a value',
+  'unknown-key':
+    'unknown field (only title, slug, description, revision and viRevision are allowed)',
   'duplicate-key': 'this field is written twice',
   'missing-key': 'the front matter needs title, slug and description (slug may be empty)',
   'bad-value': 'a value in double quotes must be valid JSON text',
+  'bad-revision':
+    'revision must be a whole number, or new; viRevision must be a whole number (keep both lines as show wrote them)',
 };
 
 const MARKDOWN_MESSAGES: Record<MarkdownProblem, string> = {

@@ -130,6 +130,16 @@ describe('runCli', () => {
     expect(fake.requests).toHaveLength(0);
   });
 
+  it('exits 2 for a mistyped token, names the variable and never echoes the value', async () => {
+    const { value, fake, out, err } = deps();
+    value.env = { MOTORENT_API_URL: 'https://api.test', MOTORENT_API_TOKEN: '"mrw_secret value"' };
+    expect(await runCli(['whoami'], value)).toBe(2);
+    expect(err.join('')).toContain('MOTORENT_API_TOKEN');
+    expect(err.join('')).toContain('mistyped');
+    expect(out.join('') + err.join('')).not.toContain('secret value');
+    expect(fake.requests).toHaveLength(0);
+  });
+
   it('never prints the token, even for an api failure', async () => {
     const { value, out, err } = deps([problemResponse(401, 'AUTH_REQUIRED')]);
     expect(await runCli(['list'], value)).toBe(1);
