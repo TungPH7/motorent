@@ -2,6 +2,7 @@ import {
   ARTICLE_IMAGE_ALT_MAX,
   ARTICLE_BODY_MAX_CHARS,
   ARTICLE_IMAGE_CAPTION_MAX,
+  ARTICLE_MAP_LABEL_MAX,
   ARTICLE_VIDEO_TITLE_MAX,
   EMPTY_ARTICLE_BODY,
   articleBodySchema,
@@ -630,6 +631,103 @@ describe('BodyEditor', () => {
       await user.type(title, 'Cầu Rồng{Enter}');
       await leave(user);
       expect(videoBlocks(onChange)).toMatchObject([{ attrs: { title: 'Cầu Rồng' } }]);
+    });
+  });
+
+  describe('maps', () => {
+    const mapBlocks = (onChange: ReturnType<typeof vi.fn>) =>
+      articleBodySchema.parse(lastBody(onChange)).content.filter((block) => block.type === 'map');
+
+    it('inserts a map from pasted coordinates', async () => {
+      serveApi();
+      const { onChange, user } = renderEditor();
+      await user.click(await bodyField());
+      await user.click(tool('map'));
+      const dialog = await screen.findByRole('dialog');
+      await user.type(
+        within(dialog).getByLabelText(translateVi('content.editor.map.point')),
+        '16.0544, 108.2022',
+      );
+      await user.type(
+        within(dialog).getByLabelText(translateVi('content.editor.map.label')),
+        'Cầu Rồng',
+      );
+      await user.click(
+        within(dialog).getByRole('radio', { name: translateVi('content.editor.map.zooms.STREET') }),
+      );
+      await user.click(
+        within(dialog).getByRole('button', { name: translateVi('content.editor.map.insert') }),
+      );
+      await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+      await leave(user);
+      expect(mapBlocks(onChange)).toEqual([
+        { type: 'map', attrs: { lat: 16.0544, lng: 108.2022, zoom: 16, label: 'Cầu Rồng' } },
+      ]);
+      expect(
+        screen.getByRole('link', { name: translateVi('content.editor.map.open') }),
+      ).toHaveAttribute(
+        'href',
+        'https://www.openstreetmap.org/?mlat=16.0544&mlon=108.2022#map=16/16.0544/108.2022',
+      );
+      expect(
+        screen.getByText(`16.05440, 108.20220 · ${translateVi('content.editor.map.zooms.STREET')}`),
+      ).toBeInTheDocument();
+    });
+
+    it('preselects the area zoom', async () => {
+      serveApi();
+      const { onChange, user } = renderEditor();
+      await user.click(await bodyField());
+      await user.click(tool('map'));
+      const dialog = await screen.findByRole('dialog');
+      await user.type(
+        within(dialog).getByLabelText(translateVi('content.editor.map.point')),
+        '16.0544 108.2022',
+      );
+      await user.click(
+        within(dialog).getByRole('button', { name: translateVi('content.editor.map.insert') }),
+      );
+      await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+      await leave(user);
+      expect(mapBlocks(onChange)).toMatchObject([{ attrs: { zoom: 14, label: '' } }]);
+    });
+
+    it('refuses a short Google Maps link', async () => {
+      serveApi();
+      const { onChange, user } = renderEditor();
+      await user.click(await bodyField());
+      await user.click(tool('map'));
+      const dialog = await screen.findByRole('dialog');
+      await user.type(
+        within(dialog).getByLabelText(translateVi('content.editor.map.point')),
+        'https://maps.app.goo.gl/abc123',
+      );
+      await user.click(
+        within(dialog).getByRole('button', { name: translateVi('content.editor.map.insert') }),
+      );
+      expect(
+        await within(dialog).findByText(translateVi('content.editor.map.badPoint')),
+      ).toBeInTheDocument();
+      await leave(user);
+      expect(onChange.mock.calls.length === 0 || mapBlocks(onChange).length === 0).toBe(true);
+    });
+
+    it('edits the label of a map in place and keeps an odd zoom', async () => {
+      serveApi();
+      const body: ArticleBody = {
+        type: 'doc',
+        content: [
+          { type: 'map', attrs: { lat: 16.0544, lng: 108.2022, zoom: 9, label: '' } },
+          { type: 'paragraph' },
+        ],
+      };
+      const { onChange, user } = renderEditor({ value: body });
+      const label = await screen.findByLabelText(translateVi('content.editor.map.label'));
+      expect(label).toHaveAttribute('maxlength', String(ARTICLE_MAP_LABEL_MAX));
+      expect(screen.getByText('16.05440, 108.20220 · 9')).toBeInTheDocument();
+      await user.type(label, 'Hội An{Enter}');
+      await leave(user);
+      expect(mapBlocks(onChange)).toMatchObject([{ attrs: { label: 'Hội An', zoom: 9 } }]);
     });
   });
 });

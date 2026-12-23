@@ -10,8 +10,9 @@ import { BodyFlushContext } from '../../model/body-flush';
 import { YOUTUBE_PROVIDER } from '../../model/youtube-id';
 import { createAltFocusRequest } from './body-editor-context';
 import { EDITOR_EXTENSIONS } from './editor-extensions';
+import type { MapChoice } from './use-map-dialog';
 
-export type EditorDialogName = 'link' | 'photos' | 'video' | 'shopValue';
+export type EditorDialogName = 'link' | 'photos' | 'video' | 'map' | 'shopValue';
 
 export interface BodyEditorArgs {
   value: ArticleBody;
@@ -175,6 +176,10 @@ export function useBodyEditor({ value, onChange }: BodyEditorArgs) {
         .focus()
         .insertContent({ type: 'video', attrs: { provider: YOUTUBE_PROVIDER, videoId, title } })
         .run();
+    },
+    insertMap: ({ lat, lng, zoom, label }: MapChoice) => {
+      setDialog(null);
+      editor.chain().focus().insertContent({ type: 'map', attrs: { lat, lng, zoom, label } }).run();
     },
     insertChatButtons: () => {
       editor.chain().focus().insertContent({ type: 'chatButtons' }).run();

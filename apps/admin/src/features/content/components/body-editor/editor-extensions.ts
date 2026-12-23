@@ -3,6 +3,7 @@ import StarterKit from '@tiptap/starter-kit';
 import { Callout } from './callout-node';
 import { ArticleChatButtons } from './chat-buttons-node';
 import { ArticleImage } from './image-node';
+import { ArticleMap } from './map-node';
 import { ListDepthLimit } from './list-depth-limit';
 import { ArticleListItem } from './list-item-node';
 import { ShopValue } from './shop-value-node';
@@ -41,6 +42,7 @@ export const EDITOR_EXTENSIONS = [
   Callout,
   ArticleImage,
   ArticleVideo,
+  ArticleMap,
   ArticleChatButtons,
   ShopValue,
 ];

@@ -10,6 +10,7 @@ import {
   Link as LinkIcon,
   List,
   ListOrdered,
+  MapPin,
   MessageCircle,
   Pilcrow,
   Redo2,
@@ -30,6 +31,7 @@ export interface EditorToolbarProps {
   onLink: () => void;
   onImage: () => void;
   onVideo: () => void;
+  onMap: () => void;
   onChatButtons: () => void;
   onShopValue: () => void;
 }
@@ -81,6 +83,7 @@ export function EditorToolbar({
   onLink,
   onImage,
   onVideo,
+  onMap,
   onChatButtons,
   onShopValue,
 }: EditorToolbarProps) {
@@ -159,6 +162,7 @@ export function EditorToolbar({
           onClick={onImage}
         />
         <ToolButton label={t('video')} icon={Video} onClick={onVideo} />
+        <ToolButton label={t('map')} icon={MapPin} onClick={onMap} />
         <ToolButton label={t('chatButtons')} icon={MessageCircle} onClick={onChatButtons} />
         <ToolButton label={t('shopValue')} icon={BadgeDollarSign} onClick={onShopValue} />
         <ToolButton

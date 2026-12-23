@@ -162,6 +162,7 @@
         "callout": "Ô lưu ý",
         "image": "Ảnh",
         "video": "Video",
+        "map": "Bản đồ",
         "chatButtons": "Nút chat",
         "shopValue": "Con số",
         "undo": "Hoàn tác",
@@ -194,6 +195,21 @@
         "open": "Mở trên YouTube",
         "remove": "Bỏ video",
         "insert": "Chèn video"
+      },
+      "map": {
+        "point": "Tọa độ hoặc link Google Maps",
+        "pointHint": "Trên Google Maps, bấm chuột phải vào địa điểm, bấm dòng số đầu tiên để chép, rồi dán vào đây.",
+        "label": "Tên địa điểm",
+        "zoom": "Mức phóng to",
+        "zooms": {
+          "CITY": "Thành phố",
+          "AREA": "Khu vực",
+          "STREET": "Đường phố"
+        },
+        "badPoint": "Không đọc được tọa độ. Dán hai số kiểu 16.0544, 108.2022.",
+        "open": "Xem trên OpenStreetMap",
+        "remove": "Bỏ bản đồ",
+        "insert": "Chèn bản đồ"
       },
       "chatButtons": {
         "summary": "Nút chat: WhatsApp và app của ngôn ngữ này",
