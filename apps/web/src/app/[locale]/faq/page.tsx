@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { getSite } from '~/lib/api/site-data';
 import { notFound } from 'next/navigation';
 import { JsonLd } from '~/components/seo/json-ld';
 import { FaqBody } from '~/features/articles/components/faq-body/faq-body';
@@ -35,6 +36,7 @@ export default async function Page({ params }: { params: Promise<{ locale: strin
   const locale = await pageLocale(params);
   const article = await loadPageOrPreview(PAGE, locale);
   if (!article) notFound();
+  const site = await getSite();
   const write = await shopValueWriter(article.shopValues, locale);
   const photos = articlePhotos(article.photos);
   const { intro, items } = faqSections(article.body, write);
@@ -53,6 +55,7 @@ export default async function Page({ params }: { params: Promise<{ locale: strin
         article={article}
         photos={photos}
         locale={locale}
+        chatSite={site}
         body={
           <FaqBody
             intro={intro}
@@ -60,6 +63,7 @@ export default async function Page({ params }: { params: Promise<{ locale: strin
             photos={photos}
             shopValues={article.shopValues}
             locale={locale}
+            chatSite={site}
           />
         }
       />

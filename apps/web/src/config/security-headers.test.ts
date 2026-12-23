@@ -21,6 +21,12 @@ describe('securityHeaders', () => {
     expect(csp({ https: false, dev: true })).toContain("'unsafe-eval'");
   });
 
+  it("lets a page frame only YouTube's privacy-enhanced player", () => {
+    expect(csp({ https: true, dev: false })).toContain(
+      'frame-src https://www.youtube-nocookie.com;',
+    );
+  });
+
   it('sends HSTS only over https, and the other headers always', () => {
     const secure = securityHeaders({ https: true, dev: false });
     expect(secure['Strict-Transport-Security']).toBe('max-age=63072000; includeSubDomains');

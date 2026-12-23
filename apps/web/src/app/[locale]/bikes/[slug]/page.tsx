@@ -78,6 +78,7 @@ export default async function Page({ params }: { params: Params }) {
               photos={articlePhotos(description.photos)}
               shopValues={description.shopValues}
               locale={locale}
+              chatSite={site}
               // The bike photo is this page's LCP.
               prioritizeFirstImage={false}
             />

@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { getSite } from '~/lib/api/site-data';
 import { notFound } from 'next/navigation';
 import { JsonLd } from '~/components/seo/json-ld';
 import { SiteArticlePage } from '~/features/articles/components/site-article-page/site-article-page';
@@ -30,10 +31,16 @@ export default async function Page({ params }: { params: Promise<{ locale: strin
   const locale = await pageLocale(params);
   const article = await loadPageOrPreview(PAGE, locale);
   if (!article) notFound();
+  const site = await getSite();
   return (
     <>
       {!article.preview && <JsonLd data={await pageBreadcrumbs(PAGE, article, locale)} />}
-      <SiteArticlePage article={article} photos={articlePhotos(article.photos)} locale={locale} />
+      <SiteArticlePage
+        article={article}
+        photos={articlePhotos(article.photos)}
+        locale={locale}
+        chatSite={site}
+      />
       <SiteChatDock locale={locale} />
     </>
   );

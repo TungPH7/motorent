@@ -28,6 +28,9 @@
     "title": "旅行指南",
     "description": "骑摩托车游览岘港的实用小贴士，来自租车的人。",
     "updatedOn": "更新于 {date}",
+    "video": {
+      "play": "播放视频：{title}"
+    },
     "distanceKm": "{km, number} 公里",
     "dayRange": "{from}至{to}",
     "hoursGroup": "{days} {hours}",
@@ -45,6 +48,7 @@
   },
   "chat": {
     "dockLabel": "联系我们",
+    "articleLabel": "与店铺聊天",
     "more": "更多联系方式",
     "close": "关闭",
     "call": "打电话给我们",

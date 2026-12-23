@@ -1,0 +1,67 @@
+/* A video: a 16:9 box that holds the cover, then the player, so playing never moves the page. */
+.video {
+  display: grid;
+  gap: var(--space-8);
+  margin: 0;
+}
+
+.video figcaption {
+  color: var(--color-muted);
+  font-size: var(--text-sm);
+}
+
+.frame {
+  position: relative;
+  aspect-ratio: var(--ratio-video);
+  overflow: hidden;
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+}
+
+.cover {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+}
+
+.image {
+  object-fit: cover;
+}
+
+.player {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  border: none;
+}
+
+.play {
+  position: relative;
+  inline-size: var(--size-play);
+  block-size: var(--size-play);
+  transition: transform var(--duration-fast) var(--ease-out);
+}
+
+.cover:hover .play {
+  transform: scale(var(--play-hover-scale));
+}
+
+.disc {
+  fill: var(--color-backdrop);
+}
+
+.glyph {
+  fill: var(--color-on-brand);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .play {
+    transition: none;
+  }
+
+  .cover:hover .play {
+    transform: none;
+  }
+}

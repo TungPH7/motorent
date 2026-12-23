@@ -94,6 +94,10 @@
     --ratio-photo: 4 / 3;
     /* A guide's photo of unknown size. */
     --ratio-article-photo: 3 / 2;
+    /* A video box in a guide. */
+    --ratio-video: 16 / 9;
+    --size-play: 4.5rem;
+    --play-hover-scale: 1.08;
     --size-hit: 2.75rem;
     --size-icon: 1.25rem;
     --size-logo: 2.25rem;

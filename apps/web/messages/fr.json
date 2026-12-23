@@ -28,6 +28,9 @@
     "title": "Guides de voyage",
     "description": "Des conseils pour découvrir Da Nang à moto, de la part de ceux qui les louent.",
     "updatedOn": "Mis à jour le {date}",
+    "video": {
+      "play": "Lire la vidéo : {title}"
+    },
     "distanceKm": "{km, number} km",
     "dayRange": "du {from} au {to}",
     "hoursGroup": "{days} {hours}",
@@ -45,6 +48,7 @@
   },
   "chat": {
     "dockLabel": "Nous contacter",
+    "articleLabel": "Discuter avec la boutique",
     "more": "Autres moyens de nous contacter",
     "close": "Fermer",
     "call": "Nous appeler",

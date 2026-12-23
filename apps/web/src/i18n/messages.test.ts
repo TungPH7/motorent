@@ -33,6 +33,7 @@ const SAMPLE_VALUES = {
   shop: 'Shop name',
   id: 'shop_id',
   app: 'App name',
+  title: 'Hai Van Pass',
   date: 'Friday, December 11',
   price: '₫150,000',
   name: 'Honda Lead',

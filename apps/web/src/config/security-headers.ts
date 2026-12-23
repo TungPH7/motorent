@@ -1,3 +1,5 @@
+import { YOUTUBE_EMBED_ORIGIN } from '../lib/articles/youtube';
+
 export interface SecurityHeaderOptions {
   /** The site is served over https (SITE_URL): the browser may upgrade and pin it. */
   https: boolean;
@@ -24,6 +26,8 @@ function contentSecurityPolicy({ https, dev }: SecurityHeaderOptions): string {
     `img-src 'self' data:`,
     `font-src 'self'`,
     `connect-src 'self'${dev ? ' ws: wss:' : ''}`,
+    // Videos play in YouTube's privacy-enhanced player, and nothing else may be framed.
+    `frame-src ${YOUTUBE_EMBED_ORIGIN}`,
     `object-src 'none'`,
     `base-uri 'self'`,
     `form-action 'self'`,

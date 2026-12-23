@@ -28,6 +28,9 @@
     "title": "Travel guides",
     "description": "Tips for getting around Da Nang by motorbike, from the people who rent them.",
     "updatedOn": "Updated {date}",
+    "video": {
+      "play": "Play the video: {title}"
+    },
     "distanceKm": "{km, number} km",
     "dayRange": "{from}–{to}",
     "hoursGroup": "{days} {hours}",
@@ -45,6 +48,7 @@
   },
   "chat": {
     "dockLabel": "Contact us",
+    "articleLabel": "Chat with the shop",
     "more": "More ways to contact us",
     "close": "Close",
     "call": "Call us",

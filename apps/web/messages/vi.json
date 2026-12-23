@@ -28,6 +28,9 @@
     "title": "Cẩm nang du lịch",
     "description": "Mẹo đi lại ở Đà Nẵng bằng xe máy, từ chính những người cho thuê xe.",
     "updatedOn": "Cập nhật {date}",
+    "video": {
+      "play": "Phát video: {title}"
+    },
     "distanceKm": "{km, number} km",
     "dayRange": "{from} đến {to}",
     "hoursGroup": "{days} {hours}",
@@ -45,6 +48,7 @@
   },
   "chat": {
     "dockLabel": "Liên hệ",
+    "articleLabel": "Nhắn tin với cửa hàng",
     "more": "Cách liên hệ khác",
     "close": "Đóng",
     "call": "Gọi cho tiệm",

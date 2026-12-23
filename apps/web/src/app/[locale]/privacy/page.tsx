@@ -43,7 +43,12 @@ export default async function Page({ params }: { params: Promise<{ locale: strin
   return (
     <>
       {article ? (
-        <SiteArticlePage article={article} photos={articlePhotos(article.photos)} locale={locale} />
+        <SiteArticlePage
+          article={article}
+          photos={articlePhotos(article.photos)}
+          locale={locale}
+          chatSite={await getSite()}
+        />
       ) : (
         <PrivacyPage site={await getSite()} locale={locale} />
       )}
