@@ -259,6 +259,11 @@
         }
       }
     },
+    "backTranslation": {
+      "summary": "Bản dịch ngược sang tiếng Việt",
+      "field": "Bản dịch ngược",
+      "stale": "Bản dịch ngược viết cho lần lưu thứ {revision, number}; bài đã sửa sau đó."
+    },
     "staleLabel": "Bản tiếng Việt đã thay đổi",
     "staleLink": "Xem bản tiếng Việt",
     "bodyUnreadable": "Không đọc được thân bài đã lưu của tab này nên trình soạn để trống. Gõ lại thân bài rồi lưu nháp; thân bài cũ chỉ mất khi bạn lưu.",
@@ -359,7 +364,33 @@
     "passwordReset": "Đã đặt lại mật khẩu cho {name}.",
     "subtitle": "Tài khoản của chủ tiệm và nhân viên.",
     "back": "Về danh sách",
-    "notFound": "Không tìm thấy tài khoản này."
+    "notFound": "Không tìm thấy tài khoản này.",
+    "apiTokens": {
+      "title": "Token cho agent viết bài",
+      "create": "Tạo token",
+      "createTitle": "Tạo token mới",
+      "createdTitle": "Token đã tạo",
+      "name": "Tên",
+      "namePlaceholder": "Ví dụ: Agent trên máy của Tùng",
+      "onceNote": "Token chỉ hiện một lần. Cất vào trình quản lý mật khẩu. Ai có token này viết được bài nháp dưới tên người viết này.",
+      "copy": "Chép",
+      "copied": "Đã chép token.",
+      "copyFailed": "Không chép được. Hãy bôi đen token rồi chép tay.",
+      "close": "Đóng",
+      "cancel": "Hủy",
+      "loading": "Đang tải…",
+      "loadError": "Không tải được danh sách token.",
+      "empty": "Chưa có token nào.",
+      "createdAt": "Tạo lúc {time}",
+      "lastUsed": "Dùng lần cuối {time}",
+      "neverUsed": "Chưa dùng",
+      "revoke": "Thu hồi",
+      "revokeOf": "Thu hồi {name}",
+      "revoked": "Đã thu hồi",
+      "revokeTitle": "Thu hồi token",
+      "revokeBody": "Thu hồi token {name}? Agent dùng token này sẽ bị từ chối ngay.",
+      "revokedToast": "Đã thu hồi token {name}."
+    }
   },
   "errors": {
     "VALIDATION_FAILED": "Dữ liệu chưa hợp lệ. Kiểm tra lại các ô được đánh dấu.",
@@ -396,9 +427,13 @@
     "ARTICLE_CHANGED": "Bài đã được người khác lưu. Tải bản mới để xem.",
     "CONFLICT_ARTICLE_EXISTS": "Trang hay dòng xe này đã có bài. Hãy mở bài đó để sửa.",
     "articleSlugNotAllowed": "Trang và mô tả dòng xe không có địa chỉ riêng.",
+    "articleBackTranslationNotAllowed": "Chỉ bản nháp tiếng Hàn, Trung, Nhật và Pháp có bản dịch ngược.",
     "articlePhotoForeign": "Ảnh này thuộc bài khác. Hãy tải ảnh lên bài này rồi chèn lại.",
     "ARTICLE_NOT_PUBLISHABLE": "Bài chưa đăng được. Xem các ô được đánh dấu.",
     "PREVIEW_UNAVAILABLE": "Chưa xem thử được: địa chỉ trang web chưa được cài.",
+    "API_TOKEN_WRITER_ONLY": "Chỉ tài khoản Người viết đang dùng mới có token.",
+    "API_TOKEN_LIMIT": "Người viết này đã có đủ số token tối đa. Thu hồi bớt một token rồi tạo lại.",
+    "API_TOKEN_NOT_ALLOWED": "Việc này cần đăng nhập bằng mật khẩu, không làm được bằng token.",
     "CONTRACT_NOT_ACTIVE": "Hợp đồng đã trả xe, không sửa hay thêm phụ lục được nữa.",
     "EXTENSION_NOT_LATER": "Giờ trả mới phải sau giờ trả hiện tại.",
     "SWAP_SAME_VEHICLE": "Khách đang dùng chính xe này; hãy chọn xe khác.",
@@ -1378,7 +1413,9 @@
       "ARTICLE_PUBLISHED": "Đăng bài viết",
       "ARTICLE_UNPUBLISHED": "Gỡ bài viết khỏi web",
       "ARTICLE_RESTORED": "Khôi phục phiên bản bài viết",
-      "ARTICLE_STALE_DISMISSED": "Tắt nhãn bản tiếng Việt đã thay đổi"
+      "ARTICLE_STALE_DISMISSED": "Tắt nhãn bản tiếng Việt đã thay đổi",
+      "API_TOKEN_CREATED": "Tạo token cho người viết",
+      "API_TOKEN_REVOKED": "Thu hồi token của người viết"
     },
     "entities": {
       "User": "Người dùng",
@@ -1399,7 +1436,8 @@
       "CashClosing": "Lần chốt tiền",
       "ContractBook": "Cuốn hợp đồng",
       "AlertAcknowledgement": "Cảnh báo đã xem",
-      "Article": "Bài viết"
+      "Article": "Bài viết",
+      "ApiToken": "Token người viết"
     },
     "values": {
       "OWNER": "Chủ tiệm",

@@ -1,4 +1,4 @@
-import type { ArticleTarget } from '@motorent/contracts/articles';
+import { isBackTranslatedLocale, type ArticleTarget } from '@motorent/contracts/articles';
 import type { SiteLocale } from '@motorent/contracts/locales';
 import type { ReactNode } from 'react';
 import { Controller } from 'react-hook-form';
@@ -10,6 +10,7 @@ import type { TabState } from '../../model/tab-states';
 import type { EditorForm } from '../../model/use-article-editor';
 import { useTranslationForm } from '../../model/use-translation-form';
 import { BodyEditor } from '../body-editor/body-editor';
+import { BackTranslationField } from './back-translation-field/back-translation-field';
 import styles from './translation-tab.module.css';
 
 export interface TranslationTabProps {
@@ -137,6 +138,9 @@ export function TranslationTab({
           <p className={styles.bodyError}>{fields.errors.body}</p>
         )}
       </div>
+      {isBackTranslatedLocale(locale) && (
+        <BackTranslationField form={form} locale={locale} tab={tab} />
+      )}
       <div className={styles.actions}>
         <Button variant="accent" type="submit" loading={isSaving}>
           {t('saveDraft')}

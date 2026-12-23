@@ -11,6 +11,7 @@ import {
   type UserSummary,
 } from '@motorent/contracts/users';
 import { CurrentUser } from '../../common/decorators/current-user.decorator';
+import { SessionOnly } from '../../common/decorators/session-only.decorator';
 import { ZodValidationPipe } from '../../common/pipes/zod-validation.pipe';
 import type { AuthUser } from '../auth/types/jwt-payload';
 import { Action } from '../authz/casl-ability.factory';
@@ -50,6 +51,7 @@ export class UsersController {
     return this.users.update(actor.userId, id, body);
   }
 
+  @SessionOnly()
   @Post(':id/password')
   @HttpCode(HttpStatus.NO_CONTENT)
   @ApiOperation({ summary: 'Set a new password; signs the account out everywhere.' })

@@ -14,6 +14,8 @@ export interface TabState {
    * tab is loaded, saved, reloaded or restored. The other tabs just keep their initial value.
    */
   seenViRevision: number;
+  /** The `revision` the stored back translation was written for; null when there is none. */
+  backTranslationRevision: number | null;
   /** Null for a tab nobody has saved. */
   status: ArticleStatus | null;
   stale: boolean;
@@ -31,6 +33,7 @@ function tabStateOf(article: Article | null, locale: SiteLocale): TabState {
     values: valuesOf(translation),
     revision: translation?.revision ?? null,
     seenViRevision: article?.viRevision ?? 0,
+    backTranslationRevision: translation?.backTranslationRevision ?? null,
     status: translation?.status ?? null,
     stale: translation?.stale ?? false,
     live: translation?.live ?? null,

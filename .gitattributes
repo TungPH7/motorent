@@ -1,0 +1,2 @@
+# Keep LF in the index whatever the editor writes on Windows.
+* text=auto eol=lf

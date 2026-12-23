@@ -2,6 +2,7 @@ import { ArrowLeft } from 'lucide-react';
 import { Link } from 'react-router';
 import { useTranslations } from 'use-intl';
 import { Card } from '~/components/ui/card/card';
+import { ApiTokensCard } from './api-tokens-card/api-tokens-card';
 import { CreateUserForm } from './create-user-form';
 import { EditUserForm } from './edit-user-form';
 import { ResetPasswordCard } from './reset-password-card';
@@ -34,6 +35,8 @@ export function UserFormPage() {
             <EditUserForm user={user} />
           </Card>
           <ResetPasswordCard user={user} />
+          {/* The route is owner-only, so whoever sees this page is the owner. */}
+          {user.role === 'WRITER' && <ApiTokensCard user={user} />}
         </>
       )}
     </section>

@@ -764,3 +764,101 @@ describe('ArticleEditorPage by target', () => {
     ).toBeInTheDocument();
   });
 });
+
+describe('ArticleEditorPage back translation', () => {
+  const label = () => translateVi('content.backTranslation.summary');
+  const SAVED_KO = articleFixture([
+    translationFixture('vi', { revision: 2 }),
+    translationFixture('ko', {
+      revision: 3,
+      backTranslation: 'Bản dịch cũ',
+      backTranslationRevision: 2,
+    }),
+  ]);
+
+  it('says the back translation is older than the draft', async () => {
+    serveArticle(SAVED_KO);
+    renderAt('/content/a1?tab=ko');
+    await screen.findByLabelText(field('title'));
+    expect(screen.getByText(label())).toBeInTheDocument();
+    expect(screen.getByLabelText(translateVi('content.backTranslation.field'))).toHaveValue(
+      'Bản dịch cũ',
+    );
+    expect(
+      screen.getByText(translateVi('content.backTranslation.stale', { revision: 2 })),
+    ).toBeInTheDocument();
+  });
+
+  it('sends the back translation only when it was edited', async () => {
+    const sent: unknown[] = [];
+    serveArticle(SAVED_KO);
+    mswServer.use(
+      http.put(apiUrl('/articles/a1/translations/ko'), async ({ request }) => {
+        sent.push(await request.json());
+        return HttpResponse.json(SAVED_KO);
+      }),
+    );
+    renderAt('/content/a1?tab=ko');
+    const user = userEvent.setup();
+    await user.type(await screen.findByLabelText(field('title')), ' sửa');
+    await user.click(save());
+    await waitFor(() => expect(sent).toHaveLength(1));
+    expect(sent[0]).not.toHaveProperty('backTranslation');
+
+    const box = screen.getByLabelText(translateVi('content.backTranslation.field'));
+    await user.clear(box);
+    await user.click(save());
+    await waitFor(() => expect(sent).toHaveLength(2));
+    expect(sent[1]).toMatchObject({ backTranslation: null });
+  });
+
+  it('has no back translation on the Vietnamese and English tabs', async () => {
+    serveArticle(SAVED_KO);
+    renderAt('/content/a1?tab=vi');
+    await screen.findByLabelText(field('title'));
+    expect(screen.queryByText(label())).toBeNull();
+    await userEvent.setup().click(tab('en'));
+    await screen.findByLabelText(field('title'));
+    expect(screen.queryByText(label())).toBeNull();
+  });
+
+  it('sends the edited back translation, and shows the api refusal under the field', async () => {
+    const sent: unknown[] = [];
+    serveArticle(SAVED_KO);
+    mswServer.use(
+      http.put(apiUrl('/articles/a1/translations/ko'), async ({ request }) => {
+        sent.push(await request.json());
+        return sent.length === 1
+          ? HttpResponse.json(SAVED_KO)
+          : problem(400, 'VALIDATION_FAILED', {
+              errors: [{ field: 'backTranslation', message: 'articleBackTranslationNotAllowed' }],
+            });
+      }),
+    );
+    renderAt('/content/a1?tab=ko');
+    const user = userEvent.setup();
+    const box = await screen.findByLabelText(translateVi('content.backTranslation.field'));
+    await user.type(box, ' mới');
+    await user.click(save());
+    await waitFor(() => expect(sent).toHaveLength(1));
+    expect(sent[0]).toMatchObject({ backTranslation: 'Bản dịch cũ mới' });
+
+    await user.type(box, '!');
+    await user.click(save());
+    expect(
+      await screen.findByText(translateVi('errors.articleBackTranslationNotAllowed')),
+    ).toBeInTheDocument();
+  });
+
+  it('keeps the details closed after the user closes it', async () => {
+    serveArticle(SAVED_KO);
+    renderAt('/content/a1?tab=ko');
+    const user = userEvent.setup();
+    await screen.findByLabelText(field('title'));
+    const details = screen.getByText(label()).closest('details');
+    expect(details).toHaveAttribute('open');
+    await user.click(screen.getByText(label()));
+    await user.type(screen.getByLabelText(field('title')), ' x');
+    expect(details).not.toHaveAttribute('open');
+  });
+});

@@ -81,6 +81,12 @@ export const ERROR_CODES = {
   ARTICLE_NOT_PUBLISHABLE: 'ARTICLE_NOT_PUBLISHABLE',
   /** The preview address cannot be made: the site address is not set. */
   PREVIEW_UNAVAILABLE: 'PREVIEW_UNAVAILABLE',
+  /** Tokens are for active writer accounts only. */
+  API_TOKEN_WRITER_ONLY: 'API_TOKEN_WRITER_ONLY',
+  /** The writer already holds the most unrevoked tokens allowed. */
+  API_TOKEN_LIMIT: 'API_TOKEN_LIMIT',
+  /** This action needs a password sign-in (a session); a token cannot do it. */
+  API_TOKEN_NOT_ALLOWED: 'API_TOKEN_NOT_ALLOWED',
   RATE_LIMITED: 'RATE_LIMITED',
   INTERNAL_ERROR: 'INTERNAL_ERROR',
 } as const;

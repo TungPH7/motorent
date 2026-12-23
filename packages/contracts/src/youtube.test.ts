@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { parseYouTubeId } from './youtube-id';
+import { parseYouTubeId } from './youtube.js';
 
 const ID = 'dQw4w9WgXcQ';
 

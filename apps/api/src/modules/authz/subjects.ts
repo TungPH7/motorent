@@ -21,6 +21,8 @@ export type AppSubject =
   | 'Article'
   /** Publishing, unpublishing, restoring a version and dismissing the "Vietnamese changed" label (owner). */
   | 'ArticlePublication'
+  /** A writer's API tokens: made, listed and revoked by the owner only. */
+  | 'ApiToken'
   /** A drawer counted and handed in; only the owner confirms one (update). */
   | 'CashClosing'
   /** The printed books of paper contracts and their voided sheets (owner). */

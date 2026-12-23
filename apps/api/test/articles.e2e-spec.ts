@@ -173,6 +173,204 @@ describe('Articles (e2e)', () => {
     );
   });
 
+  it('keeps a back translation beside the Korean draft', async () => {
+    const created = (
+      await create(writer, 'vi', { title: 'Thuê xe', slug: 'thue-xe-bt' }).expect(201)
+    ).body as Article;
+    const first = (
+      await save(writer, created.id, 'ko', null, {
+        title: '렌트',
+        slug: 'rent-ko-bt',
+        backTranslation: 'Thuê xe',
+      }).expect(200)
+    ).body as Article;
+    expect(tab(first, 'ko')).toMatchObject({
+      revision: 1,
+      backTranslation: 'Thuê xe',
+      backTranslationRevision: 1,
+    });
+    expect(tab(first, 'vi')).toMatchObject({
+      backTranslation: null,
+      backTranslationRevision: null,
+    });
+    const audit = await prisma.auditLog.findFirstOrThrow({
+      where: {
+        action: 'ARTICLE_DRAFT_SAVED',
+        entityId: created.id,
+        after: { path: ['locale'], equals: 'ko' },
+      },
+    });
+    expect(JSON.stringify(audit.after)).not.toContain('Thuê xe');
+
+    // No field: the text stays, the revision moves on.
+    const kept = (
+      await save(writer, created.id, 'ko', 1, { title: '렌트 2', slug: 'rent-ko-bt' }).expect(200)
+    ).body as Article;
+    expect(tab(kept, 'ko')).toMatchObject({
+      revision: 2,
+      backTranslation: 'Thuê xe',
+      backTranslationRevision: 1,
+    });
+    const read = (await writer.get(`/api/v1/articles/${created.id}`).expect(200)).body as Article;
+    expect(tab(read, 'ko')).toMatchObject({
+      backTranslation: 'Thuê xe',
+      backTranslationRevision: 1,
+    });
+
+    // A new string with the draft unchanged moves in place, at the current revision.
+    const set = (
+      await save(writer, created.id, 'ko', 2, {
+        title: '렌트 2',
+        slug: 'rent-ko-bt',
+        backTranslation: 'Thuê xe máy',
+      }).expect(200)
+    ).body as Article;
+    expect(tab(set, 'ko')).toMatchObject({
+      revision: 2,
+      backTranslation: 'Thuê xe máy',
+      backTranslationRevision: 2,
+    });
+
+    // null clears both.
+    const cleared = (
+      await save(writer, created.id, 'ko', 2, {
+        title: '렌트 2',
+        slug: 'rent-ko-bt',
+        backTranslation: null,
+      }).expect(200)
+    ).body as Article;
+    expect(tab(cleared, 'ko')).toMatchObject({
+      backTranslation: null,
+      backTranslationRevision: null,
+    });
+
+    // English has none.
+    const refused = await save(writer, created.id, 'en', null, {
+      title: 'Rent',
+      slug: 'rent-en-bt',
+      backTranslation: 'Thuê xe',
+    }).expect(400);
+    expect(problems(refused)).toEqual(['backTranslation:articleBackTranslationNotAllowed']);
+    await save(writer, created.id, 'en', null, {
+      title: 'Rent',
+      slug: 'rent-en-bt',
+      backTranslation: null,
+    }).expect(400);
+  });
+
+  it('lets a new guide start with a back translation', async () => {
+    const made = (
+      await create(writer, 'zh', {
+        title: '租车',
+        slug: 'rent-zh-bt',
+        backTranslation: 'Thuê',
+      }).expect(201)
+    ).body as Article;
+    expect(tab(made, 'zh')).toMatchObject({ backTranslation: 'Thuê', backTranslationRevision: 1 });
+    await create(writer, 'vi', { backTranslation: 'x' }).expect(400);
+  });
+
+  it('moves a back translation in place, without touching the draft revision', async () => {
+    const created = await ready();
+    const ko = {
+      title: '렌트',
+      slug: `rent-ko-${randomUUID().slice(0, 8)}`,
+      description: '설명',
+      seenViRevision: 1,
+    };
+    await save(owner, created.id, 'ko', null, ko).expect(200);
+    await publish(owner, created.id, 'ko', 1).expect(200);
+    const row = () =>
+      prisma.articleTranslation.findFirstOrThrow({
+        where: { articleId: created.id, locale: 'ko' },
+      });
+
+    const set = (
+      await save(owner, created.id, 'ko', 1, { ...ko, backTranslation: 'Thuê xe' }).expect(200)
+    ).body as Article;
+    expect(tab(set, 'ko')).toMatchObject({
+      status: 'PUBLISHED',
+      revision: 1,
+      backTranslation: 'Thuê xe',
+      backTranslationRevision: 1,
+    });
+    // The same base revision still saves: nothing moved under the writer agent.
+    const again = (
+      await save(owner, created.id, 'ko', 1, { ...ko, backTranslation: 'Thuê xe máy' }).expect(200)
+    ).body as Article;
+    expect(tab(again, 'ko')).toMatchObject({ revision: 1, backTranslation: 'Thuê xe máy' });
+    expect((await row()).publishedRevision).toBe(1);
+    const audit = await prisma.auditLog.findFirstOrThrow({
+      where: {
+        action: 'ARTICLE_DRAFT_SAVED',
+        entityId: created.id,
+        after: { path: ['backTranslation'], equals: 'set' },
+      },
+    });
+    expect(JSON.stringify(audit.after)).not.toContain('Thuê xe');
+
+    // A draft edit makes the text stale; the same text sent again re-confirms it.
+    const edited = (await save(owner, created.id, 'ko', 1, { ...ko, title: '렌트 2' }).expect(200))
+      .body as Article;
+    expect(tab(edited, 'ko')).toMatchObject({
+      status: 'CHANGED',
+      revision: 2,
+      backTranslationRevision: 1,
+    });
+    const confirmed = (
+      await save(owner, created.id, 'ko', 2, {
+        ...ko,
+        title: '렌트 2',
+        backTranslation: 'Thuê xe máy',
+      }).expect(200)
+    ).body as Article;
+    expect(tab(confirmed, 'ko')).toMatchObject({ revision: 2, backTranslationRevision: 2 });
+
+    const cleared = (
+      await save(owner, created.id, 'ko', 2, {
+        ...ko,
+        title: '렌트 2',
+        backTranslation: null,
+      }).expect(200)
+    ).body as Article;
+    expect(tab(cleared, 'ko')).toMatchObject({
+      revision: 2,
+      backTranslation: null,
+      backTranslationRevision: null,
+    });
+  });
+
+  it('lets a back-translation-only save clear the Vietnamese-changed label', async () => {
+    const created = await ready();
+    const ko = {
+      title: '렌트',
+      slug: `rent-ko-${randomUUID().slice(0, 8)}`,
+      description: '설명',
+      seenViRevision: 1,
+    };
+    await save(owner, created.id, 'ko', null, ko).expect(200);
+    const vi = (await save(owner, created.id, 'vi', 1, { title: 'Moi' }).expect(200))
+      .body as Article;
+    expect(tab(vi, 'ko')?.stale).toBe(true);
+    const row = () =>
+      prisma.articleTranslation.findFirstOrThrow({
+        where: { articleId: created.id, locale: 'ko' },
+      });
+    const before = await row();
+
+    const confirmed = (
+      await save(owner, created.id, 'ko', 1, {
+        ...ko,
+        seenViRevision: vi.viRevision,
+        backTranslation: 'Thuê xe',
+      }).expect(200)
+    ).body as Article;
+    expect(tab(confirmed, 'ko')).toMatchObject({ revision: 1, stale: false });
+    const after = await row();
+    expect(after.viRevisionSeen).toBe(confirmed.viRevision);
+    expect(after.revision).toBe(before.revision);
+  });
+
   it('refuses a save over a newer one', async () => {
     const created = (await create(owner, 'vi', { title: 'First' }).expect(201)).body as Article;
     await save(owner, created.id, 'vi', 1, { title: 'Mine' }).expect(200);

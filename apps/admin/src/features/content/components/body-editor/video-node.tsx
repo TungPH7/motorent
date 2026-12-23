@@ -7,7 +7,7 @@ import {
 import { ARTICLE_VIDEO_TITLE_MAX } from '@motorent/contracts/article-body';
 import { useTranslations } from 'use-intl';
 import { Button } from '~/components/ui/button/button';
-import { YOUTUBE_PROVIDER, youtubeWatchUrl } from '../../model/youtube-id';
+import { YOUTUBE_PROVIDER, youtubeWatchUrl } from '@motorent/contracts/youtube';
 import styles from './video-node.module.css';
 import { useVideoView } from './use-video-view';
 

@@ -15,5 +15,8 @@ export interface AuthUser {
   username: string;
   displayName: string;
   role: Role;
-  sessionId: string;
+  /** Null for a request made with a writer API token: a token is not a session. */
+  sessionId: string | null;
+  /** Set only for a request made with a writer API token. */
+  tokenId?: string;
 }

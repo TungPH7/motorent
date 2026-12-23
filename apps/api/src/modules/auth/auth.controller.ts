@@ -16,6 +16,7 @@ import { ERROR_CODES } from '@motorent/contracts/errors';
 import type { Request, Response } from 'express';
 import { CurrentUser } from '../../common/decorators/current-user.decorator';
 import { Public } from '../../common/decorators/public.decorator';
+import { SessionOnly } from '../../common/decorators/session-only.decorator';
 import { durationToSeconds } from '../../common/lib/duration';
 import { ZodValidationPipe } from '../../common/pipes/zod-validation.pipe';
 import {
@@ -65,6 +66,7 @@ export class AuthController {
   }
 
   @Public()
+  @SessionOnly()
   @Post('refresh')
   @HttpCode(HttpStatus.NO_CONTENT)
   @ApiOperation({ summary: 'New access cookie from the refresh cookie (rotates it).' })
@@ -81,6 +83,7 @@ export class AuthController {
   }
 
   @Public()
+  @SessionOnly()
   @Post('logout')
   @HttpCode(HttpStatus.NO_CONTENT)
   @ApiOperation({ summary: 'Sign out this device; ends its session and clears the cookies.' })

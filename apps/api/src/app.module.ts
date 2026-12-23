@@ -13,6 +13,7 @@ import { validateEnv } from './config/env.validation';
 import { PrismaModule } from './database/prisma.module';
 import { HealthModule } from './health/health.module';
 import { ArticlesModule } from './modules/articles/articles.module';
+import { ApiTokensModule } from './modules/api-tokens/api-tokens.module';
 import { AuditModule } from './modules/audit/audit.module';
 import { AuthModule } from './modules/auth/auth.module';
 import {
@@ -73,6 +74,7 @@ import { LoggingModule } from './observability/logging.module';
     AuditModule,
     AuthModule,
     UsersModule,
+    ApiTokensModule,
     LocationsModule,
     FeeItemsModule,
     SettingsModule,
