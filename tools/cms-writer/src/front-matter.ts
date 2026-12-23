@@ -3,6 +3,9 @@ export const FRONT_MATTER_KEYS = ['title', 'slug', 'description'] as const;
 type FrontMatterKey = (typeof FRONT_MATTER_KEYS)[number];
 /** Optional field of a non-Vietnamese tab: the Vietnamese revision the translation was made from. */
 export const VI_REVISION_KEY = 'viRevision';
+/** Field of every tab: the revision of the tab when it was read, or `new` for a tab not saved yet. */
+export const REVISION_KEY = 'revision';
+const NEW_TAB = 'new';
 const NON_NEGATIVE_INTEGER = /^\d+$/;
 
 const FENCE = '---';
@@ -20,6 +23,10 @@ export interface Draft extends DraftFields {
   markdown: string;
   /** Line of the whole file where `markdown` starts, so a Markdown line maps to a file line. */
   markdownStartLine: number;
+  /** The revision of this tab when it was read; null for `new` (a tab not saved yet). */
+  revision?: number | null;
+  /** Line of the `revision` field, for messages. */
+  revisionLine?: number;
   /** The Vietnamese revision this tab was written from, when the file says so. */
   viRevision?: number;
   /** Line of the `viRevision` field, for messages. */
@@ -65,6 +72,8 @@ export function parseDraftFile(text: string): DraftFileResult {
   if (close === -1) return { ok: false, line: 1, reason: 'missing-close' };
 
   const found: Partial<Record<FrontMatterKey, string>> = {};
+  let revision: number | null | undefined;
+  let revisionLine: number | undefined;
   let viRevision: number | undefined;
   let viRevisionLine: number | undefined;
   for (let index = 1; index < close; index += 1) {
@@ -72,6 +81,19 @@ export function parseDraftFile(text: string): DraftFileResult {
     const match = KEY_LINE.exec(lines[index] ?? '');
     if (match === null) return { ok: false, line: no, reason: 'bad-line' };
     const key = match[1] ?? '';
+    if (key === REVISION_KEY) {
+      if (revisionLine !== undefined) return { ok: false, line: no, reason: 'duplicate-key' };
+      const raw = (match[2] ?? '').trim();
+      if (raw === NEW_TAB) {
+        revision = null;
+      } else if (NON_NEGATIVE_INTEGER.test(raw) && Number.isSafeInteger(Number(raw))) {
+        revision = Number(raw);
+      } else {
+        return { ok: false, line: no, reason: 'bad-value' };
+      }
+      revisionLine = no;
+      continue;
+    }
     if (key === VI_REVISION_KEY) {
       if (viRevisionLine !== undefined) return { ok: false, line: no, reason: 'duplicate-key' };
       const raw = (match[2] ?? '').trim();
@@ -100,6 +122,7 @@ export function parseDraftFile(text: string): DraftFileResult {
       description,
       markdown: lines.slice(close + 1).join('\n'),
       markdownStartLine: close + 2,
+      ...(revisionLine === undefined ? {} : { revision, revisionLine }),
       ...(viRevision === undefined ? {} : { viRevision }),
       ...(viRevisionLine === undefined ? {} : { viRevisionLine }),
     },
@@ -113,13 +136,16 @@ function writeValue(value: string): string {
 
 /** The text of a draft file: what `show` prints and `parseDraftFile` reads back. */
 export function formatDraftFile(
-  draft: DraftFields & { markdown: string; viRevision?: number },
+  draft: DraftFields & { markdown: string; revision?: number | null; viRevision?: number },
 ): string {
   const head = [
     FENCE,
     ...FRONT_MATTER_KEYS.map(
       (key) => `${key}:${draft[key] === '' ? '' : ` ${writeValue(draft[key])}`}`,
     ),
+    ...(draft.revision === undefined
+      ? []
+      : [`${REVISION_KEY}: ${draft.revision === null ? NEW_TAB : draft.revision}`]),
     ...(draft.viRevision === undefined ? [] : [`${VI_REVISION_KEY}: ${draft.viRevision}`]),
     FENCE,
   ];

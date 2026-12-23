@@ -167,6 +167,12 @@ function viRevisionOf(locale: SiteLocale, article: Article): { viRevision?: numb
   return locale === 'vi' ? {} : { viRevision: article.viRevision };
 }
 
+/** `show` records the revision of the tab as read (`null`: not saved yet), so `save` can tell it moved. */
+function revisionOf(article: Article, locale: SiteLocale): { revision: number | null } {
+  const tab = article.translations.find((candidate) => candidate.locale === locale);
+  return { revision: tab?.revision ?? null };
+}
+
 export async function show(
   client: ApiClient,
   input: { id: string; locale: string },
@@ -181,6 +187,7 @@ export async function show(
         slug: '',
         description: '',
         markdown: '',
+        ...revisionOf(article, locale),
         ...viRevisionOf(locale, article),
       }),
     };
@@ -194,6 +201,7 @@ export async function show(
       slug: tab.slug,
       description: tab.description,
       markdown: bodyToMarkdown(tab.body),
+      ...revisionOf(article, locale),
       ...viRevisionOf(locale, article),
     }),
     note: SHOW_NOTE,
@@ -250,6 +258,11 @@ function cleanBackTranslation(text: string): string {
   return clean;
 }
 
+/** Printed when a file has no revision line: the save then cannot tell that the tab was edited. */
+export const NO_REVISION_NOTE =
+  'Warning: the file has no revision line, so the current revision was used. ' +
+  'If someone edited this tab since you read it, this save overwrites their edit.';
+
 /** Printed when a file does not say which Vietnamese revision it was written from. */
 export const NO_VI_REVISION_NOTE =
   'Warning: the file has no viRevision line, so the current Vietnamese revision was used. ' +
@@ -268,7 +281,8 @@ export async function save(
   const current: Article = await client.get(path, articleSchema);
   const tab = current.translations.find((candidate) => candidate.locale === locale);
   const request: SaveTranslationRequest = {
-    baseRevision: tab?.revision ?? null,
+    // The revision `show` printed, so an edit made since then makes the api answer 409.
+    baseRevision: draft.revision === undefined ? (tab?.revision ?? null) : draft.revision,
     // As A2 does: the Vietnamese tab sends none, the others the Vietnamese revision just read.
     ...(locale === 'vi' ? {} : { seenViRevision: draft.viRevision ?? current.viRevision }),
     title: draft.title,
@@ -277,6 +291,10 @@ export async function save(
     body,
     ...(back === undefined ? {} : { backTranslation: back }),
   };
+  const notes = [
+    ...(draft.revision === undefined ? [NO_REVISION_NOTE] : []),
+    ...(locale !== 'vi' && draft.viRevision === undefined ? [NO_VI_REVISION_NOTE] : []),
+  ];
   try {
     const saved = await client.send(
       'PUT',
@@ -287,7 +305,7 @@ export async function save(
     const revision = saved.translations.find((candidate) => candidate.locale === locale)?.revision;
     return {
       out: `Saved ${saved.id} ${locale}${revision === undefined ? '' : ` (revision ${revision})`}`,
-      ...(locale !== 'vi' && draft.viRevision === undefined ? { note: NO_VI_REVISION_NOTE } : {}),
+      ...(notes.length === 0 ? {} : { note: notes.join('\n') }),
     };
   } catch (error) {
     if (

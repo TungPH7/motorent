@@ -89,6 +89,50 @@ describe('viRevision', () => {
   });
 });
 
+describe('revision', () => {
+  const head = '---\ntitle: a\nslug:\ndescription:\n';
+  it('reads a number or the word new, with its line', () => {
+    expect(parseDraftFile(head + 'revision: 7\n---\n')).toMatchObject({
+      ok: true,
+      draft: { revision: 7, revisionLine: 5 },
+    });
+    expect(parseDraftFile(head + 'revision: new\n---\n')).toMatchObject({
+      ok: true,
+      draft: { revision: null, revisionLine: 5 },
+    });
+    expect(parseDraftFile(head + '---\n')).toMatchObject({ ok: true });
+  });
+
+  it.each(['-1', '1.5', 'x', '', '"3"', 'New'])('refuses the value %j', (value) => {
+    expect(parseDraftFile(head + `revision: ${value}\n---\n`)).toEqual({
+      ok: false,
+      line: 5,
+      reason: 'bad-value',
+    });
+  });
+
+  it('refuses a second revision or viRevision line', () => {
+    expect(parseDraftFile(head + 'revision: 1\nrevision: 2\n---\n')).toEqual({
+      ok: false,
+      line: 6,
+      reason: 'duplicate-key',
+    });
+    expect(parseDraftFile(head + 'viRevision: 1\nviRevision: 2\n---\n')).toEqual({
+      ok: false,
+      line: 6,
+      reason: 'duplicate-key',
+    });
+  });
+
+  it('is written before viRevision and read back, also as new', () => {
+    const base = { title: 'a', slug: '', description: '', markdown: '' };
+    const text = formatDraftFile({ ...base, revision: 7, viRevision: 3 });
+    expect(text).toBe(head + 'revision: 7\nviRevision: 3\n---\n');
+    expect(parseDraftFile(text)).toMatchObject({ ok: true, draft: { revision: 7, viRevision: 3 } });
+    expect(formatDraftFile({ ...base, revision: null })).toBe(head + 'revision: new\n---\n');
+  });
+});
+
 describe('formatDraftFile', () => {
   it('writes a file that parses back to the same draft', () => {
     const draft = { title: ' odd "title"', slug: '', description: 'a: b', markdown: 'Body\n' };

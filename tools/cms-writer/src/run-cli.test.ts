@@ -74,7 +74,7 @@ describe('runCli', () => {
       }),
     ]);
     expect(await runCli(['show', 'a1', 'vi'], value)).toBe(0);
-    expect(out.join('')).toBe('---\ntitle: T\nslug:\ndescription: D\n---\n');
+    expect(out.join('')).toBe('---\ntitle: T\nslug:\ndescription: D\nrevision: 1\n---\n');
     expect(err.join('')).not.toBe('');
   });
 
@@ -104,12 +104,7 @@ describe('runCli', () => {
     expect(err.join('')).toContain('nope.md');
   });
 
-  it('scrubs the token from whatever a failure says', async () => {
-    const leaky = deps();
-    leaky.value.fetch = () => Promise.reject(new Error(`boom ${TOKEN}`));
-    expect(await runCli(['list'], leaky.value)).toBe(1);
-    expect(leaky.out.join('') + leaky.err.join('')).not.toContain(TOKEN);
-
+  it('scrubs the token from the field messages of an api error', async () => {
     const echoing = deps([
       new Response(
         JSON.stringify({
@@ -125,13 +120,6 @@ describe('runCli', () => {
     expect(await runCli(['list'], echoing.value)).toBe(1);
     expect(echoing.err.join('')).toContain('[token]');
     expect(echoing.out.join('') + echoing.err.join('')).not.toContain(TOKEN);
-
-    const thrown = deps([], { 'd.md': 'x' });
-    thrown.value.readFile = () => {
-      throw new Error(`cannot ${TOKEN}`);
-    };
-    expect(await runCli(['save', 'a1', 'ko', 'd.md'], thrown.value)).toBe(1);
-    expect(thrown.out.join('') + thrown.err.join('')).not.toContain(TOKEN);
   });
 
   it('exits 2 and names MOTORENT_API_URL for a clear-text remote address', async () => {

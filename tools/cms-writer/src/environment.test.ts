@@ -18,22 +18,28 @@ describe('readEnvironment', () => {
     expect(readEnvironment(env)).toEqual({ ok: false, variable: name, reason: 'missing' });
   });
 
-  it.each(['http://api.example.com', 'ftp://api.test', 'not a url'])(
-    'refuses %s and names the variable',
-    (url) => {
-      expect(readEnvironment({ MOTORENT_API_URL: url, MOTORENT_API_TOKEN: TOKEN })).toEqual({
-        ok: false,
-        variable: 'MOTORENT_API_URL',
-        reason: 'insecure',
-      });
-    },
-  );
+  it.each([
+    'http://api.example.com',
+    'ftp://api.test',
+    'not a url',
+    'http://localhost.evil.com',
+    'http://127.0.0.1.nip.io',
+    'http://localhost@evil.com',
+    'HTTP://EVIL.com',
+  ])('refuses %s and names the variable', (url) => {
+    expect(readEnvironment({ MOTORENT_API_URL: url, MOTORENT_API_TOKEN: TOKEN })).toEqual({
+      ok: false,
+      variable: 'MOTORENT_API_URL',
+      reason: 'insecure',
+    });
+  });
 
   it.each([
     'http://localhost:3001',
     'http://127.0.0.1:3001',
     'http://[::1]:3001',
     'https://api.test',
+    'HTTP://LOCALHOST',
   ])('accepts %s', (url) => {
     expect(readEnvironment({ MOTORENT_API_URL: url, MOTORENT_API_TOKEN: TOKEN }).ok).toBe(true);
   });
