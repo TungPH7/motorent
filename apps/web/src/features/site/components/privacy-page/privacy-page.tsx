@@ -8,7 +8,7 @@ import { telHref } from '~/lib/site/tel-href';
 import page from '~/styles/page.module.css';
 
 /** The sections of the policy, in reading order; each has a heading and a paragraph. */
-const SECTIONS = ['collect', 'theme', 'logs', 'chat'] as const;
+const SECTIONS = ['collect', 'theme', 'logs', 'chat', 'measurement'] as const;
 
 /**
  * The minimal privacy policy of Phase 1b (§6.6.1): the site keeps nothing about guests, the theme
