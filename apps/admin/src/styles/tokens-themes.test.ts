@@ -41,6 +41,10 @@ function over(top: string, below: string): string {
   return `#${mixed.map((channel) => channel.toString(16).padStart(2, '0')).join('')}`;
 }
 
+function alphaOf(color: string): number {
+  return color.length > 7 ? parseInt(color.slice(7, 9), 16) : 255;
+}
+
 function luminance(color: string): number {
   const [r, g, b] = [1, 3, 5].map((index) => {
     const channel = parseInt(color.slice(index, index + 2), 16) / 255;
@@ -91,8 +95,13 @@ describe('holiday theme tokens', () => {
     const page = read('color-bg');
     const well = over(read('color-well'), page);
     const chrome = over(read('color-surface-glass-chrome'), read('wbg-2'));
-    // The dock's active lens is a white gradient; its stronger stop is the worst case in dark mode.
-    const lens = over(mode === 'light' ? '#ffffffe6' : '#ffffff52', chrome);
+    // The dock's active lens is a white gradient; its stronger (more opaque) stop is the worst case.
+    const lensStops = value(base, 'lens') || value(block(':root'), 'lens');
+    const lensTop = [...lensStops.matchAll(/#[0-9a-f]{8}/g)].map((stop) => stop[0]);
+    const lens = over(
+      lensTop.reduce((a, b) => (alphaOf(a) >= alphaOf(b) ? a : b), lensTop[0] ?? ''),
+      chrome,
+    );
     for (const key of THEME_KEYS) {
       const theme = themeAttributeValue(key);
       const themed = block(

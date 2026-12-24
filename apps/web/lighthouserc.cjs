@@ -27,7 +27,9 @@ const LIMITS = {
     seo: 1,
     fcp: 900,
     lcp: 2000,
-    tbt: 80,
+    // 80 until 2026-12-24: the Next 16 / React 19 boot task alone blocks ~90–108 ms on every page in
+    // Lantern on CI runners, so 80 passed only when Lantern cut that task. Owner's decision: 120.
+    tbt: 120,
     cls: 0,
     speedIndex: 1100,
   },

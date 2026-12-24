@@ -12,7 +12,7 @@ Mỗi kế hoạch cho ra phần mềm chạy được. Kế hoạch sau chỉ v
 | 2a  | [Các trang nội dung](../../superpowers/plans/2026-12-22-phase-2-02a-trang-noi-dung.md)                      | 5 trang cố định và mô tả dòng xe từ CMS; app chat thứ hai theo ngôn ngữ                    | Xong       |
 | 2b  | [Video, bản đồ và đánh giá Google](../../superpowers/plans/2026-12-23-phase-2-02b-video-ban-do-danh-gia.md) | Khối video, bản đồ, nút chat trong bài; bản đồ vùng 2 km ở trang giá; điểm đánh giá Google | Xong       |
 | 3   | [Agent viết bài](../../superpowers/plans/2026-12-24-phase-2-03-agent-viet-bai.md)                           | Token riêng thu hồi được cho tài khoản Người viết; subagent viết 6 thứ tiếng               | Xong       |
-| 4   | [Theme dịp lễ](../../superpowers/plans/2026-12-24-phase-2-04-theme-dip-le.md)                               | 4 theme tự bật/tắt theo ngày, cài trong A2, áp cho A1 và A2                                | Đang làm   |
+| 4   | [Theme dịp lễ](../../superpowers/plans/2026-12-24-phase-2-04-theme-dip-le.md)                               | 4 theme tự bật/tắt theo ngày, cài trong A2, áp cho A1 và A2                                | Xong       |
 | 5   | Trang chủ 3D                                                                                                | Storyboard 9 khung; chờ chốt nguồn model VinFast Evo (§9)                                  | Chưa làm   |
 | 6   | Đo lường và Naver                                                                                           | GA4, Google Ads, banner cookie, Naver Search Advisor; làm gần ngày ra mắt                  | Chưa làm   |
 
@@ -36,6 +36,8 @@ Kế hoạch 2a xong ngày 22/12/2026: CI của PR #9 qua, Lighthouse đủ 7 tr
 Kế hoạch 2b xong ngày 23/12/2026: CI của PR #11 qua, Lighthouse đủ 7 trang.
 
 Kế hoạch 3 xong ngày 24/12/2026: CI của PR #13 qua, gồm Playwright trên stack.
+
+Kế hoạch 4 xong ngày 24/12/2026: CI của PR #14 qua, gồm Playwright trên stack và Lighthouse có theme Giáng sinh.
 
 Các tính năng của kế hoạch 5 và 6 sẽ thêm vào bảng này khi kế hoạch của chúng được viết.
 

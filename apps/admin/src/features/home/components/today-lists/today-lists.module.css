@@ -60,7 +60,7 @@
 }
 
 .action {
-  color: var(--accent-text);
+  color: var(--accent-text-well);
   font-weight: var(--font-weight-semibold);
   white-space: nowrap;
 }
