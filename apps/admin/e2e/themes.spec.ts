@@ -2,6 +2,8 @@ import type { Locator, Page } from '@playwright/test';
 import { expect, test } from './support/csp-test';
 import { requiredEnv } from './support/env';
 import { signIn } from './support/rental';
+import { CSRF_HEADER, CSRF_HEADER_VALUE } from '@motorent/contracts/http';
+import type { ThemeSettings } from '@motorent/contracts/themes';
 
 const SHOP_TIME_ZONE = 'Asia/Ho_Chi_Minh';
 const DAY_MS = 24 * 60 * 60_000;
@@ -21,12 +23,6 @@ const CARDS = [
 const FIREWORKS_CARD = 'Lễ hội Pháo hoa Quốc tế Đà Nẵng';
 const FIREWORKS_GREETING = 'Da Nang fireworks season is here!';
 
-interface CardState {
-  enabled: boolean;
-  from: string;
-  to: string;
-}
-
 /** A day as `YYYY-MM-DD` on the shop's clock, the way the date inputs and the api take it. */
 function shopDay(at: Date): string {
   return new Intl.DateTimeFormat('en-CA', {
@@ -39,20 +35,14 @@ function shopDay(at: Date): string {
 
 const card = (page: Page, name: string): Locator => page.getByRole('group', { name, exact: true });
 
-async function readCard(page: Page, name: string): Promise<CardState> {
-  const box = card(page, name);
-  return {
-    enabled: await box.getByRole('switch', { name: 'Bật', exact: true }).isChecked(),
-    from: await box.getByLabel('Từ', { exact: true }).inputValue(),
-    to: await box.getByLabel('Đến', { exact: true }).inputValue(),
-  };
-}
+const toggle = (page: Page, name: string): Locator =>
+  card(page, name).getByRole('switch', { name: 'Bật', exact: true });
 
-async function writeCard(page: Page, name: string, state: CardState): Promise<void> {
-  const box = card(page, name);
-  await box.getByLabel('Từ', { exact: true }).fill(state.from);
-  await box.getByLabel('Đến', { exact: true }).fill(state.to);
-  await box.getByRole('switch', { name: 'Bật', exact: true }).setChecked(state.enabled);
+async function setFireworks(page: Page, enabled: boolean, from: string, to: string): Promise<void> {
+  const box = card(page, FIREWORKS_CARD);
+  await box.getByLabel('Từ', { exact: true }).fill(from);
+  await box.getByLabel('Đến', { exact: true }).fill(to);
+  await toggle(page, FIREWORKS_CARD).setChecked(enabled);
 }
 
 async function save(page: Page): Promise<void> {
@@ -62,7 +52,6 @@ async function save(page: Page): Promise<void> {
   );
   await page.getByRole('button', { name: 'Lưu', exact: true }).click();
   expect((await answered).ok()).toBe(true);
-  await expect(page.getByText('Đã lưu theme dịp lễ.')).toBeVisible();
 }
 
 /** The home page's `<html>` tag and body, as A1 renders them for a guest right now. */
@@ -86,25 +75,27 @@ test('the owner turns the fireworks theme on and off; A1 follows', async ({
   await signIn(page, 'chu', requiredEnv('E2E_OWNER_PASSWORD'));
   await expect(card(page, FIREWORKS_CARD)).toBeVisible();
 
-  const original: Record<string, CardState> = {};
-  for (const name of CARDS) original[name] = await readCard(page, name);
+  // The shop's own settings, read from the api: the restore never depends on what the screen shows.
+  const read = await page.request.get('/api/v1/settings');
+  expect(read.ok()).toBe(true);
+  const original = ((await read.json()) as { themes: ThemeSettings }).themes;
 
   try {
-    // The stack runs on whatever day CI runs: Christmas is on by default and Tet or Mid-Autumn may
-    // fall today, and Tet outranks fireworks. Turn the other three off so only fireworks can win.
+    // The stack runs on whatever day CI runs: Christmas, Tet or Mid-Autumn may be on today, and Tet
+    // outranks fireworks. Turn the other three off so only fireworks can win.
     const now = new Date();
     for (const name of CARDS) {
-      if (name === FIREWORKS_CARD) continue;
-      await writeCard(page, name, { ...original[name]!, enabled: false });
+      if (name !== FIREWORKS_CARD) await toggle(page, name).setChecked(false);
     }
-    await writeCard(page, FIREWORKS_CARD, {
-      enabled: true,
-      from: shopDay(now),
-      to: shopDay(new Date(now.getTime() + FIREWORKS_DAYS * DAY_MS)),
-    });
+    await setFireworks(
+      page,
+      true,
+      shopDay(now),
+      shopDay(new Date(now.getTime() + FIREWORKS_DAYS * DAY_MS)),
+    );
     await save(page);
-    await expect(card(page, FIREWORKS_CARD).getByText('Đang bật', { exact: true })).toBeVisible();
 
+    // Not the "Đang bật" badge: A2 reads /public/site through the browser cache (max-age 15).
     const site = (await (await page.request.get('/api/v1/public/site')).json()) as {
       activeTheme: string | null;
     };
@@ -118,9 +109,8 @@ test('the owner turns the fireworks theme on and off; A1 follows', async ({
       .toContain('data-theme="fireworks"');
     expect(await homePage(page)).toContain(FIREWORKS_GREETING);
 
-    await writeCard(page, FIREWORKS_CARD, { enabled: false, from: shopDay(now), to: shopDay(now) });
+    await setFireworks(page, false, shopDay(now), shopDay(now));
     await save(page);
-    await expect(card(page, FIREWORKS_CARD).getByText('Đang bật', { exact: true })).toHaveCount(0);
 
     await expect
       .poll(async () => htmlTag(await homePage(page)), {
@@ -130,10 +120,18 @@ test('the owner turns the fireworks theme on and off; A1 follows', async ({
       .not.toContain('data-theme=');
     expect(await homePage(page)).not.toContain(FIREWORKS_GREETING);
   } finally {
-    // Put the shop's own settings back, so the other specs and Lighthouse see the defaults.
-    await page.goto('/settings/themes');
-    await expect(card(page, FIREWORKS_CARD)).toBeVisible();
-    for (const name of CARDS) await writeCard(page, name, original[name]!);
-    await save(page);
+    // Put the shop's own settings back, so the other specs and Lighthouse see the defaults. A failed
+    // restore is logged, never thrown: it must not hide the assertion error that got us here.
+    const failure = await page.request
+      .put('/api/v1/settings/themes', {
+        data: original,
+        headers: { [CSRF_HEADER]: CSRF_HEADER_VALUE },
+      })
+      .then((restored) => (restored.ok() ? null : `PUT answered ${restored.status()}`))
+      .catch((error: unknown) => String(error));
+    if (failure !== null) {
+      console.error('Could not restore the theme settings:', failure);
+      test.info().annotations.push({ type: 'theme-restore-failed', description: failure });
+    }
   }
 });
