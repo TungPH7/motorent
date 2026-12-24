@@ -73,8 +73,8 @@ test.describe('a guest in a European time zone', () => {
 
     const loaded = page.waitForRequest(GTAG_URL);
     await banner(page).getByRole('button', { name: 'Accept' }).click();
-    await expect(banner(page)).toBeHidden();
     await loaded;
+    await expect(banner(page)).toBeHidden();
     await consentUpdate(page).toContainEqual({
       ad_storage: 'granted',
       ad_user_data: 'granted',
@@ -109,15 +109,19 @@ test.describe('a guest in a European time zone', () => {
     const bannerBox = await banner(page).boundingBox();
     if (!bannerBox) throw new Error('no banner box');
 
-    const controls: Locator = dock(page).locator('a, button');
+    // Only what takes taps: the closed list of more apps is `inert` (invisible, but it keeps its layout).
+    const controls: Locator = dock(page).locator('a, button').and(page.locator(':not([inert] *)'));
     const total = await controls.count();
     let checked = 0;
+    let plusChecked = false;
     for (let index = 0; index < total; index += 1) {
       const control = controls.nth(index);
       if (!(await control.isVisible())) continue;
       const box = await control.boundingBox();
       if (!box) continue;
       checked += 1;
+      if ((await control.getAttribute('aria-label')) === 'More ways to contact us')
+        plusChecked = true;
       const apart =
         box.x + box.width <= bannerBox.x ||
         bannerBox.x + bannerBox.width <= box.x ||
@@ -126,6 +130,7 @@ test.describe('a guest in a European time zone', () => {
       expect(apart, `dock control ${index} overlaps the banner`).toBe(true);
     }
     expect(checked).toBeGreaterThan(0);
+    expect(plusChecked, 'the plus toggle was checked').toBe(true);
   });
 });
 

@@ -14,7 +14,7 @@ Mỗi kế hoạch cho ra phần mềm chạy được. Kế hoạch sau chỉ v
 | 3   | [Agent viết bài](../../superpowers/plans/2026-12-24-phase-2-03-agent-viet-bai.md)                           | Token riêng thu hồi được cho tài khoản Người viết; subagent viết 6 thứ tiếng               | Xong       |
 | 4   | [Theme dịp lễ](../../superpowers/plans/2026-12-24-phase-2-04-theme-dip-le.md)                               | 4 theme tự bật/tắt theo ngày, cài trong A2, áp cho A1 và A2                                | Xong       |
 | 5   | Trang chủ 3D                                                                                                | Storyboard 9 khung; chờ chốt nguồn model VinFast Evo (§9)                                  | Chưa làm   |
-| 6   | Đo lường và Naver                                                                                           | GA4, Google Ads, banner cookie, Naver Search Advisor; làm gần ngày ra mắt                  | Đang làm   |
+| 6   | [Đo lường và Naver](../../superpowers/plans/2026-12-24-phase-2-06-do-luong-naver.md)                        | GA4, Google Ads, banner cookie, Naver Search Advisor; làm gần ngày ra mắt                  | Đang làm   |
 
 ## Tính năng
 

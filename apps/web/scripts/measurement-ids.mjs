@@ -37,6 +37,7 @@ if (!password) {
   process.exit(2);
 }
 
+// The same owner login as e2e/support/shop-api.ts (ownerApi): keep the two in step.
 const api = await request.newContext({
   baseURL: ADMIN_URL,
   extraHTTPHeaders: { [CSRF_HEADER]: CSRF_HEADER_VALUE },
@@ -54,7 +55,9 @@ try {
   await api.dispose();
 }
 
-// The ids travel to the page in the server's HTML (props of the client component).
+// The ids travel to the page in the server's HTML (props of the client component). A1 keeps the
+// site data in one in-process cache shared by every page (src/lib/api/site-data.ts, FRESH_FOR_MS),
+// so one page showing the change means every page will.
 const deadline = Date.now() + CACHE_WAIT_MS;
 for (;;) {
   const html = await (await fetch(`${WEB_URL}/en`)).text();
