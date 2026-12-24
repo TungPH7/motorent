@@ -149,7 +149,7 @@ test.describe('a guest in Vietnam', () => {
       .poll(async () => (await dataLayer(page)).filter((entry) => entry[0] === 'event'))
       .toEqual(
         expect.arrayContaining([
-          ['event', 'generate_lead', { method: 'whatsapp' }],
+          ['event', 'generate_lead', { method: 'whatsapp', send_to: TEST_GA4_ID }],
           ['event', 'conversion', { send_to: `${TEST_ADS_ID}/${TEST_CHAT_LABEL}` }],
         ]),
       );

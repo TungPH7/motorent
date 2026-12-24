@@ -20,8 +20,9 @@ const configured = new WeakSet<DataLayer>();
 
 /**
  * Sets the tag up on mount, in the order Consent Mode needs: the stub, the two consent defaults,
- * the stored choice if there is one, ad click redaction, `js`, `config` per id (and the first page view), then the load of gtag.js. The commands
- * are queued once per page, with the landing URL as `page_location`: gtag.js reads the address
+ * the stored choice if there is one, ad click redaction, `js`, `config` per id (and the first page
+ * view), then the load of gtag.js. The commands are queued once per page, with the landing URL as
+ * `page_location` of the first page view and of the Ads tag: gtag.js reads the address
  * only when it runs, by when the guest may have moved on and the utm and ad click parameters
  * would be gone. An ad landing loads gtag.js at once for the same reason.
  */
@@ -38,7 +39,7 @@ export function useMeasurement({ ga4Id, adsId }: PublicMeasurement): void {
       for (const command of defaultConsentCommands()) gtag(...command);
       const stored = readConsent(browserStorage(), new Date());
       if (stored !== null) gtag(...updateConsentCommand(stored));
-      // Without consent, ad click ids are redacted from the requests.
+      // While ad_storage is denied, gtag.js strips ad click ids from its requests.
       gtag('set', 'ads_data_redaction', true);
       gtag('js', new Date());
       if (ga4Id !== null) {

@@ -43,8 +43,8 @@ export type ConversionConfig = Pick<
 export type ContactMethod = ChatApp | 'call';
 
 /**
- * Counts a click on a chat or call button as a GA4 lead (when the GA4 id is set), and as an Ads conversion when the shop set
- * the Ads id and the label. Does nothing when measurement is off (`config` null) or no stub is
+ * Counts a click on a chat or call button as a GA4 lead (when the GA4 id is set), and as an Ads
+ * conversion when the shop set the Ads id and the label. Does nothing when measurement is off (`config` null) or no stub is
  * installed.
  */
 export function trackContact(method: ContactMethod, config: ConversionConfig | null): void {
