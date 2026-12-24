@@ -7,6 +7,8 @@ const SLOW_BROWSER_TIMEOUT_MS = 60_000;
 
 export default defineConfig({
   testDir: './e2e',
+  // Needs A1 with SITE_INDEXING=true and the test ids: playwright.measurement.config.ts runs it.
+  testIgnore: /measurement\.spec\.ts$/,
   forbidOnly: Boolean(process.env.CI),
   retries: 0,
   expect: { timeout: 10_000 },

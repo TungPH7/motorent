@@ -226,12 +226,29 @@ jobs:
       - name: Playwright (A1)
         run: pnpm --filter @motorent/web e2e
 
+      # Measurement is on only with SITE_INDEXING=true, so A1 restarts indexable here. The made-up test
+      # ids are set through the api (and waited out of A1's cache) for the measurement e2e and
+      # Lighthouse, and cleared after, whatever happened. No hit reaches Google: the e2e blocks its
+      # hosts, and the ids do not exist.
+      - name: Restart A1 indexable
+        run: SITE_INDEXING=true $COMPOSE up -d --wait web
+
+      - name: Set the test measurement ids
+        run: pnpm --filter @motorent/web exec node scripts/measurement-ids.mjs set
+
+      # Consent banner by time zone, Consent Mode, lead events on chat clicks (gtag.js is a blank script).
+      - name: Playwright measurement (A1)
+        run: pnpm --filter @motorent/web e2e:measurement
+
       # Spec §4.1 on every public page type, mobile and desktop, with the seed models the A1 e2e
-      # made. The site must be indexable here: a noindex page fails the SEO category.
+      # made, and gtag set up as in production (the real gtag.js loads if it falls in the window).
+      # The site must be indexable here: a noindex page fails the SEO category.
       - name: Lighthouse CI (A1)
-        run: |
-          SITE_INDEXING=true $COMPOSE up -d --wait web
-          pnpm --filter @motorent/web lhci
+        run: pnpm --filter @motorent/web lhci
+
+      - name: Clear the test measurement ids
+        if: always()
+        run: pnpm --filter @motorent/web exec node scripts/measurement-ids.mjs clear
 
       - uses: actions/upload-artifact@v7
         if: failure()
