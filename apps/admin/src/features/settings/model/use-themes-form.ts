@@ -30,6 +30,7 @@ import { errorMessage } from '~/lib/http/error-message';
 import { settingsApi } from '~/lib/settings/settings-api';
 import { PUBLIC_SITE_QUERY_KEY } from '~/lib/site/public-site-query';
 import { SHOP_SETTINGS_QUERY_KEY } from '~/lib/settings/settings-query';
+import { shopDate } from '~/lib/time/shop-time';
 import { defaultThemeDays, themeFormValues, type ThemesFormValues } from './theme-form-values';
 
 export type ThemesForm = UseFormReturn<ThemesFormValues, unknown, UpdateThemeSettingsRequest>;
@@ -166,9 +167,10 @@ export function useThemesForm(settings: ShopSettings, today: string) {
       queryClient.setQueryData(SHOP_SETTINGS_QUERY_KEY, saved);
       // Put the theme running today straight into the public-site answer that <ActiveTheme /> reads. A
       // refetch could be served from the browser's HTTP cache (the api lets it keep the answer 15 s).
+      // The day is read now, not when the page opened: after midnight, yesterday's theme must not be cached.
       queryClient.setQueryData<PublicSite>(
         PUBLIC_SITE_QUERY_KEY,
-        (old) => old && { ...old, activeTheme: activeThemeOn(saved.themes, today) },
+        (old) => old && { ...old, activeTheme: activeThemeOn(saved.themes, shopDate(new Date())) },
       );
     },
   });

@@ -179,6 +179,25 @@ describe('ThemesPage', () => {
       expect(document.documentElement.dataset.theme).toBe('christmas');
       expect(asked).toHaveLength(1);
     });
+
+    it('caches the theme of the day of the save, not of the day the page opened', async () => {
+      vi.setSystemTime(new Date('2027-01-01T03:00:00.000Z'));
+      serveSite(DEFAULT_THEME_SETTINGS, 'CHRISTMAS');
+      renderWithProviders(
+        <>
+          <ActiveTheme />
+          <AppRoutes />
+        </>,
+        { route: '/settings/themes' },
+      );
+      const christmas = await card('CHRISTMAS');
+      expect(await christmas.findByText(label('status.active'))).toBeInTheDocument();
+      await waitFor(() => expect(document.documentElement.dataset.theme).toBe('christmas'));
+      vi.setSystemTime(new Date('2027-01-02T03:00:00.000Z'));
+      await save();
+      expect(await screen.findByText(label('saved'))).toBeInTheDocument();
+      await waitFor(() => expect(document.documentElement).not.toHaveAttribute('data-theme'));
+    });
   });
 
   it('says a switched-off theme is off, not that it comes next', async () => {
