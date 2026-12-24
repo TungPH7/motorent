@@ -1,6 +1,8 @@
-import { EEA_UK_CH_REGIONS } from '@motorent/contracts/measurement';
+import { EEA_UK_CH_REGIONS } from '@motorent/contracts/consent-regions';
 import { describe, expect, it, vi } from 'vitest';
 import {
+  browserStorage,
+  CONSENT_MAX_AGE_DAYS,
   CONSENT_STORAGE_KEY,
   defaultConsentCommands,
   readConsent,
@@ -77,18 +79,26 @@ describe('updateConsentCommand', () => {
 describe('consent storage', () => {
   it('writes the choice with its date and reads it back', () => {
     const storage = memoryStorage();
-    expect(readConsent(storage)).toBeNull();
+    expect(readConsent(storage, NOW)).toBeNull();
     writeConsent(storage, 'granted', NOW);
     expect(JSON.parse(storage.getItem(CONSENT_STORAGE_KEY) ?? '')).toEqual({
       choice: 'granted',
       date: NOW.toISOString(),
     });
-    expect(readConsent(storage)).toBe('granted');
+    expect(readConsent(storage, NOW)).toBe('granted');
   });
 
   it('treats broken data as no choice', () => {
-    for (const value of ['not json', '{"choice":"maybe"}', '"granted"', 'null', '{}']) {
-      expect(readConsent(memoryStorage({ [CONSENT_STORAGE_KEY]: value }))).toBeNull();
+    for (const value of [
+      'not json',
+      '{"choice":"maybe"}',
+      '{"choice":"granted"}',
+      '{"choice":"granted","date":"yesterday"}',
+      '"granted"',
+      'null',
+      '{}',
+    ]) {
+      expect(readConsent(memoryStorage({ [CONSENT_STORAGE_KEY]: value }), NOW)).toBeNull();
     }
   });
 
@@ -101,7 +111,30 @@ describe('consent storage', () => {
         throw new DOMException('blocked', 'SecurityError');
       }),
     } as unknown as Storage;
-    expect(readConsent(blocked)).toBeNull();
+    expect(readConsent(blocked, NOW)).toBeNull();
     expect(() => writeConsent(blocked, 'denied', NOW)).not.toThrow();
+  });
+  it('asks again after the choice is older than the limit', () => {
+    const storage = memoryStorage();
+    writeConsent(storage, 'granted', NOW);
+    const day = 24 * 60 * 60 * 1000;
+    const within = new Date(NOW.getTime() + CONSENT_MAX_AGE_DAYS * day);
+    const past = new Date(NOW.getTime() + (CONSENT_MAX_AGE_DAYS + 1) * day);
+    expect(readConsent(storage, within)).toBe('granted');
+    expect(readConsent(storage, past)).toBeNull();
+  });
+
+  it('treats a missing storage as no choice and writes nothing', () => {
+    expect(readConsent(null, NOW)).toBeNull();
+    expect(() => writeConsent(null, 'denied', NOW)).not.toThrow();
+  });
+
+  it('browserStorage returns null when the localStorage getter throws', () => {
+    const spy = vi.spyOn(window, 'localStorage', 'get').mockImplementation(() => {
+      throw new DOMException('blocked', 'SecurityError');
+    });
+    expect(browserStorage()).toBeNull();
+    spy.mockRestore();
+    expect(browserStorage()).toBe(window.localStorage);
   });
 });

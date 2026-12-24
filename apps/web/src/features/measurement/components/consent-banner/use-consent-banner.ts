@@ -1,10 +1,12 @@
 'use client';
 
-import { needsConsentBanner } from '@motorent/contracts/measurement';
+import { needsConsentBanner } from '@motorent/contracts/consent-regions';
 import { useTranslations } from 'next-intl';
-import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
+import { useEffect, useId, useRef, useState, useSyncExternalStore } from 'react';
 import {
+  browserStorage,
   CONSENT_REOPEN_EVENT,
+  pageGtag,
   readConsent,
   updateConsentCommand,
   writeConsent,
@@ -26,19 +28,23 @@ function useMounted(): boolean {
 
 /**
  * The banner's state. It decides after mount, because only the browser knows the time zone and
- * the stored choice; until then nothing is drawn. A stored choice is sent to gtag at once, since
- * the defaults deny the EEA, UK and CH on every page load.
+ * the stored choice; until then nothing is drawn. Re-applying a stored choice to gtag on each page
+ * load is the measurement loader's job, not the banner's.
  */
 export function useConsentBanner() {
   const t = useTranslations('consent');
   const mounted = useMounted();
   const [mode, setMode] = useState<BannerMode>('auto');
-  const acceptRef = useRef<HTMLButtonElement>(null);
+  const titleId = useId();
+  const regionRef = useRef<HTMLElement>(null);
+  const openerRef = useRef<HTMLElement | null>(null);
 
   useEffect(() => {
-    const stored = readConsent(window.localStorage);
-    if (stored !== null) window.gtag?.(...updateConsentCommand(stored));
-    const reopen = () => setMode('reopened');
+    const reopen = () => {
+      openerRef.current =
+        document.activeElement instanceof HTMLElement ? document.activeElement : null;
+      setMode('reopened');
+    };
     window.addEventListener(CONSENT_REOPEN_EVENT, reopen);
     return () => window.removeEventListener(CONSENT_REOPEN_EVENT, reopen);
   }, []);
@@ -46,25 +52,30 @@ export function useConsentBanner() {
   const asks =
     mounted &&
     mode === 'auto' &&
-    readConsent(window.localStorage) === null &&
-    needsConsentBanner(Intl.DateTimeFormat().resolvedOptions().timeZone);
+    needsConsentBanner(Intl.DateTimeFormat().resolvedOptions().timeZone) &&
+    readConsent(browserStorage(), new Date()) === null;
   const visible = mode === 'reopened' || asks;
 
-  // A guest who asked for the banner again reaches it by keyboard at once.
+  // A guest who asked for the banner again lands on it, ready to Tab to its buttons.
   useEffect(() => {
-    if (mode === 'reopened') acceptRef.current?.focus();
+    if (mode === 'reopened') regionRef.current?.focus();
   }, [mode]);
 
   const choose = (choice: ConsentChoice) => {
-    writeConsent(window.localStorage, choice, new Date());
-    window.gtag?.(...updateConsentCommand(choice));
+    writeConsent(browserStorage(), choice, new Date());
+    pageGtag()?.(...updateConsentCommand(choice));
     setMode('closed');
+    // Back to the link that opened the banner, if there was one.
+    const opener = openerRef.current;
+    openerRef.current = null;
+    if (opener?.isConnected) opener.focus();
   };
 
   return {
     t,
     visible,
-    acceptRef,
+    titleId,
+    regionRef,
     accept: () => choose('granted'),
     decline: () => choose('denied'),
   };

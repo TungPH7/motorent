@@ -1,4 +1,4 @@
-import { EEA_UK_CH_REGIONS } from '@motorent/contracts/measurement';
+import { EEA_UK_CH_REGIONS } from '@motorent/contracts/consent-regions';
 
 /** The `localStorage` key of the guest's cookie choice. */
 export const CONSENT_STORAGE_KEY = 'consent';
@@ -28,12 +28,28 @@ export interface ConsentSettings extends ConsentState {
 /** A `gtag('consent', …)` command, as the arguments of one call. */
 export type GtagCommand = readonly ['consent', 'default' | 'update', ConsentSettings];
 
-/** The shape of `window.gtag`: the tag loader (Task 4) installs it, the banner only calls it. */
+/** The shape of `window.gtag` for consent commands: the tag loader installs it, the banner only calls it. */
 export type GtagFunction = (...command: GtagCommand) => void;
 
-declare global {
-  interface Window {
-    gtag?: GtagFunction;
+/** A window that may hold the tag loader's `gtag`. */
+export type WindowWithGtag = Window & { gtag?: GtagFunction };
+
+/** The page's `gtag`, if the tag loader has installed it. */
+export function pageGtag(): GtagFunction | undefined {
+  return (window as WindowWithGtag).gtag;
+}
+
+/** A choice older than this counts as no choice: the guest is asked again. */
+export const CONSENT_MAX_AGE_DAYS = 180;
+
+const MS_PER_DAY = 24 * 60 * 60 * 1000;
+
+/** `localStorage`, or null when the browser blocks it (the getter itself can throw). */
+export function browserStorage(): Storage | null {
+  try {
+    return window.localStorage;
+  } catch {
+    return null;
   }
 }
 
@@ -70,21 +86,27 @@ export function updateConsentCommand(choice: ConsentChoice): GtagCommand {
   return ['consent', 'update', stateOf(choice)];
 }
 
-/** The stored choice; missing, broken or unreadable data counts as no choice. */
-export function readConsent(storage: Storage): ConsentChoice | null {
+/** The stored choice; missing, broken, expired or unreadable data counts as no choice. */
+export function readConsent(storage: Storage | null, now: Date): ConsentChoice | null {
+  if (storage === null) return null;
   try {
     const raw = storage.getItem(CONSENT_STORAGE_KEY);
     if (raw === null) return null;
     const value: unknown = JSON.parse(raw);
-    if (typeof value !== 'object' || value === null || !('choice' in value)) return null;
-    return value.choice === 'granted' || value.choice === 'denied' ? value.choice : null;
+    if (typeof value !== 'object' || value === null) return null;
+    if (!('choice' in value) || !('date' in value) || typeof value.date !== 'string') return null;
+    if (value.choice !== 'granted' && value.choice !== 'denied') return null;
+    const age = now.getTime() - new Date(value.date).getTime();
+    if (Number.isNaN(age) || age > CONSENT_MAX_AGE_DAYS * MS_PER_DAY) return null;
+    return value.choice;
   } catch {
     return null;
   }
 }
 
 /** Stores the choice with its date; a blocked storage is ignored. */
-export function writeConsent(storage: Storage, choice: ConsentChoice, now: Date): void {
+export function writeConsent(storage: Storage | null, choice: ConsentChoice, now: Date): void {
+  if (storage === null) return;
   try {
     storage.setItem(CONSENT_STORAGE_KEY, JSON.stringify({ choice, date: now.toISOString() }));
   } catch {

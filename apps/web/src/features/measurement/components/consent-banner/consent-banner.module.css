@@ -1,12 +1,12 @@
-/* A fixed layer: showing it moves nothing on the page (CLS 0). On a phone it sits above the chat
-   dock's closed button, so it never covers the chat buttons; on a wide screen it is a card in the
-   bottom start corner. The dock (--z-dock) stays above it when its list opens. */
+/* A fixed layer: showing it moves nothing on the page (CLS 0). On a phone it ends before the chat
+   dock's column (the dock holds up to three buttons stacked at the end edge), so it never covers a
+   chat button and both of its own buttons stay fully visible. On a wide screen it is a card in the
+   bottom start corner. */
 .banner {
   position: fixed;
-  inset-inline: var(--space-16);
-  inset-block-end: calc(
-    var(--space-16) + var(--size-chat) + var(--space-12) + env(safe-area-inset-bottom)
-  );
+  inset-inline-start: var(--space-16);
+  inset-inline-end: calc(var(--space-16) + var(--size-chat) + var(--space-12));
+  inset-block-end: calc(var(--space-16) + env(safe-area-inset-bottom));
   z-index: var(--z-banner);
   display: flex;
   flex-direction: column;
@@ -21,11 +21,23 @@
   line-height: var(--leading-body);
 }
 
+.title {
+  margin: 0;
+  font-size: var(--text-md);
+  font-weight: var(--weight-bold);
+}
+
+.banner:focus-visible {
+  outline: var(--focus-width) solid var(--color-brand-text);
+  outline-offset: var(--focus-offset);
+}
+
 .text {
   margin: 0;
 }
 
 .link {
+  align-self: start;
   color: var(--color-brand-text);
   text-underline-offset: var(--space-2);
 }
@@ -56,9 +68,7 @@
 
 @media (min-width: 48rem) {
   .banner {
-    inset-inline: auto;
-    inset-inline-start: var(--space-16);
-    inset-block-end: calc(var(--space-16) + env(safe-area-inset-bottom));
+    inset-inline-end: auto;
     inline-size: var(--size-banner);
   }
 }

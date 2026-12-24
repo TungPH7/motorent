@@ -1,7 +1,14 @@
+import { readFileSync } from 'node:fs';
 import { act, screen } from '@testing-library/react';
+import { NextIntlClientProvider } from 'next-intl';
+import { renderToString } from 'react-dom/server';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { CONSENT_REOPEN_EVENT, CONSENT_STORAGE_KEY } from '~/lib/measurement/consent';
-import { renderWithIntl } from '~/testing/render';
+import {
+  CONSENT_REOPEN_EVENT,
+  CONSENT_STORAGE_KEY,
+  type WindowWithGtag,
+} from '~/lib/measurement/consent';
+import { MESSAGES, renderWithIntl } from '~/testing/render';
 import { ConsentBanner } from './consent-banner';
 
 const gtag = vi.fn();
@@ -19,12 +26,12 @@ function renderBanner(locale: 'en' | 'vi' = 'en') {
 beforeEach(() => {
   window.localStorage.clear();
   gtag.mockReset();
-  window.gtag = gtag;
+  (window as WindowWithGtag).gtag = gtag;
 });
 
 afterEach(() => {
   vi.restoreAllMocks();
-  delete window.gtag;
+  delete (window as WindowWithGtag).gtag;
 });
 
 describe('ConsentBanner', () => {
@@ -56,18 +63,52 @@ describe('ConsentBanner', () => {
     expect(screen.queryByRole('region')).not.toBeInTheDocument();
   });
 
-  it('stays away once a choice is stored, and sends that choice to gtag', () => {
+  it('stays away once a choice is stored, and does not touch gtag', () => {
     setTimeZone('Europe/Paris');
     window.localStorage.setItem(
       CONSENT_STORAGE_KEY,
-      JSON.stringify({ choice: 'granted', date: '2026-12-01T00:00:00.000Z' }),
+      JSON.stringify({ choice: 'granted', date: new Date().toISOString() }),
     );
     renderBanner();
     expect(screen.queryByRole('region')).not.toBeInTheDocument();
-    expect(gtag).toHaveBeenCalledWith(
-      'consent',
-      'update',
-      expect.objectContaining({ analytics_storage: 'granted' }),
+    expect(gtag).not.toHaveBeenCalled();
+  });
+
+  it('asks again when the stored choice is older than 180 days', async () => {
+    setTimeZone('Europe/Paris');
+    window.localStorage.setItem(
+      CONSENT_STORAGE_KEY,
+      JSON.stringify({ choice: 'granted', date: '2020-01-01T00:00:00.000Z' }),
+    );
+    renderBanner();
+    expect(await screen.findByRole('region')).toBeInTheDocument();
+  });
+
+  it('survives a blocked localStorage', async () => {
+    setTimeZone('Europe/Paris');
+    vi.spyOn(window, 'localStorage', 'get').mockImplementation(() => {
+      throw new DOMException('blocked', 'SecurityError');
+    });
+    const { user } = renderBanner();
+    await user.click(await screen.findByRole('button', { name: 'Decline' }));
+    expect(gtag).toHaveBeenCalledTimes(1);
+    expect(screen.queryByRole('region')).not.toBeInTheDocument();
+  });
+
+  it('renders nothing on the server', () => {
+    setTimeZone('Europe/Paris');
+    const html = renderToString(
+      <NextIntlClientProvider locale="en" messages={MESSAGES.en}>
+        <ConsentBanner privacyHref="/en/privacy" />
+      </NextIntlClientProvider>,
+    );
+    expect(html).toBe('');
+  });
+
+  it('keeps the banner clear of the chat dock column on phones', () => {
+    const css = readFileSync(`${import.meta.dirname}/consent-banner.module.css`, 'utf8');
+    expect(css).toContain(
+      'inset-inline-end: calc(var(--space-16) + var(--size-chat) + var(--space-12));',
     );
   });
 
@@ -102,23 +143,33 @@ describe('ConsentBanner', () => {
     expect(screen.queryByRole('region')).not.toBeInTheDocument();
   });
 
-  it('opens again on the reopen event, in any time zone', async () => {
+  it('opens again on the reopen event in any time zone, focuses it, and gives focus back', async () => {
     setTimeZone('Asia/Seoul');
     window.localStorage.setItem(
       CONSENT_STORAGE_KEY,
-      JSON.stringify({ choice: 'denied', date: '2026-12-01T00:00:00.000Z' }),
+      JSON.stringify({ choice: 'denied', date: new Date().toISOString() }),
     );
-    renderBanner();
+    const { user } = renderWithIntl(
+      <>
+        <button type="button">Cookie settings</button>
+        <ConsentBanner privacyHref="/en/privacy" />
+      </>,
+    );
     expect(screen.queryByRole('region')).not.toBeInTheDocument();
+    const opener = screen.getByRole('button', { name: 'Cookie settings' });
+    opener.focus();
     act(() => {
       window.dispatchEvent(new Event(CONSENT_REOPEN_EVENT));
     });
-    expect(await screen.findByRole('region')).toBeInTheDocument();
+    const region = await screen.findByRole('region', { name: 'Cookies' });
+    expect(region).toHaveFocus();
+    await user.click(screen.getByRole('button', { name: 'Accept' }));
+    expect(opener).toHaveFocus();
   });
 
   it('works without a gtag function', async () => {
     setTimeZone('Europe/Paris');
-    delete window.gtag;
+    delete (window as WindowWithGtag).gtag;
     const { user } = renderBanner();
     await user.click(await screen.findByRole('button', { name: 'Accept' }));
     expect(screen.queryByRole('region')).not.toBeInTheDocument();

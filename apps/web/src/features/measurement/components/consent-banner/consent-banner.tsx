@@ -10,13 +10,16 @@ interface ConsentBannerProps {
 
 /** The cookie banner for European time zones: two equal buttons and a link to the policy. */
 export function ConsentBanner({ privacyHref }: ConsentBannerProps) {
-  const { t, visible, acceptRef, accept, decline } = useConsentBanner();
+  const { t, visible, titleId, regionRef, accept, decline } = useConsentBanner();
   if (!visible) return null;
   return (
-    <section className={styles.banner} aria-label={t('title')}>
+    <section ref={regionRef} className={styles.banner} aria-labelledby={titleId} tabIndex={-1}>
+      <h2 id={titleId} className={styles.title}>
+        {t('title')}
+      </h2>
       <p className={styles.text}>{t('body')}</p>
       <div className={styles.actions}>
-        <button type="button" ref={acceptRef} className={styles.button} onClick={accept}>
+        <button type="button" className={styles.button} onClick={accept}>
           {t('accept')}
         </button>
         <button type="button" className={styles.button} onClick={decline}>
