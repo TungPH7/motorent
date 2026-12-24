@@ -30,6 +30,8 @@ export function siteFixture(overrides: Partial<PublicSite> = {}): PublicSite {
     wechatQrUrl: null,
     rates: null,
     activeTheme: null,
+    measurement: null,
+    naverVerification: null,
     ...overrides,
   };
 }

@@ -512,6 +512,10 @@
     "bookPrefixLetters": "Chữ đầu chỉ gồm chữ cái.",
     "bookBackwards": "Số cuối phải từ số đầu trở đi.",
     "bookTooLong": "Một cuốn tối đa 10.000 tờ.",
+    "ga4IdFormat": "Mã GA4 bắt đầu bằng G- rồi tới 4–16 chữ hoa hoặc số.",
+    "adsIdFormat": "Mã Google Ads bắt đầu bằng AW- rồi tới 6–14 chữ số.",
+    "adsLabelFormat": "Nhãn chuyển đổi gồm 4–40 ký tự: chữ, số, gạch dưới hoặc gạch ngang.",
+    "naverVerificationFormat": "Mã xác minh Naver gồm 10–80 ký tự: chữ, số, gạch dưới hoặc gạch ngang.",
     "chatHandle": "Chưa đúng định dạng của app này, xem gợi ý bên dưới.",
     "chatAppOrder": "Danh sách app chat không đúng."
   },
@@ -1423,6 +1427,7 @@
       "FEE_ITEM_UPDATED": "Sửa khoản phí",
       "SETTINGS_UPDATED": "Sửa cài đặt tiệm",
       "SETTINGS_THEMES_UPDATED": "Sửa theme dịp lễ",
+      "SETTINGS_MEASUREMENT_UPDATED": "Sửa mã đo lường",
       "CUSTOMER_CREATED": "Thêm khách",
       "CUSTOMER_UPDATED": "Sửa khách",
       "DRIVER_CREATED": "Thêm người lái",
@@ -1647,7 +1652,13 @@
       "startOffset": "Từ (độ lệch)",
       "endOffset": "Đến (độ lệch)",
       "startsOn": "Ngày bắt đầu",
-      "endsOn": "Ngày kết thúc"
+      "endsOn": "Ngày kết thúc",
+      "measurement": "Mã đo lường",
+      "ga4Id": "Mã GA4",
+      "adsId": "Mã Google Ads",
+      "adsChatLabel": "Nhãn chuyển đổi Ads (nút chat)",
+      "adsCallLabel": "Nhãn chuyển đổi Ads (nút gọi)",
+      "naverVerification": "Mã xác minh Naver"
     },
     "yes": "Có",
     "no": "Không"

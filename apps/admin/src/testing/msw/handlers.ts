@@ -9,6 +9,7 @@ import { REQUIRED_PHOTO_KINDS, type Photo } from '@motorent/contracts/photos';
 import type { BikeModel, Vehicle } from '@motorent/contracts/fleet';
 import type { Location } from '@motorent/contracts/locations';
 import type { PublicSite } from '@motorent/contracts/public-site';
+import { DEFAULT_MEASUREMENT_SETTINGS } from '@motorent/contracts/measurement';
 import { WEEKDAYS, type ShopSettings } from '@motorent/contracts/settings';
 import { DEFAULT_THEME_SETTINGS } from '@motorent/contracts/themes';
 import { API_PREFIX } from '@motorent/contracts/http';
@@ -80,6 +81,7 @@ export const shopSettingsFixture: ShopSettings = {
   googleReviewUrl: '',
   googleRating: null,
   themes: DEFAULT_THEME_SETTINGS,
+  measurement: DEFAULT_MEASUREMENT_SETTINGS,
 };
 
 export function locationFixture(overrides: Partial<Location> = {}): Location {
@@ -329,4 +331,6 @@ export const publicSiteFixture: PublicSite = {
   wechatQrUrl: null,
   rates: null,
   activeTheme: null,
+  measurement: null,
+  naverVerification: null,
 };

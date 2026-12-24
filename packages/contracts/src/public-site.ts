@@ -5,6 +5,12 @@ import { timestampSchema } from './dates.js';
 import { geoPointSchema } from './geo.js';
 import { licenseClassSchema, vehicleTypeSchema } from './fleet.js';
 import type { SiteLocale } from './locales.js';
+import {
+  adsIdSchema,
+  adsLabelSchema,
+  ga4IdSchema,
+  naverVerificationSchema,
+} from './measurement.js';
 import { vndSchema } from './money.js';
 import { deliveryRuleSchema, googleRatingSchema, openingHoursSchema } from './settings.js';
 import { slugSchema } from './slug.js';
@@ -36,6 +42,15 @@ export type Rates = z.infer<typeof ratesSchema>;
 export const publicChatChannelSchema = z.object({ app: chatAppSchema, handle: z.string() });
 export type PublicChatChannel = z.infer<typeof publicChatChannelSchema>;
 
+/** What the site needs to measure: the two ids and the two conversion labels. */
+export const publicMeasurementSchema = z.strictObject({
+  ga4Id: ga4IdSchema,
+  adsId: adsIdSchema,
+  adsChatLabel: adsLabelSchema,
+  adsCallLabel: adsLabelSchema,
+});
+export type PublicMeasurement = z.infer<typeof publicMeasurementSchema>;
+
 /** Everything the site shows of the shop; nothing about guests, staff or money taken. */
 export const publicSiteSchema = z.object({
   shopName: z.string(),
@@ -59,6 +74,10 @@ export const publicSiteSchema = z.object({
   rates: ratesSchema.nullable(),
   /** The holiday theme running today in the shop's time zone; null when none. */
   activeTheme: z.enum(THEME_KEYS).nullable(),
+  /** The ids the site measures with; null when neither the GA4 id nor the Ads id is set. */
+  measurement: publicMeasurementSchema.nullable(),
+  /** The Naver site verification code; null until set. */
+  naverVerification: naverVerificationSchema.nullable(),
 });
 export type PublicSite = z.infer<typeof publicSiteSchema>;
 

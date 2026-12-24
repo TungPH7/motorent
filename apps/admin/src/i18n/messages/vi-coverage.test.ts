@@ -54,6 +54,19 @@ describe('vi.json covers what the contracts name', () => {
     );
   });
 
+  it('labels the fields of the measurement settings in the audit log', () => {
+    expect(keysOf(vi.audit.fields)).toEqual(
+      expect.arrayContaining([
+        'measurement',
+        'ga4Id',
+        'adsId',
+        'adsChatLabel',
+        'adsCallLabel',
+        'naverVerification',
+      ]),
+    );
+  });
+
   it('names every photo kind and owner', () => {
     expect(keysOf(vi.photos.kinds)).toEqual(expect.arrayContaining([...PHOTO_KINDS]));
     expect(keysOf(vi.photos.owners)).toEqual(expect.arrayContaining([...PHOTO_OWNER_TYPES]));

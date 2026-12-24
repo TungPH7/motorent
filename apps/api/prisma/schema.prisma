@@ -235,6 +235,12 @@ model ShopSettings {
   googleReviewCount   Int?     @map("google_review_count")
   /// The holiday themes (offsets and dates); null until the owner saves them (defaults apply).
   siteThemes          Json?    @map("site_themes")
+  /// Measurement ids and the Naver verification code; null (switched off) until the owner sets them.
+  ga4Id               String?  @map("ga4_id")
+  adsId               String?  @map("ads_id")
+  adsChatLabel        String?  @map("ads_chat_label")
+  adsCallLabel        String?  @map("ads_call_label")
+  naverVerification   String?  @map("naver_verification")
   updatedAt           DateTime @updatedAt @map("updated_at")
 
   @@map("shop_settings")

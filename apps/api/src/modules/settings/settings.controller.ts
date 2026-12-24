@@ -2,10 +2,12 @@ import { Body, Controller, Get, Put } from '@nestjs/common';
 import { ApiCookieAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 import {
   updateChatSettingsRequestSchema,
+  updateMeasurementSettingsRequestSchema,
   updateThemeSettingsRequestSchema,
   updateShopSettingsRequestSchema,
   type ShopSettings,
   type UpdateChatSettingsRequest,
+  type UpdateMeasurementSettingsRequest,
   type UpdateShopSettingsRequest,
   type UpdateThemeSettingsRequest,
 } from '@motorent/contracts/settings';
@@ -58,5 +60,16 @@ export class SettingsController {
     @Body(new ZodValidationPipe(updateThemeSettingsRequestSchema)) body: UpdateThemeSettingsRequest,
   ): Promise<ShopSettings> {
     return this.settings.updateThemes(actor.userId, body);
+  }
+
+  @Put('measurement')
+  @CheckPolicies((ability) => ability.can(Action.Update, 'ShopSettings'))
+  @ApiOperation({ summary: 'Replace the measurement ids and the Naver verification code.' })
+  updateMeasurement(
+    @CurrentUser() actor: AuthUser,
+    @Body(new ZodValidationPipe(updateMeasurementSettingsRequestSchema))
+    body: UpdateMeasurementSettingsRequest,
+  ): Promise<ShopSettings> {
+    return this.settings.updateMeasurement(actor.userId, body);
   }
 }

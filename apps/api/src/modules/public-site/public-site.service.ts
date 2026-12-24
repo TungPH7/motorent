@@ -6,6 +6,7 @@ import type {
   PublicBikeModelList,
   PublicSite,
 } from '@motorent/contracts/public-site';
+import type { MeasurementSettings } from '@motorent/contracts/measurement';
 import { shopDateOf } from '@motorent/contracts/shop-time';
 import { slugSchema } from '@motorent/contracts/slug';
 import { activeThemeOn } from '@motorent/contracts/themes';
@@ -22,6 +23,12 @@ import { StorageService } from '../storage/storage.service';
 type ModelRow = Prisma.BikeModelGetPayload<{
   include: { vehicles: { select: { id: true; technicalStatus: true } } };
 }>;
+
+/** The site measures only when there is a GA4 id or an Ads id to send to. */
+function toPublicMeasurement(measurement: MeasurementSettings): PublicSite['measurement'] {
+  const { ga4Id, adsId, adsChatLabel, adsCallLabel } = measurement;
+  return ga4Id === null && adsId === null ? null : { ga4Id, adsId, adsChatLabel, adsCallLabel };
+}
 
 @Injectable()
 export class PublicSiteService {
@@ -66,6 +73,8 @@ export class PublicSiteService {
       wechatQrUrl: qr ? this.storage.publicUrl(qr.storageKey) : null,
       rates,
       activeTheme: activeThemeOn(settings.themes, shopDateOf(this.clock.now())),
+      measurement: toPublicMeasurement(settings.measurement),
+      naverVerification: settings.measurement.naverVerification,
     };
   }
 

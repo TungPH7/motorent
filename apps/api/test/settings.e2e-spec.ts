@@ -1,7 +1,8 @@
 import type { NestExpressApplication } from '@nestjs/platform-express';
 import { CHAT_APPS, DEFAULT_SECOND_APP } from '@motorent/contracts/chat';
+import { DEFAULT_MEASUREMENT_SETTINGS } from '@motorent/contracts/measurement';
 import { DEFAULT_THEME_SETTINGS, type ThemeSettings } from '@motorent/contracts/themes';
-import { WEEKDAYS } from '@motorent/contracts/settings';
+import { WEEKDAYS, type ShopSettings } from '@motorent/contracts/settings';
 import request from 'supertest';
 import { PrismaService } from '../src/database/prisma.service';
 import { SHOP_SETTINGS_ID } from '../src/modules/settings/settings.defaults';
@@ -69,6 +70,7 @@ describe('Shop settings, locations and fee items (e2e)', () => {
       googleReviewUrl: '',
       googleRating: null,
       themes: DEFAULT_THEME_SETTINGS,
+      measurement: DEFAULT_MEASUREMENT_SETTINGS,
     });
   });
 
@@ -82,6 +84,7 @@ describe('Shop settings, locations and fee items (e2e)', () => {
       googleReviewUrl: '',
       googleRating: null,
       themes: DEFAULT_THEME_SETTINGS,
+      measurement: DEFAULT_MEASUREMENT_SETTINGS,
     };
     expect(res.body).toEqual(saved);
     expect((await owner.get('/api/v1/settings').expect(200)).body).toEqual(saved);
@@ -289,6 +292,49 @@ describe('Shop settings, locations and fee items (e2e)', () => {
     expect(refused.status).toBe(400);
     await staff.put('/api/v1/settings/themes').set(csrf).send(themes).expect(403);
     expect(await prisma.auditLog.count({ where: { action: 'SETTINGS_THEMES_UPDATED' } })).toBe(1);
+  });
+
+  it('saves the measurement ids with an audit row, and refuses a bad id or a non-owner', async () => {
+    const ids = {
+      ga4Id: 'G-AB12CD34',
+      adsId: 'AW-123456789',
+      adsChatLabel: 'Chat_label-1',
+      adsCallLabel: 'Call_label-1',
+      naverVerification: 'naver0123456789',
+    };
+    const saved = await owner.put('/api/v1/settings/measurement').set(csrf).send(ids).expect(200);
+    expect(saved.body).toMatchObject({ measurement: ids });
+    expect((await owner.get('/api/v1/settings').expect(200)).body).toMatchObject({
+      measurement: ids,
+    });
+    const audit = await auditRow('SETTINGS_MEASUREMENT_UPDATED');
+    expect(audit).toMatchObject({
+      entityType: 'ShopSettings',
+      before: { measurement: DEFAULT_MEASUREMENT_SETTINGS },
+      after: { measurement: ids },
+    });
+
+    const refused = await owner
+      .put('/api/v1/settings/measurement')
+      .set(csrf)
+      .send({ ...ids, ga4Id: 'g-ab12' });
+    expect(refused.status).toBe(400);
+    expect(JSON.stringify(refused.body)).toContain('ga4Id');
+    await staff.put('/api/v1/settings/measurement').set(csrf).send(ids).expect(403);
+
+    // Empty strings switch an id off.
+    const cleared = await owner
+      .put('/api/v1/settings/measurement')
+      .set(csrf)
+      .send({ ...ids, adsId: '', adsChatLabel: ' ' })
+      .expect(200);
+    expect((cleared.body as ShopSettings).measurement).toMatchObject({
+      adsId: null,
+      adsChatLabel: null,
+    });
+    expect(await prisma.auditLog.count({ where: { action: 'SETTINGS_MEASUREMENT_UPDATED' } })).toBe(
+      2,
+    );
   });
 
   it('falls back to the default themes when the stored value is damaged', async () => {

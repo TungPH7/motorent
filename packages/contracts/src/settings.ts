@@ -2,6 +2,7 @@ import { z } from 'zod';
 import { chatAppSchema, chatChannelsSchema, secondAppsSchema } from './chat.js';
 import type { DeliveryRule } from './delivery-fee.js';
 import { geoPointSchema } from './geo.js';
+import { measurementSettingsSchema } from './measurement.js';
 import { vndSchema } from './money.js';
 import { themeSettingsSchema } from './themes.js';
 
@@ -109,6 +110,8 @@ export const shopSettingsSchema = z.object({
   googleRating: googleRatingSchema.nullable(),
   /** The holiday themes: which are on and when they run. */
   themes: themeSettingsSchema,
+  /** The analytics, ads and Naver ids; each null until the owner sets it. */
+  measurement: measurementSettingsSchema,
 });
 export type ShopSettings = z.infer<typeof shopSettingsSchema>;
 
@@ -129,3 +132,10 @@ export type ChatSettingsInput = z.input<typeof updateChatSettingsRequestSchema>;
 /** The holiday themes section of the settings (ADM-SET06): the whole set is replaced. */
 export const updateThemeSettingsRequestSchema = themeSettingsSchema;
 export type UpdateThemeSettingsRequest = z.output<typeof updateThemeSettingsRequestSchema>;
+
+/** The measurement ids section of the settings (ADM-SET07): the whole set is replaced. */
+export const updateMeasurementSettingsRequestSchema = measurementSettingsSchema;
+export type UpdateMeasurementSettingsRequest = z.output<
+  typeof updateMeasurementSettingsRequestSchema
+>;
+export type MeasurementSettingsFormInput = z.input<typeof updateMeasurementSettingsRequestSchema>;
