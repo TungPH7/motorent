@@ -147,8 +147,8 @@
     --skip-hidden-shift: -200%;
 
     /* Holiday decorations (mockup 05), drawn at the mockup's strength. Text contrast is kept by where
-       they stand, not by fading them: the art keeps to the top-end corner, no taller than the
-       --size-decor-* tokens below, which ends above the lead paragraph; it may sit behind the
+       they stand, not by fading them: the art keeps to the top-end corner, no taller than
+       --size-decor-art-max-block, which ends above the lead paragraph even when a CJK title fits on one line; it may sit behind the
        opaque greeting pill and the large title. Falling pieces use the three opacities below. */
     --decor-piece-opacity-low: 0.55;
     --decor-piece-opacity-mid: 0.75;
@@ -168,9 +168,14 @@
     --decor-lantern-trim: #f5c542;
     --decor-lantern-string: #888888;
     --decor-snow: #c7d2e0;
+    /* The tallest a drawing may be: the greeting pill (~29px) + its gap (8) + a one-line CJK title
+       (~46) + the gap above the lead (16) is about 99px, and the lead must start below the art
+       (measured with zh and ko at 320px and 375px). Each drawing's width token times its viewBox
+       aspect stays within it (theme-decor.test.tsx). */
+    --size-decor-art-max-block: 6.25rem;
     --size-decor-mai: 8.125rem;
-    --size-decor-fireworks: 9.375rem;
-    --size-decor-moon: 6.875rem;
+    --size-decor-fireworks: 7.5rem;
+    --size-decor-moon: 6.25rem;
     --size-decor-flake: 0.1875rem;
     --size-decor-petal-x: 0.25rem;
     --size-decor-petal-y: 0.15625rem;

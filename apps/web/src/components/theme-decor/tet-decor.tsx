@@ -40,12 +40,15 @@ export function TetDecor() {
         ))}
       </svg>
       <svg className={styles.fall} focusable="false">
+        {/* rx and ry are the fallback for Safari before 17.4, where the CSS tokens do not apply. */}
         {PETAL_COLUMNS.map((column) => (
           <ellipse
             key={column}
             className={`${styles.particle} ${styles.petal}`}
             cx={`${column}%`}
             cy="0"
+            rx="4"
+            ry="2.5"
           />
         ))}
       </svg>

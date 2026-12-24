@@ -18,10 +18,12 @@ export function FireworksDecor() {
           >
             <path
               className={styles.rays}
+              strokeWidth="2"
               d={rays.map((ray) => `M${ray.from.x} ${ray.from.y}L${ray.to.x} ${ray.to.y}`).join('')}
             />
             <path
               className={styles.sparks}
+              strokeWidth="2.8"
               d={rays.map((ray) => `M${ray.spark.x} ${ray.spark.y}h0`).join('')}
             />
           </g>

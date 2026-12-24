@@ -1,6 +1,7 @@
 import { render } from '@testing-library/react';
 import { THEME_KEYS } from '@motorent/contracts/themes';
 import { readFileSync } from 'node:fs';
+import { FIREWORKS_VIEW_BOX, MAI_VIEW_BOX, MOON_VIEW_BOX } from '~/lib/theme-decor/shapes';
 import { describe, expect, it } from 'vitest';
 import { ThemeDecor } from './theme-decor';
 
@@ -13,8 +14,6 @@ const SOURCES = [
   'christmas-decor.tsx',
 ];
 const tokens = readFileSync(`${FOLDER}/../../styles/tokens.css`, 'utf8');
-/** The art ends well above the lead paragraph (measured: art 148-168px, lead from 173px). */
-const MAX_ART_REM = 10;
 const css = readFileSync(`${FOLDER}/theme-decor.module.css`, 'utf8');
 
 /** The declaration blocks of every @keyframes, one string per animation. */
@@ -102,14 +101,19 @@ describe('theme-decor.module.css', () => {
   it('keeps the art in the top-end corner, small enough to stay above the lead', () => {
     expect(css).toMatch(/\.art\s*\{[^}]*inset-block-start:\s*0/);
     expect(css).toMatch(/\.art\s*\{[^}]*inset-inline-end:\s*var\(--decor-art-inset-end, 0\)/);
-    for (const name of ['mai', 'fireworks', 'moon']) {
+    const maxBlock = Number(/--size-decor-art-max-block:\s*([\d.]+)rem/.exec(tokens)?.[1]);
+    expect(maxBlock).toBeGreaterThan(0);
+    // The lead starts about 104px below the hero top when a CJK title fits on one line (pill ~29 +
+    // gap 8 + title ~46 + gap 16), so a drawing is at most 6.25rem (100px) tall.
+    const viewBoxes = { mai: MAI_VIEW_BOX, fireworks: FIREWORKS_VIEW_BOX, moon: MOON_VIEW_BOX };
+    for (const [name, viewBox] of Object.entries(viewBoxes)) {
       const size = new RegExp(
         `\\.${name}\\s*\\{[^}]*inline-size:\\s*var\\(--size-decor-${name}\\)`,
       );
       expect(css).toMatch(size);
       const token = new RegExp(`--size-decor-${name}:\\s*([\\d.]+)rem`).exec(tokens);
-      // The drawings are no taller than wide, so this bounds their height (the lead starts lower).
-      expect(Number(token?.[1])).toBeLessThanOrEqual(MAX_ART_REM);
+      const [width = 0, height = 0] = viewBox.split(' ').slice(2).map(Number);
+      expect((Number(token?.[1]) * height) / width, name).toBeLessThanOrEqual(maxBlock);
     }
   });
 

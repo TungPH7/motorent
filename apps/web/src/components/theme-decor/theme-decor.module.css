@@ -64,7 +64,6 @@
 .rays {
   fill: none;
   stroke: currentColor;
-  stroke-width: 2;
   stroke-linecap: round;
 }
 
@@ -72,7 +71,6 @@
   fill: none;
   stroke: currentColor;
   /* A zero-length round-capped segment is a dot. */
-  stroke-width: 2.8;
   stroke-linecap: round;
 }
 
