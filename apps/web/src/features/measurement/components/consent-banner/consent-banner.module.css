@@ -1,0 +1,64 @@
+/* A fixed layer: showing it moves nothing on the page (CLS 0). On a phone it sits above the chat
+   dock's closed button, so it never covers the chat buttons; on a wide screen it is a card in the
+   bottom start corner. The dock (--z-dock) stays above it when its list opens. */
+.banner {
+  position: fixed;
+  inset-inline: var(--space-16);
+  inset-block-end: calc(
+    var(--space-16) + var(--size-chat) + var(--space-12) + env(safe-area-inset-bottom)
+  );
+  z-index: var(--z-banner);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-12);
+  padding: var(--space-16);
+  border: var(--border-width) solid var(--color-line);
+  border-radius: var(--radius-md);
+  background: var(--color-bg);
+  color: var(--color-ink);
+  box-shadow: var(--shadow-dialog);
+  font-size: var(--text-sm);
+  line-height: var(--leading-body);
+}
+
+.text {
+  margin: 0;
+}
+
+.link {
+  color: var(--color-brand-text);
+  text-underline-offset: var(--space-2);
+}
+
+.actions {
+  display: flex;
+  gap: var(--space-8);
+}
+
+/* Equal buttons: the same size, the same look. */
+.button {
+  flex: 1 1 0;
+  min-block-size: var(--size-hit);
+  padding: var(--space-8) var(--space-16);
+  border: var(--border-strong) solid var(--color-ink);
+  border-radius: var(--radius-pill);
+  background: var(--color-bg);
+  color: var(--color-ink);
+  font-weight: var(--weight-semibold);
+  cursor: pointer;
+}
+
+.button:focus-visible,
+.link:focus-visible {
+  outline: var(--focus-width) solid var(--color-brand-text);
+  outline-offset: var(--focus-offset);
+}
+
+@media (min-width: 48rem) {
+  .banner {
+    inset-inline: auto;
+    inset-inline-start: var(--space-16);
+    inset-block-end: calc(var(--space-16) + env(safe-area-inset-bottom));
+    inline-size: var(--size-banner);
+  }
+}

@@ -112,6 +112,13 @@
     "body": "잠시 후 다시 시도해 주세요.",
     "retry": "다시 시도"
   },
+  "consent": {
+    "title": "쿠키",
+    "body": "저희는 방문 수와 광고 성과를 측정하기 위해 Google 쿠키를 사용합니다. 동의하시겠습니까?",
+    "accept": "동의",
+    "decline": "거부",
+    "privacy": "개인정보 처리방침"
+  },
   "bikes": {
     "types": {
       "ELECTRIC": "전기 스쿠터",

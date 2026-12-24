@@ -112,6 +112,13 @@
     "body": "Please try again in a moment.",
     "retry": "Try again"
   },
+  "consent": {
+    "title": "Cookies",
+    "body": "We use Google cookies to measure visits and ad performance. Do you agree?",
+    "accept": "Accept",
+    "decline": "Decline",
+    "privacy": "Privacy policy"
+  },
   "bikes": {
     "types": {
       "ELECTRIC": "electric scooter",

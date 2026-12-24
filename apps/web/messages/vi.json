@@ -112,6 +112,13 @@
     "body": "Vui lòng thử lại sau ít phút.",
     "retry": "Thử lại"
   },
+  "consent": {
+    "title": "Cookie",
+    "body": "Chúng tôi dùng cookie của Google để đo lượt truy cập và hiệu quả quảng cáo. Bạn đồng ý không?",
+    "accept": "Đồng ý",
+    "decline": "Từ chối",
+    "privacy": "Chính sách bảo mật"
+  },
   "bikes": {
     "types": {
       "ELECTRIC": "xe điện",

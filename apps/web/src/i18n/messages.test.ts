@@ -25,11 +25,11 @@ function leaves(tree: MessageTree, prefix = ''): [string, string][] {
 const english = new Map(leaves(readMessages(defaultLocale)));
 
 /**
- * Text that may stay as in English: the chat apps' names (brands), "Email" (a loanword), and the
+ * Text that may stay as in English: the chat apps' names (brands), "Email" and "Cookies" (loanwords), and the
  * map's credit line, whose wording OpenStreetMap asks for.
  */
 const SAME_IN_EVERY_LANGUAGE =
-  /^chat\.apps\.|^footer\.email$|^bikes\.summary\.(sentence|bare)$|^bikes\.types\.SCOOTER$|^bikes\.specValues\.|^guides\.(hoursGroup|distanceKm)$|^map\.attribution$/;
+  /^chat\.apps\.|^footer\.email$|^consent\.title$|^bikes\.summary\.(sentence|bare)$|^bikes\.types\.SCOOTER$|^bikes\.specValues\.|^guides\.(hoursGroup|distanceKm)$|^map\.attribution$/;
 
 /** A value for every argument the messages use. */
 const SAMPLE_VALUES = {

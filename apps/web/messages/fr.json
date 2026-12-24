@@ -112,6 +112,13 @@
     "body": "Veuillez réessayer dans un instant.",
     "retry": "Réessayer"
   },
+  "consent": {
+    "title": "Cookies",
+    "body": "Nous utilisons les cookies de Google pour mesurer les visites et l’efficacité des publicités. Acceptez-vous ?",
+    "accept": "Accepter",
+    "decline": "Refuser",
+    "privacy": "Politique de confidentialité"
+  },
   "bikes": {
     "types": {
       "ELECTRIC": "scooter électrique",

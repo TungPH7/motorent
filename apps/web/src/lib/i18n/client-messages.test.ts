@@ -19,7 +19,7 @@ function sourceFiles(dir: string): string[] {
 describe('clientMessages', () => {
   it('sends the client only what its components translate', () => {
     const sent = clientMessages(MESSAGES.en);
-    expect(Object.keys(sent).sort()).toEqual(['chat', 'error', 'language', 'theme']);
+    expect(Object.keys(sent).sort()).toEqual(['chat', 'consent', 'error', 'language', 'theme']);
     expect(sent.chat).toBe(MESSAGES.en.chat);
   });
 
