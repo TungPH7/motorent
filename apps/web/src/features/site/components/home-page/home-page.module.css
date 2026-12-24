@@ -47,6 +47,8 @@
 
 @media (min-width: 64rem) {
   .hero {
+    /* The photo takes the end half: the decorations stand at the end of the text column. */
+    --decor-art-inset-end: 50%;
     grid-template-columns: 1fr 1fr;
   }
 }

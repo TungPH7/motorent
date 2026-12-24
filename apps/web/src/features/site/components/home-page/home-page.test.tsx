@@ -93,10 +93,14 @@ describe('HomePage', () => {
         />,
       );
       const layer = container.querySelector('[aria-hidden="true"] svg')?.parentElement;
-      expect(layer).not.toBeNull();
+      expect(layer).toBeInTheDocument();
       const hero = layer?.parentElement;
+      const title = screen.getByRole('heading', { level: 1 });
       expect(hero?.tagName).toBe('SECTION');
-      expect(hero).toContainElement(screen.getByRole('heading', { level: 1 }));
+      expect(hero).toContainElement(title);
+      // The layer comes first in the hero; the text block is positioned above it (styles.copy).
+      const order = layer?.compareDocumentPosition(title) ?? 0;
+      expect(order & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     });
 
     it('is not there without a theme', () => {

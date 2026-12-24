@@ -146,9 +146,14 @@
     --chat-more-turn: 45deg;
     --skip-hidden-shift: -200%;
 
-    /* Holiday decorations (mockup 05): opacity keeps the muted text over them at 4.5:1 or more; the
-       lower dark value does the same on the near-black page. */
-    --decor-opacity: 0.3;
+    /* Holiday decorations (mockup 05), drawn at the mockup's strength. Text contrast is kept by where
+       they stand, not by fading them: the art keeps to the top-end corner, no taller than the
+       --size-decor-* tokens below, which ends above the lead paragraph; it may sit behind the
+       opaque greeting pill and the large title. Falling pieces use the three opacities below. */
+    --decor-piece-opacity-low: 0.55;
+    --decor-piece-opacity-mid: 0.75;
+    --decor-piece-opacity-high: 0.95;
+    --decor-moon-crater-opacity: 0.7;
     --decor-mai-branch: #7c4a1e;
     --decor-mai-petal: #f5c542;
     --decor-mai-core: #c2410c;
@@ -158,7 +163,7 @@
     --decor-sky: #eef0ff;
     --decor-moon: #fde68a;
     --decor-moon-crater: #f6d365;
-    --decor-moon-glow: transparent;
+    --decor-moon-glow: none;
     --decor-lantern: #e11d2e;
     --decor-lantern-trim: #f5c542;
     --decor-lantern-string: #888888;
@@ -166,6 +171,9 @@
     --size-decor-mai: 8.125rem;
     --size-decor-fireworks: 9.375rem;
     --size-decor-moon: 6.875rem;
+    --size-decor-flake: 0.1875rem;
+    --size-decor-petal-x: 0.25rem;
+    --size-decor-petal-y: 0.15625rem;
     --decor-fall-drift: 1.5rem;
     --decor-fall-turn: 300deg;
     --decor-fall-exit: 1rem;
@@ -196,9 +204,8 @@
     --color-status-busy: #fb923c;
     --color-callout-info: #93c5fd;
     --color-callout-warning: #fbbf24;
-    --decor-opacity: 0.2;
     --decor-sky: #1b2250;
-    --decor-moon-glow: rgba(253, 230, 138, 0.55);
+    --decor-moon-glow: drop-shadow(0 0 0.625rem rgba(253, 230, 138, 0.55));
     --decor-snow: #ffffff;
   }
 

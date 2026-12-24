@@ -9,27 +9,24 @@ export function FireworksDecor() {
       viewBox={FIREWORKS_VIEW_BOX}
       focusable="false"
     >
-      {BURSTS.map((burst) => (
-        <g
-          key={`${burst.centre.x}-${burst.centre.y}`}
-          className={`${styles.burst} ${styles[burst.tone]}`}
-        >
-          {burstRays(burst).map((ray) => (
-            <g key={`${ray.to.x}-${ray.to.y}`}>
-              <line
-                x1={ray.from.x}
-                y1={ray.from.y}
-                x2={ray.to.x}
-                y2={ray.to.y}
-                stroke="currentColor"
-                strokeWidth="2"
-                strokeLinecap="round"
-              />
-              <circle cx={ray.spark.x} cy={ray.spark.y} r="1.4" fill="currentColor" />
-            </g>
-          ))}
-        </g>
-      ))}
+      {BURSTS.map((burst) => {
+        const rays = burstRays(burst);
+        return (
+          <g
+            key={`${burst.centre.x}-${burst.centre.y}`}
+            className={`${styles.burst} ${styles[burst.tone]}`}
+          >
+            <path
+              className={styles.rays}
+              d={rays.map((ray) => `M${ray.from.x} ${ray.from.y}L${ray.to.x} ${ray.to.y}`).join('')}
+            />
+            <path
+              className={styles.sparks}
+              d={rays.map((ray) => `M${ray.spark.x} ${ray.spark.y}h0`).join('')}
+            />
+          </g>
+        );
+      })}
     </svg>
   );
 }

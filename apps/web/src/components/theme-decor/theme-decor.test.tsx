@@ -12,6 +12,9 @@ const SOURCES = [
   'mid-autumn-decor.tsx',
   'christmas-decor.tsx',
 ];
+const tokens = readFileSync(`${FOLDER}/../../styles/tokens.css`, 'utf8');
+/** The art ends well above the lead paragraph (measured: art 148-168px, lead from 173px). */
+const MAX_ART_REM = 10;
 const css = readFileSync(`${FOLDER}/theme-decor.module.css`, 'utf8');
 
 /** The declaration blocks of every @keyframes, one string per animation. */
@@ -76,13 +79,42 @@ describe('theme-decor.module.css', () => {
     expect(css).toMatch(/\.decor\s*\{[^}]*position:\s*absolute/);
   });
 
-  it('turns every animation off under prefers-reduced-motion: reduce', () => {
-    const block = /@media \(prefers-reduced-motion: reduce\)\s*\{([\s\S]*)\}\s*$/.exec(css);
-    expect(block).not.toBeNull();
-    expect(block?.[1]).toMatch(/animation:\s*none/);
-    for (const name of ['.particle', '.burst', '.swing']) {
-      expect(block?.[1]).toContain(name);
+  it('turns off, under prefers-reduced-motion: reduce, every selector that animates', () => {
+    const blockStart = css.indexOf('@media (prefers-reduced-motion: reduce)');
+    expect(blockStart).toBeGreaterThanOrEqual(0);
+    const outside = css
+      .slice(0, blockStart)
+      .replace(/@keyframes\s+[\w-]+\s*\{(?:[^{}]*\{[^{}]*\})*[^{}]*\}/g, '');
+    const inside = css.slice(blockStart);
+    const animated = [...outside.matchAll(/([^{}]+)\{[^{}]*\banimation\s*:/g)].map((m) =>
+      (m[1] ?? '').trim(),
+    );
+    expect(animated.length).toBeGreaterThanOrEqual(2);
+    expect(inside).toMatch(/animation:\s*none/);
+    const disabled = inside.match(/\{\s*animation:\s*none/g) ?? [];
+    expect(disabled.length).toBeGreaterThan(0);
+    for (const selector of animated.flatMap((s) => s.split(',')).map((s) => s.trim())) {
+      const base = selector.replace(/:nth-child\([^)]*\)/g, '');
+      expect(inside, base).toContain(base);
     }
+  });
+
+  it('keeps the art in the top-end corner, small enough to stay above the lead', () => {
+    expect(css).toMatch(/\.art\s*\{[^}]*inset-block-start:\s*0/);
+    expect(css).toMatch(/\.art\s*\{[^}]*inset-inline-end:\s*var\(--decor-art-inset-end, 0\)/);
+    for (const name of ['mai', 'fireworks', 'moon']) {
+      const size = new RegExp(
+        `\\.${name}\\s*\\{[^}]*inline-size:\\s*var\\(--size-decor-${name}\\)`,
+      );
+      expect(css).toMatch(size);
+      const token = new RegExp(`--size-decor-${name}:\\s*([\\d.]+)rem`).exec(tokens);
+      // The drawings are no taller than wide, so this bounds their height (the lead starts lower).
+      expect(Number(token?.[1])).toBeLessThanOrEqual(MAX_ART_REM);
+    }
+  });
+
+  it('hides the falling pieces where container query units are missing', () => {
+    expect(css).toMatch(/@supports not \(height: 1cqh\)\s*\{\s*\.fall\s*\{\s*display:\s*none/);
   });
 
   it('moves only transform and opacity in every @keyframes', () => {

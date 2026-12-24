@@ -17,8 +17,8 @@
 .art {
   position: absolute;
   inset-block-start: 0;
-  inset-inline-end: 0;
-  opacity: var(--decor-opacity);
+  /* The hero sets this where the photo stands beside the text; 0 elsewhere. */
+  inset-inline-end: var(--decor-art-inset-end, 0);
 }
 
 .mai {
@@ -61,6 +61,21 @@
   animation-delay: calc(var(--decor-burst-step) * 2);
 }
 
+.rays {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
+.sparks {
+  fill: none;
+  stroke: currentColor;
+  /* A zero-length round-capped segment is a dot. */
+  stroke-width: 2.8;
+  stroke-linecap: round;
+}
+
 .red {
   color: var(--decor-burst-red);
 }
@@ -75,12 +90,12 @@
 
 .moonDisc {
   fill: var(--decor-moon);
-  filter: drop-shadow(0 0 var(--space-8) var(--decor-moon-glow));
+  filter: var(--decor-moon-glow);
 }
 
 .moonCrater {
   fill: var(--decor-moon-crater);
-  opacity: 0.7;
+  opacity: var(--decor-moon-crater-opacity);
 }
 
 .swing {
@@ -112,7 +127,6 @@
   inset: 0;
   inline-size: 100%;
   block-size: 100%;
-  opacity: var(--decor-opacity);
 }
 
 .particle {
@@ -134,6 +148,18 @@
   animation-duration: calc(var(--duration-decor-fall) * 1.25);
 }
 
+.particle:nth-child(3n + 1) {
+  --decor-piece-opacity: var(--decor-piece-opacity-high);
+}
+
+.particle:nth-child(3n + 2) {
+  --decor-piece-opacity: var(--decor-piece-opacity-mid);
+}
+
+.particle:nth-child(3n) {
+  --decor-piece-opacity: var(--decor-piece-opacity-low);
+}
+
 .particle:nth-child(4n + 1) {
   animation-delay: calc(var(--duration-decor-fall) * -0.1);
 }
@@ -152,10 +178,13 @@
 
 .petal {
   fill: var(--decor-mai-petal);
+  rx: var(--size-decor-petal-x);
+  ry: var(--size-decor-petal-y);
 }
 
 .flake {
   fill: var(--decor-snow);
+  r: var(--size-decor-flake);
 }
 
 @keyframes fall {
@@ -165,11 +194,11 @@
   }
 
   10% {
-    opacity: 1;
+    opacity: var(--decor-piece-opacity);
   }
 
   90% {
-    opacity: 1;
+    opacity: var(--decor-piece-opacity);
   }
 
   to {
@@ -210,10 +239,10 @@
   }
 }
 
-/* Beside the photo the drawings stand at the end of the text column, not under the photo. */
-@media (min-width: 64rem) {
-  .art {
-    inset-inline-end: 50%;
+/* Without container query units the pieces would not reach their end point and blink at the top. */
+@supports not (height: 1cqh) {
+  .fall {
+    display: none;
   }
 }
 

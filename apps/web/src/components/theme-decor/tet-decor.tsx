@@ -46,8 +46,6 @@ export function TetDecor() {
             className={`${styles.particle} ${styles.petal}`}
             cx={`${column}%`}
             cy="0"
-            rx="4"
-            ry="2.5"
           />
         ))}
       </svg>

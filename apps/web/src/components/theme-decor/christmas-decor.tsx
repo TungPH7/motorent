@@ -11,7 +11,6 @@ export function ChristmasDecor() {
           className={`${styles.particle} ${styles.flake}`}
           cx={`${column}%`}
           cy="0"
-          r="3"
         />
       ))}
     </svg>
