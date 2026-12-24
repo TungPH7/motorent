@@ -117,7 +117,8 @@
     "body": "We use Google cookies to measure visits and ad performance. Do you agree?",
     "accept": "Accept",
     "decline": "Decline",
-    "privacy": "Privacy policy"
+    "privacy": "Privacy policy",
+    "cookieSettings": "Cookie settings"
   },
   "bikes": {
     "types": {

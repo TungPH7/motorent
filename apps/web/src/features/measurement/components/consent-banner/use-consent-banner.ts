@@ -6,12 +6,12 @@ import { useEffect, useId, useRef, useState, useSyncExternalStore } from 'react'
 import {
   browserStorage,
   CONSENT_REOPEN_EVENT,
-  pageGtag,
   readConsent,
   updateConsentCommand,
   writeConsent,
   type ConsentChoice,
 } from '~/lib/measurement/consent';
+import { pageGtag } from '~/lib/measurement/gtag';
 
 type BannerMode = 'auto' | 'reopened' | 'closed';
 

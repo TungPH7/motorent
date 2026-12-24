@@ -26,18 +26,7 @@ export interface ConsentSettings extends ConsentState {
 }
 
 /** A `gtag('consent', …)` command, as the arguments of one call. */
-export type GtagCommand = readonly ['consent', 'default' | 'update', ConsentSettings];
-
-/** The shape of `window.gtag` for consent commands: the tag loader installs it, the banner only calls it. */
-export type GtagFunction = (...command: GtagCommand) => void;
-
-/** A window that may hold the tag loader's `gtag`. */
-export type WindowWithGtag = Window & { gtag?: GtagFunction };
-
-/** The page's `gtag`, if the tag loader has installed it. */
-export function pageGtag(): GtagFunction | undefined {
-  return (window as WindowWithGtag).gtag;
-}
+export type ConsentCommand = readonly ['consent', 'default' | 'update', ConsentSettings];
 
 /** A choice older than this counts as no choice: the guest is asked again. */
 export const CONSENT_MAX_AGE_DAYS = 180;
@@ -66,7 +55,7 @@ function stateOf(choice: ConsentChoice): ConsentState {
  * The two defaults that run before any other tag command: denied for the EEA, UK and CH (Google
  * finds the region from the IP), granted everywhere else.
  */
-export function defaultConsentCommands(): GtagCommand[] {
+export function defaultConsentCommands(): ConsentCommand[] {
   return [
     [
       'consent',
@@ -82,7 +71,7 @@ export function defaultConsentCommands(): GtagCommand[] {
 }
 
 /** The command that records the guest's choice for all four kinds. */
-export function updateConsentCommand(choice: ConsentChoice): GtagCommand {
+export function updateConsentCommand(choice: ConsentChoice): ConsentCommand {
   return ['consent', 'update', stateOf(choice)];
 }
 

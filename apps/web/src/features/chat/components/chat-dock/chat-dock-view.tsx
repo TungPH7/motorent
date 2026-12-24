@@ -4,6 +4,7 @@ import { useRef } from 'react';
 import type { ChatIconPaths } from '~/lib/chat/app-icons';
 import type { ChatButtons } from '~/lib/chat/chat-buttons';
 import { WechatDialog } from '../wechat-dialog/wechat-dialog';
+import { ContactLink } from '~/components/contact-link/contact-link';
 import { ChatAppMark } from './chat-app-mark';
 import { ChatButtonLink } from './chat-button-link';
 import styles from './chat-dock.module.css';
@@ -63,12 +64,17 @@ export function ChatDockView({ buttons, icons, shopName }: ChatDockViewProps) {
               ))}
               {buttons.call && (
                 <li>
-                  <a href={buttons.call} className={styles.row} aria-label={t('call')}>
+                  <ContactLink
+                    method="call"
+                    href={buttons.call}
+                    className={styles.row}
+                    aria-label={t('call')}
+                  >
                     <span className={styles.label} aria-hidden="true">
                       {t('call')}
                     </span>
                     <ChatAppMark app="CALL" path={icons.CALL} />
-                  </a>
+                  </ContactLink>
                 </li>
               )}
             </ul>
@@ -86,9 +92,14 @@ export function ChatDockView({ buttons, icons, shopName }: ChatDockViewProps) {
           />
         ))}
         {dock.callAlone && (
-          <a href={dock.callAlone} className={styles.row} aria-label={t('call')}>
+          <ContactLink
+            method="call"
+            href={dock.callAlone}
+            className={styles.row}
+            aria-label={t('call')}
+          >
             <ChatAppMark app="CALL" path={icons.CALL} />
-          </a>
+          </ContactLink>
         )}
       </aside>
       {/* Outside the dock: its hiding on scroll must never take the sheet's taps away. */}

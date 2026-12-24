@@ -1,6 +1,8 @@
 'use client';
 
+import { useContactTracker } from '~/lib/measurement/contact-tracking-context';
 import type { ChatButton } from '~/lib/chat/chat-buttons';
+import { ContactLink } from '~/components/contact-link/contact-link';
 import { ChatAppMark } from './chat-app-mark';
 import styles from './chat-dock.module.css';
 
@@ -16,6 +18,7 @@ interface ChatButtonLinkProps {
 
 /** One app: a link that opens the chat, or for WeChat a button that opens its sheet. */
 export function ChatButtonLink({ button, label, showLabel, icon, onWechat }: ChatButtonLinkProps) {
+  const track = useContactTracker();
   const face = (
     <>
       {showLabel && (
@@ -28,13 +31,22 @@ export function ChatButtonLink({ button, label, showLabel, icon, onWechat }: Cha
   );
   if (button.href === null) {
     return (
-      <button type="button" className={styles.row} aria-label={label} onClick={onWechat}>
+      <button
+        type="button"
+        className={styles.row}
+        aria-label={label}
+        onClick={() => {
+          track(button.app);
+          onWechat();
+        }}
+      >
         {face}
       </button>
     );
   }
   return (
-    <a
+    <ContactLink
+      method={button.app}
       href={button.href}
       className={styles.row}
       aria-label={label}
@@ -42,6 +54,6 @@ export function ChatButtonLink({ button, label, showLabel, icon, onWechat }: Cha
       rel="noopener noreferrer"
     >
       {face}
-    </a>
+    </ContactLink>
   );
 }

@@ -13,7 +13,7 @@ describe('securityHeaders', () => {
     expect(production).toContain("frame-ancestors 'none'");
     expect(production).toContain("object-src 'none'");
     // Photos come through the site itself (/photos, /_next/image); map tiles come from OpenStreetMap.
-    expect(production).toContain("img-src 'self' data: https://tile.openstreetmap.org;");
+    expect(production).toContain("img-src 'self' data: https://tile.openstreetmap.org ");
     expect(production).toContain('upgrade-insecure-requests');
     expect(production).not.toContain('unsafe-eval');
     // A production build served over plain http (the local stack): WebKit would fail every request.
@@ -21,10 +21,30 @@ describe('securityHeaders', () => {
     expect(csp({ https: false, dev: true })).toContain("'unsafe-eval'");
   });
 
-  it("lets a page frame only YouTube's privacy-enhanced player", () => {
+  it("lets a page frame YouTube's privacy-enhanced player and Google's conversion page, nothing else", () => {
     expect(csp({ https: true, dev: false })).toContain(
-      'frame-src https://www.youtube-nocookie.com;',
+      'frame-src https://www.youtube-nocookie.com https://td.doubleclick.net;',
     );
+  });
+
+  it("lets Google's tag load, send its data and frame its conversion page", () => {
+    const policy = csp({ https: true, dev: false });
+    const directive = (name: string) =>
+      policy.split('; ').find((part) => part.startsWith(`${name} `)) ?? '';
+    expect(directive('script-src')).toContain('https://*.googletagmanager.com');
+    for (const name of ['img-src', 'connect-src']) {
+      for (const origin of [
+        'https://*.google-analytics.com',
+        'https://*.analytics.google.com',
+        'https://*.googletagmanager.com',
+        'https://*.g.doubleclick.net',
+        'https://*.google.com',
+      ]) {
+        expect(directive(name)).toContain(origin);
+      }
+    }
+    expect(directive('frame-src')).toContain('https://td.doubleclick.net');
+    expect(directive('frame-src')).toContain('https://www.youtube-nocookie.com');
   });
 
   it("lets a page load images from OpenStreetMap's tile server", () => {

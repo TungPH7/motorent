@@ -117,7 +117,8 @@
     "body": "我们使用 Google 的 Cookie 来衡量访问量和广告效果。您是否同意？",
     "accept": "同意",
     "decline": "拒绝",
-    "privacy": "隐私政策"
+    "privacy": "隐私政策",
+    "cookieSettings": "Cookie 设置"
   },
   "bikes": {
     "types": {

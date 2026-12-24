@@ -50,6 +50,7 @@
 /* Equal buttons: the same size, the same look. */
 .button {
   flex: 1 1 0;
+  min-inline-size: 0;
   min-block-size: var(--size-hit);
   padding: var(--space-8) var(--space-16);
   border: var(--border-strong) solid var(--color-ink);

@@ -117,7 +117,8 @@
     "body": "当店は、訪問数と広告の効果を測定するために Google の Cookie を使用します。同意しますか？",
     "accept": "同意する",
     "decline": "拒否する",
-    "privacy": "プライバシーポリシー"
+    "privacy": "プライバシーポリシー",
+    "cookieSettings": "Cookie 設定"
   },
   "bikes": {
     "types": {

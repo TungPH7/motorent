@@ -1,6 +1,7 @@
 import { SITE_PAGES, type SitePage } from '@motorent/contracts/articles';
 import type { PublicSite } from '@motorent/contracts/public-site';
 import { useLocale, useTranslations } from 'next-intl';
+import { CookieSettingsButton } from '../cookie-settings-button/cookie-settings-button';
 import { defaultLocale, isLocale } from '~/config/i18n';
 import { PAGE_PATHS } from '~/config/routes';
 import { Link } from '~/i18n/navigation';
@@ -17,10 +18,12 @@ export interface SiteFooterProps {
   year: number;
   /** The site pages the CMS has published in this language. */
   livePages: readonly SitePage[];
+  /** Measurement is on: the guest may reopen the cookie banner from here. */
+  showCookieSettings?: boolean;
 }
 
 /** The shop's contact details and hours (from A2), the live pages, the languages, the year. */
-export function SiteFooter({ site, year, livePages }: SiteFooterProps) {
+export function SiteFooter({ site, year, livePages, showCookieSettings = false }: SiteFooterProps) {
   const t = useTranslations('footer');
   const tSite = useTranslations('site');
   const tNav = useTranslations('nav.pages');
@@ -49,6 +52,11 @@ export function SiteFooter({ site, year, livePages }: SiteFooterProps) {
               </Link>
             </li>
           ))}
+          {showCookieSettings && (
+            <li>
+              <CookieSettingsButton />
+            </li>
+          )}
         </ul>
       </div>
     </footer>

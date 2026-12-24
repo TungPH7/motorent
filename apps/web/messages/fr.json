@@ -117,7 +117,8 @@
     "body": "Nous utilisons les cookies de Google pour mesurer les visites et l’efficacité des publicités. Acceptez-vous ?",
     "accept": "Accepter",
     "decline": "Refuser",
-    "privacy": "Politique de confidentialité"
+    "privacy": "Politique de confidentialité",
+    "cookieSettings": "Paramètres des cookies"
   },
   "bikes": {
     "types": {

@@ -3,11 +3,8 @@ import { act, screen } from '@testing-library/react';
 import { NextIntlClientProvider } from 'next-intl';
 import { renderToString } from 'react-dom/server';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import {
-  CONSENT_REOPEN_EVENT,
-  CONSENT_STORAGE_KEY,
-  type WindowWithGtag,
-} from '~/lib/measurement/consent';
+import { CONSENT_REOPEN_EVENT, CONSENT_STORAGE_KEY } from '~/lib/measurement/consent';
+import { gtagHost } from '~/lib/measurement/gtag';
 import { MESSAGES, renderWithIntl } from '~/testing/render';
 import { ConsentBanner } from './consent-banner';
 
@@ -26,12 +23,12 @@ function renderBanner(locale: 'en' | 'vi' = 'en') {
 beforeEach(() => {
   window.localStorage.clear();
   gtag.mockReset();
-  (window as WindowWithGtag).gtag = gtag;
+  gtagHost(window).gtag = gtag;
 });
 
 afterEach(() => {
   vi.restoreAllMocks();
-  delete (window as WindowWithGtag).gtag;
+  delete gtagHost(window).gtag;
 });
 
 describe('ConsentBanner', () => {
@@ -169,7 +166,7 @@ describe('ConsentBanner', () => {
 
   it('works without a gtag function', async () => {
     setTimeZone('Europe/Paris');
-    delete (window as WindowWithGtag).gtag;
+    delete gtagHost(window).gtag;
     const { user } = renderBanner();
     await user.click(await screen.findByRole('button', { name: 'Accept' }));
     expect(screen.queryByRole('region')).not.toBeInTheDocument();

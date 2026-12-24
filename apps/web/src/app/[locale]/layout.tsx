@@ -4,6 +4,7 @@ import { THEME_ATTRIBUTE_NAME, themeAttributeValue } from '@motorent/contracts/t
 import type { Metadata, Viewport } from 'next';
 import { NextIntlClientProvider } from 'next-intl';
 import { getMessages, setRequestLocale } from 'next-intl/server';
+import { draftMode } from 'next/headers';
 import { notFound } from 'next/navigation';
 import type { ReactNode } from 'react';
 import { SiteFooter } from '~/components/layout/site-footer/site-footer';
@@ -12,9 +13,13 @@ import { LanguageTargetsProvider } from '~/components/layout/language-picker/lan
 import { SkipLink } from '~/components/layout/skip-link/skip-link';
 import { JsonLd } from '~/components/seo/json-ld';
 import { ThemeFirstFrame } from '~/components/theme/theme-first-frame';
+import { Measurement } from '~/features/measurement/components/measurement';
 import { serverEnv } from '~/config/env/server-env';
 import { brandLatin, brandVietnamese } from '~/config/fonts';
 import { defaultLocale, isLocale, localeSettings } from '~/config/i18n';
+import { ROUTES } from '~/config/routes';
+import { getPathname } from '~/i18n/navigation';
+import { ContactTrackingProvider } from '~/lib/measurement/contact-tracking-provider';
 import { getArticleEntries } from '~/lib/api/articles-data';
 import { isPageEntry } from '~/lib/articles/page-entries';
 import { getSite } from '~/lib/api/site-data';
@@ -78,6 +83,8 @@ export default async function LocaleLayout({
   });
   // The shop's year (Da Nang), for the footer's copyright line.
   const year = Number(shopDateOf(new Date()).slice(0, 4));
+  // Measure only on the official address, never a preview, and only with an id set.
+  const measurement = env.SITE_INDEXING && !(await draftMode()).isEnabled ? site.measurement : null;
   // The holiday theme running today, if any: the tokens follow it (styles/tokens.css).
   const themeAttribute = site.activeTheme
     ? { [THEME_ATTRIBUTE_NAME]: themeAttributeValue(site.activeTheme) }
@@ -93,18 +100,30 @@ export default async function LocaleLayout({
       <body>
         <ThemeFirstFrame />
         <NextIntlClientProvider messages={clientMessages(await getMessages())}>
-          <LanguageTargetsProvider targets={targets}>
-            <SkipLink />
-            <SiteHeader
-              shopName={shopDisplayName(site)}
-              showGuides={targets.guideLocales.includes(locale)}
-            />
-            {children}
-            <SiteFooter site={site} year={year} livePages={livePages} />
-          </LanguageTargetsProvider>
+          <ContactTrackingProvider config={measurement}>
+            <LanguageTargetsProvider targets={targets}>
+              <SkipLink />
+              <SiteHeader
+                shopName={shopDisplayName(site)}
+                showGuides={targets.guideLocales.includes(locale)}
+              />
+              {children}
+              <SiteFooter
+                site={site}
+                year={year}
+                livePages={livePages}
+                showCookieSettings={measurement !== null}
+              />
+            </LanguageTargetsProvider>
+            {measurement && (
+              <Measurement
+                ids={measurement}
+                privacyHref={getPathname({ locale, href: ROUTES.privacy })}
+              />
+            )}
+          </ContactTrackingProvider>
         </NextIntlClientProvider>
         <JsonLd data={graph} />
-        {/* Plan 6: add GA4 here, and not while draftMode().isEnabled (previews are not counted). */}
       </body>
     </html>
   );
