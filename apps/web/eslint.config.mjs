@@ -115,6 +115,13 @@ export default tseslint.config(
     rules: { '@next/next/no-img-element': 'off' },
   },
 
+  // Google's gtag stub must push the `arguments` object itself: gtag.js ignores plain arrays for
+  // some commands, so a rest parameter will not do.
+  {
+    files: ['src/lib/measurement/gtag-stub.ts'],
+    rules: { 'prefer-rest-params': 'off' },
+  },
+
   // Config files run in Node, outside the TS program.
   {
     files: ['**/*.{js,mjs,cjs}'],

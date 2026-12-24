@@ -9,9 +9,11 @@ import {
   openingHoursSchema,
   type ShopSettings,
   type UpdateChatSettingsRequest,
+  type UpdateMeasurementSettingsRequest,
   type UpdateShopSettingsRequest,
   type UpdateThemeSettingsRequest,
 } from '@motorent/contracts/settings';
+import type { MeasurementSettings } from '@motorent/contracts/measurement';
 import {
   DEFAULT_THEME_SETTINGS,
   themeSettingsSchema,
@@ -85,6 +87,17 @@ export function toThemes(stored: Prisma.JsonValue): ThemeSettings {
   };
 }
 
+/** The ids are written only through the validated request schema, so they are read as stored. */
+function toMeasurement(row: ShopSettingsRow): MeasurementSettings {
+  return {
+    ga4Id: row.ga4Id,
+    adsId: row.adsId,
+    adsChatLabel: row.adsChatLabel,
+    adsCallLabel: row.adsCallLabel,
+    naverVerification: row.naverVerification,
+  };
+}
+
 export function toShopSettings(row: ShopSettingsRow): ShopSettings {
   return {
     shopName: row.shopName,
@@ -104,6 +117,7 @@ export function toShopSettings(row: ShopSettingsRow): ShopSettings {
     googleReviewUrl: row.googleReviewUrl,
     googleRating: toGoogleRating(row),
     themes: toThemes(row.siteThemes),
+    measurement: toMeasurement(row),
   };
 }
 
@@ -169,6 +183,24 @@ export class SettingsService {
   /** The holiday themes (ADM-SET06). */
   updateThemes(actorId: string, input: UpdateThemeSettingsRequest): Promise<ShopSettings> {
     return this.save(actorId, { siteThemes: input }, 'SETTINGS_THEMES_UPDATED');
+  }
+
+  /** The measurement ids and the Naver code (ADM-SET07). */
+  updateMeasurement(
+    actorId: string,
+    input: UpdateMeasurementSettingsRequest,
+  ): Promise<ShopSettings> {
+    return this.save(
+      actorId,
+      {
+        ga4Id: input.ga4Id,
+        adsId: input.adsId,
+        adsChatLabel: input.adsChatLabel,
+        adsCallLabel: input.adsCallLabel,
+        naverVerification: input.naverVerification,
+      },
+      'SETTINGS_MEASUREMENT_UPDATED',
+    );
   }
 
   private save(

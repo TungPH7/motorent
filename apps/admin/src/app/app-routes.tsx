@@ -23,6 +23,7 @@ import { BikeModelFormPage } from '~/features/fleet/components/bike-model-form-p
 import { FleetPage } from '~/features/fleet/components/fleet-page/fleet-page';
 import { VehicleFormPage } from '~/features/fleet/components/vehicle-form-page/vehicle-form-page';
 import { ChatSettingsPage } from '~/features/settings/components/chat-settings-page/chat-settings-page';
+import { MeasurementPage } from '~/features/settings/components/measurement-page/measurement-page';
 import { ThemesPage } from '~/features/settings/components/themes-page/themes-page';
 import { ContractBooksPage } from '~/features/settings/components/contract-books-page/contract-books-page';
 import { FeeItemsPage } from '~/features/settings/components/fee-items-page/fee-items-page';
@@ -322,6 +323,14 @@ export function AppRoutes() {
           element={
             <RequireAuth roles={['OWNER']}>
               <ThemesPage />
+            </RequireAuth>
+          }
+        />
+        <Route
+          path="settings/measurement"
+          element={
+            <RequireAuth roles={['OWNER']}>
+              <MeasurementPage />
             </RequireAuth>
           }
         />

@@ -1,4 +1,5 @@
 import { feeItemListResponseSchema, type FeeItemListResponse } from '@motorent/contracts/fee-items';
+import type { MeasurementSettings } from '@motorent/contracts/measurement';
 import {
   shopSettingsSchema,
   type ChatSettingsInput,
@@ -37,6 +38,9 @@ export const settingsApi = {
   /** The holiday themes (owner): which are on and when they run, saved apart from the rest. */
   updateThemes: (body: UpdateThemeSettingsRequest): Promise<ShopSettings> =>
     apiFetch('/settings/themes', { method: 'PUT', body, schema: shopSettingsSchema }),
+  /** The measurement and search ids (owner): GA4, Google Ads and Naver, saved apart from the rest. */
+  updateMeasurement: (body: MeasurementSettings): Promise<ShopSettings> =>
+    apiFetch('/settings/measurement', { method: 'PUT', body, schema: shopSettingsSchema }),
   /** The fee table: the owner keeps it, staff charge from it at a return. */
   feeItems: (): Promise<FeeItemListResponse> =>
     apiFetch('/fee-items', { schema: feeItemListResponseSchema }),

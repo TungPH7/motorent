@@ -26,3 +26,23 @@ describe('PrivacyPage', () => {
     expect(screen.getByText(/Last updated/)).toBeInTheDocument();
   });
 });
+
+describe('PrivacyPage measurement section', () => {
+  it('explains measurement and cookies in English', () => {
+    renderWithIntl(<PrivacyPage site={siteFixture()} locale="en" />);
+    expect(
+      screen.getByRole('heading', { level: 2, name: 'Measurement and cookies' }),
+    ).toBeInTheDocument();
+    expect(screen.getByText(/Google Analytics 4 and Google Ads/)).toBeInTheDocument();
+    expect(
+      screen.getByText(/never sends your name, phone number or chat messages/),
+    ).toBeInTheDocument();
+  });
+
+  it('explains measurement and cookies in Vietnamese', () => {
+    renderWithIntl(<PrivacyPage site={siteFixture()} locale="vi" />, { locale: 'vi' });
+    expect(
+      screen.getByRole('heading', { level: 2, name: 'Đo lường và cookie' }),
+    ).toBeInTheDocument();
+  });
+});

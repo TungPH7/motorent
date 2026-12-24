@@ -1,6 +1,7 @@
 import type { PublicSite } from '@motorent/contracts/public-site';
 import { useTranslations } from 'next-intl';
 import type { Locale } from '~/config/i18n';
+import { ContactLink } from '~/components/contact-link/contact-link';
 import { ShopDetails } from '~/components/layout/shop-details/shop-details';
 import { chatButtons } from '~/lib/chat/chat-buttons';
 import page from '~/styles/page.module.css';
@@ -30,9 +31,9 @@ export function ShopContact({ site, locale }: { site: PublicSite; locale: Locale
                 {href === null ? (
                   <span>{tChat('wechatId', { id: buttons.wechat?.id ?? '' })}</span>
                 ) : (
-                  <a href={href} target="_blank" rel="noopener noreferrer">
+                  <ContactLink method={app} href={href} target="_blank" rel="noopener noreferrer">
                     {tChat(`apps.${app}`)}
-                  </a>
+                  </ContactLink>
                 )}
               </li>
             ))}

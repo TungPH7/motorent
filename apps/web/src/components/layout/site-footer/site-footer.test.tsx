@@ -23,6 +23,15 @@ describe('SiteFooter', () => {
     expect(screen.getByText(/© 2026 Tiệm Thử/)).toBeInTheDocument();
   });
 
+  it('offers the cookie settings only while measurement is on', () => {
+    const { rerender } = renderWithIntl(
+      <SiteFooter site={siteFixture()} year={2026} livePages={[]} />,
+    );
+    expect(screen.queryByRole('button', { name: 'Cookie settings' })).not.toBeInTheDocument();
+    rerender(<SiteFooter site={siteFixture()} year={2026} livePages={[]} showCookieSettings />);
+    expect(screen.getByRole('button', { name: 'Cookie settings' })).toBeInTheDocument();
+  });
+
   it('links to the privacy policy', () => {
     renderWithIntl(<SiteFooter site={siteFixture()} year={2026} livePages={[]} />);
     expect(screen.getByRole('link', { name: 'Privacy' })).toHaveAttribute('href', '/privacy');

@@ -14,7 +14,7 @@ Mỗi kế hoạch cho ra phần mềm chạy được. Kế hoạch sau chỉ v
 | 3   | [Agent viết bài](../../superpowers/plans/2026-12-24-phase-2-03-agent-viet-bai.md)                           | Token riêng thu hồi được cho tài khoản Người viết; subagent viết 6 thứ tiếng               | Xong       |
 | 4   | [Theme dịp lễ](../../superpowers/plans/2026-12-24-phase-2-04-theme-dip-le.md)                               | 4 theme tự bật/tắt theo ngày, cài trong A2, áp cho A1 và A2                                | Xong       |
 | 5   | Trang chủ 3D                                                                                                | Storyboard 9 khung; chờ chốt nguồn model VinFast Evo (§9)                                  | Chưa làm   |
-| 6   | Đo lường và Naver                                                                                           | GA4, Google Ads, banner cookie, Naver Search Advisor; làm gần ngày ra mắt                  | Chưa làm   |
+| 6   | [Đo lường và Naver](../../superpowers/plans/2026-12-24-phase-2-06-do-luong-naver.md)                        | GA4, Google Ads, banner cookie, Naver Search Advisor; làm gần ngày ra mắt                  | Xong       |
 
 ## Tính năng
 
@@ -27,7 +27,8 @@ Mỗi kế hoạch cho ra phần mềm chạy được. Kế hoạch sau chỉ v
 | [F2.05](F2.05-khoi-video-ban-do-chat.md)     | Khối video, bản đồ, nút chat trong bài | Xong       |
 | [F2.06](F2.06-ban-do-giao-xe-va-danh-gia.md) | Bản đồ giao xe và điểm đánh giá Google | Xong       |
 | [F2.07](F2.07-agent-viet-bai.md)             | Agent viết bài                         | Xong       |
-| [F2.08](F2.08-theme-dip-le.md)               | Theme dịp lễ                           | Đang làm   |
+| [F2.08](F2.08-theme-dip-le.md)               | Theme dịp lễ                           | Xong       |
+| [F2.09](F2.09-do-luong-naver.md)             | Đo lường và Naver                      | Xong       |
 
 Kế hoạch 1 xong ngày 22/12/2026: CI của PR #8 qua, Lighthouse đủ 6 trang.
 
@@ -39,7 +40,9 @@ Kế hoạch 3 xong ngày 24/12/2026: CI của PR #13 qua, gồm Playwright trê
 
 Kế hoạch 4 xong ngày 24/12/2026: CI của PR #14 qua, gồm Playwright trên stack và Lighthouse có theme Giáng sinh.
 
-Các tính năng của kế hoạch 5 và 6 sẽ thêm vào bảng này khi kế hoạch của chúng được viết.
+Kế hoạch 6 xong ngày 24/12/2026: CI của PR #16 qua, gồm e2e đo lường và Lighthouse có mã thử.
+
+Các tính năng của kế hoạch 5 sẽ thêm vào bảng này khi kế hoạch của nó được viết.
 
 ## Ngoài code
 
@@ -53,6 +56,9 @@ Các tính năng của kế hoạch 5 và 6 sẽ thêm vào bảng này khi kế
 | Người bản ngữ duyệt bảng thuật ngữ và từ khóa SEO (`docs/cms/bang-thuat-ngu.md`)                                             | Chưa làm   |
 | Bỏ basic auth của api (runbook `truoc-khi-dung-that.md` §5) để agent dùng được với production                                | Chưa làm   |
 | Trang chính sách bảo mật nói rõ bản đồ OpenStreetMap (gửi địa chỉ IP khi tải ô bản đồ) và video YouTube (khi khách bấm phát) | Chưa làm   |
+| Chủ tiệm tạo tài khoản GA4, Google Ads, Naver Search Advisor và nhập mã trong A2 (Cài đặt, Đo lường và tìm kiếm)             | Chưa làm   |
+| Chủ tiệm gửi sitemap lên Naver Search Advisor                                                                                | Chưa làm   |
+| Luật sư và người bản ngữ duyệt câu chữ banner cookie và mục đo lường của trang chính sách (ko, zh, ja, fr là bản nháp)       | Chưa làm   |
 
 ## Điều kiện phát hành
 

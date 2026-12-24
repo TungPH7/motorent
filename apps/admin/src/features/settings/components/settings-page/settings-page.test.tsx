@@ -52,6 +52,7 @@ describe('SettingsPage', () => {
           'googleReviewUrl',
           'googleRating',
           'themes',
+          'measurement',
         ),
         delivery: { freeDistanceMeters: 2_000, feePerKmVnd: 20_000 },
       },

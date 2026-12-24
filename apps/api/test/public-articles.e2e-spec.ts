@@ -22,6 +22,14 @@ function doc(text: string): unknown {
 
 const unique = (stem: string): string => `${stem}-${randomUUID().slice(0, 8)}`;
 
+/**
+ * The problem body without `instance`: that field echoes the request path, and an article id or a
+ * base64 preview token in it can spell "zOD" by chance, which a leak check must not read as zod.
+ */
+function withoutInstance(body: unknown): string {
+  return JSON.stringify({ ...(body as Record<string, unknown>), instance: undefined });
+}
+
 describe('Public articles (e2e)', () => {
   let app: NestExpressApplication;
   let prisma: PrismaService;
@@ -496,7 +504,7 @@ describe('Public articles (e2e)', () => {
 
     const live = await site().get(`/api/v1/public/articles/${article.id}/en`).expect(500);
     expect((live.body as { code: string }).code).toBe('INTERNAL_ERROR');
-    expect(JSON.stringify(live.body)).not.toMatch(/zod|invalid_|codeBlock/i);
+    expect(withoutInstance(live.body)).not.toMatch(/zod|invalid_|codeBlock/i);
 
     const issued = (
       await owner
@@ -509,7 +517,7 @@ describe('Public articles (e2e)', () => {
       .get(`/api/v1/public/article-previews/${encodeURIComponent(token)}`)
       .expect(500);
     expect((preview.body as { code: string }).code).toBe('INTERNAL_ERROR');
-    expect(JSON.stringify(preview.body)).not.toMatch(/zod|invalid_|codeBlock/i);
+    expect(withoutInstance(preview.body)).not.toMatch(/zod|invalid_|codeBlock/i);
     // Take it off the web directly: the article read of the CMS shares the same body parse.
     await prisma.articleTranslation.update({
       where: { id: tab.id },

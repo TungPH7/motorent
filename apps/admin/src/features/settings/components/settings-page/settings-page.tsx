@@ -1,4 +1,12 @@
-import { BookOpen, ChevronRight, MapPin, MessageCircle, Palette, ReceiptText } from 'lucide-react';
+import {
+  BookOpen,
+  ChartNoAxesCombined,
+  ChevronRight,
+  MapPin,
+  MessageCircle,
+  Palette,
+  ReceiptText,
+} from 'lucide-react';
 import { Link } from 'react-router';
 import { useTranslations } from 'use-intl';
 import { Button } from '~/components/ui/button/button';
@@ -35,6 +43,12 @@ export function SettingsPage() {
       icon: Palette,
       title: t('themes.title'),
       hint: t('settings.themesHint'),
+    },
+    {
+      to: '/settings/measurement',
+      icon: ChartNoAxesCombined,
+      title: t('measurement.title'),
+      hint: t('settings.measurementHint'),
     },
     {
       to: '/settings/books',

@@ -260,6 +260,43 @@ describe('Public site (e2e)', () => {
     expect(body.googleRating).toEqual({ stars: 4.8, reviewCount: 120 });
     expect(body.googleReviewUrl).toBe('https://g.page/r/fake/review');
     expect(body.mapPoint).toBeNull();
+    expect(body.measurement).toBeNull();
+    expect(body.naverVerification).toBeNull();
+  });
+
+  it('sends the measurement ids once there is a GA4 id or an Ads id', async () => {
+    const owner = await loginAgent(app, 'chu', 'owner-password-1');
+    const ids = {
+      ga4Id: null,
+      adsId: 'AW-123456789',
+      adsChatLabel: 'Chat_label-1',
+      adsCallLabel: null,
+      naverVerification: 'naver0123456789',
+    };
+    await owner.put('/api/v1/settings/measurement').set(csrf).send(ids).expect(200);
+    const body = (await site().get('/api/v1/public/site').expect(200)).body as PublicSite;
+    expect(body.measurement).toEqual({
+      ga4Id: null,
+      adsId: 'AW-123456789',
+      adsChatLabel: 'Chat_label-1',
+      adsCallLabel: null,
+    });
+    expect(body.naverVerification).toBe('naver0123456789');
+
+    // Labels alone measure nothing: the Naver code still shows.
+    await owner
+      .put('/api/v1/settings/measurement')
+      .set(csrf)
+      .send({ ...ids, adsId: null })
+      .expect(200);
+    const labelsOnly = (await site().get('/api/v1/public/site').expect(200)).body as PublicSite;
+    expect(labelsOnly.measurement).toBeNull();
+    expect(labelsOnly.naverVerification).toBe('naver0123456789');
+    await owner
+      .put('/api/v1/settings/measurement')
+      .set(csrf)
+      .send({ ...ids, adsId: null, adsChatLabel: null, naverVerification: null })
+      .expect(200);
   });
 
   describe("today's theme", () => {

@@ -1,0 +1,80 @@
+/* A fixed layer: showing it moves nothing on the page (CLS 0). On a phone it ends before the chat
+   dock's column (the dock holds up to three buttons stacked at the end edge), so it never covers a
+   chat button and both of its own buttons stay fully visible. On a wide screen it is a card in the
+   bottom start corner. */
+.banner {
+  position: fixed;
+  inset-inline-start: var(--space-16);
+  inset-inline-end: calc(var(--space-16) + var(--size-chat) + var(--space-12));
+  inset-block-end: calc(var(--space-16) + env(safe-area-inset-bottom));
+  z-index: var(--z-banner);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-12);
+  padding: var(--space-16);
+  border: var(--border-width) solid var(--color-line);
+  border-radius: var(--radius-md);
+  background: var(--color-bg);
+  color: var(--color-ink);
+  box-shadow: var(--shadow-dialog);
+  font-size: var(--text-sm);
+  line-height: var(--leading-body);
+}
+
+.title {
+  margin: 0;
+  font-size: var(--text-md);
+  font-weight: var(--weight-bold);
+}
+
+.banner:focus-visible {
+  outline: var(--focus-width) solid var(--color-brand-text);
+  outline-offset: var(--focus-offset);
+}
+
+.text {
+  margin: 0;
+}
+
+.link {
+  align-self: start;
+  color: var(--color-brand-text);
+  text-underline-offset: var(--space-2);
+}
+
+.actions {
+  display: flex;
+  gap: var(--space-8);
+}
+
+/* Equal buttons: the same size, the same look. */
+.button {
+  flex: 1 1 0;
+  min-inline-size: 0;
+  min-block-size: var(--size-hit);
+  /* Narrow screens: tighter side padding so long labels (fr "Accepter") fit at 320 px. */
+  padding: var(--space-8);
+  border: var(--border-strong) solid var(--color-ink);
+  border-radius: var(--radius-pill);
+  background: var(--color-bg);
+  color: var(--color-ink);
+  font-weight: var(--weight-semibold);
+  cursor: pointer;
+}
+
+.button:focus-visible,
+.link:focus-visible {
+  outline: var(--focus-width) solid var(--color-brand-text);
+  outline-offset: var(--focus-offset);
+}
+
+@media (min-width: 48rem) {
+  .banner {
+    inset-inline-end: auto;
+    inline-size: var(--size-banner);
+  }
+
+  .button {
+    padding-inline: var(--space-16);
+  }
+}

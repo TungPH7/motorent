@@ -35,6 +35,8 @@ export const SAFE_SITE: PublicSite = {
   wechatQrUrl: null,
   rates: null,
   activeTheme: null,
+  measurement: null,
+  naverVerification: null,
 };
 
 const siteReader = new LastGoodReader<PublicSite>({

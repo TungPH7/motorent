@@ -1,5 +1,6 @@
 import { useTranslations } from 'next-intl';
 import type { Locale } from '~/config/i18n';
+import { ContactLink } from '~/components/contact-link/contact-link';
 import { chatButtons, type ChatSite } from '~/lib/chat/chat-buttons';
 import styles from './article-chat.module.css';
 
@@ -20,15 +21,16 @@ export function ArticleChat({ site, locale }: { site: ChatSite; locale: Locale }
             {t('wechatId', { id: wechat?.id ?? '' })}
           </span>
         ) : (
-          <a
+          <ContactLink
             key={app}
+            method={app}
             href={href}
             target="_blank"
             rel="noopener noreferrer"
             className={styles.link}
           >
             {t(`apps.${app}`)}
-          </a>
+          </ContactLink>
         ),
       )}
     </div>

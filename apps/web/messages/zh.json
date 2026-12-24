@@ -112,6 +112,14 @@
     "body": "请稍后再试。",
     "retry": "重试"
   },
+  "consent": {
+    "title": "Cookie",
+    "body": "我们使用 Google 的 Cookie 来衡量访问量和广告效果。您是否同意？",
+    "accept": "同意",
+    "decline": "拒绝",
+    "privacy": "隐私政策",
+    "cookieSettings": "Cookie 设置"
+  },
   "bikes": {
     "types": {
       "ELECTRIC": "电动踏板车",
@@ -189,13 +197,15 @@
     "title": "隐私政策",
     "lead": "本网站由 {shop} 运营。本页说明网站如何处理与您有关的信息。",
     "collectHeading": "本网站收集的信息",
-    "collect": "不收集任何能识别您身份的信息：没有账户、没有表单，也没有跟踪或广告 Cookie。",
+    "collect": "不收集任何能与您的姓名关联的信息：没有账户，也没有表单。访问统计在下方“测量与 Cookie”中单独说明。",
     "themeHeading": "浅色或深色模式",
     "theme": "如果您选择浅色或深色模式，浏览器会在您的设备上记住这一选择，不会发送给我们。",
     "logsHeading": "技术日志",
     "logs": "和所有网站一样，我们的服务器会记录每个请求（地址、时间、页面），以保障网站安全和正常运行。这些记录会在短时间后自动删除。",
     "chatHeading": "聊天应用",
     "chat": "点击聊天按钮后，会打开您选择的应用（WhatsApp、Messenger、KakaoTalk、LINE、微信或 Zalo）。您在其中发送的内容按该应用自己的隐私政策处理，并以消息形式发送给我们。",
+    "measurementHeading": "测量与 Cookie",
+    "measurement": "在正式网站上，本网站使用 Google Analytics 4 和 Google Ads 统计访问量，并了解广告是否带来访客。测量数据会发送给 Google：您浏览的页面（包括您最先进入的页面）、您的设备和浏览器，以及根据 IP 地址推断的大致位置。在欧洲经济区、英国和瑞士，测量在您同意之前保持关闭；网站会在设置为欧洲时区的设备上询问，在您同意之前不会设置分析或广告 Cookie，但 Google 仍可能收到一些不使用 Cookie 的基本信号。在其他地区，测量及其所用的 Google Cookie 从您首次访问起就已开启，Google 可能将这些数据用于广告。当您点击聊天或电话按钮时，这次点击会被计为一次联系；网站绝不会发送您的姓名、电话号码或聊天内容。您可随时通过页面底部的“Cookie 设置”做出或更改选择。您的选择会在浏览器中保存 6 个月。",
     "contactHeading": "问题",
     "contact": "如需咨询您的信息，请写信或致电：",
     "updated": "最后更新：{date}"

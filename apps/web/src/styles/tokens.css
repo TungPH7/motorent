@@ -119,6 +119,7 @@
     --size-chat-mark: 1.5rem;
     --size-qr: 12rem;
     --size-dialog: 22rem;
+    --size-banner: 26rem;
     --icon-stroke: 2;
     --border-width: 1px;
     --border-strong: 1.5px;
@@ -190,6 +191,7 @@
 
     /* Layers. */
     --z-header: 10;
+    --z-banner: 19;
     --z-dock: 20;
     --z-skip: 30;
   }
