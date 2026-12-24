@@ -1,5 +1,6 @@
 import {
   THEME_KEYS,
+  activeThemeOn,
   nextOccurrence,
   themeOverlaps,
   type ThemeKey,
@@ -9,7 +10,6 @@ import { useState } from 'react';
 import { useTranslations } from 'use-intl';
 import { useFormatCalendarDay } from '~/lib/format/use-format-calendar-day';
 import { useShopSettings } from '~/lib/settings/settings-query';
-import { usePublicSite } from '~/lib/site/public-site-query';
 import { shopDate } from '~/lib/time/shop-time';
 import { useDynamicTranslations } from '~/i18n/use-dynamic-translations';
 import { errorMessage } from '~/lib/http/error-message';
@@ -19,6 +19,8 @@ export interface ThemeCardView {
   key: ThemeKey;
   /** Whether the site shows this theme now. */
   active: boolean;
+  /** Whether the owner has it switched on (a switched-off theme never runs). */
+  enabled: boolean;
   /** The days of its run today or next, as the shop reads them; null when there is none. */
   next: { from: string; to: string } | null;
   /** A dated theme whose saved days are over; null otherwise. */
@@ -35,11 +37,11 @@ export function useThemesPage() {
   const dynamic = useDynamicTranslations();
   const formatDay = useFormatCalendarDay();
   const settingsQuery = useShopSettings();
-  const site = usePublicSite();
   // The shop's day when the page opened; a page left open overnight is refreshed by reloading.
   const [today] = useState(() => shopDate(new Date()));
   const themes = settingsQuery.data?.themes;
-  const activeTheme = site.data?.activeTheme ?? null;
+  // Worked out here, with the function the api uses, so a save shows at once (no cached answer in between).
+  const activeTheme = themes ? activeThemeOn(themes, today) : null;
 
   const cards: ThemeCardView[] = themes
     ? THEME_KEYS.map((key) => {
@@ -51,6 +53,7 @@ export function useThemesPage() {
         return {
           key,
           active: activeTheme === key,
+          enabled: themes[key].enabled,
           past:
             run === null &&
             key === 'FIREWORKS' &&

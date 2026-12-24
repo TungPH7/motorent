@@ -70,7 +70,7 @@
 
 .day[aria-current='date'] {
   background: var(--color-well);
-  color: var(--accent-text);
+  color: var(--accent-text-well);
 }
 
 .weekday {
@@ -158,9 +158,9 @@
 
 /* A hold is a promise: outlined. A rental under way is the bike gone: filled. */
 .bar[data-kind='HOLD'] {
-  border: var(--size-hairline) solid var(--accent-line);
-  background: var(--accent-soft);
-  color: var(--accent-text);
+  border: var(--size-hairline) solid var(--hold-line);
+  background: var(--hold-soft);
+  color: var(--hold-text);
 }
 
 /* A rental whose bike is back stays in view up to its real return, muted. */

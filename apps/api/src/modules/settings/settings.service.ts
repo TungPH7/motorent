@@ -53,13 +53,36 @@ function toGoogleRating(row: ShopSettingsRow): ShopSettings['googleRating'] {
     : { stars: row.googleRatingTenths / RATING_TENTHS, reviewCount: row.googleReviewCount };
 }
 
-/** The stored themes; a missing or damaged value reads as the defaults. */
-function toThemes(stored: Prisma.JsonValue): ThemeSettings {
-  if (stored === null) return DEFAULT_THEME_SETTINGS;
-  const parsed = themeSettingsSchema.safeParse(stored);
-  if (parsed.success) return parsed.data;
-  new Logger('SettingsService').warn('Stored theme settings are invalid; using the defaults.');
-  return DEFAULT_THEME_SETTINGS;
+/** Damaged themes already reported (by key and field path), so a bad value is logged once, not on every read. */
+const warnedThemeIssues = new Set<string>();
+
+/**
+ * The stored themes, each read on its own: a missing or damaged one reads as its own default, so one
+ * bad key never switches back on a theme the owner turned off.
+ */
+export function toThemes(stored: Prisma.JsonValue): ThemeSettings {
+  if (stored === null || typeof stored !== 'object' || Array.isArray(stored)) {
+    return DEFAULT_THEME_SETTINGS;
+  }
+  const read = <K extends keyof ThemeSettings>(key: K): ThemeSettings[K] => {
+    const parsed = themeSettingsSchema.shape[key].safeParse(stored[key]);
+    if (parsed.success) return parsed.data as ThemeSettings[K];
+    for (const issue of parsed.error.issues) {
+      const path = [key, ...issue.path].join('.');
+      if (warnedThemeIssues.has(path)) continue;
+      warnedThemeIssues.add(path);
+      new Logger('SettingsService').warn(
+        `Stored theme setting ${path} is invalid; using its default.`,
+      );
+    }
+    return DEFAULT_THEME_SETTINGS[key];
+  };
+  return {
+    TET: read('TET'),
+    FIREWORKS: read('FIREWORKS'),
+    MID_AUTUMN: read('MID_AUTUMN'),
+    CHRISTMAS: read('CHRISTMAS'),
+  };
 }
 
 export function toShopSettings(row: ShopSettingsRow): ShopSettings {

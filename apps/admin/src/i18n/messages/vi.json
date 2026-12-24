@@ -587,6 +587,7 @@
     "swatchDark": "Màu nhấn, nền tối",
     "status": {
       "active": "Đang bật",
+      "off": "Đang tắt",
       "next": "Lần tới: {from} – {to}",
       "noDates": "Chưa có ngày",
       "past": "Đã qua: {from} – {to}"
@@ -1636,7 +1637,17 @@
       "from": "Từ",
       "until": "Đến",
       "unlicensedAcknowledged": "Đã ghi nhận người lái chưa có bằng",
-      "acknowledgeConflicts": "Đã ghi nhận trùng lịch"
+      "acknowledgeConflicts": "Đã ghi nhận trùng lịch",
+      "themes": "Theme dịp lễ",
+      "TET": "Tết Nguyên Đán",
+      "FIREWORKS": "Lễ hội Pháo hoa Quốc tế Đà Nẵng",
+      "MID_AUTUMN": "Trung thu",
+      "CHRISTMAS": "Giáng sinh và Năm mới",
+      "enabled": "Bật",
+      "startOffset": "Từ (độ lệch)",
+      "endOffset": "Đến (độ lệch)",
+      "startsOn": "Ngày bắt đầu",
+      "endsOn": "Ngày kết thúc"
     },
     "yes": "Có",
     "no": "Không"

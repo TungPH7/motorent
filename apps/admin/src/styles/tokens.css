@@ -38,8 +38,14 @@
   --accent-text: #c0111f;
   --accent-line: #e11d2e;
   --accent-pressed: #c0111f;
-  /* A light wash of the accent behind accent text: a hold bar on the calendar. */
+  /* A light wash of the accent behind accent text (the update banner, the editor toolbar). */
   --accent-soft: #fde4e6;
+  /* Accent text on a --color-well fill (the calendar's today cell, an audit row): 4.5:1 there. */
+  --accent-text-well: #b6101d;
+  /* A hold on the calendar keeps the shop's red in every theme, so it never reads as a status colour. */
+  --hold-text: #c0111f;
+  --hold-soft: #fde4e6;
+  --hold-line: #e11d2e;
   --color-info: #1d5cb0;
   --color-info-fill: #8fbef7;
   --color-good: #1d6638;
@@ -213,21 +219,25 @@
 html[data-theme='tet'] {
   --accent-text: var(--theme-tet-accent-light);
   --accent-soft: var(--theme-tet-tint-light);
+  --accent-text-well: #7e5200;
 }
 
 html[data-theme='fireworks'] {
   --accent-text: var(--theme-fireworks-accent-light);
   --accent-soft: var(--theme-fireworks-tint-light);
+  --accent-text-well: #4338ca;
 }
 
 html[data-theme='mid-autumn'] {
   --accent-text: var(--theme-mid-autumn-accent-light);
   --accent-soft: var(--theme-mid-autumn-tint-light);
+  --accent-text-well: #954507;
 }
 
 html[data-theme='christmas'] {
   --accent-text: var(--theme-christmas-accent-light);
   --accent-soft: var(--theme-christmas-tint-light);
+  --accent-text-well: #126a33;
 }
 
 html[data-mode='dark'] {
@@ -240,6 +250,10 @@ html[data-mode='dark'] {
   --accent-text: #ff5a6a;
   --accent-line: #ff5a6a;
   --accent-soft: #3d1419;
+  --accent-text-well: #ff5a6a;
+  --hold-text: #ff5a6a;
+  --hold-soft: #3d1419;
+  --hold-line: #ff5a6a;
   --color-info: #a9cdfc;
   --color-info-fill: #7aaef0;
   --color-good: #8fdca8;
@@ -287,19 +301,23 @@ html[data-mode='dark'] {
 html[data-theme='tet'][data-mode='dark'] {
   --accent-text: var(--theme-tet-accent-dark);
   --accent-soft: var(--theme-tet-tint-dark);
+  --accent-text-well: var(--theme-tet-accent-dark);
 }
 
 html[data-theme='fireworks'][data-mode='dark'] {
   --accent-text: var(--theme-fireworks-accent-dark);
   --accent-soft: var(--theme-fireworks-tint-dark);
+  --accent-text-well: var(--theme-fireworks-accent-dark);
 }
 
 html[data-theme='mid-autumn'][data-mode='dark'] {
   --accent-text: var(--theme-mid-autumn-accent-dark);
   --accent-soft: var(--theme-mid-autumn-tint-dark);
+  --accent-text-well: var(--theme-mid-autumn-accent-dark);
 }
 
 html[data-theme='christmas'][data-mode='dark'] {
   --accent-text: var(--theme-christmas-accent-dark);
   --accent-soft: var(--theme-christmas-tint-dark);
+  --accent-text-well: var(--theme-christmas-accent-dark);
 }

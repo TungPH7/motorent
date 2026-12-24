@@ -9,6 +9,12 @@ export const TIME_ZONE = SHOP_TIME_ZONE;
 /** localStorage key of the light/dark choice; public/theme-init.js reads the same key. */
 export const COLOR_MODE_STORAGE_KEY = 'motorent-admin:mode';
 
+/** localStorage key of the last holiday theme shown; public/theme-init.js paints it before React starts. */
+export const ACTIVE_THEME_STORAGE_KEY = 'motorent-admin:theme';
+
+/** A tab left open asks which holiday theme runs this often, so it follows the date past midnight. */
+export const PUBLIC_SITE_REFETCH_INTERVAL_MS = 10 * 60 * 1000;
+
 /** How long a toast stays on screen. */
 export const TOAST_DURATION_MS = 4000;
 

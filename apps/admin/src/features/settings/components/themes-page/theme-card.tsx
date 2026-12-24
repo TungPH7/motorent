@@ -39,11 +39,13 @@ export function ThemeCard({ form, card, onReset }: ThemeCardProps) {
       <p className={card.active ? styles.statusActive : styles.status}>
         {card.active
           ? t('status.active')
-          : card.next
-            ? t('status.next', { from: card.next.from, to: card.next.to })
-            : card.past
-              ? t('status.past', card.past)
-              : t('status.noDates')}
+          : !card.enabled
+            ? t('status.off')
+            : card.next
+              ? t('status.next', { from: card.next.from, to: card.next.to })
+              : card.past
+                ? t('status.past', card.past)
+                : t('status.noDates')}
       </p>
       <Controller
         control={form.control}

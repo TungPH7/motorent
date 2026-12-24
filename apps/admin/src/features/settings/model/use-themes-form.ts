@@ -1,4 +1,6 @@
 import { calendarDateSchema, type IsoDate } from '@motorent/contracts/dates';
+import { LUNAR_MAX_YEAR, LUNAR_MIN_YEAR } from '@motorent/contracts/lunar';
+import type { PublicSite } from '@motorent/contracts/public-site';
 import {
   updateThemeSettingsRequestSchema,
   type ShopSettings,
@@ -6,6 +8,7 @@ import {
 } from '@motorent/contracts/settings';
 import {
   FIREWORKS_MAX_DAYS,
+  activeThemeOn,
   THEME_OFFSET_MAX,
   THEME_OFFSET_MIN,
   offsetsFromDates,
@@ -47,8 +50,8 @@ const entrySchema = z.object({ enabled: z.boolean(), startsOn: z.string(), endsO
  * The lunar calendar covers 1800–2199 and the theme maths looks a year either side of a typed day,
  * so a recurring theme's days must lie in these years (a RangeError must never reach the screen).
  */
-export const THEME_DAY_MIN_YEAR = 1801;
-export const THEME_DAY_MAX_YEAR = 2198;
+export const THEME_DAY_MIN_YEAR = LUNAR_MIN_YEAR + 1;
+export const THEME_DAY_MAX_YEAR = LUNAR_MAX_YEAR - 1;
 
 const isDay = (value: string): value is IsoDate => calendarDateSchema.safeParse(value).success;
 
@@ -159,10 +162,14 @@ export function useThemesForm(settings: ShopSettings, today: string) {
   });
   const mutation = useMutation({
     mutationFn: settingsApi.updateThemes,
-    onSuccess: async (saved) => {
+    onSuccess: (saved) => {
       queryClient.setQueryData(SHOP_SETTINGS_QUERY_KEY, saved);
-      // The "Đang bật" badge reads the public site; if that request fails the card just shows no badge.
-      await queryClient.invalidateQueries({ queryKey: PUBLIC_SITE_QUERY_KEY });
+      // Put the theme running today straight into the public-site answer that <ActiveTheme /> reads. A
+      // refetch could be served from the browser's HTTP cache (the api lets it keep the answer 15 s).
+      queryClient.setQueryData<PublicSite>(
+        PUBLIC_SITE_QUERY_KEY,
+        (old) => old && { ...old, activeTheme: activeThemeOn(saved.themes, today) },
+      );
     },
   });
   const onSubmit = form.handleSubmit(async (body) => {

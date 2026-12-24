@@ -3,6 +3,7 @@ import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { HttpResponse, http } from 'msw';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { ActiveTheme } from '~/app/active-theme/active-theme';
 import { AppRoutes } from '~/app/app-routes';
 import {
   apiUrl,
@@ -110,12 +111,96 @@ describe('ThemesPage', () => {
     expect(tet.queryByText(label('status.active'))).not.toBeInTheDocument();
   });
 
-  it('says there are no dates yet for fireworks', async () => {
+  describe('after a save', () => {
+    const serveSite = (themes: typeof DEFAULT_THEME_SETTINGS, activeTheme: ThemeKey | null) => {
+      const asked: string[] = [];
+      serve({ themes, activeTheme });
+      // The api's answer stays what it was: a cached copy must not decide what the page shows.
+      mswServer.use(
+        http.get(apiUrl('/public/site'), ({ request }) => {
+          asked.push(request.url);
+          return HttpResponse.json({ ...publicSiteFixture, activeTheme });
+        }),
+      );
+      return asked;
+    };
+    const save = () =>
+      userEvent
+        .setup({ advanceTimers: vi.advanceTimersByTime })
+        .click(screen.getByRole('button', { name: translateVi('common.save') }));
+
+    it('drops the badge and the data-theme attribute at once when the running theme is turned off', async () => {
+      const asked = serveSite(DEFAULT_THEME_SETTINGS, 'CHRISTMAS');
+      renderWithProviders(
+        <>
+          <ActiveTheme />
+          <AppRoutes />
+        </>,
+        { route: '/settings/themes' },
+      );
+      const christmas = await card('CHRISTMAS');
+      expect(await christmas.findByText(label('status.active'))).toBeInTheDocument();
+      await waitFor(() => expect(document.documentElement.dataset.theme).toBe('christmas'));
+      await userEvent
+        .setup({ advanceTimers: vi.advanceTimersByTime })
+        .click(christmas.getByLabelText(label('enable')));
+      await save();
+      expect(await screen.findByText(label('saved'))).toBeInTheDocument();
+      await waitFor(() =>
+        expect(christmas.queryByText(label('status.active'))).not.toBeInTheDocument(),
+      );
+      expect(christmas.getByText(label('status.off'))).toBeInTheDocument();
+      expect(document.documentElement).not.toHaveAttribute('data-theme');
+      expect(asked).toHaveLength(1);
+    });
+
+    it('shows the badge and the attribute at once when a theme that runs today is turned on', async () => {
+      const off = {
+        ...DEFAULT_THEME_SETTINGS,
+        CHRISTMAS: { enabled: false, startOffset: -5, endOffset: 7 },
+      };
+      const asked = serveSite(off, null);
+      renderWithProviders(
+        <>
+          <ActiveTheme />
+          <AppRoutes />
+        </>,
+        { route: '/settings/themes' },
+      );
+      const christmas = await card('CHRISTMAS');
+      expect(await christmas.findByText(label('status.off'))).toBeInTheDocument();
+      expect(christmas.getByLabelText(label('from'))).toHaveValue('2026-12-20');
+      await waitFor(() => expect(asked).toHaveLength(1));
+      await userEvent
+        .setup({ advanceTimers: vi.advanceTimersByTime })
+        .click(christmas.getByLabelText(label('enable')));
+      await save();
+      expect(await christmas.findByText(label('status.active'))).toBeInTheDocument();
+      expect(document.documentElement.dataset.theme).toBe('christmas');
+      expect(asked).toHaveLength(1);
+    });
+  });
+
+  it('says a switched-off theme is off, not that it comes next', async () => {
     serve();
     renderWithProviders(<AppRoutes />, { route: '/settings/themes' });
     const fireworks = await card('FIREWORKS');
-    expect(fireworks.getByText(label('status.noDates'))).toBeInTheDocument();
+    expect(fireworks.getByText(label('status.off'))).toBeInTheDocument();
     expect(fireworks.getByText(label('fireworksNote'))).toBeInTheDocument();
+    const tet = await card('TET');
+    expect(tet.queryByText(label('status.off'))).not.toBeInTheDocument();
+  });
+
+  it('says there are no dates yet for fireworks that are on', async () => {
+    serve({
+      themes: {
+        ...DEFAULT_THEME_SETTINGS,
+        FIREWORKS: { enabled: true, startsOn: null, endsOn: null },
+      },
+    });
+    renderWithProviders(<AppRoutes />, { route: '/settings/themes' });
+    const fireworks = await card('FIREWORKS');
+    expect(fireworks.getByText(label('status.noDates'))).toBeInTheDocument();
   });
 
   it('warns about an overlap', async () => {
