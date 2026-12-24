@@ -197,7 +197,7 @@
     "title": "Chính sách bảo mật",
     "lead": "{shop} vận hành trang web này. Trang này nói rõ trang web làm gì với thông tin về bạn.",
     "collectHeading": "Trang web thu thập gì",
-    "collect": "Không có gì cho biết bạn là ai: không có tài khoản, không có biểu mẫu. Việc đo lượt truy cập được nói riêng ở mục “Đo lường và cookie” bên dưới.",
+    "collect": "Không có gì gắn được với tên của bạn: không có tài khoản, không có biểu mẫu. Việc đo lượt truy cập được nói riêng ở mục “Đo lường và cookie” bên dưới.",
     "themeHeading": "Chế độ sáng hoặc tối",
     "theme": "Khi bạn chọn chế độ sáng hoặc tối, trình duyệt ghi nhớ lựa chọn đó trên thiết bị của bạn. Lựa chọn này không bao giờ được gửi về cho tiệm.",
     "logsHeading": "Nhật ký kỹ thuật",
@@ -205,7 +205,7 @@
     "chatHeading": "Ứng dụng chat",
     "chat": "Khi bạn bấm nút chat, ứng dụng bạn chọn sẽ mở ra (WhatsApp, Messenger, KakaoTalk, LINE, WeChat hoặc Zalo). Những gì bạn gửi ở đó được xử lý theo chính sách bảo mật của chính ứng dụng ấy và đến với tiệm dưới dạng tin nhắn.",
     "measurementHeading": "Đo lường và cookie",
-    "measurement": "Trên địa chỉ chính thức, trang web dùng Google Analytics 4 và Google Ads để đếm lượt truy cập và xem quảng cáo có đưa khách đến hay không. Dữ liệu đo được gửi cho Google. Khách ở Khu vực Kinh tế châu Âu, Anh và Thụy Sĩ được hỏi trước: khi chưa đồng ý, trang web không đặt cookie phân tích hay quảng cáo, nhưng Google vẫn có thể nhận một số tín hiệu cơ bản không dùng cookie. Ở nơi khác, việc đo lường bật sẵn. Khi bạn bấm nút chat hoặc nút gọi, lượt bấm được đếm là một lần liên hệ; trang web không bao giờ gửi tên, số điện thoại hay nội dung tin nhắn của bạn. Bạn đổi lựa chọn bất cứ lúc nào bằng “Cài đặt cookie” ở cuối trang. Lựa chọn được trình duyệt giữ 6 tháng.",
+    "measurement": "Trên trang chính thức, trang web dùng Google Analytics 4 và Google Ads để đếm lượt truy cập và xem quảng cáo có đưa khách đến hay không. Dữ liệu đo được gửi cho Google: các trang bạn xem (kể cả trang bạn vào đầu tiên), thiết bị và trình duyệt của bạn, và vị trí gần đúng suy ra từ địa chỉ IP. Ở Khu vực Kinh tế châu Âu, Anh và Thụy Sĩ, việc đo lường tắt cho đến khi bạn đồng ý; trang web hỏi trên các thiết bị đặt múi giờ châu Âu, và khi chưa đồng ý thì không đặt cookie phân tích hay quảng cáo, dù Google vẫn có thể nhận một số tín hiệu cơ bản không dùng cookie. Ở nơi khác, việc đo lường và các cookie của Google đi kèm bật ngay từ lần đầu bạn vào, và Google có thể dùng dữ liệu này cho quảng cáo. Khi bạn bấm nút chat hoặc nút gọi, lượt bấm được đếm là một lần liên hệ; trang web không bao giờ gửi tên, số điện thoại hay nội dung tin nhắn của bạn. Bạn đổi lựa chọn bất cứ lúc nào bằng “Cài đặt cookie” ở cuối trang. Lựa chọn được trình duyệt giữ 6 tháng.",
     "contactHeading": "Câu hỏi",
     "contact": "Muốn hỏi về thông tin của bạn, hãy viết thư hoặc gọi cho tiệm:",
     "updated": "Cập nhật lần cuối: {date}"

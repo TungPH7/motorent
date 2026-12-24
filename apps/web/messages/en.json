@@ -197,7 +197,7 @@
     "title": "Privacy",
     "lead": "{shop} runs this site. This page says what the site does with information about you.",
     "collectHeading": "What this site collects",
-    "collect": "Nothing that says who you are: there are no accounts and no forms. Counting visits is covered separately in “Measurement and cookies” below.",
+    "collect": "Nothing we can tie to your name: there are no accounts and no forms. Counting visits is covered separately in “Measurement and cookies” below.",
     "themeHeading": "Light or dark",
     "theme": "If you choose light or dark mode, your browser remembers it on your device. It is never sent to us.",
     "logsHeading": "Technical logs",
@@ -205,7 +205,7 @@
     "chatHeading": "Chat apps",
     "chat": "When you tap a chat button, the app you chose opens (WhatsApp, Messenger, KakaoTalk, LINE, WeChat or Zalo). What you send there is handled under that app’s own privacy policy, and reaches us as a message.",
     "measurementHeading": "Measurement and cookies",
-    "measurement": "On the official address, this site uses Google Analytics 4 and Google Ads to count visits and to see whether our ads bring visitors. The measurements are sent to Google. Visitors in the European Economic Area, the United Kingdom and Switzerland are asked first: until you agree, the site sets no analytics or advertising cookies, although Google may still receive some basic signals that use no cookies. Elsewhere, measurement is on by default. When you tap a chat or call button, the tap is counted as a contact; the site never sends your name, phone number or chat messages. You can change your choice at any time with “Cookie settings” at the bottom of the page. Your browser keeps your choice for 6 months.",
+    "measurement": "On the live site, this site uses Google Analytics 4 and Google Ads to count visits and to see whether our ads bring visitors. The measurements are sent to Google: the pages you view (including the page you arrived on), your device and browser, and your approximate location from your IP address. In the EEA, the UK and Switzerland, measurement stays off until you agree; the site asks on devices set to a European time zone, and until you agree it sets no analytics or advertising cookies, although Google may still receive some basic signals that use no cookies. Elsewhere, measurement and the Google cookies it uses are on from your first visit, and Google may use this data for advertising. When you tap a chat or call button, the tap is counted as a contact; the site never sends your name, phone number or chat messages. You can change your choice at any time with “Cookie settings” at the bottom of the page. Your browser keeps your choice for 6 months.",
     "contactHeading": "Questions",
     "contact": "To ask about your information, write or call us:",
     "updated": "Last updated: {date}"

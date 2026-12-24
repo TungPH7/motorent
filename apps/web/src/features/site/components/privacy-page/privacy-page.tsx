@@ -11,9 +11,9 @@ import page from '~/styles/page.module.css';
 const SECTIONS = ['collect', 'theme', 'logs', 'chat', 'measurement'] as const;
 
 /**
- * The minimal privacy policy of Phase 1b (§6.6.1): the site keeps nothing about guests, the theme
- * choice stays in the browser, and the chat buttons hand over to apps with their own policies.
- * The wording is checked before launch (§9).
+ * The privacy policy: the site holds no personal data about guests, it measures visits with Google when
+ * the shop turns that on, the theme choice stays in the browser, and the chat buttons hand over to
+ * apps with their own policies. The wording is checked before launch (§9).
  */
 export function PrivacyPage({ site, locale }: { site: PublicSite; locale: Locale }) {
   const t = useTranslations('privacy');
