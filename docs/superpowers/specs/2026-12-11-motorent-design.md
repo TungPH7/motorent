@@ -93,9 +93,11 @@ Lighthouse 13 (PageSpeed Insights):
 | SEO            | 100                            | 100     |
 | FCP            | ≤ 0,9 s                        | ≤ 0,2 s |
 | LCP            | ≤ 2,0 s                        | ≤ 0,5 s |
-| TBT            | ≤ 80 ms                        | ≤ 10 ms |
+| TBT            | ≤ 120 ms                       | ≤ 10 ms |
 | CLS            | 0                              | ≤ 0,001 |
 | Speed Index    | ≤ 1,1 s                        | ≤ 0,4 s |
+
+TBT trên mobile ban đầu là ≤ 80 ms. Ngày 24/12/2026 chủ tiệm nâng lên ≤ 120 ms. Lý do: riêng phần khởi động JS của Next 16 và React 19 đã chặn khoảng 90–108 ms ở mọi trang khi Lighthouse mô phỏng trên máy CI, nên mốc 80 ms chỉ đạt nhờ may (`.superpowers/perf/tbt-root-cause.md` trong máy người làm). Mốc 120 ms vẫn chặn merge, cùng điểm Performance ≥ 99 và TBT desktop ≤ 10 ms.
 
 **Độ mượt khi cuộn** (`misc/ac/p1.png`):
 
@@ -510,7 +512,7 @@ Mỗi màn hình có một mã riêng, ví dụ `ADM-RENT01` hay `USR-HOME01`, g
   - Dùng Google Consent Mode v2.
   - Khách ở EEA, Anh và Thụy Sĩ mặc định bị từ chối và thấy một banner nhỏ xin đồng ý. Khách ở nơi khác mặc định được đồng ý.
   - Banner nằm đè lên trang nên không gây CLS, và không che nút chat.
-- Mã đo lường không được đẩy TBT vượt 80 ms. Người làm chọn cách tải và chứng minh bằng Lighthouse.
+- Mã đo lường không được đẩy TBT vượt mốc của §4.1 (120 ms trên mobile). Người làm chọn cách tải và chứng minh bằng Lighthouse.
 - Trang xem thử, A2 và địa chỉ tạm không gửi dữ liệu về GA4.
 
 #### 6.6.8 Truy cập (accessibility)
@@ -661,7 +663,7 @@ Người làm tự chọn các mục dưới đây, nhưng phải giữ ràng bu
 - **Thư viện trình soạn thảo theo khối** của CMS: phải xuất ra dữ liệu có cấu trúc (không phải HTML tự do) để web render được bằng component của mình.
 - **Nguồn tỷ giá; cách lấy đánh giá Google; dịch vụ tính quãng đường:** phải có chi phí gần bằng 0 ở quy mô này và tuân điều khoản của nhà cung cấp.
 - **Định dạng, cách nén và ngân sách dung lượng của model 3D; ngưỡng nhận diện máy yếu:** phải đạt các mốc ở mục 4.1.
-- **Cách tải mã GA4 và Ads:** TBT ≤ 80 ms.
+- **Cách tải mã GA4 và Ads:** TBT trong mốc của §4.1 (≤ 120 ms trên mobile).
 - **MinIO hay LocalStack** ở máy của bạn.
 - **Tên bảng, tên route, cấu trúc thư mục bên trong từng app:** theo quy tắc ở mục 4.3.
 - **Câu chữ trạng thái xe ở 6 thứ tiếng:** theo quy tắc ở mục 6.4.
