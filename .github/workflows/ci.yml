@@ -247,7 +247,7 @@ jobs:
         run: pnpm --filter @motorent/web lhci
 
       - name: Clear the test measurement ids
-        if: always()
+        if: success() || failure()
         run: pnpm --filter @motorent/web exec node scripts/measurement-ids.mjs clear
 
       - uses: actions/upload-artifact@v7

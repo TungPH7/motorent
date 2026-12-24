@@ -43,7 +43,6 @@ export const measurementSettingsSchema = z.strictObject({
   naverVerification: naverVerificationSchema,
 });
 export type MeasurementSettings = z.output<typeof measurementSettingsSchema>;
-export type MeasurementSettingsInput = z.input<typeof measurementSettingsSchema>;
 
 export const DEFAULT_MEASUREMENT_SETTINGS: MeasurementSettings = {
   ga4Id: null,

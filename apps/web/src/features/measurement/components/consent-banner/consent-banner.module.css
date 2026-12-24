@@ -52,7 +52,8 @@
   flex: 1 1 0;
   min-inline-size: 0;
   min-block-size: var(--size-hit);
-  padding: var(--space-8) var(--space-16);
+  /* Narrow screens: tighter side padding so long labels (fr "Accepter") fit at 320 px. */
+  padding: var(--space-8);
   border: var(--border-strong) solid var(--color-ink);
   border-radius: var(--radius-pill);
   background: var(--color-bg);
@@ -71,5 +72,9 @@
   .banner {
     inset-inline-end: auto;
     inline-size: var(--size-banner);
+  }
+
+  .button {
+    padding-inline: var(--space-16);
   }
 }

@@ -16,7 +16,9 @@ describe('ShopContact chat links', () => {
   it('counts a click on a chat app as a lead with that app', async () => {
     ensureGtagStub(window);
     const { user } = renderWithIntl(
-      <ContactTrackingProvider config={{ adsId: null, adsChatLabel: null, adsCallLabel: null }}>
+      <ContactTrackingProvider
+        config={{ ga4Id: 'G-TEST1234', adsId: null, adsChatLabel: null, adsCallLabel: null }}
+      >
         <ShopContact
           site={siteFixture({ chatChannels: [{ app: 'ZALO', handle: '84905000111' }] })}
           locale="en"
@@ -28,7 +30,7 @@ describe('ShopContact chat links', () => {
     expect(Array.from<unknown>(entry ?? [])).toEqual([
       'event',
       'generate_lead',
-      { method: 'zalo' },
+      { method: 'zalo', send_to: 'G-TEST1234' },
     ]);
   });
 });

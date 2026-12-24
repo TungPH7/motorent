@@ -9,6 +9,7 @@ export type GtagParams = Readonly<Record<string, string | number | boolean>>;
 export type GtagCommand =
   | ConsentCommand
   | readonly ['js', Date]
+  | readonly ['set', string, boolean]
   | readonly ['config', string]
   | readonly ['config', string, GtagParams]
   | readonly ['event', string]
@@ -33,20 +34,25 @@ export function pageGtag(): GtagFunction | undefined {
 }
 
 /** The Ads side of the conversion events. */
-export type ConversionConfig = Pick<PublicMeasurement, 'adsId' | 'adsChatLabel' | 'adsCallLabel'>;
+export type ConversionConfig = Pick<
+  PublicMeasurement,
+  'ga4Id' | 'adsId' | 'adsChatLabel' | 'adsCallLabel'
+>;
 
 /** What a click on a contact button is counted for: a chat app, or the call button. */
 export type ContactMethod = ChatApp | 'call';
 
 /**
- * Counts a click on a chat or call button as a lead, and as an Ads conversion when the shop set
+ * Counts a click on a chat or call button as a GA4 lead (when the GA4 id is set), and as an Ads conversion when the shop set
  * the Ads id and the label. Does nothing when measurement is off (`config` null) or no stub is
  * installed.
  */
 export function trackContact(method: ContactMethod, config: ConversionConfig | null): void {
   const gtag = pageGtag();
   if (config === null || !gtag) return;
-  gtag('event', 'generate_lead', { method: method.toLowerCase() });
+  if (config.ga4Id) {
+    gtag('event', 'generate_lead', { method: method.toLowerCase(), send_to: config.ga4Id });
+  }
   const label = method === 'call' ? config.adsCallLabel : config.adsChatLabel;
   if (config.adsId && label) gtag('event', 'conversion', { send_to: `${config.adsId}/${label}` });
 }

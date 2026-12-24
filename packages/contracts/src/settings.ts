@@ -138,4 +138,3 @@ export const updateMeasurementSettingsRequestSchema = measurementSettingsSchema;
 export type UpdateMeasurementSettingsRequest = z.output<
   typeof updateMeasurementSettingsRequestSchema
 >;
-export type MeasurementSettingsFormInput = z.input<typeof updateMeasurementSettingsRequestSchema>;

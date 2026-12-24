@@ -16,7 +16,9 @@ describe('ShopDetails phone link', () => {
   it('counts a tap on the phone number as a call', async () => {
     ensureGtagStub(window);
     const { user } = renderWithIntl(
-      <ContactTrackingProvider config={{ adsId: null, adsChatLabel: null, adsCallLabel: null }}>
+      <ContactTrackingProvider
+        config={{ ga4Id: 'G-TEST1234', adsId: null, adsChatLabel: null, adsCallLabel: null }}
+      >
         <ShopDetails site={siteFixture()} locale="en" idPrefix="x" />
       </ContactTrackingProvider>,
     );
@@ -25,7 +27,7 @@ describe('ShopDetails phone link', () => {
     expect(Array.from<unknown>(entry ?? [])).toEqual([
       'event',
       'generate_lead',
-      { method: 'call' },
+      { method: 'call', send_to: 'G-TEST1234' },
     ]);
   });
 });

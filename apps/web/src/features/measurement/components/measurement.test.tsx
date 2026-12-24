@@ -29,21 +29,24 @@ afterEach(() => {
 });
 
 describe('Measurement', () => {
-  it('sets up the dataLayer in order: consent defaults, js, then config per id', () => {
+  it('sets up the dataLayer in order: consent defaults, redaction, js, config per id', () => {
     renderWithIntl(<Measurement ids={IDS} privacyHref="/en/privacy" />);
     expect(dataLayer().map((entry) => entry.slice(0, 3).map(String))).toEqual([
       ['consent', 'default', '[object Object]'],
       ['consent', 'default', '[object Object]'],
+      ['set', 'ads_data_redaction', 'true'],
       ['js', expect.any(String)],
       ['config', 'G-TEST1234', '[object Object]'],
+      ['event', 'page_view', '[object Object]'],
       ['config', 'AW-123456789', '[object Object]'],
     ]);
     const [first, second] = dataLayer();
     expect(first?.[2]).toMatchObject({ ad_storage: 'denied', wait_for_update: 500 });
     expect(second?.[2]).toMatchObject({ ad_storage: 'granted' });
     const landing = window.location.href;
-    expect(dataLayer()[3]?.[2]).toEqual({ send_page_view: true, page_location: landing });
-    expect(dataLayer()[4]?.[2]).toEqual({ page_location: landing });
+    expect(dataLayer()[4]?.[2]).toEqual({ send_page_view: false });
+    expect(dataLayer()[5]?.[2]).toEqual({ send_to: 'G-TEST1234', page_location: landing });
+    expect(dataLayer()[6]?.[2]).toEqual({ page_location: landing });
   });
 
   it('applies a stored choice right after the defaults, before js', () => {
@@ -56,8 +59,10 @@ describe('Measurement', () => {
       'consent',
       'consent',
       'consent',
+      'set',
       'js',
       'config',
+      'event',
       'config',
     ]);
     expect(dataLayer()[2]?.[1]).toBe('update');
@@ -76,20 +81,36 @@ describe('Measurement', () => {
     expect(scripts()[0]?.getAttribute('src')).toContain('id=AW-123456789');
   });
 
+  it('sends no page view without a GA4 id', () => {
+    renderWithIntl(<Measurement ids={{ ...IDS, ga4Id: null }} privacyHref="/en/privacy" />);
+    expect(dataLayer().some((entry) => entry[0] === 'event')).toBe(false);
+  });
+
+  it('redacts ad click ids before js and any config', () => {
+    renderWithIntl(<Measurement ids={IDS} privacyHref="/en/privacy" />);
+    const names = dataLayer().map((entry) => entry[0]);
+    expect(dataLayer()[2]).toEqual(['set', 'ads_data_redaction', true]);
+    expect(names.indexOf('set')).toBeLessThan(names.indexOf('js'));
+    expect(names.indexOf('set')).toBeLessThan(names.indexOf('config'));
+  });
+
   it('draws nothing and sets nothing up without ids', () => {
     const { container } = renderWithIntl(<Measurement ids={null} privacyHref="/en/privacy" />);
     expect(container).toBeEmptyDOMElement();
     expect(gtagHost(window).dataLayer).toBeUndefined();
   });
 
-  it('keeps the landing address in the config when the page moved on before gtag.js ran', () => {
+  it('keeps the landing address on the first page view and the Ads config when the page moved on before gtag.js ran', () => {
     window.history.replaceState(null, '', '/en/bikes?utm_source=g');
     const landing = window.location.href;
     renderWithIntl(<Measurement ids={IDS} privacyHref="/en/privacy" />);
     window.history.pushState(null, '', '/en/prices');
     expect(dataLayer().filter((entry) => entry[0] === 'config')).toEqual([
-      ['config', 'G-TEST1234', { send_page_view: true, page_location: landing }],
+      ['config', 'G-TEST1234', { send_page_view: false }],
       ['config', 'AW-123456789', { page_location: landing }],
+    ]);
+    expect(dataLayer().filter((entry) => entry[0] === 'event')).toEqual([
+      ['event', 'page_view', { send_to: 'G-TEST1234', page_location: landing }],
     ]);
   });
 
@@ -125,8 +146,10 @@ describe('Measurement', () => {
     expect(dataLayer().map((entry) => entry[0])).toEqual([
       'consent',
       'consent',
+      'set',
       'js',
       'config',
+      'event',
       'config',
     ]);
     await user.click(decline);

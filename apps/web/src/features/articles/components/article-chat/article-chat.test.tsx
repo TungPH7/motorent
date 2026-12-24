@@ -16,7 +16,9 @@ describe('ArticleChat', () => {
   it('counts a click on a chat button as a lead with its app', async () => {
     ensureGtagStub(window);
     const { user } = renderWithIntl(
-      <ContactTrackingProvider config={{ adsId: null, adsChatLabel: null, adsCallLabel: null }}>
+      <ContactTrackingProvider
+        config={{ ga4Id: 'G-TEST1234', adsId: null, adsChatLabel: null, adsCallLabel: null }}
+      >
         <ArticleChat
           site={siteFixture({ chatChannels: [{ app: 'WHATSAPP', handle: '84905000111' }] })}
           locale="en"
@@ -28,7 +30,7 @@ describe('ArticleChat', () => {
     expect(Array.from<unknown>(entry ?? [])).toEqual([
       'event',
       'generate_lead',
-      { method: 'whatsapp' },
+      { method: 'whatsapp', send_to: 'G-TEST1234' },
     ]);
   });
 

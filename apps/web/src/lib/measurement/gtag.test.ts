@@ -2,7 +2,12 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { ensureGtagStub } from './gtag-stub';
 import { gtagHost, hasAdClickId, trackContact } from './gtag';
 
-const CONFIG = { adsId: 'AW-123456789', adsChatLabel: 'chatLabel', adsCallLabel: 'callLabel' };
+const CONFIG = {
+  ga4Id: 'G-TEST1234',
+  adsId: 'AW-123456789',
+  adsChatLabel: 'chatLabel',
+  adsCallLabel: 'callLabel',
+};
 
 /** What the dataLayer holds, each entry read as an array-like (gtag.js reads `arguments` objects). */
 function entries(): unknown[][] {
@@ -37,7 +42,7 @@ describe('trackContact', () => {
     ensureGtagStub(window);
     trackContact('WHATSAPP', CONFIG);
     expect(entries()).toEqual([
-      ['event', 'generate_lead', { method: 'whatsapp' }],
+      ['event', 'generate_lead', { method: 'whatsapp', send_to: 'G-TEST1234' }],
       ['event', 'conversion', { send_to: 'AW-123456789/chatLabel' }],
     ]);
   });
@@ -46,19 +51,30 @@ describe('trackContact', () => {
     ensureGtagStub(window);
     trackContact('call', CONFIG);
     expect(entries()).toEqual([
-      ['event', 'generate_lead', { method: 'call' }],
+      ['event', 'generate_lead', { method: 'call', send_to: 'G-TEST1234' }],
       ['event', 'conversion', { send_to: 'AW-123456789/callLabel' }],
     ]);
   });
 
   it('sends only the lead without an Ads id or without the matching label', () => {
     ensureGtagStub(window);
-    trackContact('ZALO', { adsId: null, adsChatLabel: null, adsCallLabel: null });
+    trackContact('ZALO', {
+      ga4Id: 'G-TEST1234',
+      adsId: null,
+      adsChatLabel: null,
+      adsCallLabel: null,
+    });
     trackContact('call', { ...CONFIG, adsCallLabel: null });
     expect(entries()).toEqual([
-      ['event', 'generate_lead', { method: 'zalo' }],
-      ['event', 'generate_lead', { method: 'call' }],
+      ['event', 'generate_lead', { method: 'zalo', send_to: 'G-TEST1234' }],
+      ['event', 'generate_lead', { method: 'call', send_to: 'G-TEST1234' }],
     ]);
+  });
+
+  it('sends only the Ads conversion when there is no GA4 id', () => {
+    ensureGtagStub(window);
+    trackContact('ZALO', { ...CONFIG, ga4Id: null });
+    expect(entries()).toEqual([['event', 'conversion', { send_to: 'AW-123456789/chatLabel' }]]);
   });
 
   it('does nothing when measurement is off or there is no stub', () => {

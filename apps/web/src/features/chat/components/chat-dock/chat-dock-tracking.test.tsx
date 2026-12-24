@@ -19,6 +19,7 @@ vi.mock('next-intl/server', async () => {
 });
 
 const CONFIG: ConversionConfig = {
+  ga4Id: 'G-TEST1234',
   adsId: 'AW-123456789',
   adsChatLabel: 'chatLabel',
   adsCallLabel: 'callLabel',
@@ -56,7 +57,7 @@ describe('contact clicks', () => {
     const { user } = await renderDock(CONFIG);
     await user.click(screen.getByRole('link', { name: 'WhatsApp' }));
     expect(events()).toEqual([
-      ['event', 'generate_lead', { method: 'whatsapp' }],
+      ['event', 'generate_lead', { method: 'whatsapp', send_to: 'G-TEST1234' }],
       ['event', 'conversion', { send_to: 'AW-123456789/chatLabel' }],
     ]);
   });
@@ -66,7 +67,7 @@ describe('contact clicks', () => {
     await user.click(screen.getByRole('button', { name: 'More ways to contact us' }));
     await user.click(screen.getByRole('link', { name: 'Call us' }));
     expect(events()).toEqual([
-      ['event', 'generate_lead', { method: 'call' }],
+      ['event', 'generate_lead', { method: 'call', send_to: 'G-TEST1234' }],
       ['event', 'conversion', { send_to: 'AW-123456789/callLabel' }],
     ]);
   });
@@ -81,14 +82,22 @@ describe('contact clicks', () => {
       <ContactTrackingProvider config={CONFIG}>{element}</ContactTrackingProvider>,
     );
     await user.click(screen.getByRole('link', { name: 'Call us' }));
-    expect(events()[0]).toEqual(['event', 'generate_lead', { method: 'call' }]);
+    expect(events()[0]).toEqual([
+      'event',
+      'generate_lead',
+      { method: 'call', send_to: 'G-TEST1234' },
+    ]);
   });
 
   it('counts the WeChat button too, which opens a sheet instead of a link', async () => {
     const { user } = await renderDock(CONFIG);
     await user.click(screen.getByRole('button', { name: 'More ways to contact us' }));
     await user.click(screen.getByRole('button', { name: 'WeChat' }));
-    expect(events()[0]).toEqual(['event', 'generate_lead', { method: 'wechat' }]);
+    expect(events()[0]).toEqual([
+      'event',
+      'generate_lead',
+      { method: 'wechat', send_to: 'G-TEST1234' },
+    ]);
     expect(screen.getByRole('dialog')).toBeInTheDocument();
   });
 
