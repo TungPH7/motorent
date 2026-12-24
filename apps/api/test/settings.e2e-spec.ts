@@ -1,5 +1,6 @@
 import type { NestExpressApplication } from '@nestjs/platform-express';
 import { CHAT_APPS, DEFAULT_SECOND_APP } from '@motorent/contracts/chat';
+import { DEFAULT_THEME_SETTINGS, type ThemeSettings } from '@motorent/contracts/themes';
 import { WEEKDAYS } from '@motorent/contracts/settings';
 import request from 'supertest';
 import { PrismaService } from '../src/database/prisma.service';
@@ -67,6 +68,7 @@ describe('Shop settings, locations and fee items (e2e)', () => {
       secondApps: DEFAULT_SECOND_APP,
       googleReviewUrl: '',
       googleRating: null,
+      themes: DEFAULT_THEME_SETTINGS,
     });
   });
 
@@ -79,6 +81,7 @@ describe('Shop settings, locations and fee items (e2e)', () => {
       secondApps: DEFAULT_SECOND_APP,
       googleReviewUrl: '',
       googleRating: null,
+      themes: DEFAULT_THEME_SETTINGS,
     };
     expect(res.body).toEqual(saved);
     expect((await owner.get('/api/v1/settings').expect(200)).body).toEqual(saved);
@@ -262,6 +265,39 @@ describe('Shop settings, locations and fee items (e2e)', () => {
       .expect(200);
     expect((await owner.get('/api/v1/settings').expect(200)).body).toMatchObject({
       googleRating: null,
+    });
+  });
+
+  it('saves the holiday themes with an audit row, and refuses a bad range or a non-owner', async () => {
+    const themes: ThemeSettings = {
+      ...DEFAULT_THEME_SETTINGS,
+      CHRISTMAS: { enabled: false, startOffset: -3, endOffset: 4 },
+      FIREWORKS: { enabled: true, startsOn: '2027-04-28', endsOn: '2027-05-02' },
+    };
+    const saved = await owner.put('/api/v1/settings/themes').set(csrf).send(themes).expect(200);
+    expect(saved.body).toMatchObject({ themes });
+    expect((await owner.get('/api/v1/settings').expect(200)).body).toMatchObject({ themes });
+    const audit = await prisma.auditLog.findFirst({ where: { action: 'SETTINGS_THEMES_UPDATED' } });
+    expect(audit).toMatchObject({
+      entityType: 'ShopSettings',
+      before: { themes: DEFAULT_THEME_SETTINGS },
+      after: { themes },
+    });
+
+    const backwards = { ...themes, TET: { enabled: true, startOffset: 3, endOffset: -3 } };
+    const refused = await owner.put('/api/v1/settings/themes').set(csrf).send(backwards);
+    expect(refused.status).toBe(400);
+    await staff.put('/api/v1/settings/themes').set(csrf).send(themes).expect(403);
+    expect(await prisma.auditLog.count({ where: { action: 'SETTINGS_THEMES_UPDATED' } })).toBe(1);
+  });
+
+  it('falls back to the default themes when the stored value is damaged', async () => {
+    await prisma.shopSettings.update({
+      where: { id: SHOP_SETTINGS_ID },
+      data: { siteThemes: { TET: 'nope' } },
+    });
+    expect((await owner.get('/api/v1/settings').expect(200)).body).toMatchObject({
+      themes: DEFAULT_THEME_SETTINGS,
     });
   });
 

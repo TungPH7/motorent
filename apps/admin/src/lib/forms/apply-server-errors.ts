@@ -5,12 +5,14 @@ import { ApiError } from '~/lib/http/api-error';
 /**
  * Puts the api's field errors under their fields: `errors.<message>` (a code such as
  * CONFLICT_USERNAME_TAKEN), else `validation.<message>` (a zod issue), else `validation.invalid`.
+ * `values` fill the placeholders of those messages (the api names a rule, not its numbers).
  * Returns true when at least one field got an error.
  */
 export function applyServerErrors<T extends FieldValues>(
   form: Pick<UseFormReturn<T>, 'setError'>,
   error: unknown,
   t: DynamicTranslate,
+  values: Record<string, string | number> = {},
 ): boolean {
   if (!(error instanceof ApiError)) return false;
   let applied = false;
@@ -21,7 +23,7 @@ export function applyServerErrors<T extends FieldValues>(
     );
     form.setError(fieldError.field as FieldPath<T>, {
       type: 'server',
-      message: t(key ?? 'validation.invalid'),
+      message: t(key ?? 'validation.invalid', values),
     });
     applied = true;
   }

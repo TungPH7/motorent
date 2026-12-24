@@ -2,10 +2,12 @@ import { Body, Controller, Get, Put } from '@nestjs/common';
 import { ApiCookieAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 import {
   updateChatSettingsRequestSchema,
+  updateThemeSettingsRequestSchema,
   updateShopSettingsRequestSchema,
   type ShopSettings,
   type UpdateChatSettingsRequest,
   type UpdateShopSettingsRequest,
+  type UpdateThemeSettingsRequest,
 } from '@motorent/contracts/settings';
 import { CurrentUser } from '../../common/decorators/current-user.decorator';
 import { ZodValidationPipe } from '../../common/pipes/zod-validation.pipe';
@@ -46,5 +48,15 @@ export class SettingsController {
     @Body(new ZodValidationPipe(updateChatSettingsRequestSchema)) body: UpdateChatSettingsRequest,
   ): Promise<ShopSettings> {
     return this.settings.updateChat(actor.userId, body);
+  }
+
+  @Put('themes')
+  @CheckPolicies((ability) => ability.can(Action.Update, 'ShopSettings'))
+  @ApiOperation({ summary: 'Replace the holiday theme settings.' })
+  updateThemes(
+    @CurrentUser() actor: AuthUser,
+    @Body(new ZodValidationPipe(updateThemeSettingsRequestSchema)) body: UpdateThemeSettingsRequest,
+  ): Promise<ShopSettings> {
+    return this.settings.updateThemes(actor.userId, body);
   }
 }

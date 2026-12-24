@@ -38,8 +38,14 @@
   --accent-text: #c0111f;
   --accent-line: #e11d2e;
   --accent-pressed: #c0111f;
-  /* A light wash of the accent behind accent text: a hold bar on the calendar. */
+  /* A light wash of the accent behind accent text (the update banner, the editor toolbar). */
   --accent-soft: #fde4e6;
+  /* Accent text on a --color-well fill (the calendar's today cell, an audit row): 4.5:1 there. */
+  --accent-text-well: #b6101d;
+  /* A hold on the calendar keeps the shop's red in every theme, so it never reads as a status colour. */
+  --hold-text: #c0111f;
+  --hold-soft: #fde4e6;
+  --hold-line: #e11d2e;
   --color-info: #1d5cb0;
   --color-info-fill: #8fbef7;
   --color-good: #1d6638;
@@ -180,7 +186,58 @@
   --motion-clip-enter: 4%;
   --motion-clip-out: -36px;
 
+  /*
+   * The holiday themes' accent text and its pale wash (mockup 05), light and dark. They are the one
+   * source of both the themed accent tokens below and the swatches in Cài đặt > Theme dịp lễ, which
+   * show both modes at once. The site's tokens.css carries the same values.
+   * Mid-autumn and Christmas in light mode are darker than the mockup's #b45309 and #15803d, which
+   * fall to 4.0:1 on this page's grey (WCAG 1.4.3); these reach 4.5:1 on it, the surface and the wash.
+   */
+  --theme-tet-accent-light: #8a5a00;
+  --theme-tet-accent-dark: #f5c542;
+  --theme-tet-tint-light: #fff3d1;
+  --theme-tet-tint-dark: #2b2410;
+  --theme-fireworks-accent-light: #4338ca;
+  --theme-fireworks-accent-dark: #a5b4fc;
+  --theme-fireworks-tint-light: #eef0ff;
+  --theme-fireworks-tint-dark: #191b33;
+  --theme-mid-autumn-accent-light: #a74d08;
+  --theme-mid-autumn-accent-dark: #fdba74;
+  --theme-mid-autumn-tint-light: #fff1e0;
+  --theme-mid-autumn-tint-dark: #2b1d10;
+  --theme-christmas-accent-light: #147739;
+  --theme-christmas-accent-dark: #4ade80;
+  --theme-christmas-tint-light: #e6f6ec;
+  --theme-christmas-tint-dark: #0f2617;
+
   color-scheme: light;
+}
+
+/* Holiday themes: the buttons' --accent stays red; only accent text and its wash follow the theme.
+   Light blocks come before the dark-mode block and the dark ones after it, so a theme in dark mode
+   wins over both. */
+html[data-theme='tet'] {
+  --accent-text: var(--theme-tet-accent-light);
+  --accent-soft: var(--theme-tet-tint-light);
+  --accent-text-well: #7e5200;
+}
+
+html[data-theme='fireworks'] {
+  --accent-text: var(--theme-fireworks-accent-light);
+  --accent-soft: var(--theme-fireworks-tint-light);
+  --accent-text-well: #4338ca;
+}
+
+html[data-theme='mid-autumn'] {
+  --accent-text: var(--theme-mid-autumn-accent-light);
+  --accent-soft: var(--theme-mid-autumn-tint-light);
+  --accent-text-well: #954507;
+}
+
+html[data-theme='christmas'] {
+  --accent-text: var(--theme-christmas-accent-light);
+  --accent-soft: var(--theme-christmas-tint-light);
+  --accent-text-well: #126a33;
 }
 
 html[data-mode='dark'] {
@@ -193,6 +250,10 @@ html[data-mode='dark'] {
   --accent-text: #ff5a6a;
   --accent-line: #ff5a6a;
   --accent-soft: #3d1419;
+  --accent-text-well: #ff5a6a;
+  --hold-text: #ff5a6a;
+  --hold-soft: #3d1419;
+  --hold-line: #ff5a6a;
   --color-info: #a9cdfc;
   --color-info-fill: #7aaef0;
   --color-good: #8fdca8;
@@ -235,4 +296,28 @@ html[data-mode='dark'] {
     0 8px 18px -8px #0009;
 
   color-scheme: dark;
+}
+
+html[data-theme='tet'][data-mode='dark'] {
+  --accent-text: var(--theme-tet-accent-dark);
+  --accent-soft: var(--theme-tet-tint-dark);
+  --accent-text-well: var(--theme-tet-accent-dark);
+}
+
+html[data-theme='fireworks'][data-mode='dark'] {
+  --accent-text: var(--theme-fireworks-accent-dark);
+  --accent-soft: var(--theme-fireworks-tint-dark);
+  --accent-text-well: var(--theme-fireworks-accent-dark);
+}
+
+html[data-theme='mid-autumn'][data-mode='dark'] {
+  --accent-text: var(--theme-mid-autumn-accent-dark);
+  --accent-soft: var(--theme-mid-autumn-tint-dark);
+  --accent-text-well: var(--theme-mid-autumn-accent-dark);
+}
+
+html[data-theme='christmas'][data-mode='dark'] {
+  --accent-text: var(--theme-christmas-accent-dark);
+  --accent-soft: var(--theme-christmas-tint-dark);
+  --accent-text-well: var(--theme-christmas-accent-dark);
 }

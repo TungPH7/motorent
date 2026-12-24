@@ -1,0 +1,258 @@
+/* The drawings behind the home page title on a holiday (mockup 05). The layer fills the hero, sits
+   under its text, never takes a click, and cuts off whatever leaves it, so the page never grows
+   sideways. Only transform and opacity move. */
+.decor {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+  container-type: size;
+}
+
+.sky {
+  background: radial-gradient(ellipse 90% 45% at 80% 0%, var(--decor-sky) 0%, transparent 70%);
+}
+
+.art {
+  position: absolute;
+  inset-block-start: 0;
+  /* The hero sets this where the photo stands beside the text; 0 elsewhere. */
+  inset-inline-end: var(--decor-art-inset-end, 0);
+}
+
+.mai {
+  inline-size: var(--size-decor-mai);
+}
+
+.fireworks {
+  inline-size: var(--size-decor-fireworks);
+}
+
+.moon {
+  inline-size: var(--size-decor-moon);
+}
+
+.branch {
+  fill: none;
+  stroke: var(--decor-mai-branch);
+  stroke-linecap: round;
+}
+
+.maiPetal {
+  fill: var(--decor-mai-petal);
+}
+
+.maiCore {
+  fill: var(--decor-mai-core);
+}
+
+.burst {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: burst var(--duration-decor-burst) ease-out infinite;
+}
+
+.burst:nth-child(2) {
+  animation-delay: var(--decor-burst-step);
+}
+
+.burst:nth-child(3) {
+  animation-delay: calc(var(--decor-burst-step) * 2);
+}
+
+.rays {
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+}
+
+.sparks {
+  fill: none;
+  stroke: currentColor;
+  /* A zero-length round-capped segment is a dot. */
+  stroke-linecap: round;
+}
+
+.red {
+  color: var(--decor-burst-red);
+}
+
+.gold {
+  color: var(--decor-burst-gold);
+}
+
+.indigo {
+  color: var(--decor-burst-indigo);
+}
+
+.moonDisc {
+  fill: var(--decor-moon);
+  filter: var(--decor-moon-glow);
+}
+
+.moonCrater {
+  fill: var(--decor-moon-crater);
+  opacity: var(--decor-moon-crater-opacity);
+}
+
+.swing {
+  transform-box: fill-box;
+  transform-origin: top center;
+  animation: swing var(--duration-decor-swing) ease-in-out infinite alternate;
+}
+
+.lanternString {
+  stroke: var(--decor-lantern-string);
+}
+
+.lanternStar {
+  fill: var(--decor-lantern);
+  stroke: var(--decor-lantern-trim);
+}
+
+.lanternTrim {
+  stroke: var(--decor-lantern-trim);
+}
+
+.lanternTassel {
+  fill: var(--decor-lantern-trim);
+}
+
+/* Falling petals and snow: the whole hero is their sky. */
+.fall {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+}
+
+.particle {
+  transform-box: fill-box;
+  transform-origin: center;
+  opacity: 0;
+  animation: fall var(--duration-decor-fall) linear infinite;
+}
+
+.particle:nth-child(3n + 1) {
+  animation-duration: var(--duration-decor-fall);
+}
+
+.particle:nth-child(3n + 2) {
+  animation-duration: calc(var(--duration-decor-fall) * 0.75);
+}
+
+.particle:nth-child(3n) {
+  animation-duration: calc(var(--duration-decor-fall) * 1.25);
+}
+
+.particle:nth-child(3n + 1) {
+  --decor-piece-opacity: var(--decor-piece-opacity-high);
+}
+
+.particle:nth-child(3n + 2) {
+  --decor-piece-opacity: var(--decor-piece-opacity-mid);
+}
+
+.particle:nth-child(3n) {
+  --decor-piece-opacity: var(--decor-piece-opacity-low);
+}
+
+.particle:nth-child(4n + 1) {
+  animation-delay: calc(var(--duration-decor-fall) * -0.1);
+}
+
+.particle:nth-child(4n + 2) {
+  animation-delay: calc(var(--duration-decor-fall) * -0.35);
+}
+
+.particle:nth-child(4n + 3) {
+  animation-delay: calc(var(--duration-decor-fall) * -0.6);
+}
+
+.particle:nth-child(4n) {
+  animation-delay: calc(var(--duration-decor-fall) * -0.85);
+}
+
+.petal {
+  fill: var(--decor-mai-petal);
+  rx: var(--size-decor-petal-x);
+  ry: var(--size-decor-petal-y);
+}
+
+.flake {
+  fill: var(--decor-snow);
+  r: var(--size-decor-flake);
+}
+
+@keyframes fall {
+  from {
+    opacity: 0;
+    transform: translate(0, 0) rotate(0deg);
+  }
+
+  10% {
+    opacity: var(--decor-piece-opacity);
+  }
+
+  90% {
+    opacity: var(--decor-piece-opacity);
+  }
+
+  to {
+    opacity: 0;
+    transform: translate(var(--decor-fall-drift), calc(100cqh + var(--decor-fall-exit)))
+      rotate(var(--decor-fall-turn));
+  }
+}
+
+@keyframes burst {
+  0% {
+    opacity: 0;
+    transform: scale(0.2);
+  }
+
+  15% {
+    opacity: 1;
+  }
+
+  70% {
+    opacity: 0.9;
+    transform: scale(1);
+  }
+
+  100% {
+    opacity: 0;
+    transform: scale(1.08);
+  }
+}
+
+@keyframes swing {
+  from {
+    transform: rotate(calc(var(--decor-swing-angle) * -1));
+  }
+
+  to {
+    transform: rotate(var(--decor-swing-angle));
+  }
+}
+
+/* Without container query units the pieces would not reach their end point and blink at the top. */
+@supports not (height: 1cqh) {
+  .fall {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .particle,
+  .burst,
+  .swing {
+    animation: none;
+  }
+
+  /* A frozen row of pieces at the top would look like dirt, so they go; the drawings stay. */
+  .fall {
+    display: none;
+  }
+}

@@ -5,9 +5,11 @@ import type {
   PublicBikeModelList,
   PublicSite,
 } from '@motorent/contracts/public-site';
+import { DEFAULT_THEME_SETTINGS } from '@motorent/contracts/themes';
 import { shopDateOf } from '@motorent/contracts/shop-time';
 import { randomUUID } from 'node:crypto';
 import request from 'supertest';
+import { Clock } from '../src/common/clock/clock';
 import { PrismaService } from '../src/database/prisma.service';
 import { createTestApp, csrf, loginAgent } from './support/http';
 import { s3Env } from './support/s3mock';
@@ -35,6 +37,10 @@ const MODEL = {
   hourVnd: 25_000,
   depositVnd: 2_000_000,
 } as const;
+
+/** Real time until a test pins it. */
+let pinned: Date | null = null;
+const clock = { now: () => pinned ?? new Date() };
 
 describe('Public site (e2e)', () => {
   let app: NestExpressApplication;
@@ -74,7 +80,7 @@ describe('Public site (e2e)', () => {
 
   beforeAll(async () => {
     Object.assign(process.env, s3Env(S3_BASE));
-    app = await createTestApp();
+    app = await createTestApp(undefined, [{ provide: Clock, useValue: clock }]);
     prisma = app.get(PrismaService);
     const owner = await seedUser(prisma, {
       username: 'chu',
@@ -254,6 +260,34 @@ describe('Public site (e2e)', () => {
     expect(body.googleRating).toEqual({ stars: 4.8, reviewCount: 120 });
     expect(body.googleReviewUrl).toBe('https://g.page/r/fake/review');
     expect(body.mapPoint).toBeNull();
+  });
+
+  describe("today's theme", () => {
+    const activeTheme = async (at: string) => {
+      pinned = new Date(at);
+      const body = (await site().get('/api/v1/public/site').expect(200)).body as PublicSite;
+      // Back to real time at once: the owner's session is checked against the clock too.
+      pinned = null;
+      return body.activeTheme;
+    };
+
+    it('is the one whose days hold the shop date, and null when it is switched off', async () => {
+      expect(await activeTheme('2026-12-24T10:00:00+07:00')).toBe('CHRISTMAS');
+      expect(await activeTheme('2026-06-15T10:00:00+07:00')).toBeNull();
+      const owner = await loginAgent(app, 'chu', 'owner-password-1');
+      const off = {
+        ...DEFAULT_THEME_SETTINGS,
+        CHRISTMAS: { ...DEFAULT_THEME_SETTINGS.CHRISTMAS, enabled: false },
+      };
+      await owner.put('/api/v1/settings/themes').set(csrf).send(off).expect(200);
+      expect(await activeTheme('2026-12-24T10:00:00+07:00')).toBeNull();
+      await owner.put('/api/v1/settings/themes').set(csrf).send(DEFAULT_THEME_SETTINGS).expect(200);
+    });
+
+    it('changes at midnight of the shop, not of UTC', async () => {
+      expect(await activeTheme('2027-01-01T16:59:00Z')).toBe('CHRISTMAS');
+      expect(await activeTheme('2027-01-01T17:00:00Z')).toBeNull();
+    });
   });
 
   it('sends a short public cache header', async () => {

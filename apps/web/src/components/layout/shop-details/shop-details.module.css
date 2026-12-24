@@ -23,7 +23,7 @@
 .mapLink {
   display: block;
   inline-size: fit-content;
-  color: var(--color-brand-text);
+  color: var(--color-accent);
   font-size: var(--text-sm);
   text-underline-offset: var(--space-2);
 }

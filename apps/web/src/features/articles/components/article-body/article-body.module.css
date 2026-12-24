@@ -41,7 +41,7 @@
 }
 
 .body a {
-  color: var(--color-brand-text);
+  color: var(--color-accent);
   text-underline-offset: var(--space-2);
 }
 

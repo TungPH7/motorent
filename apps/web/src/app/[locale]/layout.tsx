@@ -1,5 +1,6 @@
 import { SITE_PAGES } from '@motorent/contracts/articles';
 import { shopDateOf } from '@motorent/contracts/shop-time';
+import { THEME_ATTRIBUTE_NAME, themeAttributeValue } from '@motorent/contracts/themes';
 import type { Metadata, Viewport } from 'next';
 import { NextIntlClientProvider } from 'next-intl';
 import { getMessages, setRequestLocale } from 'next-intl/server';
@@ -77,12 +78,17 @@ export default async function LocaleLayout({
   });
   // The shop's year (Da Nang), for the footer's copyright line.
   const year = Number(shopDateOf(new Date()).slice(0, 4));
+  // The holiday theme running today, if any: the tokens follow it (styles/tokens.css).
+  const themeAttribute = site.activeTheme
+    ? { [THEME_ATTRIBUTE_NAME]: themeAttributeValue(site.activeTheme) }
+    : {};
   return (
     // The theme script sets data-mode and color-scheme before React hydrates.
     <html
       lang={localeSettings[locale].languageTag}
       className={`${brandLatin.variable} ${brandVietnamese.variable}`}
       suppressHydrationWarning
+      {...themeAttribute}
     >
       <body>
         <ThemeFirstFrame />

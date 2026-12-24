@@ -1,6 +1,7 @@
 // @vitest-environment node
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
+import { THEME_KEYS } from '@motorent/contracts/themes';
 import { createTranslator } from 'next-intl';
 import { describe, expect, it } from 'vitest';
 import { defaultLocale, locales } from '~/config/i18n';
@@ -68,6 +69,10 @@ describe.each(locales)('messages/%s.json', (locale) => {
 
   it('has exactly the keys of en.json', () => {
     expect([...strings.keys()].sort()).toEqual([...english.keys()].sort());
+  });
+
+  it('has a greeting for every holiday theme', () => {
+    for (const key of THEME_KEYS) expect(strings.get(`themes.greeting.${key}`), key).toBeTruthy();
   });
 
   it('has no empty text, and keeps it in Unicode NFC', () => {

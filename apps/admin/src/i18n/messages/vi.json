@@ -504,6 +504,10 @@
     "refundTooHigh": "Hoàn nhiều hơn số tiền thuê đã thu.",
     "periodShape": "Kỳ không đúng dạng.",
     "rangeBackwards": "Ngày kết thúc phải từ ngày bắt đầu trở đi.",
+    "themeRangeTooLong": "Pháo hoa kéo dài tối đa {max} ngày.",
+    "themeOffsetOutOfRange": "Chọn ngày trong vòng {days} ngày quanh ngày lễ ({anchor}).",
+    "themeYearOutOfRange": "Chọn ngày trong các năm {min} đến {max}.",
+    "themeDatesIncomplete": "Nhập cả ngày bắt đầu và ngày kết thúc, hoặc để trống cả hai.",
     "rangeTooLong": "Mỗi lần xuất tối đa 366 ngày.",
     "bookPrefixLetters": "Chữ đầu chỉ gồm chữ cái.",
     "bookBackwards": "Số cuối phải từ số đầu trở đi.",
@@ -564,7 +568,39 @@
     "feesHint": "Các khoản thu thêm, như mất mũ hay mất chìa khóa.",
     "locationsHint": "Nơi để xe và nơi tính quãng đường giao xe.",
     "booksHint": "Các cuốn hợp đồng in sẵn số; A2 báo số bị bỏ qua.",
-    "chatHint": "Các nút WhatsApp, Zalo, KakaoTalk… trên web và link đánh giá Google."
+    "chatHint": "Các nút WhatsApp, Zalo, KakaoTalk… trên web và link đánh giá Google.",
+    "themesHint": "Màu của web và của phần mềm này đổi theo Tết, Trung thu, Giáng sinh và Pháo hoa."
+  },
+  "themes": {
+    "title": "Theme dịp lễ",
+    "subtitle": "Web và phần mềm này đổi màu nhấn trong các dịp lễ. Tết, Trung thu và Giáng sinh tự lặp lại mỗi năm. Dòng \"Lần tới\" và cảnh báo trùng ngày cập nhật sau khi lưu.",
+    "names": {
+      "TET": "Tết Nguyên Đán",
+      "FIREWORKS": "Lễ hội Pháo hoa Quốc tế Đà Nẵng",
+      "MID_AUTUMN": "Trung thu",
+      "CHRISTMAS": "Giáng sinh và Năm mới"
+    },
+    "enable": "Bật",
+    "from": "Từ",
+    "to": "Đến",
+    "swatchLight": "Màu nhấn, nền sáng",
+    "swatchDark": "Màu nhấn, nền tối",
+    "status": {
+      "active": "Đang bật",
+      "off": "Đang tắt",
+      "next": "Lần tới: {from} – {to}",
+      "noDates": "Chưa có ngày",
+      "past": "Đã qua: {from} – {to}"
+    },
+    "anchor": {
+      "TET": "Mùng 1 Tết năm {year}: {date}",
+      "MID_AUTUMN": "Rằm tháng Tám năm {year}: {date}"
+    },
+    "reset": "Đặt lại theo mặc định",
+    "resetLunar": "Điền theo âm lịch",
+    "fireworksNote": "Lễ hội thường từ cuối tháng 5 tới giữa tháng 7; nhập ngày mỗi năm.",
+    "overlap": "{first} và {second} trùng ngày; {first} được ưu tiên.",
+    "saved": "Đã lưu theme dịp lễ."
   },
   "chat": {
     "title": "Kênh chat và đánh giá",
@@ -1386,6 +1422,7 @@
       "FEE_ITEM_CREATED": "Thêm khoản phí",
       "FEE_ITEM_UPDATED": "Sửa khoản phí",
       "SETTINGS_UPDATED": "Sửa cài đặt tiệm",
+      "SETTINGS_THEMES_UPDATED": "Sửa theme dịp lễ",
       "CUSTOMER_CREATED": "Thêm khách",
       "CUSTOMER_UPDATED": "Sửa khách",
       "DRIVER_CREATED": "Thêm người lái",
@@ -1600,7 +1637,17 @@
       "from": "Từ",
       "until": "Đến",
       "unlicensedAcknowledged": "Đã ghi nhận người lái chưa có bằng",
-      "acknowledgeConflicts": "Đã ghi nhận trùng lịch"
+      "acknowledgeConflicts": "Đã ghi nhận trùng lịch",
+      "themes": "Theme dịp lễ",
+      "TET": "Tết Nguyên Đán",
+      "FIREWORKS": "Lễ hội Pháo hoa Quốc tế Đà Nẵng",
+      "MID_AUTUMN": "Trung thu",
+      "CHRISTMAS": "Giáng sinh và Năm mới",
+      "enabled": "Bật",
+      "startOffset": "Từ (độ lệch)",
+      "endOffset": "Đến (độ lệch)",
+      "startsOn": "Ngày bắt đầu",
+      "endsOn": "Ngày kết thúc"
     },
     "yes": "Có",
     "no": "Không"

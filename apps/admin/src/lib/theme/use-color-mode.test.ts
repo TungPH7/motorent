@@ -1,6 +1,6 @@
 import { act, renderHook } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
-import { COLOR_MODE_STORAGE_KEY } from '~/config/app-config';
+import { ACTIVE_THEME_STORAGE_KEY, COLOR_MODE_STORAGE_KEY } from '~/config/app-config';
 import themeInitScript from '../../../public/theme-init.js?raw';
 import { useColorMode } from './use-color-mode';
 
@@ -17,5 +17,9 @@ describe('useColorMode', () => {
 
   it('uses the storage key that public/theme-init.js reads before paint', () => {
     expect(themeInitScript).toContain(`'${COLOR_MODE_STORAGE_KEY}'`);
+  });
+
+  it('reads the key under which <ActiveTheme /> remembers the holiday theme', () => {
+    expect(themeInitScript).toContain(`'${ACTIVE_THEME_STORAGE_KEY}'`);
   });
 });

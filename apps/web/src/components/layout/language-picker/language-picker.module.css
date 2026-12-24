@@ -68,6 +68,6 @@
 }
 
 .option[aria-current='true'] {
-  color: var(--color-brand-text);
+  color: var(--color-accent);
   font-weight: var(--weight-bold);
 }

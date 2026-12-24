@@ -1,6 +1,7 @@
 import { PUBLISH_PROBLEM_CODES, SITE_PAGES } from '@motorent/contracts/articles';
 import { AUDIT_ACTIONS, AUDIT_ENTITY_TYPES } from '@motorent/contracts/audit';
 import { ERROR_CODES } from '@motorent/contracts/errors';
+import { THEME_KEYS } from '@motorent/contracts/themes';
 import { PHOTO_KINDS, PHOTO_OWNER_TYPES } from '@motorent/contracts/photos';
 import { ROLES } from '@motorent/contracts/roles';
 import { describe, expect, it } from 'vitest';
@@ -37,6 +38,20 @@ describe('vi.json covers what the contracts name', () => {
   it('labels every audit action and entity type', () => {
     expect(keysOf(vi.audit.actions)).toEqual(expect.arrayContaining([...AUDIT_ACTIONS]));
     expect(keysOf(vi.audit.entities)).toEqual(expect.arrayContaining([...AUDIT_ENTITY_TYPES]));
+  });
+
+  it('labels the fields of the theme settings in the audit log', () => {
+    expect(keysOf(vi.audit.fields)).toEqual(
+      expect.arrayContaining([
+        'themes',
+        ...THEME_KEYS,
+        'enabled',
+        'startOffset',
+        'endOffset',
+        'startsOn',
+        'endsOn',
+      ]),
+    );
   });
 
   it('names every photo kind and owner', () => {

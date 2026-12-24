@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, Logger } from '@nestjs/common';
 import {
   CHAT_APPS,
   chatAppSchema,
@@ -10,8 +10,15 @@ import {
   type ShopSettings,
   type UpdateChatSettingsRequest,
   type UpdateShopSettingsRequest,
+  type UpdateThemeSettingsRequest,
 } from '@motorent/contracts/settings';
+import {
+  DEFAULT_THEME_SETTINGS,
+  themeSettingsSchema,
+  type ThemeSettings,
+} from '@motorent/contracts/themes';
 import { z } from 'zod';
+import type { AuditAction } from '@motorent/contracts/audit';
 import { isUniqueViolation } from '../../common/errors/http-errors';
 import { PrismaService } from '../../database/prisma.service';
 import { Prisma, type ShopSettings as ShopSettingsRow } from '../../generated/prisma/client';
@@ -46,6 +53,38 @@ function toGoogleRating(row: ShopSettingsRow): ShopSettings['googleRating'] {
     : { stars: row.googleRatingTenths / RATING_TENTHS, reviewCount: row.googleReviewCount };
 }
 
+/** Damaged themes already reported (by key and field path), so a bad value is logged once, not on every read. */
+const warnedThemeIssues = new Set<string>();
+
+/**
+ * The stored themes, each read on its own: a missing or damaged one reads as its own default, so one
+ * bad key never switches back on a theme the owner turned off.
+ */
+export function toThemes(stored: Prisma.JsonValue): ThemeSettings {
+  if (stored === null || typeof stored !== 'object' || Array.isArray(stored)) {
+    return DEFAULT_THEME_SETTINGS;
+  }
+  const read = <K extends keyof ThemeSettings>(key: K): ThemeSettings[K] => {
+    const parsed = themeSettingsSchema.shape[key].safeParse(stored[key]);
+    if (parsed.success) return parsed.data as ThemeSettings[K];
+    for (const issue of parsed.error.issues) {
+      const path = [key, ...issue.path].join('.');
+      if (warnedThemeIssues.has(path)) continue;
+      warnedThemeIssues.add(path);
+      new Logger('SettingsService').warn(
+        `Stored theme setting ${path} is invalid; using its default.`,
+      );
+    }
+    return DEFAULT_THEME_SETTINGS[key];
+  };
+  return {
+    TET: read('TET'),
+    FIREWORKS: read('FIREWORKS'),
+    MID_AUTUMN: read('MID_AUTUMN'),
+    CHRISTMAS: read('CHRISTMAS'),
+  };
+}
+
 export function toShopSettings(row: ShopSettingsRow): ShopSettings {
   return {
     shopName: row.shopName,
@@ -64,6 +103,7 @@ export function toShopSettings(row: ShopSettingsRow): ShopSettings {
     secondApps: resolveSecondApps(row.secondApps),
     googleReviewUrl: row.googleReviewUrl,
     googleRating: toGoogleRating(row),
+    themes: toThemes(row.siteThemes),
   };
 }
 
@@ -126,14 +166,23 @@ export class SettingsService {
     });
   }
 
-  private save(actorId: string, data: Prisma.ShopSettingsUpdateInput): Promise<ShopSettings> {
+  /** The holiday themes (ADM-SET06). */
+  updateThemes(actorId: string, input: UpdateThemeSettingsRequest): Promise<ShopSettings> {
+    return this.save(actorId, { siteThemes: input }, 'SETTINGS_THEMES_UPDATED');
+  }
+
+  private save(
+    actorId: string,
+    data: Prisma.ShopSettingsUpdateInput,
+    action: AuditAction = 'SETTINGS_UPDATED',
+  ): Promise<ShopSettings> {
     return this.prisma.$transaction(async (tx) => {
       const before = toShopSettings(await ensureRow(tx));
       const row = await tx.shopSettings.update({ where: { id: SHOP_SETTINGS_ID }, data });
       const after = toShopSettings(row);
       await this.audit.record(tx, {
         actorId,
-        action: 'SETTINGS_UPDATED',
+        action,
         entityType: 'ShopSettings',
         entityId: String(SHOP_SETTINGS_ID),
         before,

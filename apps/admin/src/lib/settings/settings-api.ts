@@ -4,6 +4,7 @@ import {
   type ChatSettingsInput,
   type ShopSettings,
   type UpdateShopSettingsRequest,
+  type UpdateThemeSettingsRequest,
 } from '@motorent/contracts/settings';
 import {
   contractBookListSchema,
@@ -33,6 +34,9 @@ export const settingsApi = {
   /** The chat apps and the Google review link (owner), saved apart from the rest. */
   updateChat: (body: ChatSettingsInput): Promise<ShopSettings> =>
     apiFetch('/settings/chat', { method: 'PUT', body, schema: shopSettingsSchema }),
+  /** The holiday themes (owner): which are on and when they run, saved apart from the rest. */
+  updateThemes: (body: UpdateThemeSettingsRequest): Promise<ShopSettings> =>
+    apiFetch('/settings/themes', { method: 'PUT', body, schema: shopSettingsSchema }),
   /** The fee table: the owner keeps it, staff charge from it at a return. */
   feeItems: (): Promise<FeeItemListResponse> =>
     apiFetch('/fee-items', { schema: feeItemListResponseSchema }),

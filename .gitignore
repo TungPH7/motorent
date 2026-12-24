@@ -63,3 +63,6 @@ misc/inspiration-designs/
 
 # Claude Code local settings
 .claude/settings.local.json
+
+# Output of the Playwright MCP browser tool.
+.playwright-mcp/

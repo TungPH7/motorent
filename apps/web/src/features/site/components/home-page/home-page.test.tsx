@@ -81,4 +81,56 @@ describe('HomePage', () => {
     );
     expect(screen.queryByRole('heading', { name: 'Rated on Google' })).not.toBeInTheDocument();
   });
+
+  describe('the holiday decoration', () => {
+    it('sits in the hero behind the text on a theme day', () => {
+      const { container } = renderWithIntl(
+        <HomePage
+          site={siteFixture({ activeTheme: 'CHRISTMAS' })}
+          models={[]}
+          locale="en"
+          now={NOW}
+        />,
+      );
+      const layer = container.querySelector('[aria-hidden="true"] svg')?.parentElement;
+      expect(layer).toBeInTheDocument();
+      const hero = layer?.parentElement;
+      const title = screen.getByRole('heading', { level: 1 });
+      expect(hero?.tagName).toBe('SECTION');
+      expect(hero).toContainElement(title);
+      // The layer comes first in the hero; the text block is positioned above it (styles.copy).
+      const order = layer?.compareDocumentPosition(title) ?? 0;
+      expect(order & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    });
+
+    it('is not there without a theme', () => {
+      const { container } = renderWithIntl(
+        <HomePage site={siteFixture({ activeTheme: null })} models={[]} locale="en" now={NOW} />,
+      );
+      expect(container.querySelector('[aria-hidden="true"] svg')).toBeNull();
+    });
+  });
+
+  describe('the holiday greeting', () => {
+    it('sits above the title, in the language of the page', () => {
+      renderWithIntl(
+        <HomePage site={siteFixture({ activeTheme: 'TET' })} models={[]} locale="ko" now={NOW} />,
+        { locale: 'ko' },
+      );
+      const greeting = screen.getByText('새해 복 많이 받으세요!');
+      const title = screen.getByRole('heading', { level: 1 });
+      expect(greeting.tagName).toBe('P');
+      expect(
+        greeting.compareDocumentPosition(title) & Node.DOCUMENT_POSITION_FOLLOWING,
+      ).toBeTruthy();
+    });
+
+    it('is not there without a theme, and leaves no empty wrapper behind', () => {
+      renderWithIntl(
+        <HomePage site={siteFixture({ activeTheme: null })} models={[]} locale="en" now={NOW} />,
+      );
+      expect(screen.queryByText('Happy Lunar New Year!')).not.toBeInTheDocument();
+      expect(screen.getByRole('heading', { level: 1 }).previousElementSibling).toBeNull();
+    });
+  });
 });
