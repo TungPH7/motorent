@@ -1,6 +1,8 @@
 import type * as ServerEnv from '~/config/env/server-env';
 import type * as SiteData from '~/lib/api/site-data';
 import { getSite } from '~/lib/api/site-data';
+import { SiteFooter } from '~/components/layout/site-footer/site-footer';
+import { ContactTrackingProvider } from '~/lib/measurement/contact-tracking-provider';
 import { Measurement } from '~/features/measurement/components/measurement';
 import { siteFixture } from '~/testing/msw/public-api';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -62,6 +64,13 @@ function findElement(node: ReactNode, type: unknown): ReactElement<Record<string
   return findElement(node.props['children'] as ReactNode, type);
 }
 
+/** Nothing counts: no provider settings, and the footer offers no cookie settings. */
+async function expectMeasurementOff() {
+  const html = await htmlElement();
+  expect(findElement(html, ContactTrackingProvider)?.props['config']).toBeNull();
+  expect(findElement(html, SiteFooter)?.props['showCookieSettings']).toBe(false);
+}
+
 describe('LocaleLayout', () => {
   beforeEach(() => {
     vi.mocked(getSite).mockReset();
@@ -89,12 +98,16 @@ describe('LocaleLayout', () => {
       vi.mocked(getSite).mockResolvedValue(siteFixture({ measurement: MEASUREMENT }));
       const found = findElement(await htmlElement(), Measurement);
       expect(found?.props).toEqual({ ids: MEASUREMENT, privacyHref: '/en/privacy' });
+      const html = await htmlElement();
+      expect(findElement(html, ContactTrackingProvider)?.props['config']).toEqual(MEASUREMENT);
+      expect(findElement(html, SiteFooter)?.props['showCookieSettings']).toBe(true);
     });
 
     it('renders nothing while the site is not indexed (a temporary address)', async () => {
       env.indexing = false;
       vi.mocked(getSite).mockResolvedValue(siteFixture({ measurement: MEASUREMENT }));
       expect(findElement(await htmlElement(), Measurement)).toBeNull();
+      await expectMeasurementOff();
     });
 
     it('renders nothing in draft mode (previews are not counted)', async () => {
@@ -103,11 +116,13 @@ describe('LocaleLayout', () => {
       >);
       vi.mocked(getSite).mockResolvedValue(siteFixture({ measurement: MEASUREMENT }));
       expect(findElement(await htmlElement(), Measurement)).toBeNull();
+      await expectMeasurementOff();
     });
 
     it('renders nothing when the shop set no id', async () => {
       vi.mocked(getSite).mockResolvedValue(siteFixture({ measurement: null }));
       expect(findElement(await htmlElement(), Measurement)).toBeNull();
+      await expectMeasurementOff();
     });
   });
 

@@ -21,6 +21,8 @@ beforeEach(() => {
 });
 
 afterEach(() => {
+  vi.useRealTimers();
+  window.history.replaceState(null, '', '/');
   delete gtagHost(window).dataLayer;
   delete gtagHost(window).gtag;
   document.head.innerHTML = '';
@@ -34,12 +36,14 @@ describe('Measurement', () => {
       ['consent', 'default', '[object Object]'],
       ['js', expect.any(String)],
       ['config', 'G-TEST1234', '[object Object]'],
-      ['config', 'AW-123456789'],
+      ['config', 'AW-123456789', '[object Object]'],
     ]);
     const [first, second] = dataLayer();
     expect(first?.[2]).toMatchObject({ ad_storage: 'denied', wait_for_update: 500 });
     expect(second?.[2]).toMatchObject({ ad_storage: 'granted' });
-    expect(dataLayer()[3]?.[2]).toEqual({ send_page_view: true });
+    const landing = window.location.href;
+    expect(dataLayer()[3]?.[2]).toEqual({ send_page_view: true, page_location: landing });
+    expect(dataLayer()[4]?.[2]).toEqual({ page_location: landing });
   });
 
   it('applies a stored choice right after the defaults, before js', () => {
@@ -64,13 +68,12 @@ describe('Measurement', () => {
     vi.useFakeTimers();
     renderWithIntl(<Measurement ids={{ ...IDS, ga4Id: null }} privacyHref="/en/privacy" />);
     expect(dataLayer().filter((entry) => entry[0] === 'config')).toEqual([
-      ['config', 'AW-123456789'],
+      ['config', 'AW-123456789', { page_location: window.location.href }],
     ]);
     act(() => {
       window.dispatchEvent(new Event('pointerdown'));
     });
     expect(scripts()[0]?.getAttribute('src')).toContain('id=AW-123456789');
-    vi.useRealTimers();
   });
 
   it('draws nothing and sets nothing up without ids', () => {
@@ -79,12 +82,54 @@ describe('Measurement', () => {
     expect(gtagHost(window).dataLayer).toBeUndefined();
   });
 
+  it('keeps the landing address in the config when the page moved on before gtag.js ran', () => {
+    window.history.replaceState(null, '', '/en/bikes?utm_source=g');
+    const landing = window.location.href;
+    renderWithIntl(<Measurement ids={IDS} privacyHref="/en/privacy" />);
+    window.history.pushState(null, '', '/en/prices');
+    expect(dataLayer().filter((entry) => entry[0] === 'config')).toEqual([
+      ['config', 'G-TEST1234', { send_page_view: true, page_location: landing }],
+      ['config', 'AW-123456789', { page_location: landing }],
+    ]);
+  });
+
+  it('loads gtag.js at once for a landing with an ad click id', () => {
+    vi.useFakeTimers();
+    window.history.replaceState(null, '', '/en?gclid=abc');
+    renderWithIntl(<Measurement ids={IDS} privacyHref="/en/privacy" />);
+    expect(scripts()).toHaveLength(1);
+  });
+
+  it('waits for an interaction or the idle time on any other landing', () => {
+    vi.useFakeTimers();
+    window.history.replaceState(null, '', '/en?utm_source=g');
+    renderWithIntl(<Measurement ids={IDS} privacyHref="/en/privacy" />);
+    expect(scripts()).toHaveLength(0);
+  });
+
+  it('does not queue the setup twice when it mounts again', () => {
+    const first = renderWithIntl(<Measurement ids={IDS} privacyHref="/en/privacy" />);
+    const count = dataLayer().length;
+    first.unmount();
+    renderWithIntl(<Measurement ids={IDS} privacyHref="/en/privacy" />);
+    expect(dataLayer()).toHaveLength(count);
+  });
+
   it('shows the banner for a European time zone only after the setup', async () => {
     vi.spyOn(Intl.DateTimeFormat.prototype, 'resolvedOptions').mockReturnValue({
       timeZone: 'Europe/Paris',
     } as Intl.ResolvedDateTimeFormatOptions);
     const { user } = renderWithIntl(<Measurement ids={IDS} privacyHref="/en/privacy" />);
-    await user.click(await screen.findByRole('button', { name: 'Decline' }));
+    const decline = await screen.findByRole('button', { name: 'Decline' });
+    // The banner is there only once the tag is set up: its click lands after the last config.
+    expect(dataLayer().map((entry) => entry[0])).toEqual([
+      'consent',
+      'consent',
+      'js',
+      'config',
+      'config',
+    ]);
+    await user.click(decline);
     const last = dataLayer().at(-1);
     expect(last?.[0]).toBe('consent');
     expect(last?.[1]).toBe('update');

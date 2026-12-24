@@ -2,15 +2,33 @@ import { OSM_TILE_ORIGIN } from './map';
 import { YOUTUBE_EMBED_ORIGIN } from '../lib/articles/youtube';
 
 /** Google's tag, analytics and Ads origins (GA4 and Google Ads: Content Security Policy guides). */
-const GOOGLE_TAG_SCRIPT_ORIGINS = ['https://*.googletagmanager.com'];
-const GOOGLE_TAG_DATA_ORIGINS = [
-  'https://*.google-analytics.com',
-  'https://*.analytics.google.com',
-  'https://*.googletagmanager.com',
-  'https://*.g.doubleclick.net',
-  'https://*.google.com',
-];
-const GOOGLE_TAG_FRAME_ORIGINS = ['https://td.doubleclick.net'];
+const GOOGLE_TAG_ORIGINS = {
+  script: [
+    'https://*.googletagmanager.com',
+    'https://www.googleadservices.com',
+    'https://www.google.com',
+  ],
+  img: [
+    'https://*.google-analytics.com',
+    'https://*.analytics.google.com',
+    'https://*.googletagmanager.com',
+    'https://*.g.doubleclick.net',
+    'https://*.google.com',
+    'https://www.googleadservices.com',
+    'https://pagead2.googlesyndication.com',
+  ],
+  connect: [
+    'https://*.google-analytics.com',
+    'https://*.analytics.google.com',
+    'https://*.googletagmanager.com',
+    'https://*.g.doubleclick.net',
+    'https://*.google.com',
+    'https://www.googleadservices.com',
+    'https://pagead2.googlesyndication.com',
+    'https://ad.doubleclick.net',
+  ],
+  frame: ['https://td.doubleclick.net', 'https://www.googletagmanager.com'],
+} as const;
 
 export interface SecurityHeaderOptions {
   /** The site is served over https (SITE_URL): the browser may upgrade and pin it. */
@@ -32,16 +50,16 @@ const HSTS_MAX_AGE_SECONDS = 63_072_000;
 function contentSecurityPolicy({ https, dev }: SecurityHeaderOptions): string {
   return [
     `default-src 'self'`,
-    `script-src 'self' 'unsafe-inline'${dev ? ` 'unsafe-eval'` : ''} ${GOOGLE_TAG_SCRIPT_ORIGINS.join(' ')}`,
+    `script-src 'self' 'unsafe-inline'${dev ? ` 'unsafe-eval'` : ''} ${GOOGLE_TAG_ORIGINS.script.join(' ')}`,
     `style-src 'self' 'unsafe-inline'`,
     // Photos come through the site itself: /photos and Next's image optimiser. Map tiles come from
     // OpenStreetMap; Google's tag sends its pixels. The list is only what may be loaded: it is there
     // whether or not the shop has set measurement ids.
-    `img-src 'self' data: ${OSM_TILE_ORIGIN} ${GOOGLE_TAG_DATA_ORIGINS.join(' ')}`,
+    `img-src 'self' data: ${OSM_TILE_ORIGIN} ${GOOGLE_TAG_ORIGINS.img.join(' ')}`,
     `font-src 'self'`,
-    `connect-src 'self'${dev ? ' ws: wss:' : ''} ${GOOGLE_TAG_DATA_ORIGINS.join(' ')}`,
+    `connect-src 'self'${dev ? ' ws: wss:' : ''} ${GOOGLE_TAG_ORIGINS.connect.join(' ')}`,
     // Videos play in YouTube's privacy-enhanced player; Google's tag frames its conversion page.
-    `frame-src ${YOUTUBE_EMBED_ORIGIN} ${GOOGLE_TAG_FRAME_ORIGINS.join(' ')}`,
+    `frame-src ${YOUTUBE_EMBED_ORIGIN} ${GOOGLE_TAG_ORIGINS.frame.join(' ')}`,
     `object-src 'none'`,
     `base-uri 'self'`,
     `form-action 'self'`,

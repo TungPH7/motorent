@@ -1,7 +1,8 @@
 import { screen, within } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 import { ContactTrackingProvider } from '~/lib/measurement/contact-tracking-provider';
-import { ensureGtagStub, gtagHost } from '~/lib/measurement/gtag';
+import { ensureGtagStub } from '~/lib/measurement/gtag-stub';
+import { gtagHost } from '~/lib/measurement/gtag';
 import { siteFixture } from '~/testing/msw/public-api';
 import { renderWithIntl } from '~/testing/render';
 import { ArticleChat } from './article-chat';

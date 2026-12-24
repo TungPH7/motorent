@@ -20,6 +20,7 @@ beforeEach(() => {
 afterEach(() => {
   for (const cancel of cancels.splice(0)) cancel();
   vi.useRealTimers();
+  vi.unstubAllGlobals();
   document.head.innerHTML = '';
 });
 
@@ -47,9 +48,14 @@ describe('loadGtagWhenIdle', () => {
     expect(scripts()).toHaveLength(1);
   });
 
-  it('inserts when the idle time is over', () => {
+  it('inserts when the idle time is over (no requestIdleCallback)', () => {
     loadGtagWhenIdle(window, 'G-TEST1234', { idleTimeoutMs: IDLE_MS });
     vi.advanceTimersByTime(IDLE_MS);
+    expect(scripts()).toHaveLength(1);
+  });
+
+  it('inserts at once when asked to (an ad landing)', () => {
+    loadGtagWhenIdle(window, 'G-TEST1234', { idleTimeoutMs: IDLE_MS, immediate: true });
     expect(scripts()).toHaveLength(1);
   });
 
@@ -63,7 +69,15 @@ describe('loadGtagWhenIdle', () => {
     expect(scripts()).toHaveLength(1);
   });
 
-  it('removes its listeners and timer once done, or when cancelled', () => {
+  it('does not insert a second script when gtag.js is already on the page', () => {
+    const existing = document.createElement('script');
+    existing.src = 'https://www.googletagmanager.com/gtag/js?id=G-OTHER123';
+    document.head.appendChild(existing);
+    loadGtagWhenIdle(window, 'G-TEST1234', { idleTimeoutMs: IDLE_MS, immediate: true });
+    expect(scripts()).toHaveLength(1);
+  });
+
+  it('removes its listeners once done, and does nothing after being cancelled', () => {
     const remove = vi.spyOn(window, 'removeEventListener');
     loadGtagWhenIdle(window, 'G-TEST1234', { idleTimeoutMs: IDLE_MS });
     window.dispatchEvent(new Event('pointerdown'));
@@ -73,5 +87,43 @@ describe('loadGtagWhenIdle', () => {
     vi.advanceTimersByTime(IDLE_MS * 2);
     window.dispatchEvent(new Event('pointerdown'));
     expect(scripts()).toHaveLength(1);
+  });
+
+  describe('with requestIdleCallback', () => {
+    const idle = { run: null as IdleRequestCallback | null };
+    const cancelIdleCallback = vi.fn();
+
+    beforeEach(() => {
+      idle.run = null;
+      vi.stubGlobal('requestIdleCallback', (callback: IdleRequestCallback) => {
+        idle.run = callback;
+        return 7;
+      });
+      vi.stubGlobal('cancelIdleCallback', cancelIdleCallback);
+    });
+
+    it('does not ask for an idle moment before the idle time, then loads when it comes', () => {
+      loadGtagWhenIdle(window, 'G-TEST1234', { idleTimeoutMs: IDLE_MS });
+      vi.advanceTimersByTime(IDLE_MS - 1);
+      expect(idle.run).toBeNull();
+      vi.advanceTimersByTime(1);
+      expect(idle.run).not.toBeNull();
+      expect(scripts()).toHaveLength(0);
+      idle.run?.({ didTimeout: false, timeRemaining: () => 50 });
+      expect(scripts()).toHaveLength(1);
+    });
+
+    it('cancels the idle request when the guest interacts first, or on cancel', () => {
+      loadGtagWhenIdle(window, 'G-TEST1234', { idleTimeoutMs: IDLE_MS });
+      vi.advanceTimersByTime(IDLE_MS);
+      window.dispatchEvent(new Event('pointerdown'));
+      expect(cancelIdleCallback).toHaveBeenCalledWith(7);
+      expect(scripts()).toHaveLength(1);
+      cancelIdleCallback.mockClear();
+      const cancel = loadGtagWhenIdle(window, 'G-OTHER123', { idleTimeoutMs: IDLE_MS });
+      vi.advanceTimersByTime(IDLE_MS);
+      cancel();
+      expect(cancelIdleCallback).toHaveBeenCalledWith(7);
+    });
   });
 });

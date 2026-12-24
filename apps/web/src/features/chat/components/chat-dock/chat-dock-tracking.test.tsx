@@ -1,7 +1,8 @@
 import { screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ContactTrackingProvider } from '~/lib/measurement/contact-tracking-provider';
-import { ensureGtagStub, gtagHost, type ConversionConfig } from '~/lib/measurement/gtag';
+import { ensureGtagStub } from '~/lib/measurement/gtag-stub';
+import { gtagHost, type ConversionConfig } from '~/lib/measurement/gtag';
 import { ALL_CHANNELS } from '~/testing/chat-fixtures';
 import { siteFixture } from '~/testing/msw/public-api';
 import { renderWithIntl } from '~/testing/render';
@@ -68,6 +69,19 @@ describe('contact clicks', () => {
       ['event', 'generate_lead', { method: 'call' }],
       ['event', 'conversion', { send_to: 'AW-123456789/callLabel' }],
     ]);
+  });
+
+  it('counts the lone call button of a shop with a phone and no chat app', async () => {
+    const element = await ChatDock({
+      site: siteFixture({ chatChannels: [] }),
+      shopName: 'Tiệm Thử',
+      locale: 'en',
+    });
+    const { user } = renderWithIntl(
+      <ContactTrackingProvider config={CONFIG}>{element}</ContactTrackingProvider>,
+    );
+    await user.click(screen.getByRole('link', { name: 'Call us' }));
+    expect(events()[0]).toEqual(['event', 'generate_lead', { method: 'call' }]);
   });
 
   it('counts the WeChat button too, which opens a sheet instead of a link', async () => {

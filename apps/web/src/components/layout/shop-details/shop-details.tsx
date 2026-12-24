@@ -1,5 +1,6 @@
 import type { PublicSite } from '@motorent/contracts/public-site';
 import { useTranslations } from 'next-intl';
+import { ContactLink } from '~/components/contact-link/contact-link';
 import type { Locale } from '~/config/i18n';
 import { formatOpeningHours } from '~/lib/format/opening-hours';
 import { mapsSearchUrl } from '~/lib/site/maps-link';
@@ -53,7 +54,9 @@ export function ShopDetails({ site, locale, idPrefix, mapLinkLabel }: ShopDetail
               <div>
                 <dt>{t('phone')}</dt>
                 <dd>
-                  <a href={telHref(site.phone)}>{site.phone}</a>
+                  <ContactLink method="call" href={telHref(site.phone)}>
+                    {site.phone}
+                  </ContactLink>
                 </dd>
               </div>
             )}

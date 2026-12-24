@@ -21,30 +21,44 @@ describe('securityHeaders', () => {
     expect(csp({ https: false, dev: true })).toContain("'unsafe-eval'");
   });
 
-  it("lets a page frame YouTube's privacy-enhanced player and Google's conversion page, nothing else", () => {
-    expect(csp({ https: true, dev: false })).toContain(
-      'frame-src https://www.youtube-nocookie.com https://td.doubleclick.net;',
-    );
-  });
-
-  it("lets Google's tag load, send its data and frame its conversion page", () => {
+  it("lets Google's tag load, send its data and frame its pages: these origins and no others", () => {
     const policy = csp({ https: true, dev: false });
-    const directive = (name: string) =>
-      policy.split('; ').find((part) => part.startsWith(`${name} `)) ?? '';
-    expect(directive('script-src')).toContain('https://*.googletagmanager.com');
-    for (const name of ['img-src', 'connect-src']) {
-      for (const origin of [
-        'https://*.google-analytics.com',
-        'https://*.analytics.google.com',
-        'https://*.googletagmanager.com',
-        'https://*.g.doubleclick.net',
-        'https://*.google.com',
-      ]) {
-        expect(directive(name)).toContain(origin);
-      }
-    }
-    expect(directive('frame-src')).toContain('https://td.doubleclick.net');
-    expect(directive('frame-src')).toContain('https://www.youtube-nocookie.com');
+    const sources = (name: string) =>
+      (policy.split('; ').find((part) => part.startsWith(`${name} `)) ?? '')
+        .split(' ')
+        .slice(1)
+        .filter((source) => source.startsWith('https://'));
+    expect(sources('script-src')).toEqual([
+      'https://*.googletagmanager.com',
+      'https://www.googleadservices.com',
+      'https://www.google.com',
+    ]);
+    expect(sources('img-src')).toEqual([
+      'https://tile.openstreetmap.org',
+      'https://*.google-analytics.com',
+      'https://*.analytics.google.com',
+      'https://*.googletagmanager.com',
+      'https://*.g.doubleclick.net',
+      'https://*.google.com',
+      'https://www.googleadservices.com',
+      'https://pagead2.googlesyndication.com',
+    ]);
+    expect(sources('connect-src')).toEqual([
+      'https://*.google-analytics.com',
+      'https://*.analytics.google.com',
+      'https://*.googletagmanager.com',
+      'https://*.g.doubleclick.net',
+      'https://*.google.com',
+      'https://www.googleadservices.com',
+      'https://pagead2.googlesyndication.com',
+      'https://ad.doubleclick.net',
+    ]);
+    // YouTube's privacy-enhanced player stays, and nothing else may be framed.
+    expect(sources('frame-src')).toEqual([
+      'https://www.youtube-nocookie.com',
+      'https://td.doubleclick.net',
+      'https://www.googletagmanager.com',
+    ]);
   });
 
   it("lets a page load images from OpenStreetMap's tile server", () => {

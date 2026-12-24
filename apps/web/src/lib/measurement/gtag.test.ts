@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it } from 'vitest';
-import { ensureGtagStub, gtagHost, trackContact } from './gtag';
+import { ensureGtagStub } from './gtag-stub';
+import { gtagHost, hasAdClickId, trackContact } from './gtag';
 
 const CONFIG = { adsId: 'AW-123456789', adsChatLabel: 'chatLabel', adsCallLabel: 'callLabel' };
 
@@ -67,5 +68,16 @@ describe('trackContact', () => {
     delete gtagHost(window).gtag;
     expect(() => trackContact('call', CONFIG)).not.toThrow();
     expect(entries()).toEqual([]);
+  });
+});
+
+describe('hasAdClickId', () => {
+  it.each(['gclid', 'gbraid', 'wbraid'])('is true for a landing with %s', (name) => {
+    expect(hasAdClickId(`https://site.test/en/bikes?utm_source=g&${name}=abc`)).toBe(true);
+  });
+
+  it('is false for other landings', () => {
+    expect(hasAdClickId('https://site.test/en/bikes?utm_source=newsletter')).toBe(false);
+    expect(hasAdClickId('https://site.test/en')).toBe(false);
   });
 });

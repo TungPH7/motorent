@@ -27,21 +27,6 @@ export function gtagHost(win: Window): GtagHost {
   return win;
 }
 
-/**
- * Installs Google's stub: `gtag` pushes its `arguments` object into `dataLayer` (gtag.js ignores
- * plain arrays for some commands). Commands made before gtag.js loads wait there, none are lost.
- */
-export function ensureGtagStub(win: Window): void {
-  const host = gtagHost(win);
-  const dataLayer: DataLayer = host.dataLayer ?? [];
-  host.dataLayer = dataLayer;
-  if (host.gtag) return;
-  host.gtag = function gtag() {
-    // Google's documented stub pushes `arguments`, not a rest array.
-    dataLayer.push(arguments);
-  };
-}
-
 /** The page's `gtag`, if the stub is installed. */
 export function pageGtag(): GtagFunction | undefined {
   return gtagHost(window).gtag;
@@ -64,4 +49,13 @@ export function trackContact(method: ContactMethod, config: ConversionConfig | n
   gtag('event', 'generate_lead', { method: method.toLowerCase() });
   const label = method === 'call' ? config.adsCallLabel : config.adsChatLabel;
   if (config.adsId && label) gtag('event', 'conversion', { send_to: `${config.adsId}/${label}` });
+}
+
+/** The ad click ids Google Ads adds to a landing URL (web, iOS app-to-web, iOS web-to-app). */
+const AD_CLICK_PARAMS = ['gclid', 'gbraid', 'wbraid'] as const;
+
+/** Whether a landing URL comes from an ad click: its conversions need gtag.js without delay. */
+export function hasAdClickId(href: string): boolean {
+  const { searchParams } = new URL(href);
+  return AD_CLICK_PARAMS.some((name) => searchParams.has(name));
 }

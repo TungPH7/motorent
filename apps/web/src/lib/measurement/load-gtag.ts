@@ -5,14 +5,17 @@ const GTAG_SCRIPT_URL = 'https://www.googletagmanager.com/gtag/js';
 const INTERACTION_EVENTS = ['pointerdown', 'keydown', 'scroll', 'touchstart'] as const;
 
 export interface LoadGtagOptions {
-  /** After the page loaded, how long to wait for an idle moment before loading anyway. */
+  /** After the page loaded, how long to wait before loading gtag.js at the next idle moment. */
   idleTimeoutMs: number;
+  /** Load now, without waiting (an ad landing: its conversion needs the click id read at once). */
+  immediate?: boolean;
 }
 
 /**
- * Inserts the async gtag.js script once: on the first interaction, or when the page has loaded
- * and been idle (at most `idleTimeoutMs`), whichever comes first. Returns a function that cancels
- * a load that has not started. Keeping gtag.js out of the first seconds keeps it out of the TBT.
+ * Inserts the async gtag.js script once: on the first interaction, or `idleTimeoutMs` after the
+ * page loaded (at the next idle moment), whichever comes first; at once when `immediate`. Does
+ * nothing when gtag.js is already on the page. Returns a function that cancels a load that has not
+ * started. Keeping gtag.js out of the first seconds keeps it out of the TBT.
  */
 export function loadGtagWhenIdle(win: Window, id: string, options: LoadGtagOptions): () => void {
   let started = false;
@@ -23,7 +26,7 @@ export function loadGtagWhenIdle(win: Window, id: string, options: LoadGtagOptio
     for (const type of INTERACTION_EVENTS) win.removeEventListener(type, start);
     win.removeEventListener('load', afterLoad);
     if (timer !== null) clearTimeout(timer);
-    if (idleHandle !== null && win.cancelIdleCallback) win.cancelIdleCallback(idleHandle);
+    if (idleHandle !== null) win.cancelIdleCallback(idleHandle);
     timer = null;
     idleHandle = null;
   };
@@ -32,21 +35,29 @@ export function loadGtagWhenIdle(win: Window, id: string, options: LoadGtagOptio
     if (started) return;
     started = true;
     cancel();
+    const present = win.document.querySelector(`script[src^="${GTAG_SCRIPT_URL}"]`);
+    if (present) return;
     const script = win.document.createElement('script');
     script.async = true;
     script.src = `${GTAG_SCRIPT_URL}?id=${encodeURIComponent(id)}`;
     win.document.head.appendChild(script);
   }
 
-  function afterLoad() {
-    win.removeEventListener('load', afterLoad);
-    if (win.requestIdleCallback) {
-      idleHandle = win.requestIdleCallback(start, { timeout: options.idleTimeoutMs });
-    } else {
-      timer = setTimeout(start, options.idleTimeoutMs);
-    }
+  function afterIdleTime() {
+    timer = null;
+    if (typeof win.requestIdleCallback === 'function') idleHandle = win.requestIdleCallback(start);
+    else start();
   }
 
+  function afterLoad() {
+    win.removeEventListener('load', afterLoad);
+    timer = setTimeout(afterIdleTime, options.idleTimeoutMs);
+  }
+
+  if (options.immediate) {
+    start();
+    return cancel;
+  }
   for (const type of INTERACTION_EVENTS) win.addEventListener(type, start, { passive: true });
   if (win.document.readyState === 'complete') afterLoad();
   else win.addEventListener('load', afterLoad);

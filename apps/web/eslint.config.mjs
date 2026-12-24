@@ -118,7 +118,7 @@ export default tseslint.config(
   // Google's gtag stub must push the `arguments` object itself: gtag.js ignores plain arrays for
   // some commands, so a rest parameter will not do.
   {
-    files: ['src/lib/measurement/gtag.ts'],
+    files: ['src/lib/measurement/gtag-stub.ts'],
     rules: { 'prefer-rest-params': 'off' },
   },
 
