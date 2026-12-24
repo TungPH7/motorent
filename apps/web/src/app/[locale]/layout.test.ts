@@ -6,7 +6,7 @@ import { siteFixture } from '~/testing/msw/public-api';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { draftMode } from 'next/headers';
 import { isValidElement, type ReactElement, type ReactNode } from 'react';
-import LocaleLayout from './layout';
+import LocaleLayout, { generateMetadata } from './layout';
 
 // serverEnv() reads the environment once, so each test sets the flag through this stand-in.
 const env = vi.hoisted(() => ({ indexing: true }));
@@ -108,6 +108,31 @@ describe('LocaleLayout', () => {
     it('renders nothing when the shop set no id', async () => {
       vi.mocked(getSite).mockResolvedValue(siteFixture({ measurement: null }));
       expect(findElement(await htmlElement(), Measurement)).toBeNull();
+    });
+  });
+
+  describe('naver verification', () => {
+    const NAVER_KEY = 'naver-site-verification';
+    const params = { params: Promise.resolve({ locale: 'en' }) };
+
+    it('puts the shop code in the naver-site-verification tag', async () => {
+      vi.mocked(getSite).mockResolvedValue(siteFixture({ naverVerification: 'a1b2c3d4e5' }));
+      const metadata = await generateMetadata(params);
+      expect(metadata.verification?.other).toEqual({ [NAVER_KEY]: 'a1b2c3d4e5' });
+    });
+
+    it('keeps the tag on a temporary address (the pages stay noindex)', async () => {
+      env.indexing = false;
+      vi.mocked(getSite).mockResolvedValue(siteFixture({ naverVerification: 'a1b2c3d4e5' }));
+      const metadata = await generateMetadata(params);
+      expect(metadata.verification?.other).toEqual({ [NAVER_KEY]: 'a1b2c3d4e5' });
+      expect(metadata.robots).toEqual({ index: false, follow: false });
+    });
+
+    it('renders no tag when the shop set no code', async () => {
+      vi.mocked(getSite).mockResolvedValue(siteFixture({ naverVerification: null }));
+      const metadata = await generateMetadata(params);
+      expect(metadata).not.toHaveProperty('verification');
     });
   });
 });

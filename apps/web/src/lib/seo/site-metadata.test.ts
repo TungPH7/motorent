@@ -1,7 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import { buildSiteMetadata } from './site-metadata';
 
-const BASE = { shopName: 'Tiệm Thử', siteUrl: 'https://site.test', iconUrl: '/logo.svg' };
+const BASE = {
+  shopName: 'Tiệm Thử',
+  siteUrl: 'https://site.test',
+  iconUrl: '/logo.svg',
+  naverVerification: null,
+};
 
 describe('buildSiteMetadata', () => {
   it('titles pages with the shop name from the api', () => {

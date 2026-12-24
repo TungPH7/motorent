@@ -52,8 +52,10 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { locale } = await params;
   const env = serverEnv();
+  const site = await getSite();
   return buildSiteMetadata({
-    shopName: await shopNameFor(await getSite(), isLocale(locale) ? locale : defaultLocale),
+    shopName: await shopNameFor(site, isLocale(locale) ? locale : defaultLocale),
+    naverVerification: site.naverVerification,
     siteUrl: env.SITE_URL,
     indexing: env.SITE_INDEXING,
     iconUrl: LOGO_URL,
