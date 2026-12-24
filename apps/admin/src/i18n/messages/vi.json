@@ -573,7 +573,8 @@
     "locationsHint": "Nơi để xe và nơi tính quãng đường giao xe.",
     "booksHint": "Các cuốn hợp đồng in sẵn số; A2 báo số bị bỏ qua.",
     "chatHint": "Các nút WhatsApp, Zalo, KakaoTalk… trên web và link đánh giá Google.",
-    "themesHint": "Màu của web và của phần mềm này đổi theo Tết, Trung thu, Giáng sinh và Pháo hoa."
+    "themesHint": "Màu của web và của phần mềm này đổi theo Tết, Trung thu, Giáng sinh và Pháo hoa.",
+    "measurementHint": "Mã GA4, Google Ads và Naver để đo lượng khách và để web hiện trên tìm kiếm."
   },
   "themes": {
     "title": "Theme dịp lễ",
@@ -605,6 +606,21 @@
     "fireworksNote": "Lễ hội thường từ cuối tháng 5 tới giữa tháng 7; nhập ngày mỗi năm.",
     "overlap": "{first} và {second} trùng ngày; {first} được ưu tiên.",
     "saved": "Đã lưu theme dịp lễ."
+  },
+  "measurement": {
+    "title": "Đo lường và tìm kiếm",
+    "subtitle": "Các mã để Google và Naver đo lượng khách vào web và nhận ra web. Để trống ô nào thì tắt phần đó.",
+    "notice": "Web chỉ gửi dữ liệu khi chạy ở địa chỉ chính thức. Trang xem thử và A2 không gửi.",
+    "ga4Id": "GA4 measurement ID",
+    "ga4IdHint": "Trong GA4: Quản trị → Luồng dữ liệu → chọn web → Mã đo lường (bắt đầu bằng G-).",
+    "adsId": "Google Ads ID",
+    "adsIdHint": "Trong Google Ads: Mục tiêu → Chuyển đổi → Thẻ Google (AW-…).",
+    "adsChatLabel": "Nhãn chuyển đổi: bấm nút chat",
+    "adsCallLabel": "Nhãn chuyển đổi: bấm nút gọi",
+    "adsLabelHint": "Trong hành động chuyển đổi: Thiết lập thẻ → phần sau dấu / của send_to.",
+    "naverVerification": "Mã xác minh Naver",
+    "naverVerificationHint": "Trong Naver Search Advisor: thêm trang → xác minh bằng thẻ meta → giá trị content.",
+    "saved": "Đã lưu mã đo lường."
   },
   "chat": {
     "title": "Kênh chat và đánh giá",
