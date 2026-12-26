@@ -62,6 +62,55 @@ describe('runWhenIdle', () => {
     expect(task).toHaveBeenCalledTimes(1);
   });
 
+  describe('a mouse that moves while the page loads', () => {
+    it('waits for the load event, then runs', () => {
+      const readyState = vi.spyOn(document, 'readyState', 'get').mockReturnValue('loading');
+      const task = vi.fn();
+      runWhenIdle(window, task, { idleTimeoutMs: IDLE_MS });
+      window.dispatchEvent(new Event('pointermove'));
+      vi.advanceTimersByTime(IDLE_MS * 2);
+      expect(task).not.toHaveBeenCalled();
+      readyState.mockReturnValue('complete');
+      window.dispatchEvent(new Event('load'));
+      expect(task).toHaveBeenCalledTimes(1);
+      vi.advanceTimersByTime(IDLE_MS * 2);
+      expect(task).toHaveBeenCalledTimes(1);
+    });
+
+    it('runs at once after the load event', () => {
+      const readyState = vi.spyOn(document, 'readyState', 'get').mockReturnValue('loading');
+      const task = vi.fn();
+      runWhenIdle(window, task, { idleTimeoutMs: IDLE_MS });
+      readyState.mockReturnValue('complete');
+      window.dispatchEvent(new Event('load'));
+      expect(task).not.toHaveBeenCalled();
+      window.dispatchEvent(new Event('pointermove'));
+      expect(task).toHaveBeenCalledTimes(1);
+    });
+
+    it('does not hold back the other interactions', () => {
+      vi.spyOn(document, 'readyState', 'get').mockReturnValue('loading');
+      const task = vi.fn();
+      runWhenIdle(window, task, { idleTimeoutMs: IDLE_MS });
+      window.dispatchEvent(new Event('pointermove'));
+      window.dispatchEvent(new Event('pointerdown'));
+      expect(task).toHaveBeenCalledTimes(1);
+      window.dispatchEvent(new Event('load'));
+      expect(task).toHaveBeenCalledTimes(1);
+    });
+
+    it('does nothing at the load event once cancelled', () => {
+      vi.spyOn(document, 'readyState', 'get').mockReturnValue('loading');
+      const task = vi.fn();
+      const cancel = runWhenIdle(window, task, { idleTimeoutMs: IDLE_MS });
+      window.dispatchEvent(new Event('pointermove'));
+      cancel();
+      window.dispatchEvent(new Event('load'));
+      vi.advanceTimersByTime(IDLE_MS * 2);
+      expect(task).not.toHaveBeenCalled();
+    });
+  });
+
   it('counts the idle time from now when the page has already loaded', () => {
     const task = vi.fn();
     runWhenIdle(window, task, { idleTimeoutMs: IDLE_MS });

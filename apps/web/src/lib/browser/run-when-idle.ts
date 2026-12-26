@@ -17,9 +17,11 @@ export interface RunWhenIdleOptions {
 
 /**
  * Runs `run` once: on the first interaction, or `idleTimeoutMs` after the page loaded (at the next
- * idle moment, where the browser has requestIdleCallback), whichever comes first. Returns a
- * function that cancels a run that has not happened. Keeping work out of the first seconds keeps
- * it out of the TBT.
+ * idle moment, where the browser has requestIdleCallback), whichever comes first. A mouse that
+ * moves while the page is still loading runs it at the load event, not before: moving the mouse is
+ * not a request for anything, and the page's own resources come first. Returns a function that
+ * cancels a run that has not happened. Keeping work out of the first seconds keeps it out of the
+ * TBT.
  */
 export function runWhenIdle(
   win: Window,
@@ -27,12 +29,14 @@ export function runWhenIdle(
   { idleTimeoutMs, events = INTERACTION_EVENTS }: RunWhenIdleOptions,
 ): () => void {
   let done = false;
+  /** The mouse moved while the page loaded: run at the load event. */
+  let runAtLoad = false;
   let idleHandle: number | null = null;
   let timer: ReturnType<typeof setTimeout> | null = null;
 
   function cancel() {
     done = true;
-    for (const type of events) win.removeEventListener(type, start);
+    for (const type of events) win.removeEventListener(type, onInteraction);
     win.removeEventListener('load', afterLoad);
     if (timer !== null) clearTimeout(timer);
     if (idleHandle !== null) win.cancelIdleCallback(idleHandle);
@@ -46,6 +50,14 @@ export function runWhenIdle(
     run();
   }
 
+  function onInteraction(event: Event) {
+    if (event.type === 'pointermove' && win.document.readyState !== 'complete') {
+      runAtLoad = true;
+      return;
+    }
+    start();
+  }
+
   function afterIdleTime() {
     timer = null;
     if (typeof win.requestIdleCallback === 'function') idleHandle = win.requestIdleCallback(start);
@@ -54,10 +66,11 @@ export function runWhenIdle(
 
   function afterLoad() {
     win.removeEventListener('load', afterLoad);
-    timer = setTimeout(afterIdleTime, idleTimeoutMs);
+    if (runAtLoad) start();
+    else timer = setTimeout(afterIdleTime, idleTimeoutMs);
   }
 
-  for (const type of events) win.addEventListener(type, start, { passive: true });
+  for (const type of events) win.addEventListener(type, onInteraction, { passive: true });
   if (win.document.readyState === 'complete') afterLoad();
   else win.addEventListener('load', afterLoad);
   return cancel;

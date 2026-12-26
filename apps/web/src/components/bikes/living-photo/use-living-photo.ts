@@ -5,6 +5,7 @@ import type { MountedLivingPhoto } from '@motorent/living-photo/mount';
 import type { Halo } from '@motorent/living-photo/renderer';
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { THEME_ATTRIBUTE } from '~/config/theme';
+import { preloadImage } from '~/lib/browser/preload-image';
 import { runWhenIdle } from '~/lib/browser/run-when-idle';
 import { readMode } from '~/lib/theme/theme-store';
 
@@ -18,11 +19,15 @@ const DEPTH_PROPERTY = '--living-photo-depth';
 const pageHalo = (): Halo => (readMode() === 'dark' ? 'red' : 'shadow');
 
 /**
- * A model photo that may come alive. With a depth map, it waits for the first interaction or an
- * idle moment after load (runWhenIdle), checks the device (canAnimate), puts a canvas over the
- * still image and loads the renderer (its own chunk); once the first frame is drawn, the frame is
- * marked living and the still image hides. The halo follows the page's mode. Leaving the page
- * cancels the wait and ends the living photo, also one that finishes mounting afterwards.
+ * A model photo that may come alive. With a depth map:
+ * - once the still image has loaded, the map loads too (low priority); when it is decoded the frame
+ *   is marked `data-mask="ready"`, which lets dark mode cut the bike out and draw the CSS halo. Until
+ *   then, or for good if the map cannot load, the whole photo shows, and it never comes alive;
+ * - on the first interaction or an idle moment after load (runWhenIdle), it checks the device
+ *   (canAnimate); with the map in, it puts a canvas over the still image and loads the renderer (its
+ *   own chunk); once the first frame is drawn, the frame is marked living and the still image hides.
+ * The halo follows the page's mode. Leaving the page cancels the waits and the map's download, and
+ * ends the living photo, also one that finishes mounting afterwards.
  */
 export function useLivingPhoto(src: string, depthSrc: string | null) {
   const frameRef = useRef<HTMLDivElement>(null);
@@ -30,11 +35,36 @@ export function useLivingPhoto(src: string, depthSrc: string | null) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   /** The photo (and map) a living photo is for: state set for another pair does not apply. */
   const photoKey = depthSrc === null ? null : `${src} ${depthSrc}`;
-  /** The pair whose canvas is up: the device may animate it. */
+  /** The pair whose depth map is loaded and decoded: the mask and the renderer may use it. */
+  const [mapReady, setMapReady] = useState<string | null>(null);
+  /** The pair the device may animate (checked at the first interaction or idle moment). */
   const [started, setStarted] = useState<string | null>(null);
   /** The pair whose first frame is drawn: the still image may hide. */
   const [drawn, setDrawn] = useState<string | null>(null);
-  const hasCanvas = photoKey !== null && started === photoKey;
+  const hasMap = photoKey !== null && mapReady === photoKey;
+  const hasCanvas = hasMap && started === photoKey;
+
+  useEffect(() => {
+    const image = imageRef.current;
+    if (photoKey === null || depthSrc === null || image === null) return;
+    const controller = new AbortController();
+    const preload = () => {
+      preloadImage(window, depthSrc, controller.signal).then(
+        () => {
+          if (!controller.signal.aborted) setMapReady(photoKey);
+        },
+        // Missing, unreadable or cancelled: the photo stays whole and still.
+        () => undefined,
+      );
+    };
+    // The photo first: the map must not take its bandwidth (it is the page's LCP).
+    if (image.complete) preload();
+    else image.addEventListener('load', preload, { once: true });
+    return () => {
+      image.removeEventListener('load', preload);
+      controller.abort();
+    };
+  }, [photoKey, depthSrc]);
 
   useEffect(() => {
     if (photoKey === null) return;
@@ -112,9 +142,10 @@ export function useLivingPhoto(src: string, depthSrc: string | null) {
     imageRef,
     canvasRef,
     hasDepth: depthSrc !== null,
+    hasMap,
     hasCanvas,
     living: hasCanvas && drawn === photoKey,
-    /** The depth map for the dark-mode mask; the CSS applies it in dark mode only. */
+    /** The depth map for the mask; the CSS applies it in dark mode, once the map is ready. */
     frameStyle:
       depthSrc === null ? undefined : ({ [DEPTH_PROPERTY]: `url("${depthSrc}")` } as CSSProperties),
   };

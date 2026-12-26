@@ -70,6 +70,8 @@ describe('HomePage', () => {
     expect(frame).toHaveStyle({
       '--living-photo-depth': 'url("/photos/bike-models/evo/p1.depth-a1.png")',
     });
+    // Not in a scroller: a sideways drag turns the bike (touch-action: pan-y).
+    expect(frame).not.toHaveAttribute('data-in-scroller');
   });
 
   it('shows at most six models, and links to the full list', () => {

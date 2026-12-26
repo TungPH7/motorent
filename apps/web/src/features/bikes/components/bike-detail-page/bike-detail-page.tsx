@@ -70,6 +70,8 @@ export function BikeDetailPage({
                 priority={index === 0}
                 sizes={GALLERY_IMAGE_SIZES}
                 className={styles.photo}
+                // A sideways swipe scrolls the gallery; the bike moves by tilt and breathing.
+                inScroller
               />
             </li>
           ))}

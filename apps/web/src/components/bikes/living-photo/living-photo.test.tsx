@@ -4,8 +4,9 @@ import { canAnimate, readEnvironment } from '@motorent/living-photo/capability';
 import { parseCssColor } from '@motorent/living-photo/css-color';
 import { mountLivingPhoto, type MountedLivingPhoto } from '@motorent/living-photo/mount';
 import { GROUND_COLOR_TOKENS, REVEAL_S, type Halo } from '@motorent/living-photo/renderer';
-import { act, render, screen, waitFor } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi, type Mock } from 'vitest';
+import { preloadImage } from '~/lib/browser/preload-image';
 import { LivingPhoto, type LivingPhotoProps } from './living-photo';
 
 vi.mock('@motorent/living-photo/mount', () => ({ mountLivingPhoto: vi.fn() }));
@@ -13,6 +14,7 @@ vi.mock('@motorent/living-photo/capability', () => ({
   canAnimate: vi.fn(),
   readEnvironment: vi.fn(),
 }));
+vi.mock('~/lib/browser/preload-image', () => ({ preloadImage: vi.fn() }));
 
 const SRC = '/photos/bike-models/evo/p1.jpg';
 const DEPTH_SRC = '/photos/bike-models/evo/p1.depth-a1.png';
@@ -22,7 +24,15 @@ const CURRENT_SRC =
   'http://localhost:3000/_next/image?url=%2Fphotos%2Fbike-models%2Fevo%2Fp1.jpg&w=828&q=75';
 const ENVIRONMENT = { reducedMotion: false, saveData: false, webgl: true, deviceMemoryGb: 8 };
 
-function renderPhoto(props: Partial<LivingPhotoProps> = {}) {
+/** The still image's load event: the depth map may load after it. */
+function loadPhoto(image: HTMLElement) {
+  act(() => {
+    fireEvent.load(image);
+  });
+}
+
+/** Renders the photo in a frame; by default its still image has loaded, as after the first paint. */
+function renderPhoto(props: Partial<LivingPhotoProps> = {}, { loaded = true } = {}) {
   const result = render(
     <div style={{ position: 'relative' }}>
       <LivingPhoto
@@ -38,6 +48,7 @@ function renderPhoto(props: Partial<LivingPhotoProps> = {}) {
   );
   const image = screen.getByRole('img', { name: ALT });
   Object.defineProperty(image, 'currentSrc', { configurable: true, value: CURRENT_SRC });
+  if (loaded) loadPhoto(image);
   return { ...result, image, frame: image.parentElement };
 }
 
@@ -59,6 +70,17 @@ function mountOptions() {
   return options;
 }
 
+/** A preload of the depth map that the test ends. */
+function pendingPreload(): { finish: () => void } {
+  let finish: () => void = () => undefined;
+  vi.mocked(preloadImage).mockReturnValue(
+    new Promise<void>((resolve) => {
+      finish = resolve;
+    }),
+  );
+  return { finish: () => finish() };
+}
+
 /** Lets a MutationObserver deliver its records. */
 const flushObservers = () => new Promise((resolve) => setTimeout(resolve, 0));
 
@@ -66,6 +88,7 @@ beforeEach(() => {
   vi.mocked(readEnvironment).mockReturnValue(ENVIRONMENT);
   vi.mocked(canAnimate).mockReturnValue(true);
   vi.mocked(mountLivingPhoto).mockResolvedValue(mounted());
+  vi.mocked(preloadImage).mockResolvedValue(undefined);
 });
 
 afterEach(() => {
@@ -82,6 +105,7 @@ describe('LivingPhoto', () => {
     interact();
     expect(container.querySelector('canvas')).toBeNull();
     expect(readEnvironment).not.toHaveBeenCalled();
+    expect(preloadImage).not.toHaveBeenCalled();
     expect(mountLivingPhoto).not.toHaveBeenCalled();
   });
 
@@ -95,6 +119,83 @@ describe('LivingPhoto', () => {
     const { frame } = renderPhoto();
     expect(frame).toHaveAttribute('data-depth');
     expect(frame).toHaveStyle({ '--living-photo-depth': `url("${DEPTH_SRC}")` });
+  });
+
+  it('keeps the whole photo, dark mode too, until its depth map is in', async () => {
+    document.documentElement.setAttribute('data-mode', 'dark');
+    const preload = pendingPreload();
+    const { image, frame } = renderPhoto({}, { loaded: false });
+    // The photo comes first: the map waits for it.
+    expect(preloadImage).not.toHaveBeenCalled();
+    loadPhoto(image);
+    expect(preloadImage).toHaveBeenCalledExactlyOnceWith(
+      window,
+      DEPTH_SRC,
+      expect.any(AbortSignal),
+    );
+    expect(frame).not.toHaveAttribute('data-mask');
+    await act(async () => {
+      preload.finish();
+      await Promise.resolve();
+    });
+    expect(frame).toHaveAttribute('data-mask', 'ready');
+  });
+
+  it('loads the depth map at once when the photo loaded before the page came alive', async () => {
+    vi.spyOn(HTMLImageElement.prototype, 'complete', 'get').mockReturnValue(true);
+    const { frame } = renderPhoto({}, { loaded: false });
+    expect(preloadImage).toHaveBeenCalledTimes(1);
+    await waitFor(() => expect(frame).toHaveAttribute('data-mask', 'ready'));
+  });
+
+  it('stays the whole still photo when its depth map cannot be loaded', async () => {
+    document.documentElement.setAttribute('data-mode', 'dark');
+    vi.mocked(preloadImage).mockRejectedValue(new Error('404'));
+    const { container, frame } = renderPhoto();
+    interact();
+    await flushObservers();
+    expect(frame).not.toHaveAttribute('data-mask');
+    expect(container.querySelector('canvas')).toBeNull();
+    expect(mountLivingPhoto).not.toHaveBeenCalled();
+    expect(screen.getByRole('img', { name: ALT })).toBeInTheDocument();
+  });
+
+  it('waits for the depth map before it brings the photo to life', async () => {
+    const preload = pendingPreload();
+    const { container } = renderPhoto();
+    interact();
+    await flushObservers();
+    expect(container.querySelector('canvas')).toBeNull();
+    expect(mountLivingPhoto).not.toHaveBeenCalled();
+    await act(async () => {
+      preload.finish();
+      await Promise.resolve();
+    });
+    await waitFor(() => expect(mountLivingPhoto).toHaveBeenCalledTimes(1));
+  });
+
+  it('cancels the depth map when it leaves the page', () => {
+    pendingPreload();
+    const { unmount } = renderPhoto();
+    const signal = vi.mocked(preloadImage).mock.calls[0]?.[2];
+    expect(signal?.aborted).toBe(false);
+    unmount();
+    expect(signal?.aborted).toBe(true);
+  });
+
+  it('does not load the depth map of a photo that left the page before it loaded', () => {
+    const { image, unmount } = renderPhoto({}, { loaded: false });
+    unmount();
+    fireEvent.load(image);
+    expect(preloadImage).not.toHaveBeenCalled();
+  });
+
+  it('lets a sideways scroller keep its swipe (the canvas then pans both ways)', () => {
+    expect(renderPhoto({ inScroller: true }).frame).toHaveAttribute('data-in-scroller');
+  });
+
+  it('turns the bike with a sideways drag outside a scroller (the canvas pans down only)', () => {
+    expect(renderPhoto().frame).not.toHaveAttribute('data-in-scroller');
   });
 
   it('keeps the still image where the device should not animate', async () => {
@@ -225,6 +326,38 @@ describe('LivingPhoto', () => {
     document.documentElement.setAttribute('data-mode', 'dark');
     await flushObservers();
     expect(living.setHalo).not.toHaveBeenCalled();
+  });
+});
+
+describe('the living photo styles', () => {
+  const css = readFileSync(join(import.meta.dirname, 'living-photo.module.css'), 'utf8').replace(
+    /\/\*[\s\S]*?\*\//g,
+    '',
+  );
+  const rules = [...css.matchAll(/([^{}]+)\{([^}]*)\}/g)].map(([, selector = '', body = '']) => ({
+    selector: selector.trim(),
+    body,
+  }));
+
+  it('cut the bike out and show the halo only once the depth map is in', () => {
+    const masks = rules.filter(({ body }) => body.includes('mask-image'));
+    const halos = rules.filter(
+      ({ selector, body }) => selector.includes('::before') && /opacity:\s*1;/.test(body),
+    );
+    expect(masks).not.toHaveLength(0);
+    expect(halos).not.toHaveLength(0);
+    for (const { selector } of [...masks, ...halos]) {
+      expect(selector).toContain("[data-mask='ready']");
+      expect(selector).toContain("[data-mode='dark']");
+    }
+  });
+
+  it('let a scroller keep its sideways swipe', () => {
+    const pans = rules.filter(({ body }) => body.includes('touch-action'));
+    expect(pans.map(({ selector, body }) => [selector, body.trim()])).toEqual([
+      ['.canvas', expect.stringMatching(/touch-action: pan-y;$/)],
+      ['.frame[data-in-scroller] .canvas', 'touch-action: pan-x pan-y;'],
+    ]);
   });
 });
 

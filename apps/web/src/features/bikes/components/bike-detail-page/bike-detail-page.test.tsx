@@ -56,6 +56,8 @@ describe('BikeDetailPage', () => {
       '--living-photo-depth': 'url("/photos/bike-models/lead/1.depth-a1.png")',
     });
     expect(second?.parentElement).not.toHaveAttribute('data-depth');
+    // In the sideways gallery: a swipe scrolls it (touch-action: pan-x pan-y).
+    expect(first?.parentElement).toHaveAttribute('data-in-scroller');
   });
 
   it('shows only the plans the shop offers', () => {
