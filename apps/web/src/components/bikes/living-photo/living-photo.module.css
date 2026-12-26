@@ -63,3 +63,10 @@
 .frame[data-living='on'] .photo {
   opacity: 0;
 }
+
+/* What the photo's background fades to: white in light mode, like a studio photo's, so its tone
+   does not shift at the reveal; in dark mode the frame's own colour, as before (tokens.css). The
+   canvas's first frame is opaque, so this never shows before the fade. */
+.frame[data-living='on'] {
+  background: var(--color-living-photo-backdrop);
+}

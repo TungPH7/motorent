@@ -478,6 +478,13 @@ describe('the living photo styles', () => {
     }
   });
 
+  it('lay the backdrop token under a living photo only (its light value is white)', () => {
+    const backdrops = rules.filter(({ body }) => body.includes('--color-living-photo-backdrop'));
+    expect(backdrops.map(({ selector, body }) => [selector, body.trim()])).toEqual([
+      [".frame[data-living='on']", 'background: var(--color-living-photo-backdrop);'],
+    ]);
+  });
+
   it('let a scroller keep its sideways swipe', () => {
     const pans = rules.filter(({ body }) => body.includes('touch-action'));
     expect(pans.map(({ selector, body }) => [selector, body.trim()])).toEqual([
@@ -489,7 +496,17 @@ describe('the living photo styles', () => {
 
 describe('the living photo tokens', () => {
   const tokens = readFileSync(join(import.meta.dirname, '../../../styles/tokens.css'), 'utf8');
-  const token = (name: string) => new RegExp(`${name}:\\s*([^;]+);`).exec(tokens)?.[1]?.trim();
+  const token = (name: string, sheet = tokens) =>
+    new RegExp(`${name}:\\s*([^;]+);`).exec(sheet)?.[1]?.trim();
+  /** The dark block alone (the holiday themes' dark blocks only recolour the accent). */
+  const dark = /:root\[data-mode='dark'\]\s*\{([^}]*)\}/.exec(tokens)?.[1] ?? '';
+
+  it('fade a light-mode living photo to white, as studio photos are, and keep dark mode as it was', () => {
+    // A white studio photo then keeps its tone as its own background fades out after the swap.
+    expect(token('--color-living-photo-backdrop')).toBe('#ffffff');
+    // Dark mode draws no photo background: the frame's own colour shows, as before.
+    expect(token('--color-living-photo-backdrop', dark)).toBe('transparent');
+  });
 
   it('give the renderer colours it can read (hex or rgb)', () => {
     for (const name of Object.values(GROUND_COLOR_TOKENS)) {

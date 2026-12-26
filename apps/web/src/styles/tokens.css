@@ -50,6 +50,11 @@
        one. Each is drawn in one mode only, so neither has a dark value. */
     --color-living-photo-shadow: #0b111c3d;
     --color-living-photo-halo: #e11d2e59;
+    /* Behind a living photo once the canvas has taken over. In light mode the canvas fades the
+       photo's own background out: it fades to white, the background of the studio photos the shop
+       is asked for, not to the frame's grey. Dark mode draws no photo background: the frame's own
+       colour shows through, as before. */
+    --color-living-photo-backdrop: #ffffff;
 
     /* Type: Google Sans Flex for Latin and Vietnamese; Korean, Japanese and Chinese use the device's
        fonts (base.css). The Vietnamese face comes first: it covers only Vietnamese letters, so the
@@ -219,6 +224,7 @@
     --color-line: #2b2b31;
     --color-shadow: rgba(0, 0, 0, 0.5);
     --color-chat-ring: rgba(244, 244, 245, 0.2);
+    --color-living-photo-backdrop: transparent;
     --color-status-available: #4ade80;
     --color-status-busy: #fb923c;
     --color-callout-info: #93c5fd;
