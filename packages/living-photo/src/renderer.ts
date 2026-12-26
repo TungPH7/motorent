@@ -92,7 +92,8 @@ type PhotoUniforms = Record<(typeof PHOTO_UNIFORMS)[number], WebGLUniformLocatio
 interface Scene {
   program: WebGLProgram;
   buffer: WebGLBuffer;
-  textures: WebGLTexture[];
+  /** The frame's textures and the unit each is read from (photo, depth, field, slopes). */
+  textures: readonly { unit: number; texture: WebGLTexture }[];
   uniforms: PhotoUniforms;
   footprint: Footprint | null;
 }
@@ -253,9 +254,9 @@ function deleteResources(
   gl: WebGLRenderingContext,
   program: WebGLProgram | null,
   buffer: WebGLBuffer | null,
-  textures: readonly WebGLTexture[],
+  textures: Scene['textures'],
 ): void {
-  for (const texture of textures) gl.deleteTexture(texture);
+  for (const { texture } of textures) gl.deleteTexture(texture);
   gl.deleteBuffer(buffer);
   gl.deleteProgram(program);
 }
@@ -283,10 +284,16 @@ function setup(
   const depthTexture = imageTexture(gl, UNITS.depth, depthMap);
   const size = fieldSize(photo);
   const field = buildField(gl, size);
-  const textures = [photoTexture, depthTexture, field?.field ?? null, field?.slopes ?? null].filter(
-    (texture): texture is WebGLTexture => texture !== null,
+  const bindings = [
+    [UNITS.photo, photoTexture],
+    [UNITS.depth, depthTexture],
+    [UNITS.field, field?.field ?? null],
+    [UNITS.slopes, field?.slopes ?? null],
+  ] as const;
+  const textures = bindings.flatMap(([unit, texture]) =>
+    texture === null ? [] : [{ unit, texture }],
   );
-  if (field === null || textures.length !== 4 || gl.getError() !== gl.NO_ERROR) {
+  if (field === null || textures.length !== bindings.length || gl.getError() !== gl.NO_ERROR) {
     deleteResources(gl, program, buffer, textures);
     return null;
   }
@@ -302,6 +309,24 @@ function setup(
   gl.uniform1i(uniforms.u_slopes, UNITS.slopes);
   gl.uniform2f(uniforms.u_fieldTexel, 1 / size.width, 1 / size.height);
   return { program, buffer, textures, uniforms, footprint: field.footprint };
+}
+
+/**
+ * Binds all the GL state a frame reads. Several renderers can share the canvas's one context (a
+ * re-mount while the previous mount is pending, React StrictMode), so a frame never relies on what
+ * setup, or another renderer, last bound.
+ */
+function bindScene(gl: WebGLRenderingContext, scene: Scene): void {
+  gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+  gl.disable(gl.BLEND);
+  gl.useProgram(scene.program);
+  gl.bindBuffer(gl.ARRAY_BUFFER, scene.buffer);
+  gl.enableVertexAttribArray(POSITION);
+  gl.vertexAttribPointer(POSITION, 2, gl.FLOAT, false, 0, 0);
+  for (const { unit, texture } of scene.textures) {
+    gl.activeTexture(gl.TEXTURE0 + unit);
+    gl.bindTexture(gl.TEXTURE_2D, texture);
+  }
 }
 
 function isSettled(spring: SpringState, target: number): boolean {
@@ -389,8 +414,8 @@ function animate(options: AnimateOptions): LivingPhotoRenderer {
     const tilt = { x: springX.value, y: springY.value };
     const [scaleX, scaleY] = cover.scale;
     const vertical = VERTICAL_SHARE * aspect;
+    bindScene(gl, scene);
     gl.viewport(0, 0, gl.drawingBufferWidth, gl.drawingBufferHeight);
-    gl.useProgram(scene.program);
     gl.uniform2f(u.u_uvScale, scaleX, scaleY);
     gl.uniform2f(u.u_uvOffset, cover.offset[0], cover.offset[1]);
     gl.uniform2f(u.u_shift, tilt.x * STRENGTH * scaleX, tilt.y * STRENGTH * vertical * scaleY);
