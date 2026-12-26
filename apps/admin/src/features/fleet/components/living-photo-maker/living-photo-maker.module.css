@@ -1,0 +1,33 @@
+.maker {
+  display: grid;
+  justify-items: start;
+  gap: var(--space-6);
+}
+
+.progress,
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-6);
+}
+
+.step,
+.note,
+.error {
+  margin: 0;
+  font-size: var(--font-size-sm);
+}
+
+.step {
+  font-weight: var(--font-weight-semibold);
+  font-variant-numeric: tabular-nums;
+}
+
+.note {
+  color: var(--color-muted);
+}
+
+.error {
+  color: var(--color-bad);
+}

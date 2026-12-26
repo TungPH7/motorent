@@ -18,6 +18,7 @@
     "@hookform/resolvers": "5.4.0",
     "@motorent/brand": "workspace:*",
     "@motorent/contracts": "workspace:*",
+    "@motorent/living-photo": "workspace:*",
     "@tanstack/react-query": "5.101.1",
     "@tiptap/pm": "3.35.3",
     "@tiptap/react": "3.35.3",

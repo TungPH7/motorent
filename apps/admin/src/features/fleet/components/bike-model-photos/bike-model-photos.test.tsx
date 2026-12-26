@@ -57,4 +57,34 @@ describe('BikeModelPhotos', () => {
       ).findByText(translateVi('fleet.photos.hidden')),
     ).toBeInTheDocument();
   });
+
+  it('gives each photo on the site its living photo, with a hint for the best photos', async () => {
+    mswServer.use(
+      signedInAs(ownerUser),
+      http.get(apiUrl('/photos'), () =>
+        HttpResponse.json({
+          data: ['photo-7', 'photo-8'].map((id) =>
+            photoFixture({
+              id,
+              kind: 'BIKE_MODEL',
+              ownerType: 'BIKE_MODEL',
+              ownerId: 'model-1',
+              hidden: id === 'photo-8',
+            }),
+          ),
+        }),
+      ),
+      http.post(apiUrl('/photos/:id/view'), () =>
+        HttpResponse.json({ url: PUBLIC_URL, expiresAt: null }),
+      ),
+    );
+    renderWithProviders(<BikeModelPhotos modelId="model-1" modelName="Honda Lead" />);
+    const list = await screen.findByRole('list', { name: translateVi('fleet.photos.title') });
+    const [shown, hidden] = await within(list).findAllByRole('listitem');
+    if (shown === undefined || hidden === undefined) throw new Error('two photos expected');
+    // A hidden photo is not on the site, so it needs no living photo.
+    expect(within(shown).getByText(translateVi('fleet.livingPhoto.none'))).toBeInTheDocument();
+    expect(within(hidden).queryByText(translateVi('fleet.livingPhoto.none'))).toBeNull();
+    expect(screen.getByText(translateVi('fleet.livingPhoto.hint'))).toBeInTheDocument();
+  });
 });

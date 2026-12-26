@@ -9,17 +9,26 @@ export interface DialogProps {
   title: string;
   /** False keeps Escape from closing it: only the dialog's own buttons do. Default true. */
   dismissible?: boolean;
+  /** Room for a large picture (a photo preview) instead of the width of a form. */
+  wide?: boolean;
   children: ReactNode;
 }
 
 /** A modal question over the page, on the browser's own <dialog>. */
-export function Dialog({ open, onClose, title, dismissible = true, children }: DialogProps) {
+export function Dialog({
+  open,
+  onClose,
+  title,
+  dismissible = true,
+  wide = false,
+  children,
+}: DialogProps) {
   const { ref, titleId, onCancel } = useDialog(open, dismissible);
   return (
     <dialog
       ref={ref}
       aria-labelledby={titleId}
-      className={styles.dialog}
+      className={wide ? `${styles.dialog} ${styles.wide}` : styles.dialog}
       onCancel={onCancel}
       onClose={onClose}
     >

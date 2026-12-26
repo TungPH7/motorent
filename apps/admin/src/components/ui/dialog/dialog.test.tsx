@@ -25,4 +25,13 @@ describe('Dialog', () => {
     );
     expect(cancel(screen.getByRole('dialog'))).toBe(false);
   });
+
+  it('widens for a large picture when asked', () => {
+    render(
+      <Dialog open onClose={vi.fn()} title="Xem thử" wide>
+        <p>Ảnh</p>
+      </Dialog>,
+    );
+    expect(screen.getByRole('dialog')).toHaveClass('wide');
+  });
 });

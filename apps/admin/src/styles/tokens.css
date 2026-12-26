@@ -70,6 +70,10 @@
   --color-rim-hi: #ffffff;
   --color-rim-lo: #ffffff42;
   --color-scrim: #0c0e1242;
+  /* Under the bike of a living photo (packages/living-photo reads them from its canvas, as hex):
+     a soft shadow on a light page, the shop's red as a pale halo on a dark one. */
+  --color-living-photo-shadow: #0b111c3d;
+  --color-living-photo-halo: #e11d2e59;
 
   /* Wallpaper gradient */
   --wbg-1: #eeeff2;
@@ -131,6 +135,8 @@
   --size-focus-ring: 2px;
   --size-hairline: 1px;
   --size-form-max: 420px;
+  /* A dialog that shows a large picture (the living photo preview). */
+  --size-dialog-wide: 760px;
   /* Narrowest card in a grid of cards. */
   --size-card-min: 280px;
   /* Narrowest field in a row of filter fields. */

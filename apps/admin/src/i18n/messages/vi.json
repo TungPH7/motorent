@@ -427,6 +427,10 @@
     "DEPTH_MAP_TOO_LARGE": "Bản đồ độ sâu quá lớn. Hãy tạo lại.",
     "DEPTH_MAP_MISMATCH": "Bản đồ độ sâu không khớp tỉ lệ của ảnh này. Hãy tạo lại từ đúng ảnh.",
     "DEPTH_MAP_MODEL_ONLY": "Chỉ ảnh dòng xe mới có bản đồ độ sâu.",
+    "MODEL_DOWNLOAD_FAILED": "Không tải được bộ xử lý ảnh. Kiểm tra mạng rồi thử lại.",
+    "MODEL_FAILED": "Bộ xử lý ảnh không chạy được trên máy này. Tải lại trang rồi thử lại; nếu vẫn lỗi, hãy dùng Chrome bản mới.",
+    "PHOTO_UNREADABLE": "Không đọc được ảnh này. Hãy tải ảnh lên lại.",
+    "SUBJECT_NOT_FOUND": "Ảnh này chưa cho thấy rõ chiếc xe. Hãy dùng ảnh chụp trong studio, nền trơn, xe chiếm phần lớn khung ảnh.",
     "PAYLOAD_TOO_LARGE": "Nội dung quá lớn để lưu. Hãy rút ngắn bài.",
     "ARTICLE_CHANGED": "Bài đã được người khác lưu. Tải bản mới để xem.",
     "CONFLICT_ARTICLE_EXISTS": "Trang hay dòng xe này đã có bài. Hãy mở bài đó để sửa.",
@@ -798,6 +802,29 @@
       "cover": "Ảnh bìa",
       "empty": "Chưa có ảnh nào.",
       "saved": "Đã ẩn ảnh."
+    },
+    "livingPhoto": {
+      "none": "Chưa có ảnh sống",
+      "ready": "Đã có ảnh sống",
+      "make": "Làm ảnh sống",
+      "remake": "Làm lại",
+      "preview": "Xem thử",
+      "cancel": "Hủy",
+      "desktopOnly": "Làm ảnh sống trên máy tính",
+      "downloading": "Đang tải bộ xử lý ảnh ({percent}%)",
+      "downloadingUnknown": "Đang tải bộ xử lý ảnh…",
+      "downloadHint": "Lần đầu tải khoảng 160–250 MB; các lần sau máy dùng lại ngay.",
+      "steps": {
+        "reading": "Đang đọc ảnh",
+        "mask": "Đang tách xe khỏi nền",
+        "depth": "Đang đo chiều sâu",
+        "saving": "Đang lưu ảnh sống"
+      },
+      "saved": "Đã lưu ảnh sống.",
+      "hint": "Ảnh chụp trong studio, nền trơn, góc chéo 3/4 cho ảnh sống đẹp nhất.",
+      "previewTitle": "Xem thử ảnh sống",
+      "previewHint": "Rê chuột trên ảnh để thấy xe chuyển động như trên trang web.",
+      "stillOnly": "Máy này không vẽ được ảnh sống, nên chỉ hiện ảnh tĩnh."
     }
   },
   "customers": {
