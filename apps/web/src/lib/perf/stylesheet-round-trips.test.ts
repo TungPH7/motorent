@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { firstRoundTripBytes, stylesheetOverruns } from './stylesheet-round-trips';
+import {
+  firstRoundTripBytes,
+  manifestRoutes,
+  stylesheetOverruns,
+  uncheckedReasons,
+} from './stylesheet-round-trips';
 
 describe('firstRoundTripBytes', () => {
   it('gives each stylesheet its share of a round trip on slow 4G, in whole TCP segments', () => {
@@ -45,5 +50,70 @@ describe('stylesheetOverruns', () => {
     expect(stylesheetOverruns([{ route: '/[locale]/[...rest]/page', stylesheets: [] }])).toEqual(
       [],
     );
+  });
+});
+
+describe('manifestRoutes', () => {
+  const css = (path: string, inlined = false) => ({ path, inlined });
+  // The shape Next 16.4.6 writes into page_client-reference-manifest.js (globalThis.__RSC_MANIFEST).
+  const manifest = {
+    '/[locale]/prices/page': {
+      entryCSSFiles: {
+        '[project]/node_modules/next/dist/client/components/builtin/global-error': [],
+        '[project]/apps/web/src/app/[locale]/layout': [css('static/chunks/a.css')],
+        '[project]/apps/web/src/app/[locale]/not-found': [css('static/chunks/a.css')],
+        '[project]/apps/web/src/app/[locale]/prices/page': [
+          css('static/chunks/a.css'),
+          css('static/chunks/b.css'),
+          css('static/chunks/inlined.css', true),
+        ],
+      },
+    },
+  };
+
+  it("lists each page's, error's and not-found's stylesheets, leaving out the inlined ones", () => {
+    expect(manifestRoutes(manifest, 'prices')).toEqual([
+      { route: '/[locale]/not-found', files: ['static/chunks/a.css'] },
+      { route: '/[locale]/prices/page', files: ['static/chunks/a.css', 'static/chunks/b.css'] },
+    ]);
+  });
+
+  it('reads a page, error or not-found at the root of the app folder too', () => {
+    const root = {
+      '/page': { entryCSSFiles: { '[project]/apps/web/src/app/page': [css('r.css')] } },
+    };
+    expect(manifestRoutes(root, 'root')).toEqual([{ route: '/page', files: ['r.css'] }]);
+  });
+
+  it('fails on a manifest that sets no global, or entries in another shape', () => {
+    expect(() => manifestRoutes(undefined, 'prices/page_client-reference-manifest.js')).toThrow(
+      'prices/page_client-reference-manifest.js: no __RSC_MANIFEST',
+    );
+    expect(() => manifestRoutes({ '/[locale]/page': {} }, 'home')).toThrow(
+      'home: no entryCSSFiles',
+    );
+    expect(() =>
+      manifestRoutes({ '/[locale]/page': { entryCSSFiles: { x: [{ file: 'a.css' }] } } }, 'home'),
+    ).toThrow('home: x lists a stylesheet without a path');
+  });
+});
+
+describe('uncheckedReasons', () => {
+  const home = { route: '/[locale]/page', stylesheets: [{ file: 'a.css', bytes: 1_000 }] };
+
+  it('has nothing to say when the home page was read', () => {
+    expect(uncheckedReasons([home])).toEqual([]);
+  });
+
+  it('says so when the build gave no page at all, instead of passing on nothing', () => {
+    expect(uncheckedReasons([])).toEqual([
+      'No page found in the build manifests: has Next changed their format?',
+    ]);
+  });
+
+  it('says so when the home page is missing', () => {
+    expect(uncheckedReasons([{ ...home, route: '/[locale]/prices/page' }])).toEqual([
+      'No stylesheets found for /[locale]/page, the home page: has Next changed its manifests?',
+    ]);
   });
 });

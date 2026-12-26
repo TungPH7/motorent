@@ -1,13 +1,19 @@
 // After `next build`: fails when a page's stylesheet would need a second round trip in Lighthouse's
 // mobile simulation, which delays the first paint by 150 ms (spec §4.1: FCP, speed index, and LCP
-// when it is text). The rule is src/lib/perf/stylesheet-round-trips.ts; this reads the build.
+// when it is text). The rule is src/lib/perf/stylesheet-round-trips.ts; this reads the build. It
+// also fails when it cannot read the build (no manifest global, no page, no home page), so a Next
+// upgrade that changes the manifests never lets it pass on nothing.
 // Usage: pnpm --filter @motorent/web check:stylesheets (Node strips the rule's types itself).
 import { readdirSync, readFileSync, statSync } from 'node:fs';
-import { join } from 'node:path';
+import { join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { runInNewContext } from 'node:vm';
 import { gzipSync } from 'node:zlib';
-import { stylesheetOverruns } from '../src/lib/perf/stylesheet-round-trips.ts';
+import {
+  manifestRoutes,
+  stylesheetOverruns,
+  uncheckedReasons,
+} from '../src/lib/perf/stylesheet-round-trips.ts';
 
 const NEXT_DIR = fileURLToPath(new URL('../.next/', import.meta.url));
 const APP_DIR = join(NEXT_DIR, 'server', 'app');
@@ -35,23 +41,22 @@ function bytesOf(file) {
   return transferBytes.get(file);
 }
 
-/** What a page renders with: the page itself, and the layout's error and not-found pages. */
-const RENDERED = /\/src\/app(\/.*\/(?:page|error|not-found))$/;
-
-/** The render-blocking stylesheets of every page in a manifest, as Next lists them per entry. */
+/** The render-blocking stylesheets of every page in a manifest, with their transfer sizes. */
 function entries(path) {
   const context = {};
   runInNewContext(readFileSync(path, 'utf8'), context);
-  return Object.values(context.__RSC_MANIFEST ?? {}).flatMap((manifest) =>
-    Object.entries(manifest.entryCSSFiles).flatMap(([key, files]) => {
-      const route = RENDERED.exec(key)?.[1];
-      if (route === undefined) return [];
-      const stylesheets = files
-        .filter(({ inlined }) => !inlined)
-        .map(({ path: file }) => ({ file, bytes: bytesOf(file) }));
-      return [{ route, stylesheets }];
+  return manifestRoutes(context.__RSC_MANIFEST, relative(NEXT_DIR, path)).map(
+    ({ route, files }) => ({
+      route,
+      stylesheets: files.map((file) => ({ file, bytes: bytesOf(file) })),
     }),
   );
+}
+
+/** Stops the check with the reasons it cannot judge the build: it must never pass on nothing. */
+function fail(reasons) {
+  for (const reason of reasons) console.error(reason);
+  process.exit(1);
 }
 
 let paths;
@@ -60,14 +65,19 @@ try {
 } catch {
   paths = [];
 }
-if (paths.length === 0) {
-  console.error(`No build in ${NEXT_DIR}: run next build first.`);
-  process.exit(1);
-}
+if (paths.length === 0) fail([`No build in ${NEXT_DIR}: run next build first.`]);
 
-const routes = [
-  ...new Map(paths.flatMap(entries).map((entry) => [entry.route, entry])).values(),
-].sort((a, b) => a.route.localeCompare(b.route));
+let read;
+try {
+  read = paths.flatMap(entries);
+} catch (error) {
+  fail([error instanceof Error ? error.message : String(error)]);
+}
+const routes = [...new Map(read.map((entry) => [entry.route, entry])).values()].sort((a, b) =>
+  a.route.localeCompare(b.route),
+);
+const reasons = uncheckedReasons(routes);
+if (reasons.length > 0) fail(reasons);
 for (const { route, stylesheets } of routes) {
   if (stylesheets.length === 0) continue;
   const sizes = stylesheets.map(({ bytes }) => bytes).join(' + ');

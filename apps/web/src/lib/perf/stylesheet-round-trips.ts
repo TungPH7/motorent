@@ -54,3 +54,57 @@ export function stylesheetOverruns(routes: readonly RouteStylesheets[]): Stylesh
       .map(({ file, bytes }) => ({ route, file, bytes, limit, count }));
   });
 }
+
+/** The page the check must always find: the home page, where the stylesheets are most. */
+export const HOME_ROUTE = '/[locale]/page';
+/** What a page renders with: the page itself, and its error and not-found pages, in src/app. */
+const RENDERED = /\/src\/app((?:\/.*)?\/(?:page|error|not-found))$/;
+
+export interface RouteFiles {
+  route: string;
+  /** The stylesheets Next links in the head, in order; inlined ones are no request. */
+  files: string[];
+}
+
+const isRecord = (value: unknown): value is Record<string, unknown> =>
+  typeof value === 'object' && value !== null && !Array.isArray(value);
+
+/**
+ * The stylesheets of each page in a page's client reference manifest (the value the manifest file
+ * sets as globalThis.__RSC_MANIFEST; `source` names the file in errors). Anything not in the shape
+ * Next 16 writes fails, so a new Next never turns the check into one that reads nothing.
+ */
+export function manifestRoutes(manifest: unknown, source: string): RouteFiles[] {
+  if (!isRecord(manifest)) {
+    throw new Error(`${source}: no __RSC_MANIFEST; has Next changed its manifests?`);
+  }
+  return Object.values(manifest).flatMap((page) => {
+    const entries = isRecord(page) ? page.entryCSSFiles : undefined;
+    if (!isRecord(entries)) {
+      throw new Error(`${source}: no entryCSSFiles; has Next changed its manifests?`);
+    }
+    return Object.entries(entries).flatMap(([key, list]) => {
+      const files = (Array.isArray(list) ? (list as unknown[]) : [undefined]).flatMap((item) => {
+        if (!isRecord(item) || typeof item.path !== 'string') {
+          throw new Error(`${source}: ${key} lists a stylesheet without a path`);
+        }
+        return item.inlined === true ? [] : [item.path];
+      });
+      const route = RENDERED.exec(key)?.[1];
+      return route === undefined ? [] : [{ route, files }];
+    });
+  });
+}
+
+/** Why a build's check would prove nothing: no page read at all, or not the home page. */
+export function uncheckedReasons(routes: readonly { route: string }[]): string[] {
+  if (routes.length === 0) {
+    return ['No page found in the build manifests: has Next changed their format?'];
+  }
+  if (!routes.some(({ route }) => route === HOME_ROUTE)) {
+    return [
+      `No stylesheets found for ${HOME_ROUTE}, the home page: has Next changed its manifests?`,
+    ];
+  }
+  return [];
+}
