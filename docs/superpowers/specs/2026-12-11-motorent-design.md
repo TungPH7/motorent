@@ -399,7 +399,7 @@ Mỗi màn hình có một mã riêng, ví dụ `ADM-RENT01` hay `USR-HOME01`, g
 
 | Trang                                                      | Phase 1b (bản gọn)                              | Phase 2 (đầy đủ)                                           |
 | ---------------------------------------------------------- | ----------------------------------------------- | ---------------------------------------------------------- |
-| Trang chủ                                                  | Ảnh tĩnh của Evo thay cho 3D, danh sách xe, giá | Storyboard 9 khung, có 3D                                  |
+| Trang chủ                                                  | Ảnh tĩnh của Evo thay cho 3D, danh sách xe, giá | Storyboard 9 khung, ảnh sống (thiết kế 26/12)              |
 | Danh sách xe, chi tiết dòng xe                             | Có, kèm trạng thái thật                         | Thêm mô tả từ CMS                                          |
 | Bảng giá và giao xe                                        | Bảng giá theo gói                               | Thêm bản đồ vùng 2 km miễn phí, chỉ tải khi khách cuộn tới |
 | Điều khoản thuê xe                                         | —                                               | 6 thứ tiếng                                                |
@@ -416,24 +416,25 @@ Mỗi màn hình có một mã riêng, ví dụ `ADM-RENT01` hay `USR-HOME01`, g
 
 #### 6.6.3 Trang chủ: storyboard 9 khung (Đã chốt; bản mẫu `03-trang-chu-storyboard.html`)
 
-| Khung                  | Nội dung                                                                                                   | Chuyển động                                     |
-| ---------------------- | ---------------------------------------------------------------------------------------------------------- | ----------------------------------------------- |
-| 1. Vừa mở trang        | Tiêu đề; Evo đỏ 3D trên nền trắng, kéo để xoay; chip thông số; giá VND kèm giá quy đổi; trạng thái hôm nay | Chữ hiện trước, xe 3D tải sau                   |
-| 2. Giới thiệu xe điện  | Pin, tốc độ, cốp                                                                                           | Màn hình ghim lại, xe xoay và phóng to từng chỗ |
-| 3. Các xe của tiệm     | Thẻ từng dòng xe với trạng thái rõ ràng                                                                    | Thẻ trượt ngang                                 |
-| 4. Thuê thế nào        | 3 bước, và "Không giữ hộ chiếu của bạn"                                                                    | Hiện lần lượt                                   |
-| 5. Đi đâu chơi         | Hải Vân, Sơn Trà, Hội An…                                                                                  | Ảnh trượt lệch tầng, khung ảnh mở dần (masking) |
-| 6. Giá và giao xe      | Bảng giá, bản đồ 2 km                                                                                      | Bản đồ tải khi cuộn tới                         |
-| 7. Bằng lái            | A1, IDP 1968, nói đúng sự thật                                                                             | Không hiệu ứng                                  |
-| 8. Đánh giá            | Điểm và nhận xét Google                                                                                    | Thẻ trượt ngang                                 |
-| 9. Hỏi đáp, chân trang |                                                                                                            | Câu trả lời mở tại chỗ                          |
+| Khung                  | Nội dung                                                                                                                    | Chuyển động                                     |
+| ---------------------- | --------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------- |
+| 1. Vừa mở trang        | Tiêu đề; ảnh sống của xe đầu trang (rê chuột, kéo, nghiêng máy); chip thông số; giá VND kèm giá quy đổi; trạng thái hôm nay | Chữ hiện trước, ảnh sống tải sau                |
+| 2. Giới thiệu xe điện  | Pin, tốc độ, cốp                                                                                                            | Ảnh sống ghim lại và phóng to dần (máy tính)    |
+| 3. Các xe của tiệm     | Thẻ từng dòng xe với trạng thái rõ ràng                                                                                     | Thẻ trượt ngang                                 |
+| 4. Thuê thế nào        | 3 bước, và "Không giữ hộ chiếu của bạn"                                                                                     | Hiện lần lượt                                   |
+| 5. Đi đâu chơi         | Hải Vân, Sơn Trà, Hội An…                                                                                                   | Ảnh trượt lệch tầng, khung ảnh mở dần (masking) |
+| 6. Giá và giao xe      | Bảng giá, bản đồ 2 km                                                                                                       | Bản đồ tải khi cuộn tới                         |
+| 7. Bằng lái            | A1, IDP 1968, nói đúng sự thật                                                                                              | Không hiệu ứng                                  |
+| 8. Đánh giá            | Điểm và nhận xét Google                                                                                                     | Thẻ trượt ngang                                 |
+| 9. Hỏi đáp, chân trang |                                                                                                                             | Câu trả lời mở tại chỗ                          |
 
-**3D và hiệu năng:**
+**Ảnh sống, 3D và hiệu năng:** đổi ngày 26/12/2026, xem `2026-12-26-trang-chu-song-design.md`. Tóm tắt:
 
 - Tiêu đề H1 là LCP và nằm trong HTML của server.
-- Three.js và GSAP ScrollTrigger chỉ tải ở trang chủ, sau khi trang đã vẽ xong. Trước đó là ảnh tĩnh cùng kích thước, nên CLS bằng 0.
-- Khi khách bật giảm chuyển động hoặc máy yếu: chỉ có ảnh tĩnh, nội dung giữ nguyên.
-- Người làm quyết định định dạng model (glTF hoặc GLB có nén), ngưỡng nhận diện máy yếu và ngân sách dung lượng, nhưng phải giữ các mốc ở mục 4.1.
+- Xe ở trang chủ là **ảnh sống**: ảnh thật của dòng xe, cộng bản đồ độ sâu và vùng xe do A2 tạo. Ảnh tĩnh cùng kích thước có trước, nên CLS bằng 0.
+- Không dùng three.js hay GSAP: hiệu ứng cuộn bằng CSS scroll-driven animations, ảnh sống bằng một module WebGL nhỏ tải sau khi trang vẽ xong.
+- Khi khách bật giảm chuyển động, tiết kiệm dữ liệu, hoặc máy yếu: chỉ có ảnh tĩnh, nội dung giữ nguyên.
+- Model 3D Evo xoay 360° là kế hoạch 5c, chỉ làm khi bản thử miễn phí đạt.
 - Hiệu ứng học từ repo iPhone và MacBook, chỉ học chuyển động, không học màu hay bố cục.
 
 #### 6.6.4 Nút chat nổi (Đã chốt; bản mẫu `04-nut-chat.html`)
@@ -465,7 +466,7 @@ Mỗi màn hình có một mã riêng, ví dụ `ADM-RENT01` hay `USR-HOME01`, g
 - **Màu:** đỏ và trắng.
   - Đỏ thương hiệu `#E11D2E`, dùng cho logo, nút và chữ nhấn ở chế độ sáng.
   - Chế độ tối: nền `#111113` (gần đen, không đen hẳn), bề mặt `#1D1D21`. Chữ đỏ sáng hơn, khoảng `#FF5A6A`, để đủ tương phản. Logo và nút vẫn `#E11D2E`.
-  - Xe 3D luôn màu đỏ. Ở chế độ tối, dưới xe có quầng sáng đỏ nhạt thay cho bóng đổ.
+  - Ở chế độ tối, ảnh xe được cắt nền nhờ bản đồ sống, và dưới xe có quầng sáng đỏ nhạt thay cho bóng đổ.
   - Màu trạng thái xe: xanh lá là còn xe, cam là đang cho thuê.
 - **Font:**
   - Google Sans Flex: trục ROND cố định 100, độ đậm 400–900.
@@ -662,7 +663,7 @@ Người làm tự chọn các mục dưới đây, nhưng phải giữ ràng bu
 
 - **Thư viện trình soạn thảo theo khối** của CMS: phải xuất ra dữ liệu có cấu trúc (không phải HTML tự do) để web render được bằng component của mình.
 - **Nguồn tỷ giá; cách lấy đánh giá Google; dịch vụ tính quãng đường:** phải có chi phí gần bằng 0 ở quy mô này và tuân điều khoản của nhà cung cấp.
-- **Định dạng, cách nén và ngân sách dung lượng của model 3D; ngưỡng nhận diện máy yếu:** phải đạt các mốc ở mục 4.1.
+- **Tham số của ảnh sống và ngưỡng nhận diện máy yếu** (thiết kế 26/12): phải đạt các mốc ở mục 4.1.
 - **Cách tải mã GA4 và Ads:** TBT trong mốc của §4.1 (≤ 120 ms trên mobile).
 - **MinIO hay LocalStack** ở máy của bạn.
 - **Tên bảng, tên route, cấu trúc thư mục bên trong từng app:** theo quy tắc ở mục 4.3.
@@ -712,7 +713,7 @@ Nhờ luật sư cho phần pháp lý nếu được.
   - rà mẫu hợp đồng song ngữ, trước khi in cuốn;
   - câu chữ về bằng lái trên web;
   - số và ID các kênh chat.
-- **Trước Phase 2:** nguồn model 3D của VinFast Evo: mua, thuê dựng, hay tự quét từ xe của tiệm.
+- **Trước Phase 2:** nguồn model 3D của VinFast Evo. Đã chốt ngày 26/12/2026: trang chủ dùng ảnh sống từ ảnh thật; model 3D để kế hoạch 5c.
 
 ## 10. Tham chiếu
 
