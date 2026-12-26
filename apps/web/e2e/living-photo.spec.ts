@@ -1,45 +1,28 @@
 import type { Locator, Page } from '@playwright/test';
 import { expect, test } from './support/csp-test';
+import { LIVING_TIMEOUT_MS, moveMouse, skipWithoutWebgl } from './support/living-photo';
 import { SEED_MODELS } from './support/seed';
 
-declare global {
-  interface Window {
-    __layoutShift?: number;
-  }
-}
-
+/**
+ * The living photo of a model's page. The home page's living photo stands on its island, cut out:
+ * island-section.spec.ts.
+ */
 const { evo } = SEED_MODELS;
-/** How long after the guest's first move the hero may take to come alive. */
-const LIVING_TIMEOUT_MS = 10_000;
-/** Longer than the idle wait after load (3 s) plus the time to mount. */
-const STILL_WAIT_MS = 6_000;
 /** A colour channel may differ this much (of 255) before its pixel counts as different. */
 const CHANNEL_TOLERANCE = 16;
 /** Review Focus 5: the share of pixels that may differ when the canvas replaces the still image. */
 const MAX_DIFFERENT_SHARE = 0.02;
 
-const heroImage = (page: Page) => page.getByRole('img', { name: evo.name, exact: true });
-/** The hero's photo frame: the image and, once alive, the canvas over it. */
-const heroFrame = (page: Page) => heroImage(page).locator('xpath=..');
+/** The first photo of a model's gallery, the one with the depth map. */
+const firstPhoto = (page: Page) =>
+  page.getByRole('list', { name: 'Photos' }).getByRole('listitem').first().getByRole('img');
+/** Its frame: the image and, once alive, the canvas over it. */
+const photoFrame = (page: Page) => firstPhoto(page).locator('xpath=..');
 
 const loaded = (image: Locator) =>
   expect
     .poll(() => image.evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth > 0))
     .toBe(true);
-
-/** The first interaction, which starts the living photo (away from the photo: no tilt). */
-async function moveMouse(page: Page) {
-  await page.mouse.move(1, 1);
-  await page.mouse.move(5, 5);
-}
-
-/** A browser without WebGL keeps the still image; Chromium must have it, so it never skips. */
-async function skipWithoutWebgl(page: Page, browserName: string) {
-  const webgl = await page.evaluate(
-    () => document.createElement('canvas').getContext('webgl') !== null,
-  );
-  test.skip(!webgl && browserName !== 'chromium', 'This browser has no WebGL here.');
-}
 
 /** The share of pixels in which two screenshots of the same size differ, compared in a page. */
 async function differentShare(page: Page, before: Buffer, after: Buffer): Promise<number> {
@@ -85,54 +68,6 @@ async function differentShare(page: Page, before: Buffer, after: Buffer): Promis
   }
 }
 
-test('the hero comes alive on the first move, with no error and no layout shift', async ({
-  page,
-  browserName,
-}) => {
-  const errors: string[] = [];
-  page.on('console', (message) => {
-    if (message.type() === 'error') errors.push(message.text());
-  });
-  page.on('pageerror', (error) => errors.push(error.message));
-  // Only Chromium reports layout shifts; elsewhere the sum stays 0.
-  await page.addInitScript(() => {
-    window.__layoutShift = 0;
-    if (!PerformanceObserver.supportedEntryTypes.includes('layout-shift')) return;
-    new PerformanceObserver((list) => {
-      for (const entry of list.getEntries() as (PerformanceEntry & { value: number })[]) {
-        window.__layoutShift = (window.__layoutShift ?? 0) + entry.value;
-      }
-    }).observe({ type: 'layout-shift', buffered: true });
-  });
-
-  await page.goto('/en');
-  await skipWithoutWebgl(page, browserName);
-  await moveMouse(page);
-
-  await expect(page.locator('[data-living="on"] canvas')).toBeVisible({
-    timeout: LIVING_TIMEOUT_MS,
-  });
-  // The canvas took over: the still image hides, and stays in the layout.
-  await expect(heroFrame(page)).toHaveAttribute('data-living', 'on');
-  await expect(heroImage(page)).toHaveCSS('opacity', '0');
-  await expect(heroImage(page)).toBeAttached();
-  expect(await page.evaluate(() => window.__layoutShift)).toBe(0);
-  expect(errors).toEqual([]);
-});
-
-test('with reduced motion the hero stays a still image', async ({ page }) => {
-  await page.emulateMedia({ reducedMotion: 'reduce' });
-  await page.goto('/en');
-  await moveMouse(page);
-  // Not vacuous: the photo has its depth map.
-  await expect(heroFrame(page)).toHaveAttribute('data-depth', '');
-  // Nothing to wait for: the check is that nothing has happened after the living photo would have.
-  await page.waitForTimeout(STILL_WAIT_MS);
-  await expect(page.locator('canvas')).toHaveCount(0);
-  await expect(heroImage(page)).toBeVisible();
-  await expect(heroImage(page)).toHaveCSS('opacity', '1');
-});
-
 test("a model's page has one living photo, over its first gallery photo", async ({
   page,
   browserName,
@@ -148,20 +83,7 @@ test("a model's page has one living photo, over its first gallery photo", async 
   await expect(page.locator('canvas')).toHaveCount(1);
 });
 
-test.describe('on a device set to dark', () => {
-  test.use({ colorScheme: 'dark' });
-
-  test("the hero's bike is cut out of its background by the depth map", async ({ page }) => {
-    await page.goto('/en');
-    // The mask applies only once the map is loaded and decoded.
-    await expect(heroFrame(page)).toHaveAttribute('data-mask', 'ready');
-    const mask = await heroImage(page).evaluate((img) => getComputedStyle(img).maskImage);
-    expect(mask).toContain('.depth-');
-    expect(mask).toContain('.png');
-  });
-});
-
-test('the canvas takes over from the still image without a visible jump', async ({
+test("on a model's page the canvas takes over from the still image without a visible jump", async ({
   page,
   browserName,
 }) => {
@@ -182,10 +104,10 @@ test('the canvas takes over from the still image without a visible jump', async 
     await released;
     await route.continue();
   });
-  await page.goto('/en');
+  await page.goto(`/en/bikes/${evo.slug}`);
   await skipWithoutWebgl(page, browserName);
-  await loaded(heroImage(page));
-  const frame = heroFrame(page);
+  await loaded(firstPhoto(page));
+  const frame = photoFrame(page);
   const before = await frame.screenshot();
   // The shot is of the still image: the canvas had not taken over yet.
   await expect(frame).not.toHaveAttribute('data-living', 'on');

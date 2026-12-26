@@ -1,6 +1,7 @@
 import type { Page } from '@playwright/test';
 import { expect, test } from './support/csp-test';
 import { TEST_REVIEW_URL } from './support/global-setup';
+import { islands, shownIsland } from './support/home-page';
 import { SEED_FAQ, SEED_GUIDE, SEED_MODEL_DESCRIPTION_EN, SEED_MODELS } from './support/seed';
 import { ADMIN_URL } from './support/shop-api';
 
@@ -10,8 +11,6 @@ const QUIET_MS = 1_000;
 /** A model's card on the bikes page. */
 const card = (page: Page, name: string) =>
   page.getByRole('article').filter({ has: page.getByRole('heading', { name, exact: true }) });
-/** The home page's island section ("Two bikes, two corners of Da Nang."). */
-const islands = (page: Page) => page.getByRole('region', { name: /corners? of Da Nang\.$/ });
 /** Today's status of each seed model, in words. */
 const STATUS: Record<string, string> = {
   [evo.name]: 'Available today',
@@ -30,11 +29,11 @@ test('the home page puts each bike on its island with its status, then leads to 
   ).toBeVisible();
   await expect(page.getByText('Bikes from ₫90,000 a day')).toBeVisible();
 
-  // The cheapest model, the seed's Evo, leads: its island is the one on show. The hero is left out:
-  // without a rider photo it shows the same bike.
+  // The cheapest model, the seed's Evo, leads: its island is the one on show. Read in the section
+  // only: the hero shows the seed's rider photo, and none of it is under test here.
   const section = islands(page);
   const bikes = section.getByRole('list', { name: 'Bikes' });
-  const shown = section.locator('[data-island][data-current]');
+  const shown = shownIsland(page);
   const bike = shown.getByRole('img', { name: evo.name, exact: true });
   await expect(bike).toHaveAttribute('src', /^\/_next\/image\?url=%2Fphotos%2Fbike-models%2F/);
   await bike.scrollIntoViewIfNeeded();
@@ -46,12 +45,14 @@ test('the home page puts each bike on its island with its status, then leads to 
     'true',
   );
   await expect(section.locator('[data-tone]')).toHaveText(STATUS[evo.name] ?? '');
+  // The client has taken over the section (it marks the Evo's cut-out ready once its depth map is
+  // in): a click before that would be lost.
+  await expect(shown.locator('[data-cutout]')).toHaveAttribute('data-mask', 'ready');
 
-  // Each seed bike chosen in the list comes on show with today's status. Only a model with a photo
-  // has an island; the bikes page below lists them all.
+  // Each seed bike chosen in the list comes on show with today's status (both have a photo, so
+  // both have an island).
   for (const model of [lead, evo]) {
     const choice = bikes.getByRole('button', { name: model.name, exact: true });
-    if ((await choice.count()) === 0) continue;
     await choice.click();
     await expect(choice).toHaveAttribute('aria-current', 'true');
     await expect(shown.getByRole('img', { name: model.name, exact: true })).toBeAttached();

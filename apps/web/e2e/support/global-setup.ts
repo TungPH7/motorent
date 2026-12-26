@@ -1,13 +1,17 @@
 import { CHAT_APPS, DEFAULT_SECOND_APP, type ChatApp } from '@motorent/contracts/chat';
 import type { FullConfig } from '@playwright/test';
 import {
+  homePictureFiles,
   SEED_GUIDE,
   SEED_MEDIA_GUIDE,
   SEED_MODEL_DESCRIPTION_EN,
   SEED_MODELS,
   seedDepthMap,
   seedGuide,
+  seedHomeHero,
+  seedIslands,
   seedMediaGuide,
+  seedModelPhotos,
   seedModels,
   seedPages,
 } from './seed';
@@ -39,8 +43,8 @@ const CACHE_WAIT_MS = 150_000;
 /**
  * Every chat app on, a shop phone, a delivery rule, the shop's map point and Google score, so each
  * test sees the same page; the shop's own settings come back when the run ends (the admin's e2e
- * expects its own channels), and also when this setup fails half-way. The seed models and guide
- * (seed.ts) stay.
+ * expects its own channels), and also when this setup fails half-way. The seed models, their
+ * pictures, the hero pictures and the guide (seed.ts) stay.
  */
 export default async function globalSetup(config: FullConfig): Promise<() => Promise<void>> {
   const api = await ownerApi();
@@ -58,7 +62,10 @@ export default async function globalSetup(config: FullConfig): Promise<() => Pro
 
   try {
     await seedModels(api);
+    await seedModelPhotos(api);
     await seedDepthMap(api);
+    await seedHomeHero(api);
+    await seedIslands(api);
     await seedGuide(api);
     await seedMediaGuide(api);
     await seedPages(api);
@@ -75,7 +82,9 @@ export default async function globalSetup(config: FullConfig): Promise<() => Pro
       googleReviewUrl: TEST_REVIEW_URL,
     });
 
-    // Wait until the site shows them: KakaoTalk on the Korean page, the call link, the seed bikes and guide.
+    // Wait until the site shows them: KakaoTalk on the Korean page, the call link, the seed bikes
+    // and guide, and on the home page the hero pictures, the Evo's island and Lead's photo.
+    const homeFiles = await homePictureFiles(api);
     const baseURL = config.projects[0]?.use.baseURL ?? 'http://127.0.0.1:3000';
     const deadline = Date.now() + CACHE_WAIT_MS;
     for (;;) {
@@ -98,7 +107,8 @@ export default async function globalSetup(config: FullConfig): Promise<() => Pro
         media.status === 200 &&
         prices.includes('Open in Google Maps') &&
         home.includes(TEST_REVIEW_URL) &&
-        // The depth maps of the home page's still and the model page's photo.
+        homeFiles.every((file) => home.includes(file)) &&
+        // The depth maps of the home page's first island bike and the model page's photo.
         home.includes('.depth-') &&
         bike.includes('.depth-') &&
         faq.status === 200 &&
@@ -108,7 +118,7 @@ export default async function globalSetup(config: FullConfig): Promise<() => Pro
         break;
       }
       if (Date.now() > deadline)
-        throw new Error('The site never showed the test settings and bikes.');
+        throw new Error('The site never showed the test settings, bikes and home pictures.');
       await new Promise((resolve) => setTimeout(resolve, POLL_MS));
     }
   } catch (error) {
