@@ -3,24 +3,33 @@ import { compressPhoto } from './compress-photo';
 import { longEdgeFor } from './long-edge';
 
 /** jsdom has no 2D canvas: a stand-in records the size it was drawn at and what it was asked for. */
-function stubCanvas() {
+function stubCanvas({ encodesWebp = true } = {}) {
   const drawn: { width: number; height: number }[] = [];
   const asked: { type?: string; quality?: unknown }[] = [];
+  /** What happened to the canvas, in order. */
+  const painted: string[] = [];
   vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockImplementation(function getContext(
     this: HTMLCanvasElement,
   ) {
     const { width, height } = this;
-    return {
-      drawImage: () => drawn.push({ width, height }),
-    } as unknown as CanvasRenderingContext2D;
+    const context = {
+      fillStyle: '',
+      fillRect: (...box: number[]) => painted.push(`fill ${context.fillStyle} ${box.join(' ')}`),
+      drawImage: () => {
+        drawn.push({ width, height });
+        painted.push('draw');
+      },
+    };
+    return context as unknown as CanvasRenderingContext2D;
   });
   vi.spyOn(HTMLCanvasElement.prototype, 'toBlob').mockImplementation(
     (callback: BlobCallback, type?: string, quality?: unknown) => {
       asked.push({ type, quality });
-      callback(new Blob([new Uint8Array([0xff, 0xd8, 0xff])], { type }));
+      const made = type === 'image/webp' && !encodesWebp ? 'image/png' : type;
+      callback(new Blob([new Uint8Array([0xff, 0xd8, 0xff])], { type: made }));
     },
   );
-  return { drawn, asked };
+  return { drawn, asked, painted };
 }
 
 const bitmap = (width: number, height: number) => {
@@ -48,6 +57,37 @@ describe('compressPhoto', () => {
     const { bitmap: photo } = bitmap(900, 1200);
     await compressPhoto(new Blob(['raw']), { decode: () => Promise.resolve(photo) });
     expect(drawn).toEqual([{ width: 900, height: 1200 }]);
+  });
+
+  it('paints a JPEG white first, so a transparent picture never turns black', async () => {
+    const { painted } = stubCanvas();
+    const { bitmap: photo } = bitmap(900, 1200);
+    await compressPhoto(new Blob(['raw']), { decode: () => Promise.resolve(photo) });
+    expect(painted).toEqual(['fill #ffffff 0 0 900 1200', 'draw']);
+  });
+
+  it('keeping transparency, exports WebP and never fills', async () => {
+    const { painted, asked } = stubCanvas();
+    const { bitmap: photo } = bitmap(900, 1200);
+    const result = await compressPhoto(new Blob(['raw']), {
+      keepTransparency: true,
+      decode: () => Promise.resolve(photo),
+    });
+    expect(painted).toEqual(['draw']);
+    expect(asked).toEqual([{ type: 'image/webp', quality: 0.82 }]);
+    expect(result.type).toBe('image/webp');
+  });
+
+  it('keeping transparency in a browser that cannot encode WebP, asks for a PNG', async () => {
+    const { painted, asked } = stubCanvas({ encodesWebp: false });
+    const { bitmap: photo } = bitmap(900, 1200);
+    const result = await compressPhoto(new Blob(['raw']), {
+      keepTransparency: true,
+      decode: () => Promise.resolve(photo),
+    });
+    expect(painted).toEqual(['draw']);
+    expect(asked.map(({ type }) => type)).toEqual(['image/webp', 'image/png']);
+    expect(result.type).toBe('image/png');
   });
 
   it('a hero kind keeps a 2400 px long edge, a model photo 1600 px', async () => {

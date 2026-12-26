@@ -298,6 +298,16 @@ describe('IslandSection', () => {
     expect(currentIsland(container).querySelector('img[alt=""]')).toBeNull();
   });
 
+  it.each(['png', 'webp'])('shows an island cut-out stored as a .%s', (extension) => {
+    const island = `${BASE}/evo/island.${extension}`;
+    const { container } = renderSection([islandModel('evo', 'VinFast Evo', { island })]);
+    const shown = currentIsland(container);
+    expect(shown).toHaveAttribute('data-island', 'image');
+    expect(shown.querySelector('img[alt=""]')?.getAttribute('src')).toContain(
+      encodeURIComponent(`/bike-models/evo/island.${extension}`),
+    );
+  });
+
   it('a model without a depth map shows the white card', async () => {
     const { container } = renderSection([islandModel('evo', 'VinFast Evo', { depth: false })]);
     interact();

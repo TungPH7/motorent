@@ -10,11 +10,15 @@ const WIDTH_OFFSET = 16;
 const HEIGHT_OFFSET = 20;
 const HEADER_END = 24;
 
+export function isPng(bytes: Buffer): boolean {
+  return bytes.subarray(0, SIGNATURE.length).equals(SIGNATURE);
+}
+
 /**
  * Reads the pixel size from a PNG's IHDR chunk. A buffer that is cut or not a PNG answers null.
  */
 export function pngSize(bytes: Buffer): PngSize | null {
-  if (bytes.length < HEADER_END || !bytes.subarray(0, SIGNATURE.length).equals(SIGNATURE)) {
+  if (bytes.length < HEADER_END || !isPng(bytes)) {
     return null;
   }
   if (bytes.toString('ascii', TYPE_OFFSET, WIDTH_OFFSET) !== 'IHDR') return null;

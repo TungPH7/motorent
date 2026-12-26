@@ -60,7 +60,7 @@ export class PhotosController {
   @ApiConsumes('multipart/form-data')
   @ApiOperation({
     summary:
-      'Save a JPEG photo of a contract, rider or model (201); the same clientId again returns it (200).',
+      'Save a JPEG photo of a contract, rider or model (201; an island picture may be PNG or WebP); the same clientId again returns it (200).',
   })
   async upload(
     @CurrentUser() actor: AuthUser,

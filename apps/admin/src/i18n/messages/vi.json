@@ -432,7 +432,7 @@
     "CUSTOMER_DOCUMENT_REQUIRED": "Hợp đồng cần hộ chiếu hoặc CCCD của khách.",
     "ADJUSTMENT_REASON_REQUIRED": "Số trên giấy khác giá niêm yết: hãy ghi lý do.",
     "UNLICENSED_NOT_ACKNOWLEDGED": "Có người lái không đủ bằng: cần khách ký cam kết.",
-    "PHOTO_INVALID": "Tệp này không phải ảnh JPEG. Hãy chụp lại.",
+    "PHOTO_INVALID": "Tệp này không đúng loại ảnh được nhận. Hãy chụp hoặc chọn ảnh khác.",
     "PHOTO_TOO_LARGE": "Ảnh quá lớn. Hãy chụp lại.",
     "DEPTH_MAP_INVALID": "Tệp bản đồ độ sâu không phải ảnh PNG đọc được. Hãy tạo lại.",
     "DEPTH_MAP_TOO_LARGE": "Bản đồ độ sâu quá lớn. Hãy tạo lại.",
@@ -850,7 +850,7 @@
     },
     "island": {
       "title": "Đảo trên trang chủ",
-      "hint": "Ảnh đảo: trời, mây và đảo, mặt đảo ở khoảng 80 % chiều cao; xe đứng trong khung nét đứt",
+      "hint": "Đảo cắt rời trên PNG nền trong suốt để nổi trên trời ngày và đêm (ảnh còn trời sẽ sáng chói ban đêm); mặt đảo cao khoảng 80 %, xe đứng trong khung nét đứt",
       "alt": "Ảnh đảo của {name}",
       "empty": "Chưa có ảnh đảo.",
       "upload": "Tải ảnh đảo",

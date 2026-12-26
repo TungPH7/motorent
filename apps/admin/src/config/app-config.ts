@@ -23,6 +23,10 @@ export const SEARCH_DEBOUNCE_MS = 300;
 
 /** JPEG quality of a photo compressed on the phone: small enough for a weak network, still sharp. */
 export const PHOTO_JPEG_QUALITY = 0.82;
+/** What a transparent part turns into in a JPEG, which has no alpha; unpainted it would be black. */
+export const PHOTO_JPEG_BACKGROUND = '#ffffff';
+/** Quality of a WebP that keeps its transparency (island pictures). */
+export const PHOTO_WEBP_QUALITY = PHOTO_JPEG_QUALITY;
 /** The home hero fills a desktop screen, so it keeps more pixels than other photos. */
 export const HERO_LONG_EDGE_PX = 2400;
 

@@ -13,12 +13,53 @@ import {
   type PhotoOwnerType,
 } from '@motorent/contracts/photos';
 import type { Prisma } from '../../generated/prisma/client';
+import { jpegSize } from './jpeg-size';
+import { isPng, pngSize } from './png-size';
+import { isWebp, webpSize } from './webp-size';
 
 /** The three bytes every JPEG starts with (SOI marker and the next marker's first byte). */
 const JPEG_SIGNATURE = [0xff, 0xd8, 0xff] as const;
 
 export function isJpeg(bytes: Buffer): boolean {
   return JPEG_SIGNATURE.every((byte, index) => bytes[index] === byte);
+}
+
+/** A picture format the api stores: how to know it, what to call it, how to measure it. */
+export interface PhotoFormat {
+  extension: 'jpg' | 'png' | 'webp';
+  contentType: string;
+  matches: (bytes: Buffer) => boolean;
+  size: (bytes: Buffer) => { width: number; height: number } | null;
+}
+
+const JPEG_FORMAT: PhotoFormat = {
+  extension: 'jpg',
+  contentType: 'image/jpeg',
+  matches: isJpeg,
+  size: jpegSize,
+};
+
+export const PNG_FORMAT: PhotoFormat = {
+  extension: 'png',
+  contentType: 'image/png',
+  matches: isPng,
+  size: pngSize,
+};
+
+const WEBP_FORMAT: PhotoFormat = {
+  extension: 'webp',
+  contentType: 'image/webp',
+  matches: isWebp,
+  size: webpSize,
+};
+
+/** An island picture is a cut-out, so it may be a format that keeps transparency. */
+const ISLAND_FORMATS = [JPEG_FORMAT, PNG_FORMAT, WEBP_FORMAT] as const;
+
+/** The format of an upload by its first bytes, or null when this kind of photo does not take it. */
+export function photoFormatOf(kind: PhotoKind, bytes: Buffer): PhotoFormat | null {
+  const accepted = kind === 'BIKE_ISLAND' ? ISLAND_FORMATS : [JPEG_FORMAT];
+  return accepted.find((format) => format.matches(bytes)) ?? null;
 }
 
 const PREFIX_BY_OWNER: Record<PhotoOwnerType, string> = {
@@ -38,8 +79,9 @@ export function storageKeyFor(
   ownerType: PhotoOwnerType,
   ownerId: string,
   clientId: string,
+  extension: PhotoFormat['extension'] = 'jpg',
 ): string {
-  return `${PREFIX_BY_OWNER[ownerType]}/${ownerId}/${clientId}.jpg`;
+  return `${PREFIX_BY_OWNER[ownerType]}/${ownerId}/${clientId}.${extension}`;
 }
 
 /** Where a model photo's depth map lives; the nonce gives each new map a new address. */
@@ -116,7 +158,7 @@ export function toPhoto(row: PhotoWithUploader, publicUrl: (key: string) => stri
 export function photoInvalid(): UnprocessableEntityException {
   return new UnprocessableEntityException({
     code: ERROR_CODES.PHOTO_INVALID,
-    message: 'The upload is not a JPEG photo.',
+    message: 'The upload is not a photo of an accepted format.',
     errors: [{ field: 'file', message: ERROR_CODES.PHOTO_INVALID }],
   });
 }

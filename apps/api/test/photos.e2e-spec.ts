@@ -7,11 +7,13 @@ import {
   type PhotoListResponse,
   type PhotoView,
 } from '@motorent/contracts/photos';
+import type { PublicBikeModel } from '@motorent/contracts/public-site';
 import { randomUUID } from 'node:crypto';
 import { PrismaService } from '../src/database/prisma.service';
 import { createTestApp, csrf, loginAgent } from './support/http';
 import { jpegBytes, PNG_BYTES } from './support/jpeg';
 import { pngBytes } from './support/png';
+import { webpBytes } from './support/webp';
 import { s3Env, startS3Mock, type S3Mock } from './support/s3mock';
 import { seedFleet, type SeededFleet } from './support/seed-fleet';
 import { seedUser } from './support/seed-user';
@@ -286,6 +288,37 @@ describe('Photos (e2e, S3Mock)', () => {
     expect(await liveIds('BIKE_MODEL', own.id)).toEqual([second.id]);
     expect(first.id).not.toBe(second.id);
     expect(await liveIds('BIKE_MODEL', other.id)).toEqual([elsewhere.id]);
+  });
+
+  it('keeps a PNG or WebP island as it is, and still takes no PNG model photo', async () => {
+    const model = await prisma.bikeModel.findUniqueOrThrow({ where: { id: fleet.bikeModelId } });
+    const island = { kind: 'BIKE_ISLAND', ownerType: 'BIKE_MODEL', ownerId: model.id };
+    const publicIsland = async () =>
+      (
+        (await owner.get(`/api/v1/public/bike-models/${model.slug}`).expect(200))
+          .body as PublicBikeModel
+      ).island;
+
+    for (const [extension, contentType, bytes] of [
+      ['png', 'image/png', pngBytes(4, 3)],
+      ['webp', 'image/webp', webpBytes('VP8X', 4, 3)],
+    ] as const) {
+      await upload(owner, island, bytes).expect(201);
+      const shown = await publicIsland();
+      expect(shown).toMatchObject({ width: 4, height: 3 });
+      expect(shown?.url.endsWith(`.${extension}`)).toBe(true);
+      const stored = await fetch(shown?.url ?? '');
+      expect(stored.headers.get('content-type')).toBe(contentType);
+    }
+
+    const refused = await upload(
+      owner,
+      { kind: 'BIKE_MODEL', ownerId: model.id },
+      pngBytes(4, 3),
+    ).expect(422);
+    expect((JSON.parse(refused.text) as Problem).code).toBe('PHOTO_INVALID');
+    // The model is shared: later tests list its photos.
+    await prisma.photo.deleteMany({ where: { kind: 'BIKE_ISLAND', ownerId: model.id } });
   });
 
   it('the owner hides a hero image (200) and staff cannot (403)', async () => {

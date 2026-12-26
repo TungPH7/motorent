@@ -21,7 +21,11 @@ export function usePhotoButton(kind: PhotoKind, ownerType: PhotoOwnerType, owner
     try {
       const [takenAt, compressed] = await Promise.all([
         readTakenAt(file),
-        compressPhoto(file, { longEdgePx: longEdgeFor(kind) }),
+        compressPhoto(file, {
+          longEdgePx: longEdgeFor(kind),
+          // The island is the one cut-out: it floats on the site's sky.
+          keepTransparency: kind === 'BIKE_ISLAND',
+        }),
       ]);
       await enqueuePhoto({
         clientId: crypto.randomUUID(),

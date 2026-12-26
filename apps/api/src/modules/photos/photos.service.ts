@@ -19,7 +19,6 @@ import { AuditService } from '../audit/audit.service';
 import type { AuthUser } from '../auth/types/jwt-payload';
 import { Action, CaslAbilityFactory } from '../authz/casl-ability.factory';
 import { StorageService } from '../storage/storage.service';
-import { jpegSize } from './jpeg-size';
 import { pngSize } from './png-size';
 import {
   depthMapEdgeTooLong,
@@ -30,21 +29,20 @@ import {
   depthMapTooLong,
   depthStorageKeyFor,
   isHideablePhoto,
-  isJpeg,
   isPublicOwner,
   isSinglePhotoKind,
   onlyModelPhotosHide,
   ownerOnly,
   PHOTO_INCLUDE,
   photoForbidden,
+  photoFormatOf,
   photoInvalid,
+  PNG_FORMAT,
   storageKeyFor,
   toPhoto,
   type PhotoWithUploader,
 } from './photos.rules';
 
-const JPEG_CONTENT_TYPE = 'image/jpeg';
-const PNG_CONTENT_TYPE = 'image/png';
 /** The depth map goes to S3 inside the transaction, so it gets longer than Prisma's 5 s. */
 const DEPTH_MAP_TRANSACTION_TIMEOUT_MS = 20_000;
 
@@ -78,7 +76,8 @@ export class PhotosService {
     this.assertMayHandle(actor, ownerType, Action.Create);
     const saved = await this.findByClientId(fields.clientId);
     if (saved) return { photo: saved, created: false };
-    if (file === undefined || !isJpeg(file)) throw photoInvalid();
+    const format = file === undefined ? null : photoFormatOf(fields.kind, file);
+    if (file === undefined || format === null) throw photoInvalid();
     if (
       ownerType !== 'ARTICLE' &&
       isPublicOwner(ownerType) &&
@@ -86,11 +85,12 @@ export class PhotosService {
     )
       throw ownerOnly();
     await this.assertOwnerExists(ownerType, fields.ownerId);
-    const size = jpegSize(file);
+    const size = format.size(file);
 
-    const storageKey = storageKeyFor(ownerType, fields.ownerId, fields.clientId);
-    if (isPublicOwner(ownerType)) await this.storage.putPublic(storageKey, file, JPEG_CONTENT_TYPE);
-    else await this.storage.putPrivate(storageKey, file, JPEG_CONTENT_TYPE);
+    const storageKey = storageKeyFor(ownerType, fields.ownerId, fields.clientId, format.extension);
+    if (isPublicOwner(ownerType))
+      await this.storage.putPublic(storageKey, file, format.contentType);
+    else await this.storage.putPrivate(storageKey, file, format.contentType);
 
     try {
       const photo = await this.prisma.$transaction(async (tx) => {
@@ -210,7 +210,7 @@ export class PhotosService {
         if (!depthMapFits(current, size)) throw depthMapMismatch();
 
         const depthStorageKey = depthStorageKeyFor(current, randomUUID());
-        await this.storage.putPublic(depthStorageKey, file, PNG_CONTENT_TYPE);
+        await this.storage.putPublic(depthStorageKey, file, PNG_FORMAT.contentType);
         const row = await tx.photo.update({
           where: { id },
           data: { depthStorageKey },

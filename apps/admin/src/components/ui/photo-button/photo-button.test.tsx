@@ -57,7 +57,32 @@ describe('PhotoButton', () => {
     await waitFor(() => expect(input).toBeEnabled());
     fireEvent.change(input, { target: { files: [new File(['x'], 'hero.jpg')] } });
     await waitFor(() =>
-      expect(compressed).toHaveBeenCalledWith(expect.any(File), { longEdgePx: 2400 }),
+      expect(compressed).toHaveBeenCalledWith(expect.any(File), {
+        longEdgePx: 2400,
+        keepTransparency: false,
+      }),
+    );
+  });
+
+  it('keeps the transparency of an island picture, and only of that', async () => {
+    mswServer.use(signedInAs(staffUser));
+    renderWithProviders(
+      <PhotoButton
+        kind="BIKE_ISLAND"
+        ownerType="BIKE_MODEL"
+        ownerId="model-1"
+        label="Tải ảnh đảo"
+        source="file"
+      />,
+    );
+    const input = screen.getByLabelText('Tải ảnh đảo');
+    await waitFor(() => expect(input).toBeEnabled());
+    fireEvent.change(input, { target: { files: [new File(['x'], 'island.png')] } });
+    await waitFor(() =>
+      expect(compressed).toHaveBeenCalledWith(expect.any(File), {
+        longEdgePx: 1600,
+        keepTransparency: true,
+      }),
     );
   });
 });
