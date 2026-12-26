@@ -1,6 +1,7 @@
 import { chatLink } from '@motorent/contracts/chat';
 import { act, screen, within } from '@testing-library/react';
 import { NextIntlClientProvider } from 'next-intl';
+import type { ReactElement } from 'react';
 import { renderToString } from 'react-dom/server';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ALL_CHANNELS, channelsOn, HANDLES } from '~/testing/chat-fixtures';
@@ -8,6 +9,7 @@ import { siteFixture } from '~/testing/msw/public-api';
 import { MESSAGES, renderWithIntl } from '~/testing/render';
 import type { Locale } from '~/config/i18n';
 import { ChatDock } from './chat-dock';
+import type { ChatDockViewProps } from './chat-dock-view';
 
 // The server component reads the translations of the page's language, as next-intl does.
 vi.mock('next-intl/server', async () => {
@@ -175,6 +177,40 @@ describe('ChatDock', () => {
     await renderDock(site({ chatChannels: channelsOn('WHATSAPP', 'MESSENGER'), phone: '' }));
     expect(screen.getAllByRole('link')).toHaveLength(2);
     expect(screen.queryByRole('button')).not.toBeInTheDocument();
+  });
+});
+
+/** The props the server part hands to the client view: what the page's payload carries. */
+async function viewProps(...args: Parameters<typeof ChatDock>): Promise<ChatDockViewProps> {
+  const element = (await ChatDock(...args)) as ReactElement<ChatDockViewProps> | null;
+  if (element === null) throw new Error('No dock.');
+  return element.props;
+}
+
+describe("ChatDock's props for the client", () => {
+  it('hands every dock of a page the same buttons and marks, so the payload carries them once', async () => {
+    // A page renders two docks: its own, and the one of the not-found page that Next sends along.
+    const shop = site();
+    const page = await viewProps({ site: shop, shopName: 'Tiệm Thử', locale: 'en' });
+    const notFound = await viewProps({ site: shop, shopName: 'Tiệm Thử', locale: 'en' });
+    expect(notFound.buttons).toBe(page.buttons);
+    expect(notFound.icons).toBe(page.icons);
+  });
+
+  it('works the buttons out again from a new answer of the api', async () => {
+    const before = await viewProps({ site: site(), shopName: 'Tiệm Thử', locale: 'en' });
+    const after = await viewProps({
+      site: site({ chatChannels: channelsOn('WHATSAPP', 'ZALO') }),
+      shopName: 'Tiệm Thử',
+      locale: 'en',
+    });
+    expect(after.buttons.more).not.toEqual(before.buttons.more);
+  });
+
+  it('leaves giveWayTo out when no element is named, instead of sending it as undefined', async () => {
+    expect(
+      await viewProps({ site: site(), shopName: 'Tiệm Thử', locale: 'en' }),
+    ).not.toHaveProperty('giveWayTo');
   });
 });
 

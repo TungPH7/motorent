@@ -1,10 +1,7 @@
 import type { PublicSite } from '@motorent/contracts/public-site';
 import { getTranslations } from 'next-intl/server';
-import { serverEnv } from '~/config/env/server-env';
 import type { Locale } from '~/config/i18n';
-import { chatIconPaths } from '~/lib/chat/app-icons';
-import { chatButtons } from '~/lib/chat/chat-buttons';
-import { photoPath } from '~/lib/photos/photo-path';
+import { chatDockData } from '../../model/chat-dock-data';
 import { ChatDockView } from './chat-dock-view';
 
 /**
@@ -28,23 +25,19 @@ export async function ChatDock({
   giveWayTo?: string;
 }) {
   const t = await getTranslations({ locale, namespace: 'chat' });
-  // The QR comes through the site itself (/photos), the only image origin the CSP allows.
-  const buttons = chatButtons(
+  const { buttons, icons } = chatDockData(
+    site,
     locale,
-    {
-      ...site,
-      wechatQrUrl: site.wechatQrUrl && photoPath(site.wechatQrUrl, serverEnv().S3_PUBLIC_BASE_URL),
-    },
     bikeName ? t('prefillBike', { bike: bikeName }) : t('prefill'),
   );
   if (buttons.main.length === 0 && buttons.call === null) return null;
-  const apps = [...buttons.main, ...buttons.more].map((button) => button.app);
+  // Without an element to give way to, no prop at all: an undefined one is still written out.
   return (
     <ChatDockView
       buttons={buttons}
-      icons={chatIconPaths(apps)}
+      icons={icons}
       shopName={shopName}
-      giveWayTo={giveWayTo}
+      {...(giveWayTo ? { giveWayTo } : {})}
     />
   );
 }
