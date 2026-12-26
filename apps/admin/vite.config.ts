@@ -41,6 +41,9 @@ export default defineConfig({
     port: 5173,
     proxy: { '/api': API_DEV_ORIGIN },
   },
+  // Module workers (the living photo's inference worker): its onnxruntime is a dynamic import
+  // and reads import.meta.url, which the default iife format cannot split or provide.
+  worker: { format: 'es' },
   test: {
     environment: 'jsdom',
     setupFiles: ['./vitest.setup.ts'],
