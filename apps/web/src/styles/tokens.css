@@ -75,6 +75,10 @@
     /* On a phone the island is drawn a quarter larger than its stage (its sides and its sky run
        out of the stage, faded), as on the board; the bike stays where A2's preview puts it on it. */
     --inset-island-tall: -18% -12.5% -7%;
+    /* A bike that cannot be cut out (or not yet) is a postcard standing on its island: this share
+       of the bike's box, a little tilted, so the island shows round it. Still with reduced motion. */
+    --island-card-share: 0.64;
+    --island-card-tilt: -3deg;
     --color-island-sky-top: #bfe3f7;
     --color-island-sky-mid: #e3f3fc;
     --color-island-sky-bottom: #fff6e8;

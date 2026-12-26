@@ -310,6 +310,19 @@
   inline-size: var(--island-bike-width);
   aspect-ratio: var(--island-bike-ratio, var(--ratio-island));
   border-radius: var(--radius-island-card);
+  transform-origin: 50% 100%;
+  transition:
+    scale var(--duration-island-card) var(--ease-out),
+    rotate var(--duration-island-card) var(--ease-out);
+}
+
+/* A bike shown as its white card (no depth map, a data-saving connection, a map that failed, or the
+   map not in yet: living-photo.module.css) is a postcard on the island, not a cover over it:
+   smaller, a little tilted, its foot still on the island's surface. When the map comes, it grows
+   into the cut-out bike as the card fades (the same 400 ms), so nothing jumps. */
+.bike:has(> [data-cutout='card'], > [data-cutout='on']:not([data-mask='ready'])) {
+  scale: var(--island-card-share);
+  rotate: var(--island-card-tilt);
 }
 
 /* The landmark and today's status, just over the stage (the island's faded sky runs behind). */
@@ -674,5 +687,10 @@
   .stage::after,
   .tags {
     animation: none;
+  }
+
+  /* The postcard keeps its tilt; it only stops growing in. */
+  .bike {
+    transition: none;
   }
 }

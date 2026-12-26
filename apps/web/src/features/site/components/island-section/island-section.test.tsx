@@ -401,6 +401,29 @@ describe('the island section styles', () => {
     expect(reduced).toMatch(/animation: none;/);
   });
 
+  it('stand a bike shown as its card on the island as a smaller, tilted postcard, and only then', () => {
+    const card = /\.bike:has\(([^{]*)\)\s*\{([^}]*)\}/.exec(css);
+    // The card look of living-photo.module.css: for good, or until the depth map is in.
+    expect(card?.[1]).toBe("> [data-cutout='card'], > [data-cutout='on']:not([data-mask='ready'])");
+    expect(card?.[2]).toContain('scale: var(--island-card-share);');
+    expect(card?.[2]).toContain('rotate: var(--island-card-tilt);');
+    // Its foot stays on the island's surface, and it grows into the cut-out with the card's fade.
+    const bike = /\.bike \{([^}]*)\}/.exec(css)?.[1] ?? '';
+    expect(bike).toContain('transform-origin: 50% 100%;');
+    expect(bike).toMatch(/scale var\(--duration-island-card\)/);
+    expect(bike).toMatch(/rotate var\(--duration-island-card\)/);
+    // Nothing else scales or turns the bike: a cut-out bike stands at full size, upright.
+    expect(css.match(/\b(scale|rotate):/g)).toHaveLength(2);
+    // At most ~64 % of the box, a small angle; the tilt stays with reduced motion (no animation).
+    expect(Number(/--island-card-share: ([\d.]+);/.exec(tokens)?.[1])).toBeLessThanOrEqual(0.64);
+    expect(
+      Math.abs(Number(/--island-card-tilt: (-?[\d.]+)deg;/.exec(tokens)?.[1] ?? 'NaN')),
+    ).toBeLessThanOrEqual(5);
+    const reduced = css.slice(css.indexOf('@media (prefers-reduced-motion: reduce)'));
+    expect(reduced).toMatch(/\.bike \{\s*transition: none;\s*\}/);
+    expect(reduced).not.toMatch(/rotate|scale:/);
+  });
+
   it('never clip the card shadow round the bike, nor give its box a background', () => {
     const bike = /\.bike \{([^}]*)\}/.exec(css)?.[1] ?? '';
     expect(bike).toContain('aspect-ratio: var(--island-bike-ratio, var(--ratio-island));');
