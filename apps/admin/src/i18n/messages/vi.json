@@ -850,7 +850,7 @@
     },
     "island": {
       "title": "Đảo trên trang chủ",
-      "hint": "Đảo cắt rời trên PNG nền trong suốt để nổi trên trời ngày và đêm (ảnh còn trời sẽ sáng chói ban đêm); mặt đảo cao khoảng 80 %, xe đứng trong khung nét đứt",
+      "hint": "Nên dùng PNG nền trong suốt, đảo đã cắt rời. Mặt đảo nằm ở khoảng 80 % chiều cao ảnh (tính từ trên xuống), xe đứng trong khung nét đứt. Ảnh còn bầu trời vẫn dùng được, nhưng ban đêm sẽ thành một mảng sáng.",
       "alt": "Ảnh đảo của {name}",
       "empty": "Chưa có ảnh đảo.",
       "upload": "Tải ảnh đảo",
@@ -1764,11 +1764,11 @@
     "noHero": "Chưa có ảnh hero: trang chủ đang dùng ảnh của dòng xe đầu tiên.",
     "wide": {
       "alt": "Ảnh hero cho máy tính đang dùng",
-      "hint": "Ảnh ngang, tối thiểu 1600 px, người và xe ở giữa; ảnh có mặt người là ảnh công khai trên trang web"
+      "hint": "Ảnh ngang, cạnh dài tối thiểu 1600 px; người và xe ở nửa bên phải, nửa trái để trống cho tiêu đề; ảnh có mặt người là ảnh công khai trên trang web"
     },
     "tall": {
       "alt": "Ảnh hero cho điện thoại đang dùng",
-      "hint": "Ảnh dọc, tối thiểu 1600 px, người và xe ở giữa; ảnh có mặt người là ảnh công khai trên trang web"
+      "hint": "Ảnh dọc, cạnh dài tối thiểu 1600 px; người và xe ở nửa dưới, phần trên để trống cho tiêu đề; ảnh có mặt người là ảnh công khai trên trang web"
     }
   }
 }

@@ -47,6 +47,11 @@ describe('BikeModelIsland', () => {
     });
     expect(image).toHaveAttribute('src', 'http://127.0.0.1:9090/new.jpg');
     expect(screen.getByTestId('island-bike-frame')).toBeInTheDocument();
+    expect(
+      screen.getByText(
+        'Nên dùng PNG nền trong suốt, đảo đã cắt rời. Mặt đảo nằm ở khoảng 80 % chiều cao ảnh (tính từ trên xuống), xe đứng trong khung nét đứt. Ảnh còn bầu trời vẫn dùng được, nhưng ban đêm sẽ thành một mảng sáng.',
+      ),
+    ).toBeInTheDocument();
     expect(screen.getByLabelText('Tải ảnh đảo')).not.toHaveAttribute('capture');
     // The island is a backdrop, never a living photo of its own.
     expect(screen.queryByText(translateVi('fleet.livingPhoto.none'))).toBeNull();

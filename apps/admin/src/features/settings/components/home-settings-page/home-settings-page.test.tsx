@@ -51,12 +51,18 @@ describe('HomeSettingsPage', () => {
       'src',
       'http://127.0.0.1:9090/tall-1.jpg',
     );
+    // Where the riders go follows the site's hero: the title takes the left half of the wide photo
+    // and the top of the tall one (--hero-photo-focus-wide, the scrim of home-hero.module.css).
     expect(
       within(wide).getByText(
-        'Ảnh ngang, tối thiểu 1600 px, người và xe ở giữa; ảnh có mặt người là ảnh công khai trên trang web',
+        'Ảnh ngang, cạnh dài tối thiểu 1600 px; người và xe ở nửa bên phải, nửa trái để trống cho tiêu đề; ảnh có mặt người là ảnh công khai trên trang web',
       ),
     ).toBeInTheDocument();
-    expect(within(tall).getByText(label('tall.hint'))).toBeInTheDocument();
+    expect(
+      within(tall).getByText(
+        'Ảnh dọc, cạnh dài tối thiểu 1600 px; người và xe ở nửa dưới, phần trên để trống cho tiêu đề; ảnh có mặt người là ảnh công khai trên trang web',
+      ),
+    ).toBeInTheDocument();
     expect(within(wide).getByLabelText(label('upload'))).not.toHaveAttribute('capture');
     expect(screen.queryByText(label('noHero'))).toBeNull();
 
