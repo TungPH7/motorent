@@ -112,6 +112,10 @@ test('the hero comes alive on the first move, with no error and no layout shift'
   await expect(page.locator('[data-living="on"] canvas')).toBeVisible({
     timeout: LIVING_TIMEOUT_MS,
   });
+  // The canvas took over: the still image hides, and stays in the layout.
+  await expect(heroFrame(page)).toHaveAttribute('data-living', 'on');
+  await expect(heroImage(page)).toHaveCSS('opacity', '0');
+  await expect(heroImage(page)).toBeAttached();
   expect(await page.evaluate(() => window.__layoutShift)).toBe(0);
   expect(errors).toEqual([]);
 });
