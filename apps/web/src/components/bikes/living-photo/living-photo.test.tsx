@@ -24,8 +24,9 @@ const CURRENT_SRC =
   'http://localhost:3000/_next/image?url=%2Fphotos%2Fbike-models%2Fevo%2Fp1.jpg&w=828&q=75';
 const ENVIRONMENT = { reducedMotion: false, saveData: false, webgl: true, deviceMemoryGb: 8 };
 
-/** The still image's load event: the depth map may load after it. */
+/** The still image loads, as a browser reports it (complete, then load): the map may load after it. */
 function loadPhoto(image: HTMLElement) {
+  Object.defineProperty(image, 'complete', { configurable: true, value: true });
   act(() => {
     fireEvent.load(image);
   });
@@ -142,6 +143,7 @@ describe('LivingPhoto', () => {
   });
 
   it('loads the depth map at once when the photo loaded before the page came alive', async () => {
+    document.documentElement.setAttribute('data-mode', 'dark');
     vi.spyOn(HTMLImageElement.prototype, 'complete', 'get').mockReturnValue(true);
     const { frame } = renderPhoto({}, { loaded: false });
     expect(preloadImage).toHaveBeenCalledTimes(1);
@@ -177,6 +179,7 @@ describe('LivingPhoto', () => {
   it('cancels the depth map when it leaves the page', () => {
     pendingPreload();
     const { unmount } = renderPhoto();
+    interact();
     const signal = vi.mocked(preloadImage).mock.calls[0]?.[2];
     expect(signal?.aborted).toBe(false);
     unmount();
@@ -184,10 +187,90 @@ describe('LivingPhoto', () => {
   });
 
   it('does not load the depth map of a photo that left the page before it loaded', () => {
+    document.documentElement.setAttribute('data-mode', 'dark');
     const { image, unmount } = renderPhoto({}, { loaded: false });
     unmount();
     fireEvent.load(image);
     expect(preloadImage).not.toHaveBeenCalled();
+  });
+
+  describe('loads the depth map only for something that uses it', () => {
+    it('not in light mode before the first interaction or idle moment', async () => {
+      const { frame } = renderPhoto();
+      await flushObservers();
+      expect(preloadImage).not.toHaveBeenCalled();
+      expect(frame).not.toHaveAttribute('data-mask');
+    });
+
+    it('in light mode, for the canvas: once the device may animate, then it mounts', async () => {
+      renderPhoto();
+      interact();
+      await waitFor(() => expect(mountLivingPhoto).toHaveBeenCalledTimes(1));
+      expect(preloadImage).toHaveBeenCalledExactlyOnceWith(
+        window,
+        DEPTH_SRC,
+        expect.any(AbortSignal),
+      );
+      const [preloaded] = vi.mocked(preloadImage).mock.invocationCallOrder;
+      const [mounted] = vi.mocked(mountLivingPhoto).mock.invocationCallOrder;
+      expect(preloaded).toBeLessThan(mounted ?? 0);
+    });
+
+    it('not in light mode on a device that should not animate', async () => {
+      vi.mocked(canAnimate).mockReturnValue(false);
+      renderPhoto();
+      interact();
+      await flushObservers();
+      expect(preloadImage).not.toHaveBeenCalled();
+    });
+
+    it('not on a connection that saves data, dark mode included', async () => {
+      document.documentElement.setAttribute('data-mode', 'dark');
+      vi.mocked(readEnvironment).mockReturnValue({ ...ENVIRONMENT, saveData: true });
+      vi.mocked(canAnimate).mockReturnValue(false);
+      const { frame } = renderPhoto();
+      interact();
+      await flushObservers();
+      expect(preloadImage).not.toHaveBeenCalled();
+      expect(frame).not.toHaveAttribute('data-mask');
+    });
+
+    it('for the mask, as soon as the page turns dark', async () => {
+      const { frame } = renderPhoto();
+      await flushObservers();
+      expect(preloadImage).not.toHaveBeenCalled();
+      document.documentElement.setAttribute('data-mode', 'dark');
+      await waitFor(() => expect(frame).toHaveAttribute('data-mask', 'ready'));
+      expect(preloadImage).toHaveBeenCalledTimes(1);
+    });
+
+    it('once for both the mask and the canvas', async () => {
+      document.documentElement.setAttribute('data-mode', 'dark');
+      const preload = pendingPreload();
+      const { frame } = renderPhoto();
+      expect(preloadImage).toHaveBeenCalledTimes(1);
+      // The device may animate while the map is still on its way: the same download serves both.
+      interact();
+      await flushObservers();
+      expect(preloadImage).toHaveBeenCalledTimes(1);
+      await act(async () => {
+        preload.finish();
+        await Promise.resolve();
+      });
+      await waitFor(() => expect(frame).toHaveAttribute('data-living', 'on'));
+      expect(preloadImage).toHaveBeenCalledTimes(1);
+    });
+
+    it('not again for the canvas when the mask already loaded it', async () => {
+      document.documentElement.setAttribute('data-mode', 'dark');
+      const { frame } = renderPhoto();
+      await waitFor(() => expect(frame).toHaveAttribute('data-mask', 'ready'));
+      document.documentElement.setAttribute('data-mode', 'light');
+      await flushObservers();
+      interact();
+      await waitFor(() => expect(frame).toHaveAttribute('data-living', 'on'));
+      expect(preloadImage).toHaveBeenCalledTimes(1);
+    });
   });
 
   it('lets a sideways scroller keep its swipe (the canvas then pans both ways)', () => {
