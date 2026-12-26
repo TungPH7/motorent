@@ -5,6 +5,7 @@ import { THEME_KEYS } from '@motorent/contracts/themes';
 import { PHOTO_KINDS, PHOTO_OWNER_TYPES } from '@motorent/contracts/photos';
 import { ROLES } from '@motorent/contracts/roles';
 import { describe, expect, it } from 'vitest';
+import { LIVING_PHOTO_ERROR_CODES } from '~/lib/living-photo/living-photo-error';
 import vi from './vi.json';
 
 const NEW_ERROR_CODES = [
@@ -13,6 +14,10 @@ const NEW_ERROR_CODES = [
   ERROR_CODES.ARTICLE_NOT_PUBLISHABLE,
   ERROR_CODES.PREVIEW_UNAVAILABLE,
   ERROR_CODES.CONFLICT_ARTICLE_EXISTS,
+  ERROR_CODES.DEPTH_MAP_INVALID,
+  ERROR_CODES.DEPTH_MAP_TOO_LARGE,
+  ERROR_CODES.DEPTH_MAP_MISMATCH,
+  ERROR_CODES.DEPTH_MAP_MODEL_ONLY,
 ] as const;
 
 function keysOf(namespace: object): string[] {
@@ -24,8 +29,12 @@ describe('vi.json covers what the contracts name', () => {
     expect(keysOf(vi.roles)).toEqual(expect.arrayContaining([...ROLES]));
   });
 
-  it('translates the article error codes', () => {
+  it('translates the article and depth map error codes', () => {
     expect(keysOf(vi.errors)).toEqual(expect.arrayContaining([...NEW_ERROR_CODES]));
+  });
+
+  it('translates the codes of the living photo maker', () => {
+    expect(keysOf(vi.errors)).toEqual(expect.arrayContaining([...LIVING_PHOTO_ERROR_CODES]));
   });
 
   it('names every site page and every body problem', () => {

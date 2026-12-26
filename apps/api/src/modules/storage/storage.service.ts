@@ -1,5 +1,6 @@
 import {
   HeadObjectCommand,
+  NoSuchKey,
   NotFound,
   PutObjectCommand,
   S3Client,
@@ -11,6 +12,8 @@ import { s3Config, type S3Config } from './s3.config';
 
 /** Every object is encrypted at rest by S3 (§6.8). */
 const SERVER_SIDE_ENCRYPTION = 'AES256';
+/** For an object stored with no type of its own. */
+const FALLBACK_CONTENT_TYPE = 'application/octet-stream';
 
 function clientFor(config: S3Config, endpoint: string): S3Client {
   return new S3Client({
@@ -42,6 +45,23 @@ export class StorageService {
 
   putPublic(key: string, body: Buffer, contentType: string): Promise<void> {
     return this.put(this.config.publicBucket, key, body, contentType);
+  }
+
+  /** A public object's bytes, for the api to hand back itself; null when there is none. */
+  async getPublic(key: string): Promise<{ body: Buffer; contentType: string } | null> {
+    try {
+      const object = await this.client.send(
+        new GetObjectCommand({ Bucket: this.config.publicBucket, Key: key }),
+      );
+      if (!object.Body) return null;
+      return {
+        body: Buffer.from(await object.Body.transformToByteArray()),
+        contentType: object.ContentType ?? FALLBACK_CONTENT_TYPE,
+      };
+    } catch (error) {
+      if (error instanceof NoSuchKey) return null;
+      throw error;
+    }
   }
 
   /** A link to a private object that works for `expiresInSeconds`. */

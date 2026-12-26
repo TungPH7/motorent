@@ -11,6 +11,7 @@ import { randomUUID } from 'node:crypto';
 import { PrismaService } from '../src/database/prisma.service';
 import { createTestApp, csrf, loginAgent } from './support/http';
 import { jpegBytes, PNG_BYTES } from './support/jpeg';
+import { pngBytes } from './support/png';
 import { s3Env, startS3Mock, type S3Mock } from './support/s3mock';
 import { seedFleet, type SeededFleet } from './support/seed-fleet';
 import { seedUser } from './support/seed-user';
@@ -264,6 +265,94 @@ describe('Photos (e2e, S3Mock)', () => {
       await upload(staff, { kind: 'VEHICLE_LEFT', ownerId: contractId }).expect(201)
     ).body as Photo;
     await owner.post(`/api/v1/photos/${contractPhoto.id}/hide`).set(csrf).expect(422);
+  });
+
+  describe('depth maps', () => {
+    let modelPhoto: Photo;
+    const putDepth = (agent: Agent, id: string, file: Buffer) =>
+      agent
+        .put(`/api/v1/photos/${id}/depth`)
+        .set(csrf)
+        .attach('file', file, { filename: 'depth.png', contentType: 'image/png' });
+    const readFile = (agent: Agent, id: string, query: { part?: string } = {}) =>
+      agent
+        .get(`/api/v1/photos/${id}/file`)
+        .query(query)
+        .buffer(true)
+        .parse((res, done) => {
+          const chunks: Buffer[] = [];
+          res.on('data', (chunk: Buffer) => chunks.push(chunk));
+          res.on('end', () => done(null, Buffer.concat(chunks)));
+        });
+    const codeOf = (res: { text: string }) => (JSON.parse(res.text) as Problem).code;
+
+    beforeAll(async () => {
+      modelPhoto = (
+        await upload(owner, { kind: 'BIKE_MODEL', ownerId: fleet.bikeModelId }).expect(201)
+      ).body as Photo;
+      // The test JPEG is 1x1; the depth map is checked against a 4:3 photo.
+      await prisma.photo.update({
+        where: { id: modelPhoto.id },
+        data: { width: 1600, height: 1200 },
+      });
+    });
+
+    it('reads the JPEG of a model photo back, and no depth map before one is sent', async () => {
+      expect(modelPhoto.depthUrl).toBeNull();
+      const file = await readFile(owner, modelPhoto.id).expect(200);
+      expect(file.headers['content-type']).toBe('image/jpeg');
+      expect(file.headers['cache-control']).toBe('no-store');
+      expect(file.body).toEqual(jpegBytes());
+      await owner.get(`/api/v1/photos/${modelPhoto.id}/file?part=depth`).expect(404);
+    });
+
+    it('keeps a depth map at a new public address each time, and logs it', async () => {
+      const map = pngBytes(1024, 768);
+      const first = (await putDepth(owner, modelPhoto.id, map).expect(200)).body as Photo;
+      expect(first.depthUrl).toMatch(/\.depth-[\w-]+\.png$/);
+      const file = await readFile(owner, modelPhoto.id, { part: 'depth' }).expect(200);
+      expect(file.headers['content-type']).toBe('image/png');
+      expect(file.body).toEqual(map);
+      expect((await fetch(first.depthUrl ?? '')).status).toBe(200);
+      expect(
+        await prisma.auditLog.count({
+          where: { action: 'PHOTO_DEPTH_SET', entityId: modelPhoto.id },
+        }),
+      ).toBe(1);
+
+      const second = (await putDepth(owner, modelPhoto.id, map).expect(200)).body as Photo;
+      expect(second.depthUrl).not.toBe(first.depthUrl);
+    });
+
+    it('refuses a map that does not fit, is not a PNG or is too big, keeping the old', async () => {
+      const before = await prisma.photo.findUniqueOrThrow({ where: { id: modelPhoto.id } });
+      const refused = async (file: Buffer, status: number, code: string) => {
+        const res = await putDepth(owner, modelPhoto.id, file).expect(status);
+        expect(codeOf(res)).toBe(code);
+      };
+      await refused(pngBytes(1024, 700), 422, 'DEPTH_MAP_MISMATCH');
+      await refused(pngBytes(1600, 1200), 422, 'DEPTH_MAP_TOO_LARGE');
+      await refused(jpegBytes(), 422, 'DEPTH_MAP_INVALID');
+      const limit = 2 * 1024 * 1024;
+      const tooBig = pngBytes(1024, 768, limit + 1 - pngBytes(1024, 768).length);
+      await refused(tooBig, 413, 'DEPTH_MAP_TOO_LARGE');
+      const after = await prisma.photo.findUniqueOrThrow({ where: { id: modelPhoto.id } });
+      expect(after.depthStorageKey).toBe(before.depthStorageKey);
+    });
+
+    it('takes and reads maps of model photos only, from the owner only', async () => {
+      const evidence = (
+        await upload(staff, { kind: 'VEHICLE_REAR', ownerId: contractId }).expect(201)
+      ).body as Photo;
+      const put = await putDepth(owner, evidence.id, pngBytes(1, 1)).expect(422);
+      expect(codeOf(put)).toBe('DEPTH_MAP_MODEL_ONLY');
+      const read = await owner.get(`/api/v1/photos/${evidence.id}/file`).expect(422);
+      expect(codeOf(read)).toBe('DEPTH_MAP_MODEL_ONLY');
+      await putDepth(staff, modelPhoto.id, pngBytes(1024, 768)).expect(403);
+      await staff.get(`/api/v1/photos/${modelPhoto.id}/file`).expect(403);
+      await putDepth(owner, 'cnosuchphoto', pngBytes(1024, 768)).expect(404);
+      await owner.get(`/api/v1/photos/${modelPhoto.id}/file?part=other`).expect(400);
+    });
   });
 
   it('completes the contract once every required photo is in, on the calendar too', async () => {

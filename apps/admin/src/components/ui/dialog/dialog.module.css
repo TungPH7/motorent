@@ -8,6 +8,10 @@
   color: inherit;
 }
 
+.wide {
+  width: min(100% - var(--space-36), var(--size-dialog-wide));
+}
+
 .dialog::backdrop {
   background: var(--color-backdrop);
   backdrop-filter: blur(var(--blur));

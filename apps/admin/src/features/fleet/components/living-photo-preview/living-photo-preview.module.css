@@ -1,0 +1,57 @@
+/* The frame packages/living-photo expects: the still photo cover-fitted, the canvas over it. */
+.frame {
+  position: relative;
+  width: 100%;
+  max-height: var(--size-photo-view-max);
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  border-radius: var(--radius-stage);
+}
+
+.still,
+.canvas {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.still {
+  object-fit: cover;
+  object-position: center;
+  /* Only used in dark mode, where the map's alpha cuts the bike out of its background. */
+  mask-size: cover;
+  mask-position: center;
+  mask-repeat: no-repeat;
+  transition: opacity var(--duration-base) var(--ease-out);
+}
+
+.canvas {
+  touch-action: pan-y;
+}
+
+/* The first frame matches the still photo; it stays in the layout, only hidden. */
+.frame[data-living='on'] .still {
+  opacity: 0;
+}
+
+.note,
+.error {
+  margin: var(--space-12) 0 0;
+  font-size: var(--font-size-sm);
+}
+
+.note {
+  color: var(--color-muted);
+}
+
+.error {
+  color: var(--color-bad);
+}
+
+.actions {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: var(--space-12);
+}

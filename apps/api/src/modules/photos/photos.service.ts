@@ -3,6 +3,7 @@ import {
   PHOTO_VIEW_SECONDS,
   SHOP_PHOTO_OWNER_ID,
   type Photo,
+  type PhotoFilePart,
   type PhotoKind,
   type PhotoListQuery,
   type PhotoListResponse,
@@ -10,6 +11,7 @@ import {
   type PhotoUploadFields,
   type PhotoView,
 } from '@motorent/contracts/photos';
+import { randomUUID } from 'node:crypto';
 import { Clock } from '../../common/clock/clock';
 import { isUniqueViolation, notFound } from '../../common/errors/http-errors';
 import { PrismaService } from '../../database/prisma.service';
@@ -19,7 +21,15 @@ import type { AuthUser } from '../auth/types/jwt-payload';
 import { Action, CaslAbilityFactory } from '../authz/casl-ability.factory';
 import { StorageService } from '../storage/storage.service';
 import { jpegSize } from './jpeg-size';
+import { pngSize } from './png-size';
 import {
+  depthMapEdgeTooLong,
+  depthMapFits,
+  depthMapInvalid,
+  depthMapMismatch,
+  depthMapModelOnly,
+  depthMapTooLong,
+  depthStorageKeyFor,
   isHideableOwner,
   isJpeg,
   isPublicOwner,
@@ -30,9 +40,13 @@ import {
   photoInvalid,
   storageKeyFor,
   toPhoto,
+  type PhotoWithUploader,
 } from './photos.rules';
 
 const JPEG_CONTENT_TYPE = 'image/jpeg';
+const PNG_CONTENT_TYPE = 'image/png';
+/** The depth map goes to S3 inside the transaction, so it gets longer than Prisma's 5 s. */
+const DEPTH_MAP_TRANSACTION_TIMEOUT_MS = 20_000;
 
 /** A photo saved, and whether this request saved it (or it was already there). */
 export interface SavedPhoto {
@@ -95,7 +109,7 @@ export class PhotosService {
           },
           include: PHOTO_INCLUDE,
         });
-        const created = toPhoto(row);
+        const created = this.toView(row);
         if (ownerType === 'SHOP')
           await this.replaceShopPhotos(tx, actor.userId, row.id, fields.kind);
         await this.audit.record(tx, {
@@ -130,7 +144,7 @@ export class PhotosService {
       include: PHOTO_INCLUDE,
       orderBy: { receivedAt: 'asc' },
     });
-    return { data: rows.map(toPhoto) };
+    return { data: rows.map((row) => this.toView(row)) };
   }
 
   /**
@@ -168,22 +182,88 @@ export class PhotosService {
         data: { hidden: true },
         include: PHOTO_INCLUDE,
       });
-      const photo = toPhoto(row);
+      const photo = this.toView(row);
       await this.audit.record(tx, {
         actorId: actor.userId,
         action: 'PHOTO_HIDDEN',
         entityType: 'Photo',
         entityId: id,
-        before: toPhoto(current),
+        before: this.toView(current),
         after: photo,
       });
       return photo;
     });
   }
 
+  /**
+   * Gives a model photo its depth map, replacing any before it. Each map gets a new key, because
+   * the site's photo addresses are cached as immutable; the old object stays in S3.
+   */
+  setDepthMap(actor: AuthUser, id: string, file: Buffer | undefined): Promise<Photo> {
+    return this.prisma.$transaction(
+      async (tx) => {
+        const current = await tx.photo.findUnique({ where: { id }, include: PHOTO_INCLUDE });
+        this.assertModelPhoto(actor, current);
+        const size = file === undefined ? null : pngSize(file);
+        if (file === undefined || size === null) throw depthMapInvalid();
+        if (depthMapTooLong(size)) throw depthMapEdgeTooLong();
+        if (!depthMapFits(current, size)) throw depthMapMismatch();
+
+        const depthStorageKey = depthStorageKeyFor(current, randomUUID());
+        await this.storage.putPublic(depthStorageKey, file, PNG_CONTENT_TYPE);
+        const row = await tx.photo.update({
+          where: { id },
+          data: { depthStorageKey },
+          include: PHOTO_INCLUDE,
+        });
+        const photo = this.toView(row);
+        await this.audit.record(tx, {
+          actorId: actor.userId,
+          action: 'PHOTO_DEPTH_SET',
+          entityType: 'Photo',
+          entityId: id,
+          before: this.toView(current),
+          after: photo,
+        });
+        return photo;
+      },
+      { timeout: DEPTH_MAP_TRANSACTION_TIMEOUT_MS },
+    );
+  }
+
+  /**
+   * The bytes of a model photo or of its depth map, so A2 can work on them from its own origin.
+   * Model photos only: evidence is read by signed link alone, which is logged.
+   */
+  async readFile(
+    actor: AuthUser,
+    id: string,
+    part: PhotoFilePart,
+  ): Promise<{ body: Buffer; contentType: string }> {
+    const row = await this.prisma.photo.findUnique({ where: { id } });
+    this.assertModelPhoto(actor, row);
+    const key = part === 'depth' ? row.depthStorageKey : row.storageKey;
+    const file = key === null ? null : await this.storage.getPublic(key);
+    if (!file) throw notFound('No such file for this photo.');
+    return file;
+  }
+
+  private assertModelPhoto<T extends { ownerType: PhotoOwnerType }>(
+    actor: AuthUser,
+    photo: T | null,
+  ): asserts photo is T {
+    if (!photo) throw notFound('No such photo.');
+    if (photo.ownerType !== 'BIKE_MODEL') throw depthMapModelOnly();
+    if (!this.canManageModels(actor)) throw ownerOnly();
+  }
+
+  private toView(row: PhotoWithUploader): Photo {
+    return toPhoto(row, (key) => this.storage.publicUrl(key));
+  }
+
   private async findByClientId(clientId: string): Promise<Photo | null> {
     const row = await this.prisma.photo.findUnique({ where: { clientId }, include: PHOTO_INCLUDE });
-    return row ? toPhoto(row) : null;
+    return row ? this.toView(row) : null;
   }
 
   /**
@@ -234,8 +314,8 @@ export class PhotosService {
         action: 'PHOTO_HIDDEN',
         entityType: 'Photo',
         entityId: photo.id,
-        before: toPhoto(photo),
-        after: toPhoto(hidden),
+        before: this.toView(photo),
+        after: this.toView(hidden),
       });
     }
   }

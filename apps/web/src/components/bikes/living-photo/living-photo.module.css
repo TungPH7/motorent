@@ -1,0 +1,72 @@
+/* Fills the page's photo frame: the image, the halo under the bike and the canvas share its box,
+   which is also the box the pointer is read in (packages/living-photo). */
+.frame {
+  position: absolute;
+  inset: 0;
+}
+
+/* The geometry the canvas draws with: cover, centred (packages/living-photo, cover-fit.ts). */
+.photo {
+  object-fit: cover;
+  object-position: center;
+}
+
+/* Dark mode, once the depth map has loaded (data-mask="ready", set by useLivingPhoto): the map's
+   alpha (the bike) cuts the bike out of its background, so it stands on the page's own colour, as
+   the canvas will draw it. The map has the photo's ratio, so a cover-sized mask lies exactly on the
+   cover-fitted photo. Before that, or if the map never loads, the whole photo shows: a mask image
+   that has not loaded would hide it. */
+:global(:root[data-mode='dark']) .frame[data-mask='ready'] .photo {
+  mask-image: var(--living-photo-depth);
+  mask-size: cover;
+  mask-position: center;
+  mask-repeat: no-repeat;
+}
+
+/* The red halo under the cut-out bike (dark mode, map ready), behind the image. Once the canvas
+   takes over, it draws its own halo as it reveals, and this one fades out over the same time. */
+.frame[data-mask='ready']::before {
+  position: absolute;
+  inset: var(--inset-living-photo-halo);
+  background: radial-gradient(closest-side, var(--color-living-photo-halo), transparent);
+  opacity: 0;
+  transition: opacity var(--duration-living-photo-reveal) var(--ease-out);
+  content: '';
+}
+
+:global(:root[data-mode='dark']) .frame[data-mask='ready']::before {
+  opacity: 1;
+}
+
+:global(:root[data-mode='dark']) .frame[data-living='on']::before {
+  opacity: 0;
+}
+
+.canvas {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  /* A sideways drag turns the bike; a vertical one still scrolls the page. */
+  touch-action: pan-y;
+}
+
+/* In a sideways scroller (the model page's gallery) the browser keeps both pans: a swipe scrolls
+   the gallery, and the bike moves with the device's tilt and breathing only. */
+.frame[data-in-scroller] .canvas {
+  touch-action: pan-x pan-y;
+}
+
+/* The canvas's first frame matches the still image, which then hides at once (the canvas fades
+   the photo's background out itself); it stays in the layout. */
+.frame[data-living='on'] .photo {
+  opacity: 0;
+}
+
+/* What the photo's background fades to: white in light mode, like a studio photo's, so its tone
+   does not shift at the reveal; in dark mode the frame's own colour, as before (tokens.css). The
+   canvas's first frame is opaque, so this never shows before the fade. */
+.frame[data-living='on'] {
+  background: var(--color-living-photo-backdrop);
+}

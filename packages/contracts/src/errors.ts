@@ -57,6 +57,14 @@ export const ERROR_CODES = {
   PHOTO_INVALID: 'PHOTO_INVALID',
   /** The upload is larger than a compressed photo can be. */
   PHOTO_TOO_LARGE: 'PHOTO_TOO_LARGE',
+  /** The depth map is not a PNG the api can read. */
+  DEPTH_MAP_INVALID: 'DEPTH_MAP_INVALID',
+  /** The depth map is over the size limit, in bytes or on its long edge. */
+  DEPTH_MAP_TOO_LARGE: 'DEPTH_MAP_TOO_LARGE',
+  /** The depth map does not have the shape of its photo. */
+  DEPTH_MAP_MISMATCH: 'DEPTH_MAP_MISMATCH',
+  /** Only model photos take a depth map. */
+  DEPTH_MAP_MODEL_ONLY: 'DEPTH_MAP_MODEL_ONLY',
   /** The request body is larger than the api reads (a JSON body past 1 MB). */
   PAYLOAD_TOO_LARGE: 'PAYLOAD_TOO_LARGE',
   /** The contract changed since the correction form read it (an addendum, another correction). */

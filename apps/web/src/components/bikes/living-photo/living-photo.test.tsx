@@ -1,0 +1,522 @@
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { canAnimate, readEnvironment } from '@motorent/living-photo/capability';
+import { parseCssColor } from '@motorent/living-photo/css-color';
+import { mountLivingPhoto, type MountedLivingPhoto } from '@motorent/living-photo/mount';
+import { GROUND_COLOR_TOKENS, REVEAL_S, type Halo } from '@motorent/living-photo/renderer';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { afterEach, beforeEach, describe, expect, it, vi, type Mock } from 'vitest';
+import { preloadImage } from '~/lib/browser/preload-image';
+import { LivingPhoto, type LivingPhotoProps } from './living-photo';
+
+vi.mock('@motorent/living-photo/mount', () => ({ mountLivingPhoto: vi.fn() }));
+vi.mock('@motorent/living-photo/capability', () => ({
+  canAnimate: vi.fn(),
+  readEnvironment: vi.fn(),
+}));
+vi.mock('~/lib/browser/preload-image', () => ({ preloadImage: vi.fn() }));
+
+const SRC = '/photos/bike-models/evo/p1.jpg';
+const DEPTH_SRC = '/photos/bike-models/evo/p1.depth-a1.png';
+const ALT = 'VinFast Evo';
+/** The size next/image picked for the screen: the pixels the guest already sees. */
+const CURRENT_SRC =
+  'http://localhost:3000/_next/image?url=%2Fphotos%2Fbike-models%2Fevo%2Fp1.jpg&w=828&q=75';
+const ENVIRONMENT = { reducedMotion: false, saveData: false, webgl: true, deviceMemoryGb: 8 };
+
+/** The still image loads, as a browser reports it (complete, then load): the map may load after it. */
+function loadPhoto(image: HTMLElement) {
+  Object.defineProperty(image, 'complete', { configurable: true, value: true });
+  act(() => {
+    fireEvent.load(image);
+  });
+}
+
+/** Renders the photo in a frame; by default its still image has loaded, as after the first paint. */
+function renderPhoto(props: Partial<LivingPhotoProps> = {}, { loaded = true } = {}) {
+  const result = render(
+    <div style={{ position: 'relative' }}>
+      <LivingPhoto
+        src={SRC}
+        depthSrc={DEPTH_SRC}
+        alt={ALT}
+        sizes="100vw"
+        priority
+        className="page-photo"
+        {...props}
+      />
+    </div>,
+  );
+  const image = screen.getByRole('img', { name: ALT });
+  Object.defineProperty(image, 'currentSrc', { configurable: true, value: CURRENT_SRC });
+  if (loaded) loadPhoto(image);
+  return { ...result, image, frame: image.parentElement };
+}
+
+/** The first interaction: the living photo may load now. */
+function interact() {
+  act(() => {
+    window.dispatchEvent(new Event('pointermove'));
+  });
+}
+
+/** A mounted living photo whose calls the test reads. */
+function mounted(): { destroy: Mock<() => void>; setHalo: Mock<(halo: Halo) => void> } {
+  return { destroy: vi.fn(), setHalo: vi.fn() };
+}
+
+function mountOptions() {
+  const options = vi.mocked(mountLivingPhoto).mock.calls[0]?.[0];
+  if (options === undefined) throw new Error('mountLivingPhoto was not called');
+  return options;
+}
+
+/** A preload of the depth map that the test ends. */
+function pendingPreload(): { finish: () => void } {
+  let finish: () => void = () => undefined;
+  vi.mocked(preloadImage).mockReturnValue(
+    new Promise<void>((resolve) => {
+      finish = resolve;
+    }),
+  );
+  return { finish: () => finish() };
+}
+
+/** Lets a MutationObserver deliver its records. */
+const flushObservers = () => new Promise((resolve) => setTimeout(resolve, 0));
+
+beforeEach(() => {
+  vi.mocked(readEnvironment).mockReturnValue(ENVIRONMENT);
+  vi.mocked(canAnimate).mockReturnValue(true);
+  vi.mocked(mountLivingPhoto).mockResolvedValue(mounted());
+  vi.mocked(preloadImage).mockResolvedValue(undefined);
+});
+
+afterEach(() => {
+  document.documentElement.removeAttribute('data-mode');
+});
+
+describe('LivingPhoto', () => {
+  it('without a depth map is only the still image, as before', () => {
+    const { image, frame, container } = renderPhoto({ depthSrc: null });
+    expect(image).toHaveAttribute('loading', 'eager');
+    expect(image).toHaveAttribute('fetchpriority', 'high');
+    expect(image).toHaveClass('page-photo');
+    expect(frame).not.toHaveAttribute('data-depth');
+    interact();
+    expect(container.querySelector('canvas')).toBeNull();
+    expect(readEnvironment).not.toHaveBeenCalled();
+    expect(preloadImage).not.toHaveBeenCalled();
+    expect(mountLivingPhoto).not.toHaveBeenCalled();
+  });
+
+  it('loads a photo lower on the page lazily, without the high priority', () => {
+    const { image } = renderPhoto({ priority: false, depthSrc: null });
+    expect(image).toHaveAttribute('loading', 'lazy');
+    expect(image).not.toHaveAttribute('fetchpriority');
+  });
+
+  it('marks a photo with a depth map, which dark mode uses as the mask', () => {
+    const { frame } = renderPhoto();
+    expect(frame).toHaveAttribute('data-depth');
+    expect(frame).toHaveStyle({ '--living-photo-depth': `url("${DEPTH_SRC}")` });
+  });
+
+  it('keeps the whole photo, dark mode too, until its depth map is in', async () => {
+    document.documentElement.setAttribute('data-mode', 'dark');
+    const preload = pendingPreload();
+    const { image, frame } = renderPhoto({}, { loaded: false });
+    // The photo comes first: the map waits for it.
+    expect(preloadImage).not.toHaveBeenCalled();
+    loadPhoto(image);
+    expect(preloadImage).toHaveBeenCalledExactlyOnceWith(
+      window,
+      DEPTH_SRC,
+      expect.any(AbortSignal),
+    );
+    expect(frame).not.toHaveAttribute('data-mask');
+    await act(async () => {
+      preload.finish();
+      await Promise.resolve();
+    });
+    expect(frame).toHaveAttribute('data-mask', 'ready');
+  });
+
+  it('loads the depth map at once when the photo loaded before the page came alive', async () => {
+    document.documentElement.setAttribute('data-mode', 'dark');
+    vi.spyOn(HTMLImageElement.prototype, 'complete', 'get').mockReturnValue(true);
+    const { frame } = renderPhoto({}, { loaded: false });
+    expect(preloadImage).toHaveBeenCalledTimes(1);
+    await waitFor(() => expect(frame).toHaveAttribute('data-mask', 'ready'));
+  });
+
+  it('stays the whole still photo when its depth map cannot be loaded', async () => {
+    document.documentElement.setAttribute('data-mode', 'dark');
+    vi.mocked(preloadImage).mockRejectedValue(new Error('404'));
+    const { container, frame } = renderPhoto();
+    interact();
+    await flushObservers();
+    expect(frame).not.toHaveAttribute('data-mask');
+    expect(container.querySelector('canvas')).toBeNull();
+    expect(mountLivingPhoto).not.toHaveBeenCalled();
+    expect(screen.getByRole('img', { name: ALT })).toBeInTheDocument();
+  });
+
+  it('waits for the depth map before it brings the photo to life', async () => {
+    const preload = pendingPreload();
+    const { container } = renderPhoto();
+    interact();
+    await flushObservers();
+    expect(container.querySelector('canvas')).toBeNull();
+    expect(mountLivingPhoto).not.toHaveBeenCalled();
+    await act(async () => {
+      preload.finish();
+      await Promise.resolve();
+    });
+    await waitFor(() => expect(mountLivingPhoto).toHaveBeenCalledTimes(1));
+  });
+
+  it('cancels the depth map when it leaves the page', () => {
+    pendingPreload();
+    const { unmount } = renderPhoto();
+    interact();
+    const signal = vi.mocked(preloadImage).mock.calls[0]?.[2];
+    expect(signal?.aborted).toBe(false);
+    unmount();
+    expect(signal?.aborted).toBe(true);
+  });
+
+  it('does not load the depth map of a photo that left the page before it loaded', () => {
+    document.documentElement.setAttribute('data-mode', 'dark');
+    const { image, unmount } = renderPhoto({}, { loaded: false });
+    unmount();
+    fireEvent.load(image);
+    expect(preloadImage).not.toHaveBeenCalled();
+  });
+
+  describe('loads the depth map only for something that uses it', () => {
+    it('not in light mode before the first interaction or idle moment', async () => {
+      const { frame } = renderPhoto();
+      await flushObservers();
+      expect(preloadImage).not.toHaveBeenCalled();
+      expect(frame).not.toHaveAttribute('data-mask');
+    });
+
+    it('in light mode, for the canvas: once the device may animate, then it mounts', async () => {
+      renderPhoto();
+      interact();
+      await waitFor(() => expect(mountLivingPhoto).toHaveBeenCalledTimes(1));
+      expect(preloadImage).toHaveBeenCalledExactlyOnceWith(
+        window,
+        DEPTH_SRC,
+        expect.any(AbortSignal),
+      );
+      const [preloaded] = vi.mocked(preloadImage).mock.invocationCallOrder;
+      const [mounted] = vi.mocked(mountLivingPhoto).mock.invocationCallOrder;
+      expect(preloaded).toBeLessThan(mounted ?? 0);
+    });
+
+    it('not in light mode on a device that should not animate', async () => {
+      vi.mocked(canAnimate).mockReturnValue(false);
+      renderPhoto();
+      interact();
+      await flushObservers();
+      expect(preloadImage).not.toHaveBeenCalled();
+    });
+
+    it('not on a connection that saves data, dark mode included', async () => {
+      document.documentElement.setAttribute('data-mode', 'dark');
+      vi.mocked(readEnvironment).mockReturnValue({ ...ENVIRONMENT, saveData: true });
+      vi.mocked(canAnimate).mockReturnValue(false);
+      const { frame } = renderPhoto();
+      interact();
+      await flushObservers();
+      expect(preloadImage).not.toHaveBeenCalled();
+      expect(frame).not.toHaveAttribute('data-mask');
+    });
+
+    it('for the mask, as soon as the page turns dark', async () => {
+      const { frame } = renderPhoto();
+      await flushObservers();
+      expect(preloadImage).not.toHaveBeenCalled();
+      document.documentElement.setAttribute('data-mode', 'dark');
+      await waitFor(() => expect(frame).toHaveAttribute('data-mask', 'ready'));
+      expect(preloadImage).toHaveBeenCalledTimes(1);
+    });
+
+    it('once for both the mask and the canvas', async () => {
+      document.documentElement.setAttribute('data-mode', 'dark');
+      const preload = pendingPreload();
+      const { frame } = renderPhoto();
+      expect(preloadImage).toHaveBeenCalledTimes(1);
+      // The device may animate while the map is still on its way: the same download serves both.
+      interact();
+      await flushObservers();
+      expect(preloadImage).toHaveBeenCalledTimes(1);
+      await act(async () => {
+        preload.finish();
+        await Promise.resolve();
+      });
+      await waitFor(() => expect(frame).toHaveAttribute('data-living', 'on'));
+      expect(preloadImage).toHaveBeenCalledTimes(1);
+    });
+
+    it('not again for the canvas when the mask already loaded it', async () => {
+      document.documentElement.setAttribute('data-mode', 'dark');
+      const { frame } = renderPhoto();
+      await waitFor(() => expect(frame).toHaveAttribute('data-mask', 'ready'));
+      document.documentElement.setAttribute('data-mode', 'light');
+      await flushObservers();
+      interact();
+      await waitFor(() => expect(frame).toHaveAttribute('data-living', 'on'));
+      expect(preloadImage).toHaveBeenCalledTimes(1);
+    });
+  });
+
+  it('lets a sideways scroller keep its swipe (the canvas then pans both ways)', () => {
+    expect(renderPhoto({ inScroller: true }).frame).toHaveAttribute('data-in-scroller');
+  });
+
+  it('turns the bike with a sideways drag outside a scroller (the canvas pans down only)', () => {
+    expect(renderPhoto().frame).not.toHaveAttribute('data-in-scroller');
+  });
+
+  it('keeps the still image where the device should not animate', async () => {
+    vi.mocked(canAnimate).mockReturnValue(false);
+    const { container, frame } = renderPhoto();
+    interact();
+    expect(readEnvironment).toHaveBeenCalledWith(window);
+    expect(canAnimate).toHaveBeenCalledWith(ENVIRONMENT);
+    await flushObservers();
+    expect(container.querySelector('canvas')).toBeNull();
+    expect(mountLivingPhoto).not.toHaveBeenCalled();
+    expect(frame).not.toHaveAttribute('data-living');
+  });
+
+  it('waits for the first interaction or an idle moment before loading anything', async () => {
+    const { container } = renderPhoto();
+    await flushObservers();
+    expect(canAnimate).not.toHaveBeenCalled();
+    expect(container.querySelector('canvas')).toBeNull();
+  });
+
+  it('mounts the living photo over the still image, then hides the image', async () => {
+    const living = mounted();
+    vi.mocked(mountLivingPhoto).mockResolvedValue(living);
+    const { container, frame } = renderPhoto();
+    interact();
+    await waitFor(() => expect(mountLivingPhoto).toHaveBeenCalledTimes(1));
+    const options = mountOptions();
+    const canvas = container.querySelector('canvas');
+    expect(options.frame).toBe(frame);
+    expect(options.canvas).toBe(canvas);
+    expect(frame).toContainElement(canvas);
+    expect(canvas).toHaveAttribute('aria-hidden', 'true');
+    expect(options.photoUrl).toBe(CURRENT_SRC);
+    expect(options.depthUrl).toBe(DEPTH_SRC);
+    expect(options.halo).toBe('shadow');
+    expect(options.win).toBe(window);
+    await waitFor(() => expect(frame).toHaveAttribute('data-living', 'on'));
+    // Still in the layout: only hidden (living-photo.module.css).
+    expect(screen.getByRole('img', { name: ALT })).toBeInTheDocument();
+    expect(mountLivingPhoto).toHaveBeenCalledTimes(1);
+  });
+
+  it('follows the page into dark mode with the red halo, and back', async () => {
+    const living = mounted();
+    vi.mocked(mountLivingPhoto).mockResolvedValue(living);
+    const { frame } = renderPhoto();
+    interact();
+    await waitFor(() => expect(frame).toHaveAttribute('data-living', 'on'));
+    document.documentElement.setAttribute('data-mode', 'dark');
+    await waitFor(() => expect(living.setHalo).toHaveBeenLastCalledWith('red'));
+    document.documentElement.setAttribute('data-mode', 'light');
+    await waitFor(() => expect(living.setHalo).toHaveBeenLastCalledWith('shadow'));
+  });
+
+  it('catches up with a mode the guest chose while it was mounting', async () => {
+    const living = mounted();
+    let finish: (value: MountedLivingPhoto) => void = () => undefined;
+    vi.mocked(mountLivingPhoto).mockReturnValue(
+      new Promise((resolve) => {
+        finish = resolve;
+      }),
+    );
+    const { frame } = renderPhoto();
+    interact();
+    await waitFor(() => expect(mountLivingPhoto).toHaveBeenCalledTimes(1));
+    expect(mountOptions().halo).toBe('shadow');
+    document.documentElement.setAttribute('data-mode', 'dark');
+    await flushObservers();
+    finish(living);
+    await waitFor(() => expect(frame).toHaveAttribute('data-living', 'on'));
+    expect(living.setHalo).toHaveBeenCalledExactlyOnceWith('red');
+  });
+
+  it('starts with the red halo on a dark page', async () => {
+    document.documentElement.setAttribute('data-mode', 'dark');
+    renderPhoto();
+    interact();
+    await waitFor(() => expect(mountLivingPhoto).toHaveBeenCalledTimes(1));
+    expect(mountOptions().halo).toBe('red');
+  });
+
+  it('takes the canvas away and keeps the still image when the living photo cannot run', async () => {
+    vi.mocked(mountLivingPhoto).mockResolvedValue(null);
+    const { container, frame } = renderPhoto();
+    interact();
+    await waitFor(() => expect(mountLivingPhoto).toHaveBeenCalledTimes(1));
+    await waitFor(() => expect(container.querySelector('canvas')).toBeNull());
+    expect(frame).not.toHaveAttribute('data-living');
+  });
+
+  it('shows the still image again, for good, when the canvas loses its WebGL context', async () => {
+    const living = mounted();
+    vi.mocked(mountLivingPhoto).mockResolvedValue(living);
+    const { container, frame } = renderPhoto();
+    interact();
+    await waitFor(() => expect(frame).toHaveAttribute('data-living', 'on'));
+    const canvas = container.querySelector('canvas');
+    expect(canvas).not.toBeNull();
+    // A phone drops the context of a page sent to the background: the canvas is now empty.
+    act(() => {
+      canvas?.dispatchEvent(new Event('webglcontextlost'));
+    });
+    expect(frame).not.toHaveAttribute('data-living');
+    expect(container.querySelector('canvas')).toBeNull();
+    expect(living.destroy).toHaveBeenCalledTimes(1);
+    expect(screen.getByRole('img', { name: ALT })).toBeInTheDocument();
+    // It stays the still image: no second living photo on the same page.
+    interact();
+    await flushObservers();
+    expect(mountLivingPhoto).toHaveBeenCalledTimes(1);
+    expect(container.querySelector('canvas')).toBeNull();
+  });
+
+  it('drops a living photo whose context was lost while it mounted', async () => {
+    const living = mounted();
+    let finish: (value: MountedLivingPhoto) => void = () => undefined;
+    vi.mocked(mountLivingPhoto).mockReturnValue(
+      new Promise((resolve) => {
+        finish = resolve;
+      }),
+    );
+    const { container, frame } = renderPhoto();
+    interact();
+    await waitFor(() => expect(mountLivingPhoto).toHaveBeenCalledTimes(1));
+    act(() => {
+      mountOptions().canvas.dispatchEvent(new Event('webglcontextlost'));
+    });
+    expect(container.querySelector('canvas')).toBeNull();
+    finish(living);
+    await waitFor(() => expect(living.destroy).toHaveBeenCalledTimes(1));
+    expect(frame).not.toHaveAttribute('data-living');
+  });
+
+  it('ends the living photo when it leaves the page, and stops following the mode', async () => {
+    const living = mounted();
+    vi.mocked(mountLivingPhoto).mockResolvedValue(living);
+    const { frame, unmount } = renderPhoto();
+    interact();
+    await waitFor(() => expect(frame).toHaveAttribute('data-living', 'on'));
+    unmount();
+    expect(living.destroy).toHaveBeenCalledTimes(1);
+    document.documentElement.setAttribute('data-mode', 'dark');
+    await flushObservers();
+    expect(living.setHalo).not.toHaveBeenCalled();
+  });
+
+  it('stops waiting when it leaves the page before the first interaction', async () => {
+    const { unmount } = renderPhoto();
+    unmount();
+    interact();
+    await flushObservers();
+    expect(canAnimate).not.toHaveBeenCalled();
+    expect(mountLivingPhoto).not.toHaveBeenCalled();
+  });
+
+  it('ends a living photo that finished mounting after it left the page', async () => {
+    const living = mounted();
+    let finish: (value: MountedLivingPhoto) => void = () => undefined;
+    vi.mocked(mountLivingPhoto).mockReturnValue(
+      new Promise((resolve) => {
+        finish = resolve;
+      }),
+    );
+    const { unmount } = renderPhoto();
+    interact();
+    await waitFor(() => expect(mountLivingPhoto).toHaveBeenCalledTimes(1));
+    unmount();
+    finish(living);
+    await waitFor(() => expect(living.destroy).toHaveBeenCalledTimes(1));
+    document.documentElement.setAttribute('data-mode', 'dark');
+    await flushObservers();
+    expect(living.setHalo).not.toHaveBeenCalled();
+  });
+});
+
+describe('the living photo styles', () => {
+  const css = readFileSync(join(import.meta.dirname, 'living-photo.module.css'), 'utf8').replace(
+    /\/\*[\s\S]*?\*\//g,
+    '',
+  );
+  const rules = [...css.matchAll(/([^{}]+)\{([^}]*)\}/g)].map(([, selector = '', body = '']) => ({
+    selector: selector.trim(),
+    body,
+  }));
+
+  it('cut the bike out and show the halo only once the depth map is in', () => {
+    const masks = rules.filter(({ body }) => body.includes('mask-image'));
+    const halos = rules.filter(
+      ({ selector, body }) => selector.includes('::before') && /opacity:\s*1;/.test(body),
+    );
+    expect(masks).not.toHaveLength(0);
+    expect(halos).not.toHaveLength(0);
+    for (const { selector } of [...masks, ...halos]) {
+      expect(selector).toContain("[data-mask='ready']");
+      expect(selector).toContain("[data-mode='dark']");
+    }
+  });
+
+  it('lay the backdrop token under a living photo only (its light value is white)', () => {
+    const backdrops = rules.filter(({ body }) => body.includes('--color-living-photo-backdrop'));
+    expect(backdrops.map(({ selector, body }) => [selector, body.trim()])).toEqual([
+      [".frame[data-living='on']", 'background: var(--color-living-photo-backdrop);'],
+    ]);
+  });
+
+  it('let a scroller keep its sideways swipe', () => {
+    const pans = rules.filter(({ body }) => body.includes('touch-action'));
+    expect(pans.map(({ selector, body }) => [selector, body.trim()])).toEqual([
+      ['.canvas', expect.stringMatching(/touch-action: pan-y;$/)],
+      ['.frame[data-in-scroller] .canvas', 'touch-action: pan-x pan-y;'],
+    ]);
+  });
+});
+
+describe('the living photo tokens', () => {
+  const tokens = readFileSync(join(import.meta.dirname, '../../../styles/tokens.css'), 'utf8');
+  const token = (name: string, sheet = tokens) =>
+    new RegExp(`${name}:\\s*([^;]+);`).exec(sheet)?.[1]?.trim();
+  /** The dark block alone (the holiday themes' dark blocks only recolour the accent). */
+  const dark = /:root\[data-mode='dark'\]\s*\{([^}]*)\}/.exec(tokens)?.[1] ?? '';
+
+  it('fade a light-mode living photo to white, as studio photos are, and keep dark mode as it was', () => {
+    // A white studio photo then keeps its tone as its own background fades out after the swap.
+    expect(token('--color-living-photo-backdrop')).toBe('#ffffff');
+    // Dark mode draws no photo background: the frame's own colour shows, as before.
+    expect(token('--color-living-photo-backdrop', dark)).toBe('transparent');
+  });
+
+  it('give the renderer colours it can read (hex or rgb)', () => {
+    for (const name of Object.values(GROUND_COLOR_TOKENS)) {
+      const value = token(name);
+      expect(value, name).toBeDefined();
+      expect(parseCssColor(value ?? ''), name).not.toBeNull();
+    }
+  });
+
+  it("fade the CSS halo out as long as the canvas's own halo takes to fade in", () => {
+    expect(token('--duration-living-photo-reveal')).toBe(`${REVEAL_S * 1000}ms`);
+  });
+});

@@ -1,7 +1,7 @@
 import type { PublicArticle } from '@motorent/contracts/public-articles';
 import { screen, within } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
-import { articleFixture, bikeModelFixture } from '~/testing/msw/public-api';
+import { articleFixture, bikeModelFixture, modelPhotoFixture } from '~/testing/msw/public-api';
 import { renderWithIntl } from '~/testing/render';
 import { BikeDetailPage } from './bike-detail-page';
 
@@ -36,11 +36,28 @@ const detail = (
 describe('BikeDetailPage', () => {
   it('loads its first photo at once, first in line, and the others when scrolled to', () => {
     const base = 'https://photos.test/public/bike-models/lead';
-    detail({ photos: [{ url: `${base}/1.jpg` }, { url: `${base}/2.jpg` }] });
+    detail({ photos: [modelPhotoFixture(`${base}/1.jpg`), modelPhotoFixture(`${base}/2.jpg`)] });
     const [first, second] = screen.getAllByRole('img', { name: /^Honda Lead, photo/ });
     expect(first).toHaveAttribute('loading', 'eager');
     expect(first).toHaveAttribute('fetchpriority', 'high');
     expect(second).toHaveAttribute('loading', 'lazy');
+  });
+
+  it('lets only the first photo come alive (one living photo a page)', () => {
+    const base = 'https://photos.test/public/bike-models/lead';
+    const withDepth = (n: number) => ({
+      ...modelPhotoFixture(`${base}/${n}.jpg`),
+      depthUrl: `${base}/${n}.depth-a${n}.png`,
+    });
+    detail({ photos: [withDepth(1), withDepth(2)] });
+    const [first, second] = screen.getAllByRole('img', { name: /^Honda Lead, photo/ });
+    expect(first?.parentElement).toHaveAttribute('data-depth');
+    expect(first?.parentElement).toHaveStyle({
+      '--living-photo-depth': 'url("/photos/bike-models/lead/1.depth-a1.png")',
+    });
+    expect(second?.parentElement).not.toHaveAttribute('data-depth');
+    // In the sideways gallery: a swipe scrolls it (touch-action: pan-x pan-y).
+    expect(first?.parentElement).toHaveAttribute('data-in-scroller');
   });
 
   it('shows only the plans the shop offers', () => {

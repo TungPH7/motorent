@@ -1,6 +1,9 @@
 # Caddy inside the admin container: static files of A2, /api/* to the api on the same origin.
 # Caddy of the VPS in front keeps HTTPS and basic auth.
 # PHOTO_ORIGINS: the origins of the two photo buckets (signed links, model photos), space separated.
+# The living photo maker runs two open models in the browser: they download from Hugging Face (its
+# CDN answers on *.hf.co), run in WebAssembly ('wasm-unsafe-eval', never 'unsafe-eval'), and its
+# preview shows the photo and depth map from blob: URLs. Its workers fall back to script-src 'self'.
 {
 	admin off
 	auto_https off
@@ -15,7 +18,7 @@
 
 	@site not path /api/*
 	header @site {
-		Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: {$PHOTO_ORIGINS}; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
+		Content-Security-Policy "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' data: blob: {$PHOTO_ORIGINS}; font-src 'self'; connect-src 'self' https://huggingface.co https://*.huggingface.co https://*.hf.co; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
 		X-Content-Type-Options nosniff
 		Referrer-Policy no-referrer
 		X-Robots-Tag "noindex, nofollow"

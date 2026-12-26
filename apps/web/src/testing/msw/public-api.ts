@@ -36,6 +36,11 @@ export function siteFixture(overrides: Partial<PublicSite> = {}): PublicSite {
   };
 }
 
+/** A model photo as the api lists it, without a depth map. */
+export function modelPhotoFixture(url: string): PublicBikeModel['photos'][number] {
+  return { url, depthUrl: null, width: null, height: null };
+}
+
 export function bikeModelFixture(overrides: Partial<PublicBikeModel> = {}): PublicBikeModel {
   return {
     slug: 'honda-lead',

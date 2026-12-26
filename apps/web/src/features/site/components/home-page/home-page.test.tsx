@@ -1,6 +1,6 @@
 import { screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
-import { bikeModelFixture, siteFixture } from '~/testing/msw/public-api';
+import { bikeModelFixture, siteFixture, modelPhotoFixture } from '~/testing/msw/public-api';
 import { renderWithIntl } from '~/testing/render';
 import { HomePage } from './home-page';
 
@@ -9,7 +9,7 @@ vi.mock('~/i18n/navigation', async () =>
 );
 
 const NOW = new Date('2026-12-13T06:00:00Z');
-const PHOTO = [{ url: 'https://photos.test/public/bike-models/evo/p1.jpg' }];
+const PHOTO = [modelPhotoFixture('https://photos.test/public/bike-models/evo/p1.jpg')];
 
 describe('HomePage', () => {
   it('leads with the title, the electric bike photo, the bikes and the cheapest price', () => {
@@ -44,6 +44,34 @@ describe('HomePage', () => {
     ]);
     expect(screen.getByText('Bikes from ₫150,000 a day')).toBeInTheDocument();
     expect(screen.getByText('Free delivery within 2 km')).toBeInTheDocument();
+  });
+
+  it('gives the hero photo its depth map, so it can come alive', () => {
+    const base = 'https://photos.test/public/bike-models/evo';
+    renderWithIntl(
+      <HomePage
+        site={siteFixture()}
+        models={[
+          bikeModelFixture({
+            slug: 'evo',
+            name: 'VinFast Evo',
+            type: 'ELECTRIC',
+            photos: [
+              { ...modelPhotoFixture(`${base}/p1.jpg`), depthUrl: `${base}/p1.depth-a1.png` },
+            ],
+          }),
+        ]}
+        locale="en"
+        now={NOW}
+      />,
+    );
+    const frame = screen.getByRole('img', { name: 'VinFast Evo' }).parentElement;
+    expect(frame).toHaveAttribute('data-depth');
+    expect(frame).toHaveStyle({
+      '--living-photo-depth': 'url("/photos/bike-models/evo/p1.depth-a1.png")',
+    });
+    // Not in a scroller: a sideways drag turns the bike (touch-action: pan-y).
+    expect(frame).not.toHaveAttribute('data-in-scroller');
   });
 
   it('shows at most six models, and links to the full list', () => {

@@ -101,7 +101,15 @@ export const publicBikeModelSchema = z.object({
   monthVnd: vndSchema,
   hourVnd: vndSchema,
   depositVnd: vndSchema,
-  photos: z.array(z.object({ url: z.url() })),
+  photos: z.array(
+    z.object({
+      url: z.url(),
+      /** The photo's depth map, which lets the site move it; null when it has none. */
+      depthUrl: z.url().nullable(),
+      width: z.int().nullable(),
+      height: z.int().nullable(),
+    }),
+  ),
   availability: modelAvailabilitySchema,
 });
 export type PublicBikeModel = z.infer<typeof publicBikeModelSchema>;

@@ -99,6 +99,14 @@ export function missingPhotoKinds(
 export const PHOTO_MAX_BYTES = 5 * 1024 * 1024;
 /** The long edge a photo is scaled down to on the phone (§6.8). */
 export const PHOTO_LONG_EDGE_PX = 1600;
+/** A depth map (PNG) may be at most this large, and this long on its long edge. */
+export const DEPTH_MAP_MAX_BYTES = 2 * 1024 * 1024;
+export const DEPTH_MAP_MAX_EDGE_PX = 1024;
+/** How far the map's aspect ratio may be from its photo's, as a share of the photo's. */
+export const DEPTH_MAP_RATIO_TOLERANCE = 0.01;
+/** Which file of a model photo to read back: the JPEG, or its depth map. */
+export const photoFilePartSchema = z.enum(['photo', 'depth']);
+export type PhotoFilePart = z.infer<typeof photoFilePartSchema>;
 /** How long a signed link to a private photo works (§6.8: "a few minutes"). */
 export const PHOTO_VIEW_SECONDS = 300;
 
@@ -132,6 +140,8 @@ export const photoSchema = z.object({
   /** Pixels, read from the JPEG when it is uploaded; null for photos saved before that. */
   width: z.number().int().nullable(),
   height: z.number().int().nullable(),
+  /** Public address of the depth map of a model photo; null when it has none. */
+  depthUrl: z.url().nullable(),
   uploadedBy: z.object({ id: entityIdSchema, displayName: z.string() }),
   /** Only model photos can be hidden; evidence photos are never changed or removed. */
   hidden: z.boolean(),

@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { bikeModelFixture } from '~/testing/msw/public-api';
+import { bikeModelFixture, modelPhotoFixture } from '~/testing/msw/public-api';
 import { heroModel } from './hero-model';
 
-const PHOTO = [{ url: 'https://photos.test/public/bike-models/m/p.jpg' }];
+const PHOTO = [modelPhotoFixture('https://photos.test/public/bike-models/m/p.jpg')];
 
 describe('heroModel', () => {
   it('prefers the first electric model with a photo, then any model with a photo, else none', () => {

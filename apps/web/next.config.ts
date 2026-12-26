@@ -8,6 +8,8 @@ const nextConfig: NextConfig = {
   // from the repo root, where the workspace packages live.
   output: 'standalone',
   outputFileTracingRoot: fileURLToPath(new URL('../..', import.meta.url)),
+  // The living photo package ships TypeScript source (no build step).
+  transpilePackages: ['@motorent/living-photo'],
   // No "X-Powered-By: Next.js".
   poweredByHeader: false,
   images: {

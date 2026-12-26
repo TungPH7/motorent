@@ -2,11 +2,27 @@ import type { PublicBikeModel } from '@motorent/contracts/public-site';
 import { serverEnv } from '~/config/env/server-env';
 import { photoPath } from './photo-path';
 
-/** A model's photos as the site serves them (/photos/…), cover first; unknown origins dropped. */
-export function modelPhotoPaths(model: Pick<PublicBikeModel, 'photos'>): string[] {
+/** A model photo as the site serves it (/photos/…), with its depth map when it has one. */
+export interface ModelPhoto {
+  src: string;
+  /** The depth map that lets the photo move (packages/living-photo); null without one. */
+  depthSrc: string | null;
+}
+
+/**
+ * A model's photos as the site serves them, cover first; a photo from an unknown origin is left
+ * out, a depth map the site may not serve is dropped (the photo stays still).
+ */
+export function modelPhotos(model: Pick<PublicBikeModel, 'photos'>): ModelPhoto[] {
   const base = serverEnv().S3_PUBLIC_BASE_URL;
-  return model.photos.flatMap(({ url }) => {
-    const path = photoPath(url, base);
-    return path ? [path] : [];
+  return model.photos.flatMap(({ url, depthUrl }) => {
+    const src = photoPath(url, base);
+    if (src === null) return [];
+    return [{ src, depthSrc: depthUrl === null ? null : photoPath(depthUrl, base) }];
   });
+}
+
+/** A model's photo paths only (/photos/…), cover first; unknown origins dropped. */
+export function modelPhotoPaths(model: Pick<PublicBikeModel, 'photos'>): string[] {
+  return modelPhotos(model).map(({ src }) => src);
 }

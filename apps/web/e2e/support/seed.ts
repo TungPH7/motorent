@@ -20,11 +20,16 @@ import {
   bikeModelSchema,
   createBikeModelRequestSchema,
   createVehicleRequestSchema,
+  fleetResponseSchema,
   type CreateBikeModelRequest,
   type TechnicalStatus,
 } from '@motorent/contracts/fleet';
 import { locationListResponseSchema, locationSchema } from '@motorent/contracts/locations';
-import { photoSchema, photoUploadFieldsSchema } from '@motorent/contracts/photos';
+import {
+  photoListResponseSchema,
+  photoSchema,
+  photoUploadFieldsSchema,
+} from '@motorent/contracts/photos';
 import { publicBikeModelListSchema } from '@motorent/contracts/public-site';
 import type { SiteLocale } from '@motorent/contracts/locales';
 import { shopValueChoiceSchema } from '@motorent/contracts/shop-values';
@@ -96,6 +101,58 @@ async function json(
   return response.json();
 }
 
+/** The e2e Evo's photo: 3:2, so the site's 4:3 frames must crop its sides (object-fit: cover). */
+const EVO_PHOTO_WIDTH = 1600;
+const EVO_PHOTO_HEIGHT = 1067;
+/** One diagonal stripe's width across (px), and the soft part that blends it into the next. */
+const STRIPE_PX = 200;
+const STRIPE_BLEND_PX = 60;
+
+/**
+ * Soft-edged diagonal stripes in three colours over the whole photo (no person or place in it): a
+ * canvas that is mirrored, shifted, zoomed or cropped differently from the still image changes many
+ * pixels, so the swap test sees it. The soft edges keep the sub-pixel differences of two resamplers
+ * (the browser's image scaling and WebGL's) below the test's tolerance.
+ */
+async function stripedPhoto(): Promise<Buffer> {
+  const browser = await chromium.launch();
+  try {
+    const page = await browser.newPage();
+    const base64 = await page.evaluate(
+      ({ width, height, stripe, blend }) => {
+        const canvas = document.createElement('canvas');
+        canvas.width = width;
+        canvas.height = height;
+        const context = canvas.getContext('2d');
+        if (context) {
+          const colours = ['#c0111f', '#f4f4f5', '#18181b'];
+          // A gradient at 45 degrees: its far end is past the bottom right corner.
+          const reach = (width + height) / 2;
+          const length = reach * Math.SQRT2;
+          const gradient = context.createLinearGradient(0, 0, reach, reach);
+          for (let index = 0; index * stripe < length; index += 1) {
+            const colour = colours[index % colours.length] ?? '';
+            gradient.addColorStop((index * stripe) / length, colour);
+            gradient.addColorStop(Math.min(1, ((index + 1) * stripe - blend) / length), colour);
+          }
+          context.fillStyle = gradient;
+          context.fillRect(0, 0, width, height);
+        }
+        return canvas.toDataURL('image/jpeg', 0.8).split(',')[1] ?? '';
+      },
+      {
+        width: EVO_PHOTO_WIDTH,
+        height: EVO_PHOTO_HEIGHT,
+        stripe: STRIPE_PX,
+        blend: STRIPE_BLEND_PX,
+      },
+    );
+    return Buffer.from(base64, 'base64');
+  } finally {
+    await browser.close();
+  }
+}
+
 /** A red JPEG drawn by the browser's canvas (no person or place in it), as A2's e2e makes one. */
 async function redPhoto(): Promise<Buffer> {
   const browser = await chromium.launch();
@@ -155,7 +212,7 @@ export async function seedModels(api: APIRequestContext): Promise<void> {
   if (missing.length === 0) return;
 
   const location = await locationId(api);
-  const photo = missing.includes('evo') ? await redPhoto() : null;
+  const photo = missing.includes('evo') ? await stripedPhoto() : null;
   for (const key of missing) {
     const model = bikeModelSchema.parse(
       await json(
@@ -201,6 +258,86 @@ export async function seedModels(api: APIRequestContext): Promise<void> {
       );
     }
   }
+}
+
+/** The depth map's long edge, as A2's maker makes it; its height follows the photo's ratio. */
+const DEPTH_WIDTH = 1024;
+
+/**
+ * A made-up depth map (PNG) drawn pixel by pixel in the browser: A = bike mask, an ellipse with a
+ * soft edge; R = depth, near (bright) in the middle. The canvas stores premultiplied pixels, so
+ * outside the mask (A = 0) the exported R is 0, not the radial depth, and it is quantised on the
+ * soft edge: no test may rely on the background's depth.
+ */
+async function depthMap(height: number): Promise<Buffer> {
+  const browser = await chromium.launch();
+  try {
+    const page = await browser.newPage();
+    const base64 = await page.evaluate(
+      ({ width, height }) => {
+        const canvas = document.createElement('canvas');
+        canvas.width = width;
+        canvas.height = height;
+        const context = canvas.getContext('2d');
+        if (context) {
+          const image = context.createImageData(width, height);
+          for (let y = 0; y < height; y += 1) {
+            for (let x = 0; x < width; x += 1) {
+              const at = (y * width + x) * 4;
+              const depth = Math.max(0, 1 - Math.hypot(x / width - 0.5, y / height - 0.55) / 0.6);
+              // 1 at the ellipse's edge; the mask falls from 255 to 0 around it.
+              const radius = Math.hypot((x / width - 0.5) / 0.38, (y / height - 0.55) / 0.3);
+              const mask = Math.min(1, Math.max(0, (1.05 - radius) / 0.1));
+              const value = Math.round(255 * depth);
+              image.data.set([value, value, value, Math.round(255 * mask)], at);
+            }
+          }
+          context.putImageData(image, 0, 0);
+        }
+        return canvas.toDataURL('image/png').split(',')[1] ?? '';
+      },
+      { width: DEPTH_WIDTH, height },
+    );
+    return Buffer.from(base64, 'base64');
+  } finally {
+    await browser.close();
+  }
+}
+
+/**
+ * Gives the seed model's photo a depth map, so the site shows it as a living photo, unless it has
+ * one already. Call it after `seedModels`.
+ */
+export async function seedDepthMap(api: APIRequestContext): Promise<void> {
+  const fleet = fleetResponseSchema.parse(await json(await api.get('/api/v1/fleet'), 'GET fleet'));
+  const model = fleet.bikeModels.find((candidate) => candidate.name === SEED_MODELS.evo.name);
+  if (!model) throw new Error('The seed model is not in the fleet.');
+  const { data } = photoListResponseSchema.parse(
+    await json(
+      await api.get(`/api/v1/photos?ownerType=BIKE_MODEL&ownerId=${model.id}`),
+      'GET photos',
+    ),
+  );
+  const photo = data.find((candidate) => !candidate.hidden);
+  if (!photo) throw new Error('The seed model has no photo.');
+  if (photo.depthUrl !== null) return;
+  if (photo.width === null || photo.height === null) {
+    throw new Error("The seed model's photo has no size.");
+  }
+  // The photo's own ratio: a stack seeded earlier still has its 4:3 photo.
+  const height = Math.round((DEPTH_WIDTH * photo.height) / photo.width);
+  await json(
+    await api.put(`/api/v1/photos/${photo.id}/depth`, {
+      multipart: {
+        file: {
+          name: `${photo.id}.depth.png`,
+          mimeType: 'image/png',
+          buffer: await depthMap(height),
+        },
+      },
+    }),
+    'PUT depth map',
+  );
 }
 
 /** The made-up guide the site's e2e reads, in the two languages it is published in. */

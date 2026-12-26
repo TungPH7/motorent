@@ -1,7 +1,7 @@
 import type { PublicBikeModel, PublicSite } from '@motorent/contracts/public-site';
 import { METERS_PER_KM } from '@motorent/contracts/delivery-fee';
-import Image from 'next/image';
 import { useTranslations } from 'next-intl';
+import { LivingPhoto } from '~/components/bikes/living-photo/living-photo';
 import { ThemeDecor } from '~/components/theme-decor/theme-decor';
 import { ModelGrid } from '~/components/bikes/model-grid/model-grid';
 import type { Locale } from '~/config/i18n';
@@ -10,7 +10,7 @@ import { Link } from '~/i18n/navigation';
 import { heroModel } from '~/lib/bikes/hero-model';
 import { formatVnd } from '~/lib/format/money';
 import { GoogleRating } from '../google-rating/google-rating';
-import { modelPhotoPaths } from '~/lib/photos/model-photos';
+import { modelPhotos } from '~/lib/photos/model-photos';
 import page from '~/styles/page.module.css';
 import styles from './home-page.module.css';
 
@@ -28,15 +28,16 @@ export interface HomePageProps {
 }
 
 /**
- * The home page of Phase 1b (§6.6.1): the title (the LCP, in the server's HTML), a still of the
- * electric bike in place of the 3D one, the bikes with today's status, and the prices in short.
+ * The home page of Phase 1b (§6.6.1): the title (the LCP, in the server's HTML), the electric
+ * bike's photo (a living photo where it has a depth map, plan 5a), the bikes with today's status,
+ * and the prices in short.
  */
 export function HomePage({ site, models, locale, now }: HomePageProps) {
   const t = useTranslations('home');
   const tGreeting = useTranslations('themes.greeting');
   const tBikes = useTranslations('bikes');
   const hero = heroModel(models);
-  const heroPhoto = hero ? modelPhotoPaths(hero)[0] : undefined;
+  const heroPhoto = hero ? modelPhotos(hero)[0] : undefined;
   const dayPrices = models.map((model) => model.dayVnd).filter((vnd) => vnd > 0);
   const cheapest = dayPrices.length > 0 ? Math.min(...dayPrices) : null;
   const freeKm = site.delivery.freeDistanceMeters / METERS_PER_KM;
@@ -54,13 +55,12 @@ export function HomePage({ site, models, locale, now }: HomePageProps) {
         </div>
         {hero && heroPhoto && (
           <div className={styles.heroFrame}>
-            <Image
-              src={heroPhoto}
+            <LivingPhoto
+              src={heroPhoto.src}
+              depthSrc={heroPhoto.depthSrc}
               alt={hero.name}
-              fill
-              loading="eager"
-              fetchPriority="high"
               sizes={HERO_IMAGE_SIZES}
+              priority
               className={styles.photo}
             />
           </div>

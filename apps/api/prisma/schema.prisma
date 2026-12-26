@@ -590,23 +590,25 @@ enum PhotoOwnerType {
 
 /// A photo in S3; never changed or removed (§6.3.1). Only model photos can be hidden.
 model Photo {
-  id           String         @id @default(cuid())
+  id              String         @id @default(cuid())
   /// Made on the phone; the same upload sent again returns this photo.
-  clientId     String         @unique @map("client_id")
-  kind         PhotoKind
-  ownerType    PhotoOwnerType @map("owner_type")
+  clientId        String         @unique @map("client_id")
+  kind            PhotoKind
+  ownerType       PhotoOwnerType @map("owner_type")
   /// The contract, rider or model the photo belongs to (checked by the api, kind by kind).
-  ownerId      String         @map("owner_id")
-  storageKey   String         @unique @map("storage_key")
+  ownerId         String         @map("owner_id")
+  storageKey      String         @unique @map("storage_key")
+  /// The PNG depth map of a model photo, in the public bucket; a new key for every new map.
+  depthStorageKey String?        @unique @map("depth_storage_key")
   /// From the photo's EXIF when it had one.
-  takenAt      DateTime?      @map("taken_at")
-  receivedAt   DateTime       @default(now()) @map("received_at")
-  uploadedById String         @map("uploaded_by_id")
-  uploadedBy   User           @relation(fields: [uploadedById], references: [id], onDelete: Restrict)
-  hidden       Boolean        @default(false)
+  takenAt         DateTime?      @map("taken_at")
+  receivedAt      DateTime       @default(now()) @map("received_at")
+  uploadedById    String         @map("uploaded_by_id")
+  uploadedBy      User           @relation(fields: [uploadedById], references: [id], onDelete: Restrict)
+  hidden          Boolean        @default(false)
   /// Pixel size read from the JPEG, so the site can reserve the space (null before it was kept).
-  width        Int?
-  height       Int?
+  width           Int?
+  height          Int?
 
   @@index([ownerType, ownerId])
   @@map("photos")

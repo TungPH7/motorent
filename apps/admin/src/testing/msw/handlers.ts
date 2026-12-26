@@ -308,6 +308,7 @@ export function photoFixture(overrides: Partial<Photo> = {}): Photo {
     receivedAt: CREATED_AT,
     width: null,
     height: null,
+    depthUrl: null,
     uploadedBy: { id: 'u-staff', displayName: 'Lan' },
     hidden: false,
     ...overrides,

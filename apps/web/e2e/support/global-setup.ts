@@ -5,6 +5,7 @@ import {
   SEED_MEDIA_GUIDE,
   SEED_MODEL_DESCRIPTION_EN,
   SEED_MODELS,
+  seedDepthMap,
   seedGuide,
   seedMediaGuide,
   seedModels,
@@ -57,6 +58,7 @@ export default async function globalSetup(config: FullConfig): Promise<() => Pro
 
   try {
     await seedModels(api);
+    await seedDepthMap(api);
     await seedGuide(api);
     await seedMediaGuide(api);
     await seedPages(api);
@@ -96,6 +98,9 @@ export default async function globalSetup(config: FullConfig): Promise<() => Pro
         media.status === 200 &&
         prices.includes('Open in Google Maps') &&
         home.includes(TEST_REVIEW_URL) &&
+        // The depth maps of the home page's still and the model page's photo.
+        home.includes('.depth-') &&
+        bike.includes('.depth-') &&
         faq.status === 200 &&
         about.status === 200 &&
         bike.includes(SEED_MODEL_DESCRIPTION_EN)
