@@ -168,6 +168,16 @@ test('the canvas takes over from the still image without a visible jump', async 
     const request = window.requestAnimationFrame.bind(window);
     window.requestAnimationFrame = (callback) => request(() => callback(0));
   });
+  // The canvas needs the depth map: held back, the living photo cannot start before the first shot,
+  // however long that takes (the idle wait after load, or the screenshot scrolling to the frame).
+  let releaseDepthMap: () => void = () => undefined;
+  const released = new Promise<void>((resolve) => {
+    releaseDepthMap = resolve;
+  });
+  await page.route('**/*.depth-*.png', async (route) => {
+    await released;
+    await route.continue();
+  });
   await page.goto('/en');
   await skipWithoutWebgl(page, browserName);
   await loaded(heroImage(page));
@@ -175,6 +185,7 @@ test('the canvas takes over from the still image without a visible jump', async 
   const before = await frame.screenshot();
   // The shot is of the still image: the canvas had not taken over yet.
   await expect(frame).not.toHaveAttribute('data-living', 'on');
+  releaseDepthMap();
 
   await moveMouse(page);
   await expect(frame).toHaveAttribute('data-living', 'on', { timeout: LIVING_TIMEOUT_MS });
