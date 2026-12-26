@@ -120,6 +120,11 @@
   mask-image: none;
 }
 
+/* Under the rider photo: dark like the photo, so the white copy reads before it loads. */
+.hero[data-scene='rider'] .stage {
+  background: var(--color-hero-stage-photo);
+}
+
 .photo {
   position: absolute;
   inset: 0;

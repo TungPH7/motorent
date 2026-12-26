@@ -50,15 +50,20 @@ function modeTokens(mode: 'light' | 'dark', theme: string | null): Record<string
   return { ...base, ...themed, ...themedDark };
 }
 
+/** WCAG 1.4.3: body text needs 4.5:1, large text (the hero's title) 3:1. */
+const BODY_TEXT = 4.5;
+const LARGE_TEXT = 3;
+
 function failures(
   tokens: Record<string, string>,
   texts: string[],
   backgrounds: string[],
+  minimum = BODY_TEXT,
 ): string[] {
   return texts.flatMap((text) =>
     backgrounds.flatMap((background) => {
       const ratio = contrast(tokens[text] ?? '', tokens[background] ?? '');
-      return ratio >= 4.5 ? [] : [`${text} on ${background}: ${ratio.toFixed(2)}`];
+      return ratio >= minimum ? [] : [`${text} on ${background}: ${ratio.toFixed(2)}`];
     }),
   );
 }
@@ -166,6 +171,30 @@ describe('the island section of the home page', () => {
           ['color-island-chip'],
         ),
       ).toEqual([]);
+    });
+  }
+});
+
+describe('the home hero with a rider photo', () => {
+  const heroCss = readFileSync(
+    join(import.meta.dirname, '../features/site/components/home-hero/home-hero.module.css'),
+    'utf8',
+  );
+
+  it('puts its stage on the dark photo stage token, under the photo', () => {
+    expect(heroCss).toMatch(
+      /\.hero\[data-scene='rider'\] \.stage \{\s*background: var\(--color-hero-stage-photo\);/,
+    );
+  });
+
+  // Until the photo loads, or for good when it fails, the copy over it stands on the stage itself.
+  for (const mode of ['light', 'dark'] as const) {
+    it(`has its title at 3:1 and its lead at 4.5:1 on that stage in ${mode} mode (WCAG 1.4.3)`, () => {
+      const tokens = modeTokens(mode, null);
+      const stage = ['color-hero-stage-photo'];
+      expect(failures(tokens, ['color-hero-on-photo'], stage, LARGE_TEXT)).toEqual([]);
+      // From 48rem the lead stands on the stage too, in the same colour.
+      expect(failures(tokens, ['color-hero-on-photo'], stage, BODY_TEXT)).toEqual([]);
     });
   }
 });

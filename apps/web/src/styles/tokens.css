@@ -149,9 +149,12 @@
 
     /* The home hero (spec §5.8, round 5): the owner's rider photo on a rounded stage, with a notch at
        the bottom start for the price card and one at the bottom end for the ring chat button. The
-       stage's own colour shows without a rider photo (and while it loads); the card sits on the
-       page's colour, which the notch lets through. */
+       stage's own colour shows without a rider photo; the card sits on the page's colour, which
+       the notch lets through. */
     --color-hero-stage: var(--color-surface);
+    /* Under the rider photo the stage is dark like the photo, so the white copy over it stays
+       readable while the photo loads, or for good if it fails (tokens-contrast.test.ts). */
+    --color-hero-stage-photo: #1f2b30;
     --color-hero-card: var(--color-bg);
     /* Text over the rider photo, kept readable by a dark wash from the start edge (top on a phone). */
     --color-hero-on-photo: #ffffff;
@@ -419,8 +422,10 @@
     --color-island-item: #18233a;
     --color-island-item-soft: rgba(255, 255, 255, 0.07);
     --shadow-island-item: 0 10px 30px rgba(0, 0, 0, 0.35);
-    /* The rider photo is dimmed a little so it does not glare on a dark page. */
+    /* The rider photo is dimmed a little so it does not glare on a dark page; its stage is a step
+       darker too. */
     --hero-photo-filter: brightness(0.82);
+    --color-hero-stage-photo: #161e22;
     --color-status-available: #4ade80;
     --color-status-busy: #fb923c;
     --color-callout-info: #93c5fd;
