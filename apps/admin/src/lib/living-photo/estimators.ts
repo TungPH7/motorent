@@ -1,4 +1,6 @@
+import type { Backend } from './backend';
 import { LivingPhotoError } from './living-photo-error';
+import { MASK_INPUT_EDGE } from './model-files';
 import { resizeMap, toChwTensor, type ChannelTriple, type Size } from './tensors';
 
 /** A map of the photo, one value per pixel (row by row, `image.width × image.height`), in 0..1. */
@@ -23,8 +25,6 @@ export interface ModelSession {
 /** Both models were trained on ImageNet-normalised input (their preprocessor_config.json). */
 const IMAGENET_MEAN: ChannelTriple = [0.485, 0.456, 0.406];
 const IMAGENET_STD: ChannelTriple = [0.229, 0.224, 0.225];
-/** BiRefNet lite reads a 1024 px square. */
-const MASK_INPUT: Size = { width: 1024, height: 1024 };
 /** Depth Anything V2 Small reads 518 px (a multiple of its 14 px patch). */
 const DEPTH_INPUT: Size = { width: 518, height: 518 };
 const BATCH = 1;
@@ -76,9 +76,13 @@ function stretch(raw: Float32Array): Float32Array {
   return raw.map((value) => (range > 0 && Number.isFinite(value) ? (value - min) / range : 0));
 }
 
-/** Which pixels are the bike: BiRefNet's logits through a sigmoid (1 = bike, soft at the edge). */
-export function createMaskEstimator(session: ModelSession): Estimator {
-  return createEstimator(session, { input: MASK_INPUT, toUnit: sigmoid });
+/**
+ * Which pixels are the bike: BiRefNet's logits through a sigmoid (1 = bike, soft at the edge). Each
+ * backend's mask file reads its own square (MASK_INPUT_EDGE); the mask is scaled to the photo.
+ */
+export function createMaskEstimator(session: ModelSession, backend: Backend): Estimator {
+  const edge = MASK_INPUT_EDGE[backend];
+  return createEstimator(session, { input: { width: edge, height: edge }, toUnit: sigmoid });
 }
 
 /**

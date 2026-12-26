@@ -12,6 +12,7 @@ import {
   type MakeStep,
 } from '~/lib/living-photo/make-depth-map';
 import type { ModelProgress } from '~/lib/living-photo/model-cache';
+import { FIRST_DOWNLOAD_MB } from '~/lib/living-photo/model-files';
 import { usePhotos } from '~/lib/photos/photos-query';
 import { apiUrl, photoFixture } from '~/testing/msw/handlers';
 import { mswServer } from '~/testing/msw/server';
@@ -177,7 +178,10 @@ describe('LivingPhotoMaker', () => {
     const photo = await card('photo-7');
     // Until both model files told their size, there is no percent to show.
     expect(within(photo).getByText(tl('downloadingUnknown'))).toBeInTheDocument();
-    expect(within(photo).getByText(tl('downloadHint'))).toBeInTheDocument();
+    // How much the first run downloads comes from the model files, not from the message.
+    const hint = within(photo).getByText(tl('downloadHint', FIRST_DOWNLOAD_MB));
+    expect(hint).toHaveTextContent(String(FIRST_DOWNLOAD_MB.min));
+    expect(hint).toHaveTextContent(String(FIRST_DOWNLOAD_MB.max));
     act(() => progress(50, 200));
     expect(within(photo).getByText(tl('downloading', { percent: 25 }))).toBeInTheDocument();
 
@@ -208,6 +212,62 @@ describe('LivingPhotoMaker', () => {
       expect.any(Function),
       lastSignal(),
     );
+  });
+
+  it('shows the map as saved at once, while the photo list reloads', async () => {
+    depthUrls = { 'photo-7': null, 'photo-8': null };
+    const reload = deferred<undefined>();
+    let saved = false;
+    mswServer.use(
+      http.get(apiUrl('/photos'), async () => {
+        if (saved) await reload.promise;
+        return HttpResponse.json({
+          data: Object.entries(depthUrls).map(([id, depthUrl]) => modelPhoto({ id, depthUrl })),
+        });
+      }),
+    );
+    vi.mocked(createBrowserDeps).mockResolvedValue(fakeDeps);
+    const made = deferred<Photo>();
+    vi.mocked(makeDepthMap).mockReturnValue(made.promise);
+    renderWithProviders(<Photos />);
+    await startMaking('photo-7');
+    await waitFor(() => expect(makeDepthMap).toHaveBeenCalled());
+
+    saved = true;
+    depthUrls = { 'photo-7': DEPTH_URL, 'photo-8': null };
+    made.resolve(modelPhoto({ depthUrl: DEPTH_URL }));
+    await act(async () => {
+      await made.promise;
+    });
+    // The saved photo shows its map before the list answers again: no dead button in between.
+    const photo = await card('photo-7');
+    expect(within(photo).getByText(tl('ready'))).toBeInTheDocument();
+    expect(within(photo).getByRole('button', { name: tl('remake') })).toBeEnabled();
+    expect(within(await card('photo-8')).getByRole('button', { name: tl('make') })).toBeEnabled();
+    reload.resolve(undefined);
+  });
+
+  it('shows a model file fetched during a step, then that step again', async () => {
+    let progress: ModelProgress = () => undefined;
+    vi.mocked(createBrowserDeps).mockImplementation((_backend, onProgress) => {
+      progress = onProgress;
+      return Promise.resolve(fakeDeps);
+    });
+    let report: (step: MakeStep) => void = () => undefined;
+    vi.mocked(makeDepthMap).mockImplementation((_id, _deps, onStep) => {
+      report = onStep;
+      return new Promise<Photo>(() => undefined);
+    });
+    renderWithProviders(<Photos />);
+    await startMaking();
+    await waitFor(() => expect(makeDepthMap).toHaveBeenCalled());
+    const photo = await card('photo-7');
+    act(() => report('mask'));
+    // WebGPU could not run the mask model: its WebAssembly file downloads, then the step goes on.
+    act(() => progress(48, 192));
+    expect(within(photo).getByText(tl('downloading', { percent: 25 }))).toBeInTheDocument();
+    act(() => progress(192, 192));
+    expect(within(photo).getByText(tl('steps.mask'))).toBeInTheDocument();
   });
 
   it('stops the download on "Hủy" and is ready to start again', async () => {

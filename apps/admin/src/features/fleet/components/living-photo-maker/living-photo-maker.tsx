@@ -24,7 +24,7 @@ export function LivingPhotoMaker({ photo, alt }: LivingPhotoMakerProps) {
           <p role="status" className={styles.step}>
             {view.progress}
           </p>
-          {view.state.kind === 'downloading' && <p className={styles.note}>{t('downloadHint')}</p>}
+          {view.downloadHint !== null && <p className={styles.note}>{view.downloadHint}</p>}
           <Button variant="ghost" size="sm" onClick={view.cancel}>
             {t('cancel')}
           </Button>

@@ -83,7 +83,7 @@ test('the owner sees which model photo has a living photo and previews it', asyn
   const modelId = modelPath.split('/').at(-1) ?? '';
   expect(modelId).not.toBe('');
 
-  // The real models are never run here (160–250 MB): the photo and its map go in through the api.
+  // The real models (hundreds of MB) never run here: the photo and its map go in through the api.
   const uploaded = await page.request.post('/api/v1/photos', {
     headers: WRITE_HEADERS,
     multipart: {

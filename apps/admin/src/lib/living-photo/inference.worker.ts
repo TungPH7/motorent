@@ -29,9 +29,9 @@ const RUNTIMES: Record<Backend, { load: () => Promise<Ort>; wasm: string }> = {
   wasm: { load: () => import('onnxruntime-web/wasm'), wasm: cpuWasmUrl },
 };
 
-const ESTIMATORS: Record<ModelRole, (session: ModelSession) => Estimator> = {
+const ESTIMATORS: Record<ModelRole, (session: ModelSession, backend: Backend) => Estimator> = {
   mask: createMaskEstimator,
-  depth: createDepthEstimator,
+  depth: (session) => createDepthEstimator(session),
 };
 
 async function loadRuntime(backend: Backend): Promise<Ort> {
@@ -85,6 +85,19 @@ function onnxSession(ort: Ort, model: ArrayBuffer, backend: Backend): ModelSessi
   };
 }
 
+/**
+ * Logs why a model could not run, in this worker's console (DevTools shows it): the page only gets
+ * a code, and the cause (a WebGPU limit, an out-of-memory heap) is what tells the next step.
+ */
+function logFailure(request: InferenceRequest, error: unknown): void {
+  const cause = error instanceof Error ? error.cause : undefined;
+  console.error(
+    `Living photo: the ${request.role} model failed on ${request.backend}.`,
+    error,
+    ...(cause === undefined ? [] : [cause]),
+  );
+}
+
 /** Sends the one answer; the map's buffer moves back to the page instead of being copied. */
 function answer(response: InferenceResponse): void {
   const transfer =
@@ -96,9 +109,10 @@ async function run(request: InferenceRequest): Promise<void> {
   try {
     const ort = await loadRuntime(request.backend);
     const session = onnxSession(ort, request.model, request.backend);
-    const map = await ESTIMATORS[request.role](session).run(request.image);
+    const map = await ESTIMATORS[request.role](session, request.backend).run(request.image);
     answer({ ok: true, map });
   } catch (error) {
+    logFailure(request, error);
     answer(failureOf(error));
   }
 }

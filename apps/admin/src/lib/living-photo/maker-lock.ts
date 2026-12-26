@@ -20,7 +20,8 @@ function subscribe(listener: () => void): () => void {
 
 /**
  * Takes the maker for one run. One living photo is made at a time in a tab: each run holds two
- * models (160–250 MB) and downloads them the first time, so a second run would double both.
+ * models (FIRST_DOWNLOAD_MB in model-files.ts) and downloads them the first time, so a second run
+ * would double both.
  * False when another run holds it.
  */
 export function claimMaker(photoId: string, run: AbortController): boolean {

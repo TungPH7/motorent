@@ -813,7 +813,7 @@
       "desktopOnly": "Làm ảnh sống trên máy tính",
       "downloading": "Đang tải bộ xử lý ảnh ({percent}%)",
       "downloadingUnknown": "Đang tải bộ xử lý ảnh…",
-      "downloadHint": "Lần đầu tải khoảng 160–250 MB; các lần sau máy dùng lại ngay.",
+      "downloadHint": "Lần đầu tải khoảng {min, number}–{max, number} MB, tùy máy; các lần sau máy dùng lại ngay.",
       "steps": {
         "reading": "Đang đọc ảnh",
         "mask": "Đang tách xe khỏi nền",
