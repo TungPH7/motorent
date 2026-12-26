@@ -2,6 +2,7 @@ import {
   BookOpen,
   ChartNoAxesCombined,
   ChevronRight,
+  House,
   MapPin,
   MessageCircle,
   Palette,
@@ -31,6 +32,12 @@ export function SettingsPage() {
       icon: MapPin,
       title: t('locations.title'),
       hint: t('settings.locationsHint'),
+    },
+    {
+      to: '/settings/home',
+      icon: House,
+      title: t('homeSettings.title'),
+      hint: t('settings.homeHint'),
     },
     {
       to: '/settings/chat',

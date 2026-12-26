@@ -6,8 +6,11 @@ import { mswServer } from '~/testing/msw/server';
 import { renderWithProviders } from '~/testing/render-with-providers';
 import { PhotoButton } from './photo-button';
 
+const compressed = vi.hoisted(() => vi.fn());
 vi.mock('~/lib/photos/compress-photo', () => ({
-  compressPhoto: (file: Blob) => Promise.resolve(new Blob([file], { type: 'image/jpeg' })),
+  compressPhoto: compressed.mockImplementation((file: Blob) =>
+    Promise.resolve(new Blob([file], { type: 'image/jpeg' })),
+  ),
 }));
 
 describe('PhotoButton', () => {
@@ -35,5 +38,26 @@ describe('PhotoButton', () => {
         },
       ]);
     });
+  });
+
+  it('source="file" renders an input without capture, and shrinks a hero less', async () => {
+    mswServer.use(signedInAs(staffUser));
+    renderWithProviders(
+      <PhotoButton
+        kind="HOME_HERO_WIDE"
+        ownerType="SHOP"
+        ownerId="shop"
+        label="Tải ảnh"
+        source="file"
+      />,
+    );
+    const input = screen.getByLabelText('Tải ảnh');
+    expect(input).toHaveAttribute('accept', 'image/*');
+    expect(input).not.toHaveAttribute('capture');
+    await waitFor(() => expect(input).toBeEnabled());
+    fireEvent.change(input, { target: { files: [new File(['x'], 'hero.jpg')] } });
+    await waitFor(() =>
+      expect(compressed).toHaveBeenCalledWith(expect.any(File), { longEdgePx: 2400 }),
+    );
   });
 });

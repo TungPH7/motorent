@@ -11,10 +11,18 @@ export interface PhotoButtonProps {
   ownerId: string;
   /** What to photograph, e.g. "Đồng hồ km"; also the input's name for screen readers. */
   label: string;
+  /** `camera` opens the back camera on a phone; `file` picks an image already made. */
+  source?: 'camera' | 'file';
 }
 
-/** Opens the back camera (a file picker on a laptop) and queues the photo for its record. */
-export function PhotoButton({ kind, ownerType, ownerId, label }: PhotoButtonProps) {
+/** Takes a photo (a file picker on a laptop) or picks one, and queues it for its record. */
+export function PhotoButton({
+  kind,
+  ownerType,
+  ownerId,
+  label,
+  source = 'camera',
+}: PhotoButtonProps) {
   const t = useTranslations('photos');
   const { busy, ready, onChange } = usePhotoButton(kind, ownerType, ownerId);
   return (
@@ -22,7 +30,7 @@ export function PhotoButton({ kind, ownerType, ownerId, label }: PhotoButtonProp
       <input
         type="file"
         accept="image/*"
-        capture="environment"
+        capture={source === 'camera' ? 'environment' : undefined}
         className={styles.input}
         disabled={busy || !ready}
         onChange={onChange}

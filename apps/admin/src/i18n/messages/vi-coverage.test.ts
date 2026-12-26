@@ -1,6 +1,7 @@
 import { PUBLISH_PROBLEM_CODES, SITE_PAGES } from '@motorent/contracts/articles';
 import { AUDIT_ACTIONS, AUDIT_ENTITY_TYPES } from '@motorent/contracts/audit';
 import { ERROR_CODES } from '@motorent/contracts/errors';
+import { ISLAND_LANDMARKS } from '@motorent/contracts/fleet';
 import { THEME_KEYS } from '@motorent/contracts/themes';
 import { PHOTO_KINDS, PHOTO_OWNER_TYPES } from '@motorent/contracts/photos';
 import { ROLES } from '@motorent/contracts/roles';
@@ -73,6 +74,18 @@ describe('vi.json covers what the contracts name', () => {
         'adsCallLabel',
         'naverVerification',
       ]),
+    );
+  });
+
+  it('names every island landmark, on the form and in the audit log', () => {
+    expect(keysOf(vi.fleet.landmarks)).toEqual([...ISLAND_LANDMARKS]);
+    expect(keysOf(vi.audit.values)).toEqual(expect.arrayContaining([...ISLAND_LANDMARKS]));
+    expect(keysOf(vi.audit.fields)).toContain('islandLandmark');
+  });
+
+  it('names the hero and island photo kinds in the audit log', () => {
+    expect(keysOf(vi.audit.values)).toEqual(
+      expect.arrayContaining(['HOME_HERO_WIDE', 'HOME_HERO_TALL', 'BIKE_ISLAND']),
     );
   });
 

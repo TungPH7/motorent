@@ -7,17 +7,23 @@ export type DecodePhoto = (photo: Blob, options: ImageBitmapOptions) => Promise<
 
 const decodeInBrowser: DecodePhoto = (photo, options) => createImageBitmap(photo, options);
 
+export interface CompressOptions {
+  /** See `longEdgeFor` in ./long-edge. */
+  longEdgePx?: number;
+  decode?: DecodePhoto;
+}
+
 /**
- * A camera photo as a JPEG whose long edge is at most 1600 px (§6.8), turned upright. Drawing it
+ * A photo as a JPEG whose long edge is at most `longEdgePx` (§6.8), turned upright. Drawing it
  * on a canvas drops all of its EXIF, GPS included; read the capture time before (`readTakenAt`).
  */
 export async function compressPhoto(
   file: Blob,
-  decode: DecodePhoto = decodeInBrowser,
+  { longEdgePx = PHOTO_LONG_EDGE_PX, decode = decodeInBrowser }: CompressOptions = {},
 ): Promise<Blob> {
   const bitmap = await decode(file, { imageOrientation: 'from-image' });
   try {
-    const scale = Math.min(1, PHOTO_LONG_EDGE_PX / Math.max(bitmap.width, bitmap.height));
+    const scale = Math.min(1, longEdgePx / Math.max(bitmap.width, bitmap.height));
     const canvas = document.createElement('canvas');
     canvas.width = Math.round(bitmap.width * scale);
     canvas.height = Math.round(bitmap.height * scale);

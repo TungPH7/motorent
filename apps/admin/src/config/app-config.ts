@@ -23,6 +23,8 @@ export const SEARCH_DEBOUNCE_MS = 300;
 
 /** JPEG quality of a photo compressed on the phone: small enough for a weak network, still sharp. */
 export const PHOTO_JPEG_QUALITY = 0.82;
+/** The home hero fills a desktop screen, so it keeps more pixels than other photos. */
+export const HERO_LONG_EDGE_PX = 2400;
 
 /** Waits before sending a photo again after the network or the api failed; the last one repeats. */
 export const PHOTO_RETRY_DELAYS_MS = [5_000, 15_000, 60_000, 300_000] as const;

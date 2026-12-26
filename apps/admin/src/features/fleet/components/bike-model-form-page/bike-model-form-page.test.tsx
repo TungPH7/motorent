@@ -1,4 +1,4 @@
-import { screen } from '@testing-library/react';
+import { screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { HttpResponse, http } from 'msw';
 import { Route, Routes } from 'react-router';
@@ -130,5 +130,44 @@ describe('BikeModelFormPage', () => {
     await user.click(await screen.findByRole('switch', { name: translateVi('common.active') }));
     await user.click(screen.getByRole('button', { name: translateVi('common.save') }));
     expect(await screen.findByText(translateVi('errors.IN_USE'))).toBeInTheDocument();
+  });
+
+  it('offers the six landmarks in Vietnamese, and saves "Chưa chọn" as none', async () => {
+    const sent: unknown[] = [];
+    mswServer.use(
+      http.get(apiUrl('/fleet'), () =>
+        HttpResponse.json({
+          bikeModels: [bikeModelFixture({ islandLandmark: 'DRAGON_BRIDGE' })],
+          vehicles: [],
+        }),
+      ),
+      http.get(apiUrl('/photos'), () => HttpResponse.json({ data: [] })),
+      http.patch(apiUrl('/bike-models/model-1'), async ({ request }) => {
+        const body = (await request.json()) as object;
+        sent.push(body);
+        return HttpResponse.json(bikeModelFixture(body));
+      }),
+    );
+    renderAt('/fleet/models/model-1');
+    const user = userEvent.setup();
+    const select = await screen.findByLabelText(label('islandLandmark'));
+    expect(
+      within(select)
+        .getAllByRole('option')
+        .map((option) => option.textContent),
+    ).toEqual([
+      'Chưa chọn',
+      'Cầu Rồng',
+      'Biển Mỹ Khê',
+      'Đèo Hải Vân',
+      'Bán đảo Sơn Trà',
+      'Ngũ Hành Sơn',
+      'Phố cổ Hội An',
+    ]);
+    expect(select).toHaveValue('DRAGON_BRIDGE');
+    await user.selectOptions(select, 'Chưa chọn');
+    await user.click(screen.getByRole('button', { name: translateVi('common.save') }));
+    expect(await screen.findByTestId('location')).toHaveTextContent('/fleet');
+    expect(sent).toMatchObject([{ islandLandmark: null }]);
   });
 });

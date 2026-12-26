@@ -1,4 +1,9 @@
-import { LICENSE_CLASSES, VEHICLE_TYPES, type BikeModel } from '@motorent/contracts/fleet';
+import {
+  ISLAND_LANDMARKS,
+  LICENSE_CLASSES,
+  VEHICLE_TYPES,
+  type BikeModel,
+} from '@motorent/contracts/fleet';
 import { Controller } from 'react-hook-form';
 import { useTranslations } from 'use-intl';
 import { Button } from '~/components/ui/button/button';
@@ -59,6 +64,21 @@ export function BikeModelForm({ model }: { model: BikeModel | undefined }) {
             {LICENSE_CLASSES.map((licenseClass) => (
               <option key={licenseClass} value={licenseClass}>
                 {t(`fleet.licenseClasses.${licenseClass}`)}
+              </option>
+            ))}
+          </SelectField>
+          <SelectField
+            label={t('fleet.islandLandmark')}
+            error={errors.islandLandmark?.message}
+            {...form.register('islandLandmark', {
+              // The empty option is "none", which the api takes as null.
+              setValueAs: (value: string | null) => (value === '' ? null : value),
+            })}
+          >
+            <option value="">{t('fleet.noLandmark')}</option>
+            {ISLAND_LANDMARKS.map((landmark) => (
+              <option key={landmark} value={landmark}>
+                {t(`fleet.landmarks.${landmark}`)}
               </option>
             ))}
           </SelectField>

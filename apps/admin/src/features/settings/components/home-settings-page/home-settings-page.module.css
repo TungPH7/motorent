@@ -1,0 +1,47 @@
+.page {
+  display: grid;
+  gap: var(--space-18);
+}
+
+.block {
+  display: grid;
+  gap: var(--space-12);
+}
+
+.hint {
+  margin: 0;
+  color: var(--color-muted);
+  font-size: var(--font-size-sm);
+}
+
+.wide,
+.tall {
+  display: block;
+  width: 100%;
+  border-radius: var(--radius-stage);
+  object-fit: cover;
+  background: var(--color-well);
+}
+
+.wide {
+  max-width: var(--size-dialog-wide);
+  aspect-ratio: var(--ratio-hero-wide);
+}
+
+.tall {
+  max-width: var(--size-card-min);
+  aspect-ratio: var(--ratio-hero-tall);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-12);
+}
+
+.error {
+  display: flex;
+  align-items: center;
+  gap: var(--space-12);
+}
