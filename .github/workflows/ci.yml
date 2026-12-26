@@ -64,6 +64,11 @@ jobs:
       - name: Build
         run: pnpm build
 
+      # Spec §4.1: no page's stylesheet needs a second round trip in Lighthouse's mobile simulation
+      # (scripts/check-stylesheets.mjs), checked on the build long before Lighthouse CI runs.
+      - name: Stylesheet round trips (A1)
+        run: pnpm --filter @motorent/web check:stylesheets
+
       - name: Shellcheck
         run: shellcheck infra/scripts/*.sh infra/scripts/tests/*.sh
 
