@@ -37,16 +37,21 @@ function encode(body: unknown): BodyInit | null {
   return body instanceof FormData ? body : JSON.stringify(body);
 }
 
+const JSON_TYPE = 'application/json';
+/** A file the api sends as bytes (a photo, a depth map); its errors still come as problem+json. */
+const ANY_TYPE = '*/*';
+
 function send(
   path: string,
   method: string,
   body: unknown,
   signal?: AbortSignal,
+  accept = JSON_TYPE,
 ): Promise<Response> {
-  const headers = new Headers({ Accept: 'application/json' });
+  const headers = new Headers({ Accept: accept });
   if (method !== 'GET') headers.set(CSRF_HEADER, CSRF_HEADER_VALUE);
   if (body !== undefined && !(body instanceof FormData)) {
-    headers.set('Content-Type', 'application/json');
+    headers.set('Content-Type', JSON_TYPE);
   }
   return fetch(url(path), {
     method,
@@ -112,18 +117,42 @@ async function readBody<T>(response: Response, schema: z.ZodType<T> | undefined)
  * session-expired handler runs and the original error is thrown; if it cannot get through, its error is.
  */
 export async function apiFetch<T>(path: string, init: ApiFetchInit<T> = {}): Promise<T> {
+  const response = await request(path, init, JSON_TYPE);
+  return readBody(response, init.schema);
+}
+
+/**
+ * Like apiFetch, for a file the api sends as bytes (a model photo or its depth map): same session,
+ * refresh and errors (problem+json → ApiError); a connection cut while reading is NETWORK.
+ */
+export async function apiFetchBlob(
+  path: string,
+  init: Omit<ApiFetchInit<never>, 'schema'> = {},
+): Promise<Blob> {
+  const response = await request(path, init, ANY_TYPE);
+  return response.blob().catch((cause: unknown) => {
+    throw new ApiError(0, 'NETWORK', [], { cause });
+  });
+}
+
+/** Sends a request, with one refresh and one retry on an expired access token; ok or it throws. */
+async function request(
+  path: string,
+  init: Omit<ApiFetchInit<unknown>, 'schema'>,
+  accept: string,
+): Promise<Response> {
   const method = init.method ?? 'GET';
   const generation = refreshGeneration;
-  let response = await send(path, method, init.body, init.signal);
+  let response = await send(path, method, init.body, init.signal, accept);
 
   if (response.status === 401 && !NO_REFRESH_PATHS.has(path)) {
     const error = await toApiError(response);
     if (error.code !== ERROR_CODES.AUTH_REQUIRED) throw error;
     const renewed = generation !== refreshGeneration || (await refreshOnce());
     if (!renewed) throw error;
-    response = await send(path, method, init.body, init.signal);
+    response = await send(path, method, init.body, init.signal, accept);
   }
 
   if (!response.ok) throw await toApiError(response);
-  return readBody(response, init.schema);
+  return response;
 }
