@@ -19,4 +19,11 @@ describe('pngSize', () => {
   it('answers null for a frame of zero size', () => {
     expect(pngSize(pngBytes(0, 3))).toBeNull();
   });
+
+  it('answers null for an edge past 2^31 - 1, which the photo table cannot hold', () => {
+    const LARGEST_EDGE = 0x7fffffff;
+    expect(pngSize(pngBytes(LARGEST_EDGE, 3))).toEqual({ width: LARGEST_EDGE, height: 3 });
+    expect(pngSize(pngBytes(LARGEST_EDGE + 1, 3))).toBeNull();
+    expect(pngSize(pngBytes(4, 0xffffffff))).toBeNull();
+  });
 });
