@@ -1,7 +1,7 @@
 import type { PublicArticle } from '@motorent/contracts/public-articles';
 import { screen, within } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
-import { articleFixture, bikeModelFixture } from '~/testing/msw/public-api';
+import { articleFixture, bikeModelFixture, modelPhotoFixture } from '~/testing/msw/public-api';
 import { renderWithIntl } from '~/testing/render';
 import { BikeDetailPage } from './bike-detail-page';
 
@@ -36,7 +36,7 @@ const detail = (
 describe('BikeDetailPage', () => {
   it('loads its first photo at once, first in line, and the others when scrolled to', () => {
     const base = 'https://photos.test/public/bike-models/lead';
-    detail({ photos: [{ url: `${base}/1.jpg` }, { url: `${base}/2.jpg` }] });
+    detail({ photos: [modelPhotoFixture(`${base}/1.jpg`), modelPhotoFixture(`${base}/2.jpg`)] });
     const [first, second] = screen.getAllByRole('img', { name: /^Honda Lead, photo/ });
     expect(first).toHaveAttribute('loading', 'eager');
     expect(first).toHaveAttribute('fetchpriority', 'high');

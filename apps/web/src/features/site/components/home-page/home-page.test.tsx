@@ -1,6 +1,6 @@
 import { screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
-import { bikeModelFixture, siteFixture } from '~/testing/msw/public-api';
+import { bikeModelFixture, siteFixture, modelPhotoFixture } from '~/testing/msw/public-api';
 import { renderWithIntl } from '~/testing/render';
 import { HomePage } from './home-page';
 
@@ -9,7 +9,7 @@ vi.mock('~/i18n/navigation', async () =>
 );
 
 const NOW = new Date('2026-12-13T06:00:00Z');
-const PHOTO = [{ url: 'https://photos.test/public/bike-models/evo/p1.jpg' }];
+const PHOTO = [modelPhotoFixture('https://photos.test/public/bike-models/evo/p1.jpg')];
 
 describe('HomePage', () => {
   it('leads with the title, the electric bike photo, the bikes and the cheapest price', () => {

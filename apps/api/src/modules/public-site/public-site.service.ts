@@ -132,7 +132,13 @@ export class PublicSiteService {
       depositVnd: model.depositVnd,
       photos: photos
         .filter((photo) => photo.ownerId === model.id)
-        .map((photo) => ({ url: this.storage.publicUrl(photo.storageKey) })),
+        .map((photo) => ({
+          url: this.storage.publicUrl(photo.storageKey),
+          depthUrl:
+            photo.depthStorageKey === null ? null : this.storage.publicUrl(photo.depthStorageKey),
+          width: photo.width,
+          height: photo.height,
+        })),
       availability: modelAvailability({
         vehicles: model.vehicles.map((vehicle) => ({
           technicalStatus: vehicle.technicalStatus,

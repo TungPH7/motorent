@@ -1,4 +1,11 @@
-import { isJpeg, storageKeyFor } from './photos.rules';
+import {
+  depthMapFits,
+  depthStorageKeyFor,
+  isJpeg,
+  storageKeyFor,
+  toPhoto,
+  type PhotoWithUploader,
+} from './photos.rules';
 
 describe('photo rules', () => {
   it('knows a JPEG by its first three bytes, whatever its name says', () => {
@@ -11,5 +18,47 @@ describe('photo rules', () => {
     expect(storageKeyFor('CONTRACT', 'c1', 'u1')).toBe('contracts/c1/u1.jpg');
     expect(storageKeyFor('DRIVER', 'd1', 'u1')).toBe('drivers/d1/u1.jpg');
     expect(storageKeyFor('BIKE_MODEL', 'm1', 'u1')).toBe('bike-models/m1/u1.jpg');
+  });
+
+  it('names a depth map after its photo, with a nonce so a new one has a new address', () => {
+    expect(depthStorageKeyFor({ storageKey: 'bike-models/m1/c1.jpg' }, 'n1')).toBe(
+      'bike-models/m1/c1.depth-n1.png',
+    );
+  });
+
+  it('fits a depth map of the same shape, no larger than the limit', () => {
+    const photo = { width: 1600, height: 1200 };
+    expect(depthMapFits(photo, { width: 1024, height: 768 })).toBe(true);
+    expect(depthMapFits(photo, { width: 1024, height: 700 })).toBe(false);
+    expect(depthMapFits(photo, { width: 1025, height: 769 })).toBe(false);
+  });
+
+  it('judges a photo of unknown size on the edge alone', () => {
+    const unknown = { width: null, height: null };
+    expect(depthMapFits(unknown, { width: 1024, height: 10 })).toBe(true);
+    expect(depthMapFits(unknown, { width: 10, height: 1025 })).toBe(false);
+  });
+
+  it('gives a depth map address for model photos only', () => {
+    const row: PhotoWithUploader = {
+      id: 'p1',
+      clientId: 'c1',
+      kind: 'BIKE_MODEL',
+      ownerType: 'BIKE_MODEL',
+      ownerId: 'm1',
+      storageKey: 'bike-models/m1/c1.jpg',
+      depthStorageKey: 'bike-models/m1/c1.depth-n1.png',
+      takenAt: null,
+      receivedAt: new Date('2026-12-26T00:00:00.000Z'),
+      uploadedById: 'u1',
+      uploadedBy: { id: 'u1', displayName: 'Lan' },
+      hidden: false,
+      width: 1600,
+      height: 1200,
+    };
+    const url = (key: string) => `http://s3.test/${key}`;
+    expect(toPhoto(row, url).depthUrl).toBe('http://s3.test/bike-models/m1/c1.depth-n1.png');
+    expect(toPhoto({ ...row, depthStorageKey: null }, url).depthUrl).toBeNull();
+    expect(toPhoto({ ...row, ownerType: 'ARTICLE' }, url).depthUrl).toBeNull();
   });
 });

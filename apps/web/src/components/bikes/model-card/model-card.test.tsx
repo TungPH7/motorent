@@ -1,7 +1,7 @@
 import type { Rates } from '@motorent/contracts/public-site';
 import { screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
-import { bikeModelFixture } from '~/testing/msw/public-api';
+import { bikeModelFixture, modelPhotoFixture } from '~/testing/msw/public-api';
 import { renderWithIntl } from '~/testing/render';
 import { ModelCard } from './model-card';
 
@@ -19,7 +19,7 @@ const RATES: Rates = {
   perVnd: { USD: 0.0000393, EUR: 0.0000362, KRW: 0.0546, JPY: 0.00597, CNY: 0.000284 },
   fetchedAt: '2026-12-13T00:00:00.000Z',
 };
-const PHOTO = [{ url: 'https://photos.test/public/bike-models/m1/p1.jpg' }];
+const PHOTO = [modelPhotoFixture('https://photos.test/public/bike-models/m1/p1.jpg')];
 
 const card = (overrides: Parameters<typeof bikeModelFixture>[0] = {}) =>
   renderWithIntl(

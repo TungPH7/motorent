@@ -2,12 +2,12 @@
 import { http, HttpResponse } from 'msw';
 import { describe, expect, it } from 'vitest';
 import { server } from '~/testing/msw/server';
-import { bikeModelFixture } from '~/testing/msw/public-api';
+import { bikeModelFixture, modelPhotoFixture } from '~/testing/msw/public-api';
 import { ogPhotoDataUrl } from './og-photo';
 
 const BASE = 'https://photos.test/public';
 const JPEG = new Uint8Array([0xff, 0xd8, 0xff, 0xe0, 1, 2, 3]);
-const withPhoto = (url: string) => bikeModelFixture({ photos: [{ url }] });
+const withPhoto = (url: string) => bikeModelFixture({ photos: [modelPhotoFixture(url)] });
 
 describe('ogPhotoDataUrl', () => {
   it("embeds the model's first photo as a data URL", async () => {

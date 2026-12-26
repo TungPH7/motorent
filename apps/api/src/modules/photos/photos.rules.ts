@@ -4,7 +4,12 @@ import {
   UnprocessableEntityException,
 } from '@nestjs/common';
 import { ERROR_CODES } from '@motorent/contracts/errors';
-import type { Photo, PhotoOwnerType } from '@motorent/contracts/photos';
+import {
+  DEPTH_MAP_MAX_EDGE_PX,
+  DEPTH_MAP_RATIO_TOLERANCE,
+  type Photo,
+  type PhotoOwnerType,
+} from '@motorent/contracts/photos';
 import type { Prisma } from '../../generated/prisma/client';
 
 /** The three bytes every JPEG starts with (SOI marker and the next marker's first byte). */
@@ -35,6 +40,26 @@ export function storageKeyFor(
   return `${PREFIX_BY_OWNER[ownerType]}/${ownerId}/${clientId}.jpg`;
 }
 
+/** Where a model photo's depth map lives; the nonce gives each new map a new address. */
+export function depthStorageKeyFor(photo: { storageKey: string }, nonce: string): string {
+  return `${photo.storageKey.replace(/\.jpg$/, '')}.depth-${nonce}.png`;
+}
+
+export function depthMapTooLong(map: { width: number; height: number }): boolean {
+  return Math.max(map.width, map.height) > DEPTH_MAP_MAX_EDGE_PX;
+}
+
+/** Whether a depth map may serve a photo; a photo of unknown size is judged on the edge alone. */
+export function depthMapFits(
+  photo: { width: number | null; height: number | null },
+  map: { width: number; height: number },
+): boolean {
+  if (depthMapTooLong(map)) return false;
+  if (photo.width === null || photo.height === null) return true;
+  const ratio = photo.width / photo.height;
+  return Math.abs(map.width / map.height - ratio) / ratio <= DEPTH_MAP_RATIO_TOLERANCE;
+}
+
 /**
  * Model photos, article photos and the shop's WeChat QR are public (the site shows them); every
  * other photo is evidence, kept private.
@@ -52,7 +77,8 @@ export const PHOTO_INCLUDE = {
 
 export type PhotoWithUploader = Prisma.PhotoGetPayload<{ include: typeof PHOTO_INCLUDE }>;
 
-export function toPhoto(row: PhotoWithUploader): Photo {
+export function toPhoto(row: PhotoWithUploader, publicUrl: (key: string) => string): Photo {
+  const depthKey = row.ownerType === 'BIKE_MODEL' ? row.depthStorageKey : null;
   return {
     id: row.id,
     clientId: row.clientId,
@@ -65,6 +91,7 @@ export function toPhoto(row: PhotoWithUploader): Photo {
     hidden: row.hidden,
     width: row.width,
     height: row.height,
+    depthUrl: depthKey === null ? null : publicUrl(depthKey),
   };
 }
 
@@ -80,6 +107,47 @@ export function photoTooLarge(): PayloadTooLargeException {
   return new PayloadTooLargeException({
     code: ERROR_CODES.PHOTO_TOO_LARGE,
     message: 'The upload is larger than a compressed photo can be.',
+  });
+}
+
+export function depthMapInvalid(): UnprocessableEntityException {
+  return new UnprocessableEntityException({
+    code: ERROR_CODES.DEPTH_MAP_INVALID,
+    message: 'The upload is not a PNG depth map.',
+    errors: [{ field: 'file', message: ERROR_CODES.DEPTH_MAP_INVALID }],
+  });
+}
+
+/** Over the byte limit (413), seen while the upload is read. */
+export function depthMapFileTooLarge(): PayloadTooLargeException {
+  return new PayloadTooLargeException({
+    code: ERROR_CODES.DEPTH_MAP_TOO_LARGE,
+    message: 'The depth map file is too large.',
+  });
+}
+
+/** Over the pixel limit (422), seen once the PNG's header is read. */
+export function depthMapEdgeTooLong(): UnprocessableEntityException {
+  return new UnprocessableEntityException({
+    code: ERROR_CODES.DEPTH_MAP_TOO_LARGE,
+    message: 'The depth map is longer on its long edge than allowed.',
+    errors: [{ field: 'file', message: ERROR_CODES.DEPTH_MAP_TOO_LARGE }],
+  });
+}
+
+export function depthMapMismatch(): UnprocessableEntityException {
+  return new UnprocessableEntityException({
+    code: ERROR_CODES.DEPTH_MAP_MISMATCH,
+    message: 'The depth map does not have the shape of the photo.',
+    errors: [{ field: 'file', message: ERROR_CODES.DEPTH_MAP_MISMATCH }],
+  });
+}
+
+export function depthMapModelOnly(): UnprocessableEntityException {
+  return new UnprocessableEntityException({
+    code: ERROR_CODES.DEPTH_MAP_MODEL_ONLY,
+    message: 'Only model photos have a depth map.',
+    errors: [{ field: 'id', message: ERROR_CODES.DEPTH_MAP_MODEL_ONLY }],
   });
 }
 

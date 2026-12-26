@@ -1,3 +1,4 @@
+import { NoSuchKey, S3Client } from '@aws-sdk/client-s3';
 import { StorageService } from './storage.service';
 import type { S3Config } from './s3.config';
 
@@ -10,6 +11,9 @@ const CONFIG: S3Config = {
   publicBucket: 'motorent-public',
   publicBaseUrl: 'http://127.0.0.1:9090/motorent-public',
 };
+
+/** `send` as the tests stub it: its own overloads include a callback form jest would pick. */
+const SENDER = S3Client.prototype as { send: (command: unknown) => Promise<unknown> };
 
 describe('StorageService', () => {
   beforeAll(() => {
@@ -41,5 +45,25 @@ describe('StorageService', () => {
       300,
     );
     expect(url.startsWith('http://s3mock:9090/motorent-private/')).toBe(true);
+  });
+
+  it('reads a public object back with its content type', async () => {
+    const send = jest.spyOn(SENDER, 'send').mockResolvedValue({
+      ContentType: 'image/png',
+      Body: { transformToByteArray: () => Promise.resolve(new Uint8Array([1, 2, 3])) },
+    });
+    await expect(new StorageService(CONFIG).getPublic('a.png')).resolves.toEqual({
+      body: Buffer.from([1, 2, 3]),
+      contentType: 'image/png',
+    });
+    send.mockRestore();
+  });
+
+  it('answers null for a public object that is not there', async () => {
+    const send = jest
+      .spyOn(SENDER, 'send')
+      .mockRejectedValue(new NoSuchKey({ message: 'no key', $metadata: {} }));
+    await expect(new StorageService(CONFIG).getPublic('gone.png')).resolves.toBeNull();
+    send.mockRestore();
   });
 });

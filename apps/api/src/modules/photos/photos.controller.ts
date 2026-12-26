@@ -3,20 +3,25 @@ import {
   Controller,
   Get,
   HttpCode,
+  Header,
   HttpStatus,
   Param,
   Post,
+  Put,
   Query,
   Res,
+  StreamableFile,
   UploadedFile,
   UseInterceptors,
 } from '@nestjs/common';
 import { ApiConsumes, ApiCookieAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { Throttle } from '@nestjs/throttler';
 import {
+  photoFilePartSchema,
   photoListQuerySchema,
   photoUploadFieldsSchema,
   type Photo,
+  type PhotoFilePart,
   type PhotoListQuery,
   type PhotoListResponse,
   type PhotoUploadFields,
@@ -28,6 +33,7 @@ import { ZodValidationPipe } from '../../common/pipes/zod-validation.pipe';
 import type { AuthUser } from '../auth/types/jwt-payload';
 import { Action } from '../authz/casl-ability.factory';
 import { CheckPolicies } from '../authz/check-policies.decorator';
+import { DepthFileInterceptor } from './depth-file.interceptor';
 import { PhotoFileInterceptor } from './photo-file.interceptor';
 import { PhotosService } from './photos.service';
 
@@ -85,6 +91,33 @@ export class PhotosController {
   })
   view(@CurrentUser() actor: AuthUser, @Param('id') id: string): Promise<PhotoView> {
     return this.photos.view(actor, id);
+  }
+
+  @Put(':id/depth')
+  @UseInterceptors(DepthFileInterceptor)
+  @Throttle({ default: { limit: PHOTO_UPLOAD_LIMIT, ttl: ONE_MINUTE_MS } })
+  @CheckPolicies((ability) => ability.can(Action.Update, 'BikeModel'))
+  @ApiConsumes('multipart/form-data')
+  @ApiOperation({ summary: 'Give a model photo its PNG depth map (owner), replacing the last.' })
+  setDepthMap(
+    @CurrentUser() actor: AuthUser,
+    @Param('id') id: string,
+    @UploadedFile() file: UploadedPhotoFile | undefined,
+  ): Promise<Photo> {
+    return this.photos.setDepthMap(actor, id, file?.buffer);
+  }
+
+  @Get(':id/file')
+  @Header('Cache-Control', 'no-store')
+  @CheckPolicies((ability) => ability.can(Action.Update, 'BikeModel'))
+  @ApiOperation({ summary: 'The bytes of a model photo or of its depth map (owner).' })
+  async file(
+    @CurrentUser() actor: AuthUser,
+    @Param('id') id: string,
+    @Query('part', new ZodValidationPipe(photoFilePartSchema.default('photo'))) part: PhotoFilePart,
+  ): Promise<StreamableFile> {
+    const { body, contentType } = await this.photos.readFile(actor, id, part);
+    return new StreamableFile(body, { type: contentType, length: body.length });
   }
 
   @Post(':id/hide')

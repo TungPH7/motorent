@@ -13,6 +13,10 @@ const NEW_ERROR_CODES = [
   ERROR_CODES.ARTICLE_NOT_PUBLISHABLE,
   ERROR_CODES.PREVIEW_UNAVAILABLE,
   ERROR_CODES.CONFLICT_ARTICLE_EXISTS,
+  ERROR_CODES.DEPTH_MAP_INVALID,
+  ERROR_CODES.DEPTH_MAP_TOO_LARGE,
+  ERROR_CODES.DEPTH_MAP_MISMATCH,
+  ERROR_CODES.DEPTH_MAP_MODEL_ONLY,
 ] as const;
 
 function keysOf(namespace: object): string[] {
@@ -24,7 +28,7 @@ describe('vi.json covers what the contracts name', () => {
     expect(keysOf(vi.roles)).toEqual(expect.arrayContaining([...ROLES]));
   });
 
-  it('translates the article error codes', () => {
+  it('translates the article and depth map error codes', () => {
     expect(keysOf(vi.errors)).toEqual(expect.arrayContaining([...NEW_ERROR_CODES]));
   });
 

@@ -227,7 +227,12 @@ describe('Public site (e2e)', () => {
       [leadSlug, 'public-evo', 'public-vision'].sort(),
     );
     expect(data.find((model) => model.slug === 'public-evo')?.photos).toEqual([
-      { url: expect.stringMatching(/^http:\/\/s3\.test\/.+\/shown\.jpg$/) as unknown },
+      {
+        url: expect.stringMatching(/^http:\/\/s3\.test\/.+\/shown\.jpg$/) as unknown,
+        depthUrl: null,
+        width: null,
+        height: null,
+      },
     ]);
     const text = res.text;
     for (const secret of ['43C1', '500.01', 'Jane', 'P-0101', 'hidden.jpg', 'contracts/']) {
@@ -236,6 +241,31 @@ describe('Public site (e2e)', () => {
     for (const id of [...fleet.vehicleIds, fleet.bikeModelId, fleet.customerId]) {
       expect(text).not.toContain(id);
     }
+  });
+
+  it('lists a depth map with its photo, and neither once the photo is hidden', async () => {
+    const photo = await prisma.photo.findFirstOrThrow({
+      where: { storageKey: { endsWith: '/shown.jpg' } },
+    });
+    await prisma.photo.update({
+      where: { id: photo.id },
+      data: { depthStorageKey: 'bike-models/x/shown.depth-n1.png', width: 1600, height: 1200 },
+    });
+    const evo = async () =>
+      (await site().get('/api/v1/public/bike-models/public-evo').expect(200))
+        .body as PublicBikeModel;
+    expect((await evo()).photos).toEqual([
+      {
+        url: expect.stringMatching(/\/shown\.jpg$/) as unknown,
+        depthUrl: `${process.env.S3_PUBLIC_BASE_URL}/bike-models/x/shown.depth-n1.png`,
+        width: 1600,
+        height: 1200,
+      },
+    ]);
+
+    const ownerAgent = await loginAgent(app, 'chu', 'owner-password-1');
+    await ownerAgent.post(`/api/v1/photos/${photo.id}/hide`).set(csrf).expect(200);
+    expect((await evo()).photos).toEqual([]);
   });
 
   it('answers 404 for an unknown slug', async () => {
