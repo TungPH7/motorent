@@ -2,7 +2,7 @@ import { screen, within } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import { bikeModelFixture, siteFixture, modelPhotoFixture } from '~/testing/msw/public-api';
 import { renderWithIntl } from '~/testing/render';
-import { HOME_HERO_ID } from '../home-hero/home-hero';
+import { HOME_HERO_ID } from '../home-hero/home-hero-id';
 import { HomePage } from './home-page';
 
 vi.mock('~/i18n/navigation', async () =>

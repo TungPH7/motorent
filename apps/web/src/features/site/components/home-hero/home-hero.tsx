@@ -6,11 +6,10 @@ import type { Locale } from '~/config/i18n';
 import { ROUTES } from '~/config/routes';
 import { Link } from '~/i18n/navigation';
 import { RingChatButton } from '../ring-chat-button/ring-chat-button';
+import { HOME_HERO_ID } from './home-hero-id';
 import styles from './home-hero.module.css';
 import { HERO_BIKE_SIZES, HERO_TALL_MEDIA, HERO_WIDE_MEDIA, useHomeHero } from './use-home-hero';
 
-/** The hero's id: the chat dock gives way to it while it is on screen (app/[locale]/page.tsx). */
-export const HOME_HERO_ID = 'home-hero';
 const TITLE_ID = 'home-hero-title';
 
 /** The red stroke under the title, drawn by hand (round 5). */

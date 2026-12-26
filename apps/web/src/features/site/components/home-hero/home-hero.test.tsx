@@ -5,7 +5,8 @@ import { renderToString } from 'react-dom/server';
 import { describe, expect, it, vi } from 'vitest';
 import { bikeModelFixture, modelPhotoFixture, siteFixture } from '~/testing/msw/public-api';
 import { MESSAGES, renderWithIntl } from '~/testing/render';
-import { HOME_HERO_ID, HomeHero, type HomeHeroProps } from './home-hero';
+import { HomeHero, type HomeHeroProps } from './home-hero';
+import { HOME_HERO_ID } from './home-hero-id';
 
 vi.mock('~/i18n/navigation', async () =>
   (await import('~/testing/navigation-mock')).navigationMock(),
