@@ -1,5 +1,5 @@
 import { chatLink } from '@motorent/contracts/chat';
-import type { Page } from '@playwright/test';
+import type { Locator, Page } from '@playwright/test';
 import { expect, test } from './support/csp-test';
 import { TEST_HANDLES, TEST_PHONE } from './support/global-setup';
 import { SEED_MODELS } from './support/seed';
@@ -25,6 +25,29 @@ async function scrollSettled(page: Page) {
       }),
   );
 }
+
+/**
+ * Every element a Tab may stop on. Closed lists and inert parts match too, so the count is an upper
+ * bound on the page's Tab stops.
+ */
+const TAB_STOPS = 'a[href], button, input, select, textarea, summary, [tabindex]';
+
+/**
+ * Presses Tab until `target` has the focus: at most once per element the page could stop on (the
+ * bike list grows with the stack's data), and no further once the focus leaves the page's last
+ * stop for the body.
+ */
+async function tabTo(page: Page, target: Locator) {
+  const bound = await page.locator(TAB_STOPS).count();
+  for (let step = 0; step < bound; step += 1) {
+    if (await target.evaluate((element) => element === document.activeElement)) return;
+    await page.keyboard.press('Tab');
+    if (await page.evaluate(() => document.activeElement === document.body)) return;
+  }
+}
+
+/** How long one wheel waits for the dock to hide before the next wheel. */
+const WHEEL_ANSWER_MS = 1_000;
 
 const dock = (page: Page) => page.getByRole('complementary', { name: 'Contact us' });
 
@@ -108,22 +131,26 @@ test('a keyboard user reaches the chat buttons while they are hidden', async ({
     Object.keys(document.querySelector('aside') ?? {}).some((key) => key.startsWith('__react')),
   );
   await page.mouse.move(180, 300);
+  // The scroll listener starts in an effect, just after hydration: a wheel before it goes unheard
+  // (seen in WebKit), so scroll on until the dock answers.
+  await expect(async () => {
+    await page.mouse.wheel(0, 300);
+    await expect(aside).toHaveAttribute('data-hidden', 'true', { timeout: WHEEL_ANSWER_MS });
+  }).toPass();
+  await tabTo(page, plus);
+  await expect(plus).toBeFocused();
+  // Tabbing may scroll the page either way: scroll on down with the focus in the dock, so it is
+  // hidden by its state and only the focus keeps it on screen.
   await page.mouse.wheel(0, 300);
+  await scrollSettled(page);
   await expect(aside).toHaveAttribute('data-hidden', 'true');
-  for (let step = 0; step < 30; step += 1) {
-    if (await plus.evaluate((button) => button === document.activeElement)) break;
-    await page.keyboard.press('Tab');
-  }
   await expect(plus).toBeFocused();
   await expect(plus).toBeInViewport();
   await expect(aside).toHaveCSS('opacity', '1');
-  // WebKit's Tab skips links, as Safari's does unless the guest turns it on.
+  // WebKit's Tab skips links on macOS and Windows, as Safari's does unless the guest turns it on.
   if (browserName !== 'webkit') {
     const whatsApp = aside.getByRole('link', { name: 'WhatsApp' });
-    for (let step = 0; step < 4; step += 1) {
-      await page.keyboard.press('Tab');
-      if (await whatsApp.evaluate((link) => link === document.activeElement)) break;
-    }
+    await tabTo(page, whatsApp);
     await expect(whatsApp).toBeFocused();
     await expect(whatsApp).toBeInViewport();
   }

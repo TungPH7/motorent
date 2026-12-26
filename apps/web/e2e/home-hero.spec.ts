@@ -1,4 +1,4 @@
-import { chatLink } from '@motorent/contracts/chat';
+import { chatLink, normalizeHandle } from '@motorent/contracts/chat';
 import { publicSiteSchema } from '@motorent/contracts/public-site';
 import type { APIRequestContext, Page } from '@playwright/test';
 import { finiteAnimationsDone } from './support/animations';
@@ -152,9 +152,9 @@ test("the ring button opens the page's first chat app with the ready message", a
   await page.goto('/en');
   const ring = hero(page).getByRole('link', { name: 'Chat on WhatsApp', exact: true });
   await expect(ring).toBeVisible();
-  await expect(ring).toHaveAttribute(
-    'href',
-    chatLink('WHATSAPP', TEST_HANDLES.WHATSAPP, en.chat.prefill) ?? '',
-  );
+  // The api stores the handle as chatChannelSchema normalises it (wa.me takes digits only), and
+  // the site links that stored handle.
+  const handle = normalizeHandle('WHATSAPP', TEST_HANDLES.WHATSAPP);
+  await expect(ring).toHaveAttribute('href', chatLink('WHATSAPP', handle, en.chat.prefill) ?? '');
   await expect(ring).toHaveAttribute('target', '_blank');
 });
