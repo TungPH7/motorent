@@ -21,6 +21,7 @@
   "dependencies": {
     "@motorent/brand": "workspace:*",
     "@motorent/contracts": "workspace:*",
+    "@motorent/living-photo": "workspace:*",
     "next": "16.4.6",
     "next-intl": "4.13.0",
     "react": "19.2.7",

@@ -1,8 +1,8 @@
 import type { PublicArticle } from '@motorent/contracts/public-articles';
 import type { PublicBikeModel, Rates } from '@motorent/contracts/public-site';
-import Image from 'next/image';
 import { useTranslations } from 'next-intl';
 import type { ReactNode } from 'react';
+import { LivingPhoto } from '~/components/bikes/living-photo/living-photo';
 import type { Locale } from '~/config/i18n';
 import { ROUTES } from '~/config/routes';
 import { Link } from '~/i18n/navigation';
@@ -10,7 +10,7 @@ import { modelSummary } from '~/lib/bikes/model-summary';
 import { offeredPlans } from '~/lib/bikes/plans';
 import { availabilityView } from '~/lib/format/availability';
 import { formatEstimate, formatVnd } from '~/lib/format/money';
-import { modelPhotoPaths } from '~/lib/photos/model-photos';
+import { modelPhotos } from '~/lib/photos/model-photos';
 import page from '~/styles/page.module.css';
 import styles from './bike-detail-page.module.css';
 import { knownSpecs } from './use-bike-detail';
@@ -40,7 +40,7 @@ export function BikeDetailPage({
 }: BikeDetailPageProps) {
   const t = useTranslations('bikes');
   const status = availabilityView(model.availability, locale);
-  const photos = modelPhotoPaths(model);
+  const photos = modelPhotos(model);
   const plans = offeredPlans(model);
   const specs = knownSpecs(model);
   return (
@@ -58,16 +58,16 @@ export function BikeDetailPage({
       {photos.length > 0 && (
         // Scrolls sideways when the photos are wider than the screen: reachable by keyboard.
         <ul role="list" className={styles.gallery} tabIndex={0} aria-label={t('photos')}>
-          {photos.map((src, index) => (
+          {photos.map(({ src, depthSrc }, index) => (
             <li key={src} className={styles.frame}>
-              <Image
+              <LivingPhoto
                 src={src}
+                // One living photo a page (one WebGL context): the first photo only.
+                depthSrc={index === 0 ? depthSrc : null}
                 alt={t('photoAlt', { model: model.name, n: index + 1, count: photos.length })}
-                fill
                 // The first photo is the LCP: fetched at once, but with no preload, which would
                 // take the connection the stylesheets need before the first paint.
-                loading={index === 0 ? 'eager' : 'lazy'}
-                {...(index === 0 && { fetchPriority: 'high' as const })}
+                priority={index === 0}
                 sizes={GALLERY_IMAGE_SIZES}
                 className={styles.photo}
               />

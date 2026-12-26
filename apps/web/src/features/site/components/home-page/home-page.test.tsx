@@ -46,6 +46,32 @@ describe('HomePage', () => {
     expect(screen.getByText('Free delivery within 2 km')).toBeInTheDocument();
   });
 
+  it('gives the hero photo its depth map, so it can come alive', () => {
+    const base = 'https://photos.test/public/bike-models/evo';
+    renderWithIntl(
+      <HomePage
+        site={siteFixture()}
+        models={[
+          bikeModelFixture({
+            slug: 'evo',
+            name: 'VinFast Evo',
+            type: 'ELECTRIC',
+            photos: [
+              { ...modelPhotoFixture(`${base}/p1.jpg`), depthUrl: `${base}/p1.depth-a1.png` },
+            ],
+          }),
+        ]}
+        locale="en"
+        now={NOW}
+      />,
+    );
+    const frame = screen.getByRole('img', { name: 'VinFast Evo' }).parentElement;
+    expect(frame).toHaveAttribute('data-depth');
+    expect(frame).toHaveStyle({
+      '--living-photo-depth': 'url("/photos/bike-models/evo/p1.depth-a1.png")',
+    });
+  });
+
   it('shows at most six models, and links to the full list', () => {
     const models = Array.from({ length: 9 }, (_, index) =>
       bikeModelFixture({ slug: `model-${index}`, name: `Model ${index}` }),

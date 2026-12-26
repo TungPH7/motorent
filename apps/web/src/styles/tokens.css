@@ -45,6 +45,11 @@
     --color-map-pin: var(--color-brand);
     --color-map-range: var(--color-brand);
     --color-map-range-fill: rgba(225, 29, 46, 0.16);
+    /* Under the bike of a living photo (packages/living-photo reads them from its canvas, as hex, with
+       the same values as A2): a soft shadow on a light page, the shop's red as a pale halo on a dark
+       one. Each is drawn in one mode only, so neither has a dark value. */
+    --color-living-photo-shadow: #0b111c3d;
+    --color-living-photo-halo: #e11d2e59;
 
     /* Type: Google Sans Flex for Latin and Vietnamese; Korean, Japanese and Chinese use the device's
        fonts (base.css). The Vietnamese face comes first: it covers only Vietnamese letters, so the
@@ -146,6 +151,13 @@
     --chat-item-scale: 0.9;
     --chat-more-turn: 45deg;
     --skip-hidden-shift: -200%;
+
+    /* A living photo fades its effects in over REVEAL_S of packages/living-photo after the swap; the
+       still image's CSS halo fades out as long (living-photo.test.tsx keeps the two equal). */
+    --duration-living-photo-reveal: 800ms;
+    /* That CSS halo, under the bike of the still image in dark mode: an ellipse over the bottom of
+       the frame, where the wheels of a studio photo stand (top, inline, bottom). */
+    --inset-living-photo-halo: 70% 0 0;
 
     /* Holiday decorations (mockup 05), drawn at the mockup's strength. Text contrast is kept by where
        they stand, not by fading them: the art keeps to the top-end corner, no taller than

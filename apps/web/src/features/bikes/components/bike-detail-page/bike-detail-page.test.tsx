@@ -43,6 +43,21 @@ describe('BikeDetailPage', () => {
     expect(second).toHaveAttribute('loading', 'lazy');
   });
 
+  it('lets only the first photo come alive (one living photo a page)', () => {
+    const base = 'https://photos.test/public/bike-models/lead';
+    const withDepth = (n: number) => ({
+      ...modelPhotoFixture(`${base}/${n}.jpg`),
+      depthUrl: `${base}/${n}.depth-a${n}.png`,
+    });
+    detail({ photos: [withDepth(1), withDepth(2)] });
+    const [first, second] = screen.getAllByRole('img', { name: /^Honda Lead, photo/ });
+    expect(first?.parentElement).toHaveAttribute('data-depth');
+    expect(first?.parentElement).toHaveStyle({
+      '--living-photo-depth': 'url("/photos/bike-models/lead/1.depth-a1.png")',
+    });
+    expect(second?.parentElement).not.toHaveAttribute('data-depth');
+  });
+
   it('shows only the plans the shop offers', () => {
     detail({ weekVnd: 0, hourVnd: 0 });
     expect(screen.getByRole('heading', { level: 1, name: 'Honda Lead' })).toBeInTheDocument();

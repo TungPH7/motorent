@@ -348,6 +348,9 @@ importers:
       '@motorent/contracts':
         specifier: workspace:*
         version: link:../../packages/contracts
+      '@motorent/living-photo':
+        specifier: workspace:*
+        version: link:../../packages/living-photo
       next:
         specifier: 16.4.6
         version: 16.4.6(@playwright/test@1.65.2)(@types/node@24.13.3)(babel-plugin-react-compiler@1.0.0)(react-dom@19.2.7(react@19.2.7))(react@19.2.7)
