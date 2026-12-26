@@ -56,6 +56,12 @@
        colour shows through, as before. */
     --color-living-photo-backdrop: #ffffff;
 
+    /* A bike that cannot be cut out stands on its island as a white-bordered photo card. */
+    --color-island-card: #ffffff;
+    --space-island-card: 0.5rem;
+    --radius-island-card: 0.75rem;
+    --shadow-island-card: 0 12px 28px var(--color-shadow);
+
     /* Type: Google Sans Flex for Latin and Vietnamese; Korean, Japanese and Chinese use the device's
        fonts (base.css). The Vietnamese face comes first: it covers only Vietnamese letters, so the
        Latin face and its metric-matched fallback never draw them. */
@@ -225,6 +231,8 @@
     --color-shadow: rgba(0, 0, 0, 0.5);
     --color-chat-ring: rgba(244, 244, 245, 0.2);
     --color-living-photo-backdrop: transparent;
+    /* Still white paper, the dark palette's near-white, so it does not glare. */
+    --color-island-card: #f4f4f5;
     --color-status-available: #4ade80;
     --color-status-busy: #fb923c;
     --color-callout-info: #93c5fd;

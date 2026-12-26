@@ -43,6 +43,8 @@ function fakeGl() {
     program: null as FakeObject | null,
     blend: false,
     draws: [] as DrawState[],
+    /** Every value `u_backdrop` was set to. */
+    backdrops: [] as number[],
   };
   const create = (kind: string): FakeObject => ({ kind, owner: state.owner, deleted: false });
   const constant = (name: string): number => {
@@ -62,7 +64,10 @@ function fakeGl() {
     getShaderParameter: () => true,
     getProgramParameter: () => true,
     getParameter: () => 4096,
-    getUniformLocation: () => ({}),
+    getUniformLocation: (_program: never, name: string) => ({ name }),
+    uniform1f: (location: { name: string } | null, value: number) => {
+      if (location?.name === 'u_backdrop') state.backdrops.push(value);
+    },
     getError: () => constant('NO_ERROR'),
     checkFramebufferStatus: () => constant('FRAMEBUFFER_COMPLETE'),
     bindBuffer: (_target: never, buffer: FakeObject | null) => {
@@ -203,5 +208,37 @@ describe('createLivingPhoto', () => {
     expect(draw?.blend).toBe(false);
     b?.destroy();
     canvas.remove();
+  });
+
+  /** The backdrops of the first two frames of a renderer on a light page. */
+  function lightPageBackdrops(cutout: boolean): number[] {
+    const { gl, state } = fakeGl();
+    vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(gl);
+    const frames: FrameRequestCallback[] = [];
+    vi.spyOn(window, 'requestAnimationFrame').mockImplementation((callback) => {
+      frames.push(callback);
+      return frames.length;
+    });
+    vi.spyOn(window, 'cancelAnimationFrame').mockImplementation(() => undefined);
+    const canvas = document.createElement('canvas');
+    const photo = photoCanvas();
+    const renderer = createLivingPhoto(canvas, photo, photo, 'shadow', { cutout });
+    renderer?.start();
+    frames.splice(0).forEach((callback) => callback(16));
+    frames.splice(0).forEach((callback) => callback(400));
+    renderer?.destroy();
+    return state.backdrops;
+  }
+
+  it('fades the backdrop out on a light page without cutout', () => {
+    const backdrops = lightPageBackdrops(false);
+    expect(backdrops[0]).toBe(1);
+    expect(backdrops.at(-1)).toBeLessThan(1);
+  });
+
+  it('cutout keeps the backdrop at 0 in light mode', () => {
+    const backdrops = lightPageBackdrops(true);
+    expect(backdrops).not.toHaveLength(0);
+    expect(backdrops.every((value) => value === 0)).toBe(true);
   });
 });

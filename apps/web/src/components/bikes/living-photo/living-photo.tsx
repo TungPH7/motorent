@@ -20,6 +20,11 @@ export interface LivingPhotoProps {
    * the bike moves with the device's tilt and breathing only. Elsewhere a sideways drag turns it.
    */
   inScroller?: boolean | undefined;
+  /**
+   * The bike stands on the page's own scenery (an island): cut out of its background in both
+   * colour modes, or shown as a white-bordered card where it cannot be.
+   */
+  cutout?: boolean | undefined;
 }
 
 /**
@@ -27,7 +32,7 @@ export interface LivingPhotoProps {
  * The still image is the same next/image as before; with a depth map that has loaded, dark mode
  * cuts the bike out of its background with the map's mask and lays a red halo under it, and on a
  * device that can animate, a WebGL canvas takes over once its first frame is drawn
- * (useLivingPhoto).
+ * (useLivingPhoto). With `cutout`, the mask applies in light mode too.
  */
 export function LivingPhoto({
   src,
@@ -37,9 +42,19 @@ export function LivingPhoto({
   priority,
   className,
   inScroller = false,
+  cutout = false,
 }: LivingPhotoProps) {
-  const { frameRef, imageRef, canvasRef, hasDepth, hasMap, hasCanvas, living, frameStyle } =
-    useLivingPhoto(src, depthSrc);
+  const {
+    frameRef,
+    imageRef,
+    canvasRef,
+    hasDepth,
+    hasMap,
+    hasCanvas,
+    living,
+    cutoutState,
+    frameStyle,
+  } = useLivingPhoto(src, depthSrc, cutout);
   return (
     <div
       ref={frameRef}
@@ -49,6 +64,7 @@ export function LivingPhoto({
       data-mask={hasMap ? 'ready' : undefined}
       data-living={living ? 'on' : undefined}
       data-in-scroller={inScroller ? '' : undefined}
+      data-cutout={cutoutState}
     >
       <Image
         ref={imageRef}

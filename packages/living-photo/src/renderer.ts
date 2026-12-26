@@ -32,6 +32,14 @@ export interface LivingPhotoRenderer {
   readonly firstFrame: Promise<void>;
 }
 
+export interface RendererOptions {
+  /**
+   * The bike stands on whatever is behind the canvas: the photo's own background is never drawn,
+   * whatever the halo (an island section, in both colour modes).
+   */
+  cutout?: boolean | undefined;
+}
+
 export type PhotoSource = TexImageSource & { width: number; height: number };
 
 /** The canvas is drawn at the screen's pixel density, at most this (a 3× phone draws at 2×). */
@@ -348,6 +356,7 @@ export function createLivingPhoto(
   photo: PhotoSource,
   depthMap: TexImageSource,
   halo: Halo,
+  { cutout = false }: RendererOptions = {},
 ): LivingPhotoRenderer | null {
   const win = canvas.ownerDocument.defaultView;
   const gl = canvas.getContext('webgl', CONTEXT_ATTRIBUTES);
@@ -355,7 +364,7 @@ export function createLivingPhoto(
     return null;
   }
   const scene = trySetup(gl, photo, depthMap);
-  return scene === null ? null : animate({ canvas, gl, win, photo, depthMap, halo, scene });
+  return scene === null ? null : animate({ canvas, gl, win, photo, depthMap, halo, cutout, scene });
 }
 
 /** Setup, with a thrown error (a cross-origin image without CORS: SecurityError) as null. */
@@ -378,12 +387,13 @@ interface AnimateOptions {
   photo: PhotoSource;
   depthMap: TexImageSource;
   halo: Halo;
+  cutout: boolean;
   scene: Scene;
 }
 
 /** The frame loop: spring, reveal, drawing on demand, resizing and context loss. */
 function animate(options: AnimateOptions): LivingPhotoRenderer {
-  const { canvas, gl, win, photo, depthMap, halo } = options;
+  const { canvas, gl, win, photo, depthMap, halo, cutout } = options;
   let scene: Scene | null = options.scene;
   let target: Tilt = { ...LEVEL };
   let springX: SpringState = { value: 0, velocity: 0 };
@@ -393,8 +403,9 @@ function animate(options: AnimateOptions): LivingPhotoRenderer {
     parseCssColor(win.getComputedStyle(canvas).getPropertyValue(GROUND_COLOR_TOKENS[value])) ??
     TRANSPARENT;
   let groundColour = readGround(halo);
-  // On a light page the still image shows the photo's own background; fade it out after the swap.
-  const backdrop = halo === 'shadow' ? 1 : 0;
+  // On a light page the still image shows the photo's own background; fade it out after the swap. A
+  // cut-out still image shows none.
+  const backdrop = !cutout && halo === 'shadow' ? 1 : 0;
   let cover: UvTransform = coverUv({ width: 1, height: 1 }, photo);
   let aspect = 1;
   let running = false;

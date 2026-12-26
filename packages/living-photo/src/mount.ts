@@ -18,6 +18,8 @@ export interface MountOptions {
   photoUrl: string;
   depthUrl: string;
   halo: Halo;
+  /** Never draw the photo's own background (RendererOptions.cutout). */
+  cutout?: boolean | undefined;
   win: Window;
 }
 
@@ -52,14 +54,14 @@ function loadImage(win: Window, url: string): Promise<HTMLImageElement> {
  * missing.
  */
 export async function mountLivingPhoto(options: MountOptions): Promise<MountedLivingPhoto | null> {
-  const { frame, canvas, photoUrl, depthUrl, halo, win } = options;
+  const { frame, canvas, photoUrl, depthUrl, halo, cutout = false, win } = options;
   try {
     if (canvas.getContext('webgl', CONTEXT_ATTRIBUTES) === null) return null;
     const [photo, depthMap] = await Promise.all([
       loadImage(win, photoUrl),
       loadImage(win, depthUrl),
     ]);
-    const renderer = createLivingPhoto(canvas, photo, depthMap, halo);
+    const renderer = createLivingPhoto(canvas, photo, depthMap, halo, { cutout });
     if (renderer === null) return null;
 
     let target: Tilt = { ...LEVEL };

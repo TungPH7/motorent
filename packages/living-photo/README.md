@@ -17,6 +17,7 @@ Package là mã nguồn TypeScript, không có bước build: A1 dịch qua `tra
    - promise chỉ resolve sau khi khung hình đầu tiên đã vẽ xong. Lúc đó mới ẩn ảnh tĩnh (ví dụ `data-living="on"` rồi `opacity: 0`, ảnh vẫn giữ chỗ trong layout);
    - gọi `destroy()` khi gỡ component, kể cả khi component đã gỡ trước lúc promise resolve;
    - gọi `setHalo('red' | 'shadow')` khi đổi chế độ sáng/tối.
+   - truyền `cutout: true` khi xe đứng trên cảnh nền của trang (đảo ở trang chủ): không bao giờ vẽ nền của ảnh, dù quầng nào;
 4. Nên truyền `photoUrl` là `img.currentSrc` của ảnh tĩnh. Lý do: trình duyệt đã tải sẵn, đúng các điểm ảnh đang hiển thị, kích thước gần với khung. WebGL 1 không có mipmap cho ảnh có cạnh không phải lũy thừa của 2, nên ảnh gốc quá lớn sẽ bị răng cưa khi chuyển động. Ảnh phải cùng origin hoặc có CORS.
 
 ## Màu bóng và quầng
