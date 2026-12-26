@@ -66,6 +66,19 @@ Thiết kế của kế hoạch 5: `docs/superpowers/specs/2026-12-26-trang-chu-
 | Chủ tiệm gửi sitemap lên Naver Search Advisor                                                                                | Chưa làm   |
 | Luật sư và người bản ngữ duyệt câu chữ banner cookie và mục đo lường của trang chính sách (ko, zh, ja, fr là bản nháp)       | Chưa làm   |
 
+## Việc sau
+
+Việc còn lại sau kế hoạch 5b, làm ở kế hoạch 5c hoặc đưa vào backlog:
+
+| Việc                                                                                                                                                                    | Trạng thái |
+| ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------- |
+| Gỡ ảnh hero thì xóa luôn file trong bucket công khai và xóa bộ nhớ đệm ảnh (hôm nay **Gỡ ảnh** chỉ bỏ ảnh khỏi trang web, xem [F2.11](F2.11-hero-va-dao.md))            | Chưa làm   |
+| A2 báo ảnh bị từ chối hay kẹt khi tải, ở trang Trang chủ và mục đảo của dòng xe; A2 thu nhỏ ảnh đảo PNG nặng hơn 5 MB                                                   | Chưa làm   |
+| Mỗi đảo có link tới trang của dòng xe đó                                                                                                                                | Chưa làm   |
+| Chữ quanh nút chat tròn ngừng xoay khi rê chuột hay focus (WCAG 2.2.2)                                                                                                  | Chưa làm   |
+| Thanh điều hướng ở header xê dịch 6 px khi font của tiệm tải xong; bộ đếm CLS của e2e đang bỏ qua xê dịch chỉ nằm trong header (`apps/web/e2e/support/layout-shift.ts`) | Chưa làm   |
+| Chụp lại hai ảnh trang chủ trong `docs/nghiem-thu/11-trang-web-a1.md` khi đã có ảnh thật của chủ tiệm                                                                   | Chưa làm   |
+
 ## Điều kiện phát hành
 
 Phase 2 phát hành khi cả 6 kế hoạch xong và đạt các mốc ở §4.1 trên mọi loại trang công khai. Mỗi đợt phát hành có một tag: Phase 2 là `v2.0.0`.
