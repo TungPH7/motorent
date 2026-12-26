@@ -993,7 +993,10 @@
       "DAMAGE": "Ảnh hư hỏng",
       "MESSAGE": "Ảnh tin nhắn với khách",
       "WECHAT_QR": "Mã QR WeChat",
-      "ARTICLE_IMAGE": "Ảnh bài viết"
+      "ARTICLE_IMAGE": "Ảnh bài viết",
+      "HOME_HERO_WIDE": "Ảnh hero cho máy tính",
+      "HOME_HERO_TALL": "Ảnh hero cho điện thoại",
+      "BIKE_ISLAND": "Ảnh đảo"
     },
     "viewTitle": "{kind}, ảnh {n}",
     "open": "Mở ảnh {n}",

@@ -4,6 +4,7 @@ import {
   PHOTO_KINDS_BY_OWNER,
   photoUploadFieldsSchema,
   REQUIRED_PHOTO_KINDS,
+  SINGLE_PHOTO_KINDS,
 } from './photos.js';
 
 describe('photos', () => {
@@ -45,6 +46,37 @@ describe('photos', () => {
     expect(
       photoUploadFieldsSchema.safeParse({ ...fields, ownerType: 'RETURN', kind: 'DAMAGE' }).success,
     ).toBe(true);
+  });
+
+  const uploadOf = (ownerType: string, kind: string) =>
+    photoUploadFieldsSchema.safeParse({
+      clientId: '3b241101-e2bb-4255-8caf-4136c566a962',
+      ownerId: 'cowner1',
+      takenAt: '',
+      ownerType,
+      kind,
+    });
+
+  it('accepts HOME_HERO_WIDE and HOME_HERO_TALL for SHOP and BIKE_ISLAND for BIKE_MODEL', () => {
+    expect(uploadOf('SHOP', 'HOME_HERO_WIDE').success).toBe(true);
+    expect(uploadOf('SHOP', 'HOME_HERO_TALL').success).toBe(true);
+    expect(uploadOf('BIKE_MODEL', 'BIKE_ISLAND').success).toBe(true);
+  });
+
+  it('refuses BIKE_ISLAND for SHOP', () => {
+    const refused = uploadOf('SHOP', 'BIKE_ISLAND');
+    expect(refused.error?.issues).toMatchObject([
+      { path: ['kind'], params: { key: 'photoKindNotAllowed' } },
+    ]);
+  });
+
+  it('SINGLE_PHOTO_KINDS lists WECHAT_QR, HOME_HERO_WIDE, HOME_HERO_TALL, BIKE_ISLAND', () => {
+    expect(SINGLE_PHOTO_KINDS).toEqual([
+      'WECHAT_QR',
+      'HOME_HERO_WIDE',
+      'HOME_HERO_TALL',
+      'BIKE_ISLAND',
+    ]);
   });
 
   it('reads an empty capture time as unknown', () => {

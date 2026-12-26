@@ -1,7 +1,9 @@
 import {
   depthMapFits,
   depthStorageKeyFor,
+  isHideablePhoto,
   isJpeg,
+  isSinglePhotoKind,
   storageKeyFor,
   toPhoto,
   type PhotoWithUploader,
@@ -37,6 +39,20 @@ describe('photo rules', () => {
     const unknown = { width: null, height: null };
     expect(depthMapFits(unknown, { width: 1024, height: 10 })).toBe(true);
     expect(depthMapFits(unknown, { width: 10, height: 1025 })).toBe(false);
+  });
+
+  it('lets hero and island photos be hidden, but not the WeChat QR', () => {
+    expect(isHideablePhoto({ ownerType: 'SHOP', kind: 'HOME_HERO_WIDE' })).toBe(true);
+    expect(isHideablePhoto({ ownerType: 'SHOP', kind: 'HOME_HERO_TALL' })).toBe(true);
+    expect(isHideablePhoto({ ownerType: 'SHOP', kind: 'WECHAT_QR' })).toBe(false);
+    expect(isHideablePhoto({ ownerType: 'BIKE_MODEL', kind: 'BIKE_ISLAND' })).toBe(true);
+    expect(isHideablePhoto({ ownerType: 'ARTICLE', kind: 'ARTICLE_IMAGE' })).toBe(true);
+    expect(isHideablePhoto({ ownerType: 'CONTRACT', kind: 'ODOMETER' })).toBe(false);
+  });
+
+  it('knows the kinds that keep one live photo', () => {
+    expect(isSinglePhotoKind('BIKE_ISLAND')).toBe(true);
+    expect(isSinglePhotoKind('BIKE_MODEL')).toBe(false);
   });
 
   it('gives a depth map address for model photos only', () => {

@@ -4,6 +4,7 @@ import { SHOP_PHOTO_OWNER_ID } from '@motorent/contracts/photos';
 import type {
   PublicBikeModel,
   PublicBikeModelList,
+  PublicImage,
   PublicSite,
 } from '@motorent/contracts/public-site';
 import type { MeasurementSettings } from '@motorent/contracts/measurement';
@@ -30,6 +31,8 @@ function toPublicMeasurement(measurement: MeasurementSettings): PublicSite['meas
   return ga4Id === null && adsId === null ? null : { ga4Id, adsId, adsChatLabel, adsCallLabel };
 }
 
+const HERO_KINDS = ['HOME_HERO_WIDE', 'HOME_HERO_TALL'] as const;
+
 @Injectable()
 export class PublicSiteService {
   constructor(
@@ -41,7 +44,11 @@ export class PublicSiteService {
   ) {}
 
   async site(): Promise<PublicSite> {
-    const [settings, rates] = await Promise.all([this.settings.get(), this.rates.current()]);
+    const [settings, rates, homeHero] = await Promise.all([
+      this.settings.get(),
+      this.rates.current(),
+      this.homeHero(),
+    ]);
     const chatChannels = settings.chatChannels
       .filter((channel) => channel.enabled)
       .map(({ app, handle }) => ({ app, handle }));
@@ -71,11 +78,38 @@ export class PublicSiteService {
       googleRating: settings.googleRating,
       googleReviewUrl: settings.googleReviewUrl,
       wechatQrUrl: qr ? this.storage.publicUrl(qr.storageKey) : null,
+      homeHero,
       rates,
       activeTheme: activeThemeOn(settings.themes, shopDateOf(this.clock.now())),
       measurement: toPublicMeasurement(settings.measurement),
       naverVerification: settings.measurement.naverVerification,
     };
+  }
+
+  /** The newest live hero picture of each shape. */
+  private async homeHero(): Promise<PublicSite['homeHero']> {
+    const rows = await this.prisma.photo.findMany({
+      where: {
+        ownerType: 'SHOP',
+        ownerId: SHOP_PHOTO_OWNER_ID,
+        kind: { in: [...HERO_KINDS] },
+        hidden: false,
+      },
+      orderBy: { receivedAt: 'desc' },
+    });
+    const newest = (kind: (typeof HERO_KINDS)[number]) => {
+      const row = rows.find((photo) => photo.kind === kind);
+      return row ? this.toImage(row) : null;
+    };
+    return { wide: newest('HOME_HERO_WIDE'), tall: newest('HOME_HERO_TALL') };
+  }
+
+  private toImage(row: {
+    storageKey: string;
+    width: number | null;
+    height: number | null;
+  }): PublicImage {
+    return { url: this.storage.publicUrl(row.storageKey), width: row.width, height: row.height };
   }
 
   async bikeModels(): Promise<PublicBikeModelList> {
@@ -113,6 +147,12 @@ export class PublicSiteService {
         orderBy: { receivedAt: 'asc' },
       }),
     ]);
+    const photosOf = (modelId: string, kind: 'BIKE_MODEL' | 'BIKE_ISLAND') =>
+      photos.filter((photo) => photo.ownerId === modelId && photo.kind === kind);
+    const islandOf = (modelId: string) => {
+      const newest = photosOf(modelId, 'BIKE_ISLAND').at(-1);
+      return newest ? this.toImage(newest) : null;
+    };
     return models.map((model) => ({
       slug: model.slug,
       name: model.name,
@@ -130,15 +170,13 @@ export class PublicSiteService {
       monthVnd: model.monthVnd,
       hourVnd: model.hourVnd,
       depositVnd: model.depositVnd,
-      photos: photos
-        .filter((photo) => photo.ownerId === model.id)
-        .map((photo) => ({
-          url: this.storage.publicUrl(photo.storageKey),
-          depthUrl:
-            photo.depthStorageKey === null ? null : this.storage.publicUrl(photo.depthStorageKey),
-          width: photo.width,
-          height: photo.height,
-        })),
+      photos: photosOf(model.id, 'BIKE_MODEL').map((photo) => ({
+        ...this.toImage(photo),
+        depthUrl:
+          photo.depthStorageKey === null ? null : this.storage.publicUrl(photo.depthStorageKey),
+      })),
+      island: islandOf(model.id),
+      islandLandmark: model.islandLandmark,
       availability: modelAvailability({
         vehicles: model.vehicles.map((vehicle) => ({
           technicalStatus: vehicle.technicalStatus,

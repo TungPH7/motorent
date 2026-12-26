@@ -17,6 +17,9 @@ export const PHOTO_KINDS = [
   'MESSAGE',
   'WECHAT_QR',
   'ARTICLE_IMAGE',
+  'HOME_HERO_WIDE',
+  'HOME_HERO_TALL',
+  'BIKE_ISLAND',
 ] as const;
 export type PhotoKind = (typeof PHOTO_KINDS)[number];
 export const photoKindSchema = z.enum(PHOTO_KINDS);
@@ -39,7 +42,7 @@ export const PHOTO_OWNER_TYPES = [
 export type PhotoOwnerType = (typeof PHOTO_OWNER_TYPES)[number];
 export const photoOwnerTypeSchema = z.enum(PHOTO_OWNER_TYPES);
 
-/** The shop's own photos (its WeChat QR code) are filed under this one owner id. */
+/** The shop's own photos (its WeChat QR code, the home hero) are filed under this one owner id. */
 export const SHOP_PHOTO_OWNER_ID = 'shop';
 
 /** The photos a handover needs: its pages, the ID document, four sides of the bike, the odometer. */
@@ -69,10 +72,18 @@ export const PHOTO_KINDS_BY_OWNER: Record<PhotoOwnerType, readonly PhotoKind[]> 
   SWAP_NEW: BIKE_SIDES,
   EXTENSION: ['MESSAGE'],
   DRIVER: ['DRIVER_LICENSE'],
-  BIKE_MODEL: ['BIKE_MODEL'],
-  SHOP: ['WECHAT_QR'],
+  BIKE_MODEL: ['BIKE_MODEL', 'BIKE_ISLAND'],
+  SHOP: ['WECHAT_QR', 'HOME_HERO_WIDE', 'HOME_HERO_TALL'],
   ARTICLE: ['ARTICLE_IMAGE'],
 };
+
+/** Kinds with one live photo per owner: a new upload hides the older ones. */
+export const SINGLE_PHOTO_KINDS = [
+  'WECHAT_QR',
+  'HOME_HERO_WIDE',
+  'HOME_HERO_TALL',
+  'BIKE_ISLAND',
+] as const satisfies readonly PhotoKind[];
 
 /** The photos an occasion is not complete without (§6.3.3; returns and swaps like a handover). */
 export const REQUIRED_PHOTO_KINDS: Record<PhotoOwnerType, readonly PhotoKind[]> = {

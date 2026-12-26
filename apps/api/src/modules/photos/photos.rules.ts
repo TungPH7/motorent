@@ -7,7 +7,9 @@ import { ERROR_CODES } from '@motorent/contracts/errors';
 import {
   DEPTH_MAP_MAX_EDGE_PX,
   DEPTH_MAP_RATIO_TOLERANCE,
+  SINGLE_PHOTO_KINDS,
   type Photo,
+  type PhotoKind,
   type PhotoOwnerType,
 } from '@motorent/contracts/photos';
 import type { Prisma } from '../../generated/prisma/client';
@@ -61,15 +63,31 @@ export function depthMapFits(
 }
 
 /**
- * Model photos, article photos and the shop's WeChat QR are public (the site shows them); every
- * other photo is evidence, kept private.
+ * Model photos and island pictures, article photos and the shop's own photos (WeChat QR, home hero)
+ * are public (the site shows them); every other photo is evidence, kept private.
  */
 export const isPublicOwner = (ownerType: PhotoOwnerType): boolean =>
   ownerType === 'BIKE_MODEL' || ownerType === 'SHOP' || ownerType === 'ARTICLE';
 
-/** Photos the owner can hide from the site; evidence photos are never changed. */
-export const isHideableOwner = (ownerType: PhotoOwnerType): boolean =>
-  ownerType === 'BIKE_MODEL' || ownerType === 'ARTICLE';
+/** Whether a new photo of this kind replaces the one its owner had. */
+export const isSinglePhotoKind = (kind: PhotoKind): boolean =>
+  (SINGLE_PHOTO_KINDS as readonly PhotoKind[]).includes(kind);
+
+/**
+ * Photos the owner can hide from the site: model and article photos, island and hero pictures.
+ * The WeChat QR is only replaced, and evidence photos are never changed.
+ */
+export const isHideablePhoto = ({
+  ownerType,
+  kind,
+}: {
+  ownerType: PhotoOwnerType;
+  kind: PhotoKind;
+}): boolean =>
+  ownerType === 'BIKE_MODEL' ||
+  ownerType === 'ARTICLE' ||
+  kind === 'HOME_HERO_WIDE' ||
+  kind === 'HOME_HERO_TALL';
 
 export const PHOTO_INCLUDE = {
   uploadedBy: { select: { id: true, displayName: true } },
@@ -168,8 +186,7 @@ export function ownerOnly(): ForbiddenException {
 export function onlyModelPhotosHide(): UnprocessableEntityException {
   return new UnprocessableEntityException({
     code: ERROR_CODES.VALIDATION_FAILED,
-    message:
-      'Evidence photos are never changed or removed; only model and article photos can be hidden.',
+    message: 'This photo cannot be hidden: only model, article, island and hero photos can.',
     errors: [{ field: 'id', message: 'onlyModelPhotosHide' }],
   });
 }

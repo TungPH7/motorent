@@ -268,6 +268,74 @@ describe('Public site (e2e)', () => {
     expect((await evo()).photos).toEqual([]);
   });
 
+  const addPhoto = async (
+    kind: 'HOME_HERO_WIDE' | 'HOME_HERO_TALL' | 'BIKE_ISLAND' | 'BIKE_MODEL',
+    ownerId: string,
+    name: string,
+    receivedAt: Date,
+  ) => {
+    const { id: uploadedById } = await prisma.user.findFirstOrThrow({ where: { role: 'OWNER' } });
+    return prisma.photo.create({
+      data: {
+        clientId: randomUUID(),
+        kind,
+        ownerType: ownerId === 'shop' ? 'SHOP' : 'BIKE_MODEL',
+        ownerId,
+        storageKey: `site/${name}.jpg`,
+        receivedAt,
+        uploadedById,
+        width: 1600,
+        height: 900,
+      },
+    });
+  };
+  const image = (name: string) => ({
+    url: `${process.env.S3_PUBLIC_BASE_URL}/site/${name}.jpg`,
+    width: 1600,
+    height: 900,
+  });
+
+  it('homeHero gives the newest wide and tall hero, null once hidden', async () => {
+    const homeHero = async () =>
+      ((await site().get('/api/v1/public/site').expect(200)).body as PublicSite).homeHero;
+    expect(await homeHero()).toEqual({ wide: null, tall: null });
+
+    await addPhoto('HOME_HERO_WIDE', 'shop', 'wide-old', new Date(Date.now() - DAY_MS));
+    const wide = await addPhoto('HOME_HERO_WIDE', 'shop', 'wide-new', new Date());
+    const tall = await addPhoto('HOME_HERO_TALL', 'shop', 'tall', new Date());
+    expect(await homeHero()).toEqual({ wide: image('wide-new'), tall: image('tall') });
+
+    await prisma.photo.updateMany({
+      where: { kind: { in: [wide.kind, tall.kind] } },
+      data: { hidden: true },
+    });
+    expect(await homeHero()).toEqual({ wide: null, tall: null });
+  });
+
+  it('a model lists only BIKE_MODEL photos and gives island and islandLandmark separately', async () => {
+    const vision = await prisma.bikeModel.update({
+      where: { slug: 'public-vision' },
+      data: { islandLandmark: 'DRAGON_BRIDGE' },
+    });
+    await addPhoto('BIKE_MODEL', vision.id, 'vision', new Date());
+    await addPhoto('BIKE_ISLAND', vision.id, 'island-old', new Date(Date.now() - DAY_MS));
+    await addPhoto('BIKE_ISLAND', vision.id, 'island-new', new Date());
+
+    const one = (await site().get('/api/v1/public/bike-models/public-vision').expect(200))
+      .body as PublicBikeModel;
+    expect(one.photos).toEqual([{ ...image('vision'), depthUrl: null }]);
+    expect(one.island).toEqual(image('island-new'));
+    expect(one.islandLandmark).toBe('DRAGON_BRIDGE');
+
+    const { data } = (await site().get('/api/v1/public/bike-models').expect(200))
+      .body as PublicBikeModelList;
+    expect(data.find((model) => model.slug === 'public-vision')).toEqual(one);
+    expect(data.find((model) => model.slug === leadSlug)).toMatchObject({
+      island: null,
+      islandLandmark: null,
+    });
+  });
+
   it('answers 404 for an unknown slug', async () => {
     const one = (await site().get('/api/v1/public/bike-models/public-evo').expect(200))
       .body as PublicBikeModel;

@@ -3,7 +3,7 @@ import { modelAvailabilitySchema } from './availability.js';
 import { chatAppSchema, secondAppsSchema } from './chat.js';
 import { timestampSchema } from './dates.js';
 import { geoPointSchema } from './geo.js';
-import { licenseClassSchema, vehicleTypeSchema } from './fleet.js';
+import { islandLandmarkSchema, licenseClassSchema, vehicleTypeSchema } from './fleet.js';
 import type { SiteLocale } from './locales.js';
 import {
   adsIdSchema,
@@ -51,6 +51,14 @@ export const publicMeasurementSchema = z.strictObject({
 });
 export type PublicMeasurement = z.infer<typeof publicMeasurementSchema>;
 
+/** A picture the site shows at its public address; the size is null when it is not known. */
+export const publicImageSchema = z.object({
+  url: z.url(),
+  width: z.number().int().nullable(),
+  height: z.number().int().nullable(),
+});
+export type PublicImage = z.infer<typeof publicImageSchema>;
+
 /** Everything the site shows of the shop; nothing about guests, staff or money taken. */
 export const publicSiteSchema = z.object({
   shopName: z.string(),
@@ -70,6 +78,8 @@ export const publicSiteSchema = z.object({
   /** The shop's Google review page; empty until set. */
   googleReviewUrl: z.string(),
   wechatQrUrl: z.url().nullable(),
+  /** The home page's hero pictures, for wide and for tall screens; null until uploaded. */
+  homeHero: z.object({ wide: publicImageSchema.nullable(), tall: publicImageSchema.nullable() }),
   /** null until the first rates arrive. */
   rates: ratesSchema.nullable(),
   /** The holiday theme running today in the shop's time zone; null when none. */
@@ -110,6 +120,9 @@ export const publicBikeModelSchema = z.object({
       height: z.int().nullable(),
     }),
   ),
+  /** The model's island picture on the home page; null until uploaded. */
+  island: publicImageSchema.nullable(),
+  islandLandmark: islandLandmarkSchema.nullable(),
   availability: modelAvailabilitySchema,
 });
 export type PublicBikeModel = z.infer<typeof publicBikeModelSchema>;

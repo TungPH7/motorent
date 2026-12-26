@@ -97,6 +97,7 @@ describe('BikeModelFormPage', () => {
       monthVnd: 2_000_000,
       hourVnd: 25_000,
       depositVnd: 1_500_000,
+      islandLandmark: null,
     });
   });
 

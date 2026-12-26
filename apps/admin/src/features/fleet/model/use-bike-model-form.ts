@@ -39,6 +39,7 @@ export const NEW_BIKE_MODEL: BikeModelFormValues = {
   monthVnd: null,
   hourVnd: null,
   depositVnd: null,
+  islandLandmark: null,
   isActive: true,
 };
 

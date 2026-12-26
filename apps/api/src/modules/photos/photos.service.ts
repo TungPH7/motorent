@@ -4,7 +4,6 @@ import {
   SHOP_PHOTO_OWNER_ID,
   type Photo,
   type PhotoFilePart,
-  type PhotoKind,
   type PhotoListQuery,
   type PhotoListResponse,
   type PhotoOwnerType,
@@ -30,9 +29,10 @@ import {
   depthMapModelOnly,
   depthMapTooLong,
   depthStorageKeyFor,
-  isHideableOwner,
+  isHideablePhoto,
   isJpeg,
   isPublicOwner,
+  isSinglePhotoKind,
   onlyModelPhotosHide,
   ownerOnly,
   PHOTO_INCLUDE,
@@ -110,8 +110,7 @@ export class PhotosService {
           include: PHOTO_INCLUDE,
         });
         const created = this.toView(row);
-        if (ownerType === 'SHOP')
-          await this.replaceShopPhotos(tx, actor.userId, row.id, fields.kind);
+        if (isSinglePhotoKind(row.kind)) await this.replaceSinglePhotos(tx, actor.userId, row);
         await this.audit.record(tx, {
           actorId: actor.userId,
           action: 'PHOTO_UPLOADED',
@@ -171,12 +170,13 @@ export class PhotosService {
     return { url, expiresAt: new Date(now.getTime() + PHOTO_VIEW_SECONDS * 1000).toISOString() };
   }
 
-  /** Hides a model or article photo from the site; evidence photos are never changed (§6.3.1). */
+  /** Hides a public photo from the site; evidence photos are never changed (§6.3.1). */
   hide(actor: AuthUser, id: string): Promise<Photo> {
     return this.prisma.$transaction(async (tx) => {
       const current = await tx.photo.findUnique({ where: { id }, include: PHOTO_INCLUDE });
       if (!current) throw notFound('No such photo.');
-      if (!isHideableOwner(current.ownerType)) throw onlyModelPhotosHide();
+      if (!isHideablePhoto(current)) throw onlyModelPhotosHide();
+      if (!this.canManagePublic(actor, current.ownerType)) throw ownerOnly();
       const row = await tx.photo.update({
         where: { id },
         data: { hidden: true },
@@ -248,12 +248,12 @@ export class PhotosService {
     return file;
   }
 
-  private assertModelPhoto<T extends { ownerType: PhotoOwnerType }>(
+  private assertModelPhoto<T extends Pick<PhotoWithUploader, 'kind'>>(
     actor: AuthUser,
     photo: T | null,
   ): asserts photo is T {
     if (!photo) throw notFound('No such photo.');
-    if (photo.ownerType !== 'BIKE_MODEL') throw depthMapModelOnly();
+    if (photo.kind !== 'BIKE_MODEL') throw depthMapModelOnly();
     if (!this.canManageModels(actor)) throw ownerOnly();
   }
 
@@ -292,15 +292,15 @@ export class PhotosService {
     return this.canManageModels(actor);
   }
 
-  /** The shop has one photo of each kind (one WeChat QR): a new one hides those before it. */
-  private async replaceShopPhotos(
+  /** An owner has one live photo of a single kind: a new one hides those before it. */
+  private async replaceSinglePhotos(
     tx: Prisma.TransactionClient,
     actorId: string,
-    keptId: string,
-    kind: PhotoKind,
+    kept: PhotoWithUploader,
   ): Promise<void> {
+    const { id, ownerType, ownerId, kind } = kept;
     const older = await tx.photo.findMany({
-      where: { ownerType: 'SHOP', kind, hidden: false, id: { not: keptId } },
+      where: { ownerType, ownerId, kind, hidden: false, id: { not: id } },
       include: PHOTO_INCLUDE,
     });
     for (const photo of older) {

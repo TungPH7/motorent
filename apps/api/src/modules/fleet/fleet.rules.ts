@@ -74,6 +74,7 @@ export function toBikeModel(row: BikeModelRow): BikeModel {
     monthVnd: row.monthVnd,
     hourVnd: row.hourVnd,
     depositVnd: row.depositVnd,
+    islandLandmark: row.islandLandmark,
     isActive: row.isActive,
     createdAt: row.createdAt.toISOString(),
     updatedAt: row.updatedAt.toISOString(),

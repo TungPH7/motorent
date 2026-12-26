@@ -59,6 +59,7 @@ export const SEED_MODELS = {
     monthVnd: 1_800_000,
     hourVnd: 25_000,
     depositVnd: 1_000_000,
+    islandLandmark: null,
   },
   lead: {
     name: 'e2e Lead',
@@ -77,6 +78,7 @@ export const SEED_MODELS = {
     monthVnd: 2_200_000,
     hourVnd: 30_000,
     depositVnd: 2_000_000,
+    islandLandmark: null,
   },
 } satisfies Record<string, CreateBikeModelRequest>;
 
