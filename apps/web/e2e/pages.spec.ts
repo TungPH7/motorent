@@ -21,6 +21,9 @@ const STATUS: Record<string, string> = {
 test('the home page puts each bike on its island with its status, then leads to the bikes', async ({
   page,
 }) => {
+  // The content is under test, not the motion: an island floats for ever otherwise, and Playwright
+  // waits for an element to stand still before it scrolls to it or clicks it.
+  await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/en');
   await expect(
     page.getByRole('heading', { level: 1, name: 'Motorbike rental in Da Nang' }),
