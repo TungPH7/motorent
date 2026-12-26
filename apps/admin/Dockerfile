@@ -12,9 +12,11 @@ COPY apps/api/package.json apps/api/
 COPY apps/admin/package.json apps/admin/
 COPY packages/contracts/package.json packages/contracts/
 COPY packages/brand/package.json packages/brand/
+COPY packages/living-photo/package.json packages/living-photo/
 RUN pnpm install --frozen-lockfile --filter @motorent/admin...
 COPY packages/contracts packages/contracts
 COPY packages/brand packages/brand
+COPY packages/living-photo packages/living-photo
 COPY apps/admin apps/admin
 RUN pnpm --filter @motorent/contracts build && pnpm --filter @motorent/admin build
 
