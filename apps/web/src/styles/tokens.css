@@ -61,6 +61,9 @@
     --space-island-card: 0.5rem;
     --radius-island-card: 0.75rem;
     --shadow-island-card: 0 12px 28px var(--color-shadow);
+    /* The card's cross-fade into the cut-out bike; a mask only reads this colour's alpha. */
+    --duration-island-card: 400ms;
+    --color-mask-solid: #000000;
 
     /* Type: Google Sans Flex for Latin and Vietnamese; Korean, Japanese and Chinese use the device's
        fonts (base.css). The Vietnamese face comes first: it covers only Vietnamese letters, so the

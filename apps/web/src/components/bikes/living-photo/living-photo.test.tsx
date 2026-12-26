@@ -477,6 +477,21 @@ describe('LivingPhoto cut out, as on an island', () => {
     expect(frame).toHaveAttribute('data-cutout', 'on');
   });
 
+  it('switches to the cut-out once data-mask=ready', async () => {
+    vi.mocked(canAnimate).mockReturnValue(false);
+    const preload = pendingPreload();
+    const { frame } = renderPhoto({ cutout: true });
+    // Until then the frame is "on" without a mask, which the styles draw as the card.
+    expect(frame).toHaveAttribute('data-cutout', 'on');
+    expect(frame).not.toHaveAttribute('data-mask');
+    await act(async () => {
+      preload.finish();
+      await Promise.resolve();
+    });
+    expect(frame).toHaveAttribute('data-cutout', 'on');
+    expect(frame).toHaveAttribute('data-mask', 'ready');
+  });
+
   it('asks the renderer for a cut-out canvas', async () => {
     const { frame } = renderPhoto({ cutout: true });
     interact();
@@ -570,7 +585,7 @@ describe('the living photo styles', () => {
   });
 
   it("the cut-out mask rule is keyed on [data-cutout='on'][data-mask='ready'] in both modes", () => {
-    expect(masks().filter((selector) => selector.includes('data-cutout'))).toEqual([
+    expect(masks().filter((selector) => selector.includes("[data-cutout='on']"))).toEqual([
       `${CUT_OUT} .photo`,
     ]);
   });
@@ -599,11 +614,35 @@ describe('the living photo styles', () => {
     );
   });
 
-  it('frame a photo that cannot be cut out as a white-bordered card', () => {
-    const card = rules.find(({ selector }) => selector === ".frame[data-cutout='card']")?.body;
-    expect(card).toContain('border: var(--space-island-card) solid var(--color-island-card);');
-    expect(card).toContain('border-radius: var(--radius-island-card);');
-    expect(card).toContain('box-shadow: var(--shadow-island-card);');
+  const bodyFor = (selector: string) =>
+    rules.find((rule) => rule.selector === selector)?.body ?? '';
+  const CARD_LOOK =
+    ".frame[data-cutout='card'],\n.frame[data-cutout='on']:not([data-mask='ready'])";
+
+  it('cut-out frame shows the card look before the mask is ready', () => {
+    // One rule for the permanent card and for the wait, so the two cannot differ.
+    const look = bodyFor(CARD_LOOK);
+    expect(look).toContain('border-color: var(--color-island-card);');
+    expect(look).toContain('box-shadow: var(--shadow-island-card);');
+    // The border keeps its room once it fades, so the photo does not move.
+    const frame = bodyFor('.frame[data-cutout]');
+    expect(frame).toContain('border: var(--space-island-card) solid transparent;');
+    expect(frame).toContain('border-radius: var(--radius-island-card);');
+  });
+
+  it('cross-fade the card into the cut-out, at once with reduced motion', () => {
+    expect(bodyFor('.frame[data-cutout]')).toMatch(
+      /transition:\s*border-color var\(--duration-island-card\) var\(--ease-out\),\s*box-shadow var\(--duration-island-card\) var\(--ease-out\);/,
+    );
+    // The photo's own background fades with it, behind the mask.
+    expect(bodyFor(".frame[data-cutout='on'] .photo")).toContain(
+      'transition: --living-photo-card-fill var(--duration-island-card) var(--ease-out);',
+    );
+    expect(bodyFor(`${CUT_OUT} .photo`)).toContain('--living-photo-card-fill: 0;');
+    const reduced = css.slice(css.indexOf('@media (prefers-reduced-motion: reduce)'));
+    expect(reduced).toMatch(
+      /\.frame\[data-cutout\],\s*\.frame\[data-cutout='on'\] \.photo \{\s*transition: none;/,
+    );
   });
 
   it('let a scroller keep its sideways swipe', () => {
@@ -640,7 +679,12 @@ describe('the living photo tokens', () => {
   it('keep the island card white paper in both modes', () => {
     expect(token('--color-island-card')).toBe('#ffffff');
     expect(token('--color-island-card', dark)).toBe('#f4f4f5');
-    for (const name of ['--space-island-card', '--radius-island-card', '--shadow-island-card']) {
+    for (const name of [
+      '--space-island-card',
+      '--radius-island-card',
+      '--shadow-island-card',
+      '--duration-island-card',
+    ]) {
       expect(token(name), name).toBeDefined();
     }
   });

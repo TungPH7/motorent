@@ -15,11 +15,40 @@
    alpha (the bike) cuts the bike out of its background, so it stands on the page's own colour, as
    the canvas will draw it. The map has the photo's ratio, so a cover-sized mask lies exactly on the
    cover-fitted photo. Before that, or if the map never loads, the whole photo shows: a mask image
-   that has not loaded would hide it. A cut-out photo (data-cutout="on", on an island) is masked in
-   both modes. */
-:global(:root[data-mode='dark']) .frame[data-mask='ready'] .photo,
-.frame[data-cutout='on'][data-mask='ready'] .photo {
+   that has not loaded would hide it. */
+:global(:root[data-mode='dark']) .frame[data-mask='ready']:not([data-cutout]) .photo {
   mask-image: var(--living-photo-depth);
+  mask-size: cover;
+  mask-position: center;
+  mask-repeat: no-repeat;
+}
+
+/* A cut-out photo (on an island) is masked in both modes. A second, solid mask layer keeps the
+   whole photo while the card is up and fades out with it, so the card cross-fades to the cut-out.
+   A browser without @property switches at once. */
+@property --living-photo-card-fill {
+  syntax: '<number>';
+  inherits: false;
+  initial-value: 1;
+}
+
+.frame[data-cutout='on'] .photo {
+  transition: --living-photo-card-fill var(--duration-island-card) var(--ease-out);
+}
+
+.frame[data-cutout='on'][data-mask='ready'] .photo {
+  --living-photo-card-fill: 0;
+
+  mask-image:
+    linear-gradient(
+      color-mix(
+          in srgb,
+          var(--color-mask-solid) calc(var(--living-photo-card-fill) * 100%),
+          transparent
+        )
+        0 0
+    ),
+    var(--living-photo-depth);
   mask-size: cover;
   mask-position: center;
   mask-repeat: no-repeat;
@@ -59,13 +88,30 @@
   opacity: 0;
 }
 
-/* Where the bike cannot be cut out (no map, a data-saving connection, a map that fails), the whole
-   photo stands on the island as a white-bordered card. */
-.frame[data-cutout='card'] {
+/* A frame on an island never shows a bare rectangular photo: until the bike is cut out, and for
+   good where it cannot be (no map, a data-saving connection, a map that fails), the whole photo
+   stands there as a white-bordered card. The server's HTML already draws it. The border keeps its
+   room when it fades, so nothing moves. */
+.frame[data-cutout] {
   overflow: hidden;
-  border: var(--space-island-card) solid var(--color-island-card);
+  border: var(--space-island-card) solid transparent;
   border-radius: var(--radius-island-card);
+  transition:
+    border-color var(--duration-island-card) var(--ease-out),
+    box-shadow var(--duration-island-card) var(--ease-out);
+}
+
+.frame[data-cutout='card'],
+.frame[data-cutout='on']:not([data-mask='ready']) {
+  border-color: var(--color-island-card);
   box-shadow: var(--shadow-island-card);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .frame[data-cutout],
+  .frame[data-cutout='on'] .photo {
+    transition: none;
+  }
 }
 
 .canvas {
