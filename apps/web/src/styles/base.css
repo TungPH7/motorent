@@ -112,8 +112,12 @@
   /* No negative letter spacing, 700 at most and taller lines in these languages. */
   :where(:lang(ko), :lang(ja), :lang(zh)) {
     --weight-heavy: var(--weight-bold);
+    --weight-hero: var(--weight-bold);
+    --text-hero: var(--text-hero-cjk);
     --tracking-heading: 0;
+    --tracking-hero: 0;
     --leading-heading: 1.45;
+    --leading-hero: var(--leading-heading);
     --leading-body: 1.75;
   }
 

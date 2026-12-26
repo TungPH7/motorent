@@ -103,7 +103,8 @@ test.describe('a guest in a European time zone', () => {
 
   test('does not cover the chat buttons at 320 px', async ({ page }) => {
     await page.setViewportSize(NARROW_VIEWPORT);
-    await page.goto('/en');
+    // The bike list: on the home page the dock gives way to the hero until it scrolls away.
+    await page.goto('/en/bikes');
     await expect(banner(page)).toBeVisible();
     await expect(dock(page)).toBeVisible();
     const bannerBox = await banner(page).boundingBox();
@@ -140,7 +141,8 @@ test.describe('a guest in Vietnam', () => {
   test('sees no banner, and a click on WhatsApp counts as a lead and an Ads conversion', async ({
     page,
   }) => {
-    await page.goto('/en');
+    // The bike list: on the home page the dock gives way to the hero until it scrolls away.
+    await page.goto('/en/bikes');
     await waitForSetup(page);
     await expect(banner(page)).toHaveCount(0);
 

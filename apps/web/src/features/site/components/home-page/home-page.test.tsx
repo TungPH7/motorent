@@ -1,7 +1,8 @@
-import { screen } from '@testing-library/react';
+import { screen, within } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import { bikeModelFixture, siteFixture, modelPhotoFixture } from '~/testing/msw/public-api';
 import { renderWithIntl } from '~/testing/render';
+import { HOME_HERO_ID } from '../home-hero/home-hero';
 import { HomePage } from './home-page';
 
 vi.mock('~/i18n/navigation', async () =>
@@ -9,10 +10,14 @@ vi.mock('~/i18n/navigation', async () =>
 );
 
 const NOW = new Date('2026-12-13T06:00:00Z');
-const PHOTO = [modelPhotoFixture('https://photos.test/public/bike-models/evo/p1.jpg')];
+const BASE = 'https://photos.test/public/bike-models/evo';
+const PHOTO = [modelPhotoFixture(`${BASE}/p1.jpg`)];
+const WIDE = { url: 'https://photos.test/public/shop/shop/wide.jpg', width: 2400, height: 1350 };
+
+const hero = () => document.getElementById(HOME_HERO_ID) ?? document.body;
 
 describe('HomePage', () => {
-  it('leads with the title, the electric bike photo, the bikes and the cheapest price', () => {
+  it('leads with the hero, then the bikes and the cheapest price', () => {
     renderWithIntl(
       <HomePage
         site={siteFixture()}
@@ -30,14 +35,10 @@ describe('HomePage', () => {
         now={NOW}
       />,
     );
-    expect(
-      screen.getByRole('heading', { level: 1, name: 'Motorbike rental in Da Nang' }),
-    ).toBeInTheDocument();
-    const still = screen.getByRole('img', { name: 'VinFast Evo' });
-    // The LCP candidate: fetched at once and first, without a preload that would take the
-    // connection the stylesheets need.
-    expect(still).toHaveAttribute('loading', 'eager');
-    expect(still).toHaveAttribute('fetchpriority', 'high');
+    const title = screen.getByRole('heading', { level: 1, name: 'Motorbike rental in Da Nang' });
+    expect(hero()).toContainElement(title);
+    // Without a rider photo, the hero shows the electric bike's photo, as before plan 5b.
+    expect(within(hero()).getByRole('img', { name: 'VinFast Evo' })).toBeInTheDocument();
     expect(screen.getAllByRole('heading', { level: 3 }).map((h) => h.textContent)).toEqual([
       'Honda Lead',
       'VinFast Evo',
@@ -46,9 +47,8 @@ describe('HomePage', () => {
     expect(screen.getByText('Free delivery within 2 km')).toBeInTheDocument();
   });
 
-  it('gives the hero photo its depth map, so it can come alive', () => {
-    const base = 'https://photos.test/public/bike-models/evo';
-    renderWithIntl(
+  it('renders no living photo in the hero', () => {
+    const { container } = renderWithIntl(
       <HomePage
         site={siteFixture()}
         models={[
@@ -56,22 +56,29 @@ describe('HomePage', () => {
             slug: 'evo',
             name: 'VinFast Evo',
             type: 'ELECTRIC',
-            photos: [
-              { ...modelPhotoFixture(`${base}/p1.jpg`), depthUrl: `${base}/p1.depth-a1.png` },
-            ],
+            photos: [{ ...PHOTO[0]!, depthUrl: `${BASE}/p1.depth-a1.png` }],
           }),
         ]}
         locale="en"
         now={NOW}
       />,
     );
-    const frame = screen.getByRole('img', { name: 'VinFast Evo' }).parentElement;
-    expect(frame).toHaveAttribute('data-depth');
-    expect(frame).toHaveStyle({
-      '--living-photo-depth': 'url("/photos/bike-models/evo/p1.depth-a1.png")',
-    });
-    // Not in a scroller: a sideways drag turns the bike (touch-action: pan-y).
-    expect(frame).not.toHaveAttribute('data-in-scroller');
+    // The bike's depth map is the island section's (spec §5.7.1): the hero's photo stays still.
+    expect(hero().querySelector('[data-depth]')).toBeNull();
+    expect(container.querySelector('canvas')).toBeNull();
+  });
+
+  it("shows the owner's rider photo in the hero when there is one", () => {
+    renderWithIntl(
+      <HomePage
+        site={siteFixture({ homeHero: { wide: WIDE, tall: null } })}
+        models={[bikeModelFixture({ slug: 'evo', type: 'ELECTRIC', photos: PHOTO })]}
+        locale="en"
+        now={NOW}
+      />,
+    );
+    expect(hero().querySelector('picture img')).toHaveAttribute('alt', '');
+    expect(within(hero()).queryByRole('img', { name: 'Honda Lead' })).not.toBeInTheDocument();
   });
 
   it('shows at most six models, and links to the full list', () => {
@@ -120,13 +127,11 @@ describe('HomePage', () => {
           now={NOW}
         />,
       );
-      const layer = container.querySelector('[aria-hidden="true"] svg')?.parentElement;
+      const layer = container.querySelector('[aria-hidden="true"] svg')?.parentElement ?? null;
       expect(layer).toBeInTheDocument();
-      const hero = layer?.parentElement;
+      expect(hero()).toContainElement(layer);
+      // The layer comes before the text; the text is positioned above it (home-hero.module.css).
       const title = screen.getByRole('heading', { level: 1 });
-      expect(hero?.tagName).toBe('SECTION');
-      expect(hero).toContainElement(title);
-      // The layer comes first in the hero; the text block is positioned above it (styles.copy).
       const order = layer?.compareDocumentPosition(title) ?? 0;
       expect(order & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     });

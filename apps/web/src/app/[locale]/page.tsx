@@ -4,6 +4,7 @@ import { ROUTES } from '~/config/routes';
 import { metadataLocale } from '~/lib/i18n/metadata-locale';
 import { sitePageMetadata } from '~/lib/seo/site-page-metadata';
 import { SiteChatDock } from '~/features/chat/components/chat-dock/site-chat-dock';
+import { HOME_HERO_ID } from '~/features/site/components/home-hero/home-hero';
 import { HomePage } from '~/features/site/components/home-page/home-page';
 import { getBikeModels, getSite } from '~/lib/api/site-data';
 import { pageLocale } from '~/lib/i18n/page-locale';
@@ -24,7 +25,12 @@ export default async function Page({ params }: { params: Promise<{ locale: strin
   return (
     <>
       <HomePage site={site} models={models} locale={locale} now={new Date()} />
-      <SiteChatDock locale={locale} />
+      {/* The hero has its own chat button (with a chat app on): the dock waits until the hero has
+          left the screen. Without one, the dock's lone call button shows at once. */}
+      <SiteChatDock
+        locale={locale}
+        {...(site.chatChannels.length > 0 ? { giveWayTo: HOME_HERO_ID } : {})}
+      />
     </>
   );
 }

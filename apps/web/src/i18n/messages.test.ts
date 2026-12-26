@@ -62,6 +62,8 @@ const SAMPLE_VALUES = {
   to: 'Saturday',
   days: 'Monday',
   hours: '7:30 AM – 9:00 PM',
+  // A rich-text tag (t.rich): the price set apart inside its sentence.
+  amount: (chunks: string[]) => chunks.join(''),
 };
 
 describe.each(locales)('messages/%s.json', (locale) => {

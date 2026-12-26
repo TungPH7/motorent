@@ -28,8 +28,14 @@ async function scrollSettled(page: Page) {
 
 const dock = (page: Page) => page.getByRole('complementary', { name: 'Contact us' });
 
+/**
+ * A page whose dock shows at once: on the home page it gives way to the hero and its ring chat
+ * button (home-hero.spec.ts), so the dock's own behaviour is tested on the bike list.
+ */
+const DOCK_PAGE = (locale: 'en' | 'ko' | 'zh') => `/${locale}/bikes`;
+
 test('the Korean page shows WhatsApp and KakaoTalk up front', async ({ page }) => {
-  await page.goto('/ko');
+  await page.goto(DOCK_PAGE('ko'));
   const buttons = page.getByRole('complementary', { name: '문의하기' });
   await expect(buttons.getByRole('link', { name: 'WhatsApp' })).toBeVisible();
   await expect(buttons.getByRole('link', { name: '카카오톡' })).toHaveAttribute(
@@ -39,7 +45,7 @@ test('the Korean page shows WhatsApp and KakaoTalk up front', async ({ page }) =
 });
 
 test('WhatsApp opens with the ready message of the page', async ({ page }) => {
-  await page.goto('/en');
+  await page.goto(DOCK_PAGE('en'));
   await expect(dock(page).getByRole('link', { name: 'WhatsApp' })).toHaveAttribute(
     'href',
     chatLink('WHATSAPP', '84905000111', en.chat.prefill) ?? '',
@@ -47,7 +53,7 @@ test('WhatsApp opens with the ready message of the page', async ({ page }) => {
 });
 
 test('the plus lists the other apps and the call button, and Esc closes it', async ({ page }) => {
-  await page.goto('/en');
+  await page.goto(DOCK_PAGE('en'));
   const plus = dock(page).getByRole('button', { name: 'More ways to contact us' });
   await plus.click();
   await expect(plus).toHaveAttribute('aria-expanded', 'true');
@@ -63,7 +69,7 @@ test('the plus lists the other apps and the call button, and Esc closes it', asy
 
 test('the buttons hide while scrolling down and come back on the way up', async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 480 });
-  await page.goto('/en');
+  await page.goto(DOCK_PAGE('en'));
   const aside = dock(page);
   // The dock is in the server's HTML: scroll only once it answers, i.e. after hydration.
   const plus = aside.getByRole('button', { name: 'More ways to contact us' });
@@ -81,7 +87,7 @@ test('the buttons hide while scrolling down and come back on the way up', async 
 });
 
 test('WeChat opens a sheet with the shop id', async ({ page }) => {
-  await page.goto('/zh');
+  await page.goto(DOCK_PAGE('zh'));
   await page.getByRole('button', { name: '微信' }).click();
   const sheet = page.getByRole('dialog');
   await expect(sheet).toContainText(TEST_HANDLES.WECHAT);
@@ -94,7 +100,7 @@ test('a keyboard user reaches the chat buttons while they are hidden', async ({
   browserName,
 }) => {
   await page.setViewportSize({ width: 375, height: 600 });
-  await page.goto('/en');
+  await page.goto(DOCK_PAGE('en'));
   const aside = dock(page);
   const plus = aside.getByRole('button', { name: 'More ways to contact us' });
   // React has hydrated the dock (it is in the server's HTML before that).
@@ -125,7 +131,7 @@ test('a keyboard user reaches the chat buttons while they are hidden', async ({
 
 test('a tap beside the buttons reaches the page, not the dock', async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 700 });
-  await page.goto('/en');
+  await page.goto(DOCK_PAGE('en'));
   const plus = dock(page).getByRole('button', { name: 'More ways to contact us' });
   const box = await plus.boundingBox();
   if (!box) throw new Error('no plus button');
@@ -139,7 +145,7 @@ test('a tap beside the buttons reaches the page, not the dock', async ({ page })
 
 test('the WeChat sheet still closes after the page scrolls behind it', async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 600 });
-  await page.goto('/zh');
+  await page.goto(DOCK_PAGE('zh'));
   await page.getByRole('button', { name: '微信' }).click();
   const sheet = page.getByRole('dialog');
   await expect(sheet).toBeVisible();

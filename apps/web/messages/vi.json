@@ -68,7 +68,8 @@
       "WECHAT": "WeChat",
       "ZALO": "Zalo"
     },
-    "prefillBike": "Xin chào! Tôi muốn thuê xe {bike}."
+    "prefillBike": "Xin chào! Tôi muốn thuê xe {bike}.",
+    "ring": "Chat qua {app}"
   },
   "footer": {
     "contact": "Liên hệ",
@@ -84,6 +85,7 @@
     "title": "Cho thuê xe máy ở Đà Nẵng",
     "lead": "Xe tay ga và xe điện, giao tận khách sạn.",
     "seeBikes": "Xem các xe",
+    "heroPrice": "từ <amount>{price}</amount> /ngày",
     "bikesHeading": "Xe hôm nay",
     "fromPrice": "Xe từ {price} một ngày",
     "deliveryFree": "Giao xe miễn phí trong {km, number} km",

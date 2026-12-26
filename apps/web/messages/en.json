@@ -68,7 +68,8 @@
       "WECHAT": "WeChat",
       "ZALO": "Zalo"
     },
-    "prefillBike": "Hello! I'd like to rent the {bike}."
+    "prefillBike": "Hello! I'd like to rent the {bike}.",
+    "ring": "Chat on {app}"
   },
   "footer": {
     "contact": "Contact",
@@ -84,6 +85,7 @@
     "title": "Motorbike rental in Da Nang",
     "lead": "Scooters and electric bikes, delivered to your hotel.",
     "seeBikes": "See the bikes",
+    "heroPrice": "from <amount>{price}</amount> /day",
     "bikesHeading": "Our bikes today",
     "fromPrice": "Bikes from {price} a day",
     "deliveryFree": "Free delivery within {km, number} km",

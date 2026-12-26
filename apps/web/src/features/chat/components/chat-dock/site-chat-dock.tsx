@@ -4,8 +4,19 @@ import { getSite } from '~/lib/api/site-data';
 import { shopDisplayName } from '~/lib/site/shop-name';
 import { ChatDock } from './chat-dock';
 
-/** The chat buttons a page puts at its end, with the shop's channels read on the server. */
-export async function SiteChatDock({ locale, bikeName }: { locale: Locale; bikeName?: string }) {
+/**
+ * The chat buttons a page puts at its end, with the shop's channels read on the server. With
+ * `giveWayTo` (an element's id), the dock stays hidden while that element is on screen.
+ */
+export async function SiteChatDock({
+  locale,
+  bikeName,
+  giveWayTo,
+}: {
+  locale: Locale;
+  bikeName?: string;
+  giveWayTo?: string;
+}) {
   const site = await getSite();
   const t = await getTranslations({ locale, namespace: 'site' });
   return (
@@ -14,6 +25,7 @@ export async function SiteChatDock({ locale, bikeName }: { locale: Locale; bikeN
       shopName={shopDisplayName(site) || t('fallbackName')}
       locale={locale}
       {...(bikeName ? { bikeName } : {})}
+      {...(giveWayTo ? { giveWayTo } : {})}
     />
   );
 }

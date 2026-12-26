@@ -3,15 +3,23 @@
 import { useTranslations } from 'next-intl';
 import { useEffect, useId, useState, type RefObject } from 'react';
 import type { ChatButtons } from '~/lib/chat/chat-buttons';
+import { useGiveWay } from '../../model/use-give-way';
 import { useHideOnScroll } from '../../model/use-hide-on-scroll';
 
 /**
  * The dock's buttons and state: the list behind the plus, hiding on scroll, the WeChat sheet.
- * Esc closes the list and puts focus back on the plus button (`plusRef`).
+ * Esc closes the list and puts focus back on the plus button (`plusRef`). With `giveWayTo` (an
+ * element's id) the dock also stays hidden while that element is on screen.
  */
-export function useChatDock(buttons: ChatButtons, plusRef: RefObject<HTMLButtonElement | null>) {
+export function useChatDock(
+  buttons: ChatButtons,
+  plusRef: RefObject<HTMLButtonElement | null>,
+  giveWayTo?: string,
+) {
   const t = useTranslations('chat');
-  const hidden = useHideOnScroll();
+  const scrolledAway = useHideOnScroll();
+  const givingWay = useGiveWay(giveWayTo);
+  const hidden = scrolledAway || givingWay;
   const [open, setOpen] = useState(false);
   const [wechatOpen, setWechatOpen] = useState(false);
   const listId = useId();

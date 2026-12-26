@@ -17,12 +17,15 @@ export async function ChatDock({
   shopName,
   locale,
   bikeName,
+  giveWayTo,
 }: {
   site: PublicSite;
   shopName: string;
   locale: Locale;
   /** On a model's page: the ready message names the bike (§6.6.4). */
   bikeName?: string;
+  /** An element's id: the dock stays hidden while it is on screen (the home hero). */
+  giveWayTo?: string;
 }) {
   const t = await getTranslations({ locale, namespace: 'chat' });
   // The QR comes through the site itself (/photos), the only image origin the CSP allows.
@@ -36,5 +39,12 @@ export async function ChatDock({
   );
   if (buttons.main.length === 0 && buttons.call === null) return null;
   const apps = [...buttons.main, ...buttons.more].map((button) => button.app);
-  return <ChatDockView buttons={buttons} icons={chatIconPaths(apps)} shopName={shopName} />;
+  return (
+    <ChatDockView
+      buttons={buttons}
+      icons={chatIconPaths(apps)}
+      shopName={shopName}
+      giveWayTo={giveWayTo}
+    />
+  );
 }

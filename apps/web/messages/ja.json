@@ -68,7 +68,8 @@
       "WECHAT": "WeChat",
       "ZALO": "Zalo"
     },
-    "prefillBike": "こんにちは！{bike}をレンタルしたいです。"
+    "prefillBike": "こんにちは！{bike}をレンタルしたいです。",
+    "ring": "{app}でチャット"
   },
   "footer": {
     "contact": "連絡先",
@@ -84,6 +85,7 @@
     "title": "ダナンのバイクレンタル",
     "lead": "スクーターと電動バイクをホテルまでお届けします。",
     "seeBikes": "バイクを見る",
+    "heroPrice": "1日 <amount>{price}</amount> から",
     "bikesHeading": "本日のバイク",
     "fromPrice": "バイクは1日 {price} から",
     "deliveryFree": "{km, number}km以内は配達無料",

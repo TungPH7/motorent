@@ -1,5 +1,7 @@
 import { chatLink } from '@motorent/contracts/chat';
 import { act, screen, within } from '@testing-library/react';
+import { NextIntlClientProvider } from 'next-intl';
+import { renderToString } from 'react-dom/server';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ALL_CHANNELS, channelsOn, HANDLES } from '~/testing/chat-fixtures';
 import { siteFixture } from '~/testing/msw/public-api';
@@ -173,5 +175,135 @@ describe('ChatDock', () => {
     await renderDock(site({ chatChannels: channelsOn('WHATSAPP', 'MESSENGER'), phone: '' }));
     expect(screen.getAllByRole('link')).toHaveLength(2);
     expect(screen.queryByRole('button')).not.toBeInTheDocument();
+  });
+});
+
+describe('ChatDock giving way to the home hero', () => {
+  const HERO_ID = 'home-hero';
+  let observers: {
+    callback: IntersectionObserverCallback;
+    options: IntersectionObserverInit | undefined;
+    targets: Element[];
+  }[] = [];
+
+  class FakeObserver {
+    private readonly record: (typeof observers)[number];
+    constructor(callback: IntersectionObserverCallback, options?: IntersectionObserverInit) {
+      this.record = { callback, options, targets: [] };
+      observers.push(this.record);
+    }
+    observe(target: Element) {
+      this.record.targets.push(target);
+    }
+    disconnect() {
+      this.record.targets = [];
+    }
+    unobserve() {}
+    takeRecords() {
+      return [];
+    }
+  }
+
+  /** The hero scrolls into or out of the screen. */
+  const heroOnScreen = (isIntersecting: boolean) =>
+    act(() => {
+      for (const { callback, targets } of observers) {
+        if (targets.length === 0) continue;
+        callback(
+          targets.map((target) => ({ isIntersecting, target }) as IntersectionObserverEntry),
+          {} as IntersectionObserver,
+        );
+      }
+    });
+
+  async function renderHomeDock() {
+    const element = await ChatDock({
+      site: site(),
+      shopName: 'Tiệm Thử',
+      locale: 'en',
+      giveWayTo: HERO_ID,
+    });
+    return renderWithIntl(
+      <>
+        <section id={HERO_ID} />
+        {element}
+      </>,
+    );
+  }
+
+  beforeEach(() => {
+    observers = [];
+    vi.stubGlobal('IntersectionObserver', FakeObserver);
+  });
+
+  it('starts hidden in the server HTML, so it never flashes before the page hydrates', async () => {
+    const element = await ChatDock({
+      site: site(),
+      shopName: 'Tiệm Thử',
+      locale: 'en',
+      giveWayTo: HERO_ID,
+    });
+    const html = renderToString(
+      <NextIntlClientProvider locale="en" messages={MESSAGES.en}>
+        {element}
+      </NextIntlClientProvider>,
+    );
+    expect(html).toMatch(/<aside[^>]*data-hidden="true"/);
+  });
+
+  it('with giveWayTo it starts hidden and shows when the element leaves the viewport', async () => {
+    await renderHomeDock();
+    const dock = screen.getByRole('complementary', { hidden: true });
+    expect(dock).toHaveAttribute('data-hidden', 'true');
+    expect(observers).toHaveLength(1);
+    expect(observers[0]?.options).toEqual({ threshold: 0 });
+    expect(observers[0]?.targets).toEqual([document.getElementById(HERO_ID)]);
+    heroOnScreen(true);
+    expect(dock).toHaveAttribute('data-hidden', 'true');
+    heroOnScreen(false);
+    expect(dock).toHaveAttribute('data-hidden', 'false');
+  });
+
+  it('hides again when the element returns', async () => {
+    await renderHomeDock();
+    const dock = screen.getByRole('complementary', { hidden: true });
+    heroOnScreen(false);
+    expect(dock).toHaveAttribute('data-hidden', 'false');
+    heroOnScreen(true);
+    expect(dock).toHaveAttribute('data-hidden', 'true');
+  });
+
+  it('without IntersectionObserver it is shown', async () => {
+    vi.stubGlobal('IntersectionObserver', undefined);
+    await renderHomeDock();
+    expect(screen.getByRole('complementary')).toHaveAttribute('data-hidden', 'false');
+  });
+
+  it('is shown when the page has no such element', async () => {
+    const element = await ChatDock({
+      site: site(),
+      shopName: 'Tiệm Thử',
+      locale: 'en',
+      giveWayTo: 'nowhere',
+    });
+    renderWithIntl(<>{element}</>);
+    expect(screen.getByRole('complementary')).toHaveAttribute('data-hidden', 'false');
+  });
+
+  it('still hides while the guest scrolls down once the hero is gone', async () => {
+    await renderHomeDock();
+    const dock = screen.getByRole('complementary', { hidden: true });
+    heroOnScreen(false);
+    act(() => {
+      Object.defineProperty(window, 'scrollY', { value: 900, configurable: true });
+      window.dispatchEvent(new Event('scroll'));
+    });
+    expect(dock).toHaveAttribute('data-hidden', 'true');
+  });
+
+  it('does not watch anything without giveWayTo', async () => {
+    await renderDock(site());
+    expect(observers).toHaveLength(0);
+    expect(screen.getByRole('complementary')).toHaveAttribute('data-hidden', 'false');
   });
 });

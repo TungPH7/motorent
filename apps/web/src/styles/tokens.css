@@ -65,6 +65,68 @@
     --duration-island-card: 400ms;
     --color-mask-solid: #000000;
 
+    /* The home hero (spec §5.8, round 5): the owner's rider photo on a rounded stage, with a notch at
+       the bottom start for the price card and one at the bottom end for the ring chat button. The
+       stage's own colour shows without a rider photo (and while it loads); the card sits on the
+       page's colour, which the notch lets through. */
+    --color-hero-stage: var(--color-surface);
+    --color-hero-card: var(--color-bg);
+    /* Text over the rider photo, kept readable by a dark wash from the start edge (top on a phone). */
+    --color-hero-on-photo: #ffffff;
+    --color-hero-scrim: rgba(8, 18, 22, 0.62);
+    --color-hero-scrim-mid: rgba(8, 18, 22, 0.32);
+    --hero-photo-filter: none;
+    /* What of the rider photo stays in view when the stage crops it: the riders stand at the end
+       side of the wide photo (the text takes the start side), a little low in the tall one. */
+    --hero-photo-focus-wide: 90% 50%;
+    --hero-photo-focus-tall: 50% 60%;
+    /* The ring chat button: the brand red with white letters (4.5:1, tokens-contrast.test.ts), the
+       same in both modes. */
+    --color-hero-ring: var(--color-brand);
+    --color-hero-ring-text: #ffffff;
+    --size-hero-stage: clamp(
+      34rem,
+      min(100svh - var(--size-header) - var(--space-32), 62vw),
+      54rem
+    );
+    /* On a phone: a tall frame (3:2 of the width), and short enough that the lead, the price and the
+       actions still fit the first screen under it. */
+    --size-hero-stage-tall: min(150vw, 62svh);
+    --size-hero-copy: 34rem;
+    --radius-hero-stage: 2.25rem;
+    --radius-hero-stage-tall: 1.625rem;
+    /* The notches: the card's inner corner, the ring's, and the photo's rounded edge beside each. */
+    --radius-hero-notch: 2.25rem;
+    --radius-hero-ring-notch: 2.75rem;
+    --radius-hero-ring-notch-tall: 2rem;
+    --radius-hero-fillet: 2rem;
+    --radius-hero-fillet-tall: 1.5rem;
+    --size-hero-card-inline: 28.75rem;
+    --size-hero-card-block: 13.375rem;
+    --size-hero-ring-notch: 11.25rem;
+    --size-hero-ring-notch-tall: 8.75rem;
+    --size-hero-ring: 9.75rem;
+    --size-hero-ring-tall: 7.5rem;
+    --size-hero-ring-arrow: 2.125rem;
+    --size-hero-swoosh: clamp(10.625rem, 6rem + 13vw, 18.75rem);
+    --stroke-hero-swoosh: 7;
+    --size-hero-action: 3.125rem;
+    --size-status-dot: 0.5625rem;
+    /* A hard mask edge is jagged; this soft band smooths the notches' curves. */
+    --size-mask-feather: 1px;
+    --text-hero: clamp(2.25rem, 1rem + 4.5vw, 5rem);
+    /* Korean, Japanese and Chinese letters fill their square: the same title is drawn a size down. */
+    --text-hero-cjk: clamp(2rem, 0.9rem + 3.6vw, 4rem);
+    --text-hero-price: clamp(1.3125rem, 0.95rem + 1vw, 1.875rem);
+    --weight-hero: 850;
+    --leading-hero: 1;
+    --tracking-hero: -0.03em;
+    /* The price card, then the status, each fades and rises in after the other; the title never
+       moves. The ring's letters turn once in 20 s. Both stand still with reduced motion. */
+    --duration-hero-reveal: 400ms;
+    --hero-reveal-shift: 0.75rem;
+    --duration-ring: 20s;
+
     /* Type: Google Sans Flex for Latin and Vietnamese; Korean, Japanese and Chinese use the device's
        fonts (base.css). The Vietnamese face comes first: it covers only Vietnamese letters, so the
        Latin face and its metric-matched fallback never draw them. */
@@ -236,6 +298,8 @@
     --color-living-photo-backdrop: transparent;
     /* Still white paper, the dark palette's near-white, so it does not glare. */
     --color-island-card: #f4f4f5;
+    /* The rider photo is dimmed a little so it does not glare on a dark page. */
+    --hero-photo-filter: brightness(0.82);
     --color-status-available: #4ade80;
     --color-status-busy: #fb923c;
     --color-callout-info: #93c5fd;

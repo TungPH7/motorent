@@ -105,3 +105,14 @@ describe('holiday theme accents', () => {
     }
   }
 });
+
+describe('the ring chat button of the home hero', () => {
+  it('has letters at 4.5:1 on its disc in both modes (WCAG 1.4.3)', () => {
+    expect(css).toContain('--color-hero-ring: var(--color-brand);');
+    for (const tokens of [light, dark]) {
+      expect(
+        contrast(tokens['color-hero-ring-text'] ?? '', tokens['color-brand'] ?? ''),
+      ).toBeGreaterThanOrEqual(4.5);
+    }
+  });
+});
