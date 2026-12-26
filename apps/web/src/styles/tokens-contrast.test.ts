@@ -106,6 +106,70 @@ describe('holiday theme accents', () => {
   }
 });
 
+/** The rgba() colours a block of tokens.css sets, as [r, g, b, alpha]. */
+function translucents(selector: RegExp): Record<string, [number, number, number, number]> {
+  const block = selector.exec(css)?.[1] ?? '';
+  const entries: [string, [number, number, number, number]][] = [];
+  for (const [, name, r, g, b, a] of block.matchAll(
+    /--(color-[\w-]+):\s*rgba\((\d+),\s*(\d+),\s*(\d+),\s*([\d.]+)\)/gi,
+  )) {
+    if (name) entries.push([name, [Number(r), Number(g), Number(b), Number(a)]]);
+  }
+  return Object.fromEntries(entries);
+}
+
+/** A translucent colour laid over an opaque one, as the hex the eye sees. */
+function over([r, g, b, alpha]: [number, number, number, number], hex: string): string {
+  const channel = (top: number, index: number) => {
+    const bottom = parseInt(hex.slice(index, index + 2), 16);
+    return Math.round(top * alpha + bottom * (1 - alpha))
+      .toString(16)
+      .padStart(2, '0');
+  };
+  return `#${channel(r, 1)}${channel(g, 3)}${channel(b, 5)}`;
+}
+
+describe('the island section of the home page', () => {
+  const SKY = ['color-island-sky-top', 'color-island-sky-mid', 'color-island-sky-bottom'];
+  const translucent = {
+    light: translucents(/:root \{([\s\S]*?)\n {2}\}/),
+    dark: {
+      ...translucents(/:root \{([\s\S]*?)\n {2}\}/),
+      ...translucents(/:root\[data-mode='dark'\] \{([\s\S]*?)\n {2}\}/),
+    },
+  };
+
+  for (const mode of ['light', 'dark'] as const) {
+    const tokens = modeTokens(mode, null);
+    const soft = translucent[mode]['color-island-item-soft'];
+    // The list's pale cards are see-through: what shows is the card over each stop of the sky.
+    const softOverSky = Object.fromEntries(
+      SKY.map((stop) => [`soft card over ${stop}`, soft ? over(soft, tokens[stop] ?? '') : '']),
+    );
+    const all = { ...tokens, ...softOverSky };
+
+    it(`has text at 4.5:1 on the sky, the chips and the list in ${mode} mode (WCAG 1.4.3)`, () => {
+      expect(soft).toBeDefined();
+      expect(
+        failures(
+          all,
+          ['color-island-ink', 'color-island-muted'],
+          [...SKY, 'color-island-chip', 'color-island-item', ...Object.keys(softOverSky)],
+        ),
+      ).toEqual([]);
+      // The counter's number stands on the sky; today's status on its chip.
+      expect(failures(all, ['color-island-accent'], [...SKY, 'color-island-chip'])).toEqual([]);
+      expect(
+        failures(
+          all,
+          ['color-status-available', 'color-status-busy', 'color-island-muted'],
+          ['color-island-chip'],
+        ),
+      ).toEqual([]);
+    });
+  }
+});
+
 describe('the ring chat button of the home hero', () => {
   it('has letters at 4.5:1 on its disc in both modes (WCAG 1.4.3)', () => {
     expect(css).toContain('--color-hero-ring: var(--color-brand);');

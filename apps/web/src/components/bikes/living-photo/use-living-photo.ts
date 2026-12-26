@@ -53,10 +53,16 @@ const isNotSavingData = (): boolean => false;
  * A cut-out photo (on an island) wants its map in both modes, to stand there without its
  * background. Without a map, on a data-saving connection, or when the map cannot load, it is a card
  * instead.
+ * A still photo (`still`) never has a canvas, and lets go of the one it had; its mask or card stays.
  * The halo follows the page's mode. Leaving the page cancels the waits and the map's download, and
  * ends the living photo, also one that finishes mounting afterwards.
  */
-export function useLivingPhoto(src: string, depthSrc: string | null, cutout: boolean) {
+export function useLivingPhoto(
+  src: string,
+  depthSrc: string | null,
+  cutout: boolean,
+  still = false,
+) {
   const frameRef = useRef<HTMLDivElement>(null);
   const imageRef = useRef<HTMLImageElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -83,7 +89,7 @@ export function useLivingPhoto(src: string, depthSrc: string | null, cutout: boo
     isDarkOnServer,
   );
   const hasMap = photoKey !== null && mapReady === photoKey;
-  const hasCanvas = hasMap && started === photoKey;
+  const hasCanvas = hasMap && started === photoKey && !still;
   const living = hasCanvas && drawn === photoKey;
   /** Something wants the map (the canvas, or a mask) and it is not in yet. */
   const loadMap = photoKey !== null && !hasMap && (cutout || started === photoKey || darkPage);
@@ -178,6 +184,9 @@ export function useLivingPhoto(src: string, depthSrc: string | null, cutout: boo
       canvasAtMount?.removeEventListener('webglcontextlost', onContextLost);
       mountedRef.current = null;
       mounted?.destroy();
+      // A canvas that comes back (a still photo chosen again) is blank until its own first frame:
+      // the still image shows until then.
+      setDrawn(null);
     };
   }, [hasCanvas, photoKey, src, depthSrc, cutout]);
 

@@ -537,6 +537,59 @@ describe('LivingPhoto cut out, as on an island', () => {
     expect(mountLivingPhoto).not.toHaveBeenCalled();
   });
 
+  it('still lets go of its canvas and keeps the cut-out still photo, as an island flying away', async () => {
+    const living = mounted();
+    vi.mocked(mountLivingPhoto).mockResolvedValue(living);
+    const props = {
+      src: SRC,
+      depthSrc: DEPTH_SRC,
+      alt: ALT,
+      sizes: '100vw',
+      priority: true,
+      className: 'page-photo',
+    };
+    const { container, frame, rerender } = renderPhoto({ cutout: true });
+    interact();
+    await waitFor(() => expect(frame).toHaveAttribute('data-living', 'on'));
+    rerender(
+      <div style={{ position: 'relative' }}>
+        <LivingPhoto {...props} cutout still />
+      </div>,
+    );
+    expect(living.destroy).toHaveBeenCalledTimes(1);
+    expect(container.querySelector('canvas')).toBeNull();
+    expect(frame).not.toHaveAttribute('data-living');
+    // The mask stays: the bike leaves cut out, never as a card or on its white background.
+    expect(frame).toHaveAttribute('data-cutout', 'on');
+    expect(frame).toHaveAttribute('data-mask', 'ready');
+    // Chosen again, it comes back to life: the still image shows until the new canvas has drawn.
+    let finish: (value: MountedLivingPhoto) => void = () => undefined;
+    vi.mocked(mountLivingPhoto).mockReturnValue(
+      new Promise((resolve) => {
+        finish = resolve;
+      }),
+    );
+    rerender(
+      <div style={{ position: 'relative' }}>
+        <LivingPhoto {...props} cutout />
+      </div>,
+    );
+    await waitFor(() => expect(mountLivingPhoto).toHaveBeenCalledTimes(2));
+    expect(container.querySelectorAll('canvas')).toHaveLength(1);
+    expect(frame).not.toHaveAttribute('data-living');
+    finish(mounted());
+    await waitFor(() => expect(frame).toHaveAttribute('data-living', 'on'));
+  });
+
+  it('still never mounts a canvas, and still cuts the bike out', async () => {
+    const { container, frame } = renderPhoto({ cutout: true, still: true });
+    interact();
+    await waitFor(() => expect(frame).toHaveAttribute('data-mask', 'ready'));
+    await flushObservers();
+    expect(container.querySelector('canvas')).toBeNull();
+    expect(mountLivingPhoto).not.toHaveBeenCalled();
+  });
+
   it('cutout with reduced motion masks the still photo and mounts no canvas', async () => {
     vi.mocked(readEnvironment).mockReturnValue({ ...ENVIRONMENT, reducedMotion: true });
     vi.mocked(canAnimate).mockImplementation((environment) => !environment.reducedMotion);

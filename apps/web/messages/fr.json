@@ -86,7 +86,6 @@
     "lead": "Scooters et motos électriques, livrés à votre hôtel.",
     "seeBikes": "Voir les motos",
     "heroPrice": "à partir de <amount>{price}</amount> /jour",
-    "bikesHeading": "Nos motos aujourd’hui",
     "fromPrice": "Motos à partir de {price} par jour",
     "deliveryFree": "Livraison gratuite dans un rayon de {km, number} km",
     "pricesHeading": "Tarifs et livraison",
@@ -95,6 +94,25 @@
     "ratingValue": "{stars} sur 5",
     "ratingCount": "{count, plural, one {{label} avis} other {{label} avis}}",
     "ratingLink": "Lire les avis sur Google"
+  },
+  "islands": {
+    "title": "{count, plural, =1 {Une moto, un coin de Da Nang.} =2 {Deux motos, deux coins de Da Nang.} =3 {Trois motos, trois coins de Da Nang.} =4 {Quatre motos, quatre coins de Da Nang.} =5 {Cinq motos, cinq coins de Da Nang.} =6 {Six motos, six coins de Da Nang.} other {# motos, # coins de Da Nang.}}",
+    "lead": "Passez la souris sur une moto et elle bouge avec vous. Choisissez-en une autre et envolez-vous vers son île.",
+    "leadTouch": "Inclinez votre téléphone ou faites glisser la moto et elle bouge avec vous. Choisissez-en une autre et envolez-vous vers son île.",
+    "list": "Motos",
+    "previous": "Moto précédente",
+    "next": "Moto suivante",
+    "kindAt": "{kind} · {landmark}",
+    "counter": "<mark>{current}</mark> / {total}",
+    "announce": "{name}, {position, number} sur {count, number}",
+    "landmarks": {
+      "DRAGON_BRIDGE": "Pont du Dragon",
+      "MY_KHE_BEACH": "Plage de My Khe",
+      "HAI_VAN_PASS": "Col de Hai Van",
+      "SON_TRA_PENINSULA": "Péninsule de Son Tra",
+      "MARBLE_MOUNTAINS": "Montagnes de Marbre",
+      "HOI_AN_OLD_TOWN": "Vieille ville de Hoi An"
+    }
   },
   "themes": {
     "greeting": {

@@ -86,7 +86,6 @@
     "lead": "Xe tay ga và xe điện, giao tận khách sạn.",
     "seeBikes": "Xem các xe",
     "heroPrice": "từ <amount>{price}</amount> /ngày",
-    "bikesHeading": "Xe hôm nay",
     "fromPrice": "Xe từ {price} một ngày",
     "deliveryFree": "Giao xe miễn phí trong {km, number} km",
     "pricesHeading": "Giá và giao xe",
@@ -95,6 +94,25 @@
     "ratingValue": "{stars} trên 5",
     "ratingCount": "{count, plural, other {{label} đánh giá}}",
     "ratingLink": "Xem đánh giá trên Google"
+  },
+  "islands": {
+    "title": "{count, plural, =1 {Một chiếc xe, một góc Đà Nẵng.} =2 {Hai chiếc xe, hai góc Đà Nẵng.} =3 {Ba chiếc xe, ba góc Đà Nẵng.} =4 {Bốn chiếc xe, bốn góc Đà Nẵng.} =5 {Năm chiếc xe, năm góc Đà Nẵng.} =6 {Sáu chiếc xe, sáu góc Đà Nẵng.} other {# chiếc xe, # góc Đà Nẵng.}}",
+    "lead": "Rê chuột lên xe, xe chuyển động theo bạn. Chọn xe khác để bay sang hòn đảo của xe đó.",
+    "leadTouch": "Nghiêng điện thoại hoặc kéo xe, xe chuyển động theo bạn. Chọn xe khác để bay sang hòn đảo của xe đó.",
+    "list": "Các xe",
+    "previous": "Xe trước",
+    "next": "Xe sau",
+    "kindAt": "{kind} · {landmark}",
+    "counter": "<mark>{current}</mark> / {total}",
+    "announce": "{name}, xe {position, number} trên {count, number}",
+    "landmarks": {
+      "DRAGON_BRIDGE": "Cầu Rồng",
+      "MY_KHE_BEACH": "Biển Mỹ Khê",
+      "HAI_VAN_PASS": "Đèo Hải Vân",
+      "SON_TRA_PENINSULA": "Bán đảo Sơn Trà",
+      "MARBLE_MOUNTAINS": "Ngũ Hành Sơn",
+      "HOI_AN_OLD_TOWN": "Phố cổ Hội An"
+    }
   },
   "themes": {
     "greeting": {

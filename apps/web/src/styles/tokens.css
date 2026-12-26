@@ -65,6 +65,84 @@
     --duration-island-card: 400ms;
     --color-mask-solid: #000000;
 
+    /* The island section of the home page (spec §5.8, round 5): a sky panel with clouds; each bike
+       stands on its island in a 4:3 stage, in a box where A2's island preview draws it (A2's
+       tokens.css carries the same three values). Without an island image, the bike stands on a
+       cloud drawn here. */
+    --ratio-island: 4 / 3;
+    --island-bike-width: 56%;
+    --island-bike-bottom: 18%;
+    /* On a phone the island is drawn a quarter larger than its stage (its sides and its sky run
+       out of the stage, faded), as on the board; the bike stays where A2's preview puts it on it. */
+    --inset-island-tall: -18% -12.5% -7%;
+    --color-island-sky-top: #bfe3f7;
+    --color-island-sky-mid: #e3f3fc;
+    --color-island-sky-bottom: #fff6e8;
+    --island-sky-mid-stop: 52%;
+    --island-sky: linear-gradient(
+      180deg,
+      var(--color-island-sky-top) 0%,
+      var(--color-island-sky-mid) var(--island-sky-mid-stop),
+      var(--color-island-sky-bottom) 100%
+    );
+    --island-stars: none;
+    --color-island-cloud: rgba(255, 255, 255, 0.9);
+    /* The cloud a bike stands on without an island image: denser than the drifting ones. */
+    --color-island-puff: rgba(255, 255, 255, 0.96);
+    --color-island-cloud-shade: rgba(96, 150, 188, 0.42);
+    --color-island-glow: rgba(255, 255, 255, 0.55);
+    --color-island-ground: rgba(40, 90, 120, 0.2);
+    --island-photo-filter: none;
+    /* Text on the sky and on the list, at 4.5:1 on every stop of the sky (tokens-contrast.test.ts). */
+    --color-island-ink: #10293a;
+    --color-island-muted: #4a6070;
+    --color-island-accent: #c0121f;
+    --color-island-chip: #ffffff;
+    --color-island-item: #ffffff;
+    --color-island-item-soft: rgba(255, 255, 255, 0.55);
+    --shadow-island-item: 0 10px 30px rgba(30, 80, 110, 0.12);
+    --border-island-current: 2px;
+    /* The owner's island image (sky, clouds, the island low in the frame) fades into the panel's
+       sky towards its edges, so no rectangle shows; its sky melts into the panel's. */
+    --island-photo-mask: radial-gradient(closest-side, var(--color-mask-solid) 58%, transparent);
+    /* A list thumb: the studio photo's white melts into its card (light mode). */
+    --color-island-thumb: transparent;
+    --island-thumb-blend: multiply;
+    --size-island-stage: 51.25rem;
+    --size-island-lead: 25rem;
+    --size-island-copy: 28.75rem;
+    --size-island-copy-min: 17rem;
+    --space-island-panel: 3.5rem;
+    --space-island-panel-end: 2rem;
+    --text-island-title: clamp(1.875rem, 1rem + 3.2vw, 3.625rem);
+    --text-island-lead: 1.0625rem;
+    --text-island-name: 1.1875rem;
+    --text-island-chip-name: 0.8125rem;
+    --size-island-item: 5.5rem;
+    --radius-island-item: 1.375rem;
+    --radius-island-chip: 1.125rem;
+    --size-island-thumb-inline: 6.5rem;
+    --size-island-thumb-block: 4.875rem;
+    --size-island-chip-inline: 6rem;
+    --size-island-chip-thumb-inline: 5.75rem;
+    --size-island-chip-thumb-block: 4.375rem;
+    --size-island-mark: 2.125rem;
+    --size-island-mark-icon: 1rem;
+    --size-island-landmark: 2.5rem;
+    --size-island-landmark-tall: 2rem;
+    --size-island-pin: 1.125rem;
+    --size-island-nav: 3rem;
+    --tracking-island-counter: 0.08em;
+    /* The old island falls and the new one rises in 600 ms (use-island-section.ts waits as long
+       before it drops the old one); at rest the island floats 6px up and down every 6 s. Both
+       stand still with reduced motion. */
+    --duration-island: 600ms;
+    --duration-island-float: 6s;
+    --island-swap-shift: 14%;
+    --island-float-rise: -0.375rem;
+    --ease-in: cubic-bezier(0.5, 0, 0.9, 0.4);
+    --ease-in-out: cubic-bezier(0.45, 0, 0.55, 1);
+
     /* The home hero (spec §5.8, round 5): the owner's rider photo on a rounded stage, with a notch at
        the bottom start for the price card and one at the bottom end for the ring chat button. The
        stage's own colour shows without a rider photo (and while it loads); the card sits on the
@@ -143,6 +221,7 @@
       var(--font-gsf-vi), var(--font-gsf-latin), 'PingFang SC', 'Hiragino Sans GB',
       'Microsoft YaHei', 'Noto Sans CJK SC', 'Noto Sans SC', sans-serif;
     --weight-regular: 400;
+    --weight-medium: 500;
     --weight-semibold: 600;
     --weight-bold: 700;
     --weight-heavy: 800;
@@ -298,6 +377,44 @@
     --color-living-photo-backdrop: transparent;
     /* Still white paper, the dark palette's near-white, so it does not glare. */
     --color-island-card: #f4f4f5;
+    /* The island section at night: a deep blue sky with stars, faint clouds, a warm glow behind the
+       island, and the island image dimmed a little. */
+    --color-island-sky-top: #0b1628;
+    --color-island-sky-mid: #12284a;
+    --color-island-sky-bottom: #1e3357;
+    --island-sky-mid-stop: 58%;
+    --island-stars:
+      radial-gradient(1.6px 1.6px at 12% 18%, #ffffff 50%, transparent 52%),
+      radial-gradient(1.2px 1.2px at 34% 9%, #ffffff 50%, transparent 52%),
+      radial-gradient(1.4px 1.4px at 58% 22%, #ffffff 50%, transparent 52%),
+      radial-gradient(1.2px 1.2px at 77% 12%, #ffffff 50%, transparent 52%),
+      radial-gradient(1.6px 1.6px at 91% 30%, #ffffff 50%, transparent 52%),
+      radial-gradient(1.2px 1.2px at 22% 41%, #ffffff 50%, transparent 52%),
+      radial-gradient(1.4px 1.4px at 46% 6%, #ffffff 50%, transparent 52%),
+      radial-gradient(1.2px 1.2px at 69% 38%, #ffffff 50%, transparent 52%);
+    --color-island-cloud: rgba(255, 255, 255, 0.07);
+    --color-island-puff: rgba(206, 220, 250, 0.3);
+    --color-island-cloud-shade: rgba(0, 0, 0, 0.4);
+    --color-island-glow: rgba(255, 214, 150, 0.16);
+    --color-island-ground: rgba(0, 0, 0, 0.35);
+    /* The island image is painted in daylight: at night only the island itself and the clouds
+       round it show, dimmed, and its day sky fades out well before the frame's edges. */
+    --island-photo-filter: brightness(0.8) saturate(0.95);
+    --island-photo-mask: radial-gradient(
+      48% 36% at 50% 64%,
+      var(--color-mask-solid) 40%,
+      transparent
+    );
+    /* A white photo cannot melt into a dark card: it sits on its own paper. */
+    --color-island-thumb: var(--color-island-card);
+    --island-thumb-blend: normal;
+    --color-island-ink: #f4f4f5;
+    --color-island-muted: #a9b4c6;
+    --color-island-accent: #ff6b77;
+    --color-island-chip: #101a2e;
+    --color-island-item: #18233a;
+    --color-island-item-soft: rgba(255, 255, 255, 0.07);
+    --shadow-island-item: 0 10px 30px rgba(0, 0, 0, 0.35);
     /* The rider photo is dimmed a little so it does not glare on a dark page. */
     --hero-photo-filter: brightness(0.82);
     --color-status-available: #4ade80;

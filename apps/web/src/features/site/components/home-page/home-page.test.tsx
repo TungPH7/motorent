@@ -15,9 +15,10 @@ const PHOTO = [modelPhotoFixture(`${BASE}/p1.jpg`)];
 const WIDE = { url: 'https://photos.test/public/shop/shop/wide.jpg', width: 2400, height: 1350 };
 
 const hero = () => document.getElementById(HOME_HERO_ID) ?? document.body;
+const islands = () => screen.getByRole('heading', { level: 2, name: /corners? of Da Nang/ });
 
 describe('HomePage', () => {
-  it('leads with the hero, then the bikes and the cheapest price', () => {
+  it('leads with the hero, then the bikes on their islands and the cheapest price', () => {
     renderWithIntl(
       <HomePage
         site={siteFixture()}
@@ -39,15 +40,57 @@ describe('HomePage', () => {
     expect(hero()).toContainElement(title);
     // Without a rider photo, the hero shows the electric bike's photo, as before plan 5b.
     expect(within(hero()).getByRole('img', { name: 'VinFast Evo' })).toBeInTheDocument();
-    expect(screen.getAllByRole('heading', { level: 3 }).map((h) => h.textContent)).toEqual([
-      'Honda Lead',
-      'VinFast Evo',
-    ]);
+    // Only the model with a photo has an island.
+    expect(islands()).toHaveTextContent('One bike, one corner of Da Nang.');
+    expect(
+      title.compareDocumentPosition(islands()) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+    expect(
+      within(screen.getByRole('list', { name: 'Bikes' }))
+        .getAllByRole('button')
+        .map((button) => button.textContent),
+    ).toEqual([expect.stringContaining('VinFast Evo')]);
     expect(screen.getByText('Bikes from ₫150,000 a day')).toBeInTheDocument();
     expect(screen.getByText('Free delivery within 2 km')).toBeInTheDocument();
   });
 
-  it('renders no living photo in the hero', () => {
+  it('renders the island section instead of the model grid', () => {
+    const { container } = renderWithIntl(
+      <HomePage
+        site={siteFixture()}
+        models={[
+          bikeModelFixture({ photos: [modelPhotoFixture(`${BASE}/lead.jpg`)] }),
+          bikeModelFixture({ slug: 'evo', name: 'VinFast Evo', photos: PHOTO }),
+        ]}
+        locale="en"
+        now={NOW}
+      />,
+    );
+    expect(islands()).toHaveTextContent('Two bikes, two corners of Da Nang.');
+    // No model cards: no card headings, no card articles, no "Our bikes today" grid.
+    expect(screen.queryAllByRole('heading', { level: 3 })).toEqual([]);
+    expect(container.querySelector('article')).toBeNull();
+    expect(screen.queryByRole('heading', { name: 'Our bikes today' })).not.toBeInTheDocument();
+  });
+
+  it('hides the section with no model photos', () => {
+    renderWithIntl(
+      <HomePage
+        site={siteFixture()}
+        models={[bikeModelFixture(), bikeModelFixture({ slug: 'evo', name: 'VinFast Evo' })]}
+        locale="en"
+        now={NOW}
+      />,
+    );
+    expect(
+      screen.queryByRole('heading', { level: 2, name: /corners? of Da Nang/ }),
+    ).not.toBeInTheDocument();
+    expect(screen.queryByRole('list', { name: 'Bikes' })).not.toBeInTheDocument();
+    // The hero still leads to the bikes.
+    expect(screen.getByRole('link', { name: 'See the bikes' })).toHaveAttribute('href', '/bikes');
+  });
+
+  it('renders no living photo in the hero: the island section has the page’s one', () => {
     const { container } = renderWithIntl(
       <HomePage
         site={siteFixture()}
@@ -65,6 +108,8 @@ describe('HomePage', () => {
     );
     // The bike's depth map is the island section's (spec §5.7.1): the hero's photo stays still.
     expect(hero().querySelector('[data-depth]')).toBeNull();
+    expect(container.querySelectorAll('[data-depth]')).toHaveLength(1);
+    expect(container.querySelector('[data-depth]')).toHaveAttribute('data-cutout');
     expect(container.querySelector('canvas')).toBeNull();
   });
 
@@ -81,23 +126,11 @@ describe('HomePage', () => {
     expect(within(hero()).queryByRole('img', { name: 'Honda Lead' })).not.toBeInTheDocument();
   });
 
-  it('shows at most six models, and links to the full list', () => {
-    const models = Array.from({ length: 9 }, (_, index) =>
-      bikeModelFixture({ slug: `model-${index}`, name: `Model ${index}` }),
-    );
-    renderWithIntl(<HomePage site={siteFixture()} models={models} locale="en" now={NOW} />);
-    expect(screen.getAllByRole('heading', { level: 3 })).toHaveLength(6);
-    expect(screen.getAllByRole('link', { name: 'See the bikes' }).at(-1)).toHaveAttribute(
-      'href',
-      '/bikes',
-    );
-  });
-
   it('stays a text page without bikes or photos', () => {
     renderWithIntl(<HomePage site={siteFixture()} models={[]} locale="en" now={NOW} />);
     expect(screen.getByRole('heading', { level: 1 })).toBeInTheDocument();
     expect(screen.queryByRole('img')).not.toBeInTheDocument();
-    expect(screen.getByText(/No bikes to show right now/)).toBeInTheDocument();
+    expect(screen.queryByRole('list', { name: 'Bikes' })).not.toBeInTheDocument();
   });
 
   it('shows the Google rating after the bikes, and nothing without one', () => {

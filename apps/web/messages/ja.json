@@ -86,7 +86,6 @@
     "lead": "スクーターと電動バイクをホテルまでお届けします。",
     "seeBikes": "バイクを見る",
     "heroPrice": "1日 <amount>{price}</amount> から",
-    "bikesHeading": "本日のバイク",
     "fromPrice": "バイクは1日 {price} から",
     "deliveryFree": "{km, number}km以内は配達無料",
     "pricesHeading": "料金と配達",
@@ -95,6 +94,25 @@
     "ratingValue": "5点満点中{stars}点",
     "ratingCount": "{count, plural, other {{label}件の口コミ}}",
     "ratingLink": "Googleで口コミを見る"
+  },
+  "islands": {
+    "title": "{count, plural, =1 {一台のバイク、ダナンの一つの街角。} =2 {二台のバイク、ダナンの二つの街角。} =3 {三台のバイク、ダナンの三つの街角。} =4 {四台のバイク、ダナンの四つの街角。} =5 {五台のバイク、ダナンの五つの街角。} =6 {六台のバイク、ダナンの六つの街角。} other {バイク#台、ダナンの街角#か所。}}",
+    "lead": "バイクの上でマウスを動かすと、バイクも一緒に動きます。別のバイクを選ぶと、その島へ飛んでいきます。",
+    "leadTouch": "スマホを傾けるかバイクをドラッグすると、バイクも一緒に動きます。別のバイクを選ぶと、その島へ飛んでいきます。",
+    "list": "バイク一覧",
+    "previous": "前のバイク",
+    "next": "次のバイク",
+    "kindAt": "{kind} · {landmark}",
+    "counter": "<mark>{current}</mark> / {total}",
+    "announce": "{name}、{count, number}台中{position, number}台目",
+    "landmarks": {
+      "DRAGON_BRIDGE": "ドラゴン橋",
+      "MY_KHE_BEACH": "ミーケービーチ",
+      "HAI_VAN_PASS": "ハイヴァン峠",
+      "SON_TRA_PENINSULA": "ソンチャ半島",
+      "MARBLE_MOUNTAINS": "五行山",
+      "HOI_AN_OLD_TOWN": "ホイアン旧市街"
+    }
   },
   "themes": {
     "greeting": {
