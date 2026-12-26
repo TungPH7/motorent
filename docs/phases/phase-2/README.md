@@ -13,7 +13,7 @@ Mỗi kế hoạch cho ra phần mềm chạy được. Kế hoạch sau chỉ v
 | 2b  | [Video, bản đồ và đánh giá Google](../../superpowers/plans/2026-12-23-phase-2-02b-video-ban-do-danh-gia.md) | Khối video, bản đồ, nút chat trong bài; bản đồ vùng 2 km ở trang giá; điểm đánh giá Google | Xong       |
 | 3   | [Agent viết bài](../../superpowers/plans/2026-12-24-phase-2-03-agent-viet-bai.md)                           | Token riêng thu hồi được cho tài khoản Người viết; subagent viết 6 thứ tiếng               | Xong       |
 | 4   | [Theme dịp lễ](../../superpowers/plans/2026-12-24-phase-2-04-theme-dip-le.md)                               | 4 theme tự bật/tắt theo ngày, cài trong A2, áp cho A1 và A2                                | Xong       |
-| 5a  | [Ảnh sống](../../superpowers/plans/2026-12-26-phase-2-05a-anh-song.md)                                      | Bản đồ sống làm trong A2; ảnh sống ở trang chủ và trang dòng xe; chế độ tối cắt nền        | Đang làm   |
+| 5a  | [Ảnh sống](../../superpowers/plans/2026-12-26-phase-2-05a-anh-song.md)                                      | Bản đồ sống làm trong A2; ảnh sống ở trang chủ và trang dòng xe; chế độ tối cắt nền        | Xong       |
 | 5b  | Trang chủ 9 khung                                                                                           | Storyboard 9 khung, hiệu ứng cuộn và rê chuột, thanh tiến độ                               | Chưa làm   |
 | 5c  | Evo 3D xoay 360°                                                                                            | Chỉ làm khi bản thử dựng 3D miễn phí đạt                                                   | Chưa làm   |
 | 6   | [Đo lường và Naver](../../superpowers/plans/2026-12-24-phase-2-06-do-luong-naver.md)                        | GA4, Google Ads, banner cookie, Naver Search Advisor; làm gần ngày ra mắt                  | Xong       |
@@ -31,6 +31,7 @@ Mỗi kế hoạch cho ra phần mềm chạy được. Kế hoạch sau chỉ v
 | [F2.07](F2.07-agent-viet-bai.md)             | Agent viết bài                         | Xong       |
 | [F2.08](F2.08-theme-dip-le.md)               | Theme dịp lễ                           | Xong       |
 | [F2.09](F2.09-do-luong-naver.md)             | Đo lường và Naver                      | Xong       |
+| [F2.10](F2.10-anh-song.md)                   | Ảnh sống                               | Xong       |
 
 Kế hoạch 1 xong ngày 22/12/2026: CI của PR #8 qua, Lighthouse đủ 6 trang.
 

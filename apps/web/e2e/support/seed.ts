@@ -20,11 +20,16 @@ import {
   bikeModelSchema,
   createBikeModelRequestSchema,
   createVehicleRequestSchema,
+  fleetResponseSchema,
   type CreateBikeModelRequest,
   type TechnicalStatus,
 } from '@motorent/contracts/fleet';
 import { locationListResponseSchema, locationSchema } from '@motorent/contracts/locations';
-import { photoSchema, photoUploadFieldsSchema } from '@motorent/contracts/photos';
+import {
+  photoListResponseSchema,
+  photoSchema,
+  photoUploadFieldsSchema,
+} from '@motorent/contracts/photos';
 import { publicBikeModelListSchema } from '@motorent/contracts/public-site';
 import type { SiteLocale } from '@motorent/contracts/locales';
 import { shopValueChoiceSchema } from '@motorent/contracts/shop-values';
@@ -201,6 +206,76 @@ export async function seedModels(api: APIRequestContext): Promise<void> {
       );
     }
   }
+}
+
+/** The depth map's size: the photo's 4:3, at the long edge A2's maker makes. */
+const DEPTH_WIDTH = 1024;
+const DEPTH_HEIGHT = 768;
+
+/**
+ * A made-up depth map (PNG) drawn pixel by pixel in the browser: R = depth, near (bright) in the
+ * middle and falling off with the distance; A = bike mask, an ellipse with a soft edge.
+ */
+async function depthMap(): Promise<Buffer> {
+  const browser = await chromium.launch();
+  try {
+    const page = await browser.newPage();
+    const base64 = await page.evaluate(
+      ({ width, height }) => {
+        const canvas = document.createElement('canvas');
+        canvas.width = width;
+        canvas.height = height;
+        const context = canvas.getContext('2d');
+        if (context) {
+          const image = context.createImageData(width, height);
+          for (let y = 0; y < height; y += 1) {
+            for (let x = 0; x < width; x += 1) {
+              const at = (y * width + x) * 4;
+              const depth = Math.max(0, 1 - Math.hypot(x / width - 0.5, y / height - 0.55) / 0.6);
+              // 1 at the ellipse's edge; the mask falls from 255 to 0 around it.
+              const radius = Math.hypot((x / width - 0.5) / 0.38, (y / height - 0.55) / 0.3);
+              const mask = Math.min(1, Math.max(0, (1.05 - radius) / 0.1));
+              const value = Math.round(255 * depth);
+              image.data.set([value, value, value, Math.round(255 * mask)], at);
+            }
+          }
+          context.putImageData(image, 0, 0);
+        }
+        return canvas.toDataURL('image/png').split(',')[1] ?? '';
+      },
+      { width: DEPTH_WIDTH, height: DEPTH_HEIGHT },
+    );
+    return Buffer.from(base64, 'base64');
+  } finally {
+    await browser.close();
+  }
+}
+
+/**
+ * Gives the seed model's photo a depth map, so the site shows it as a living photo, unless it has
+ * one already. Call it after `seedModels`.
+ */
+export async function seedDepthMap(api: APIRequestContext): Promise<void> {
+  const fleet = fleetResponseSchema.parse(await json(await api.get('/api/v1/fleet'), 'GET fleet'));
+  const model = fleet.bikeModels.find((candidate) => candidate.name === SEED_MODELS.evo.name);
+  if (!model) throw new Error('The seed model is not in the fleet.');
+  const { data } = photoListResponseSchema.parse(
+    await json(
+      await api.get(`/api/v1/photos?ownerType=BIKE_MODEL&ownerId=${model.id}`),
+      'GET photos',
+    ),
+  );
+  const photo = data.find((candidate) => !candidate.hidden);
+  if (!photo) throw new Error('The seed model has no photo.');
+  if (photo.depthUrl !== null) return;
+  await json(
+    await api.put(`/api/v1/photos/${photo.id}/depth`, {
+      multipart: {
+        file: { name: `${photo.id}.depth.png`, mimeType: 'image/png', buffer: await depthMap() },
+      },
+    }),
+    'PUT depth map',
+  );
 }
 
 /** The made-up guide the site's e2e reads, in the two languages it is published in. */
