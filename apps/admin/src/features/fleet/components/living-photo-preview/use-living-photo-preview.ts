@@ -22,7 +22,8 @@ interface Files {
  * The living photo of a model photo, drawn as the site draws it (packages/living-photo): the photo
  * and its depth map are read through the api as blobs (same origin, so WebGL may read them), shown
  * through object URLs that are revoked on close. The still photo holds the frame until the first
- * frame is drawn, and stays where the living photo cannot run. Dark mode cuts out the background
+ * frame is drawn, and stays where the living photo cannot run, or comes back for good once the
+ * canvas loses its WebGL context (the canvas is then empty). Dark mode cuts out the background
  * and draws the red halo, as A1 does.
  */
 export function useLivingPhotoPreview(photo: Photo) {
@@ -38,8 +39,19 @@ export function useLivingPhotoPreview(photo: Photo) {
 
   useEffect(() => {
     let closed = false;
+    /** The canvas lost its WebGL context: it is empty, so the still photo shows from now on. */
+    let lost = false;
     let living: MountedLivingPhoto | null = null;
     const urls: string[] = [];
+    const canvasAtOpen = canvasRef.current;
+    const onContextLost = () => {
+      if (closed || lost) return;
+      lost = true;
+      living?.destroy();
+      living = null;
+      setState({ kind: 'still' });
+    };
+    canvasAtOpen?.addEventListener('webglcontextlost', onContextLost);
     const open = async () => {
       const [photoBlob, depthBlob] = await Promise.all([
         photosApi.readFile(photo.id, 'photo'),
@@ -53,7 +65,7 @@ export function useLivingPhotoPreview(photo: Photo) {
       const { mountLivingPhoto } = await import('@motorent/living-photo/mount');
       const frame = frameRef.current;
       const canvas = canvasRef.current;
-      if (closed || frame === null || canvas === null) return;
+      if (closed || lost || frame === null || canvas === null) return;
       const mounted = await mountLivingPhoto({
         frame,
         canvas,
@@ -62,8 +74,9 @@ export function useLivingPhotoPreview(photo: Photo) {
         halo,
         win: window,
       });
-      // Closed while it mounted: it still has to let go of its context and listeners.
-      if (closed) {
+      // Closed, or its context lost, while it mounted: it still has to let go of its context and
+      // listeners.
+      if (closed || lost) {
         mounted?.destroy();
         return;
       }
@@ -76,6 +89,7 @@ export function useLivingPhotoPreview(photo: Photo) {
     });
     return () => {
       closed = true;
+      canvasAtOpen?.removeEventListener('webglcontextlost', onContextLost);
       living?.destroy();
       for (const url of urls) URL.revokeObjectURL(url);
     };

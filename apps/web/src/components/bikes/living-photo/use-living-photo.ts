@@ -45,7 +45,7 @@ const isDarkOnServer = (): boolean => false;
  *   never comes alive;
  * - with the map in and the device able, it puts a canvas over the still image and loads the
  *   renderer (its own chunk); once the first frame is drawn, the frame is marked living and the
- *   still image hides.
+ *   still image hides. A canvas that loses its WebGL context goes, and the still image stays.
  * The halo follows the page's mode. Leaving the page cancels the waits and the map's download, and
  * ends the living photo, also one that finishes mounting afterwards.
  */
@@ -113,6 +113,12 @@ export function useLivingPhoto(src: string, depthSrc: string | null) {
     if (!hasCanvas || depthSrc === null) return;
     let ended = false;
     let mounted: MountedLivingPhoto | null = null;
+    // A lost WebGL context (a phone drops it when the page goes to the background) leaves the
+    // canvas empty: the canvas goes and the still image shows again at once, for good (it is the
+    // still image the guest saw first, and a restored context would need a second swap).
+    const canvasAtMount = canvasRef.current;
+    const onContextLost = () => setStarted(null);
+    canvasAtMount?.addEventListener('webglcontextlost', onContextLost);
 
     const mount = async () => {
       const { mountLivingPhoto } = await import('@motorent/living-photo/mount');
@@ -151,6 +157,7 @@ export function useLivingPhoto(src: string, depthSrc: string | null) {
     });
     return () => {
       ended = true;
+      canvasAtMount?.removeEventListener('webglcontextlost', onContextLost);
       mountedRef.current = null;
       mounted?.destroy();
     };

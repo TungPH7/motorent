@@ -1,6 +1,6 @@
 import type { Photo } from '@motorent/contracts/photos';
 import { mountLivingPhoto, type MountedLivingPhoto } from '@motorent/living-photo/mount';
-import { screen, waitFor } from '@testing-library/react';
+import { act, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { HttpResponse, http } from 'msw';
 import { useState } from 'react';
@@ -118,6 +118,44 @@ describe('LivingPhotoPreview', () => {
     expect(mountOptions().frame).not.toHaveAttribute('data-living');
     await close();
     expect(revoked).toEqual(expect.arrayContaining([PHOTO_URL, DEPTH_URL]));
+  });
+
+  it('shows the still photo again when the canvas loses its WebGL context', async () => {
+    const { living, destroy } = mounted();
+    vi.mocked(mountLivingPhoto).mockResolvedValue(living);
+    renderWithProviders(<Opened />);
+    await waitFor(() => expect(mountLivingPhoto).toHaveBeenCalledTimes(1));
+    const { frame, canvas } = mountOptions();
+    await waitFor(() => expect(frame).toHaveAttribute('data-living', 'on'));
+    act(() => {
+      canvas.dispatchEvent(new Event('webglcontextlost'));
+    });
+    expect(frame).not.toHaveAttribute('data-living');
+    expect(destroy).toHaveBeenCalledTimes(1);
+    expect(screen.getByRole('img', { name: ALT })).toHaveAttribute('src', PHOTO_URL);
+    expect(screen.getByText(tl('stillOnly'))).toBeInTheDocument();
+    await close();
+    expect(destroy).toHaveBeenCalledTimes(1);
+  });
+
+  it('drops a living photo whose context was lost while it mounted', async () => {
+    const { living, destroy } = mounted();
+    let finish: (value: MountedLivingPhoto) => void = () => undefined;
+    vi.mocked(mountLivingPhoto).mockReturnValue(
+      new Promise((resolve) => {
+        finish = resolve;
+      }),
+    );
+    renderWithProviders(<Opened />);
+    await waitFor(() => expect(mountLivingPhoto).toHaveBeenCalledTimes(1));
+    const { frame, canvas } = mountOptions();
+    act(() => {
+      canvas.dispatchEvent(new Event('webglcontextlost'));
+    });
+    finish(living);
+    await waitFor(() => expect(destroy).toHaveBeenCalledTimes(1));
+    expect(frame).not.toHaveAttribute('data-living');
+    expect(screen.getByText(tl('stillOnly'))).toBeInTheDocument();
   });
 
   it('ends a living photo that finished mounting after the preview closed', async () => {

@@ -370,6 +370,49 @@ describe('LivingPhoto', () => {
     expect(frame).not.toHaveAttribute('data-living');
   });
 
+  it('shows the still image again, for good, when the canvas loses its WebGL context', async () => {
+    const living = mounted();
+    vi.mocked(mountLivingPhoto).mockResolvedValue(living);
+    const { container, frame } = renderPhoto();
+    interact();
+    await waitFor(() => expect(frame).toHaveAttribute('data-living', 'on'));
+    const canvas = container.querySelector('canvas');
+    expect(canvas).not.toBeNull();
+    // A phone drops the context of a page sent to the background: the canvas is now empty.
+    act(() => {
+      canvas?.dispatchEvent(new Event('webglcontextlost'));
+    });
+    expect(frame).not.toHaveAttribute('data-living');
+    expect(container.querySelector('canvas')).toBeNull();
+    expect(living.destroy).toHaveBeenCalledTimes(1);
+    expect(screen.getByRole('img', { name: ALT })).toBeInTheDocument();
+    // It stays the still image: no second living photo on the same page.
+    interact();
+    await flushObservers();
+    expect(mountLivingPhoto).toHaveBeenCalledTimes(1);
+    expect(container.querySelector('canvas')).toBeNull();
+  });
+
+  it('drops a living photo whose context was lost while it mounted', async () => {
+    const living = mounted();
+    let finish: (value: MountedLivingPhoto) => void = () => undefined;
+    vi.mocked(mountLivingPhoto).mockReturnValue(
+      new Promise((resolve) => {
+        finish = resolve;
+      }),
+    );
+    const { container, frame } = renderPhoto();
+    interact();
+    await waitFor(() => expect(mountLivingPhoto).toHaveBeenCalledTimes(1));
+    act(() => {
+      mountOptions().canvas.dispatchEvent(new Event('webglcontextlost'));
+    });
+    expect(container.querySelector('canvas')).toBeNull();
+    finish(living);
+    await waitFor(() => expect(living.destroy).toHaveBeenCalledTimes(1));
+    expect(frame).not.toHaveAttribute('data-living');
+  });
+
   it('ends the living photo when it leaves the page, and stops following the mode', async () => {
     const living = mounted();
     vi.mocked(mountLivingPhoto).mockResolvedValue(living);
