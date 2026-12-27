@@ -7,6 +7,7 @@ import {
 import { expect, test } from './support/csp-test';
 import { openStory } from './support/home-page';
 import { layoutShift, watchLayoutShift } from './support/layout-shift';
+import { motionEvents, watchMotionEvents } from './support/motion-events';
 
 /**
  * The home page's load (spec §5.7.4, plan 5c, ruling P-10): the story below the islands is not in
@@ -92,6 +93,16 @@ test("the story waits below Lighthouse's viewports", async ({ page, request }) =
   for (const href of new Set(requested)) {
     expect(await holdsStoryTokens(request, href), href).toBe(false);
   }
+});
+
+test('the animations of the load never reach React', async ({ page }) => {
+  await watchMotionEvents(page);
+  await page.goto('/en', { waitUntil: 'load' });
+  // The hero's card rises in and the island starts to float: their events do fire...
+  await expect.poll(async () => (await motionEvents(page)).atWindow).toBeGreaterThan(0);
+  await page.waitForTimeout(SETTLE_MS);
+  // ...and stop at the window, above the root React listens on.
+  expect((await motionEvents(page)).atDocument).toEqual([]);
 });
 
 test('the home document fits two round trips', async ({ page }) => {
