@@ -278,6 +278,12 @@
       },
       "hotelTag": "Hotel lobby",
       "keyPlace": "Da Nang"
+    },
+    "guides": {
+      "title": "Where to ride this week.",
+      "allGuides": "All travel guides",
+      "readGuide": "Read the guide",
+      "place": "Da Nang"
     }
   }
 }

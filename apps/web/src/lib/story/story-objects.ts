@@ -14,6 +14,44 @@ interface StoryObject {
 const paint = (fill: string) => `style="fill:var(--story-color-${fill})"`;
 const line = (stroke: string) => `style="fill:none;stroke:var(--story-color-${stroke})"`;
 
+/** The stamp's paper (78 × 94); its perforation: half holes of this radius, this far apart. */
+const STAMP = { width: 78, height: 94, hole: 3.2, pitch: 9.5 } as const;
+
+/**
+ * A stamp's outline, torn along its perforation: a rectangle whose edges, run clockwise, bite a
+ * half circle into the paper at each hole, the holes spread evenly along each edge.
+ */
+function perforatedEdge({ width, height, hole, pitch }: typeof STAMP): string {
+  const round = (value: number) => Number(value.toFixed(2));
+  const holes = (length: number) => {
+    const count = Math.round(length / pitch);
+    return Array.from({ length: count }, (_, index) => ((index + 0.5) * length) / count);
+  };
+  const bite = (x: number, y: number) => `A${hole} ${hole} 0 0 0 ${round(x)} ${round(y)}`;
+  const top = holes(width).map((x) => `L${round(x - hole)} 0${bite(x + hole, 0)}`);
+  const right = holes(height).map((y) => `L${width} ${round(y - hole)}${bite(width, y + hole)}`);
+  const bottom = holes(width)
+    .reverse()
+    .map((x) => `L${round(x + hole)} ${height}${bite(x - hole, height)}`);
+  const left = holes(height)
+    .reverse()
+    .map((y) => `L0 ${round(y + hole)}${bite(0, y - hole)}`);
+  return [
+    'M0 0',
+    ...top,
+    `L${width} 0`,
+    ...right,
+    `L${width} ${height}`,
+    ...bottom,
+    `L0 ${height}`,
+    ...left,
+    'Z',
+  ].join('');
+}
+
+/** Waves across the plain stamp's sea, from x 11 to 67, one under the other. */
+const STAMP_WAVES = [74, 79, 84].map((y) => `M11 ${y}q3.5-2.5 7 0${'t7 0'.repeat(7)}`).join('');
+
 /**
  * The home story's objects, our own drawings. Their colours are `var(--story-…)` in style
  * attributes: custom properties inherit into the shadow tree of <use>, so the story's tokens paint
@@ -87,6 +125,36 @@ const OBJECTS: Record<StoryObjectId, StoryObject> = {
   'tag-string': {
     viewBox: '0 0 40 30',
     shapes: `<path d="M4 2c6 12 14 20 26 26" stroke-width="1.6" ${line('tag-ink')}/>`,
+  },
+  // A postage stamp: white paper torn along its perforation and, in its window (5 units in from
+  // each edge), a one-colour print of the Marble Mountains under the sun, over the sea. A guide's
+  // cover, when it has one, is laid over the window by the frame.
+  'postage-stamp': {
+    viewBox: `0 0 ${STAMP.width} ${STAMP.height}`,
+    shapes: [
+      `<path d="${perforatedEdge(STAMP)}" ${paint('stamp-paper')}/>`,
+      `<rect x="5" y="5" width="68" height="84" ${paint('stamp-tint')}/>`,
+      `<rect x="8.5" y="8.5" width="61" height="77" stroke-width="1" ${line('stamp-print')}/>`,
+      `<circle cx="52" cy="27" r="8" ${paint('stamp-print')}/>`,
+      `<path d="M11 70c3-8 6-16 11-16s6 8 9 8 4-15 11-15 8 13 12 15 8-2 13-1v9z" ${paint('stamp-print')}/>`,
+      `<path d="${STAMP_WAVES}" stroke-width="1.4" stroke-linecap="round" ${line('stamp-print')}/>`,
+    ].join(''),
+  },
+  // A postmark: its two rings (the frame writes the city between them and the date inside), and
+  // the wavy cancel lines that run on over the stamp.
+  postmark: {
+    viewBox: '0 0 200 100',
+    shapes: [
+      `<circle cx="50" cy="50" r="42" stroke-width="2" ${line('postmark')}/>`,
+      `<circle cx="50" cy="50" r="30" stroke-width="2" ${line('postmark')}/>`,
+      `<path d="${[30, 50, 70].map((y) => `M98 ${y}q12-8 24 0t24 0t24 0t24 0`).join('')}" stroke-width="2" ${line('postmark')}/>`,
+    ].join(''),
+  },
+  // The arrow after a link's words. Its stroke is the link's colour: the frame sets it on the
+  // drawing (stroke: currentColor), and it inherits into the shadow tree of <use>.
+  arrow: {
+    viewBox: '0 0 24 24',
+    shapes: `<path d="M5 12h14M13 6l6 6-6 6" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="fill:none"/>`,
   },
 };
 

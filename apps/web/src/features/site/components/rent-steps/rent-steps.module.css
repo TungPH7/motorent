@@ -2,10 +2,9 @@
    390 px phone board). Phone first: the road runs down the left, each step's text stands by its
    post and its object follows the text. From 64rem the road crosses the page and every object
    stands where the wide board puts it: its board pixels are written unitless (--x, --y), times
-   the board's unit --u (one pixel at 1440, less on a narrower frame); its sizes are tokens in that
-   unit. The default
-   style is the final state; motion sits in the queries at the end. Tokens:
-   home-story/story-tokens.module.css. */
+   the board's unit --u (one pixel at 1440, less on a narrower frame); its sizes are tokens in
+   that unit. The default style is the final state; motion sits in the queries at the end.
+   Tokens: home-story/story-tokens.module.css. */
 .frame {
   --u: var(--story-size-steps-unit);
 
@@ -489,8 +488,9 @@
 }
 
 /* The wide board (from 64rem): the road crosses the page and each object stands where the board
-   puts it, in board pixels (--x, --y) times the board's unit; its sizes are tokens in that unit. Below 64rem the board's text would
-   not fit between its objects; the side road carries on there. */
+   puts it, in board pixels (--x, --y) times the board's unit; its sizes are tokens in that unit.
+   Below 64rem the board's text would not fit between its objects; the side road carries on
+   there. */
 @media (min-width: 64rem) {
   /* The stage holds the board's own margins; the end padding keeps objects at their smallest
      sizes (a 64rem frame) inside the frame, which clips its paint. */

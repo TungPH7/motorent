@@ -278,6 +278,12 @@
       },
       "hotelTag": "Hall de l’hôtel",
       "keyPlace": "Da Nang"
+    },
+    "guides": {
+      "title": "Où rouler cette semaine.",
+      "allGuides": "Tous les guides de voyage",
+      "readGuide": "Lire le guide",
+      "place": "Da Nang"
     }
   }
 }

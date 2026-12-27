@@ -27,11 +27,11 @@ const english = new Map(leaves(readMessages(defaultLocale)));
 /**
  * Text that may stay as in English: the chat apps' names (brands), "Email" and "Cookies" (loanwords), the
  * map's credit line, whose wording OpenStreetMap asks for, the island section's two patterns of
- * punctuation only ("{kind} · {landmark}", "01 / 03"), and the city on the story's key tag ("Da
- * Nang", which French writes as English does).
+ * punctuation only ("{kind} · {landmark}", "01 / 03"), and the city on the story's key tag and
+ * postmarks ("Da Nang", which French writes as English does).
  */
 const SAME_IN_EVERY_LANGUAGE =
-  /^chat\.apps\.|^footer\.email$|^consent\.title$|^bikes\.summary\.(sentence|bare)$|^bikes\.types\.SCOOTER$|^bikes\.specValues\.|^guides\.(hoursGroup|distanceKm)$|^map\.attribution$|^islands\.(kindAt|counter)$|^story\.steps\.keyPlace$/;
+  /^chat\.apps\.|^footer\.email$|^consent\.title$|^bikes\.summary\.(sentence|bare)$|^bikes\.types\.SCOOTER$|^bikes\.specValues\.|^guides\.(hoursGroup|distanceKm)$|^map\.attribution$|^islands\.(kindAt|counter)$|^story\.(steps\.keyPlace|guides\.place)$/;
 
 /** A value for every argument the messages use. */
 const SAMPLE_VALUES = {

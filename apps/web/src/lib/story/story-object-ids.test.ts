@@ -14,4 +14,10 @@ describe('storyObjectHref', () => {
       expect.arrayContaining(['km-post', 'key', 'tick', 'check', 'signature', 'tag-string']),
     );
   });
+
+  it("holds frame 5's objects: the postage stamp, the postmark, the links' arrow", () => {
+    expect(STORY_OBJECT_IDS).toEqual(
+      expect.arrayContaining(['postage-stamp', 'postmark', 'arrow']),
+    );
+  });
 });

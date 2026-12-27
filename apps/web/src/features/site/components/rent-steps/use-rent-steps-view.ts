@@ -2,7 +2,7 @@
 
 import { useId, type CSSProperties } from 'react';
 import { useFirstView } from '~/lib/browser/use-first-view';
-import { letterUnits } from '~/lib/format/ring-text';
+import { fittedSize, type TextFit } from '~/lib/format/text-fit';
 
 /** A step on the road: its number (in the page's digits) and the post's word, its title, text. */
 export interface RentStep {
@@ -42,15 +42,6 @@ export interface RentStepsProps {
 /** The custom property that gives the bike's box its photo's ratio (rent-steps.module.css). */
 const BIKE_RATIO_PROPERTY = '--steps-bike-ratio';
 
-/**
- * A line of SVG text that must stay inside its object: its size in the object's drawing box, and
- * how many Latin capitals fit at that size. A longer line is set smaller, never squeezed.
- */
-interface TextFit {
-  size: number;
-  units: number;
-}
-
 /** A line inside the stamp: where it sits (its baseline), its weight and letter spacing. */
 interface StampLine extends TextFit {
   y: number;
@@ -66,11 +57,6 @@ const STAMP_LINES: readonly [StampLine, StampLine, StampLine] = [
 ];
 /** The shop's name on the key's tag (260-unit box), beside the tag's hole. */
 const KEY_NAME: TextFit = { size: 11, units: 9 };
-
-/** The font size that keeps `text` within its fit. */
-function fittedSize(text: string, { size, units }: TextFit): number {
-  return size * Math.min(1, units / Math.max(1, letterUnits(text)));
-}
 
 /**
  * What frame 4's view needs besides its props: its ids (the title, the stamp's ring and ink), the

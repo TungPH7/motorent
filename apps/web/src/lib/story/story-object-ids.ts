@@ -12,6 +12,10 @@ export const STORY_OBJECT_IDS = [
   'check',
   'signature',
   'tag-string',
+  // Frame 5: the postage stamp, the postmark, and the arrow after its links.
+  'postage-stamp',
+  'postmark',
+  'arrow',
 ] as const;
 export type StoryObjectId = (typeof STORY_OBJECT_IDS)[number];
 

@@ -228,6 +228,177 @@
   --story-distance-bubble: 0.75rem;
   --story-opacity-road-dash: 0.85;
   --story-opacity-key-place: 0.85;
+
+  /* Frame 5, the newest guides as postcards (board StoryA, its frame 5 and phone board). */
+  --story-color-journal: #fbf5ea;
+  --story-color-journal-dot: rgba(120, 90, 40, 0.16);
+  /* The postcards' paper and ink: the same in both modes, the paper dimmed at night by
+     --story-filter-paper (story-tokens.test.ts measures the pairs as the eye sees them). */
+  --story-color-card: #fffaf1;
+  --story-color-card-shadow: rgba(60, 40, 10, 0.16);
+  --story-color-card-ink: #10293a;
+  --story-color-card-muted: #33495a;
+  --story-color-card-link: #d0142a;
+  --story-color-rule: rgba(16, 41, 58, 0.14);
+  /* The board's postmark is the card's ink at 55 % (3.5:1 on the card): a solid colour at 4.5,
+     also through the night filter, for its city and date. */
+  --story-color-postmark: #56666f;
+  --story-color-tape: rgba(225, 29, 46, 0.78);
+  --story-color-tape-gap: rgba(255, 255, 255, 0.35);
+  /* The postage stamp: white paper, and the plain stamp's one-colour print on its tint. */
+  --story-color-stamp-paper: #ffffff;
+  --story-color-stamp-shadow: rgba(0, 0, 0, 0.22);
+  --story-color-stamp-tint: #fbe6e2;
+  --story-color-stamp-print: #d0142a;
+
+  --story-shadow-card: 0 1.125rem 2.5rem var(--story-color-card-shadow);
+  --story-filter-stamp: drop-shadow(0 0.0625rem 0.09375rem var(--story-color-stamp-shadow));
+
+  /* The journal on a phone: its inset from the screen's edge, corners, padding and dots. */
+  --story-space-guides-edge: 0.5rem;
+  --story-space-guides-top: 1.25rem;
+  --story-space-guides-end: 2rem;
+  --story-size-journal-radius: 1.625rem;
+  --story-space-journal-top: 2.125rem;
+  --story-space-journal-inline: 1.125rem;
+  --story-space-journal-end: 3.5rem;
+  --story-size-journal-dot: 1.4px;
+  --story-size-journal-dot-edge: 1.6px;
+  --story-size-journal-grid: 1.25rem;
+  --story-size-journal-grid-wide: 1.375rem;
+  /* The phone's scroller: room above for the tape and below for the cards' shadow (its offset and
+     blur); one card per stop, never wider than four fifths of the frame, so the next one shows. */
+  --story-space-postcards-top: 2.625rem;
+  --story-space-postcards-scroller: 0.875rem 1rem 3.625rem;
+  --story-space-postcards-inline: 1rem;
+  --story-space-postcards-gap: 1rem;
+  --story-size-postcard: min(18.75rem, 80cqi);
+  /* A postcard on a phone: the front on top, the back under it, the marks by the title. */
+  --story-space-postcard: 0.625rem;
+  --story-size-postcard-front: 11.625rem;
+  --story-space-postcard-back: 1.25rem 0.5rem 0.75rem;
+  --story-space-postcard-words: 0.5rem;
+  --story-space-postcard-description: 1.25rem;
+  /* The room the title leaves at its end, on a phone, for the marks beside it. */
+  --story-space-postcard-title-end: 7rem;
+  --story-text-postcard-title: 1.25rem;
+  --story-text-postcard-body: 0.9375rem;
+  --story-size-postcard-line: 1.5rem;
+  --story-size-postcard-rule: 1px;
+  --story-size-postcard-divider: 1.5px;
+  --story-text-postcard-cue: 0.875rem;
+  --story-lines-postcard: 3;
+  --story-lines-postcard-small: 2;
+  /* The stamp and the postmark, in a box at the back's top end; the cover in the stamp's window
+     (5 units in from the edges of its 78 × 94 drawing). */
+  --story-size-marks: 7.125rem;
+  --story-space-marks-end: 0.875rem;
+  --story-space-marks-top: -0.5rem;
+  --story-size-postage-stamp: 3.25rem;
+  --story-ratio-postage-stamp: 78 / 94;
+  --story-place-stamp-window: 5.32% 6.41%;
+  --story-size-postmark: 6rem;
+  --story-space-postmark-top: 1rem;
+  --story-ratio-postmark: 2 / 1;
+  /* The strip of tape holding the first card to the journal. */
+  --story-size-tape: 5.625rem;
+  --story-size-tape-block: 1.875rem;
+  --story-place-tape-x: 2.25rem;
+  --story-place-tape-y: -0.875rem;
+  --story-angle-tape: -7deg;
+  --story-size-tape-stripe: 0.75rem;
+  --story-size-tape-period: 1rem;
+  --story-shape-tape: polygon(3% 0, 100% 6%, 97% 100%, 0 94%);
+  --story-opacity-tape: 0.9;
+  --story-text-guides-all: 0.9375rem;
+  --story-text-guides-all-wide: 1rem;
+  --story-size-arrow: 1.1em;
+  /* The cards' tilts on the wide board, and how a card lifts and straightens under the pointer. */
+  --story-angle-postcard-1: -1.6deg;
+  --story-angle-postcard-2: 2.2deg;
+  --story-angle-postcard-3: -1.2deg;
+  --story-angle-postcard-flat: 0deg;
+  --story-distance-postcard-lift: 0.375rem;
+  /* The front opens from its start edge as the cards come in; the photo drifts inside it. */
+  --story-shape-front-closed: inset(0 100% 0 0);
+  --story-shape-front-open: inset(0);
+  --story-scale-front-drift: 1.08;
+  --story-distance-front-drift: 3%;
+  /* Room the frame keeps before it renders (content-visibility): the phone's and the wide one. */
+  --story-size-guides-placeholder: 47rem;
+  --story-size-guides-placeholder-wide: 53.5rem;
+  /* The wide board: StoryA's, as frame 4's (its pixels times one unit, at most a pixel). */
+  --story-size-guides-unit: var(--story-size-steps-unit);
+  --story-size-journal-wide: calc(1408 * var(--story-size-guides-unit));
+  --story-space-guides-top-wide: calc(20 * var(--story-size-guides-unit));
+  --story-space-guides-end-wide: calc(30 * var(--story-size-guides-unit));
+  --story-size-journal-radius-wide: calc(36 * var(--story-size-guides-unit));
+  --story-space-journal-wide: calc(64 * var(--story-size-guides-unit))
+    calc(64 * var(--story-size-guides-unit)) calc(38 * var(--story-size-guides-unit))
+    calc(60 * var(--story-size-guides-unit));
+  --story-space-journal-head-wide: calc(46 * var(--story-size-guides-unit));
+  /* The title's measure, as frame 4's: two lines, as on the board. */
+  --story-size-guides-title-wide: calc(640 * var(--story-size-guides-unit));
+  /* The large card on the left over two rows, the small ones on the right. */
+  --story-size-card-large-wide: calc(760 * var(--story-size-guides-unit));
+  --story-size-card-small-wide: calc(480 * var(--story-size-guides-unit));
+  --story-space-postcards-column-wide: calc(44 * var(--story-size-guides-unit));
+  --story-space-postcards-row-wide: calc(24 * var(--story-size-guides-unit));
+  --story-space-postcard-drop-wide: calc(24 * var(--story-size-guides-unit));
+  --story-space-postcard-shift-wide: calc(-12 * var(--story-size-guides-unit));
+  /* Inside the large card: the front, the rule, the back with the marks above its words. */
+  --story-size-postcard-large-block-wide: calc(430 * var(--story-size-guides-unit));
+  --story-space-postcard-large-wide: calc(16 * var(--story-size-guides-unit));
+  --story-size-postcard-front-large-wide: calc(379 * var(--story-size-guides-unit));
+  --story-space-postcard-divider-wide: calc(8 * var(--story-size-guides-unit));
+  --story-space-postcard-back-large-wide: calc(116 * var(--story-size-guides-unit))
+    calc(10 * var(--story-size-guides-unit)) calc(16 * var(--story-size-guides-unit))
+    calc(20.5 * var(--story-size-guides-unit));
+  --story-space-postcard-words-large-wide: calc(12 * var(--story-size-guides-unit));
+  --story-size-marks-large-wide: calc(160 * var(--story-size-guides-unit));
+  --story-place-marks-large-wide: calc(20 * var(--story-size-guides-unit));
+  --story-size-postage-stamp-large-wide: calc(78 * var(--story-size-guides-unit));
+  --story-size-postmark-large-wide: calc(144 * var(--story-size-guides-unit));
+  --story-space-postmark-large-wide: calc(36 * var(--story-size-guides-unit));
+  /* Inside a small card. */
+  --story-size-postcard-small-block-wide: calc(236 * var(--story-size-guides-unit));
+  --story-space-postcard-small-wide: calc(12 * var(--story-size-guides-unit));
+  --story-size-postcard-front-small-wide: calc(180 * var(--story-size-guides-unit));
+  --story-space-postcard-back-small-wide: calc(76 * var(--story-size-guides-unit))
+    calc(10 * var(--story-size-guides-unit)) calc(12 * var(--story-size-guides-unit))
+    calc(16.5 * var(--story-size-guides-unit));
+  --story-space-postcard-words-small-wide: calc(8 * var(--story-size-guides-unit));
+  /* A text postcard's words, from the top, stop short of the marks at its end. */
+  --story-space-postcard-text-large-wide: calc(4 * var(--story-size-guides-unit))
+    calc(188 * var(--story-size-guides-unit)) calc(16 * var(--story-size-guides-unit))
+    calc(20.5 * var(--story-size-guides-unit));
+  --story-space-postcard-text-small-wide: calc(4 * var(--story-size-guides-unit))
+    calc(144 * var(--story-size-guides-unit)) calc(12 * var(--story-size-guides-unit))
+    calc(16.5 * var(--story-size-guides-unit));
+  --story-size-marks-small-wide: calc(120 * var(--story-size-guides-unit));
+  --story-place-marks-small-wide: calc(16 * var(--story-size-guides-unit));
+  --story-size-postage-stamp-small-wide: calc(58 * var(--story-size-guides-unit));
+  --story-size-postmark-small-wide: calc(112 * var(--story-size-guides-unit));
+  --story-space-postmark-small-wide: calc(24 * var(--story-size-guides-unit));
+  /* The type of the cards: the board's sizes, never below what a narrow wide frame can read. */
+  --story-text-postcard-title-large-wide: max(1.375rem, calc(30 * var(--story-size-guides-unit)));
+  --story-text-postcard-body-large-wide: max(0.9375rem, calc(16.5 * var(--story-size-guides-unit)));
+  --story-size-postcard-line-large-wide: max(1.5rem, calc(30 * var(--story-size-guides-unit)));
+  --story-text-postcard-cue-large-wide: max(0.875rem, calc(15.5 * var(--story-size-guides-unit)));
+  --story-text-postcard-title-small-wide: max(1rem, calc(20 * var(--story-size-guides-unit)));
+  --story-text-postcard-body-small-wide: max(0.8125rem, calc(14 * var(--story-size-guides-unit)));
+  --story-size-postcard-line-small-wide: max(1.375rem, calc(24 * var(--story-size-guides-unit)));
+  --story-text-postcard-cue-small-wide: max(0.8125rem, calc(13.5 * var(--story-size-guides-unit)));
+  /* The two strips of tape: over the large card's top start, over the first small card's end. */
+  --story-size-tape-large-wide: calc(120 * var(--story-size-guides-unit));
+  --story-size-tape-small-wide: calc(96 * var(--story-size-guides-unit));
+  --story-size-tape-block-wide: calc(30 * var(--story-size-guides-unit));
+  --story-place-tape-large-x-wide: calc(64 * var(--story-size-guides-unit));
+  --story-place-tape-large-y-wide: calc(-28 * var(--story-size-guides-unit));
+  --story-place-tape-small-x-wide: calc(380 * var(--story-size-guides-unit));
+  --story-place-tape-small-y-wide: calc(-12 * var(--story-size-guides-unit));
+  --story-angle-tape-large-wide: -8deg;
+  --story-angle-tape-small-wide: 10deg;
 }
 
 :global(:root[data-mode='dark']) .tokens {
@@ -284,4 +455,22 @@
   --story-color-key-shine: rgba(255, 255, 255, 0.6);
   --story-color-object-shadow: rgba(0, 0, 0, 0.45);
   --story-color-lift-shadow: rgba(0, 0, 0, 0.22);
+
+  /* Frame 5 at night (board StoryANight): a dark journal; the postcards keep their paper and ink,
+     which --story-filter-paper dims. */
+  --story-color-journal: #17181d;
+  --story-color-journal-dot: rgba(255, 255, 255, 0.07);
+  --story-color-card: #f2ece1;
+  --story-color-card-shadow: rgba(0, 0, 0, 0.5);
+  --story-color-card-ink: #10293a;
+  --story-color-card-muted: #33495a;
+  --story-color-card-link: #d0142a;
+  --story-color-rule: rgba(16, 41, 58, 0.16);
+  --story-color-postmark: #56666f;
+  --story-color-tape: rgba(255, 90, 105, 0.72);
+  --story-color-tape-gap: rgba(255, 255, 255, 0.35);
+  --story-color-stamp-paper: #ffffff;
+  --story-color-stamp-shadow: rgba(0, 0, 0, 0.22);
+  --story-color-stamp-tint: #fbe6e2;
+  --story-color-stamp-print: #d0142a;
 }

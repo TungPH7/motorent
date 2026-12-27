@@ -278,6 +278,12 @@
       },
       "hotelTag": "酒店大堂",
       "keyPlace": "岘港"
+    },
+    "guides": {
+      "title": "这周骑去哪儿。",
+      "allGuides": "全部旅行指南",
+      "readGuide": "阅读指南",
+      "place": "岘港"
     }
   }
 }

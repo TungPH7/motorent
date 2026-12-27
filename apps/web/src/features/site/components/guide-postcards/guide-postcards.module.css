@@ -1,0 +1,500 @@
+/* Frame 5, the newest guides as postcards (spec §5.4 row 5; board StoryA, its frame 5 and the
+   390 px phone board). A dotted journal holds the title, the postcards and the link to every
+   guide. Each postcard is paper: its cover on the front (none on a text postcard), its words on
+   the back, the stamp and the postmark at the back's top end. Phone first: the cards scroll
+   sideways, one per stop. From 64rem the first lies large on the left and the next two small on
+   the right, tilted, two held by tape, in sizes of the board's unit (story tokens). The default
+   style is the final state; motion sits in the queries at the end. Tokens:
+   home-story/story-tokens.module.css. */
+.frame {
+  container-type: inline-size;
+  content-visibility: auto;
+  contain-intrinsic-block-size: auto var(--story-size-guides-placeholder);
+  padding: var(--story-space-guides-top) var(--story-space-guides-edge)
+    var(--story-space-guides-end);
+  color: var(--story-color-ink);
+}
+
+.journal {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  padding-block: var(--story-space-journal-top) var(--story-space-journal-end);
+  border-radius: var(--story-size-journal-radius);
+  background-color: var(--story-color-journal);
+  background-image: radial-gradient(
+    var(--story-color-journal-dot) var(--story-size-journal-dot),
+    transparent var(--story-size-journal-dot-edge)
+  );
+  background-size: var(--story-size-journal-grid) var(--story-size-journal-grid);
+}
+
+.title {
+  margin: 0 var(--story-space-journal-inline);
+  font-size: var(--text-island-title);
+  font-weight: var(--weight-hero);
+  line-height: var(--leading-hero);
+  letter-spacing: var(--tracking-hero);
+  text-wrap: balance;
+  word-break: auto-phrase;
+}
+
+/* On a phone the cards scroll sideways, one card per stop, the next one showing at the end. */
+.cards {
+  display: grid;
+  grid-auto-columns: var(--story-size-postcard);
+  grid-auto-flow: column;
+  gap: var(--story-space-postcards-gap);
+  margin: var(--story-space-postcards-top) 0 0;
+  padding: var(--story-space-postcards-scroller);
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-padding-inline: var(--story-space-postcards-inline);
+  scroll-snap-type: x mandatory;
+  list-style: none;
+}
+
+/* A postcard: paper, its front on top of its back. The title's link covers it all (.link). */
+.card {
+  position: relative;
+  display: grid;
+  align-content: start;
+  padding: var(--story-space-postcard);
+  background: var(--story-color-card);
+  box-shadow: var(--story-shadow-card);
+  color: var(--story-color-card-ink);
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+}
+
+/* The paper stays light at night, a little dimmed (its ink is measured so, story-tokens.test). */
+:global(:root[data-mode='dark']) .card {
+  filter: var(--story-filter-paper);
+}
+
+.front {
+  position: relative;
+  display: block;
+  block-size: var(--story-size-postcard-front);
+  overflow: hidden;
+}
+
+.frontPhoto,
+.stampPhoto {
+  object-fit: cover;
+}
+
+.back {
+  display: grid;
+  align-content: start;
+  gap: var(--story-space-postcard-words);
+  padding: var(--story-space-postcard-back);
+}
+
+/* The stamp and the postmark, from the card's end: on a phone at the top of the back's words
+   (their static place), beside the title. The postmark's cancel lines run on over the stamp. */
+.marks {
+  position: absolute;
+  inset-inline-end: var(--story-space-marks-end);
+  inline-size: var(--story-size-marks);
+  margin-block-start: var(--story-space-marks-top);
+}
+
+.stamp {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-end: 0;
+  inline-size: var(--story-size-postage-stamp);
+  aspect-ratio: var(--story-ratio-postage-stamp);
+  filter: var(--story-filter-stamp);
+}
+
+.stampPaper {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+}
+
+.stampWindow {
+  position: absolute;
+  inset: var(--story-place-stamp-window);
+  overflow: hidden;
+}
+
+.postmark {
+  position: absolute;
+  inset-block-start: var(--story-space-postmark-top);
+  inset-inline-start: 0;
+  inline-size: var(--story-size-postmark);
+  aspect-ratio: var(--story-ratio-postmark);
+  overflow: visible;
+}
+
+.postmarkText {
+  fill: var(--story-color-postmark);
+}
+
+/* On a phone the title stops short of the marks beside it. */
+.cardTitle {
+  max-inline-size: calc(100% - var(--story-space-postcard-title-end));
+  margin: 0;
+  font-size: var(--story-text-postcard-title);
+  font-weight: var(--weight-hero);
+  line-height: var(--leading-heading);
+  letter-spacing: var(--tracking-heading);
+  overflow-wrap: break-word;
+  word-break: auto-phrase;
+}
+
+.link {
+  color: inherit;
+  text-decoration: none;
+}
+
+/* The whole card is the title's link; its focus ring goes round the card. */
+.link::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+
+.link:focus-visible {
+  outline: none;
+}
+
+.link:focus-visible::after {
+  outline: var(--focus-width) solid var(--color-brand-text);
+  outline-offset: var(--focus-offset);
+}
+
+/* Written on ruled lines, as on the back of a card. */
+.description {
+  --line: var(--story-size-postcard-line);
+
+  display: -webkit-box;
+  margin: var(--story-space-postcard-description) 0 0;
+  overflow: hidden;
+  background-image: repeating-linear-gradient(
+    to bottom,
+    transparent 0 calc(var(--line) - var(--story-size-postcard-rule)),
+    var(--story-color-rule) 0 var(--line)
+  );
+  color: var(--story-color-card-muted);
+  font-size: var(--story-text-postcard-body);
+  font-weight: var(--weight-medium);
+  line-height: var(--line);
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: var(--story-lines-postcard);
+}
+
+.cue {
+  display: inline-flex;
+  align-items: center;
+  justify-self: start;
+  gap: var(--space-8);
+  color: var(--story-color-card-link);
+  font-size: var(--story-text-postcard-cue);
+  font-weight: var(--weight-heavy);
+}
+
+.arrow {
+  flex: none;
+  inline-size: var(--story-size-arrow);
+  block-size: var(--story-size-arrow);
+  fill: none;
+  stroke: currentColor;
+}
+
+/* A strip of tape over the first card's top edge (on the wide board, the second's too). */
+.tape {
+  position: absolute;
+  inset-block-start: var(--story-place-tape-y);
+  inset-inline-start: var(--story-place-tape-x);
+  inline-size: var(--story-size-tape);
+  block-size: var(--story-size-tape-block);
+  background: repeating-linear-gradient(
+    to right,
+    var(--story-color-tape) 0 var(--story-size-tape-stripe),
+    var(--story-color-tape-gap) 0 var(--story-size-tape-period)
+  );
+  clip-path: var(--story-shape-tape);
+  opacity: var(--story-opacity-tape);
+  pointer-events: none;
+  rotate: var(--story-angle-tape);
+}
+
+.card:nth-child(2) .tape {
+  display: none;
+}
+
+.all {
+  display: inline-flex;
+  align-items: center;
+  justify-self: center;
+  gap: var(--space-8);
+  color: inherit;
+  font-size: var(--story-text-guides-all);
+  font-weight: var(--weight-bold);
+  text-decoration: none;
+}
+
+.all:hover {
+  text-decoration: underline;
+}
+
+/* The wide board (from 64rem): the title with the link at its end, then the large card on the
+   left over two rows and the small ones on the right, each tilted. */
+@media (min-width: 64rem) {
+  .frame {
+    contain-intrinsic-block-size: auto var(--story-size-guides-placeholder-wide);
+    padding: 0;
+  }
+
+  .journal {
+    grid-template-columns: minmax(0, 1fr) auto;
+    inline-size: var(--story-size-journal-wide);
+    margin: var(--story-space-guides-top-wide) auto var(--story-space-guides-end-wide);
+    padding: var(--story-space-journal-wide);
+    border-radius: var(--story-size-journal-radius-wide);
+    background-size: var(--story-size-journal-grid-wide) var(--story-size-journal-grid-wide);
+  }
+
+  .title {
+    grid-area: 1 / 1;
+    max-inline-size: var(--story-size-guides-title-wide);
+    margin: 0;
+  }
+
+  .all {
+    grid-area: 1 / 2;
+    align-self: end;
+    font-size: var(--story-text-guides-all-wide);
+  }
+
+  .cards {
+    grid-area: 2 / 1 / 3 / 3;
+    grid-template-columns: var(--story-size-card-large-wide) var(--story-size-card-small-wide);
+    grid-auto-flow: row;
+    gap: var(--story-space-postcards-row-wide) var(--story-space-postcards-column-wide);
+    align-items: start;
+    margin: var(--story-space-journal-head-wide) 0 0;
+    padding: 0;
+    overflow: visible;
+    scroll-snap-type: none;
+  }
+
+  /* The front at the start, a rule, the back with its words under the marks: both as tall as the
+     card. */
+  .card {
+    grid-template-columns: var(--story-size-postcard-front-small-wide) minmax(0, 1fr);
+    align-content: stretch;
+    column-gap: var(--story-space-postcard-small-wide);
+    min-block-size: var(--story-size-postcard-small-block-wide);
+    padding: var(--story-space-postcard-small-wide);
+    rotate: var(--tilt);
+    translate: var(--shift, 0) 0;
+  }
+
+  .card:nth-child(1) {
+    --tilt: var(--story-angle-postcard-1);
+
+    grid-row: span 2;
+    grid-template-columns: var(--story-size-postcard-front-large-wide) minmax(0, 1fr);
+    column-gap: var(--story-space-postcard-large-wide);
+    min-block-size: var(--story-size-postcard-large-block-wide);
+    margin-block-start: var(--story-space-postcard-drop-wide);
+    padding: var(--story-space-postcard-large-wide);
+  }
+
+  .card:nth-child(2) {
+    --tilt: var(--story-angle-postcard-2);
+  }
+
+  .card:nth-child(3) {
+    --tilt: var(--story-angle-postcard-3);
+    --shift: var(--story-space-postcard-shift-wide);
+  }
+
+  .card[data-cover='none'] {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .front {
+    block-size: auto;
+  }
+
+  .back {
+    gap: var(--story-space-postcard-words-small-wide);
+    margin-block: var(--story-space-postcard-divider-wide);
+    padding: var(--story-space-postcard-back-small-wide);
+    border-inline-start: var(--story-size-postcard-divider) solid var(--story-color-rule);
+  }
+
+  .card:first-child .back {
+    gap: var(--story-space-postcard-words-large-wide);
+    padding: var(--story-space-postcard-back-large-wide);
+  }
+
+  /* A text postcard: its words at the start, from the top, the marks at the end, no rule. */
+  .card[data-cover='none'] .back {
+    padding: var(--story-space-postcard-text-small-wide);
+    border-inline-start: none;
+  }
+
+  .card[data-cover='none']:first-child .back {
+    padding: var(--story-space-postcard-text-large-wide);
+  }
+
+  .marks {
+    inset-block-start: var(--story-place-marks-small-wide);
+    inset-inline-end: var(--story-place-marks-small-wide);
+    inline-size: var(--story-size-marks-small-wide);
+    margin: 0;
+  }
+
+  .card:first-child .marks {
+    inset-block-start: var(--story-place-marks-large-wide);
+    inset-inline-end: var(--story-place-marks-large-wide);
+    inline-size: var(--story-size-marks-large-wide);
+  }
+
+  .stamp {
+    inline-size: var(--story-size-postage-stamp-small-wide);
+  }
+
+  .card:first-child .stamp {
+    inline-size: var(--story-size-postage-stamp-large-wide);
+  }
+
+  .postmark {
+    inset-block-start: var(--story-space-postmark-small-wide);
+    inline-size: var(--story-size-postmark-small-wide);
+  }
+
+  .card:first-child .postmark {
+    inset-block-start: var(--story-space-postmark-large-wide);
+    inline-size: var(--story-size-postmark-large-wide);
+  }
+
+  /* Below the marks the title has the back's whole width. */
+  .cardTitle {
+    max-inline-size: none;
+    font-size: var(--story-text-postcard-title-small-wide);
+  }
+
+  .card:first-child .cardTitle {
+    font-size: var(--story-text-postcard-title-large-wide);
+  }
+
+  .description {
+    --line: var(--story-size-postcard-line-small-wide);
+
+    margin: 0;
+    font-size: var(--story-text-postcard-body-small-wide);
+    -webkit-line-clamp: var(--story-lines-postcard-small);
+  }
+
+  .card:first-child .description {
+    --line: var(--story-size-postcard-line-large-wide);
+
+    font-size: var(--story-text-postcard-body-large-wide);
+    -webkit-line-clamp: none;
+  }
+
+  .cue {
+    font-size: var(--story-text-postcard-cue-small-wide);
+  }
+
+  .card:first-child .cue {
+    font-size: var(--story-text-postcard-cue-large-wide);
+  }
+
+  .tape {
+    inset-block-start: var(--story-place-tape-large-y-wide);
+    inset-inline-start: var(--story-place-tape-large-x-wide);
+    inline-size: var(--story-size-tape-large-wide);
+    block-size: var(--story-size-tape-block-wide);
+    rotate: var(--story-angle-tape-large-wide);
+  }
+
+  .card:nth-child(2) .tape {
+    display: block;
+    inset-block-start: var(--story-place-tape-small-y-wide);
+    inset-inline-start: var(--story-place-tape-small-x-wide);
+    inline-size: var(--story-size-tape-small-wide);
+    rotate: var(--story-angle-tape-small-wide);
+  }
+}
+
+/* Under a pointer that can hover, a card lifts and lies straight. */
+@media (hover: hover) {
+  .card:hover {
+    rotate: var(--story-angle-postcard-flat);
+    translate: var(--shift, 0) calc(-1 * var(--story-distance-postcard-lift));
+  }
+}
+
+/* Motion: the card's lift takes a moment; as the cards come in, each front opens from its start
+   edge, one after another, all open once the list is wholly in view, and its photo drifts inside
+   it with the scroll. Only where the reader allows motion and, for the scroll, where the browser
+   has view timelines. */
+@media (prefers-reduced-motion: no-preference) {
+  @media (hover: hover) {
+    .card {
+      transition:
+        rotate var(--duration-fade) var(--ease-out),
+        translate var(--duration-fade) var(--ease-out);
+    }
+  }
+}
+
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    /* The list's own view timeline: on a phone the cards sit in a sideways scroller, whose block
+       axis never scrolls, so they follow the list's way through the page. */
+    .cards {
+      view-timeline: --guides-cards block;
+    }
+
+    .card:nth-child(2) {
+      --order: 1;
+    }
+
+    .card:nth-child(3) {
+      --order: 2;
+    }
+
+    .front {
+      animation: guides-open linear both;
+      animation-timeline: --guides-cards;
+      animation-range: entry calc(10% + var(--order, 0) * 15%) entry
+        calc(60% + var(--order, 0) * 20%);
+    }
+
+    .frontPhoto {
+      animation: guides-drift linear both;
+      animation-timeline: --guides-cards;
+      animation-range: cover 0% cover 100%;
+    }
+  }
+}
+
+@keyframes guides-open {
+  from {
+    clip-path: var(--story-shape-front-closed);
+  }
+
+  to {
+    clip-path: var(--story-shape-front-open);
+  }
+}
+
+@keyframes guides-drift {
+  from {
+    transform: translateY(calc(-1 * var(--story-distance-front-drift)))
+      scale(var(--story-scale-front-drift));
+  }
+
+  to {
+    transform: translateY(var(--story-distance-front-drift)) scale(var(--story-scale-front-drift));
+  }
+}

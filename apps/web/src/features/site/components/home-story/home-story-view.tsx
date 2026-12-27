@@ -1,5 +1,7 @@
 'use client';
 
+import { GuidePostcards } from '../guide-postcards/guide-postcards';
+import type { GuidePostcardsProps } from '../guide-postcards/use-guide-postcards-view';
 import { RentSteps } from '../rent-steps/rent-steps';
 import type { RentStepsProps } from '../rent-steps/use-rent-steps-view';
 import { ScrollRoad } from '../scroll-road/scroll-road';
@@ -11,6 +13,8 @@ export interface HomeStoryViewProps {
   spriteUrl: string;
   /** Frame 4, from one message to the open road. */
   steps: RentStepsProps;
+  /** Frame 5, the newest guides as postcards; null without a guide in the language. */
+  guides: GuidePostcardsProps | null;
 }
 
 /**
@@ -20,10 +24,11 @@ export interface HomeStoryViewProps {
  * load, near the viewport), never in the page's head. Every word and number comes worked out
  * from the server, as props.
  */
-export function HomeStoryView({ spriteUrl, steps }: HomeStoryViewProps) {
+export function HomeStoryView({ spriteUrl, steps, guides }: HomeStoryViewProps) {
   return (
     <div className={`${tokens.tokens} ${styles.story}`} data-story="">
       <RentSteps {...steps} spriteUrl={spriteUrl} />
+      {guides && <GuidePostcards {...guides} spriteUrl={spriteUrl} />}
       <ScrollRoad spriteUrl={spriteUrl} />
     </div>
   );

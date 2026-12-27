@@ -278,6 +278,12 @@
       },
       "hotelTag": "호텔 로비",
       "keyPlace": "다낭"
+    },
+    "guides": {
+      "title": "이번 주에 달려 볼 길.",
+      "allGuides": "여행 가이드 전체 보기",
+      "readGuide": "가이드 읽기",
+      "place": "다낭"
     }
   }
 }

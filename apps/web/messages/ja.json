@@ -278,6 +278,12 @@
       },
       "hotelTag": "ホテルのロビー",
       "keyPlace": "ダナン"
+    },
+    "guides": {
+      "title": "今週はどこを走ろう。",
+      "allGuides": "旅行ガイドをすべて見る",
+      "readGuide": "ガイドを読む",
+      "place": "ダナン"
     }
   }
 }

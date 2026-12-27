@@ -16,15 +16,16 @@ const STORY_FOLDERS = [
   'features/site/components/home-story',
   'features/site/components/scroll-road',
   'features/site/components/rent-steps',
+  'features/site/components/guide-postcards',
   'lib/story',
 ];
 
 /**
  * Text on background in the story, with the ratio it must reach in both modes (WCAG 1.4.3: 4.5
  * for body text, 3 for the large titles only). `page` is tokens.css's --color-bg, the page under
- * the frames. `paper`: the pair sits on frame 4's contract slip, which --story-filter-paper dims
- * at night; it is measured as the eye sees it, both colours through the filter. Tasks 4–9 add
- * their pairs.
+ * the frames. `paper`: the pair sits on paper (frame 4's contract slip, frame 5's postcards),
+ * which --story-filter-paper dims at night; it is measured as the eye sees it, both colours
+ * through the filter. Tasks 4–9 add their pairs.
  */
 const PAIRS: readonly { text: string; background: string; minimum: 4.5 | 3; paper?: true }[] = [
   // Frame 4: the title, lead and steps on the page.
@@ -45,6 +46,13 @@ const PAIRS: readonly { text: string; background: string; minimum: 4.5 | 3; pape
   { text: 'tag-ink', background: 'tag', minimum: 4.5 },
   { text: 'km-ink', background: 'km-face', minimum: 4.5 },
   { text: 'on-red', background: 'red', minimum: 4.5 },
+  // Frame 5: the title and the link to every guide, on the journal.
+  { text: 'ink', background: 'journal', minimum: 4.5 },
+  // The postcards: the title, the description, the cue and the postmark's words, as seen.
+  { text: 'card-ink', background: 'card', minimum: 4.5, paper: true },
+  { text: 'card-muted', background: 'card', minimum: 4.5, paper: true },
+  { text: 'card-link', background: 'card', minimum: 4.5, paper: true },
+  { text: 'postmark', background: 'card', minimum: 4.5, paper: true },
 ];
 
 /** The custom properties a block sets, by name (without the leading dashes). */
@@ -153,7 +161,7 @@ describe('story tokens', () => {
     expect(throughPaper('#f1ece2')).toBe('#e0dbd2');
     const failures = PAIRS.flatMap(({ text, background, minimum, paper }) =>
       (['light', 'dark'] as const).flatMap((mode) => {
-        // The filter applies at night only (rent-steps.module.css).
+        // The filter applies at night only (rent-steps and guide-postcards modules).
         const seen = (name: string) =>
           paper && mode === 'dark' ? throughPaper(colour(name, mode)) : colour(name, mode);
         const ratio = contrast(seen(text), seen(background));

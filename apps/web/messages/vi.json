@@ -278,6 +278,12 @@
       },
       "hotelTag": "Sảnh khách sạn",
       "keyPlace": "Đà Nẵng"
+    },
+    "guides": {
+      "title": "Tuần này chạy xe đi đâu.",
+      "allGuides": "Tất cả cẩm nang du lịch",
+      "readGuide": "Đọc cẩm nang",
+      "place": "Đà Nẵng"
     }
   }
 }

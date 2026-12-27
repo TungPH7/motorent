@@ -1,13 +1,23 @@
 import { screen, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { getGuideEntries } from '~/lib/api/articles-data';
+import type * as ArticlesData from '~/lib/api/articles-data';
 import { STORY_OBJECTS_URL } from '~/lib/story/story-objects';
-import { bikeModelFixture, siteFixture } from '~/testing/msw/public-api';
+import { articleEntryFixture, bikeModelFixture, siteFixture } from '~/testing/msw/public-api';
 import { MESSAGES, renderWithIntl } from '~/testing/render';
 import { HomeStory } from './home-story';
 import type * as StoryView from './home-story-view';
 import { useStoryGate } from './use-story-gate';
 
 vi.mock('./use-story-gate', () => ({ useStoryGate: vi.fn() }));
+vi.mock('~/i18n/navigation', async () =>
+  (await import('~/testing/navigation-mock')).navigationMock('/'),
+);
+/** Frame 5's read of the guide list; the rest of the module (guideEntriesOf) as it is. */
+vi.mock('~/lib/api/articles-data', async (importOriginal) => ({
+  ...(await importOriginal<typeof ArticlesData>()),
+  getGuideEntries: vi.fn(),
+}));
 /** Makes the view fail, as a chunk that cannot load after a deploy. */
 const view = vi.hoisted(() => ({ fails: false }));
 vi.mock('./home-story-view', async (importOriginal) => {
@@ -26,6 +36,7 @@ const gateRef = vi.fn();
 beforeEach(() => {
   view.fails = false;
   vi.mocked(useStoryGate).mockReturnValue({ ref: gateRef, open: false });
+  vi.mocked(getGuideEntries).mockResolvedValue([]);
 });
 
 describe('HomeStory', () => {
@@ -59,6 +70,34 @@ describe('HomeStory', () => {
       'href',
       expect.stringContaining(STORY_OBJECTS_URL),
     );
+  });
+
+  it('frame 5 follows frame 4 with the newest guides of the language', async () => {
+    vi.mocked(getGuideEntries).mockResolvedValue([
+      articleEntryFixture({ title: 'The Son Tra loop' }),
+      articleEntryFixture({ id: 'art2', locale: 'vi', title: 'Vòng Sơn Trà' }),
+    ]);
+    vi.mocked(useStoryGate).mockReturnValue({ ref: gateRef, open: true });
+    const { container } = renderWithIntl(await HomeStory(props()));
+    await waitFor(() => expect(container.querySelector('[data-story]')).toBeInTheDocument());
+    const frames = container.querySelectorAll('[data-story] > section');
+    expect(frames[0]).toBe(screen.getByRole('region', { name: MESSAGES.en.story.steps.title }));
+    const guides = screen.getByRole('region', { name: MESSAGES.en.story.guides.title });
+    expect(frames[1]).toBe(guides);
+    expect(guides).toHaveTextContent('The Son Tra loop');
+    expect(guides).not.toHaveTextContent('Vòng Sơn Trà');
+  });
+
+  it('renders the story without frame 5 when the guide list rejects', async () => {
+    vi.mocked(getGuideEntries).mockRejectedValue(new Error('Public articles unavailable'));
+    const warned = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+    vi.mocked(useStoryGate).mockReturnValue({ ref: gateRef, open: true });
+    const { container } = renderWithIntl(await HomeStory(props()));
+    expect(warned).toHaveBeenCalledWith('Home story: the guide list could not be read');
+    await waitFor(() => expect(container.querySelector('[data-story]')).toBeInTheDocument());
+    expect(screen.getByRole('region', { name: MESSAGES.en.story.steps.title })).toBeInTheDocument();
+    expect(container.querySelectorAll('[data-story] > section')).toHaveLength(1);
+    expect(container).not.toHaveTextContent(MESSAGES.en.story.guides.title);
   });
 
   it('a view that fails to load leaves the sentinel alone, not the error page', async () => {
