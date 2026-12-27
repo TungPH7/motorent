@@ -9,6 +9,7 @@ import { articleEntryFixture } from '~/testing/msw/public-api';
 import { MESSAGES, renderWithIntl } from '~/testing/render';
 import { GuidePostcards } from './guide-postcards';
 import { GUIDE_POSTCARD_LIMIT, useGuidePostcards } from './use-guide-postcards';
+import { COVER_BOXES, FRONT_DRIFT_SCALE } from './use-guide-postcards-view';
 
 vi.mock('~/i18n/navigation', async () =>
   (await import('~/testing/navigation-mock')).navigationMock('/'),
@@ -97,6 +98,19 @@ describe('GuidePostcards', () => {
     // The stamp is the sprite's, the cover laid in its window.
     expect(stamp?.querySelector('use')).toHaveAttribute('href', `${SPRITE}#postage-stamp`);
     expect(stamp?.closest('[aria-hidden="true"]')).not.toBeNull();
+  });
+
+  it('fetches each cover at the width it shows: a 3:2 photo cropped to its box', () => {
+    show([guide('large', 20), guide('small', 18)]);
+    const [large, small] = cards();
+    const sizes = (card: HTMLElement | undefined, image: string) =>
+      card?.querySelector(`[data-${image}] img`)?.getAttribute('sizes');
+    // A portrait box shows a landscape cover by its height: wider than the box. The fronts drift
+    // at 108 %, and a wide card may grow taller with its words.
+    expect(sizes(large, 'front')).toBe('(min-width: 64rem) 45rem, 19rem');
+    expect(sizes(large, 'stamp')).toBe('(min-width: 64rem) 8rem, 6rem');
+    expect(sizes(small, 'front')).toBe('(min-width: 64rem) 24rem, 19rem');
+    expect(sizes(small, 'stamp')).toBe('(min-width: 64rem) 6rem, 6rem');
   });
 
   it('a guide without a cover is a text postcard with no image', () => {
@@ -257,6 +271,50 @@ describe('the guide postcards styles', () => {
     expect(rulesOf(phone, '.card')).toMatch(/scroll-snap-stop:\s*always;/);
     // The wide board lays them out instead.
     expect(rulesOf(wide, '.cards')).toMatch(/overflow:\s*visible;/);
+  });
+
+  it('sizes the covers from the boxes the stylesheet gives them', () => {
+    /** A wide board's size, in its pixels (calc(n * the board's unit)). */
+    const board = (name: string) =>
+      Number(
+        new RegExp(`--${name}:\\s*calc\\(([\\d.]+) \\* var\\(--story-size-guides-unit\\)\\)`).exec(
+          tokens,
+        )?.[1],
+      );
+    /** A phone's size in CSS pixels, from the first rem in its value. */
+    const px = (name: string) => Number(/([\d.]+)rem/.exec(token(name))?.[1]) * 16;
+    for (const wide of ['large', 'small'] as const) {
+      expect(COVER_BOXES[wide].front).toEqual({
+        width: board(`story-size-postcard-front-${wide}-wide`),
+        height:
+          board(`story-size-postcard-${wide}-block-wide`) -
+          2 * board(`story-space-postcard-${wide}-wide`),
+      });
+    }
+    expect(COVER_BOXES.phone.front).toEqual({
+      width: px('story-size-postcard') - 2 * px('story-space-postcard'),
+      height: px('story-size-postcard-front'),
+    });
+    // The stamp's window: inset from its edges (top and bottom, then the sides) in its 78 / 94.
+    const [insetBlock = 0, insetInline = 0] = token('story-place-stamp-window')
+      .split(' ')
+      .map((inset) => parseFloat(inset) / 100);
+    const [ratioWidth = 0, ratioHeight = 0] = token('story-ratio-postage-stamp')
+      .split('/')
+      .map(Number);
+    const stamps = {
+      phone: px('story-size-postage-stamp'),
+      large: board('story-size-postage-stamp-large-wide'),
+      small: board('story-size-postage-stamp-small-wide'),
+    };
+    for (const [place, stamp] of Object.entries(stamps) as [keyof typeof stamps, number][]) {
+      expect(COVER_BOXES[place].stamp.width).toBeCloseTo(stamp * (1 - 2 * insetInline), 0);
+      expect(COVER_BOXES[place].stamp.height).toBeCloseTo(
+        ((stamp * ratioHeight) / ratioWidth) * (1 - 2 * insetBlock),
+        0,
+      );
+    }
+    expect(token('story-scale-front-drift')).toBe(String(FRONT_DRIFT_SCALE));
   });
 
   it('keeps its room before it renders, as every frame does', () => {

@@ -6,6 +6,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { localeSettings, locales, type Locale } from '~/config/i18n';
 import { LOGO_URL } from '~/lib/site/brand-assets';
 import { ALL_CHANNELS, channelsOn } from '~/testing/chat-fixtures';
+import { blockAt, blocks, readCss, without } from '~/testing/css-blocks';
 import { bikeModelFixture, siteFixture } from '~/testing/msw/public-api';
 import { MESSAGES, renderWithIntl } from '~/testing/render';
 import { RentSteps, ROAD_SIDE_PATH } from './rent-steps';
@@ -322,40 +323,16 @@ describe('RentSteps', () => {
 });
 
 describe('the rent steps styles', () => {
-  const css = readFileSync(join(import.meta.dirname, 'rent-steps.module.css'), 'utf8').replace(
-    /\/\*[\s\S]*?\*\//g,
-    '',
-  );
+  const css = readCss(join(import.meta.dirname, 'rent-steps.module.css'));
   const VIEW_GATE = '@supports (animation-timeline: view())';
   const MOTION = '@media (prefers-reduced-motion: no-preference)';
   const WIDE = /@media \(min-width: (\d+(?:\.\d+)?)rem\)/;
 
-  /** Where the block that opens at `start` closes (the index of its closing brace). */
-  function closeOf(text: string, start: number): number {
-    const open = text.indexOf('{', start);
-    let depth = 0;
-    for (let at = open; at < text.length; at += 1) {
-      if (text[at] === '{') depth += 1;
-      if (text[at] === '}') depth -= 1;
-      if (depth === 0) return at;
-    }
-    return text.length;
-  }
-  /** The text inside the braces of the block that opens at `start`. */
-  const blockAt = (text: string, start: number) =>
-    text.slice(text.indexOf('{', start) + 1, closeOf(text, start));
-  /** Every block opened by `header`, as written: its header, its braces and what they hold. */
-  function blocks(text: string, header: string): string[] {
-    const found: string[] = [];
-    for (let at = text.indexOf(header); at >= 0; at = text.indexOf(header, closeOf(text, at))) {
-      found.push(text.slice(at, closeOf(text, at) + 1));
-    }
-    return found;
-  }
-  /** `text` without the blocks opened by `header`. */
-  const without = (text: string, header: string) =>
-    blocks(text, header).reduce((rest, block) => rest.replace(block, ''), text);
-  /** The declarations of the rules whose selector list includes `selector`, in `text`. */
+  /**
+   * The declarations of the rules in `text` with a selector that starts with `selector`: `.post`
+   * matches `.post` and `.post > text`, not `.step .post` (css-blocks' rulesOf wants the whole
+   * selector).
+   */
   function rulesFor(text: string, selector: string): string {
     return [...text.matchAll(/([^{}]+)\{([^{}]*)\}/g)]
       .filter(([, selectors = '']) =>
