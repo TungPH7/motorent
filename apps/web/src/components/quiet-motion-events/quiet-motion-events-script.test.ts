@@ -45,8 +45,33 @@ describe('quietMotionEvents', () => {
   });
 
   it('ships as one self-contained script with no closing tag inside', () => {
-    expect(QUIET_MOTION_EVENTS_SCRIPT.startsWith('(')).toBe(true);
-    expect(QUIET_MOTION_EVENTS_SCRIPT).toContain('"animationstart"');
     expect(QUIET_MOTION_EVENTS_SCRIPT).not.toMatch(/<\/script/i);
+    // A page of its own: the script runs there as it does in the site's <head>, with nothing of
+    // this module in reach, and no listener of the tests above.
+    const frame = document.createElement('iframe');
+    document.body.append(frame);
+    cleanups.push(() => frame.remove());
+    const inside = frame.contentDocument;
+    if (inside === null) throw new Error('The frame has no document.');
+    const heard: string[] = [];
+    for (const type of [...MOTION_EVENTS, 'click']) {
+      inside.addEventListener(type, () => heard.push(type));
+    }
+    const fireAll = () => {
+      for (const type of [...MOTION_EVENTS, 'click']) {
+        const event = inside.createEvent('Event');
+        event.initEvent(type, true);
+        inside.body.dispatchEvent(event);
+      }
+    };
+    fireAll();
+    expect(heard).toEqual([...MOTION_EVENTS, 'click']);
+
+    heard.length = 0;
+    const script = inside.createElement('script');
+    script.textContent = QUIET_MOTION_EVENTS_SCRIPT;
+    inside.head.append(script);
+    fireAll();
+    expect(heard).toEqual(['click']);
   });
 });

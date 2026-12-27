@@ -34,12 +34,18 @@ const boundaryZones = [
   })),
 ];
 
-// The page stops these events before React hears them (src/components/quiet-motion-events).
-const NO_MOTION_HANDLERS = {
-  selector: 'JSXAttribute[name.name=/^on(Animation|Transition)/]',
+// The page stops these events at the window, before React or any element hears them
+// (src/components/quiet-motion-events): a handler would wait for ever. A handler in a props spread
+// is not caught here.
+const NO_MOTION_HANDLERS = [
+  'JSXAttribute[name.name=/^on(Animation|Transition)/]',
+  "CallExpression[callee.property.name='addEventListener'][arguments.0.value=/^(webkit)?(animation|transition)/i]",
+  'AssignmentExpression[left.property.name=/^on(webkit)?(animation|transition)/]',
+].map((selector) => ({
+  selector,
   message:
     'Never called: animation and transition events stop at the window (quiet-motion-events).',
-};
+}));
 
 const NO_INNER_HTML = {
   selector: "JSXAttribute[name.name='dangerouslySetInnerHTML']",
@@ -108,7 +114,7 @@ export default tseslint.config(
   // writing a value it built itself (the inline scripts, JSON-LD).
   {
     files: ['src/**/*.{ts,tsx}'],
-    rules: { 'no-restricted-syntax': ['error', NO_MOTION_HANDLERS, NO_INNER_HTML] },
+    rules: { 'no-restricted-syntax': ['error', ...NO_MOTION_HANDLERS, NO_INNER_HTML] },
   },
   {
     files: [
@@ -116,7 +122,7 @@ export default tseslint.config(
       'src/components/quiet-motion-events/quiet-motion-events.tsx',
       'src/components/seo/json-ld.tsx',
     ],
-    rules: { 'no-restricted-syntax': ['error', NO_MOTION_HANDLERS] },
+    rules: { 'no-restricted-syntax': ['error', ...NO_MOTION_HANDLERS] },
   },
 
   // The social image card is drawn by next/og, which takes plain <img> (data URLs); next/image
