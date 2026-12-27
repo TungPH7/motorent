@@ -1,4 +1,5 @@
-import { act, renderHook } from '@testing-library/react';
+import { act, render, renderHook } from '@testing-library/react';
+import { createElement } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { STORY_MOUNT_MARGIN, useStoryGate } from './use-story-gate';
 
@@ -40,13 +41,19 @@ class StubObserver {
 const preloadView = () => vi.fn(() => Promise.resolve({}));
 
 /** Renders the hook and hands it a sentinel, as the loader's <div ref> does. */
-function gate(preload = preloadView()) {
+function gate(preload: () => Promise<unknown> = preloadView()) {
   const view = renderHook(() => useStoryGate(preload));
   const sentinel = document.createElement('div');
   act(() => {
     view.result.current.ref(sentinel);
   });
   return { ...view, sentinel, preload };
+}
+
+/** A sentinel React owns, so unmounting runs the ref's cleanup and the hook's effects'. */
+function Sentinel({ preload }: { preload: () => Promise<unknown> }) {
+  const { ref } = useStoryGate(preload);
+  return createElement('div', { ref });
 }
 
 /** The document's load state the hook reads: complete unless a test says otherwise. */
@@ -127,5 +134,44 @@ describe('useStoryGate', () => {
       window.dispatchEvent(new Event('scroll'));
     });
     expect(preload).toHaveBeenCalledOnce();
+  });
+
+  it('unmounting before load or before it opens removes the listeners and the observer', () => {
+    readyState.mockReturnValue('loading');
+    const preload = preloadView();
+    render(createElement(Sentinel, { preload })).unmount();
+    act(() => {
+      window.dispatchEvent(new Event('load'));
+      window.dispatchEvent(new Event('scroll'));
+    });
+    expect(StubObserver.made).toEqual([]);
+    expect(preload).not.toHaveBeenCalled();
+
+    readyState.mockReturnValue('complete');
+    const view = render(createElement(Sentinel, { preload }));
+    const [observer] = StubObserver.made;
+    expect(observer?.disconnected).toBe(false);
+    view.unmount();
+    expect(observer?.disconnected).toBe(true);
+  });
+
+  it('a preload that rejects does not surface an unhandled rejection', async () => {
+    const unhandled = vi.fn();
+    process.on('unhandledRejection', unhandled);
+    // A plain function: a vi.fn mock would handle the promise it returns, to record its result.
+    let calls = 0;
+    const preload = () => {
+      calls += 1;
+      return Promise.reject(new Error('chunk gone'));
+    };
+    gate(preload);
+    act(() => {
+      window.dispatchEvent(new Event('scroll'));
+    });
+    // Node reports an unhandled rejection once the microtasks have run, before the next timer.
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    process.off('unhandledRejection', unhandled);
+    expect(calls).toBe(1);
+    expect(unhandled).not.toHaveBeenCalled();
   });
 });

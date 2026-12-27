@@ -120,5 +120,7 @@ test('the story opens with its styles near the viewport', async ({ page }) => {
   // Until frames 4–9 come, the story holds only the road, fixed to the bottom edge.
   const road = story.locator(':scope > [aria-hidden="true"]');
   await expect(road).toHaveCSS('position', 'fixed');
+  // Chromium with motion allowed ties the road to the scroll, so it is on show.
+  await expect(road).not.toHaveCSS('display', 'none');
   expect(await layoutShift(page)).toBe(0);
 });

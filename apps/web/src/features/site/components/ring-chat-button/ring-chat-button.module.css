@@ -30,6 +30,11 @@
   animation: ring-turn var(--duration-ring) linear infinite;
 }
 
+/* A guest who points at the ring or tabs to it gets still letters (WCAG 2.2.2). */
+.ring:is(:hover, :focus-visible) .letters {
+  animation-play-state: paused;
+}
+
 .arrow {
   inline-size: var(--size-hero-ring-arrow);
   block-size: var(--size-hero-ring-arrow);

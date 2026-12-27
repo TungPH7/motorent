@@ -25,7 +25,8 @@ export interface HomeHeroProps {
 
 /**
  * The home page's hero (spec §5.8, round 5): the owner's rider photo on a rounded stage, the title
- * (the LCP, in the server's HTML, never hidden or moved) and the lead over it; the price card in a
+ * and the lead over it (the title is in the server's HTML, never hidden or moved; the LCP
+ * candidate is the rider photo when there is one, the title otherwise); the price card in a
  * notch at the bottom start, the ring chat button in one at the bottom end. Without a rider photo
  * the stage shows the hero model's photo beside the text, as before; it is never a living photo
  * (the island section has the page's one canvas, §5.7.1).

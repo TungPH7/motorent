@@ -31,8 +31,8 @@ export default async function Page({ params }: { params: Promise<{ locale: strin
         models={models}
         locale={locale}
         now={new Date()}
-        // Frames 4–9 stream in after the hero and the islands, their stylesheet off the first
-        // paint (spec §5.7.4): nothing shows in their place until then.
+        // Frames 4–9 mount on the client, after load and near the viewport, their stylesheet off
+        // the first paint (spec §5.7.4): nothing shows in their place until then.
         story={
           <Suspense fallback={null}>
             <HomeStory site={site} models={models} locale={locale} />

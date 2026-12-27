@@ -72,8 +72,8 @@ export const DOCUMENT_MARGIN_BYTES = 2_048;
 
 /**
  * The home story's tokens (features/site/components/home-story/story-tokens.module.css): they
- * belong to the story's lazy stylesheet, which arrives with the streamed story. Found in a
- * render-blocking stylesheet, they mean the story's styles weigh on the first paint.
+ * belong to the story's lazy stylesheet, which arrives when the story mounts on the client, after
+ * load and near the viewport. Found in a render-blocking stylesheet, they mean the story's styles weigh on the first paint.
  */
 export const STORY_TOKEN_PREFIX = '--story-';
 

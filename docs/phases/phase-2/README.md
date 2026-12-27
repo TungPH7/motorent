@@ -75,7 +75,8 @@ Việc còn lại sau kế hoạch 5b, làm ở kế hoạch 5c hoặc đưa và
 | Gỡ ảnh hero thì xóa luôn file trong bucket công khai và xóa bộ nhớ đệm ảnh (hôm nay **Gỡ ảnh** chỉ bỏ ảnh khỏi trang web, xem [F2.11](F2.11-hero-va-dao.md))            | Chưa làm   |
 | A2 báo ảnh bị từ chối hay kẹt khi tải, ở trang Trang chủ và mục đảo của dòng xe; A2 thu nhỏ ảnh đảo PNG nặng hơn 5 MB                                                   | Chưa làm   |
 | Mỗi đảo có link tới trang của dòng xe đó                                                                                                                                | Chưa làm   |
-| Chữ quanh nút chat tròn ngừng xoay khi rê chuột hay focus (WCAG 2.2.2)                                                                                                  | Chưa làm   |
+| Chữ quanh nút chat tròn ngừng xoay khi rê chuột hay focus (WCAG 2.2.2)                                                                                                  | Xong       |
+| Lần đầu vào trang, dấu của app chat hiện sau vòng tròn một chút (tải sprite): đo và quyết                                                                               | Chưa làm   |
 | Thanh điều hướng ở header xê dịch 6 px khi font của tiệm tải xong; bộ đếm CLS của e2e đang bỏ qua xê dịch chỉ nằm trong header (`apps/web/e2e/support/layout-shift.ts`) | Chưa làm   |
 | Chụp lại hai ảnh trang chủ trong `docs/nghiem-thu/11-trang-web-a1.md` khi đã có ảnh thật của chủ tiệm                                                                   | Chưa làm   |
 

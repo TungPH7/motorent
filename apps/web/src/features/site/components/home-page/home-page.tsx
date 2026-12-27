@@ -18,7 +18,7 @@ export interface HomePageProps {
   models: readonly PublicBikeModel[];
   locale: Locale;
   now: Date;
-  /** The story below the islands (frames 4–9), streamed in a boundary of its own (the page's). */
+  /** The story below the islands (frames 4–9): it mounts on the client, near the viewport. */
   story?: ReactNode;
 }
 

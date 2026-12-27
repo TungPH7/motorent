@@ -3,7 +3,7 @@
 // when it is text). It also guards the home story (plan 5c): fails when a render-blocking
 // stylesheet of any page holds a story token (--story-), and when none of the home page's lazy
 // stylesheets (next/dynamic, react-loadable-manifest.json) holds one: the story's styles must come
-// with the streamed story, off the first paint. The rules are src/lib/perf/stylesheet-round-trips.ts;
+// when the story mounts on the client, after load and near the viewport, off the first paint. The rules are src/lib/perf/stylesheet-round-trips.ts;
 // this reads the build. It also fails when it cannot read the build (no manifest global, no page,
 // no home page or its stylesheets), so a Next upgrade that changes the manifests never lets it pass
 // on nothing.
