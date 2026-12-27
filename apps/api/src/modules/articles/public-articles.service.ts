@@ -10,6 +10,7 @@ import { ERROR_CODES } from '@motorent/contracts/errors';
 import { entityIdSchema } from '@motorent/contracts/ids';
 import type { SiteLocale } from '@motorent/contracts/locales';
 import type { PublicArticle, PublicArticleEntry } from '@motorent/contracts/public-articles';
+import type { PublicImage } from '@motorent/contracts/public-site';
 import { shopValueId, type ShopValue } from '@motorent/contracts/shop-values';
 import { Clock } from '../../common/clock/clock';
 import { notFound } from '../../common/errors/http-errors';
@@ -17,6 +18,7 @@ import { LISTED_MODEL } from '../../common/listed-model';
 import { PrismaService } from '../../database/prisma.service';
 import type { Prisma } from '../../generated/prisma/client';
 import { StorageService } from '../storage/storage.service';
+import { firstVisiblePhotoId } from './articles.rules';
 import { parseStoredBody } from './stored-body';
 import { verifyPreviewToken } from './preview-token';
 import { ShopValuesService } from './shop-values.service';
@@ -35,6 +37,15 @@ const ON_THE_WEB = {
   publishedVersionId: { not: null },
   OR: [{ kind: { not: 'MODEL' } }, { article: { bikeModel: LISTED_MODEL } }],
 } satisfies Prisma.ArticleTranslationWhereInput;
+
+/**
+ * Which of an article's photos may be on the web, for its body and its cover alike; the query
+ * adds the article that must own them.
+ */
+const PHOTO_ON_THE_WEB = {
+  ownerType: 'ARTICLE',
+  hidden: false,
+} satisfies Prisma.PhotoWhereInput;
 
 /** A tab with the version that is on the web for it. */
 const LIVE_TAB_INCLUDE = {
@@ -84,7 +95,10 @@ export class PublicArticlesService {
     private readonly clock: Clock,
   ) {}
 
-  /** One entry per tab on the web, from the version on the web, read in a single query. */
+  /**
+   * One entry per tab on the web, from the version on the web. The number of queries does not grow
+   * with the number of entries.
+   */
   async list(kind: ArticleKind | undefined): Promise<{ data: PublicArticleEntry[] }> {
     const rows = await this.prisma.articleTranslation.findMany({
       where: { ...ON_THE_WEB, ...(kind === undefined ? {} : { kind }) },
@@ -93,8 +107,13 @@ export class PublicArticlesService {
     });
     const live = rows.filter(isListed);
     const taken = slugSet(live);
-    const past = await this.pastSlugs(live);
-    return { data: live.map((tab) => this.entry(tab, live, taken, past)) };
+    const [past, covers] = await Promise.all([this.pastSlugs(live), this.guideCovers(live)]);
+    return {
+      data: live.map((tab) => ({
+        ...this.entry(tab, live, taken, past),
+        cover: covers.get(tab.publishedVersion.id) ?? null,
+      })),
+    };
   }
 
   /** The tab as it is on the web; a tab not on the web, or an address that cannot be one, is 404. */
@@ -145,6 +164,7 @@ export class PublicArticlesService {
       publishedAt: draft.updatedAt.toISOString(),
       formerSlugs: [],
       alternates: alternatesOf(tabs),
+      cover: null,
     };
     return this.full(entry, draft.body, draft.articleId, true);
   }
@@ -178,6 +198,56 @@ export class PublicArticlesService {
     return past;
   }
 
+  /**
+   * The cover of each listed guide that has one, by version id: one read of the guides' bodies,
+   * then one of their photos. A body that no longer parses gives no cover, not a failed list.
+   */
+  private async guideCovers(tabs: readonly ListedRow[]): Promise<Map<string, PublicImage>> {
+    const covers = new Map<string, PublicImage>();
+    const guides = tabs.filter((tab) => tab.kind === 'GUIDE');
+    if (guides.length === 0) return covers;
+    const versions = await this.prisma.articleVersion.findMany({
+      where: { id: { in: guides.map((tab) => tab.publishedVersion.id) } },
+      select: { id: true, articleId: true, body: true },
+    });
+    const bodies = versions.map(({ id, articleId, body }) => {
+      const parsed = parseStoredBody(body);
+      if (!parsed) {
+        this.logger.warn(`Stored body of article ${articleId} does not match the body schema.`);
+      }
+      return { id, articleId, photoIds: parsed ? bodyPhotoIds(parsed) : [] };
+    });
+    const photoIds = bodies.flatMap((body) => body.photoIds);
+    if (photoIds.length === 0) return covers;
+    const photos = await this.prisma.photo.findMany({
+      where: {
+        ...PHOTO_ON_THE_WEB,
+        id: { in: photoIds },
+        ownerId: { in: bodies.map((body) => body.articleId) },
+      },
+    });
+    const byId = new Map(photos.map((photo) => [photo.id, photo]));
+    for (const body of bodies) {
+      const own = photos.filter((photo) => photo.ownerId === body.articleId);
+      const coverId = firstVisiblePhotoId(body.photoIds, new Set(own.map((photo) => photo.id)));
+      const cover = coverId === null ? undefined : byId.get(coverId);
+      if (cover) covers.set(body.id, this.image(cover));
+    }
+    return covers;
+  }
+
+  private image(photo: {
+    storageKey: string;
+    width: number | null;
+    height: number | null;
+  }): PublicImage {
+    return {
+      url: this.storage.publicUrl(photo.storageKey),
+      width: photo.width,
+      height: photo.height,
+    };
+  }
+
   /** The slugs on the web in this tab's kind and language, other tabs' included. */
   private async slugsOnWebLike(tab: LiveRow): Promise<Map<string, Set<string>>> {
     const rows = await this.prisma.articleTranslation.findMany({
@@ -209,10 +279,11 @@ export class PublicArticlesService {
       publishedAt: version.publishedAt.toISOString(),
       formerSlugs: [...new Set(former)].sort(),
       alternates: alternatesOf(siblings.filter((other) => other.articleId === tab.articleId)),
+      cover: null,
     };
   }
 
-  /** Adds the body, its photos and its numbers (read now) to an entry. */
+  /** Adds the body, its photos, its cover and its numbers (read now) to an entry. */
   private async full(
     entry: PublicArticleEntry,
     rawBody: unknown,
@@ -235,28 +306,18 @@ export class PublicArticlesService {
       photoIds.length === 0
         ? []
         : this.prisma.photo.findMany({
-            where: {
-              id: { in: photoIds },
-              ownerType: 'ARTICLE',
-              ownerId: articleId,
-              hidden: false,
-            },
+            where: { ...PHOTO_ON_THE_WEB, id: { in: photoIds }, ownerId: articleId },
           }),
       refs.length === 0 ? new Map<string, ShopValue>() : this.shopValues.resolve(refs),
     ]);
+    const photos = Object.fromEntries(photoRows.map((photo) => [photo.id, this.image(photo)]));
+    const coverId =
+      entry.kind === 'GUIDE' ? firstVisiblePhotoId(photoIds, new Set(Object.keys(photos))) : null;
     return {
       ...entry,
+      cover: coverId === null ? null : (photos[coverId] ?? null),
       body,
-      photos: Object.fromEntries(
-        photoRows.map((photo) => [
-          photo.id,
-          {
-            url: this.storage.publicUrl(photo.storageKey),
-            width: photo.width,
-            height: photo.height,
-          },
-        ]),
-      ),
+      photos,
       shopValues: Object.fromEntries(
         refs.map((ref) => [shopValueId(ref), values.get(shopValueId(ref)) ?? null]),
       ),

@@ -1,4 +1,10 @@
-import { firstTitled, isStale, seenAfterSave, translationStatus } from './articles.rules';
+import {
+  firstTitled,
+  firstVisiblePhotoId,
+  isStale,
+  seenAfterSave,
+  translationStatus,
+} from './articles.rules';
 
 describe('translationStatus', () => {
   it('is DRAFT while nothing is live', () => {
@@ -78,5 +84,16 @@ describe('firstTitled', () => {
         { locale: 'vi', title: '' },
       ])?.locale,
     ).toBe('vi');
+  });
+});
+
+describe('firstVisiblePhotoId', () => {
+  it('picks the first id in reading order that is visible', () => {
+    expect(firstVisiblePhotoId(['a', 'b', 'c'], new Set(['c', 'b']))).toBe('b');
+  });
+
+  it('is null when none is visible', () => {
+    expect(firstVisiblePhotoId(['a', 'b'], new Set(['z']))).toBeNull();
+    expect(firstVisiblePhotoId([], new Set(['a']))).toBeNull();
   });
 });

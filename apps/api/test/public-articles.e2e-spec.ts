@@ -119,6 +119,36 @@ describe('Public articles (e2e)', () => {
       },
     });
 
+  const image = (photoId: string) => ({
+    type: 'image',
+    attrs: { photoId, alt: 'A bike', caption: '' },
+  });
+
+  const imagesDoc = (...photoIds: string[]) => ({ type: 'doc', content: photoIds.map(image) });
+
+  const coverOf = (photo: { storageKey: string }) => ({
+    url: `${S3_BASE}/${TEST_PUBLIC_BUCKET}/${photo.storageKey}`,
+    width: 800,
+    height: 600,
+  });
+
+  const listedCover = async (article: Article): Promise<unknown> =>
+    mine(await list(), article)[0]?.cover;
+
+  const previewOf = async (article: Article, locale: string) => {
+    const issued = (
+      await owner
+        .post(`/api/v1/articles/${article.id}/translations/${locale}/preview`)
+        .set(csrf)
+        .expect(200)
+    ).body as { url: string };
+    const token = new URL(issued.url).searchParams.get('token') ?? '';
+    const res = await site()
+      .get(`/api/v1/public/article-previews/${encodeURIComponent(token)}`)
+      .expect(200);
+    return publicArticleSchema.parse(res.body);
+  };
+
   beforeAll(async () => {
     Object.assign(process.env, s3Env(S3_BASE));
     app = await createTestApp();
@@ -406,10 +436,6 @@ describe('Public articles (e2e)', () => {
     const shown = await photoOf(article.id);
     const hidden = await photoOf(article.id, true);
     const stranger = await photoOf((await create('en')).id);
-    const image = (photoId: string) => ({
-      type: 'image',
-      attrs: { photoId, alt: 'A bike', caption: '' },
-    });
     const withPhoto = await save(article, 'en', {
       body: { type: 'doc', content: [image(shown.id)] },
     });
@@ -430,6 +456,123 @@ describe('Public articles (e2e)', () => {
     expect(photos[hidden.id]).toBeUndefined();
     expect(photos[stranger.id]).toBeUndefined();
     await unpublish(published, 'en');
+  });
+
+  it("a guide's cover is the first image of its body, with its size", async () => {
+    const article = await create('en');
+    // Created in the opposite order to the body's: reading order decides, not the database's.
+    const second = await photoOf(article.id);
+    const first = await photoOf(article.id);
+    const saved = await save(article, 'en', { body: imagesDoc(first.id, second.id) });
+    await publish(saved, 'en');
+    expect(await listedCover(article)).toEqual(coverOf(first));
+  });
+
+  it('a hidden first image gives way to the next one', async () => {
+    const article = await create('en');
+    const first = await photoOf(article.id);
+    const next = await photoOf(article.id);
+    const saved = await save(article, 'en', { body: imagesDoc(first.id, next.id) });
+    await publish(saved, 'en');
+    await prisma.photo.update({ where: { id: first.id }, data: { hidden: true } });
+    expect(await listedCover(article)).toEqual(coverOf(next));
+    const full = await site().get(`/api/v1/public/articles/${article.id}/en`).expect(200);
+    expect(publicArticleSchema.parse(full.body).cover).toEqual(coverOf(next));
+    await prisma.photo.update({ where: { id: next.id }, data: { hidden: true } });
+    expect(await listedCover(article)).toBeNull();
+  });
+
+  it("never takes another article's photo as a cover", async () => {
+    const article = await create('en');
+    const own = await photoOf(article.id);
+    const stranger = await photoOf((await create('en')).id);
+    const saved = await save(article, 'en', { body: imagesDoc(own.id) });
+    await publish(saved, 'en');
+    // The api refuses such a body on save, so it is written straight into the live version.
+    const tab = await prisma.articleTranslation.findFirstOrThrow({
+      where: { articleId: article.id, locale: 'en' },
+    });
+    await prisma.articleVersion.update({
+      where: { id: tab.publishedVersionId ?? '' },
+      data: { body: imagesDoc(stranger.id, own.id) },
+    });
+    expect(await listedCover(article)).toEqual(coverOf(own));
+    const full = await site().get(`/api/v1/public/articles/${article.id}/en`).expect(200);
+    expect(publicArticleSchema.parse(full.body).cover).toEqual(coverOf(own));
+  });
+
+  it('a guide without an image, a page and a model description have cover null', async () => {
+    const guide = await create('en');
+    await publish(guide, 'en');
+
+    const page = await createFor({ kind: 'PAGE', page: 'PRIVACY' }, { title: 'Privacy' });
+    const pagePhoto = await photoOf(page.id);
+    await publish(await save(page, 'en', { slug: '', body: imagesDoc(pagePhoto.id) }), 'en');
+
+    const fleet = await seedFleet(prisma, [`43B1-${randomUUID().slice(0, 3)}.02`.toUpperCase()]);
+    const described = await createFor({ kind: 'MODEL', modelId: fleet.bikeModelId });
+    const modelPhoto = await photoOf(described.id);
+    await publish(await save(described, 'en', { slug: '', body: imagesDoc(modelPhoto.id) }), 'en');
+
+    for (const article of [guide, page, described]) {
+      expect(await listedCover(article)).toBeNull();
+      const full = await site().get(`/api/v1/public/articles/${article.id}/en`).expect(200);
+      expect(publicArticleSchema.parse(full.body).cover).toBeNull();
+    }
+  });
+
+  it('get and preview carry the same cover as the list', async () => {
+    const article = await create('en');
+    const live = await photoOf(article.id);
+    const published = await publish(await save(article, 'en', { body: imagesDoc(live.id) }), 'en');
+    const full = await site().get(`/api/v1/public/articles/${article.id}/en`).expect(200);
+    expect(publicArticleSchema.parse(full.body).cover).toEqual(coverOf(live));
+    expect((await previewOf(article, 'en')).cover).toEqual(coverOf(live));
+    expect(await listedCover(article)).toEqual(coverOf(live));
+
+    // The preview shows the draft's cover, the list keeps the live one.
+    const draft = await photoOf(article.id);
+    await save(published, 'en', { body: imagesDoc(draft.id) });
+    expect((await previewOf(article, 'en')).cover).toEqual(coverOf(draft));
+    expect(await listedCover(article)).toEqual(coverOf(live));
+  });
+
+  it('lists a guide whose stored body is invalid, without a cover', async () => {
+    const article = await create('en');
+    await publish(article, 'en');
+    const tab = await prisma.articleTranslation.findFirstOrThrow({
+      where: { articleId: article.id, locale: 'en' },
+    });
+    await prisma.articleVersion.update({
+      where: { id: tab.publishedVersionId ?? '' },
+      data: { body: { type: 'doc', content: [{ type: 'codeBlock' }] } },
+    });
+    expect(mine(await list(), article)[0]).toMatchObject({ cover: null });
+    await unpublish(article, 'en');
+  });
+
+  it('reads all covers in one photo query, and none when no guide is listed', async () => {
+    for (let i = 0; i < 2; i += 1) {
+      const article = await create('en');
+      const photo = await photoOf(article.id);
+      await publish(await save(article, 'en', { body: imagesDoc(photo.id) }), 'en');
+    }
+    const photos = jest.spyOn(prisma.photo, 'findMany');
+    const versions = jest.spyOn(prisma.articleVersion, 'findMany');
+    try {
+      await site().get('/api/v1/public/articles').expect(200);
+      expect(photos).toHaveBeenCalledTimes(1);
+      // One read for the former slugs, one for the guides' bodies.
+      expect(versions).toHaveBeenCalledTimes(2);
+      photos.mockClear();
+      versions.mockClear();
+      await site().get('/api/v1/public/articles?kind=PAGE').expect(200);
+      expect(photos).not.toHaveBeenCalled();
+      expect(versions).toHaveBeenCalledTimes(1);
+    } finally {
+      photos.mockRestore();
+      versions.mockRestore();
+    }
   });
 
   it('previews the draft with a signed token only', async () => {
