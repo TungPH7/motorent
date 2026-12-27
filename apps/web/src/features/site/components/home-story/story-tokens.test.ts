@@ -1,0 +1,127 @@
+// @vitest-environment node
+import { globSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { describe, expect, it } from 'vitest';
+
+const SRC = join(import.meta.dirname, '../../../..');
+const TOKENS_FILE = 'features/site/components/home-story/story-tokens.module.css';
+const css = readFileSync(join(SRC, TOKENS_FILE), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
+const siteTokens = readFileSync(join(SRC, 'styles/tokens.css'), 'utf8');
+
+/**
+ * The folders of the home story's code: the frames and the road (Tasks 4–9 add theirs) and the
+ * sprite. None of them may paint with --color-accent, which holiday themes recolour.
+ */
+const STORY_FOLDERS = [
+  'features/site/components/home-story',
+  'features/site/components/scroll-road',
+  'lib/story',
+];
+
+/**
+ * Text on background in the story, with the ratio it must reach in both modes (WCAG 1.4.3: 4.5
+ * for body text, 3 for the large titles). `page` is tokens.css's --color-bg, the page under the
+ * frames. Tasks 4–9 add their pairs.
+ */
+const PAIRS: readonly { text: string; background: string; minimum: 4.5 | 3 }[] = [];
+
+/** The custom properties a block sets, by name (without the leading dashes). */
+function declarations(block: string): Record<string, string> {
+  return Object.fromEntries(
+    [...block.matchAll(/--([\w-]+):\s*([^;]+);/g)].map(([, name = '', value = '']) => [
+      name,
+      value.trim(),
+    ]),
+  );
+}
+const blockOf = (text: string, selector: string) =>
+  new RegExp(`${selector}\\s*\\{([^}]*)\\}`).exec(text)?.[1] ?? '';
+
+const light = declarations(blockOf(css, '(?:^|\\n)\\.tokens'));
+const dark = declarations(blockOf(css, ":global\\(:root\\[data-mode='dark'\\]\\) \\.tokens"));
+const page = {
+  light: declarations(blockOf(siteTokens, ':root'))['color-bg'],
+  dark: declarations(blockOf(siteTokens, ":root\\[data-mode='dark'\\]"))['color-bg'],
+};
+
+function luminance(hex: string): number {
+  const [r = 0, g = 0, b = 0] = [1, 3, 5].map((index) => {
+    const channel = parseInt(hex.slice(index, index + 2), 16) / 255;
+    return channel <= 0.03928 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4;
+  });
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+}
+
+function contrast(a: string, b: string): number {
+  const [high = 0, low = 0] = [luminance(a), luminance(b)].sort((x, y) => y - x);
+  return (high + 0.05) / (low + 0.05);
+}
+
+/** A colour of the story in one mode: `page` is the page's background, the rest story tokens. */
+function colour(name: string, mode: 'light' | 'dark'): string {
+  if (name === 'page') return page[mode] ?? '';
+  return (mode === 'light' ? light : dark)[`story-color-${name}`] ?? '';
+}
+
+describe('story tokens', () => {
+  it('every --story- colour has a dark value', () => {
+    const colours = (tokens: Record<string, string>) =>
+      Object.keys(tokens)
+        .filter((name) => name.startsWith('story-color-'))
+        .sort();
+    expect(colours(light).length).toBeGreaterThan(0);
+    expect(colours(dark)).toEqual(colours(light));
+    // Only colours change at night: sizes and layers are set once.
+    expect(Object.keys(dark).filter((name) => !name.startsWith('story-color-'))).toEqual([]);
+  });
+
+  it('no --story- token is declared outside story-tokens.module.css', () => {
+    const sheets = globSync('**/*.css', { cwd: SRC }).map((path) => path.replaceAll('\\', '/'));
+    expect(sheets).toContain(TOKENS_FILE);
+    const declaring = sheets.filter(
+      (path) =>
+        path !== TOKENS_FILE && /--story-[\w-]+\s*:/.test(readFileSync(join(SRC, path), 'utf8')),
+    );
+    expect(declaring).toEqual([]);
+    // Every token here is a story token (or the road's layer), carried by the story's root only.
+    expect(Object.keys(light).filter((name) => !/^(story|z-story)-/.test(name))).toEqual([]);
+    expect(css).not.toMatch(/:root\s*\{/);
+  });
+
+  it('no story module uses --color-accent', () => {
+    const files = STORY_FOLDERS.flatMap((folder) =>
+      globSync('**/*.{css,ts,tsx}', { cwd: join(SRC, folder) })
+        .filter((path) => !/\.test\.tsx?$/.test(path))
+        .map((path) => join(folder, path)),
+    );
+    expect(files.length).toBeGreaterThan(0);
+    const accented = files.filter((path) =>
+      /var\(\s*--color-accent/.test(readFileSync(join(SRC, path), 'utf8')),
+    );
+    expect(accented).toEqual([]);
+  });
+
+  it("reads the page's background from tokens.css for the text pairs", () => {
+    expect(colour('page', 'light')).toBe('#ffffff');
+    expect(colour('page', 'dark')).toBe('#111113');
+    expect(contrast('#ffffff', '#000000')).toBeCloseTo(21);
+  });
+
+  it('every text/background pair reaches its contrast in both modes', () => {
+    const failures = PAIRS.flatMap(({ text, background, minimum }) =>
+      (['light', 'dark'] as const).flatMap((mode) => {
+        const ratio = contrast(colour(text, mode), colour(background, mode));
+        return ratio >= minimum ? [] : [`${text} on ${background} (${mode}): ${ratio.toFixed(2)}`];
+      }),
+    );
+    expect(failures).toEqual([]);
+  });
+
+  it('puts the road under the consent banner and the dock', () => {
+    const layers = declarations(blockOf(siteTokens, ':root'));
+    const road = Number(light['z-story-road']);
+    expect(road).toBeGreaterThan(0);
+    expect(road).toBeLessThan(Number(layers['z-banner']));
+    expect(road).toBeLessThan(Number(layers['z-dock']));
+  });
+});

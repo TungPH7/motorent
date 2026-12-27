@@ -1,0 +1,40 @@
+/* The home story's tokens (frames 4–9 and the scroll road, plan 5c). They sit on the story's root,
+   not in styles/tokens.css: that file is in every page's render-blocking stylesheet, and this one
+   arrives with the story's lazy stylesheet, after the first paint. Raw values are allowed here only
+   (styles/css-values.test.ts); every colour has a dark value (story-tokens.test.ts). Colours of
+   the boards (canvas "Vòng 5 · Khung 4–9"), never --color-accent: a holiday theme does not
+   recolour the story's objects. */
+.tokens {
+  /* The scroll road (board StoryC, under the footer): the track, its asphalt and centre dashes. */
+  --story-color-track: #e7e2d8;
+  --story-color-track-fill: #3b4048;
+  --story-color-track-dash: #ffffff;
+  --story-size-road: 0.75rem;
+  --story-size-road-line: 0.125rem;
+  --story-size-road-dash: 0.875rem;
+  --story-size-road-dash-period: 1.625rem;
+  /* The scooter riding the road: 38 px wide on a phone, 46 px on a wide screen. */
+  --story-size-road-bike: clamp(2.375rem, 2rem + 1vw, 2.875rem);
+
+  /* The red scooter of the sprite (lib/story/story-objects). */
+  --story-color-scooter: #e11d2e;
+  --story-color-scooter-tyre: #1c1f24;
+  --story-color-scooter-hub: #c9ced6;
+  --story-color-scooter-shine: rgba(255, 255, 255, 0.8);
+  --story-color-scooter-shadow: rgba(0, 0, 0, 0.18);
+
+  /* The road's layer: above the page, under the consent banner (19) and the dock (20). */
+  --z-story-road: 18;
+}
+
+:global(:root[data-mode='dark']) .tokens {
+  --story-color-track: #23262c;
+  --story-color-track-fill: #3b4048;
+  --story-color-track-dash: #e9e4d6;
+  /* The boards paint the scooter the same at night. */
+  --story-color-scooter: #e11d2e;
+  --story-color-scooter-tyre: #1c1f24;
+  --story-color-scooter-hub: #c9ced6;
+  --story-color-scooter-shine: rgba(255, 255, 255, 0.8);
+  --story-color-scooter-shadow: rgba(0, 0, 0, 0.18);
+}

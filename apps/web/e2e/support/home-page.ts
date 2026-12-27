@@ -14,3 +14,15 @@ export const shownIsland = (page: Page) => islands(page).locator('[data-island][
 export async function scrollToIsland(page: Page) {
   await shownIsland(page).evaluate((island) => island.scrollIntoView({ block: 'center' }));
 }
+
+/**
+ * Opens the home story (plan 5c): it mounts only once its sentinel, after the islands, nears the
+ * viewport. Scrolls the sentinel into view and waits for the story's root. Every e2e test of a
+ * frame calls this first.
+ */
+export async function openStory(page: Page) {
+  // To the bottom of the screen, as a reader scrolling down meets it: what follows the story stays
+  // below the screen while the story comes in.
+  await page.locator('[data-story-gate]').evaluate((gate) => gate.scrollIntoView({ block: 'end' }));
+  await page.locator('[data-story]').waitFor({ state: 'attached' });
+}

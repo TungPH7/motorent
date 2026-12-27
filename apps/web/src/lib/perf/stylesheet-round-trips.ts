@@ -43,16 +43,52 @@ export interface StylesheetOverrun {
   count: number;
 }
 
-/** The stylesheets that need a second round trip on the route that loads them. */
+/**
+ * How close to its share a stylesheet may come: the server's gzip and headers vary a little from
+ * the check's estimate, so a stylesheet this near the limit counts as over it.
+ */
+export const SAFETY_MARGIN_BYTES = 256;
+
+/** The stylesheets that need (or nearly need) a second round trip on the route that loads them. */
 export function stylesheetOverruns(routes: readonly RouteStylesheets[]): StylesheetOverrun[] {
   return routes.flatMap(({ route, stylesheets }) => {
     const count = stylesheets.length;
     if (count === 0) return [];
     const limit = firstRoundTripBytes(count);
     return stylesheets
-      .filter(({ bytes }) => bytes > limit)
+      .filter(({ bytes }) => bytes > limit - SAFETY_MARGIN_BYTES)
       .map(({ file, bytes }) => ({ route, file, bytes, limit, count }));
   });
+}
+
+/**
+ * The home document's budget: Lantern's TCP slow start sends the first window (10 segments) in the
+ * first round trip and twice that in the second. A bigger document takes a third round trip
+ * before the browser has all of the head's links, and the first paint waits 150 ms more.
+ */
+export const DOCUMENT_TWO_TRIPS_BYTES = INITIAL_WINDOW_SEGMENTS * TCP_SEGMENT_BYTES * 3;
+/** What the document keeps free of that budget: headers, and the server's gzip against ours. */
+export const DOCUMENT_MARGIN_BYTES = 2_048;
+
+/**
+ * The home story's tokens (features/site/components/home-story/story-tokens.module.css): they
+ * belong to the story's lazy stylesheet, which arrives with the streamed story. Found in a
+ * render-blocking stylesheet, they mean the story's styles weigh on the first paint.
+ */
+export const STORY_TOKEN_PREFIX = '--story-';
+
+/** The render-blocking stylesheets, of any route, that hold a story token. */
+export function storyLeaks(
+  routes: readonly {
+    route: string;
+    stylesheets: readonly { file: string; text: string }[];
+  }[],
+): { route: string; file: string }[] {
+  return routes.flatMap(({ route, stylesheets }) =>
+    stylesheets
+      .filter(({ text }) => text.includes(STORY_TOKEN_PREFIX))
+      .map(({ file }) => ({ route, file })),
+  );
 }
 
 /** The page the check must always find: the home page, where the stylesheets are most. */
@@ -96,12 +132,35 @@ export function manifestRoutes(manifest: unknown, source: string): RouteFiles[] 
   });
 }
 
-/** Why a build's check would prove nothing: no page read at all, or not the home page. */
-export function uncheckedReasons(routes: readonly { route: string }[]): string[] {
+/**
+ * The stylesheets of a page's lazy modules (next/dynamic), from its react-loadable-manifest.json:
+ * each entry lists the files its chunk loads. Anything not in the shape Next 16 writes fails, as
+ * in manifestRoutes.
+ */
+export function lazyStylesheetFiles(manifest: unknown, source: string): string[] {
+  if (!isRecord(manifest)) {
+    throw new Error(`${source}: not a loadable manifest; has Next changed its manifests?`);
+  }
+  return Object.entries(manifest).flatMap(([key, entry]) => {
+    const files: unknown = isRecord(entry) ? entry.files : undefined;
+    if (!Array.isArray(files) || !files.every((file): file is string => typeof file === 'string')) {
+      throw new Error(`${source}: ${key} has no files; has Next changed its manifests?`);
+    }
+    return files.filter((file) => file.endsWith('.css'));
+  });
+}
+
+/**
+ * Why a build's check would prove nothing: no page read at all, or not the home page, or a home
+ * page without a stylesheet (Next would have stopped listing them).
+ */
+export function uncheckedReasons(
+  routes: readonly { route: string; stylesheets: readonly unknown[] }[],
+): string[] {
   if (routes.length === 0) {
     return ['No page found in the build manifests: has Next changed their format?'];
   }
-  if (!routes.some(({ route }) => route === HOME_ROUTE)) {
+  if (!routes.some(({ route, stylesheets }) => route === HOME_ROUTE && stylesheets.length > 0)) {
     return [
       `No stylesheets found for ${HOME_ROUTE}, the home page: has Next changed its manifests?`,
     ];

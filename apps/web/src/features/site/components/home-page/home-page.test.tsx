@@ -73,6 +73,20 @@ describe('HomePage', () => {
     expect(screen.queryByRole('heading', { name: 'Our bikes today' })).not.toBeInTheDocument();
   });
 
+  it('renders the story slot after the island section', () => {
+    renderWithIntl(
+      <HomePage
+        site={siteFixture()}
+        models={[bikeModelFixture({ slug: 'evo', name: 'VinFast Evo', photos: PHOTO })]}
+        locale="en"
+        now={NOW}
+        story={<div data-testid="story" />}
+      />,
+    );
+    const section = islands().closest('section');
+    expect(section?.nextElementSibling).toBe(screen.getByTestId('story'));
+  });
+
   it('hides the section with no model photos', () => {
     renderWithIntl(
       <HomePage

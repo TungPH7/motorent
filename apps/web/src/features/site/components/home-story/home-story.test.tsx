@@ -1,0 +1,64 @@
+import { render, waitFor } from '@testing-library/react';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { STORY_OBJECTS_URL } from '~/lib/story/story-objects';
+import { bikeModelFixture, siteFixture } from '~/testing/msw/public-api';
+import { HomeStory } from './home-story';
+import type * as StoryView from './home-story-view';
+import { useStoryGate } from './use-story-gate';
+
+vi.mock('./use-story-gate', () => ({ useStoryGate: vi.fn() }));
+/** Makes the view fail, as a chunk that cannot load after a deploy. */
+const view = vi.hoisted(() => ({ fails: false }));
+vi.mock('./home-story-view', async (importOriginal) => {
+  const actual = await importOriginal<typeof StoryView>();
+  return {
+    HomeStoryView: (props: StoryView.HomeStoryViewProps) => {
+      if (view.fails) throw new Error('Loading chunk 1n_loo7bmloz9 failed.');
+      return actual.HomeStoryView(props);
+    },
+  };
+});
+
+const props = () => ({ site: siteFixture(), models: [bikeModelFixture()], locale: 'en' as const });
+const gateRef = vi.fn();
+
+beforeEach(() => {
+  view.fails = false;
+  vi.mocked(useStoryGate).mockReturnValue({ ref: gateRef, open: false });
+});
+
+describe('HomeStory', () => {
+  it('the loader renders only its sentinel while the gate is closed', async () => {
+    const { container } = render(await HomeStory(props()));
+    const sentinel = container.querySelector('[data-story-gate]');
+    expect(sentinel).toBeInTheDocument();
+    expect(gateRef).toHaveBeenCalledWith(sentinel);
+    expect(container.children).toHaveLength(1);
+    expect(container.querySelector('[data-story]')).toBeNull();
+    // The gate preloads the view's own chunk on the first scroll.
+    const [preload] = vi.mocked(useStoryGate).mock.calls[0] ?? [];
+    expect(await preload?.()).toHaveProperty('HomeStoryView');
+  });
+
+  it('renders the story root with the road once the gate opens', async () => {
+    vi.mocked(useStoryGate).mockReturnValue({ ref: gateRef, open: true });
+    const { container } = render(await HomeStory(props()));
+    await waitFor(() => expect(container.querySelector('[data-story]')).toBeInTheDocument());
+    const root = container.querySelector('[data-story]');
+    // The story comes right after its sentinel, which stays.
+    expect(container.querySelector('[data-story-gate]')?.nextElementSibling).toBe(root);
+    const road = root?.lastElementChild;
+    expect(road).toHaveAttribute('aria-hidden', 'true');
+    expect(road?.querySelector('use')).toHaveAttribute('href', `${STORY_OBJECTS_URL}#scooter`);
+  });
+
+  it('a view that fails to load leaves the sentinel alone, not the error page', async () => {
+    view.fails = true;
+    const reported = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    vi.mocked(useStoryGate).mockReturnValue({ ref: gateRef, open: true });
+    const { container } = render(await HomeStory(props()));
+    await waitFor(() => expect(reported).toHaveBeenCalled());
+    expect(container.querySelector('[data-story]')).toBeNull();
+    expect(container.querySelector('[data-story-gate]')).toBeInTheDocument();
+  });
+});

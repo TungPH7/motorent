@@ -1,0 +1,5 @@
+/* The home story below the islands: frames 4–9 one under the other (plan 5c), then the road, which
+   is fixed to the bottom edge and takes no room. Loaded with the story's lazy stylesheet. */
+.story {
+  display: grid;
+}
