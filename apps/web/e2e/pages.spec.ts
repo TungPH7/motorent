@@ -1,31 +1,68 @@
 import type { Page } from '@playwright/test';
 import { expect, test } from './support/csp-test';
 import { TEST_REVIEW_URL } from './support/global-setup';
+import { islands, shownIsland } from './support/home-page';
 import { SEED_FAQ, SEED_GUIDE, SEED_MODEL_DESCRIPTION_EN, SEED_MODELS } from './support/seed';
 import { ADMIN_URL } from './support/shop-api';
 
 const { evo, lead } = SEED_MODELS;
 /** How long the page stands still before the test counts the tile requests. */
 const QUIET_MS = 1_000;
+/** A model's card on the bikes page. */
 const card = (page: Page, name: string) =>
   page.getByRole('article').filter({ has: page.getByRole('heading', { name, exact: true }) });
+/** Today's status of each seed model, in words. */
+const STATUS: Record<string, string> = {
+  [evo.name]: 'Available today',
+  [lead.name]: 'In maintenance',
+};
 
-test('the home page leads with the electric bike, then the bikes with their status', async ({
+test('the home page puts each bike on its island with its status, then leads to the bikes', async ({
   page,
 }) => {
+  // The content is under test, not the motion: an island floats for ever otherwise, and Playwright
+  // waits for an element to stand still before it scrolls to it or clicks it.
+  await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/en');
   await expect(
     page.getByRole('heading', { level: 1, name: 'Motorbike rental in Da Nang' }),
   ).toBeVisible();
-  const still = page.getByRole('img', { name: evo.name, exact: true });
-  await expect(still).toHaveAttribute('src', /^\/_next\/image\?url=%2Fphotos%2Fbike-models%2F/);
-  await expect
-    .poll(() => still.evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth > 0))
-    .toBe(true);
-  await expect(card(page, evo.name)).toContainText('Available today');
-  await expect(card(page, lead.name)).toContainText('In maintenance');
   await expect(page.getByText('Bikes from ₫90,000 a day')).toBeVisible();
 
+  // The cheapest model, the seed's Evo, leads: its island is the one on show. Read in the section
+  // only: the hero shows the seed's rider photo, and none of it is under test here.
+  const section = islands(page);
+  const bikes = section.getByRole('list', { name: 'Bikes' });
+  const shown = shownIsland(page);
+  const bike = shown.getByRole('img', { name: evo.name, exact: true });
+  await expect(bike).toHaveAttribute('src', /^\/_next\/image\?url=%2Fphotos%2Fbike-models%2F/);
+  await bike.scrollIntoViewIfNeeded();
+  await expect
+    .poll(() => bike.evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth > 0))
+    .toBe(true);
+  await expect(bikes.getByRole('button', { name: evo.name, exact: true })).toHaveAttribute(
+    'aria-current',
+    'true',
+  );
+  await expect(section.locator('[data-tone]')).toHaveText(STATUS[evo.name] ?? '');
+  // The client has taken over the section (it marks the Evo's cut-out ready once its depth map is
+  // in): a click before that would be lost.
+  await expect(shown.locator('[data-cutout]')).toHaveAttribute('data-mask', 'ready');
+
+  // Each seed bike chosen in the list comes on show with today's status (both have a photo, so
+  // both have an island).
+  for (const model of [lead, evo]) {
+    const choice = bikes.getByRole('button', { name: model.name, exact: true });
+    await choice.click();
+    await expect(choice).toHaveAttribute('aria-current', 'true');
+    await expect(shown.getByRole('img', { name: model.name, exact: true })).toBeAttached();
+    await expect(section.locator('[data-tone]')).toHaveText(STATUS[model.name] ?? '');
+  }
+
+  await section.getByRole('link', { name: 'See the bikes' }).click();
+  await expect(page).toHaveURL(/\/en\/bikes$/);
+  await expect(card(page, evo.name)).toContainText('Available today');
+  await expect(card(page, lead.name)).toContainText('In maintenance');
   await card(page, lead.name).getByRole('link').click();
   await expect(page).toHaveURL(/\/en\/bikes\/e2e-lead$/);
 });

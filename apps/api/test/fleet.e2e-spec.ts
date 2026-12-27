@@ -24,6 +24,7 @@ const lead = {
   monthVnd: 2_500_000,
   hourVnd: 30_000,
   depositVnd: 2_000_000,
+  islandLandmark: null,
 };
 
 const evo = {
@@ -151,6 +152,26 @@ describe('Fleet (e2e)', () => {
       before: { dayVnd: 150_000 },
       after: { dayVnd: 160_000 },
     });
+  });
+
+  it('PATCH saves islandLandmark and null clears it', async () => {
+    const patch = async (islandLandmark: string | null) =>
+      (
+        await owner
+          .patch(`/api/v1/bike-models/${leadId}`)
+          .set(csrf)
+          .send({ ...lead, dayVnd: 160_000, isActive: true, islandLandmark })
+          .expect(200)
+      ).body as BikeModel;
+
+    expect((await patch('MY_KHE_BEACH')).islandLandmark).toBe('MY_KHE_BEACH');
+    expect(await auditRow('BIKE_MODEL_UPDATED', leadId)).toMatchObject({
+      before: { islandLandmark: null },
+      after: { islandLandmark: 'MY_KHE_BEACH' },
+    });
+    expect((await patch(null)).islandLandmark).toBeNull();
+    const fleet = (await owner.get('/api/v1/fleet').expect(200)).body as FleetResponse;
+    expect(fleet.bikeModels.find((model) => model.id === leadId)?.islandLandmark).toBeNull();
   });
 
   it('refuses a vehicle on a retired model', async () => {

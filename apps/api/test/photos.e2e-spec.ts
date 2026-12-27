@@ -7,11 +7,13 @@ import {
   type PhotoListResponse,
   type PhotoView,
 } from '@motorent/contracts/photos';
+import type { PublicBikeModel } from '@motorent/contracts/public-site';
 import { randomUUID } from 'node:crypto';
 import { PrismaService } from '../src/database/prisma.service';
 import { createTestApp, csrf, loginAgent } from './support/http';
 import { jpegBytes, PNG_BYTES } from './support/jpeg';
 import { pngBytes } from './support/png';
+import { webpBytes } from './support/webp';
 import { s3Env, startS3Mock, type S3Mock } from './support/s3mock';
 import { seedFleet, type SeededFleet } from './support/seed-fleet';
 import { seedUser } from './support/seed-user';
@@ -241,6 +243,94 @@ describe('Photos (e2e, S3Mock)', () => {
     expect(first.id).not.toBe(second.id);
   });
 
+  const liveIds = async (ownerType: string, ownerId: string) =>
+    (await listOf(ownerType, ownerId)).filter((photo) => !photo.hidden).map((photo) => photo.id);
+  const saved = async (fields: { kind: string; ownerType: string; ownerId: string }) =>
+    (await upload(owner, fields).expect(201)).body as Photo;
+
+  it('a second HOME_HERO_WIDE hides the first', async () => {
+    const wide = { kind: 'HOME_HERO_WIDE', ownerType: 'SHOP', ownerId: 'shop' };
+    await upload(staff, wide).expect(403);
+    const tall = await saved({ ...wide, kind: 'HOME_HERO_TALL' });
+    const first = await saved(wide);
+    const second = await saved(wide);
+    const live = await liveIds('SHOP', 'shop');
+    expect(live).toEqual(expect.arrayContaining([tall.id, second.id]));
+    expect(live).not.toContain(first.id);
+    expect(
+      await prisma.auditLog.count({ where: { action: 'PHOTO_HIDDEN', entityId: first.id } }),
+    ).toBe(1);
+  });
+
+  it("a second BIKE_ISLAND of the same model hides the first, another model's island stays", async () => {
+    const lead = await prisma.bikeModel.findUniqueOrThrow({ where: { id: fleet.bikeModelId } });
+    const newModel = (slug: string) =>
+      prisma.bikeModel.create({
+        data: {
+          name: slug,
+          slug,
+          type: lead.type,
+          licenseClass: lead.licenseClass,
+          engineCc: lead.engineCc,
+          motorWatts: lead.motorWatts,
+          dayVnd: lead.dayVnd,
+          weekVnd: lead.weekVnd,
+          monthVnd: lead.monthVnd,
+          hourVnd: lead.hourVnd,
+          depositVnd: lead.depositVnd,
+        },
+      });
+    const [own, other] = [await newModel('island-own'), await newModel('island-other')];
+    const island = { kind: 'BIKE_ISLAND', ownerType: 'BIKE_MODEL', ownerId: own.id };
+    const elsewhere = await saved({ ...island, ownerId: other.id });
+    const first = await saved(island);
+    const second = await saved(island);
+    expect(await liveIds('BIKE_MODEL', own.id)).toEqual([second.id]);
+    expect(first.id).not.toBe(second.id);
+    expect(await liveIds('BIKE_MODEL', other.id)).toEqual([elsewhere.id]);
+  });
+
+  it('keeps a PNG or WebP island as it is, and still takes no PNG model photo', async () => {
+    const model = await prisma.bikeModel.findUniqueOrThrow({ where: { id: fleet.bikeModelId } });
+    const island = { kind: 'BIKE_ISLAND', ownerType: 'BIKE_MODEL', ownerId: model.id };
+    const publicIsland = async () =>
+      (
+        (await owner.get(`/api/v1/public/bike-models/${model.slug}`).expect(200))
+          .body as PublicBikeModel
+      ).island;
+
+    for (const [extension, contentType, bytes] of [
+      ['png', 'image/png', pngBytes(4, 3)],
+      ['webp', 'image/webp', webpBytes('VP8X', 4, 3)],
+    ] as const) {
+      await upload(owner, island, bytes).expect(201);
+      const shown = await publicIsland();
+      expect(shown).toMatchObject({ width: 4, height: 3 });
+      expect(shown?.url.endsWith(`.${extension}`)).toBe(true);
+      const stored = await fetch(shown?.url ?? '');
+      expect(stored.headers.get('content-type')).toBe(contentType);
+    }
+
+    const refused = await upload(
+      owner,
+      { kind: 'BIKE_MODEL', ownerId: model.id },
+      pngBytes(4, 3),
+    ).expect(422);
+    expect((JSON.parse(refused.text) as Problem).code).toBe('PHOTO_INVALID');
+    // The model is shared: later tests list its photos.
+    await prisma.photo.deleteMany({ where: { kind: 'BIKE_ISLAND', ownerId: model.id } });
+  });
+
+  it('the owner hides a hero image (200) and staff cannot (403)', async () => {
+    const hero = await saved({ kind: 'HOME_HERO_TALL', ownerType: 'SHOP', ownerId: 'shop' });
+    await staff.post(`/api/v1/photos/${hero.id}/hide`).set(csrf).expect(403);
+    const hidden = (await owner.post(`/api/v1/photos/${hero.id}/hide`).set(csrf).expect(200))
+      .body as Photo;
+    expect(hidden.hidden).toBe(true);
+    const qr = await saved({ kind: 'WECHAT_QR', ownerType: 'SHOP', ownerId: 'shop' });
+    await owner.post(`/api/v1/photos/${qr.id}/hide`).set(csrf).expect(422);
+  });
+
   it('lets only the owner add and hide model photos, at their public address', async () => {
     await upload(staff, { kind: 'BIKE_MODEL', ownerId: fleet.bikeModelId }).expect(403);
     const photo = (
@@ -338,6 +428,18 @@ describe('Photos (e2e, S3Mock)', () => {
       await refused(tooBig, 413, 'DEPTH_MAP_TOO_LARGE');
       const after = await prisma.photo.findUniqueOrThrow({ where: { id: modelPhoto.id } });
       expect(after.depthStorageKey).toBe(before.depthStorageKey);
+    });
+
+    it('a depth map on a BIKE_ISLAND photo is refused with DEPTH_MAP_MODEL_ONLY', async () => {
+      const island = (
+        await upload(owner, {
+          kind: 'BIKE_ISLAND',
+          ownerType: 'BIKE_MODEL',
+          ownerId: fleet.bikeModelId,
+        }).expect(201)
+      ).body as Photo;
+      const put = await putDepth(owner, island.id, pngBytes(1, 1)).expect(422);
+      expect(codeOf(put)).toBe('DEPTH_MAP_MODEL_ONLY');
     });
 
     it('takes and reads maps of model photos only, from the owner only', async () => {

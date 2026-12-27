@@ -68,7 +68,8 @@
       "WECHAT": "WeChat",
       "ZALO": "Zalo"
     },
-    "prefillBike": "Hello! I'd like to rent the {bike}."
+    "prefillBike": "Hello! I'd like to rent the {bike}.",
+    "ring": "Chat on {app}"
   },
   "footer": {
     "contact": "Contact",
@@ -84,7 +85,7 @@
     "title": "Motorbike rental in Da Nang",
     "lead": "Scooters and electric bikes, delivered to your hotel.",
     "seeBikes": "See the bikes",
-    "bikesHeading": "Our bikes today",
+    "heroPrice": "from <amount>{price}</amount> /day",
     "fromPrice": "Bikes from {price} a day",
     "deliveryFree": "Free delivery within {km, number} km",
     "pricesHeading": "Prices and delivery",
@@ -93,6 +94,25 @@
     "ratingValue": "{stars} out of 5",
     "ratingCount": "{count, plural, one {{label} review} other {{label} reviews}}",
     "ratingLink": "Read the reviews on Google"
+  },
+  "islands": {
+    "title": "{count, plural, =1 {One bike, one corner of Da Nang.} =2 {Two bikes, two corners of Da Nang.} =3 {Three bikes, three corners of Da Nang.} =4 {Four bikes, four corners of Da Nang.} =5 {Five bikes, five corners of Da Nang.} =6 {Six bikes, six corners of Da Nang.} other {# bikes, # corners of Da Nang.}}",
+    "lead": "Move over a bike and it moves with you. Pick another and fly to its island.",
+    "leadTouch": "Tilt your phone or drag the bike and it moves with you. Pick another and fly to its island.",
+    "list": "Bikes",
+    "previous": "Previous bike",
+    "next": "Next bike",
+    "kindAt": "{kind} · {landmark}",
+    "counter": "<mark>{current}</mark> / {total}",
+    "announce": "{name}, {position, number} of {count, number}",
+    "landmarks": {
+      "DRAGON_BRIDGE": "Dragon Bridge",
+      "MY_KHE_BEACH": "My Khe Beach",
+      "HAI_VAN_PASS": "Hai Van Pass",
+      "SON_TRA_PENINSULA": "Son Tra Peninsula",
+      "MARBLE_MOUNTAINS": "Marble Mountains",
+      "HOI_AN_OLD_TOWN": "Hoi An Old Town"
+    }
   },
   "themes": {
     "greeting": {

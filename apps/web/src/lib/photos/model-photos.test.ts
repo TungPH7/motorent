@@ -19,8 +19,10 @@ describe('modelPhotos', () => {
       {
         src: '/photos/bike-models/evo/p1.jpg',
         depthSrc: '/photos/bike-models/evo/p1.depth-a1.png',
+        width: null,
+        height: null,
       },
-      { src: '/photos/bike-models/evo/p2.jpg', depthSrc: null },
+      { src: '/photos/bike-models/evo/p2.jpg', depthSrc: null, width: null, height: null },
     ]);
   });
 
@@ -33,8 +35,18 @@ describe('modelPhotos', () => {
         ],
       }),
     ).toEqual([
-      { src: '/photos/bike-models/evo/p1.jpg', depthSrc: null },
-      { src: '/photos/bike-models/evo/p2.jpg', depthSrc: null },
+      { src: '/photos/bike-models/evo/p1.jpg', depthSrc: null, width: null, height: null },
+      { src: '/photos/bike-models/evo/p2.jpg', depthSrc: null, width: null, height: null },
+    ]);
+  });
+
+  it('keeps the size the api measured', () => {
+    expect(
+      modelPhotos({
+        photos: [{ ...photo(`${BASE}/bike-models/evo/p1.jpg`, null), width: 1600, height: 1200 }],
+      }),
+    ).toEqual([
+      { src: '/photos/bike-models/evo/p1.jpg', depthSrc: null, width: 1600, height: 1200 },
     ]);
   });
 

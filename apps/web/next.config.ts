@@ -40,6 +40,14 @@ const nextConfig: NextConfig = {
     ]),
   // Automatic memoisation (babel-plugin-react-compiler).
   reactCompiler: true,
+  experimental: {
+    // The cost-based CSS chunking: the home page's own styles (hero, islands) stay in a stylesheet
+    // of their own instead of the one every page loads. With the default chunking they joined it,
+    // the home page loaded four stylesheets of which that one needed a second round trip in
+    // Lighthouse's mobile simulation, and the first paint came 150 ms later (CI run 52005726077).
+    // Checked after every build: scripts/check-stylesheets.mjs.
+    cssChunking: 'graph',
+  },
 };
 
 const withNextIntl = createNextIntlPlugin('./src/i18n/request.ts');

@@ -4,6 +4,7 @@ import { useTranslations } from 'use-intl';
 import { useToast } from '~/components/ui/toast/use-toast';
 import { useSession } from '~/features/auth/model/use-session';
 import { compressPhoto } from '~/lib/photos/compress-photo';
+import { longEdgeFor } from '~/lib/photos/long-edge';
 import { enqueuePhoto } from '~/lib/photos/photo-queue';
 import { readTakenAt } from '~/lib/photos/read-taken-at';
 
@@ -18,7 +19,14 @@ export function usePhotoButton(kind: PhotoKind, ownerType: PhotoOwnerType, owner
     if (file === undefined || user === null) return;
     setBusy(true);
     try {
-      const [takenAt, compressed] = await Promise.all([readTakenAt(file), compressPhoto(file)]);
+      const [takenAt, compressed] = await Promise.all([
+        readTakenAt(file),
+        compressPhoto(file, {
+          longEdgePx: longEdgeFor(kind),
+          // The island is the one cut-out: it floats on the site's sky.
+          keepTransparency: kind === 'BIKE_ISLAND',
+        }),
+      ]);
       await enqueuePhoto({
         clientId: crypto.randomUUID(),
         ownerType,

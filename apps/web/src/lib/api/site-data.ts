@@ -33,6 +33,7 @@ export const SAFE_SITE: PublicSite = {
   googleRating: null,
   googleReviewUrl: '',
   wechatQrUrl: null,
+  homeHero: { wide: null, tall: null },
   rates: null,
   activeTheme: null,
   measurement: null,

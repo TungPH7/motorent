@@ -25,11 +25,12 @@ function leaves(tree: MessageTree, prefix = ''): [string, string][] {
 const english = new Map(leaves(readMessages(defaultLocale)));
 
 /**
- * Text that may stay as in English: the chat apps' names (brands), "Email" and "Cookies" (loanwords), and the
- * map's credit line, whose wording OpenStreetMap asks for.
+ * Text that may stay as in English: the chat apps' names (brands), "Email" and "Cookies" (loanwords), the
+ * map's credit line, whose wording OpenStreetMap asks for, and the island section's two patterns of
+ * punctuation only ("{kind} · {landmark}", "01 / 03").
  */
 const SAME_IN_EVERY_LANGUAGE =
-  /^chat\.apps\.|^footer\.email$|^consent\.title$|^bikes\.summary\.(sentence|bare)$|^bikes\.types\.SCOOTER$|^bikes\.specValues\.|^guides\.(hoursGroup|distanceKm)$|^map\.attribution$/;
+  /^chat\.apps\.|^footer\.email$|^consent\.title$|^bikes\.summary\.(sentence|bare)$|^bikes\.types\.SCOOTER$|^bikes\.specValues\.|^guides\.(hoursGroup|distanceKm)$|^map\.attribution$|^islands\.(kindAt|counter)$/;
 
 /** A value for every argument the messages use. */
 const SAMPLE_VALUES = {
@@ -62,6 +63,14 @@ const SAMPLE_VALUES = {
   to: 'Saturday',
   days: 'Monday',
   hours: '7:30 AM – 9:00 PM',
+  landmark: 'Dragon Bridge',
+  // The island counter: the numbers already written with the locale's digits.
+  current: '02',
+  total: '03',
+  position: 2,
+  // Rich-text tags (t.rich): the price set apart inside its sentence, the island on show.
+  amount: (chunks: string[]) => chunks.join(''),
+  mark: (chunks: string[]) => chunks.join(''),
 };
 
 describe.each(locales)('messages/%s.json', (locale) => {

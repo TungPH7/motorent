@@ -21,25 +21,34 @@ import {
   createBikeModelRequestSchema,
   createVehicleRequestSchema,
   fleetResponseSchema,
+  updateBikeModelRequestSchema,
+  type BikeModel,
   type CreateBikeModelRequest,
   type TechnicalStatus,
+  type UpdateBikeModelRequest,
 } from '@motorent/contracts/fleet';
 import { locationListResponseSchema, locationSchema } from '@motorent/contracts/locations';
 import {
   photoListResponseSchema,
   photoSchema,
   photoUploadFieldsSchema,
+  SHOP_PHOTO_OWNER_ID,
+  type Photo,
+  type PhotoKind,
+  type PhotoOwnerType,
 } from '@motorent/contracts/photos';
-import { publicBikeModelListSchema } from '@motorent/contracts/public-site';
+import { publicBikeModelListSchema, publicSiteSchema } from '@motorent/contracts/public-site';
 import type { SiteLocale } from '@motorent/contracts/locales';
 import { shopValueChoiceSchema } from '@motorent/contracts/shop-values';
-import { chromium, type APIRequestContext } from '@playwright/test';
+import { chromium, type APIRequestContext, type Page } from '@playwright/test';
 import { z } from 'zod';
 
 /**
- * Two made-up models the site's e2e reads: an electric one with a photo and a bike ready today
- * (the home page's still), a scooter whose only bike is in maintenance. Cheaper than any model
- * A2's e2e makes (150 000 a day), so both are among the home page's first six.
+ * Two made-up models the site's e2e reads, both with a photo. An electric one with a bike ready
+ * today: its photo has a depth map and it stands on a made-up island picture at the Dragon Bridge,
+ * the home page's first island (a living photo). A scooter whose only bike is in maintenance, with
+ * no depth map, island picture or landmark: a card on the CSS sky. Cheaper than any model A2's e2e
+ * makes (150 000 a day), so both are among the home page's first six, Evo first.
  */
 export const SEED_MODELS = {
   evo: {
@@ -59,6 +68,7 @@ export const SEED_MODELS = {
     monthVnd: 1_800_000,
     hourVnd: 25_000,
     depositVnd: 1_000_000,
+    islandLandmark: 'DRAGON_BRIDGE',
   },
   lead: {
     name: 'e2e Lead',
@@ -77,17 +87,20 @@ export const SEED_MODELS = {
     monthVnd: 2_200_000,
     hourVnd: 30_000,
     depositVnd: 2_000_000,
+    islandLandmark: null,
   },
 } satisfies Record<string, CreateBikeModelRequest>;
 
-/** Each model's one bike: a made-up plate, and whether it can be rented today. */
-const SEED_VEHICLES: Record<keyof typeof SEED_MODELS, { plate: string; status: TechnicalStatus }> =
-  {
-    evo: { plate: '43E2E-000.01', status: 'AVAILABLE' },
-    lead: { plate: '43E2E-000.02', status: 'IN_MAINTENANCE' },
-  };
+type SeedKey = keyof typeof SEED_MODELS;
+const SEED_KEYS = Object.keys(SEED_MODELS) as SeedKey[];
 
-/** The photo's size: a phone photo's 4:3, large enough for the home page's still. */
+/** Each model's one bike: a made-up plate, and whether it can be rented today. */
+const SEED_VEHICLES: Record<SeedKey, { plate: string; status: TechnicalStatus }> = {
+  evo: { plate: '43E2E-000.01', status: 'AVAILABLE' },
+  lead: { plate: '43E2E-000.02', status: 'IN_MAINTENANCE' },
+};
+
+/** The red photo's size (Lead's photo, the guide's picture): a phone photo's 4:3. */
 const PHOTO_WIDTH = 1600;
 const PHOTO_HEIGHT = 1200;
 
@@ -99,6 +112,16 @@ async function json(
     throw new Error(`${what} failed: ${response.status()} ${await response.text()}`);
   }
   return response.json();
+}
+
+/** Draws in a blank page of a browser of its own, closed after (no picture file is committed). */
+async function inBlankPage<T>(draw: (page: Page) => Promise<T>): Promise<T> {
+  const browser = await chromium.launch();
+  try {
+    return await draw(await browser.newPage());
+  } finally {
+    await browser.close();
+  }
 }
 
 /** The e2e Evo's photo: 3:2, so the site's 4:3 frames must crop its sides (object-fit: cover). */
@@ -114,10 +137,8 @@ const STRIPE_BLEND_PX = 60;
  * pixels, so the swap test sees it. The soft edges keep the sub-pixel differences of two resamplers
  * (the browser's image scaling and WebGL's) below the test's tolerance.
  */
-async function stripedPhoto(): Promise<Buffer> {
-  const browser = await chromium.launch();
-  try {
-    const page = await browser.newPage();
+function stripedPhoto(): Promise<Buffer> {
+  return inBlankPage(async (page) => {
     const base64 = await page.evaluate(
       ({ width, height, stripe, blend }) => {
         const canvas = document.createElement('canvas');
@@ -148,16 +169,12 @@ async function stripedPhoto(): Promise<Buffer> {
       },
     );
     return Buffer.from(base64, 'base64');
-  } finally {
-    await browser.close();
-  }
+  });
 }
 
 /** A red JPEG drawn by the browser's canvas (no person or place in it), as A2's e2e makes one. */
-async function redPhoto(): Promise<Buffer> {
-  const browser = await chromium.launch();
-  try {
-    const page = await browser.newPage();
+function redPhoto(): Promise<Buffer> {
+  return inBlankPage(async (page) => {
     const base64 = await page.evaluate(
       ({ width, height }) => {
         const canvas = document.createElement('canvas');
@@ -175,10 +192,146 @@ async function redPhoto(): Promise<Buffer> {
       { width: PHOTO_WIDTH, height: PHOTO_HEIGHT },
     );
     return Buffer.from(base64, 'base64');
-  } finally {
-    await browser.close();
-  }
+  });
 }
+
+/**
+ * A made-up hero picture (JPEG, no person or place in it): a sky fading down to sand, a sun high
+ * at one end, a dark hill low at the other and a red block. Nothing in it is symmetric, so a source
+ * swapped, mirrored or cropped otherwise shows.
+ */
+function heroPicture(width: number, height: number): Promise<Buffer> {
+  return inBlankPage(async (page) => {
+    const base64 = await page.evaluate(
+      ({ width, height }) => {
+        const canvas = document.createElement('canvas');
+        canvas.width = width;
+        canvas.height = height;
+        const context = canvas.getContext('2d');
+        if (context) {
+          const sky = context.createLinearGradient(0, 0, 0, height);
+          sky.addColorStop(0, '#4f9fd8');
+          sky.addColorStop(1, '#f6d9a8');
+          context.fillStyle = sky;
+          context.fillRect(0, 0, width, height);
+          context.fillStyle = '#ffe08a';
+          context.beginPath();
+          context.arc(width * 0.78, height * 0.22, Math.min(width, height) * 0.1, 0, 2 * Math.PI);
+          context.fill();
+          context.fillStyle = '#2f4a3a';
+          context.beginPath();
+          context.moveTo(0, height);
+          context.lineTo(0, height * 0.55);
+          context.quadraticCurveTo(width * 0.3, height * 0.45, width * 0.6, height);
+          context.closePath();
+          context.fill();
+          context.fillStyle = '#c0111f';
+          context.fillRect(width * 0.62, height * 0.7, width * 0.18, height * 0.12);
+        }
+        return canvas.toDataURL('image/jpeg', 0.8).split(',')[1] ?? '';
+      },
+      { width, height },
+    );
+    return Buffer.from(base64, 'base64');
+  });
+}
+
+/** An island picture's size: the island frame's 4:3 at the long edge A2 keeps. */
+const ISLAND_WIDTH = 1600;
+const ISLAND_HEIGHT = 1200;
+
+/**
+ * A made-up island cut out on a transparent PNG, as the owner's AI islands are (spec §5.8, Task
+ * 5x): a rock narrowing to a point under a green top at about 80 % of the height, where the bike
+ * stands, and a few cloud puffs. Nothing else is drawn: the site's own sky shows through.
+ */
+function islandPicture(): Promise<Buffer> {
+  return inBlankPage(async (page) => {
+    const base64 = await page.evaluate(
+      ({ width, height }) => {
+        const canvas = document.createElement('canvas');
+        canvas.width = width;
+        canvas.height = height;
+        const context = canvas.getContext('2d');
+        if (context) {
+          const oval = (x: number, y: number, rx: number, ry: number, colour: string) => {
+            context.beginPath();
+            context.ellipse(x * width, y * height, rx * width, ry * height, 0, 0, 2 * Math.PI);
+            context.fillStyle = colour;
+            context.fill();
+          };
+          context.fillStyle = '#7a5a3c';
+          context.beginPath();
+          context.moveTo(width * 0.15, height * 0.8);
+          context.lineTo(width * 0.85, height * 0.8);
+          context.lineTo(width * 0.5, height * 0.99);
+          context.closePath();
+          context.fill();
+          oval(0.5, 0.8, 0.36, 0.07, '#4f9a5a');
+          oval(0.16, 0.88, 0.1, 0.04, '#ffffff');
+          oval(0.84, 0.9, 0.12, 0.045, '#ffffff');
+          oval(0.2, 0.22, 0.09, 0.035, '#ffffff');
+        }
+        return canvas.toDataURL('image/png').split(',')[1] ?? '';
+      },
+      { width: ISLAND_WIDTH, height: ISLAND_HEIGHT },
+    );
+    return Buffer.from(base64, 'base64');
+  });
+}
+
+/** A picture to upload: its bytes and its format. */
+interface Picture {
+  buffer: Buffer;
+  format: 'jpg' | 'png';
+}
+
+const MIME_TYPES: Record<Picture['format'], string> = { jpg: 'image/jpeg', png: 'image/png' };
+
+/** Uploads a picture as A2's queue does, under a new phone id. */
+async function postPhoto(
+  api: APIRequestContext,
+  owner: { ownerType: PhotoOwnerType; kind: PhotoKind; ownerId: string },
+  picture: Picture,
+  what: string,
+): Promise<Photo> {
+  const fields = photoUploadFieldsSchema.parse({ clientId: randomUUID(), ...owner, takenAt: '' });
+  return photoSchema.parse(
+    await json(
+      await api.post('/api/v1/photos', {
+        multipart: {
+          ...fields,
+          takenAt: '',
+          file: {
+            name: `${fields.clientId}.${picture.format}`,
+            mimeType: MIME_TYPES[picture.format],
+            buffer: picture.buffer,
+          },
+        },
+      }),
+      what,
+    ),
+  );
+}
+
+/** The photos of one owner (a model, the shop), as A2 lists them. */
+async function photosOf(
+  api: APIRequestContext,
+  ownerType: PhotoOwnerType,
+  ownerId: string,
+): Promise<Photo[]> {
+  const { data } = photoListResponseSchema.parse(
+    await json(
+      await api.get(`/api/v1/photos?ownerType=${ownerType}&ownerId=${ownerId}`),
+      'GET photos',
+    ),
+  );
+  return data;
+}
+
+/** The live (not hidden) photo of this kind among an owner's photos, if any. */
+const livePhoto = (photos: readonly Photo[], kind: PhotoKind): Photo | undefined =>
+  photos.find((photo) => photo.kind === kind && !photo.hidden);
 
 /** The first location in use, or one made for the tests on a stack that has none. */
 async function locationId(api: APIRequestContext): Promise<string> {
@@ -199,20 +352,20 @@ async function locationId(api: APIRequestContext): Promise<string> {
 }
 
 /**
- * Makes the seed models through the api as the owner would (model, bike, photo), skipping a model
- * whose slug the public api already lists. The data stays in the stack's database.
+ * Makes the seed models through the api as the owner would (model, bike), skipping a model whose
+ * slug the public api already lists. Their pictures come after (`seedModelPhotos`, `seedIslands`).
+ * The data stays in the stack's database.
  */
 export async function seedModels(api: APIRequestContext): Promise<void> {
   const listed = publicBikeModelListSchema.parse(
     await json(await api.get('/api/v1/public/bike-models'), 'GET public bike models'),
   );
-  const missing = (Object.keys(SEED_MODELS) as (keyof typeof SEED_MODELS)[]).filter(
+  const missing = SEED_KEYS.filter(
     (key) => !listed.data.some((model) => model.slug === SEED_MODELS[key].slug),
   );
   if (missing.length === 0) return;
 
   const location = await locationId(api);
-  const photo = missing.includes('evo') ? await stripedPhoto() : null;
   for (const key of missing) {
     const model = bikeModelSchema.parse(
       await json(
@@ -238,25 +391,38 @@ export async function seedModels(api: APIRequestContext): Promise<void> {
       }),
       `POST vehicle ${key}`,
     );
-    if (key === 'evo' && photo) {
-      const fields = photoUploadFieldsSchema.parse({
-        clientId: randomUUID(),
-        ownerType: 'BIKE_MODEL',
-        kind: 'BIKE_MODEL',
-        ownerId: model.id,
-        takenAt: '',
-      });
-      await json(
-        await api.post('/api/v1/photos', {
-          multipart: {
-            ...fields,
-            takenAt: '',
-            file: { name: `${fields.clientId}.jpg`, mimeType: 'image/jpeg', buffer: photo },
-          },
-        }),
-        'POST photo',
-      );
-    }
+  }
+}
+
+/** The seed models as the owner's fleet lists them, with their ids. */
+async function fleetSeedModels(api: APIRequestContext): Promise<Record<SeedKey, BikeModel>> {
+  const fleet = fleetResponseSchema.parse(await json(await api.get('/api/v1/fleet'), 'GET fleet'));
+  const find = (key: SeedKey): BikeModel => {
+    const model = fleet.bikeModels.find((candidate) => candidate.slug === SEED_MODELS[key].slug);
+    if (!model) throw new Error(`The seed model ${key} is not in the fleet.`);
+    return model;
+  };
+  return { evo: find('evo'), lead: find('lead') };
+}
+
+/** Each seed model's photo: Evo's soft stripes (3:2), Lead's plain red picture (4:3). */
+const SEED_PHOTOS: Record<SeedKey, () => Promise<Buffer>> = { evo: stripedPhoto, lead: redPhoto };
+
+/**
+ * Gives each seed model its photo, unless it has one on the site: the island section lists only
+ * models with a photo, so Lead needs one too. Call it after `seedModels`.
+ */
+export async function seedModelPhotos(api: APIRequestContext): Promise<void> {
+  const models = await fleetSeedModels(api);
+  for (const key of SEED_KEYS) {
+    const { id } = models[key];
+    if (livePhoto(await photosOf(api, 'BIKE_MODEL', id), 'BIKE_MODEL')) continue;
+    await postPhoto(
+      api,
+      { ownerType: 'BIKE_MODEL', kind: 'BIKE_MODEL', ownerId: id },
+      { buffer: await SEED_PHOTOS[key](), format: 'jpg' },
+      `POST photo ${key}`,
+    );
   }
 }
 
@@ -269,10 +435,8 @@ const DEPTH_WIDTH = 1024;
  * outside the mask (A = 0) the exported R is 0, not the radial depth, and it is quantised on the
  * soft edge: no test may rely on the background's depth.
  */
-async function depthMap(height: number): Promise<Buffer> {
-  const browser = await chromium.launch();
-  try {
-    const page = await browser.newPage();
+function depthMap(height: number): Promise<Buffer> {
+  return inBlankPage(async (page) => {
     const base64 = await page.evaluate(
       ({ width, height }) => {
         const canvas = document.createElement('canvas');
@@ -299,26 +463,18 @@ async function depthMap(height: number): Promise<Buffer> {
       { width: DEPTH_WIDTH, height },
     );
     return Buffer.from(base64, 'base64');
-  } finally {
-    await browser.close();
-  }
+  });
 }
 
 /**
- * Gives the seed model's photo a depth map, so the site shows it as a living photo, unless it has
- * one already. Call it after `seedModels`.
+ * Gives the Evo's photo a depth map, so the site shows it as a living photo, unless it has one
+ * already. Lead's photo gets none: it stands on its island as a card. Call it after
+ * `seedModelPhotos`.
  */
 export async function seedDepthMap(api: APIRequestContext): Promise<void> {
-  const fleet = fleetResponseSchema.parse(await json(await api.get('/api/v1/fleet'), 'GET fleet'));
-  const model = fleet.bikeModels.find((candidate) => candidate.name === SEED_MODELS.evo.name);
-  if (!model) throw new Error('The seed model is not in the fleet.');
-  const { data } = photoListResponseSchema.parse(
-    await json(
-      await api.get(`/api/v1/photos?ownerType=BIKE_MODEL&ownerId=${model.id}`),
-      'GET photos',
-    ),
-  );
-  const photo = data.find((candidate) => !candidate.hidden);
+  const { evo } = await fleetSeedModels(api);
+  // The model photo, not the island picture the same model owns.
+  const photo = livePhoto(await photosOf(api, 'BIKE_MODEL', evo.id), 'BIKE_MODEL');
   if (!photo) throw new Error('The seed model has no photo.');
   if (photo.depthUrl !== null) return;
   if (photo.width === null || photo.height === null) {
@@ -338,6 +494,93 @@ export async function seedDepthMap(api: APIRequestContext): Promise<void> {
     }),
     'PUT depth map',
   );
+}
+
+/** The home hero's two pictures, at the sizes A2 keeps: wide for a desktop, tall for a phone. */
+const SEED_HERO = [
+  { kind: 'HOME_HERO_WIDE', width: 2400, height: 1350 },
+  { kind: 'HOME_HERO_TALL', width: 1200, height: 1500 },
+] as const satisfies readonly { kind: PhotoKind; width: number; height: number }[];
+
+/**
+ * Gives the home page its two hero pictures, each unless the shop has one on the site already (A2's
+ * e2e, run before on the same stack, takes its own off again). They stay in the stack's bucket.
+ */
+export async function seedHomeHero(api: APIRequestContext): Promise<void> {
+  const photos = await photosOf(api, 'SHOP', SHOP_PHOTO_OWNER_ID);
+  for (const { kind, width, height } of SEED_HERO) {
+    if (livePhoto(photos, kind)) continue;
+    await postPhoto(
+      api,
+      { ownerType: 'SHOP', kind, ownerId: SHOP_PHOTO_OWNER_ID },
+      { buffer: await heroPicture(width, height), format: 'jpg' },
+      `POST ${kind}`,
+    );
+  }
+}
+
+/** A model's fields as A2's form sends them back (a full replacement), from the fleet's copy. */
+function updateOf(model: BikeModel): Record<string, unknown> {
+  const fields = Object.keys(
+    updateBikeModelRequestSchema.shape,
+  ) as (keyof UpdateBikeModelRequest)[];
+  return Object.fromEntries(fields.map((field) => [field, model[field]]));
+}
+
+/**
+ * Sets each seed model's landmark (on a stack seeded before islands existed) and gives the Evo its
+ * island picture, a transparent PNG, unless it has one. Lead keeps neither: it stands on the CSS
+ * sky with no landmark. Call it after `seedModels`.
+ */
+export async function seedIslands(api: APIRequestContext): Promise<void> {
+  const models = await fleetSeedModels(api);
+  for (const key of SEED_KEYS) {
+    const model = models[key];
+    const islandLandmark = SEED_MODELS[key].islandLandmark;
+    if (model.islandLandmark === islandLandmark) continue;
+    await json(
+      await api.patch(`/api/v1/bike-models/${model.id}`, {
+        data: updateBikeModelRequestSchema.parse({ ...updateOf(model), islandLandmark }),
+      }),
+      `PATCH bike model ${key}`,
+    );
+  }
+  if (livePhoto(await photosOf(api, 'BIKE_MODEL', models.evo.id), 'BIKE_ISLAND')) return;
+  await postPhoto(
+    api,
+    { ownerType: 'BIKE_MODEL', kind: 'BIKE_ISLAND', ownerId: models.evo.id },
+    { buffer: await islandPicture(), format: 'png' },
+    'POST island picture',
+  );
+}
+
+/** A picture's file name, the last part of its address: the site's paths to it carry it. */
+export function fileName(url: string): string {
+  return new URL(url).pathname.split('/').at(-1) ?? '';
+}
+
+/**
+ * The file names the home page shows once the site has caught up with the seed: both hero
+ * pictures, the Evo's island picture and Lead's photo. Call it after the seeds.
+ */
+export async function homePictureFiles(api: APIRequestContext): Promise<string[]> {
+  const site = publicSiteSchema.parse(
+    await json(await api.get('/api/v1/public/site'), 'GET public site'),
+  );
+  const { data } = publicBikeModelListSchema.parse(
+    await json(await api.get('/api/v1/public/bike-models'), 'GET public bike models'),
+  );
+  const listed = (key: SeedKey) => data.find((model) => model.slug === SEED_MODELS[key].slug);
+  const urls = [
+    site.homeHero.wide?.url,
+    site.homeHero.tall?.url,
+    listed('evo')?.island?.url,
+    listed('lead')?.photos[0]?.url,
+  ];
+  return urls.map((url) => {
+    if (url === undefined) throw new Error('A seed picture of the home page is not public.');
+    return fileName(url);
+  });
 }
 
 /** The made-up guide the site's e2e reads, in the two languages it is published in. */
@@ -419,28 +662,11 @@ async function guidePhotoId(api: APIRequestContext, article: Article): Promise<s
     const [photoId] = translation.body === null ? [] : bodyPhotoIds(translation.body);
     if (photoId) return photoId;
   }
-  const fields = photoUploadFieldsSchema.parse({
-    clientId: randomUUID(),
-    ownerType: 'ARTICLE',
-    kind: 'ARTICLE_IMAGE',
-    ownerId: article.id,
-    takenAt: '',
-  });
-  const photo = photoSchema.parse(
-    await json(
-      await api.post('/api/v1/photos', {
-        multipart: {
-          ...fields,
-          takenAt: '',
-          file: {
-            name: `${fields.clientId}.jpg`,
-            mimeType: 'image/jpeg',
-            buffer: await redPhoto(),
-          },
-        },
-      }),
-      'POST article photo',
-    ),
+  const photo = await postPhoto(
+    api,
+    { ownerType: 'ARTICLE', kind: 'ARTICLE_IMAGE', ownerId: article.id },
+    { buffer: await redPhoto(), format: 'jpg' },
+    'POST article photo',
   );
   return photo.id;
 }

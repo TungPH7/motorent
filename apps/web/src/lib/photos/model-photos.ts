@@ -7,6 +7,9 @@ export interface ModelPhoto {
   src: string;
   /** The depth map that lets the photo move (packages/living-photo); null without one. */
   depthSrc: string | null;
+  /** Its size as the api measured it; null when not known. */
+  width: number | null;
+  height: number | null;
 }
 
 /**
@@ -15,10 +18,10 @@ export interface ModelPhoto {
  */
 export function modelPhotos(model: Pick<PublicBikeModel, 'photos'>): ModelPhoto[] {
   const base = serverEnv().S3_PUBLIC_BASE_URL;
-  return model.photos.flatMap(({ url, depthUrl }) => {
+  return model.photos.flatMap(({ url, depthUrl, width, height }) => {
     const src = photoPath(url, base);
     if (src === null) return [];
-    return [{ src, depthSrc: depthUrl === null ? null : photoPath(depthUrl, base) }];
+    return [{ src, depthSrc: depthUrl === null ? null : photoPath(depthUrl, base), width, height }];
   });
 }
 

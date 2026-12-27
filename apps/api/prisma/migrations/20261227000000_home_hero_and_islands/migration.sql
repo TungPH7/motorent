@@ -1,0 +1,10 @@
+-- AlterEnum
+ALTER TYPE "PhotoKind" ADD VALUE 'HOME_HERO_WIDE';
+ALTER TYPE "PhotoKind" ADD VALUE 'HOME_HERO_TALL';
+ALTER TYPE "PhotoKind" ADD VALUE 'BIKE_ISLAND';
+
+-- CreateEnum
+CREATE TYPE "IslandLandmark" AS ENUM ('DRAGON_BRIDGE', 'MY_KHE_BEACH', 'HAI_VAN_PASS', 'SON_TRA_PENINSULA', 'MARBLE_MOUNTAINS', 'HOI_AN_OLD_TOWN');
+
+-- AlterTable
+ALTER TABLE "bike_models" ADD COLUMN "island_landmark" "IslandLandmark";

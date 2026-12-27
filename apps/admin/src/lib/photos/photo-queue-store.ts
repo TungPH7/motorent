@@ -8,7 +8,7 @@ export interface QueuedPhoto {
   ownerType: PhotoOwnerType;
   kind: PhotoKind;
   ownerId: string;
-  /** The JPEG; bytes rather than a Blob, which some browsers stored badly in IndexedDB. */
+  /** The JPEG (an island picture: WebP or PNG); bytes rather than a Blob, which some browsers stored badly in IndexedDB. */
   bytes: ArrayBuffer;
   takenAt: string | null;
   /**

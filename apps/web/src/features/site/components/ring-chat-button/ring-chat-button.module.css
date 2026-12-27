@@ -1,0 +1,53 @@
+/* The hero's ring chat button (spec §5.8). Its size comes from where it stands (--ring-size, set
+   by the hero for phone and desktop); the letters are drawn in the SVG's own units, so they scale
+   with it. Only the letters move: one slow turn, as a transform. */
+.ring {
+  position: relative;
+  display: grid;
+  place-items: center;
+  /* The turning letters' square box would reach past the disc at an angle (and past the page's
+     edge): the disc clips it. */
+  overflow: hidden;
+  inline-size: var(--ring-size, var(--size-hero-ring));
+  block-size: var(--ring-size, var(--size-hero-ring));
+  padding: 0;
+  border: none;
+  border-radius: var(--radius-round);
+  background: var(--color-hero-ring);
+  color: var(--color-hero-ring-text);
+  font: inherit;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.letters {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  fill: currentColor;
+  font-weight: var(--weight-bold);
+  animation: ring-turn var(--duration-ring) linear infinite;
+}
+
+.arrow {
+  inline-size: var(--size-hero-ring-arrow);
+  block-size: var(--size-hero-ring-arrow);
+  fill: none;
+  stroke: currentColor;
+  stroke-width: var(--icon-stroke);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+@keyframes ring-turn {
+  to {
+    transform: rotate(1turn);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .letters {
+    animation: none;
+  }
+}

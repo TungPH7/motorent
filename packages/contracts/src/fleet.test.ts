@@ -3,6 +3,7 @@ import type { z } from 'zod';
 import {
   createBikeModelRequestSchema,
   createVehicleRequestSchema,
+  ISLAND_LANDMARKS,
   plateKey,
   plateSchema,
   updateBikeModelRequestSchema,
@@ -35,6 +36,7 @@ const lead = {
   monthVnd: 2_500_000,
   hourVnd: 30_000,
   depositVnd: 2_000_000,
+  islandLandmark: null,
 };
 
 const evo = {
@@ -126,6 +128,24 @@ describe('bike model', () => {
       updateBikeModelRequestSchema.safeParse({ ...lead, monthVnd: 800_000, isActive: true })
         .success,
     ).toBe(false);
+  });
+
+  it('bike model needs islandLandmark: null or one of ISLAND_LANDMARKS', () => {
+    const without: Record<string, unknown> = { ...lead };
+    delete without.islandLandmark;
+    expect(createBikeModelRequestSchema.safeParse(without).success).toBe(false);
+    for (const islandLandmark of [null, ...ISLAND_LANDMARKS]) {
+      const result = createBikeModelRequestSchema.safeParse({ ...lead, islandLandmark });
+      expect(result.success).toBe(true);
+    }
+  });
+
+  it('refuses an unknown landmark', () => {
+    const result = createBikeModelRequestSchema.safeParse({
+      ...lead,
+      islandLandmark: 'EIFFEL_TOWER',
+    });
+    expect(result.error?.issues[0]?.path).toEqual(['islandLandmark']);
   });
 
   it('rejects unknown fields, and an update must say whether the model is in use', () => {

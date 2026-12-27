@@ -35,6 +35,7 @@ describe('custom issues', () => {
       monthVnd: 1,
       hourVnd: 1,
       depositVnd: 1,
+      islandLandmark: null,
     });
     const [spec] = electric.error?.issues ?? [];
     expect(spec).toMatchObject({ params: { key: 'electricNeedsWatts' } });

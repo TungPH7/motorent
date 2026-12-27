@@ -455,6 +455,154 @@ describe('LivingPhoto', () => {
   });
 });
 
+describe('LivingPhoto cut out, as on an island', () => {
+  it('cutout preloads the map in light mode and sets data-mask=ready', async () => {
+    vi.mocked(canAnimate).mockReturnValue(false);
+    const preload = pendingPreload();
+    const { image, frame } = renderPhoto({ cutout: true }, { loaded: false });
+    expect(frame).toHaveAttribute('data-cutout', 'on');
+    // The photo still comes first.
+    expect(preloadImage).not.toHaveBeenCalled();
+    loadPhoto(image);
+    expect(preloadImage).toHaveBeenCalledExactlyOnceWith(
+      window,
+      DEPTH_SRC,
+      expect.any(AbortSignal),
+    );
+    await act(async () => {
+      preload.finish();
+      await Promise.resolve();
+    });
+    expect(frame).toHaveAttribute('data-mask', 'ready');
+    expect(frame).toHaveAttribute('data-cutout', 'on');
+  });
+
+  it('switches to the cut-out once data-mask=ready', async () => {
+    vi.mocked(canAnimate).mockReturnValue(false);
+    const preload = pendingPreload();
+    const { frame } = renderPhoto({ cutout: true });
+    // Until then the frame is "on" without a mask, which the styles draw as the card.
+    expect(frame).toHaveAttribute('data-cutout', 'on');
+    expect(frame).not.toHaveAttribute('data-mask');
+    await act(async () => {
+      preload.finish();
+      await Promise.resolve();
+    });
+    expect(frame).toHaveAttribute('data-cutout', 'on');
+    expect(frame).toHaveAttribute('data-mask', 'ready');
+  });
+
+  it('asks the renderer for a cut-out canvas', async () => {
+    const { frame } = renderPhoto({ cutout: true });
+    interact();
+    await waitFor(() => expect(frame).toHaveAttribute('data-living', 'on'));
+    expect(mountOptions().cutout).toBe(true);
+  });
+
+  it('does not ask for a cut-out canvas otherwise', async () => {
+    const { frame } = renderPhoto();
+    interact();
+    await waitFor(() => expect(mountLivingPhoto).toHaveBeenCalledTimes(1));
+    expect(mountOptions().cutout).toBe(false);
+    expect(frame).not.toHaveAttribute('data-cutout');
+  });
+
+  it('cutout without a map renders data-cutout=card and no canvas', async () => {
+    const { container, frame } = renderPhoto({ cutout: true, depthSrc: null });
+    interact();
+    await flushObservers();
+    expect(frame).toHaveAttribute('data-cutout', 'card');
+    expect(container.querySelector('canvas')).toBeNull();
+    expect(preloadImage).not.toHaveBeenCalled();
+  });
+
+  it('cutout with Save-Data renders the card and never fetches the map', async () => {
+    vi.mocked(readEnvironment).mockReturnValue({ ...ENVIRONMENT, saveData: true });
+    const { container, frame } = renderPhoto({ cutout: true });
+    interact();
+    await flushObservers();
+    expect(frame).toHaveAttribute('data-cutout', 'card');
+    expect(frame).not.toHaveAttribute('data-mask');
+    expect(container.querySelector('canvas')).toBeNull();
+    expect(preloadImage).not.toHaveBeenCalled();
+  });
+
+  it('cutout falls back to the card when the map cannot be loaded', async () => {
+    vi.mocked(preloadImage).mockRejectedValue(new Error('404'));
+    const { container, frame } = renderPhoto({ cutout: true });
+    interact();
+    await waitFor(() => expect(frame).toHaveAttribute('data-cutout', 'card'));
+    expect(frame).not.toHaveAttribute('data-mask');
+    expect(container.querySelector('canvas')).toBeNull();
+    expect(mountLivingPhoto).not.toHaveBeenCalled();
+  });
+
+  it('still lets go of its canvas and keeps the cut-out still photo, as an island flying away', async () => {
+    const living = mounted();
+    vi.mocked(mountLivingPhoto).mockResolvedValue(living);
+    const props = {
+      src: SRC,
+      depthSrc: DEPTH_SRC,
+      alt: ALT,
+      sizes: '100vw',
+      priority: true,
+      className: 'page-photo',
+    };
+    const { container, frame, rerender } = renderPhoto({ cutout: true });
+    interact();
+    await waitFor(() => expect(frame).toHaveAttribute('data-living', 'on'));
+    rerender(
+      <div style={{ position: 'relative' }}>
+        <LivingPhoto {...props} cutout still />
+      </div>,
+    );
+    expect(living.destroy).toHaveBeenCalledTimes(1);
+    expect(container.querySelector('canvas')).toBeNull();
+    expect(frame).not.toHaveAttribute('data-living');
+    // The mask stays: the bike leaves cut out, never as a card or on its white background.
+    expect(frame).toHaveAttribute('data-cutout', 'on');
+    expect(frame).toHaveAttribute('data-mask', 'ready');
+    // Chosen again, it comes back to life: the still image shows until the new canvas has drawn.
+    let finish: (value: MountedLivingPhoto) => void = () => undefined;
+    vi.mocked(mountLivingPhoto).mockReturnValue(
+      new Promise((resolve) => {
+        finish = resolve;
+      }),
+    );
+    rerender(
+      <div style={{ position: 'relative' }}>
+        <LivingPhoto {...props} cutout />
+      </div>,
+    );
+    await waitFor(() => expect(mountLivingPhoto).toHaveBeenCalledTimes(2));
+    expect(container.querySelectorAll('canvas')).toHaveLength(1);
+    expect(frame).not.toHaveAttribute('data-living');
+    finish(mounted());
+    await waitFor(() => expect(frame).toHaveAttribute('data-living', 'on'));
+  });
+
+  it('still never mounts a canvas, and still cuts the bike out', async () => {
+    const { container, frame } = renderPhoto({ cutout: true, still: true });
+    interact();
+    await waitFor(() => expect(frame).toHaveAttribute('data-mask', 'ready'));
+    await flushObservers();
+    expect(container.querySelector('canvas')).toBeNull();
+    expect(mountLivingPhoto).not.toHaveBeenCalled();
+  });
+
+  it('cutout with reduced motion masks the still photo and mounts no canvas', async () => {
+    vi.mocked(readEnvironment).mockReturnValue({ ...ENVIRONMENT, reducedMotion: true });
+    vi.mocked(canAnimate).mockImplementation((environment) => !environment.reducedMotion);
+    const { container, frame } = renderPhoto({ cutout: true });
+    interact();
+    await waitFor(() => expect(frame).toHaveAttribute('data-mask', 'ready'));
+    await flushObservers();
+    expect(frame).toHaveAttribute('data-cutout', 'on');
+    expect(container.querySelector('canvas')).toBeNull();
+    expect(mountLivingPhoto).not.toHaveBeenCalled();
+  });
+});
+
 describe('the living photo styles', () => {
   const css = readFileSync(join(import.meta.dirname, 'living-photo.module.css'), 'utf8').replace(
     /\/\*[\s\S]*?\*\//g,
@@ -465,24 +613,89 @@ describe('the living photo styles', () => {
     body,
   }));
 
+  /** Each selector of the rules a predicate picks, a selector list split into its parts. */
+  const selectors = (pick: (rule: { selector: string; body: string }) => boolean) =>
+    rules.filter(pick).flatMap(({ selector }) => selector.split(',').map((part) => part.trim()));
+  const masks = () => selectors(({ body }) => body.includes('mask-image'));
+  const shownGrounds = () =>
+    selectors(({ selector, body }) => selector.includes('::before') && /opacity:\s*1;/.test(body));
+  const CUT_OUT = ".frame[data-cutout='on'][data-mask='ready']";
+
   it('cut the bike out and show the halo only once the depth map is in', () => {
-    const masks = rules.filter(({ body }) => body.includes('mask-image'));
-    const halos = rules.filter(
-      ({ selector, body }) => selector.includes('::before') && /opacity:\s*1;/.test(body),
-    );
-    expect(masks).not.toHaveLength(0);
-    expect(halos).not.toHaveLength(0);
-    for (const { selector } of [...masks, ...halos]) {
+    expect(masks()).not.toHaveLength(0);
+    expect(shownGrounds()).not.toHaveLength(0);
+    for (const selector of [...masks(), ...shownGrounds()]) {
       expect(selector).toContain("[data-mask='ready']");
-      expect(selector).toContain("[data-mode='dark']");
     }
   });
 
-  it('lay the backdrop token under a living photo only (its light value is white)', () => {
-    const backdrops = rules.filter(({ body }) => body.includes('--color-living-photo-backdrop'));
-    expect(backdrops.map(({ selector, body }) => [selector, body.trim()])).toEqual([
-      [".frame[data-living='on']", 'background: var(--color-living-photo-backdrop);'],
+  it('keep the masks and halos of a frame that is not cut out to dark mode', () => {
+    for (const selector of [...masks(), ...shownGrounds()]) {
+      if (!selector.includes("[data-cutout='on']")) {
+        expect(selector).toContain("[data-mode='dark']");
+      }
+    }
+  });
+
+  it("the cut-out mask rule is keyed on [data-cutout='on'][data-mask='ready'] in both modes", () => {
+    expect(masks().filter((selector) => selector.includes("[data-cutout='on']"))).toEqual([
+      `${CUT_OUT} .photo`,
     ]);
+  });
+
+  it('lay a shadow under a cut-out bike in light mode, the halo in dark', () => {
+    const bodyOf = (selector: string) =>
+      rules.find((rule) => rule.selector === selector)?.body ?? '';
+    expect(bodyOf(`${CUT_OUT}::before`)).toContain('var(--color-living-photo-shadow)');
+    expect(bodyOf(`:global(:root[data-mode='dark']) ${CUT_OUT}::before`)).toContain(
+      'var(--color-living-photo-halo)',
+    );
+    // The canvas draws its own once it takes over, in both modes.
+    expect(bodyOf(".frame[data-cutout='on'][data-living='on']::before")).toContain('opacity: 0;');
+  });
+
+  it('lay the backdrop token under a living photo only, and nothing under a cut-out one', () => {
+    const living = rules.filter(
+      ({ selector, body }) => selector.endsWith("[data-living='on']") && /background:/.test(body),
+    );
+    expect(living.map(({ selector, body }) => [selector, body.trim()])).toEqual([
+      [".frame[data-living='on']", 'background: var(--color-living-photo-backdrop);'],
+      [".frame[data-cutout='on'][data-living='on']", 'background: transparent;'],
+    ]);
+    expect(rules.filter(({ body }) => body.includes('--color-living-photo-backdrop'))).toHaveLength(
+      1,
+    );
+  });
+
+  const bodyFor = (selector: string) =>
+    rules.find((rule) => rule.selector === selector)?.body ?? '';
+  const CARD_LOOK =
+    ".frame[data-cutout='card'],\n.frame[data-cutout='on']:not([data-mask='ready'])";
+
+  it('cut-out frame shows the card look before the mask is ready', () => {
+    // One rule for the permanent card and for the wait, so the two cannot differ.
+    const look = bodyFor(CARD_LOOK);
+    expect(look).toContain('border-color: var(--color-island-card);');
+    expect(look).toContain('box-shadow: var(--shadow-island-card);');
+    // The border keeps its room once it fades, so the photo does not move.
+    const frame = bodyFor('.frame[data-cutout]');
+    expect(frame).toContain('border: var(--space-island-card) solid transparent;');
+    expect(frame).toContain('border-radius: var(--radius-island-card);');
+  });
+
+  it('cross-fade the card into the cut-out, at once with reduced motion', () => {
+    expect(bodyFor('.frame[data-cutout]')).toMatch(
+      /transition:\s*border-color var\(--duration-island-card\) var\(--ease-out\),\s*box-shadow var\(--duration-island-card\) var\(--ease-out\);/,
+    );
+    // The photo's own background fades with it, behind the mask.
+    expect(bodyFor(".frame[data-cutout='on'] .photo")).toContain(
+      'transition: --living-photo-card-fill var(--duration-island-card) var(--ease-out);',
+    );
+    expect(bodyFor(`${CUT_OUT} .photo`)).toContain('--living-photo-card-fill: 0;');
+    const reduced = css.slice(css.indexOf('@media (prefers-reduced-motion: reduce)'));
+    expect(reduced).toMatch(
+      /\.frame\[data-cutout\],\s*\.frame\[data-cutout='on'\] \.photo \{\s*transition: none;/,
+    );
   });
 
   it('let a scroller keep its sideways swipe', () => {
@@ -513,6 +726,19 @@ describe('the living photo tokens', () => {
       const value = token(name);
       expect(value, name).toBeDefined();
       expect(parseCssColor(value ?? ''), name).not.toBeNull();
+    }
+  });
+
+  it('keep the island card white paper in both modes', () => {
+    expect(token('--color-island-card')).toBe('#ffffff');
+    expect(token('--color-island-card', dark)).toBe('#f4f4f5');
+    for (const name of [
+      '--space-island-card',
+      '--radius-island-card',
+      '--shadow-island-card',
+      '--duration-island-card',
+    ]) {
+      expect(token(name), name).toBeDefined();
     }
   });
 

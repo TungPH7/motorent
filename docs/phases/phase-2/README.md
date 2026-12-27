@@ -14,8 +14,9 @@ Mỗi kế hoạch cho ra phần mềm chạy được. Kế hoạch sau chỉ v
 | 3   | [Agent viết bài](../../superpowers/plans/2026-12-24-phase-2-03-agent-viet-bai.md)                           | Token riêng thu hồi được cho tài khoản Người viết; subagent viết 6 thứ tiếng               | Xong       |
 | 4   | [Theme dịp lễ](../../superpowers/plans/2026-12-24-phase-2-04-theme-dip-le.md)                               | 4 theme tự bật/tắt theo ngày, cài trong A2, áp cho A1 và A2                                | Xong       |
 | 5a  | [Ảnh sống](../../superpowers/plans/2026-12-26-phase-2-05a-anh-song.md)                                      | Bản đồ sống làm trong A2; ảnh sống ở trang chủ và trang dòng xe; chế độ tối cắt nền        | Xong       |
-| 5b  | Trang chủ 9 khung                                                                                           | Storyboard 9 khung, hiệu ứng cuộn và rê chuột, thanh tiến độ                               | Chưa làm   |
-| 5c  | Evo 3D xoay 360°                                                                                            | Chỉ làm khi bản thử dựng 3D miễn phí đạt                                                   | Chưa làm   |
+| 5b  | [Hero và section đảo](../../superpowers/plans/2026-12-27-phase-2-05b-hero-dao.md)                           | Ảnh người lái ở hero, nút chat tròn; mỗi xe đứng trên một đảo mây, cắt nền, là ảnh sống    | Xong       |
+| 5c  | Khung 4–9 của trang chủ                                                                                     | Khung 4–9, hiệu ứng cuộn và rê chuột, thanh tiến độ                                        | Chưa làm   |
+| 5d  | Evo 3D xoay 360°                                                                                            | Chỉ làm khi bản thử dựng 3D miễn phí đạt                                                   | Chưa làm   |
 | 6   | [Đo lường và Naver](../../superpowers/plans/2026-12-24-phase-2-06-do-luong-naver.md)                        | GA4, Google Ads, banner cookie, Naver Search Advisor; làm gần ngày ra mắt                  | Xong       |
 
 ## Tính năng
@@ -32,6 +33,7 @@ Mỗi kế hoạch cho ra phần mềm chạy được. Kế hoạch sau chỉ v
 | [F2.08](F2.08-theme-dip-le.md)               | Theme dịp lễ                           | Xong       |
 | [F2.09](F2.09-do-luong-naver.md)             | Đo lường và Naver                      | Xong       |
 | [F2.10](F2.10-anh-song.md)                   | Ảnh sống                               | Xong       |
+| [F2.11](F2.11-hero-va-dao.md)                | Hero và section đảo của trang chủ      | Xong       |
 
 Kế hoạch 1 xong ngày 22/12/2026: CI của PR #8 qua, Lighthouse đủ 6 trang.
 
@@ -55,13 +57,27 @@ Thiết kế của kế hoạch 5: `docs/superpowers/specs/2026-12-26-trang-chu-
 | Chủ tiệm nhập ngày Pháo hoa mỗi năm (A2, Cài đặt, Theme dịp lễ)                                                              | Chưa làm   |
 | Chủ tiệm tạo tài khoản Người viết thật và thử soạn một cẩm nang                                                              | Chưa làm   |
 | Chủ tiệm nhập tọa độ tiệm (ADM-SET01) và điểm Google (ADM-SET05)                                                             | Chưa làm   |
-| Nguồn model 3D của VinFast Evo (§9): chốt ngày 26/12, dùng ảnh sống từ ảnh thật; 3D để kế hoạch 5c                           | Xong       |
+| Nguồn model 3D của VinFast Evo (§9): chốt ngày 26/12, dùng ảnh sống từ ảnh thật; 3D để kế hoạch 5d                           | Xong       |
+| Chủ tiệm tải ảnh hero ngang và dọc (A2, Cài đặt, Trang chủ), ảnh đảo và địa danh cho từng dòng xe                            | Chưa làm   |
 | Người bản ngữ duyệt bảng thuật ngữ và từ khóa SEO (`docs/cms/bang-thuat-ngu.md`)                                             | Chưa làm   |
 | Bỏ basic auth của api (runbook `truoc-khi-dung-that.md` §5) để agent dùng được với production                                | Chưa làm   |
 | Trang chính sách bảo mật nói rõ bản đồ OpenStreetMap (gửi địa chỉ IP khi tải ô bản đồ) và video YouTube (khi khách bấm phát) | Chưa làm   |
 | Chủ tiệm tạo tài khoản GA4, Google Ads, Naver Search Advisor và nhập mã trong A2 (Cài đặt, Đo lường và tìm kiếm)             | Chưa làm   |
 | Chủ tiệm gửi sitemap lên Naver Search Advisor                                                                                | Chưa làm   |
 | Luật sư và người bản ngữ duyệt câu chữ banner cookie và mục đo lường của trang chính sách (ko, zh, ja, fr là bản nháp)       | Chưa làm   |
+
+## Việc sau
+
+Việc còn lại sau kế hoạch 5b, làm ở kế hoạch 5c hoặc đưa vào backlog:
+
+| Việc                                                                                                                                                                    | Trạng thái |
+| ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------- |
+| Gỡ ảnh hero thì xóa luôn file trong bucket công khai và xóa bộ nhớ đệm ảnh (hôm nay **Gỡ ảnh** chỉ bỏ ảnh khỏi trang web, xem [F2.11](F2.11-hero-va-dao.md))            | Chưa làm   |
+| A2 báo ảnh bị từ chối hay kẹt khi tải, ở trang Trang chủ và mục đảo của dòng xe; A2 thu nhỏ ảnh đảo PNG nặng hơn 5 MB                                                   | Chưa làm   |
+| Mỗi đảo có link tới trang của dòng xe đó                                                                                                                                | Chưa làm   |
+| Chữ quanh nút chat tròn ngừng xoay khi rê chuột hay focus (WCAG 2.2.2)                                                                                                  | Chưa làm   |
+| Thanh điều hướng ở header xê dịch 6 px khi font của tiệm tải xong; bộ đếm CLS của e2e đang bỏ qua xê dịch chỉ nằm trong header (`apps/web/e2e/support/layout-shift.ts`) | Chưa làm   |
+| Chụp lại hai ảnh trang chủ trong `docs/nghiem-thu/11-trang-web-a1.md` khi đã có ảnh thật của chủ tiệm                                                                   | Chưa làm   |
 
 ## Điều kiện phát hành
 

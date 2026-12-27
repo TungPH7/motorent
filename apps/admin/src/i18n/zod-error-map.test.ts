@@ -73,6 +73,7 @@ describe('createZodErrorMap', () => {
       monthVnd: 1,
       hourVnd: 1,
       depositVnd: 1,
+      islandLandmark: null,
     };
     expect(bikeModelInputSchema.safeParse(evo).error?.issues[0]?.message).toBe(
       'Xe điện cần công suất (W).',

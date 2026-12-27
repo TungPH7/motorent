@@ -136,32 +136,34 @@ model Location {
 
 /// A bike model with its four prices and deposit, in whole VND.
 model BikeModel {
-  id              String       @id @default(cuid())
+  id              String          @id @default(cuid())
   name            String
   /// The model's address on the public site.
-  slug            String       @unique
+  slug            String          @unique
   type            VehicleType
-  licenseClass    LicenseClass @map("license_class")
-  engineCc        Int?         @map("engine_cc")
-  motorWatts      Int?         @map("motor_watts")
-  topSpeedKmh     Int?         @map("top_speed_kmh")
-  storageLiters   Int?         @map("storage_liters")
-  seatHeightMm    Int?         @map("seat_height_mm")
-  weightKg        Int?         @map("weight_kg")
-  rangeKm         Int?         @map("range_km")
-  dayVnd          Int          @map("day_vnd")
-  weekVnd         Int          @map("week_vnd")
-  monthVnd        Int          @map("month_vnd")
-  hourVnd         Int          @map("hour_vnd")
-  depositVnd      Int          @map("deposit_vnd")
-  isActive        Boolean      @default(true) @map("is_active")
+  licenseClass    LicenseClass    @map("license_class")
+  engineCc        Int?            @map("engine_cc")
+  motorWatts      Int?            @map("motor_watts")
+  topSpeedKmh     Int?            @map("top_speed_kmh")
+  storageLiters   Int?            @map("storage_liters")
+  seatHeightMm    Int?            @map("seat_height_mm")
+  weightKg        Int?            @map("weight_kg")
+  rangeKm         Int?            @map("range_km")
+  dayVnd          Int             @map("day_vnd")
+  weekVnd         Int             @map("week_vnd")
+  monthVnd        Int             @map("month_vnd")
+  hourVnd         Int             @map("hour_vnd")
+  depositVnd      Int             @map("deposit_vnd")
+  /// The place the model's island on the home page is themed on.
+  islandLandmark  IslandLandmark? @map("island_landmark")
+  isActive        Boolean         @default(true) @map("is_active")
   vehicles        Vehicle[]
   /// Rentals priced by this model, whatever bike they end on.
   pricedContracts Contract[]
   /// The description article of this model, if one was started.
   article         Article?
-  createdAt       DateTime     @default(now()) @map("created_at")
-  updatedAt       DateTime     @updatedAt @map("updated_at")
+  createdAt       DateTime        @default(now()) @map("created_at")
+  updatedAt       DateTime        @updatedAt @map("updated_at")
 
   @@map("bike_models")
 }
@@ -560,6 +562,15 @@ model DepositMovement {
 
 // ===== Photos (plan 4) =====
 
+enum IslandLandmark {
+  DRAGON_BRIDGE
+  MY_KHE_BEACH
+  HAI_VAN_PASS
+  SON_TRA_PENINSULA
+  MARBLE_MOUNTAINS
+  HOI_AN_OLD_TOWN
+}
+
 enum PhotoKind {
   CONTRACT_PAGE
   IDENTITY_DOCUMENT
@@ -574,6 +585,9 @@ enum PhotoKind {
   MESSAGE
   WECHAT_QR
   ARTICLE_IMAGE
+  HOME_HERO_WIDE
+  HOME_HERO_TALL
+  BIKE_ISLAND
 }
 
 enum PhotoOwnerType {

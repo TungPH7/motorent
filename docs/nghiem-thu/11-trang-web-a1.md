@@ -16,11 +16,26 @@ Trước ngày ra mắt, web có hộp đăng nhập của trình duyệt (tên 
 
 Mở https://motorent.t2g.io.vn trên máy tính. Web chuyển tới trang tiếng Anh `/en`.
 
+Đầu trang là hero ([F2.11](../phases/phase-2/F2.11-hero-va-dao.md)):
+
+- ảnh người lái xe của tiệm; chưa có ảnh này thì là ảnh của một dòng xe;
+- tiêu đề **Motorbike rental in Da Nang**;
+- thẻ giá "from ₫… /day" kèm **Available today**, nút **See the bikes** và **Prices**;
+- nút chat tròn ở góc dưới bên phải, bấm thì mở WhatsApp.
+
+Các nút chat ở góc phải màn hình chỉ hiện khi hero đã ra khỏi màn hình.
+
 ![Trang chủ tiếng Anh](anh/11-01-trang-chu.webp)
 
-Kéo xuống: **Our bikes today** (các dòng xe kèm trạng thái hôm nay), **Prices and delivery**, rồi chân trang có địa chỉ, điện thoại, email, giờ mở cửa và các ngôn ngữ.
+Kéo xuống:
+
+- Section đảo, ví dụ **Two bikes, two corners of Da Nang.** Mỗi dòng xe có ảnh đứng trên một đảo mây, kèm địa danh và trạng thái hôm nay. Chọn xe khác trong danh sách (hoặc bấm nút trước, nút sau) thì đảo cũ rơi xuống, đảo mới bay lên.
+- **Rated on Google**, rồi **Prices and delivery**.
+- Chân trang có địa chỉ, điện thoại, email, giờ mở cửa và các ngôn ngữ.
 
 ![Trang chủ, cả trang](anh/11-02-trang-chu-ca-trang.webp)
+
+Hai ảnh chụp trên là trang chủ trước kế hoạch 5b; cần chụp lại sau khi phát hành.
 
 ### 2. Danh sách xe và trạng thái
 

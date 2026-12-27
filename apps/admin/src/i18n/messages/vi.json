@@ -104,7 +104,11 @@
     "title": "Nội dung",
     "subtitle": "Các trang, cẩm nang và mô tả dòng xe trên web, viết riêng cho từng thứ tiếng.",
     "writeGuide": "Viết cẩm nang",
-    "sections": { "pages": "Trang", "guides": "Cẩm nang", "models": "Mô tả dòng xe" },
+    "sections": {
+      "pages": "Trang",
+      "guides": "Cẩm nang",
+      "models": "Mô tả dòng xe"
+    },
     "pages": {
       "ABOUT": "Giới thiệu",
       "CONTACT": "Liên hệ",
@@ -120,7 +124,11 @@
     "back": "Về danh sách bài",
     "empty": "Chưa có bài nào.",
     "untitled": "(Chưa có tiêu đề)",
-    "kinds": { "GUIDE": "Cẩm nang", "PAGE": "Trang", "MODEL": "Mô tả dòng xe" },
+    "kinds": {
+      "GUIDE": "Cẩm nang",
+      "PAGE": "Trang",
+      "MODEL": "Mô tả dòng xe"
+    },
     "locales": {
       "vi": "Tiếng Việt",
       "en": "Tiếng Anh",
@@ -169,7 +177,10 @@
         "redo": "Làm lại",
         "imageNeedsSave": "Lưu nháp trước khi thêm ảnh",
         "toneLabel": "Loại ô lưu ý",
-        "tone": { "info": "Thông tin", "warning": "Cảnh báo" }
+        "tone": {
+          "info": "Thông tin",
+          "warning": "Cảnh báo"
+        }
       },
       "link": {
         "title": "Link",
@@ -421,7 +432,7 @@
     "CUSTOMER_DOCUMENT_REQUIRED": "Hợp đồng cần hộ chiếu hoặc CCCD của khách.",
     "ADJUSTMENT_REASON_REQUIRED": "Số trên giấy khác giá niêm yết: hãy ghi lý do.",
     "UNLICENSED_NOT_ACKNOWLEDGED": "Có người lái không đủ bằng: cần khách ký cam kết.",
-    "PHOTO_INVALID": "Tệp này không phải ảnh JPEG. Hãy chụp lại.",
+    "PHOTO_INVALID": "Tệp này không đúng loại ảnh được nhận. Hãy chụp hoặc chọn ảnh khác.",
     "PHOTO_TOO_LARGE": "Ảnh quá lớn. Hãy chụp lại.",
     "DEPTH_MAP_INVALID": "Tệp bản đồ độ sâu không phải ảnh PNG đọc được. Hãy tạo lại.",
     "DEPTH_MAP_TOO_LARGE": "Bản đồ độ sâu quá lớn. Hãy tạo lại.",
@@ -582,7 +593,8 @@
     "booksHint": "Các cuốn hợp đồng in sẵn số; A2 báo số bị bỏ qua.",
     "chatHint": "Các nút WhatsApp, Zalo, KakaoTalk… trên web và link đánh giá Google.",
     "themesHint": "Màu của web và của phần mềm này đổi theo Tết, Trung thu, Giáng sinh và Pháo hoa.",
-    "measurementHint": "Mã GA4, Google Ads và Naver để đo lượng khách và để web hiện trên tìm kiếm."
+    "measurementHint": "Mã GA4, Google Ads và Naver để đo lượng khách và để web hiện trên tìm kiếm.",
+    "homeHint": "Ảnh hero của trang chủ, cho máy tính và điện thoại."
   },
   "themes": {
     "title": "Theme dịp lễ",
@@ -825,6 +837,25 @@
       "previewTitle": "Xem thử ảnh sống",
       "previewHint": "Rê chuột trên ảnh để thấy xe chuyển động như trên trang web.",
       "stillOnly": "Máy này không vẽ được ảnh sống, nên chỉ hiện ảnh tĩnh."
+    },
+    "islandLandmark": "Địa danh của đảo",
+    "noLandmark": "Chưa chọn",
+    "landmarks": {
+      "DRAGON_BRIDGE": "Cầu Rồng",
+      "MY_KHE_BEACH": "Biển Mỹ Khê",
+      "HAI_VAN_PASS": "Đèo Hải Vân",
+      "SON_TRA_PENINSULA": "Bán đảo Sơn Trà",
+      "MARBLE_MOUNTAINS": "Ngũ Hành Sơn",
+      "HOI_AN_OLD_TOWN": "Phố cổ Hội An"
+    },
+    "island": {
+      "title": "Đảo trên trang chủ",
+      "hint": "Nên dùng PNG nền trong suốt, đảo đã cắt rời. Mặt đảo nằm ở khoảng 80 % chiều cao ảnh (tính từ trên xuống), xe đứng trong khung nét đứt. Ảnh còn bầu trời vẫn dùng được, nhưng ban đêm sẽ thành một mảng sáng.",
+      "alt": "Ảnh đảo của {name}",
+      "empty": "Chưa có ảnh đảo.",
+      "upload": "Tải ảnh đảo",
+      "remove": "Gỡ ảnh",
+      "removed": "Đã gỡ ảnh đảo."
     }
   },
   "customers": {
@@ -993,7 +1024,10 @@
       "DAMAGE": "Ảnh hư hỏng",
       "MESSAGE": "Ảnh tin nhắn với khách",
       "WECHAT_QR": "Mã QR WeChat",
-      "ARTICLE_IMAGE": "Ảnh bài viết"
+      "ARTICLE_IMAGE": "Ảnh bài viết",
+      "HOME_HERO_WIDE": "Ảnh hero cho máy tính",
+      "HOME_HERO_TALL": "Ảnh hero cho điện thoại",
+      "BIKE_ISLAND": "Ảnh đảo"
     },
     "viewTitle": "{kind}, ảnh {n}",
     "open": "Mở ảnh {n}",
@@ -1597,7 +1631,16 @@
       "PAPER_NUMBER_MISSING": "Thiếu số hợp đồng",
       "CASH_NOT_CLOSED": "Chưa chốt tiền",
       "CASH_TO_CONFIRM": "Chờ xác nhận tiền",
-      "BACKUP_STALE": "Sao lưu không chạy"
+      "BACKUP_STALE": "Sao lưu không chạy",
+      "DRAGON_BRIDGE": "Cầu Rồng",
+      "MY_KHE_BEACH": "Biển Mỹ Khê",
+      "HAI_VAN_PASS": "Đèo Hải Vân",
+      "SON_TRA_PENINSULA": "Bán đảo Sơn Trà",
+      "MARBLE_MOUNTAINS": "Ngũ Hành Sơn",
+      "HOI_AN_OLD_TOWN": "Phố cổ Hội An",
+      "HOME_HERO_WIDE": "Ảnh hero cho máy tính",
+      "HOME_HERO_TALL": "Ảnh hero cho điện thoại",
+      "BIKE_ISLAND": "Ảnh đảo"
     },
     "fields": {
       "foreignCash": "Ngoại tệ",
@@ -1706,9 +1749,26 @@
       "adsId": "Mã Google Ads",
       "adsChatLabel": "Nhãn chuyển đổi Ads (nút chat)",
       "adsCallLabel": "Nhãn chuyển đổi Ads (nút gọi)",
-      "naverVerification": "Mã xác minh Naver"
+      "naverVerification": "Mã xác minh Naver",
+      "islandLandmark": "Địa danh của đảo"
     },
     "yes": "Có",
     "no": "Không"
+  },
+  "homeSettings": {
+    "title": "Trang chủ",
+    "subtitle": "Hai ảnh hero ở đầu trang chủ của web.",
+    "upload": "Tải ảnh",
+    "remove": "Gỡ ảnh",
+    "removed": "Đã gỡ ảnh.",
+    "noHero": "Chưa có ảnh hero: trang chủ đang dùng ảnh của dòng xe đầu tiên.",
+    "wide": {
+      "alt": "Ảnh hero cho máy tính đang dùng",
+      "hint": "Ảnh ngang, cạnh dài tối thiểu 1600 px; người và xe ở nửa bên phải, nửa trái để trống cho tiêu đề; ảnh có mặt người là ảnh công khai trên trang web"
+    },
+    "tall": {
+      "alt": "Ảnh hero cho điện thoại đang dùng",
+      "hint": "Ảnh dọc, cạnh dài tối thiểu 1600 px; người và xe ở nửa dưới, phần trên để trống cho tiêu đề; ảnh có mặt người là ảnh công khai trên trang web"
+    }
   }
 }

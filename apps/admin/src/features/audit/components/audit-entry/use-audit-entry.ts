@@ -31,6 +31,7 @@ const CODE_FIELDS = new Set([
   'purchaseCondition',
   'documentType',
   'licenseClass',
+  'islandLandmark',
   'depositRefundMethod',
   'ownerType',
 ]);

@@ -7,16 +7,59 @@ import { ERROR_CODES } from '@motorent/contracts/errors';
 import {
   DEPTH_MAP_MAX_EDGE_PX,
   DEPTH_MAP_RATIO_TOLERANCE,
+  SINGLE_PHOTO_KINDS,
   type Photo,
+  type PhotoKind,
   type PhotoOwnerType,
 } from '@motorent/contracts/photos';
 import type { Prisma } from '../../generated/prisma/client';
+import { jpegSize } from './jpeg-size';
+import { isPng, pngSize } from './png-size';
+import { isWebp, webpSize } from './webp-size';
 
 /** The three bytes every JPEG starts with (SOI marker and the next marker's first byte). */
 const JPEG_SIGNATURE = [0xff, 0xd8, 0xff] as const;
 
 export function isJpeg(bytes: Buffer): boolean {
   return JPEG_SIGNATURE.every((byte, index) => bytes[index] === byte);
+}
+
+/** A picture format the api stores: how to know it, what to call it, how to measure it. */
+export interface PhotoFormat {
+  extension: 'jpg' | 'png' | 'webp';
+  contentType: string;
+  matches: (bytes: Buffer) => boolean;
+  size: (bytes: Buffer) => { width: number; height: number } | null;
+}
+
+const JPEG_FORMAT: PhotoFormat = {
+  extension: 'jpg',
+  contentType: 'image/jpeg',
+  matches: isJpeg,
+  size: jpegSize,
+};
+
+export const PNG_FORMAT: PhotoFormat = {
+  extension: 'png',
+  contentType: 'image/png',
+  matches: isPng,
+  size: pngSize,
+};
+
+const WEBP_FORMAT: PhotoFormat = {
+  extension: 'webp',
+  contentType: 'image/webp',
+  matches: isWebp,
+  size: webpSize,
+};
+
+/** An island picture is a cut-out, so it may be a format that keeps transparency. */
+const ISLAND_FORMATS = [JPEG_FORMAT, PNG_FORMAT, WEBP_FORMAT] as const;
+
+/** The format of an upload by its first bytes, or null when this kind of photo does not take it. */
+export function photoFormatOf(kind: PhotoKind, bytes: Buffer): PhotoFormat | null {
+  const accepted = kind === 'BIKE_ISLAND' ? ISLAND_FORMATS : [JPEG_FORMAT];
+  return accepted.find((format) => format.matches(bytes)) ?? null;
 }
 
 const PREFIX_BY_OWNER: Record<PhotoOwnerType, string> = {
@@ -36,8 +79,9 @@ export function storageKeyFor(
   ownerType: PhotoOwnerType,
   ownerId: string,
   clientId: string,
+  extension: PhotoFormat['extension'] = 'jpg',
 ): string {
-  return `${PREFIX_BY_OWNER[ownerType]}/${ownerId}/${clientId}.jpg`;
+  return `${PREFIX_BY_OWNER[ownerType]}/${ownerId}/${clientId}.${extension}`;
 }
 
 /** Where a model photo's depth map lives; the nonce gives each new map a new address. */
@@ -61,15 +105,31 @@ export function depthMapFits(
 }
 
 /**
- * Model photos, article photos and the shop's WeChat QR are public (the site shows them); every
- * other photo is evidence, kept private.
+ * Model photos and island pictures, article photos and the shop's own photos (WeChat QR, home hero)
+ * are public (the site shows them); every other photo is evidence, kept private.
  */
 export const isPublicOwner = (ownerType: PhotoOwnerType): boolean =>
   ownerType === 'BIKE_MODEL' || ownerType === 'SHOP' || ownerType === 'ARTICLE';
 
-/** Photos the owner can hide from the site; evidence photos are never changed. */
-export const isHideableOwner = (ownerType: PhotoOwnerType): boolean =>
-  ownerType === 'BIKE_MODEL' || ownerType === 'ARTICLE';
+/** Whether a new photo of this kind replaces the one its owner had. */
+export const isSinglePhotoKind = (kind: PhotoKind): boolean =>
+  (SINGLE_PHOTO_KINDS as readonly PhotoKind[]).includes(kind);
+
+/**
+ * Photos the owner can hide from the site: model and article photos, island and hero pictures.
+ * The WeChat QR is only replaced, and evidence photos are never changed.
+ */
+export const isHideablePhoto = ({
+  ownerType,
+  kind,
+}: {
+  ownerType: PhotoOwnerType;
+  kind: PhotoKind;
+}): boolean =>
+  ownerType === 'BIKE_MODEL' ||
+  ownerType === 'ARTICLE' ||
+  kind === 'HOME_HERO_WIDE' ||
+  kind === 'HOME_HERO_TALL';
 
 export const PHOTO_INCLUDE = {
   uploadedBy: { select: { id: true, displayName: true } },
@@ -98,7 +158,7 @@ export function toPhoto(row: PhotoWithUploader, publicUrl: (key: string) => stri
 export function photoInvalid(): UnprocessableEntityException {
   return new UnprocessableEntityException({
     code: ERROR_CODES.PHOTO_INVALID,
-    message: 'The upload is not a JPEG photo.',
+    message: 'The upload is not a photo of an accepted format.',
     errors: [{ field: 'file', message: ERROR_CODES.PHOTO_INVALID }],
   });
 }
@@ -168,8 +228,7 @@ export function ownerOnly(): ForbiddenException {
 export function onlyModelPhotosHide(): UnprocessableEntityException {
   return new UnprocessableEntityException({
     code: ERROR_CODES.VALIDATION_FAILED,
-    message:
-      'Evidence photos are never changed or removed; only model and article photos can be hidden.',
+    message: 'This photo cannot be hidden: only model, article, island and hero photos can.',
     errors: [{ field: 'id', message: 'onlyModelPhotosHide' }],
   });
 }

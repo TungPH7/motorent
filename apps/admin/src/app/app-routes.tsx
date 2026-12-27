@@ -27,6 +27,7 @@ import { MeasurementPage } from '~/features/settings/components/measurement-page
 import { ThemesPage } from '~/features/settings/components/themes-page/themes-page';
 import { ContractBooksPage } from '~/features/settings/components/contract-books-page/contract-books-page';
 import { FeeItemsPage } from '~/features/settings/components/fee-items-page/fee-items-page';
+import { HomeSettingsPage } from '~/features/settings/components/home-settings-page/home-settings-page';
 import { LocationsPage } from '~/features/settings/components/locations-page/locations-page';
 import { SettingsPage } from '~/features/settings/components/settings-page/settings-page';
 import { UserFormPage } from '~/features/users/components/user-form-page/user-form-page';
@@ -315,6 +316,14 @@ export function AppRoutes() {
           element={
             <RequireAuth roles={['OWNER']}>
               <ChatSettingsPage />
+            </RequireAuth>
+          }
+        />
+        <Route
+          path="settings/home"
+          element={
+            <RequireAuth roles={['OWNER']}>
+              <HomeSettingsPage />
             </RequireAuth>
           }
         />

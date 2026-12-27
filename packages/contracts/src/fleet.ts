@@ -50,6 +50,18 @@ export function plateKey(plate: string): string {
   return plate.toUpperCase().replace(/[^A-Z0-9]/g, '');
 }
 
+/** The places an island of the home page can be themed on; the site translates their names. */
+export const ISLAND_LANDMARKS = [
+  'DRAGON_BRIDGE',
+  'MY_KHE_BEACH',
+  'HAI_VAN_PASS',
+  'SON_TRA_PENINSULA',
+  'MARBLE_MOUNTAINS',
+  'HOI_AN_OLD_TOWN',
+] as const;
+export const islandLandmarkSchema = z.enum(ISLAND_LANDMARKS);
+export type IslandLandmark = z.infer<typeof islandLandmarkSchema>;
+
 const optionalSpec = (max: number) => z.int().min(1).max(max).nullable();
 const priceSchema = vndSchema.min(1);
 
@@ -71,6 +83,7 @@ const bikeModelShape = {
   monthVnd: priceSchema,
   hourVnd: priceSchema,
   depositVnd: vndSchema,
+  islandLandmark: islandLandmarkSchema.nullable(),
 };
 
 type BikeModelSpecs = Pick<

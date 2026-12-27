@@ -34,6 +34,10 @@ const isDarkPage = (): boolean => readMode() === 'dark';
 /** The server does not know the mode: light, so its HTML and the first render agree. */
 const isDarkOnServer = (): boolean => false;
 
+const isSavingData = (): boolean => readEnvironment(window).saveData;
+/** The server, and a photo that is not cut out, do not ask about the connection. */
+const isNotSavingData = (): boolean => false;
+
 /**
  * A model photo that may come alive. With a depth map:
  * - on the first interaction or an idle moment after load (runWhenIdle), it checks the device
@@ -46,10 +50,19 @@ const isDarkOnServer = (): boolean => false;
  * - with the map in and the device able, it puts a canvas over the still image and loads the
  *   renderer (its own chunk); once the first frame is drawn, the frame is marked living and the
  *   still image hides. A canvas that loses its WebGL context goes, and the still image stays.
+ * A cut-out photo (on an island) wants its map in both modes, to stand there without its
+ * background. Without a map, on a data-saving connection, or when the map cannot load, it is a card
+ * instead.
+ * A still photo (`still`) never has a canvas, and lets go of the one it had; its mask or card stays.
  * The halo follows the page's mode. Leaving the page cancels the waits and the map's download, and
  * ends the living photo, also one that finishes mounting afterwards.
  */
-export function useLivingPhoto(src: string, depthSrc: string | null) {
+export function useLivingPhoto(
+  src: string,
+  depthSrc: string | null,
+  cutout: boolean,
+  still = false,
+) {
   const frameRef = useRef<HTMLDivElement>(null);
   const imageRef = useRef<HTMLImageElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -63,16 +76,24 @@ export function useLivingPhoto(src: string, depthSrc: string | null) {
   const [started, setStarted] = useState<string | null>(null);
   /** The pair whose first frame is drawn: the still image may hide. */
   const [drawn, setDrawn] = useState<string | null>(null);
+  /** The pair whose depth map could not be loaded. */
+  const [mapFailed, setMapFailed] = useState<string | null>(null);
+  const savingData = useSyncExternalStore(
+    subscribeToNothing,
+    cutout && depthSrc !== null ? isSavingData : isNotSavingData,
+    isNotSavingData,
+  );
   const darkPage = useSyncExternalStore(
     depthSrc === null ? subscribeToNothing : subscribeToMode,
     isDarkPage,
     isDarkOnServer,
   );
   const hasMap = photoKey !== null && mapReady === photoKey;
-  const hasCanvas = hasMap && started === photoKey;
+  const hasCanvas = hasMap && started === photoKey && !still;
   const living = hasCanvas && drawn === photoKey;
-  /** Something wants the map (the canvas, or dark mode's mask) and it is not in yet. */
-  const loadMap = photoKey !== null && !hasMap && (started === photoKey || darkPage);
+  /** Something wants the map (the canvas, or a mask) and it is not in yet. */
+  const loadMap = photoKey !== null && !hasMap && (cutout || started === photoKey || darkPage);
+  const isCard = photoKey === null || savingData || mapFailed === photoKey;
 
   useEffect(() => {
     const image = imageRef.current;
@@ -86,7 +107,9 @@ export function useLivingPhoto(src: string, depthSrc: string | null) {
           if (!controller.signal.aborted) setMapReady(photoKey);
         },
         // Missing, unreadable or cancelled: the photo stays whole and still.
-        () => undefined,
+        () => {
+          if (!controller.signal.aborted) setMapFailed(photoKey);
+        },
       );
     };
     // The photo first: the map must not take its bandwidth (it is the page's LCP).
@@ -135,6 +158,7 @@ export function useLivingPhoto(src: string, depthSrc: string | null) {
         photoUrl: shown === '' ? src : shown,
         depthUrl: depthSrc,
         halo,
+        cutout,
         win: window,
       });
       // Gone while it mounted: it still has to let go of its context and listeners.
@@ -160,8 +184,11 @@ export function useLivingPhoto(src: string, depthSrc: string | null) {
       canvasAtMount?.removeEventListener('webglcontextlost', onContextLost);
       mountedRef.current = null;
       mounted?.destroy();
+      // A canvas that comes back (a still photo chosen again) is blank until its own first frame:
+      // the still image shows until then.
+      setDrawn(null);
     };
-  }, [hasCanvas, photoKey, src, depthSrc]);
+  }, [hasCanvas, photoKey, src, depthSrc, cutout]);
 
   // The halo follows the page's mode, also a change made while it mounted.
   useEffect(() => {
@@ -181,7 +208,9 @@ export function useLivingPhoto(src: string, depthSrc: string | null) {
     hasMap,
     hasCanvas,
     living,
-    /** The depth map for the mask; the CSS applies it in dark mode, once the map is ready. */
+    /** How a cut-out photo stands: without its background, or as a card; else undefined. */
+    cutoutState: cutout ? (isCard ? 'card' : 'on') : undefined,
+    /** The depth map for the mask; the CSS applies it once the map is ready. */
     frameStyle:
       depthSrc === null ? undefined : ({ [DEPTH_PROPERTY]: `url("${depthSrc}")` } as CSSProperties),
   };

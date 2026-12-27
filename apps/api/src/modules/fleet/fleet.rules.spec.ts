@@ -97,6 +97,7 @@ describe('row mapping', () => {
       monthVnd: 2_500_000,
       hourVnd: 30_000,
       depositVnd: 2_000_000,
+      islandLandmark: null,
       isActive: true,
       createdAt: at,
       updatedAt: at,
