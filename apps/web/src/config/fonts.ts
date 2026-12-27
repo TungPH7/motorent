@@ -17,16 +17,20 @@ export const brandLatin = localFont({
 });
 
 /**
- * Vietnamese letters only (Google Fonts' vietnamese range, as in google-sans-flex.css): loaded
- * when a page shows one, never preloaded. No fallback face of its own, or that face would draw
- * Latin text before the Latin face.
+ * Vietnamese letters and ₫ (Google Fonts' vietnamese range, as in google-sans-flex.css).
+ * Preloaded too: the home page's price card and every price draw ₫ with it, /vi pages and the
+ * shop's name their letters. Found only by the first layout, it came in while the page hydrated,
+ * and its swap laid the whole page out again in a task that also ran script, which Lighthouse's
+ * simulation put after the framework's download: the speed index rose above the first paint
+ * (fonts.test.ts). No fallback face of its own, or that face would draw Latin text before the
+ * Latin face.
  */
 export const brandVietnamese = localFont({
   src: '../../../../packages/brand/fonts/google-sans-flex-vietnamese.woff2',
   weight: '400 900',
   style: 'normal',
   display: 'swap',
-  preload: false,
+  preload: true,
   adjustFontFallback: false,
   variable: '--font-gsf-vi',
   declarations: [
