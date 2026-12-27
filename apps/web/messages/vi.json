@@ -238,5 +238,46 @@
       "openMap": "Mở trong Google Maps",
       "chatHeading": "Nhắn tin cho tiệm"
     }
+  },
+  "story": {
+    "steps": {
+      "title": "Từ một tin nhắn tới con đường rộng mở.",
+      "lead": "Đặt xe qua chat tối nay, sáng mai xe đã chờ bạn ở khách sạn.",
+      "postLabel": "Bước",
+      "one": {
+        "title": "Nhắn cho chúng tôi",
+        "text": "Gửi ngày thuê, khách sạn và chiếc xe bạn thích qua {app}.",
+        "textNoApp": "Gửi cho chúng tôi ngày thuê, khách sạn và chiếc xe bạn thích."
+      },
+      "two": {
+        "title": "Chúng tôi mang xe tới",
+        "text": "Chúng tôi giao xe tới khách sạn, xem bằng lái và cùng bạn ký một hợp đồng ngắn."
+      },
+      "three": {
+        "title": "Đi chơi, rồi trả xe",
+        "text": "Khám phá Đà Nẵng theo nhịp của bạn. Mang xe về tiệm, hoặc chúng tôi tới lấy."
+      },
+      "chat": {
+        "label": "Một đoạn chat mẫu với tiệm",
+        "status": "đang trực tuyến",
+        "ask": "Chào bạn! Thuê hai xe trong 3 ngày, từ mai được không? Khách sạn của mình gần biển Mỹ Khê.",
+        "answer": "Chào bạn! Còn hai xe trống. Chúng tôi mang xe tới khách sạn lúc {time}.",
+        "thanks": "Tuyệt, hẹn gặp bạn!"
+      },
+      "contract": {
+        "title": "Hợp đồng thuê xe",
+        "languages": "Tiếng Việt và tiếng Anh",
+        "checked": "Đã xem bằng lái"
+      },
+      "stamp": {
+        "ring": "Không giữ hộ chiếu ★ Hộ chiếu ở lại với bạn",
+        "top": "Bạn giữ",
+        "middle": "hộ chiếu",
+        "bottom": "của mình",
+        "label": "Chúng tôi không bao giờ giữ hộ chiếu của bạn. Hộ chiếu luôn ở bên bạn."
+      },
+      "hotelTag": "Sảnh khách sạn",
+      "keyPlace": "Đà Nẵng"
+    }
   }
 }

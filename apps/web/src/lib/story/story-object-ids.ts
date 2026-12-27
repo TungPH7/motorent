@@ -2,7 +2,17 @@
  * The objects of the home story's sprite (lib/story/story-objects, served at /story-objects.svg),
  * each a <symbol> the frames draw with <use href>. Frames 4–9 append theirs.
  */
-export const STORY_OBJECT_IDS = ['scooter'] as const;
+export const STORY_OBJECT_IDS = [
+  'scooter',
+  // Frame 4: the km post, the key with its tag, the chat's read ticks, the contract's ticked box,
+  // its signature, and the string the hotel tag hangs by.
+  'km-post',
+  'key',
+  'tick',
+  'check',
+  'signature',
+  'tag-string',
+] as const;
 export type StoryObjectId = (typeof STORY_OBJECT_IDS)[number];
 
 /** Where <use href> finds an object: the sprite's address (with its version) and the symbol. */

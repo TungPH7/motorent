@@ -15,15 +15,35 @@ const siteTokens = readFileSync(join(SRC, 'styles/tokens.css'), 'utf8');
 const STORY_FOLDERS = [
   'features/site/components/home-story',
   'features/site/components/scroll-road',
+  'features/site/components/rent-steps',
   'lib/story',
 ];
 
 /**
  * Text on background in the story, with the ratio it must reach in both modes (WCAG 1.4.3: 4.5
- * for body text, 3 for the large titles). `page` is tokens.css's --color-bg, the page under the
- * frames. Tasks 4–9 add their pairs.
+ * for body text, 3 for the large titles; 1.4.11: 3 for a graphic that carries a claim). `page` is
+ * tokens.css's --color-bg, the page under the frames. Tasks 4–9 add their pairs.
  */
-const PAIRS: readonly { text: string; background: string; minimum: 4.5 | 3 }[] = [];
+const PAIRS: readonly { text: string; background: string; minimum: 4.5 | 3 }[] = [
+  // Frame 4: the title, lead and steps on the page.
+  { text: 'ink', background: 'page', minimum: 4.5 },
+  { text: 'muted', background: 'page', minimum: 4.5 },
+  // The sample chat: messages, times and the shop's status.
+  { text: 'chat-ink', background: 'bubble-in', minimum: 4.5 },
+  { text: 'chat-ink', background: 'bubble-out', minimum: 4.5 },
+  { text: 'chat-ink', background: 'chat-head', minimum: 4.5 },
+  { text: 'chat-meta', background: 'bubble-in', minimum: 4.5 },
+  { text: 'chat-meta', background: 'bubble-out', minimum: 4.5 },
+  { text: 'chat-meta', background: 'chat-head', minimum: 4.5 },
+  // The contract slip, the hotel tag, the km posts and the red tags (post band, key tag).
+  { text: 'slip-ink', background: 'slip', minimum: 4.5 },
+  { text: 'slip-muted', background: 'slip', minimum: 4.5 },
+  { text: 'tag-ink', background: 'tag', minimum: 4.5 },
+  { text: 'km-ink', background: 'km-face', minimum: 4.5 },
+  { text: 'on-red', background: 'red', minimum: 4.5 },
+  // The passport stamp: a labelled graphic (role="img"), on the page.
+  { text: 'stamp-ink', background: 'page', minimum: 3 },
+];
 
 /** The custom properties a block sets, by name (without the leading dashes). */
 function declarations(block: string): Record<string, string> {

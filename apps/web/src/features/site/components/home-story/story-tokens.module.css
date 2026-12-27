@@ -25,6 +25,170 @@
 
   /* The road's layer: above the page, under the consent banner (19) and the dock (20). */
   --z-story-road: 18;
+
+  /* Frame 4, from one message to the open road (board StoryA, its frame 4 and phone board). */
+  --story-color-ink: #10293a;
+  --story-color-muted: #4a6070;
+  --story-color-asphalt: #3b4048;
+  --story-color-shoulder: #cfc7b8;
+  --story-color-dash: #ffffff;
+  --story-color-road-shadow: rgba(30, 40, 50, 0.18);
+  --story-color-km-face: #ffffff;
+  --story-color-km-side: #d6d0c6;
+  --story-color-km-base: #b9b2a6;
+  --story-color-km-ink: #10293a;
+  /* The red of the posts' caps, the key's button and tag: the board's, never the theme's. */
+  --story-color-red: #e11d2e;
+  --story-color-on-red: #ffffff;
+  --story-color-chat-bg: #efe7dc;
+  --story-color-chat-head: #ffffff;
+  --story-color-bubble-in: #ffffff;
+  --story-color-bubble-out: #dcf5d0;
+  --story-color-bubble-shadow: rgba(0, 0, 0, 0.08);
+  --story-color-chat-ink: #13232e;
+  /* The board's #6b7a85 reaches 4.42:1 on white: darkened just enough for 4.5 on both bubbles. */
+  --story-color-chat-meta: #606d77;
+  --story-color-tick: #3a9bdc;
+  --story-color-sticker: #ffffff;
+  --story-color-slip: #fffdf7;
+  --story-color-slip-line: #e4ddd0;
+  --story-color-slip-ink: #10293a;
+  /* The board's second line is the ink at 60 % (4.2:1): a solid colour at 4.5. */
+  --story-color-slip-muted: #647178;
+  --story-color-pen: #1d3a8a;
+  --story-color-check: #ffffff;
+  --story-color-stamp-ink: #d0142a;
+  --story-color-tag: #d9b98c;
+  --story-color-tag-ink: #4a3418;
+  --story-color-key-body: #202329;
+  --story-color-key-metal: #c9ced6;
+  --story-color-key-metal-dark: #8d949e;
+  --story-color-key-rim: rgba(255, 255, 255, 0.12);
+  --story-color-key-shine: rgba(255, 255, 255, 0.6);
+  --story-color-object-shadow: rgba(30, 50, 70, 0.14);
+  --story-color-lift-shadow: rgba(0, 0, 0, 0.22);
+
+  --story-shadow-object: 0 0.875rem 2.125rem var(--story-color-object-shadow);
+  --story-shadow-bubble: 0 1px 1px var(--story-color-bubble-shadow);
+  --story-filter-lift: drop-shadow(0 0.75rem 0.875rem var(--story-color-lift-shadow));
+  --story-filter-bike: drop-shadow(0 1rem 1.125rem var(--story-color-lift-shadow));
+  --story-filter-road-shadow: blur(10px);
+  /* The boards' night filters, which the frame applies in dark mode only: the paper and the photo
+     a little dimmer on the dark page. */
+  --story-filter-paper: brightness(0.93);
+  --story-filter-photo: brightness(0.9);
+
+  /* The wide board's own unit: its coordinates are pixels of a 1440 px page, so one unit is the
+     frame's width over 1440, never more than a pixel: the composition shrinks with a narrower
+     frame and stays 1440 wide, centred, on a wider one. Resolved where it is used, inside the
+     frame (its size container). */
+  --story-size-steps-unit: min(100cqi / 1440, 1px);
+  --story-size-steps-board: 1440;
+  --story-size-steps-board-block: 980;
+  /* Room the frame keeps before it renders (content-visibility): the phone's and the wide one. */
+  --story-size-steps-placeholder: 92rem;
+  --story-size-steps-placeholder-wide: 61.25rem;
+  /* The phone board: the page's edge, the rail the road and posts run down, its gaps. */
+  --story-space-steps-edge: 1.25rem;
+  --story-space-steps-top: 2.125rem;
+  --story-space-steps-end: 2rem;
+  --story-size-steps-rail: 5rem;
+  --story-size-steps-road: 7.5rem;
+  --story-space-steps-road-start: 3.5rem;
+  --story-space-steps-gap: 1.75rem;
+  --story-space-steps-object: 1.625rem;
+  /* The phone's objects, from the start of their step's text, as the phone board sets them. */
+  --story-space-steps-chat-in: 0.25rem;
+  --story-space-steps-desk-in: 0.75rem;
+  --story-space-steps-key-in: 3.125rem;
+  --story-size-steps-desk: 17.5rem;
+  --story-space-steps-bike-x: 3.625rem;
+  /* The phone's road keeps its front this far above the screen's bottom edge as it comes down;
+     its path is this long (rent-steps.tsx, ROAD_SIDE_PATH), drawn at one unit a pixel, so it
+     draws over as many pixels of scroll. */
+  --story-distance-steps-road-lag: 25vh;
+  --story-size-steps-road-length: 2823;
+  --story-distance-steps-road-run: 2823px;
+  --story-text-steps-lead: 1rem;
+  --story-text-steps-step: 1.25rem;
+  --story-text-steps-body: 0.9375rem;
+  --story-leading-steps: 1.5;
+  --story-leading-steps-step: 1.1;
+  --story-tracking-steps-step: -0.015em;
+  /* The km post: 88 px wide on the wide board, 62 % of that on the phone's. */
+  --story-size-post: 3.41rem;
+  /* The chat card: sizes in em of its text, 11.6 px on a phone and 14.5 px wide. */
+  --story-text-chat: 0.725rem;
+  --story-size-chat: 22em;
+  --story-size-chat-radius: 1.5em;
+  --story-size-chat-ring: 0.48em;
+  --story-size-chat-avatar: 2.2em;
+  --story-space-chat-xs: 0.48em;
+  --story-space-chat-sm: 0.69em;
+  --story-space-chat-md: 0.83em;
+  --story-space-chat-lg: 0.97em;
+  --story-text-chat-name: 0.97em;
+  --story-text-chat-status: 0.79em;
+  --story-text-chat-time: 0.76em;
+  --story-leading-chat: 1.38;
+  --story-leading-chat-head: 1.15;
+  --story-size-bubble: 82%;
+  --story-size-bubble-radius: 0.97em;
+  --story-size-bubble-corner: 0.28em;
+  --story-space-bubble: 0.62em 0.83em 0.48em;
+  --story-space-chat-time: 0.41em 0 0 0.69em;
+  --story-space-chat-tick: 0.2em;
+  --story-size-tick: 1.1em;
+  --story-angle-chat: -2.5deg;
+  --story-angle-chat-wide: -3deg;
+  /* The contract slip: sizes in em of its title, 11.7 px on a phone and 15 px wide. */
+  --story-text-slip: 0.73125rem;
+  --story-size-slip-inline: 16.67em;
+  --story-size-slip-block: 21.33em;
+  --story-space-slip-block: 1.33em;
+  --story-space-slip-inline: 1.47em;
+  --story-text-slip-languages: 0.73em;
+  --story-space-slip-languages: 0.27em;
+  --story-text-slip-check: 0.83em;
+  --story-tracking-slip: 0.04em;
+  --story-size-slip-line: 0.4em;
+  --story-space-slip-lines: 0.93em;
+  --story-space-slip-line: 0.6em;
+  --story-space-slip-check: 1.28em;
+  --story-size-slip-check: 1.44em;
+  --story-space-slip-check-gap: 0.64em;
+  --story-size-signature: 10em;
+  --story-space-signature: 0.93em;
+  --story-angle-slip: 3deg;
+  /* The passport stamp: 122 px on a phone, 160 px wide; it comes down, turning, when first seen. */
+  --story-size-stamp: 7.625rem;
+  --story-angle-stamp: -14deg;
+  --story-angle-stamp-from: 8deg;
+  --story-scale-stamp-from: 1.3;
+  --story-duration-stamp: 180ms;
+  /* The parked bike (the hero model's photo) and the hotel tag hanging on it. */
+  --story-size-bike: 11.875rem;
+  --story-ratio-bike: 4 / 3;
+  --story-text-tag: 0.5rem;
+  --story-text-tag-time: 1.45em;
+  --story-size-tag-place: 4.5em;
+  --story-size-tag-string: 3.64em;
+  --story-space-tag: 0.82em 0.91em 0.73em 1.45em;
+  --story-space-tag-hang: -0.36em 0 0 2em;
+  --story-leading-tag: 1.25;
+  /* Where it hangs on the photo: the mirror, on the board's photo. */
+  --story-place-tag-x: 62%;
+  --story-place-tag-y: 2.6%;
+  --story-angle-tag: 9deg;
+  /* The key: 190 px on a phone, 220 px wide. */
+  --story-size-key: 11.875rem;
+  --story-angle-key: -14deg;
+  --story-angle-key-wide: -16deg;
+  /* How far a post rises and a bubble comes up from, as they appear. */
+  --story-distance-post: 1.5rem;
+  --story-distance-bubble: 0.75rem;
+  --story-opacity-road-dash: 0.85;
+  --story-opacity-key-place: 0.85;
 }
 
 :global(:root[data-mode='dark']) .tokens {
@@ -37,4 +201,46 @@
   --story-color-scooter-hub: #c9ced6;
   --story-color-scooter-shine: rgba(255, 255, 255, 0.8);
   --story-color-scooter-shadow: rgba(0, 0, 0, 0.18);
+
+  /* Frame 4 at night (board StoryANight). */
+  --story-color-ink: #f4f4f5;
+  --story-color-muted: #a9b4c6;
+  --story-color-asphalt: #23262c;
+  --story-color-shoulder: #30343b;
+  --story-color-dash: #e9e4d6;
+  --story-color-road-shadow: rgba(0, 0, 0, 0.5);
+  --story-color-km-face: #eeeae2;
+  --story-color-km-side: #a9a399;
+  --story-color-km-base: #77716a;
+  --story-color-km-ink: #10293a;
+  --story-color-red: #e11d2e;
+  --story-color-on-red: #ffffff;
+  --story-color-chat-bg: #0e1a20;
+  --story-color-chat-head: #18242b;
+  --story-color-bubble-in: #1f2c33;
+  --story-color-bubble-out: #0f5747;
+  --story-color-bubble-shadow: rgba(0, 0, 0, 0.08);
+  --story-color-chat-ink: #e9edef;
+  /* The board's #8fa0aa reaches 4.5:1 on the shop's bubble only: lightened just enough for the
+     guest's green one. */
+  --story-color-chat-meta: #b4c0c6;
+  --story-color-tick: #53bdeb;
+  --story-color-sticker: #2c3139;
+  --story-color-slip: #f1ece2;
+  --story-color-slip-line: #d8d0c2;
+  --story-color-slip-ink: #10293a;
+  /* Darker than by day: the paper filter dims the slip at night, and the line keeps its 4.5. */
+  --story-color-slip-muted: #566167;
+  --story-color-pen: #1d3a8a;
+  --story-color-check: #ffffff;
+  --story-color-stamp-ink: #e11d2e;
+  --story-color-tag: #c9a676;
+  --story-color-tag-ink: #3a2810;
+  --story-color-key-body: #2b2f36;
+  --story-color-key-metal: #b8bec7;
+  --story-color-key-metal-dark: #7d848e;
+  --story-color-key-rim: rgba(255, 255, 255, 0.12);
+  --story-color-key-shine: rgba(255, 255, 255, 0.6);
+  --story-color-object-shadow: rgba(0, 0, 0, 0.45);
+  --story-color-lift-shadow: rgba(0, 0, 0, 0.22);
 }

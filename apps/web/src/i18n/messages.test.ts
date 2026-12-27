@@ -26,11 +26,12 @@ const english = new Map(leaves(readMessages(defaultLocale)));
 
 /**
  * Text that may stay as in English: the chat apps' names (brands), "Email" and "Cookies" (loanwords), the
- * map's credit line, whose wording OpenStreetMap asks for, and the island section's two patterns of
- * punctuation only ("{kind} · {landmark}", "01 / 03").
+ * map's credit line, whose wording OpenStreetMap asks for, the island section's two patterns of
+ * punctuation only ("{kind} · {landmark}", "01 / 03"), and the city on the story's key tag ("Da
+ * Nang", which French writes as English does).
  */
 const SAME_IN_EVERY_LANGUAGE =
-  /^chat\.apps\.|^footer\.email$|^consent\.title$|^bikes\.summary\.(sentence|bare)$|^bikes\.types\.SCOOTER$|^bikes\.specValues\.|^guides\.(hoursGroup|distanceKm)$|^map\.attribution$|^islands\.(kindAt|counter)$/;
+  /^chat\.apps\.|^footer\.email$|^consent\.title$|^bikes\.summary\.(sentence|bare)$|^bikes\.types\.SCOOTER$|^bikes\.specValues\.|^guides\.(hoursGroup|distanceKm)$|^map\.attribution$|^islands\.(kindAt|counter)$|^story\.steps\.keyPlace$/;
 
 /** A value for every argument the messages use. */
 const SAMPLE_VALUES = {
@@ -68,6 +69,8 @@ const SAMPLE_VALUES = {
   current: '02',
   total: '03',
   position: 2,
+  // The story's sample chat: a time already written in the language's way.
+  time: '9:00 AM',
   // Rich-text tags (t.rich): the price set apart inside its sentence, the island on show.
   amount: (chunks: string[]) => chunks.join(''),
   mark: (chunks: string[]) => chunks.join(''),

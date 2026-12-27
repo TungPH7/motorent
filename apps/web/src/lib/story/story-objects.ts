@@ -35,6 +35,59 @@ const OBJECTS: Record<StoryObjectId, StoryObject> = {
       `<path d="M44 12l5-1" stroke-width="2" stroke-linecap="round" ${line('scooter-shine')}/>`,
     ].join(''),
   },
+  // A Vietnamese kilometre post (cột cây số): white face, red cap, its side in shade, on a base;
+  // its shadow on the road. The frame writes the word and the number over the face.
+  'km-post': {
+    viewBox: '0 0 88 134',
+    shapes: [
+      `<ellipse cx="40" cy="126" rx="38" ry="7" ${paint('road-shadow')}/>`,
+      `<path d="M70 30a32 32 0 0 0-6-18l10 4a32 32 0 0 1 4 16v86l-8 6z" ${paint('km-side')}/>`,
+      `<path d="M6 120V34a32 32 0 0 1 64 0v86z" ${paint('km-face')}/>`,
+      `<path d="M6 52V34a32 32 0 0 1 64 0v18z" ${paint('red')}/>`,
+      `<rect x="4" y="118" width="68" height="10" rx="2" ${paint('km-base')}/>`,
+    ].join(''),
+  },
+  // The bike's key: its blade, the black head with a red button, the ring, and the red tag with
+  // its hole (the frame writes the shop's name and the city on it).
+  key: {
+    viewBox: '0 0 260 160',
+    shapes: [
+      `<path d="M150 64h70l8 6-8 6h-6v8h-8v-8h-6v10h-8v-10h-8v6h-8v-6h-26z" ${paint('key-metal')}/>`,
+      `<path d="M150 70h76" stroke-width="2" ${line('key-metal-dark')}/>`,
+      `<rect x="92" y="46" width="66" height="48" rx="18" ${paint('key-body')}/>`,
+      `<rect x="100" y="54" width="50" height="32" rx="12" stroke-width="2" ${line('key-rim')}/>`,
+      `<circle cx="112" cy="70" r="6" ${paint('red')}/>`,
+      `<circle cx="70" cy="70" r="22" stroke-width="5" ${line('key-metal')}/>`,
+      `<path d="M58 52a22 22 0 0 1 26-2" stroke-width="2" ${line('key-shine')}/>`,
+      `<path transform="rotate(14 54 88)" fill-rule="evenodd" d="M14 84h68a12 12 0 0 1 12 12v32a12 12 0 0 1-12 12H14a12 12 0 0 1-12-12V96a12 12 0 0 1 12-12zm47 11a5 5 0 1 0 10 0a5 5 0 1 0-10 0z" ${paint('red')}/>`,
+    ].join(''),
+  },
+  // The chat app's two read ticks after a guest's message.
+  tick: {
+    viewBox: '0 0 16 10',
+    shapes: `<path d="M1 5.5l2.8 2.8 5.7-6.5M6.4 8.3l.6.6 7.6-7.1" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" ${line('tick')}/>`,
+  },
+  // A ticked box on the contract slip.
+  check: {
+    viewBox: '0 0 18 18',
+    shapes: [
+      `<rect width="18" height="18" rx="4" ${paint('slip-ink')}/>`,
+      `<path d="M5.5 9l2.5 2.5 5-5" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" ${line('check')}/>`,
+    ].join(''),
+  },
+  // A signature in blue ink over the slip's line.
+  signature: {
+    viewBox: '0 0 150 46',
+    shapes: [
+      `<path d="M4 34C14 10 22 8 24 26s6 18 16-4 12-16 16 6c2 12 10 8 16-4s12-12 20 2c6 10 18 4 54-8" stroke-width="2.4" stroke-linecap="round" ${line('pen')}/>`,
+      `<path d="M2 42h146" stroke-width="1.5" ${line('slip-line')}/>`,
+    ].join(''),
+  },
+  // The string the hotel tag hangs by, from the bike's mirror.
+  'tag-string': {
+    viewBox: '0 0 40 30',
+    shapes: `<path d="M4 2c6 12 14 20 26 26" stroke-width="1.6" ${line('tag-ink')}/>`,
+  },
 };
 
 /**

@@ -1,6 +1,7 @@
 import type { PublicBikeModel, PublicSite } from '@motorent/contracts/public-site';
 import type { Locale } from '~/config/i18n';
 import { STORY_OBJECTS_URL } from '~/lib/story/story-objects';
+import { useRentSteps } from '../rent-steps/use-rent-steps';
 import { HomeStoryLoader } from './home-story-loader';
 
 export interface HomeStoryFramesProps {
@@ -14,6 +15,7 @@ export interface HomeStoryFramesProps {
  * theirs, reading the site, the models and the language) gives its view's props, and the lazy
  * view gets them all.
  */
-export function HomeStoryFrames(_props: HomeStoryFramesProps) {
-  return <HomeStoryLoader spriteUrl={STORY_OBJECTS_URL} />;
+export function HomeStoryFrames({ site, models, locale }: HomeStoryFramesProps) {
+  const steps = useRentSteps(site, models, locale);
+  return <HomeStoryLoader spriteUrl={STORY_OBJECTS_URL} steps={steps} />;
 }

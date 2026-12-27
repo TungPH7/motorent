@@ -21,7 +21,7 @@ export interface RingChatButtonViewProps {
   button: ChatButton;
   /** "Chat on WhatsApp": the button's name. */
   label: string;
-  /** The label in capitals, repeated round the ring (lib/chat/ring-text). */
+  /** The label in capitals, repeated round the ring (lib/format/ring-text). */
   ringText: string;
   wechat: ChatButtons['wechat'];
   shopName: string;

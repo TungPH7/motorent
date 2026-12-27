@@ -3,7 +3,7 @@ import { useTranslations } from 'next-intl';
 import { serverEnv } from '~/config/env/server-env';
 import { localeSettings, type Locale } from '~/config/i18n';
 import { chatButtons } from '~/lib/chat/chat-buttons';
-import { ringText } from '~/lib/chat/ring-text';
+import { ringText } from '~/lib/format/ring-text';
 import { photoPath } from '~/lib/photos/photo-path';
 import { shopDisplayName } from '~/lib/site/shop-name';
 import { RingChatButtonView } from './ring-chat-button-view';

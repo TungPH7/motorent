@@ -238,5 +238,46 @@
       "openMap": "Open in Google Maps",
       "chatHeading": "Chat with us"
     }
+  },
+  "story": {
+    "steps": {
+      "title": "From one message to the open road.",
+      "lead": "Book in a chat tonight, find the bike at your hotel tomorrow morning.",
+      "postLabel": "Step",
+      "one": {
+        "title": "Message us",
+        "text": "Send your dates, your hotel and the bike you like on {app}.",
+        "textNoApp": "Send us your dates, your hotel and the bike you like."
+      },
+      "two": {
+        "title": "We bring the bike",
+        "text": "We deliver it to your hotel, check your licence and sign a short contract with you."
+      },
+      "three": {
+        "title": "Ride, then hand it back",
+        "text": "Explore Da Nang at your pace. Bring the bike back to the shop or we pick it up."
+      },
+      "chat": {
+        "label": "An example chat with the shop",
+        "status": "online",
+        "ask": "Hi! Two bikes for 3 days, from tomorrow? Our hotel is near My Khe.",
+        "answer": "Hi! Two bikes are free. We bring them to your hotel at {time}.",
+        "thanks": "Perfect, see you then!"
+      },
+      "contract": {
+        "title": "Rental contract",
+        "languages": "Vietnamese and English",
+        "checked": "Driving licence checked"
+      },
+      "stamp": {
+        "ring": "We never keep your passport ★ It stays with you",
+        "top": "Your",
+        "middle": "passport",
+        "bottom": "stays with you",
+        "label": "We never keep your passport. It stays with you."
+      },
+      "hotelTag": "Hotel lobby",
+      "keyPlace": "Da Nang"
+    }
   }
 }

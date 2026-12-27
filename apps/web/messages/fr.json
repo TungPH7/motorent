@@ -238,5 +238,46 @@
       "openMap": "Ouvrir dans Google Maps",
       "chatHeading": "Écrivez-nous"
     }
+  },
+  "story": {
+    "steps": {
+      "title": "D’un message à la route ouverte.",
+      "lead": "Réservez par chat ce soir, trouvez la moto à votre hôtel demain matin.",
+      "postLabel": "Étape",
+      "one": {
+        "title": "Écrivez-nous",
+        "text": "Envoyez vos dates, votre hôtel et la moto qui vous plaît sur {app}.",
+        "textNoApp": "Envoyez-nous vos dates, votre hôtel et la moto qui vous plaît."
+      },
+      "two": {
+        "title": "Nous apportons la moto",
+        "text": "Nous la livrons à votre hôtel, vérifions votre permis et signons avec vous un court contrat."
+      },
+      "three": {
+        "title": "Roulez, puis rendez-la",
+        "text": "Explorez Da Nang à votre rythme. Rapportez la moto à la boutique ou nous venons la chercher."
+      },
+      "chat": {
+        "label": "Un exemple de discussion avec la boutique",
+        "status": "en ligne",
+        "ask": "Bonjour ! Deux motos pour 3 jours, à partir de demain ? Notre hôtel est près de My Khe.",
+        "answer": "Bonjour ! Deux motos sont libres. Nous les apportons à votre hôtel à {time}.",
+        "thanks": "Parfait, à demain !"
+      },
+      "contract": {
+        "title": "Contrat de location",
+        "languages": "Vietnamien et anglais",
+        "checked": "Permis de conduire vérifié"
+      },
+      "stamp": {
+        "ring": "Jamais de passeport en gage ★ Il reste avec vous",
+        "top": "Votre",
+        "middle": "passeport",
+        "bottom": "reste avec vous",
+        "label": "Nous ne gardons jamais votre passeport. Il reste avec vous."
+      },
+      "hotelTag": "Hall de l’hôtel",
+      "keyPlace": "Da Nang"
+    }
   }
 }
