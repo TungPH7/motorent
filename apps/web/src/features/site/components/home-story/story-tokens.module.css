@@ -85,6 +85,32 @@
   --story-size-steps-unit: min(100cqi / 1440, 1px);
   --story-size-steps-board: 1440;
   --story-size-steps-board-block: 980;
+  /* The wide board's sizes, in its unit (the board's pixels): they shrink with the composition,
+     the type never below its phone size. */
+  --story-size-steps-title-wide: calc(640 * var(--story-size-steps-unit));
+  --story-size-steps-lead-wide: calc(262 * var(--story-size-steps-unit));
+  --story-size-steps-road-wide: calc(420 * var(--story-size-steps-unit));
+  --story-size-steps-words-1: calc(330 * var(--story-size-steps-unit));
+  --story-size-steps-words-2: calc(270 * var(--story-size-steps-unit));
+  --story-size-steps-words-3: calc(320 * var(--story-size-steps-unit));
+  --story-size-post-wide: calc(88 * var(--story-size-steps-unit));
+  --story-size-bike-wide: calc(280 * var(--story-size-steps-unit));
+  --story-size-key-wide: calc(220 * var(--story-size-steps-unit));
+  --story-text-steps-lead-wide: max(
+    var(--story-text-steps-lead),
+    calc(18 * var(--story-size-steps-unit))
+  );
+  --story-text-steps-step-wide: max(
+    var(--story-text-steps-step),
+    calc(26 * var(--story-size-steps-unit))
+  );
+  --story-text-steps-body-wide: max(
+    var(--story-text-steps-body),
+    calc(16.5 * var(--story-size-steps-unit))
+  );
+  --story-text-chat-wide: max(var(--story-text-chat), calc(14.5 * var(--story-size-steps-unit)));
+  --story-text-slip-wide: max(var(--story-text-slip), calc(15 * var(--story-size-steps-unit)));
+  --story-text-tag-wide: max(var(--story-text-tag), calc(11 * var(--story-size-steps-unit)));
   /* Room the frame keeps before it renders (content-visibility): the phone's and the wide one. */
   --story-size-steps-placeholder: 92rem;
   --story-size-steps-placeholder-wide: 61.25rem;
@@ -101,7 +127,6 @@
   --story-space-steps-chat-in: 0.25rem;
   --story-space-steps-desk-in: 0.75rem;
   --story-space-steps-key-in: 3.125rem;
-  --story-size-steps-desk: 17.5rem;
   --story-space-steps-bike-x: 3.625rem;
   /* The phone's road keeps its front this far above the screen's bottom edge as it comes down;
      its path is this long (rent-steps.tsx, ROAD_SIDE_PATH), drawn at one unit a pixel, so it
@@ -117,6 +142,7 @@
   --story-tracking-steps-step: -0.015em;
   /* The km post: 88 px wide on the wide board, 62 % of that on the phone's. */
   --story-size-post: 3.41rem;
+  --story-ratio-post: 88 / 134;
   /* The chat card: sizes in em of its text, 11.6 px on a phone and 14.5 px wide. */
   --story-text-chat: 0.725rem;
   --story-size-chat: 22em;
@@ -139,6 +165,7 @@
   --story-space-chat-time: 0.41em 0 0 0.69em;
   --story-space-chat-tick: 0.2em;
   --story-size-tick: 1.1em;
+  --story-ratio-tick: 16 / 10;
   --story-angle-chat: -2.5deg;
   --story-angle-chat-wide: -3deg;
   /* The contract slip: sizes in em of its title, 11.7 px on a phone and 15 px wide. */
@@ -152,17 +179,25 @@
   --story-text-slip-check: 0.83em;
   --story-tracking-slip: 0.04em;
   --story-size-slip-line: 0.4em;
+  --story-size-slip-line-1: 92%;
+  --story-size-slip-line-2: 78%;
+  --story-size-slip-line-3: 86%;
+  --story-size-slip-line-4: 60%;
   --story-space-slip-lines: 0.93em;
   --story-space-slip-line: 0.6em;
   --story-space-slip-check: 1.28em;
   --story-size-slip-check: 1.44em;
   --story-space-slip-check-gap: 0.64em;
   --story-size-signature: 10em;
+  --story-ratio-signature: 150 / 46;
   --story-space-signature: 0.93em;
   --story-angle-slip: 3deg;
-  /* The passport stamp: 122 px on a phone, 160 px wide; it comes down, turning, when first seen. */
-  --story-size-stamp: 7.625rem;
-  --story-angle-stamp: -14deg;
+  /* The passport stamp, on the slip, in em of the slip's text (about 115 px on a phone, 147 px on
+     the wide board): its lower corner, over the signature. It turns -14deg on the page, within
+     the slip's own 3deg; it comes down, turning, when first seen. */
+  --story-size-stamp: 9.8em;
+  --story-space-stamp-edge: 0.5em;
+  --story-angle-stamp: -17deg;
   --story-angle-stamp-from: 8deg;
   --story-scale-stamp-from: 1.3;
   --story-duration-stamp: 180ms;
@@ -173,6 +208,9 @@
   --story-text-tag-time: 1.45em;
   --story-size-tag-place: 4.5em;
   --story-size-tag-string: 3.64em;
+  --story-ratio-tag-string: 40 / 30;
+  /* The tag's card: a luggage label, its point to the string. */
+  --story-shape-tag: polygon(14% 0, 100% 0, 100% 100%, 14% 100%, 0 50%);
   --story-space-tag: 0.82em 0.91em 0.73em 1.45em;
   --story-space-tag-hang: -0.36em 0 0 2em;
   --story-leading-tag: 1.25;
@@ -182,6 +220,7 @@
   --story-angle-tag: 9deg;
   /* The key: 190 px on a phone, 220 px wide. */
   --story-size-key: 11.875rem;
+  --story-ratio-key: 260 / 160;
   --story-angle-key: -14deg;
   --story-angle-key-wide: -16deg;
   /* How far a post rises and a bubble comes up from, as they appear. */
@@ -233,7 +272,9 @@
   --story-color-slip-muted: #566167;
   --story-color-pen: #1d3a8a;
   --story-color-check: #ffffff;
-  --story-color-stamp-ink: #e11d2e;
+  /* The board's #e11d2e reaches 3.9:1 on the slip as the night paper filter shows both: darkened
+     just enough for 4.5 there, still a rubber stamp's red. */
+  --story-color-stamp-ink: #c91a29;
   --story-color-tag: #c9a676;
   --story-color-tag-ink: #3a2810;
   --story-color-key-body: #2b2f36;

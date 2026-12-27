@@ -201,6 +201,8 @@ describe('RentSteps', () => {
     expect(
       [...stamp.querySelectorAll('[data-stamp-line]')].map((line) => line.textContent),
     ).toEqual(['YOUR', 'PASSPORT', 'STAYS WITH YOU']);
+    // It lies on the contract slip, whose paper its ink is measured on (story-tokens.test.ts).
+    expect(stamp.closest('[data-slip]')).toHaveTextContent('Vietnamese and English');
     // The ring runs on its own circle, and the stamp's ink filter is its own too.
     const ringId = stamp.querySelector('textPath')?.getAttribute('href')?.slice(1) ?? '';
     expect(container.querySelector(`[id="${ringId}"]`)?.tagName).toBe('path');

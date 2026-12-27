@@ -21,10 +21,12 @@ const STORY_FOLDERS = [
 
 /**
  * Text on background in the story, with the ratio it must reach in both modes (WCAG 1.4.3: 4.5
- * for body text, 3 for the large titles; 1.4.11: 3 for a graphic that carries a claim). `page` is
- * tokens.css's --color-bg, the page under the frames. Tasks 4–9 add their pairs.
+ * for body text, 3 for the large titles only). `page` is tokens.css's --color-bg, the page under
+ * the frames. `paper`: the pair sits on frame 4's contract slip, which --story-filter-paper dims
+ * at night; it is measured as the eye sees it, both colours through the filter. Tasks 4–9 add
+ * their pairs.
  */
-const PAIRS: readonly { text: string; background: string; minimum: 4.5 | 3 }[] = [
+const PAIRS: readonly { text: string; background: string; minimum: 4.5 | 3; paper?: true }[] = [
   // Frame 4: the title, lead and steps on the page.
   { text: 'ink', background: 'page', minimum: 4.5 },
   { text: 'muted', background: 'page', minimum: 4.5 },
@@ -35,14 +37,14 @@ const PAIRS: readonly { text: string; background: string; minimum: 4.5 | 3 }[] =
   { text: 'chat-meta', background: 'bubble-in', minimum: 4.5 },
   { text: 'chat-meta', background: 'bubble-out', minimum: 4.5 },
   { text: 'chat-meta', background: 'chat-head', minimum: 4.5 },
-  // The contract slip, the hotel tag, the km posts and the red tags (post band, key tag).
-  { text: 'slip-ink', background: 'slip', minimum: 4.5 },
-  { text: 'slip-muted', background: 'slip', minimum: 4.5 },
+  // The contract slip and the passport stamp on it (its words carry the promise), as seen.
+  { text: 'slip-ink', background: 'slip', minimum: 4.5, paper: true },
+  { text: 'slip-muted', background: 'slip', minimum: 4.5, paper: true },
+  { text: 'stamp-ink', background: 'slip', minimum: 4.5, paper: true },
+  // The hotel tag, the km posts and the red tags (post band, key tag).
   { text: 'tag-ink', background: 'tag', minimum: 4.5 },
   { text: 'km-ink', background: 'km-face', minimum: 4.5 },
   { text: 'on-red', background: 'red', minimum: 4.5 },
-  // The passport stamp: a labelled graphic (role="img"), on the page.
-  { text: 'stamp-ink', background: 'page', minimum: 3 },
 ];
 
 /** The custom properties a block sets, by name (without the leading dashes). */
@@ -75,6 +77,25 @@ function luminance(hex: string): number {
 function contrast(a: string, b: string): number {
   const [high = 0, low = 0] = [luminance(a), luminance(b)].sort((x, y) => y - x);
   return (high + 0.05) / (low + 0.05);
+}
+
+/**
+ * The night paper filter's factor (--story-filter-paper: brightness(n)). Chrome's brightness()
+ * multiplies each sRGB channel by it (checked on screenshots: #f1ece2 shows as #e0dbd2).
+ */
+const PAPER_BRIGHTNESS = Number(
+  /^brightness\(([\d.]+)\)$/.exec(light['story-filter-paper'] ?? '')?.[1],
+);
+
+/** A colour as it shows through the paper filter. */
+function throughPaper(hex: string): string {
+  return `#${[1, 3, 5]
+    .map((index) =>
+      Math.round(parseInt(hex.slice(index, index + 2), 16) * PAPER_BRIGHTNESS)
+        .toString(16)
+        .padStart(2, '0'),
+    )
+    .join('')}`;
 }
 
 /** A colour of the story in one mode: `page` is the page's background, the rest story tokens. */
@@ -128,9 +149,14 @@ describe('story tokens', () => {
   });
 
   it('every text/background pair reaches its contrast in both modes', () => {
-    const failures = PAIRS.flatMap(({ text, background, minimum }) =>
+    expect(PAPER_BRIGHTNESS).toBeGreaterThan(0);
+    expect(throughPaper('#f1ece2')).toBe('#e0dbd2');
+    const failures = PAIRS.flatMap(({ text, background, minimum, paper }) =>
       (['light', 'dark'] as const).flatMap((mode) => {
-        const ratio = contrast(colour(text, mode), colour(background, mode));
+        // The filter applies at night only (rent-steps.module.css).
+        const seen = (name: string) =>
+          paper && mode === 'dark' ? throughPaper(colour(name, mode)) : colour(name, mode);
+        const ratio = contrast(seen(text), seen(background));
         return ratio >= minimum ? [] : [`${text} on ${background} (${mode}): ${ratio.toFixed(2)}`];
       }),
     );

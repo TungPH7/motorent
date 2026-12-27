@@ -195,7 +195,7 @@ export function RentSteps({ spriteUrl, ...props }: RentStepsProps & { spriteUrl:
               {post(second)}
               {words(second)}
               <div className={styles.desk}>
-                <div className={styles.slip}>
+                <div className={styles.slip} data-slip="">
                   <p className={styles.slipTitle}>{contract.title}</p>
                   <p className={styles.slipLanguages}>{contract.languages}</p>
                   <span className={styles.slipLines} aria-hidden="true">
@@ -223,77 +223,77 @@ export function RentSteps({ spriteUrl, ...props }: RentStepsProps & { spriteUrl:
                   >
                     <use href={object('signature')} />
                   </svg>
-                </div>
-                <div ref={stampRef} className={styles.stampBox} data-reveal={stampReveal}>
-                  <svg
-                    className={styles.stamp}
-                    viewBox="0 0 200 200"
-                    role="img"
-                    aria-label={stamp.label}
-                  >
-                    <defs>
-                      <filter id={ids.ink} x="-10%" y="-10%" width="120%" height="120%">
-                        <feTurbulence
-                          type="fractalNoise"
-                          baseFrequency="0.9"
-                          numOctaves={2}
-                          seed={7}
-                          result="noise"
-                        />
-                        <feColorMatrix
-                          in="noise"
-                          type="matrix"
-                          values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -1.5 1.45"
-                          result="holes"
-                        />
-                        <feComposite
-                          in="SourceGraphic"
-                          in2="holes"
-                          operator="in"
-                          result="speckled"
-                        />
-                        <feTurbulence
-                          type="fractalNoise"
-                          baseFrequency="0.035"
-                          numOctaves={2}
-                          seed={3}
-                          result="warp"
-                        />
-                        <feDisplacementMap in="speckled" in2="warp" scale="3.5" />
-                      </filter>
-                      <path id={ids.ring} d={STAMP_RING_PATH} />
-                    </defs>
-                    <g className={styles.stampInk} filter={`url(#${ids.ink})`}>
-                      <circle cx="100" cy="100" r="92" strokeWidth="5" />
-                      <circle cx="100" cy="100" r="82" strokeWidth="2" />
-                      <circle cx="100" cy="100" r="54" strokeWidth="2" />
-                      <text
-                        className={styles.stampText}
-                        fontSize="15.5"
-                        fontWeight="850"
-                        letterSpacing="2.2"
-                      >
-                        <textPath href={`#${ids.ring}`} textLength={STAMP_RING_LENGTH}>
-                          {stamp.ring}
-                        </textPath>
-                      </text>
-                      {stampLines.map((line) => (
+                  <div ref={stampRef} className={styles.stampBox} data-reveal={stampReveal}>
+                    <svg
+                      className={styles.stamp}
+                      viewBox="0 0 200 200"
+                      role="img"
+                      aria-label={stamp.label}
+                    >
+                      <defs>
+                        <filter id={ids.ink} x="-10%" y="-10%" width="120%" height="120%">
+                          <feTurbulence
+                            type="fractalNoise"
+                            baseFrequency="0.9"
+                            numOctaves={2}
+                            seed={7}
+                            result="noise"
+                          />
+                          <feColorMatrix
+                            in="noise"
+                            type="matrix"
+                            values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -1.5 1.45"
+                            result="holes"
+                          />
+                          <feComposite
+                            in="SourceGraphic"
+                            in2="holes"
+                            operator="in"
+                            result="speckled"
+                          />
+                          <feTurbulence
+                            type="fractalNoise"
+                            baseFrequency="0.035"
+                            numOctaves={2}
+                            seed={3}
+                            result="warp"
+                          />
+                          <feDisplacementMap in="speckled" in2="warp" scale="3.5" />
+                        </filter>
+                        <path id={ids.ring} d={STAMP_RING_PATH} />
+                      </defs>
+                      <g className={styles.stampInk} filter={`url(#${ids.ink})`}>
+                        <circle cx="100" cy="100" r="92" strokeWidth="5" />
+                        <circle cx="100" cy="100" r="82" strokeWidth="2" />
+                        <circle cx="100" cy="100" r="54" strokeWidth="2" />
                         <text
-                          key={line.y}
                           className={styles.stampText}
-                          x="100"
-                          y={line.y}
-                          textAnchor="middle"
-                          fontSize={line.size}
-                          fontWeight={line.weight}
-                          letterSpacing={line.spacing}
-                          data-stamp-line=""
+                          fontSize="15.5"
+                          fontWeight="850"
+                          letterSpacing="2.2"
                         >
-                          {line.text}
+                          <textPath href={`#${ids.ring}`} textLength={STAMP_RING_LENGTH}>
+                            {stamp.ring}
+                          </textPath>
                         </text>
-                      ))}
-                    </g>
-                  </svg>
+                        {stampLines.map((line) => (
+                          <text
+                            key={line.y}
+                            className={styles.stampText}
+                            x="100"
+                            y={line.y}
+                            textAnchor="middle"
+                            fontSize={line.size}
+                            fontWeight={line.weight}
+                            letterSpacing={line.spacing}
+                            data-stamp-line=""
+                          >
+                            {line.text}
+                          </text>
+                        ))}
+                      </g>
+                    </svg>
+                  </div>
                 </div>
                 {bike && (
                   <div className={styles.bike} style={bikeStyle} aria-hidden="true" data-bike="">

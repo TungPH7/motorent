@@ -1,8 +1,9 @@
 /* Frame 4, from one message to the open road (spec §5.4 row 4; board StoryA, its frame 4 and the
    390 px phone board). Phone first: the road runs down the left, each step's text stands by its
    post and its object follows the text. From 64rem the road crosses the page and every object
-   stands where the wide board puts it: the board's pixels are written unitless (--x, --y and the
-   sizes), times the board's unit --u (one pixel at 1440, less on a narrower frame). The default
+   stands where the wide board puts it: its board pixels are written unitless (--x, --y), times
+   the board's unit --u (one pixel at 1440, less on a narrower frame); its sizes are tokens in that
+   unit. The default
    style is the final state; motion sits in the queries at the end. Tokens:
    home-story/story-tokens.module.css. */
 .frame {
@@ -119,7 +120,7 @@
   grid-area: 1 / 1;
   display: block;
   inline-size: var(--story-size-post);
-  aspect-ratio: 88 / 134;
+  aspect-ratio: var(--story-ratio-post);
   overflow: visible;
 }
 
@@ -257,20 +258,21 @@
 
 .tick {
   inline-size: var(--story-size-tick);
-  aspect-ratio: 16 / 10;
+  aspect-ratio: var(--story-ratio-tick);
 }
 
-/* Step 2's objects: the contract slip, the passport stamp on it, the bike parked at the hotel. */
+/* Step 2's objects: the contract slip with the passport stamp on it, then the bike parked at the
+   hotel, under the slip on a phone (the stamp takes the slip's lower corner, where the phone board
+   parks the bike). */
 .desk {
-  position: relative;
-  block-size: var(--story-size-steps-desk);
+  display: grid;
+  justify-items: start;
+  row-gap: var(--space-4);
   margin-inline-start: var(--story-space-steps-desk-in);
 }
 
 .slip {
-  position: absolute;
-  inset-block-start: 0;
-  inset-inline-start: 0;
+  position: relative;
   inline-size: var(--story-size-slip-inline);
   block-size: var(--story-size-slip-block);
   padding: var(--story-space-slip-block) var(--story-space-slip-inline);
@@ -314,19 +316,19 @@
 
 /* The lines of a printed page, of uneven lengths, as on the board. */
 .slipLine:nth-child(1) {
-  inline-size: 92%;
+  inline-size: var(--story-size-slip-line-1);
 }
 
 .slipLine:nth-child(2) {
-  inline-size: 78%;
+  inline-size: var(--story-size-slip-line-2);
 }
 
 .slipLine:nth-child(3) {
-  inline-size: 86%;
+  inline-size: var(--story-size-slip-line-3);
 }
 
 .slipLine:nth-child(4) {
-  inline-size: 60%;
+  inline-size: var(--story-size-slip-line-4);
 }
 
 .slipCheck {
@@ -347,16 +349,16 @@
 .signature {
   display: block;
   inline-size: var(--story-size-signature);
-  aspect-ratio: 150 / 46;
+  aspect-ratio: var(--story-ratio-signature);
   margin-block-start: var(--story-space-signature);
 }
 
-/* On a phone the stamp sits at the desk's far end, over the slip's corner: clear of its words
-   where the screen is wide enough, as close as the board's on the narrowest. */
+/* The stamp lies wholly on the slip, over the signature in its lower corner, under the ticked
+   line: its ink is measured on the paper (story-tokens.test.ts), and it turns with the slip. */
 .stampBox {
   position: absolute;
-  inset-block-start: 0;
-  inset-inline-end: 0;
+  inset-block-end: var(--story-space-stamp-edge);
+  inset-inline-end: var(--story-space-stamp-edge);
   inline-size: var(--story-size-stamp);
   rotate: var(--story-angle-stamp);
 }
@@ -379,11 +381,10 @@
 }
 
 /* The hero model's own photo, cut out (or a card), in a box of its own ratio: it never moves the
-   page when it loads. Its wheels stand at the desk's bottom. */
+   page when it loads. */
 .bike {
-  position: absolute;
-  inset-block-end: 0;
-  inset-inline-start: var(--story-space-steps-bike-x);
+  position: relative;
+  margin-inline-start: var(--story-space-steps-bike-x);
   inline-size: var(--story-size-bike);
   aspect-ratio: var(--steps-bike-ratio, var(--story-ratio-bike));
   filter: var(--story-filter-bike);
@@ -444,7 +445,7 @@
 .tagString {
   display: block;
   inline-size: var(--story-size-tag-string);
-  aspect-ratio: 40 / 30;
+  aspect-ratio: var(--story-ratio-tag-string);
 }
 
 .tagCard {
@@ -452,7 +453,7 @@
   margin: var(--story-space-tag-hang);
   padding: var(--story-space-tag);
   background: var(--story-color-tag);
-  clip-path: polygon(14% 0, 100% 0, 100% 100%, 14% 100%, 0 50%);
+  clip-path: var(--story-shape-tag);
 }
 
 .tagPlace {
@@ -471,7 +472,7 @@
 .key {
   display: block;
   inline-size: var(--story-size-key);
-  aspect-ratio: 260 / 160;
+  aspect-ratio: var(--story-ratio-key);
   margin-inline-start: var(--story-space-steps-key-in);
   overflow: visible;
   filter: var(--story-filter-lift);
@@ -488,7 +489,7 @@
 }
 
 /* The wide board (from 64rem): the road crosses the page and each object stands where the board
-   puts it, in board pixels (--x, --y) times the board's unit. Below 64rem the board's text would
+   puts it, in board pixels (--x, --y) times the board's unit; its sizes are tokens in that unit. Below 64rem the board's text would
    not fit between its objects; the side road carries on there. */
 @media (min-width: 64rem) {
   /* The stage holds the board's own margins; the end padding keeps objects at their smallest
@@ -523,7 +524,6 @@
   .words,
   .chat,
   .slip,
-  .stampBox,
   .bike,
   .key {
     position: absolute;
@@ -540,12 +540,12 @@
   }
 
   .title {
-    max-inline-size: calc(640 * var(--u));
+    max-inline-size: var(--story-size-steps-title-wide);
   }
 
   .lead {
-    max-inline-size: calc(262 * var(--u));
-    font-size: max(var(--story-text-steps-lead), calc(18 * var(--u)));
+    max-inline-size: var(--story-size-steps-lead-wide);
+    font-size: var(--story-text-steps-lead-wide);
   }
 
   .road {
@@ -553,7 +553,7 @@
     --y: 330;
 
     inline-size: 100%;
-    block-size: calc(420 * var(--u));
+    block-size: var(--story-size-steps-road-wide);
     overflow: visible;
   }
 
@@ -569,7 +569,7 @@
   }
 
   .post {
-    inline-size: calc(88 * var(--u));
+    inline-size: var(--story-size-post-wide);
   }
 
   /* The board hides its second post under the chat: here it stands on the road past the chat
@@ -597,29 +597,29 @@
     --x: 76;
     --y: 716;
 
-    inline-size: calc(330 * var(--u));
+    inline-size: var(--story-size-steps-words-1);
   }
 
   .step:nth-child(2) .words {
     --x: 696;
     --y: 236;
 
-    inline-size: calc(270 * var(--u));
+    inline-size: var(--story-size-steps-words-2);
   }
 
   .step:nth-child(3) .words {
     --x: 1084;
     --y: 716;
 
-    inline-size: calc(320 * var(--u));
+    inline-size: var(--story-size-steps-words-3);
   }
 
   .stepTitle {
-    font-size: max(var(--story-text-steps-step), calc(26 * var(--u)));
+    font-size: var(--story-text-steps-step-wide);
   }
 
   .stepText {
-    font-size: max(var(--story-text-steps-body), calc(16.5 * var(--u)));
+    font-size: var(--story-text-steps-body-wide);
   }
 
   .chat {
@@ -627,7 +627,7 @@
     --y: 250;
 
     max-inline-size: none;
-    font-size: max(var(--story-text-chat), calc(14.5 * var(--u)));
+    font-size: var(--story-text-chat-wide);
     rotate: var(--story-angle-chat-wide);
   }
 
@@ -635,15 +635,7 @@
     --x: 548;
     --y: 612;
 
-    font-size: max(var(--story-text-slip), calc(15 * var(--u)));
-  }
-
-  .stampBox {
-    --x: 690;
-    --y: 770;
-
-    inset-inline-end: auto;
-    inline-size: calc(160 * var(--u));
+    font-size: var(--story-text-slip-wide);
   }
 
   /* Its wheels on the road's near half, whatever the photo's ratio. */
@@ -651,18 +643,18 @@
     --x: 930;
 
     inset-block: auto calc((var(--story-size-steps-board-block) - 595) * var(--u));
-    inline-size: calc(280 * var(--u));
+    inline-size: var(--story-size-bike-wide);
   }
 
   .hotelTag {
-    font-size: max(var(--story-text-tag), calc(11 * var(--u)));
+    font-size: var(--story-text-tag-wide);
   }
 
   .key {
     --x: 1196;
     --y: 150;
 
-    inline-size: calc(220 * var(--u));
+    inline-size: var(--story-size-key-wide);
     rotate: var(--story-angle-key-wide);
   }
 }
