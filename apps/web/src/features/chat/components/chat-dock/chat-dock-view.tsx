@@ -1,7 +1,6 @@
 'use client';
 
 import { useRef } from 'react';
-import type { ChatIconPaths } from '~/lib/chat/app-icons';
 import type { ChatButtons } from '~/lib/chat/chat-buttons';
 import { ContactLink } from '~/components/contact-link/contact-link';
 import { WechatDialog } from '~/components/wechat-dialog/wechat-dialog';
@@ -12,7 +11,8 @@ import { useChatDock } from './use-chat-dock';
 
 export interface ChatDockViewProps {
   buttons: ChatButtons;
-  icons: ChatIconPaths;
+  /** The address of the marks' sprite (lib/chat/chat-marks). */
+  marks: string;
   shopName: string;
   /** The id of an element the dock gives way to while it is on screen (the home hero). */
   giveWayTo?: string | undefined;
@@ -23,7 +23,7 @@ export interface ChatDockViewProps {
  * plus that lists the others and the call button, hidden while the guest scrolls down, and on the
  * home page while the hero, with its own chat button, is on screen.
  */
-export function ChatDockView({ buttons, icons, shopName, giveWayTo }: ChatDockViewProps) {
+export function ChatDockView({ buttons, marks, shopName, giveWayTo }: ChatDockViewProps) {
   const plusRef = useRef<HTMLButtonElement>(null);
   const dock = useChatDock(buttons, plusRef, giveWayTo);
   const { t } = dock;
@@ -60,7 +60,7 @@ export function ChatDockView({ buttons, icons, shopName, giveWayTo }: ChatDockVi
                     button={button}
                     label={appName(button.app)}
                     showLabel
-                    icon={icons[button.app] ?? ''}
+                    marks={marks}
                     onWechat={dock.openWechat}
                   />
                 </li>
@@ -76,7 +76,7 @@ export function ChatDockView({ buttons, icons, shopName, giveWayTo }: ChatDockVi
                     <span className={styles.label} aria-hidden="true">
                       {t('call')}
                     </span>
-                    <ChatAppMark app="CALL" path={icons.CALL} />
+                    <ChatAppMark app="CALL" marks={marks} />
                   </ContactLink>
                 </li>
               )}
@@ -90,7 +90,7 @@ export function ChatDockView({ buttons, icons, shopName, giveWayTo }: ChatDockVi
             button={button}
             label={appName(button.app)}
             showLabel={false}
-            icon={icons[button.app] ?? ''}
+            marks={marks}
             onWechat={dock.openWechat}
           />
         ))}
@@ -101,7 +101,7 @@ export function ChatDockView({ buttons, icons, shopName, giveWayTo }: ChatDockVi
             className={styles.row}
             aria-label={t('call')}
           >
-            <ChatAppMark app="CALL" path={icons.CALL} />
+            <ChatAppMark app="CALL" marks={marks} />
           </ContactLink>
         )}
       </aside>

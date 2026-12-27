@@ -1,7 +1,7 @@
 import type { ChatApp } from '@motorent/contracts/chat';
 import { siKakaotalk, siLine, siMessenger, siWechat, siWhatsapp, siZalo } from 'simple-icons';
 
-/** Each app's mark (Simple Icons, CC0), drawn in a 24 × 24 box. */
+/** Each app's mark (Simple Icons, CC0), drawn in a 24 × 24 box: the site serves them (lib/chat/chat-marks). */
 export const CHAT_APP_ICON_PATHS: Record<ChatApp, string> = {
   WHATSAPP: siWhatsapp.path,
   MESSENGER: siMessenger.path,
@@ -10,16 +10,6 @@ export const CHAT_APP_ICON_PATHS: Record<ChatApp, string> = {
   WECHAT: siWechat.path,
   ZALO: siZalo.path,
 };
-
-/** The marks a dock needs, by app, and the handset for the call button: sent to the client as props. */
-export function chatIconPaths(apps: readonly ChatApp[]): ChatIconPaths {
-  return {
-    CALL: PHONE_ICON_PATH,
-    ...Object.fromEntries(apps.map((app) => [app, CHAT_APP_ICON_PATHS[app]])),
-  };
-}
-
-export type ChatIconPaths = Partial<Record<ChatApp, string>> & { CALL: string };
 
 /** A handset, for the call button. */
 export const PHONE_ICON_PATH =

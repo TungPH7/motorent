@@ -4,6 +4,8 @@ import { NextIntlClientProvider } from 'next-intl';
 import type { ReactElement } from 'react';
 import { renderToString } from 'react-dom/server';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { CHAT_APP_ICON_PATHS, PHONE_ICON_PATH } from '~/lib/chat/app-icons';
+import { CHAT_MARKS_URL } from '~/lib/chat/chat-marks';
 import { ALL_CHANNELS, channelsOn, HANDLES } from '~/testing/chat-fixtures';
 import { siteFixture } from '~/testing/msw/public-api';
 import { MESSAGES, renderWithIntl } from '~/testing/render';
@@ -188,13 +190,33 @@ async function viewProps(...args: Parameters<typeof ChatDock>): Promise<ChatDock
 }
 
 describe("ChatDock's props for the client", () => {
-  it('hands every dock of a page the same buttons and marks, so the payload carries them once', async () => {
+  it('hands every dock of a page the same buttons, so the payload carries them once', async () => {
     // A page renders two docks: its own, and the one of the not-found page that Next sends along.
     const shop = site();
     const page = await viewProps({ site: shop, shopName: 'Tiệm Thử', locale: 'en' });
     const notFound = await viewProps({ site: shop, shopName: 'Tiệm Thử', locale: 'en' });
     expect(notFound.buttons).toBe(page.buttons);
-    expect(notFound.icons).toBe(page.icons);
+  });
+
+  it("keeps the marks' drawings out of the props, so out of the page's payload", async () => {
+    const props = JSON.stringify(
+      await viewProps({ site: site(), shopName: 'Tiệm Thử', locale: 'en' }),
+    );
+    for (const path of [...Object.values(CHAT_APP_ICON_PATHS), PHONE_ICON_PATH]) {
+      expect(props).not.toContain(path);
+    }
+  });
+
+  it("points each mark at the site's sprite, the call button's too", async () => {
+    await renderDock(site());
+    const use = (name: string) => screen.getByRole('link', { name }).querySelector('use');
+    expect(use('WhatsApp')).toHaveAttribute('href', `${CHAT_MARKS_URL}#WHATSAPP`);
+    expect(use('Messenger')).toHaveAttribute('href', `${CHAT_MARKS_URL}#MESSENGER`);
+    expect(use('Call us')).toHaveAttribute('href', `${CHAT_MARKS_URL}#CALL`);
+    expect(screen.getByRole('button', { name: 'WeChat' }).querySelector('use')).toHaveAttribute(
+      'href',
+      `${CHAT_MARKS_URL}#WECHAT`,
+    );
   });
 
   it('works the buttons out again from a new answer of the api', async () => {
