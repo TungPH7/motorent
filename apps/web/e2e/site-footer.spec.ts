@@ -29,6 +29,31 @@ test('opens its language menu whole, above the last line, and changes the langua
   await expect(page).toHaveURL(/\/vi\/prices$/);
 });
 
+test('shows the keyboard where it is on the chat button, in the card’s own ink', async ({
+  page,
+}) => {
+  await page.goto('/en/prices');
+  const footer = page.getByRole('contentinfo');
+  await footer.scrollIntoViewIfNeeded();
+  const button = footer.locator('[data-app]');
+  // As in a shop whose first app is KakaoTalk: its own ink, nearly black, would not show on the card.
+  await button.evaluate((element) => {
+    element.style.setProperty('--app-ink', 'var(--color-app-kakaotalk-ink)');
+  });
+  // A key first: the browser rings a focus that follows one.
+  await page.keyboard.press('Tab');
+  await button.focus();
+  const [ring, ownInk] = await button.evaluate((element) => {
+    const { outlineColor, outlineStyle, color } = getComputedStyle(element);
+    return [`${outlineStyle} ${outlineColor}`, color];
+  });
+  const cardInk = await footer
+    .locator(':scope > div')
+    .evaluate((card) => getComputedStyle(card).color);
+  expect(cardInk).not.toBe(ownInk);
+  expect(ring).toBe(`solid ${cardInk}`);
+});
+
 test('is a card inside the page on a phone, with its links large enough for a finger', async ({
   page,
 }) => {
