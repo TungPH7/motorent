@@ -99,15 +99,23 @@
     "ratingLink": "Read the reviews on Google"
   },
   "islands": {
+    "eyebrow": "Our bikes today",
     "title": "{count, plural, =1 {One bike, one corner of Da Nang.} =2 {Two bikes, two corners of Da Nang.} =3 {Three bikes, three corners of Da Nang.} =4 {Four bikes, four corners of Da Nang.} =5 {Five bikes, five corners of Da Nang.} =6 {Six bikes, six corners of Da Nang.} other {# bikes, # corners of Da Nang.}}",
     "lead": "Move over a bike and it moves with you. Pick another and fly to its island.",
     "leadTouch": "Tilt your phone or drag the bike and it moves with you. Pick another and fly to its island.",
+    "hint": "Move over the bike to look around",
+    "hintTouch": "Tilt your phone to look around",
     "list": "Bikes",
     "previous": "Previous bike",
     "next": "Next bike",
     "kindAt": "{kind} · {landmark}",
     "counter": "<mark>{current}</mark> / {total}",
     "announce": "{name}, {position, number} of {count, number}",
+    "kinds": {
+      "ELECTRIC": "Electric scooter",
+      "SCOOTER": "Automatic scooter",
+      "MANUAL": "Semi-automatic"
+    },
     "landmarks": {
       "DRAGON_BRIDGE": "Dragon Bridge",
       "MY_KHE_BEACH": "My Khe Beach",
@@ -115,6 +123,14 @@
       "SON_TRA_PENINSULA": "Son Tra Peninsula",
       "MARBLE_MOUNTAINS": "Marble Mountains",
       "HOI_AN_OLD_TOWN": "Hoi An Old Town"
+    },
+    "places": {
+      "DRAGON_BRIDGE": "Dragon Bridge · Han River",
+      "MY_KHE_BEACH": "My Khe Beach · Son Tra",
+      "HAI_VAN_PASS": "Hai Van Pass · Da Nang Bay",
+      "SON_TRA_PENINSULA": "Son Tra Peninsula · Tho Quang",
+      "MARBLE_MOUNTAINS": "Marble Mountains · Non Nuoc Beach",
+      "HOI_AN_OLD_TOWN": "Hoi An Old Town · Thu Bon River"
     }
   },
   "themes": {

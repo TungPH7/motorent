@@ -48,7 +48,7 @@ import { z } from 'zod';
  * today: its photo has a depth map and it stands on a made-up island picture at the Dragon Bridge,
  * the home page's first island (a living photo). A scooter whose only bike is in maintenance, with
  * no depth map, island picture or landmark: a card on the CSS sky. Cheaper than any model A2's e2e
- * makes (150 000 a day), so both are among the home page's first six, Evo first.
+ * makes (150 000 a day), so both are among the home page's first six; the electric Evo first.
  */
 export const SEED_MODELS = {
   evo: {

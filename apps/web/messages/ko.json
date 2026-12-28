@@ -99,15 +99,23 @@
     "ratingLink": "Google에서 리뷰 보기"
   },
   "islands": {
+    "eyebrow": "오늘의 오토바이",
     "title": "{count, plural, =1 {오토바이 한 대, 다낭의 한 곳.} =2 {오토바이 두 대, 다낭의 두 곳.} =3 {오토바이 세 대, 다낭의 세 곳.} =4 {오토바이 네 대, 다낭의 네 곳.} =5 {오토바이 다섯 대, 다낭의 다섯 곳.} =6 {오토바이 여섯 대, 다낭의 여섯 곳.} other {오토바이 #대, 다낭의 #곳.}}",
     "lead": "오토바이 위로 마우스를 움직이면 함께 움직입니다. 다른 오토바이를 고르면 그 섬으로 날아갑니다.",
     "leadTouch": "휴대폰을 기울이거나 오토바이를 끌면 함께 움직입니다. 다른 오토바이를 고르면 그 섬으로 날아갑니다.",
+    "hint": "오토바이 위로 마우스를 움직여 둘러보세요",
+    "hintTouch": "휴대폰을 기울여 둘러보세요",
     "list": "오토바이 목록",
     "previous": "이전 오토바이",
     "next": "다음 오토바이",
     "kindAt": "{kind} · {landmark}",
     "counter": "<mark>{current}</mark> / {total}",
     "announce": "{name}, {count, number}대 중 {position, number}번째",
+    "kinds": {
+      "ELECTRIC": "전기 스쿠터",
+      "SCOOTER": "자동 스쿠터",
+      "MANUAL": "반자동 오토바이"
+    },
     "landmarks": {
       "DRAGON_BRIDGE": "용다리",
       "MY_KHE_BEACH": "미케 해변",
@@ -115,6 +123,14 @@
       "SON_TRA_PENINSULA": "선짜 반도",
       "MARBLE_MOUNTAINS": "오행산",
       "HOI_AN_OLD_TOWN": "호이안 구시가지"
+    },
+    "places": {
+      "DRAGON_BRIDGE": "용다리 · 한강",
+      "MY_KHE_BEACH": "미케 해변 · 선짜",
+      "HAI_VAN_PASS": "하이반 고개 · 다낭만",
+      "SON_TRA_PENINSULA": "선짜 반도 · 토꽝",
+      "MARBLE_MOUNTAINS": "오행산 · 논느억 해변",
+      "HOI_AN_OLD_TOWN": "호이안 구시가지 · 투본강"
     }
   },
   "themes": {

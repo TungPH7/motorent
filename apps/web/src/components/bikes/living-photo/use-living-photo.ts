@@ -15,8 +15,8 @@ export const LIVING_PHOTO_IDLE_MS = 3000;
 /** The custom property that hands the depth map to the dark-mode mask (living-photo.module.css). */
 const DEPTH_PROPERTY = '--living-photo-depth';
 
-/** A red halo on a dark page, a grey shadow on a light one. */
-const haloFor = (dark: boolean): Halo => (dark ? 'red' : 'shadow');
+/** A red halo on a dark page; a grey shadow on a light one, and always on an island's own ground. */
+const haloFor = (dark: boolean, cutout: boolean): Halo => (dark && !cutout ? 'red' : 'shadow');
 
 /** Calls back when the page's mode changes (the theme script and the toggle set it on <html>). */
 function subscribeToMode(onChange: () => void): () => void {
@@ -54,7 +54,7 @@ const isNotSavingData = (): boolean => false;
  * background. Without a map, on a data-saving connection, or when the map cannot load, it is a card
  * instead.
  * A still photo (`still`) never has a canvas, and lets go of the one it had; its mask or card stays.
- * The halo follows the page's mode. Leaving the page cancels the waits and the map's download, and
+ * The halo follows the page's mode, except on an island. Leaving the page cancels the waits and the map's download, and
  * ends the living photo, also one that finishes mounting afterwards.
  */
 export function useLivingPhoto(
@@ -151,7 +151,7 @@ export function useLivingPhoto(
       // The size next/image chose for this screen: the pixels the guest already sees, so the
       // first frame matches the still image.
       const shown = imageRef.current?.currentSrc ?? '';
-      const halo = haloFor(isDarkPage());
+      const halo = haloFor(isDarkPage(), cutout);
       const result = await mountLivingPhoto({
         frame,
         canvas,
@@ -194,11 +194,11 @@ export function useLivingPhoto(
   useEffect(() => {
     const current = mountedRef.current;
     if (!living || current === null) return;
-    const halo = haloFor(darkPage);
+    const halo = haloFor(darkPage, cutout);
     if (halo === current.halo) return;
     current.halo = halo;
     current.photo.setHalo(halo);
-  }, [living, darkPage]);
+  }, [living, darkPage, cutout]);
 
   return {
     frameRef,

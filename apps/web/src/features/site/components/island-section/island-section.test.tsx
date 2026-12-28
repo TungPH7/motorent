@@ -67,6 +67,7 @@ const EVO = islandModel('evo', 'VinFast Evo', { type: 'ELECTRIC', landmark: 'DRA
 const LEAD = islandModel('lead', 'Honda Lead', { landmark: 'MY_KHE_BEACH' });
 const SIRIUS = islandModel('sirius', 'Yamaha Sirius', { type: 'MANUAL', landmark: 'HAI_VAN_PASS' });
 const VISION = islandModel('vision', 'Honda Vision', { landmark: 'SON_TRA_PENINSULA' });
+const bikeNamed = (name: string) => islandModel(name.toLowerCase().replaceAll(' ', '-'), name);
 const NO_PHOTO = bikeModelFixture({ slug: 'air-blade', name: 'Honda Air Blade' });
 
 function renderSection(models: readonly PublicBikeModel[], locale: Locale = 'en') {
@@ -122,7 +123,7 @@ describe('IslandSection', () => {
     // The api's order, without the model that has no photo.
     expect(choices).toHaveLength(3);
     expect(choices[0]).toHaveAccessibleName('VinFast Evo');
-    expect(choices[0]).toHaveAccessibleDescription('electric scooter · Dragon Bridge');
+    expect(choices[0]).toHaveAccessibleDescription('Electric scooter · Dragon Bridge');
     expect(choices[1]).toHaveAccessibleName('Honda Lead');
     expect(choices[2]).toHaveAccessibleName('Yamaha Sirius');
     expect(choices.map((button) => button.getAttribute('aria-current'))).toEqual([
@@ -135,7 +136,11 @@ describe('IslandSection', () => {
       within(currentIsland(container)).getByRole('img', { name: 'VinFast Evo' }),
     ).toBeVisible();
     expect(currentFrame(container, 'VinFast Evo')).toHaveAttribute('data-cutout', 'on');
-    expect(container.querySelector('[data-landmark]')).toHaveTextContent('Dragon Bridge');
+    // On the stage the landmark says more: where in the city it is.
+    expect(container.querySelector('[data-landmark]')).toHaveTextContent(
+      'Dragon Bridge · Han River',
+    );
+    expect(screen.getByText('Our bikes today')).toBeInTheDocument();
     expect(counter(container)).toBe('01 / 03');
     expect(screen.getByRole('link', { name: 'See the bikes' })).toHaveAttribute('href', '/bikes');
     expect(screen.getByRole('link', { name: 'All prices and delivery' })).toHaveAttribute(
@@ -155,7 +160,39 @@ describe('IslandSection', () => {
         'Move over a bike and it moves with you. Pick another and fly to its island.',
       ),
     ).toHaveAttribute('data-pointer', 'fine');
-    expect(screen.getByText(/^Tilt your phone/)).toHaveAttribute('data-pointer', 'coarse');
+    expect(screen.getByText(/^Tilt your phone or drag/)).toHaveAttribute('data-pointer', 'coarse');
+  });
+
+  it('hints how to look around, for the mouse and for a phone, under a bike that moves only', async () => {
+    const { container, user } = renderSection([
+      EVO,
+      islandModel('lead', 'Honda Lead', { depth: false }),
+    ]);
+    expect(screen.getByText('Move over the bike to look around').parentElement).toHaveAttribute(
+      'data-pointer',
+      'fine',
+    );
+    expect(screen.getByText('Tilt your phone to look around').parentElement).toHaveAttribute(
+      'data-pointer',
+      'coarse',
+    );
+    // Lead has no depth map: it stands still, and nothing says otherwise.
+    await user.click(screen.getByRole('button', { name: 'Next bike' }));
+    expect(container.querySelector('[data-hint]')).toHaveAttribute('data-hint', 'off');
+  });
+
+  it('names each kind as the list does, in every type', () => {
+    renderSection([EVO, LEAD, SIRIUS]);
+    expect(choice('Honda Lead')).toHaveAccessibleDescription('Automatic scooter · My Khe Beach');
+    expect(choice('Yamaha Sirius')).toHaveAccessibleDescription('Semi-automatic · Hai Van Pass');
+  });
+
+  it('keeps a bike’s name whole for a screen reader where a phone splits it', () => {
+    renderSection([bikeNamed('Honda Air Blade'), bikeNamed('Vespa')]);
+    // The make on one line, the rest on the next (island-section.module.css).
+    const name = within(choice('Honda Air Blade')).getByText('Air Blade');
+    expect(name.previousElementSibling).toHaveTextContent('Honda');
+    expect(choice('Vespa')).toBeInTheDocument();
   });
 
   it('next shows the second model’s island, bike and landmark', async () => {
@@ -317,7 +354,7 @@ describe('IslandSection', () => {
     expect(mountLivingPhoto).not.toHaveBeenCalled();
   });
 
-  it('gives the bike a box of its photo’s ratio, 4:3 when the size is not known', () => {
+  it('gives the bike a box of its photo’s ratio, the island’s when the size is not known', () => {
     const { container } = renderSection([
       islandModel('evo', 'VinFast Evo', { size: { width: 1200, height: 1000 } }),
       islandModel('lead', 'Honda Lead', { size: { width: null, height: null } }),
@@ -335,18 +372,17 @@ describe('IslandSection', () => {
       islandModel('evo', 'VinFast Evo', { type: 'ELECTRIC', landmark: null }),
       LEAD,
     ]);
-    expect(choice('VinFast Evo')).toHaveAccessibleDescription('electric scooter');
-    expect(choice('Honda Lead')).toHaveAccessibleDescription('scooter · My Khe Beach');
+    expect(choice('VinFast Evo')).toHaveAccessibleDescription('Electric scooter');
+    expect(choice('Honda Lead')).toHaveAccessibleDescription('Automatic scooter · My Khe Beach');
     expect(container.querySelector('[data-landmark]')).toBeNull();
   });
 
-  it('shows whether the bike on show has a bike today', async () => {
+  it('says so when the bike on show has no bike today, and nothing when it has', async () => {
     const { container, user } = renderSection([
       EVO,
       { ...LEAD, availability: { status: 'MAINTENANCE', availableFrom: null } },
     ]);
-    expect(container.querySelector('[data-tone]')).toHaveTextContent('Available today');
-    expect(container.querySelector('[data-tone]')).toHaveAttribute('data-tone', 'available');
+    expect(container.querySelector('[data-tone]')).toBeNull();
     await user.click(screen.getByRole('button', { name: 'Next bike' }));
     expect(container.querySelector('[data-tone]')).toHaveTextContent('In maintenance');
   });
@@ -404,6 +440,33 @@ describe('the island section styles', () => {
     expect(tokens).toContain(`--duration-island: ${ISLAND_SWAP_MS}ms;`);
   });
 
+  it('stand the bike where the uploaded island images are drawn for', () => {
+    // A2's tokens.css carries the same three values (bike-model-island.test.tsx).
+    expect(tokens).toContain('--ratio-island: 164 / 125;');
+    expect(tokens).toContain('--island-bike-width: 60%;');
+    expect(tokens).toContain('--island-bike-bottom: 30%;');
+  });
+
+  it('stand the thumb’s bike on its island with the stage’s own values', () => {
+    const thumb = readFileSync(
+      join(import.meta.dirname, '../island-thumb/island-thumb.module.css'),
+      'utf8',
+    );
+    for (const rule of [
+      'inline-size: var(--island-bike-width);',
+      'inset-block-end: var(--island-bike-bottom);',
+      'aspect-ratio: var(--island-bike-ratio, var(--ratio-island));',
+    ]) {
+      expect(css).toContain(rule);
+      expect(thumb).toContain(rule);
+    }
+  });
+
+  it('take the hint back with reduced motion: the bike stands still', () => {
+    const reduced = css.slice(css.indexOf('@media (prefers-reduced-motion: reduce)'));
+    expect(reduced).toMatch(/\.hint \{\s*visibility: hidden;/);
+  });
+
   it('swap at once and stop the float with reduced motion', () => {
     const reduced = css.slice(css.indexOf('@media (prefers-reduced-motion: reduce)'));
     expect(reduced).not.toBe(css);
@@ -430,7 +493,7 @@ describe('the island section styles', () => {
       Math.abs(Number(/--island-card-tilt: (-?[\d.]+)deg;/.exec(tokens)?.[1] ?? 'NaN')),
     ).toBeLessThanOrEqual(5);
     const reduced = css.slice(css.indexOf('@media (prefers-reduced-motion: reduce)'));
-    expect(reduced).toMatch(/\.bike \{\s*transition: none;\s*\}/);
+    expect(reduced).toMatch(/\.bike,\s*\.bike::before \{\s*transition: none;\s*\}/);
     expect(reduced).not.toMatch(/rotate|scale:/);
   });
 

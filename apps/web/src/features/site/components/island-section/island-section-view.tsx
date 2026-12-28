@@ -5,6 +5,7 @@ import { useId } from 'react';
 import { LivingPhoto } from '~/components/bikes/living-photo/living-photo';
 import { ROUTES } from '~/config/routes';
 import { Link } from '~/i18n/navigation';
+import { IslandThumb } from '../island-thumb/island-thumb';
 import styles from './island-section.module.css';
 import {
   bikeBoxStyle,
@@ -15,14 +16,13 @@ import {
 
 /**
  * The images' widths at each layout (island-section.module.css): the island (a quarter wider than
- * the stage on a phone; the stage alone from 48rem, beside the copy from 64rem), the bike (56 % of
- * the island), a thumb.
+ * the stage on a phone; the stage alone from 48rem, beside the copy from 64rem), and the bike
+ * (--island-bike-width of the island).
  */
 const ISLAND_SIZES =
   '(min-width: 90rem) 52rem, (min-width: 64rem) 58vw, (min-width: 48rem) 90vw, 120vw';
 const BIKE_SIZES =
-  '(min-width: 90rem) 29rem, (min-width: 64rem) 33vw, (min-width: 48rem) 50vw, 68vw';
-const THUMB_SIZES = '7rem';
+  '(min-width: 90rem) 31rem, (min-width: 64rem) 35vw, (min-width: 48rem) 54vw, 72vw';
 
 /** A map pin over the landmark's name, as on the approved board. */
 const PIN_PATH =
@@ -30,6 +30,8 @@ const PIN_PATH =
 const CHECK_PATH = 'M5 12l5 5L20 7';
 const PREVIOUS_PATH = 'M15 6l-6 6 6 6';
 const NEXT_PATH = 'M9 6l6 6-6 6';
+/** A mouse pointer, beside the hint for a mouse. */
+const POINTER_PATH = 'M4 4l7 17 2.5-7.5L21 11z';
 
 export interface IslandSectionViewProps {
   bikes: IslandBikes;
@@ -38,8 +40,8 @@ export interface IslandSectionViewProps {
 
 /**
  * The sky panel: the title and lead, the list of bikes (a chip strip on a phone) and the links on
- * one side; on the other the stage, where the chosen bike stands on its island with its landmark
- * and today's status, and previous / next under it. The islands falling away are hidden from
+ * one side; on the other the stage, where the chosen bike stands on its island with its place (and
+ * today's status when it is not free), and under it the hint and previous / next. The islands falling away are hidden from
  * screen readers and the keyboard; a live region says which bike came.
  */
 export function IslandSectionView({ bikes, labels }: IslandSectionViewProps) {
@@ -54,6 +56,7 @@ export function IslandSectionView({ bikes, labels }: IslandSectionViewProps) {
         <span className={styles.cloud} />
       </div>
       <div className={styles.copy}>
+        <p className={styles.eyebrow}>{labels.eyebrow}</p>
         <h2 id={titleId} className={styles.title}>
           {labels.title}
         </h2>
@@ -74,18 +77,16 @@ export function IslandSectionView({ bikes, labels }: IslandSectionViewProps) {
                   aria-describedby={`${id}-${index}-detail`}
                   onClick={() => view.select(index)}
                 >
-                  <span className={styles.thumb}>
-                    <Image
-                      src={bike.photo.src}
-                      alt=""
-                      fill
-                      sizes={THUMB_SIZES}
-                      className={styles.thumbPhoto}
-                    />
-                  </span>
+                  <IslandThumb photo={bike.photo} island={bike.island} />
                   <span className={styles.words}>
                     <span id={`${id}-${index}-name`} className={styles.name}>
-                      {bike.name}
+                      <span>{bike.nameLines.make}</span>
+                      {bike.nameLines.model !== null && (
+                        <>
+                          {' '}
+                          <span>{bike.nameLines.model}</span>
+                        </>
+                      )}
                     </span>
                     <span id={`${id}-${index}-detail`} className={styles.detail}>
                       {bike.detail}
@@ -115,18 +116,20 @@ export function IslandSectionView({ bikes, labels }: IslandSectionViewProps) {
       </div>
       <div className={styles.scene}>
         <div key={view.bike.slug} className={styles.tags}>
-          {view.bike.landmark && (
+          {view.bike.place && (
             <p className={styles.tag} data-landmark="">
               <svg className={styles.pin} viewBox="0 0 24 24" aria-hidden="true" focusable="false">
                 <path d={PIN_PATH} />
               </svg>
-              {view.bike.landmark}
+              {view.bike.place}
             </p>
           )}
-          <p className={styles.tag} data-tone={view.bike.status.tone}>
-            <span className={styles.dot} aria-hidden="true" />
-            {view.bike.status.text}
-          </p>
+          {view.bike.status && (
+            <p className={styles.tag} data-tone={view.bike.status.tone}>
+              <span className={styles.dot} aria-hidden="true" />
+              {view.bike.status.text}
+            </p>
+          )}
         </div>
         <div className={styles.stage}>
           {view.islands.map(({ bike, place, motion }) => (
@@ -149,7 +152,7 @@ export function IslandSectionView({ bikes, labels }: IslandSectionViewProps) {
                     className={styles.islandPhoto}
                   />
                 )}
-                <div className={styles.bike} style={bikeBoxStyle(bike)}>
+                <div className={styles.bike} style={bikeBoxStyle(bike.photo.ratio)}>
                   <LivingPhoto
                     key={bike.slug}
                     src={bike.photo.src}
@@ -165,44 +168,62 @@ export function IslandSectionView({ bikes, labels }: IslandSectionViewProps) {
             </div>
           ))}
         </div>
-        {bikes.length > 1 && (
-          <div className={styles.controls}>
-            {/* A screen reader hears the change (below) and has the list: the digits are for the eye. */}
-            <p className={styles.counter} data-counter="" aria-hidden="true">
-              {view.bike.counter}
-            </p>
-            <button
-              type="button"
-              className={styles.previous}
-              aria-label={labels.previous}
-              onClick={view.previous}
-            >
+        <div className={styles.under}>
+          <p className={styles.hint} data-hint={view.bike.photo.depthSrc === null ? 'off' : 'on'}>
+            <span data-pointer="fine">
               <svg
-                className={styles.arrow}
+                className={styles.pointer}
                 viewBox="0 0 24 24"
                 aria-hidden="true"
                 focusable="false"
               >
-                <path d={PREVIOUS_PATH} />
+                <path d={POINTER_PATH} />
               </svg>
-            </button>
-            <button
-              type="button"
-              className={styles.next}
-              aria-label={labels.next}
-              onClick={view.next}
-            >
-              <svg
-                className={styles.arrow}
-                viewBox="0 0 24 24"
-                aria-hidden="true"
-                focusable="false"
+              <span>{labels.hint}</span>
+            </span>
+            <span data-pointer="coarse">
+              <span>{labels.hintTouch}</span>
+            </span>
+          </p>
+          {bikes.length > 1 && (
+            <div className={styles.controls}>
+              {/* A screen reader hears the change (below) and has the list: the digits are for the eye. */}
+              <p className={styles.counter} data-counter="" aria-hidden="true">
+                {view.bike.counter}
+              </p>
+              <button
+                type="button"
+                className={styles.previous}
+                aria-label={labels.previous}
+                onClick={view.previous}
               >
-                <path d={NEXT_PATH} />
-              </svg>
-            </button>
-          </div>
-        )}
+                <svg
+                  className={styles.arrow}
+                  viewBox="0 0 24 24"
+                  aria-hidden="true"
+                  focusable="false"
+                >
+                  <path d={PREVIOUS_PATH} />
+                </svg>
+              </button>
+              <button
+                type="button"
+                className={styles.next}
+                aria-label={labels.next}
+                onClick={view.next}
+              >
+                <svg
+                  className={styles.arrow}
+                  viewBox="0 0 24 24"
+                  aria-hidden="true"
+                  focusable="false"
+                >
+                  <path d={NEXT_PATH} />
+                </svg>
+              </button>
+            </div>
+          )}
+        </div>
         <p className={styles.visuallyHidden} aria-live="polite">
           {view.announcement}
         </p>

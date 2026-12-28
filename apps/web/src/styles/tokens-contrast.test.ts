@@ -151,7 +151,16 @@ describe('the island section of the home page', () => {
     const softOverSky = Object.fromEntries(
       SKY.map((stop) => [`soft card over ${stop}`, soft ? over(soft, tokens[stop] ?? '') : '']),
     );
-    const all = { ...tokens, ...softOverSky };
+    // So are the chips at night: the pill, the landmark and the hint, each over the sky.
+    const chip = translucent[mode]['color-island-chip'];
+    const CHIPS = SKY.map((stop) => `chip over ${stop}`);
+    const chipOverSky = Object.fromEntries(
+      SKY.map((stop, index) => [
+        CHIPS[index] ?? '',
+        chip ? over(chip, tokens[stop] ?? '') : (tokens['color-island-chip'] ?? ''),
+      ]),
+    );
+    const all = { ...tokens, ...softOverSky, ...chipOverSky };
 
     it(`has text at 4.5:1 on the sky, the chips and the list in ${mode} mode (WCAG 1.4.3)`, () => {
       expect(soft).toBeDefined();
@@ -159,17 +168,20 @@ describe('the island section of the home page', () => {
         failures(
           all,
           ['color-island-ink', 'color-island-muted'],
-          [...SKY, 'color-island-chip', 'color-island-item', ...Object.keys(softOverSky)],
+          [...SKY, ...CHIPS, 'color-island-item', ...Object.keys(softOverSky)],
         ),
       ).toEqual([]);
-      // The counter's number stands on the sky; today's status on its chip.
-      expect(failures(all, ['color-island-accent'], [...SKY, 'color-island-chip'])).toEqual([]);
+      // The counter's number stands on the sky under the stage, below its middle stop; the pill's
+      // words and today's status on their chips.
       expect(
         failures(
           all,
-          ['color-status-available', 'color-status-busy', 'color-island-muted'],
-          ['color-island-chip'],
+          ['color-island-accent'],
+          [...SKY.filter((s) => !s.endsWith('top')), ...CHIPS],
         ),
+      ).toEqual([]);
+      expect(
+        failures(all, ['color-status-available', 'color-status-busy', 'color-island-muted'], CHIPS),
       ).toEqual([]);
     });
   }

@@ -40,7 +40,7 @@ test("the first island's bike comes alive on the first move, the page's one canv
 
   await page.goto('/en');
   await skipWithoutWebgl(page, browserName);
-  // The cheapest model, the seed's Evo, is on show first: on its island picture, cut out.
+  // The electric model, the seed's Evo, is on show first: on its island picture, cut out.
   await expect(bike(page, evo.name)).toBeAttached();
   await expect(shownIsland(page)).toHaveAttribute('data-island', 'image');
   await expect(frame(page)).toHaveAttribute('data-cutout', 'on');
@@ -86,8 +86,9 @@ test('next brings Lead, which has no depth map, as a card on the sky; the tags a
   await page.goto('/en');
   await scrollToIsland(page);
   const section = islands(page);
-  await expect(section.locator('[data-landmark]')).toHaveText('Dragon Bridge');
-  await expect(section.locator('[data-tone]')).toHaveText('Available today');
+  await expect(section.locator('[data-landmark]')).toHaveText('Dragon Bridge · Han River');
+  // Free today: nothing to say (the design shows no tag).
+  await expect(section.locator('[data-tone]')).toHaveCount(0);
   await expect(section.locator('[data-counter]')).toHaveText(/^01 \/ 0\d$/);
   // The Evo's island picture, a transparent PNG, comes through the site's image route under its CSP.
   const picture = shownIsland(page).locator('img[alt=""]');

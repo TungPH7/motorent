@@ -361,6 +361,14 @@ describe('LivingPhoto', () => {
     expect(mountOptions().halo).toBe('red');
   });
 
+  it('keeps the grey shadow under a bike on an island, on a dark page too', async () => {
+    document.documentElement.setAttribute('data-mode', 'dark');
+    renderPhoto({ cutout: true });
+    interact();
+    await waitFor(() => expect(mountLivingPhoto).toHaveBeenCalledTimes(1));
+    expect(mountOptions().halo).toBe('shadow');
+  });
+
   it('takes the canvas away and keeps the still image when the living photo cannot run', async () => {
     vi.mocked(mountLivingPhoto).mockResolvedValue(null);
     const { container, frame } = renderPhoto();
@@ -643,13 +651,11 @@ describe('the living photo styles', () => {
     ]);
   });
 
-  it('lay a shadow under a cut-out bike in light mode, the halo in dark', () => {
+  it('lay a shadow under a cut-out bike in both modes, never the halo', () => {
     const bodyOf = (selector: string) =>
       rules.find((rule) => rule.selector === selector)?.body ?? '';
     expect(bodyOf(`${CUT_OUT}::before`)).toContain('var(--color-living-photo-shadow)');
-    expect(bodyOf(`:global(:root[data-mode='dark']) ${CUT_OUT}::before`)).toContain(
-      'var(--color-living-photo-halo)',
-    );
+    expect(bodyOf(`:global(:root[data-mode='dark']) ${CUT_OUT}::before`)).toBe('');
     // The canvas draws its own once it takes over, in both modes.
     expect(bodyOf(".frame[data-cutout='on'][data-living='on']::before")).toContain('opacity: 0;');
   });
@@ -674,18 +680,26 @@ describe('the living photo styles', () => {
 
   it('cut-out frame shows the card look before the mask is ready', () => {
     // One rule for the permanent card and for the wait, so the two cannot differ.
-    const look = bodyFor(CARD_LOOK);
-    expect(look).toContain('border-color: var(--color-island-card);');
-    expect(look).toContain('box-shadow: var(--shadow-island-card);');
-    // The border keeps its room once it fades, so the photo does not move.
+    expect(bodyFor(CARD_LOOK)).toContain('box-shadow: var(--shadow-island-card);');
+    const shown = CARD_LOOK.split(',\n').map((selector) => `${selector}::after`);
+    expect(bodyFor(shown.join(',\n'))).toContain('opacity: 1;');
+    // The border lies over the photo and takes no room: the photo does not move when it fades, and
+    // the cut-out bike fills the box the island was drawn for.
+    const border = bodyFor('.frame[data-cutout]::after');
+    expect(border).toContain('border: var(--space-island-card) solid var(--color-island-card);');
+    expect(border).toContain('inset: 0;');
+    expect(border).toContain('opacity: 0;');
     const frame = bodyFor('.frame[data-cutout]');
-    expect(frame).toContain('border: var(--space-island-card) solid transparent;');
+    expect(frame).not.toMatch(/border(-width|-color)?:/);
     expect(frame).toContain('border-radius: var(--radius-island-card);');
   });
 
   it('cross-fade the card into the cut-out, at once with reduced motion', () => {
-    expect(bodyFor('.frame[data-cutout]')).toMatch(
-      /transition:\s*border-color var\(--duration-island-card\) var\(--ease-out\),\s*box-shadow var\(--duration-island-card\) var\(--ease-out\);/,
+    expect(bodyFor('.frame[data-cutout]')).toContain(
+      'transition: box-shadow var(--duration-island-card) var(--ease-out);',
+    );
+    expect(bodyFor('.frame[data-cutout]::after')).toContain(
+      'transition: opacity var(--duration-island-card) var(--ease-out);',
     );
     // The photo's own background fades with it, behind the mask.
     expect(bodyFor(".frame[data-cutout='on'] .photo")).toContain(
@@ -694,7 +708,7 @@ describe('the living photo styles', () => {
     expect(bodyFor(`${CUT_OUT} .photo`)).toContain('--living-photo-card-fill: 0;');
     const reduced = css.slice(css.indexOf('@media (prefers-reduced-motion: reduce)'));
     expect(reduced).toMatch(
-      /\.frame\[data-cutout\],\s*\.frame\[data-cutout='on'\] \.photo \{\s*transition: none;/,
+      /\.frame\[data-cutout\],\s*\.frame\[data-cutout\]::after,\s*\.frame\[data-cutout='on'\] \.photo \{\s*transition: none;/,
     );
   });
 

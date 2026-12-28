@@ -99,15 +99,23 @@
     "ratingLink": "在 Google 上查看评价"
   },
   "islands": {
+    "eyebrow": "今日车辆",
     "title": "{count, plural, =1 {一辆摩托车，岘港的一个角落。} =2 {两辆摩托车，岘港的两个角落。} =3 {三辆摩托车，岘港的三个角落。} =4 {四辆摩托车，岘港的四个角落。} =5 {五辆摩托车，岘港的五个角落。} =6 {六辆摩托车，岘港的六个角落。} other {# 辆摩托车，岘港的 # 个角落。}}",
     "lead": "把鼠标移到摩托车上，它会跟着你动。选另一辆，就飞到它的小岛。",
     "leadTouch": "倾斜手机或拖动摩托车，它会跟着你动。选另一辆，就飞到它的小岛。",
+    "hint": "把鼠标移到车上，四处看看",
+    "hintTouch": "倾斜手机，四处看看",
     "list": "车辆列表",
     "previous": "上一辆",
     "next": "下一辆",
     "kindAt": "{kind} · {landmark}",
     "counter": "<mark>{current}</mark> / {total}",
     "announce": "{name}，第 {position, number} 辆，共 {count, number} 辆",
+    "kinds": {
+      "ELECTRIC": "电动踏板车",
+      "SCOOTER": "自动挡踏板车",
+      "MANUAL": "半自动摩托车"
+    },
     "landmarks": {
       "DRAGON_BRIDGE": "龙桥",
       "MY_KHE_BEACH": "美溪海滩",
@@ -115,6 +123,14 @@
       "SON_TRA_PENINSULA": "山茶半岛",
       "MARBLE_MOUNTAINS": "五行山",
       "HOI_AN_OLD_TOWN": "会安古城"
+    },
+    "places": {
+      "DRAGON_BRIDGE": "龙桥 · 瀚江",
+      "MY_KHE_BEACH": "美溪海滩 · 山茶",
+      "HAI_VAN_PASS": "海云岭 · 岘港湾",
+      "SON_TRA_PENINSULA": "山茶半岛 · 寿光",
+      "MARBLE_MOUNTAINS": "五行山 · 山水海滩",
+      "HOI_AN_OLD_TOWN": "会安古城 · 秋盆河"
     }
   },
   "themes": {

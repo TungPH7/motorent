@@ -243,6 +243,33 @@ describe('Public site (e2e)', () => {
     }
   });
 
+  it('lists the electric ones first, then by day price, then by name', async () => {
+    const { data } = (await site().get('/api/v1/public/bike-models').expect(200))
+      .body as PublicBikeModelList;
+    const evo = await prisma.bikeModel.findUniqueOrThrow({ where: { slug: 'public-evo' } });
+    // The dearest model, but electric: the type counts before the price.
+    await prisma.bikeModel.update({
+      where: { id: evo.id },
+      data: { type: 'ELECTRIC', dayVnd: 900_000 },
+    });
+    try {
+      const listed = (
+        (await site().get('/api/v1/public/bike-models').expect(200)).body as PublicBikeModelList
+      ).data;
+      expect(listed[0]?.slug).toBe('public-evo');
+      const rest = listed.slice(1);
+      expect(rest).toEqual(
+        [...rest].sort((a, b) => a.dayVnd - b.dayVnd || a.name.localeCompare(b.name)),
+      );
+      expect(listed).toHaveLength(data.length);
+    } finally {
+      await prisma.bikeModel.update({
+        where: { id: evo.id },
+        data: { type: evo.type, dayVnd: evo.dayVnd },
+      });
+    }
+  });
+
   it('lists a depth map with its photo, and neither once the photo is hidden', async () => {
     const photo = await prisma.photo.findFirstOrThrow({
       where: { storageKey: { endsWith: '/shown.jpg' } },

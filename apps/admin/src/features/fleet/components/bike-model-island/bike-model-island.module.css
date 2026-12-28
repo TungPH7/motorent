@@ -28,7 +28,7 @@
   object-fit: cover;
 }
 
-/* Where the bike stands: centred, its foot on the island. Its box is 4:3 like a model photo. */
+/* Where the bike stands: centred, its foot on the island. Its box has the ratio of the island. */
 .bikeFrame {
   position: absolute;
   bottom: var(--island-bike-bottom);

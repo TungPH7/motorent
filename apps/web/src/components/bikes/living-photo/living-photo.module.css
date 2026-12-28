@@ -65,7 +65,7 @@
   content: '';
 }
 
-:global(:root[data-mode='dark']) .frame[data-mask='ready']::before {
+:global(:root[data-mode='dark']) .frame[data-mask='ready']:not([data-cutout])::before {
   opacity: 1;
 }
 
@@ -74,14 +74,10 @@
 }
 
 /* A cut-out bike has lost the photo's own shadow with its background: it gets the soft shadow in
-   light mode and the red halo in dark, as the canvas draws them. */
+   both modes, as the canvas draws it. The red halo belongs to a page's own dark ground. */
 .frame[data-cutout='on'][data-mask='ready']::before {
   background: radial-gradient(closest-side, var(--color-living-photo-shadow), transparent);
   opacity: 1;
-}
-
-:global(:root[data-mode='dark']) .frame[data-cutout='on'][data-mask='ready']::before {
-  background: radial-gradient(closest-side, var(--color-living-photo-halo), transparent);
 }
 
 .frame[data-cutout='on'][data-living='on']::before {
@@ -90,25 +86,39 @@
 
 /* A frame on an island never shows a bare rectangular photo: until the bike is cut out, and for
    good where it cannot be (no map, a data-saving connection, a map that fails), the whole photo
-   stands there as a white-bordered card. The server's HTML already draws it. The border keeps its
-   room when it fades, so nothing moves. */
+   stands there as a white-bordered card. The server's HTML already draws it. The border lies over
+   the photo's edge and takes no room, so nothing moves when it fades, and the cut-out bike fills
+   the box the island was drawn for. */
 .frame[data-cutout] {
   overflow: hidden;
-  border: var(--space-island-card) solid transparent;
   border-radius: var(--radius-island-card);
-  transition:
-    border-color var(--duration-island-card) var(--ease-out),
-    box-shadow var(--duration-island-card) var(--ease-out);
+  transition: box-shadow var(--duration-island-card) var(--ease-out);
+}
+
+.frame[data-cutout]::after {
+  position: absolute;
+  inset: 0;
+  border: var(--space-island-card) solid var(--color-island-card);
+  border-radius: inherit;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--duration-island-card) var(--ease-out);
+  content: '';
 }
 
 .frame[data-cutout='card'],
 .frame[data-cutout='on']:not([data-mask='ready']) {
-  border-color: var(--color-island-card);
   box-shadow: var(--shadow-island-card);
+}
+
+.frame[data-cutout='card']::after,
+.frame[data-cutout='on']:not([data-mask='ready'])::after {
+  opacity: 1;
 }
 
 @media (prefers-reduced-motion: reduce) {
   .frame[data-cutout],
+  .frame[data-cutout]::after,
   .frame[data-cutout='on'] .photo {
     transition: none;
   }

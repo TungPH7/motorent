@@ -850,7 +850,7 @@
     },
     "island": {
       "title": "Đảo trên trang chủ",
-      "hint": "Nên dùng PNG nền trong suốt, đảo đã cắt rời. Mặt đảo nằm ở khoảng 80 % chiều cao ảnh (tính từ trên xuống), xe đứng trong khung nét đứt. Ảnh còn bầu trời vẫn dùng được, nhưng ban đêm sẽ thành một mảng sáng.",
+      "hint": "Nên dùng PNG nền trong suốt, đảo đã cắt rời. Mặt đảo nằm ở khoảng 70 % chiều cao ảnh (tính từ trên xuống), xe đứng trong khung nét đứt. Ảnh còn bầu trời sẽ hiện thành một khung chữ nhật trên nền trời của trang.",
       "alt": "Ảnh đảo của {name}",
       "empty": "Chưa có ảnh đảo.",
       "upload": "Tải ảnh đảo",

@@ -87,15 +87,16 @@
     --color-mask-solid: #000000;
 
     /* The island section of the home page (spec §5.8, round 5): a sky panel with clouds; each bike
-       stands on its island in a 4:3 stage, in a box where A2's island preview draws it (A2's
+       stands on its island in a stage of the island's ratio, in a box where A2's island preview draws it (A2's
        tokens.css carries the same three values). Without an island image, the bike stands on a
        cloud drawn here. */
-    --ratio-island: 4 / 3;
-    --island-bike-width: 56%;
-    --island-bike-bottom: 18%;
-    /* On a phone the island is drawn a quarter larger than its stage (its sides and its sky run
-       out of the stage, faded), as on the board; the bike stays where A2's preview puts it on it. */
-    --inset-island-tall: -18% -12.5% -7%;
+    --ratio-island: 164 / 125;
+    --island-bike-width: 60%;
+    --island-bike-bottom: 30%;
+    /* On a phone the stage is nearly square and the island as high as it: the clouds at its sides
+       run out of the panel; the bike stays where A2's preview puts it on the island. */
+    --ratio-island-stage-tall: 358 / 344;
+    --inset-island-tall: 0 -12.85%;
     /* A bike that cannot be cut out (or not yet) is a postcard standing on its island: this share
        of the bike's box, a little tilted, so the island shows round it. Still with reduced motion. */
     --island-card-share: 0.64;
@@ -117,19 +118,21 @@
     --color-island-cloud-shade: rgba(96, 150, 188, 0.42);
     --color-island-glow: rgba(255, 255, 255, 0.55);
     --color-island-ground: rgba(40, 90, 120, 0.2);
+    /* The shadow between the wheels of a cut-out bike, on the island: the shop's photos show a bike
+       from its front right, so its line falls a little towards the front wheel. */
+    --color-island-contact: rgba(24, 18, 14, 0.62);
+    --inset-island-contact: 79% 30% 8% 10%;
+    --island-contact-tilt: 11deg;
     --island-photo-filter: none;
     /* Text on the sky and on the list, at 4.5:1 on every stop of the sky (tokens-contrast.test.ts). */
     --color-island-ink: #10293a;
     --color-island-muted: #4a6070;
-    --color-island-accent: #c0121f;
+    --color-island-accent: #d0142a;
     --color-island-chip: #ffffff;
     --color-island-item: #ffffff;
     --color-island-item-soft: rgba(255, 255, 255, 0.55);
     --shadow-island-item: 0 10px 30px rgba(30, 80, 110, 0.12);
     --border-island-current: 2px;
-    /* The owner's island image (sky, clouds, the island low in the frame) fades into the panel's
-       sky towards its edges, so no rectangle shows; its sky melts into the panel's. */
-    --island-photo-mask: radial-gradient(closest-side, var(--color-mask-solid) 58%, transparent);
     /* A list thumb: the studio photo's white melts into its card (light mode). */
     --color-island-thumb: transparent;
     --island-thumb-blend: multiply;
@@ -137,10 +140,26 @@
     --size-island-lead: 25rem;
     --size-island-copy: 28.75rem;
     --size-island-copy-min: 17rem;
-    --space-island-panel: 3.5rem;
-    --space-island-panel-end: 2rem;
+    /* The panel's own padding: 80 px over the copy, 34 px beside the stage, 36 px under it. */
+    --space-island-panel: 5rem 2.125rem 2.25rem 3.5rem;
+    --space-island-columns: 2.375rem;
+    --size-island-panel: 54.25rem;
+    --size-island-list: 27.5rem;
+    --size-island-action: 3.25rem;
+    --space-island-action: 1.75rem;
+    /* Under the stage: the hint, then previous and next, which stand a little out of the stage. */
+    --size-island-hint: 2.375rem;
+    --text-island-hint: 0.8125rem;
+    --space-island-hint-end: 4.5625rem;
+    --size-island-counter: 3.375rem;
+    --space-island-controls-out: 0.4375rem;
     --text-island-title: clamp(1.875rem, 1rem + 3.2vw, 3.625rem);
+    --leading-island-title: 1.02;
+    --tracking-island-title: -0.025em;
     --text-island-lead: 1.0625rem;
+    --leading-island-lead: 1.5;
+    --leading-island-item: 1.25;
+    --weight-island-detail: 550;
     --text-island-name: 1.1875rem;
     --text-island-chip-name: 0.8125rem;
     --size-island-item: 5.5rem;
@@ -156,6 +175,9 @@
     --size-island-landmark: 2.5rem;
     --size-island-landmark-tall: 2rem;
     --size-island-pin: 1.125rem;
+    --size-island-pin-tall: 0.9375rem;
+    --space-island-tag-tall: 0.5625rem;
+    --space-island-tags: 2.25rem;
     --size-island-nav: 3rem;
     --tracking-island-counter: 0.08em;
     /* The old island falls and the new one rises in 600 ms (use-island-section.ts waits as long
@@ -363,6 +385,7 @@
     --size-banner: 26rem;
     --icon-stroke: 2;
     --icon-stroke-bold: 2.2;
+    --icon-stroke-heavy: 2.6;
     --border-width: 1px;
     --border-strong: 1.5px;
     /* The bar down the side of a callout. */
@@ -471,6 +494,8 @@
       --text-hero-status: 0.875rem;
       --size-hero-status-dot: 0.5625rem;
       --leading-hero-title: 0.96;
+      --leading-island-title: 1;
+      --tracking-island-title: -0.03em;
       --space-eyebrow: 0.4375rem 0.875rem;
       --text-eyebrow: 0.75rem;
       --tracking-eyebrow: 0.16em;
@@ -500,7 +525,7 @@
     /* Still white paper, the dark palette's near-white, so it does not glare. */
     --color-island-card: #f4f4f5;
     /* The island section at night: a deep blue sky with stars, faint clouds, a warm glow behind the
-       island, and the island image dimmed a little. */
+       island, and the scene dimmed a little. */
     --color-island-sky-top: #0b1628;
     --color-island-sky-mid: #12284a;
     --color-island-sky-bottom: #1e3357;
@@ -519,21 +544,15 @@
     --color-island-cloud-shade: rgba(0, 0, 0, 0.4);
     --color-island-glow: rgba(255, 214, 150, 0.16);
     --color-island-ground: rgba(0, 0, 0, 0.35);
-    /* The island image is painted in daylight: at night only the island itself and the clouds
-       round it show, dimmed, and its day sky fades out well before the frame's edges. */
-    --island-photo-filter: brightness(0.8) saturate(0.95);
-    --island-photo-mask: radial-gradient(
-      48% 36% at 50% 64%,
-      var(--color-mask-solid) 40%,
-      transparent
-    );
+    /* The island image is painted in daylight: at night it shows a little dimmed, like its bike. */
+    --island-photo-filter: brightness(0.9) saturate(0.95);
     /* A white photo cannot melt into a dark card: it sits on its own paper. */
     --color-island-thumb: var(--color-island-card);
     --island-thumb-blend: normal;
     --color-island-ink: #f4f4f5;
     --color-island-muted: #a9b4c6;
     --color-island-accent: #ff6b77;
-    --color-island-chip: #101a2e;
+    --color-island-chip: rgba(16, 26, 46, 0.86);
     --color-island-item: #18233a;
     --color-island-item-soft: rgba(255, 255, 255, 0.07);
     --shadow-island-item: 0 10px 30px rgba(0, 0, 0, 0.35);
