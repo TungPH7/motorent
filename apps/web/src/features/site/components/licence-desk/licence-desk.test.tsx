@@ -187,9 +187,16 @@ describe('LicenceDesk', () => {
     const { container } = show([LEAD], 'vi');
     const captions = [...container.querySelectorAll('figcaption')].map((one) => one.textContent);
     expect(captions).toEqual([
-      'IDP · Công\u00a0ước 1968 kèm bằng\u00a0lái A1 của\u00a0bạn',
-      'IDP · Công\u00a0ước 1949 không\u00a0có giá\u00a0trị ở\u00a0đây',
+      'IDP\u00a0·\u00a0Công\u00a0ước 1968 kèm bằng\u00a0lái A1 của\u00a0bạn',
+      'IDP\u00a0·\u00a0Công\u00a0ước 1949 không\u00a0có giá\u00a0trị ở\u00a0đây',
     ]);
+  });
+
+  it("a caption's line never ends at the dot after IDP", () => {
+    for (const locale of locales) {
+      const { ok, no } = MESSAGES[locale].story.licence.captions;
+      for (const { permit } of [ok, no]) expect(permit, locale).toMatch(/^IDP\u00a0·\u00a0\S/);
+    }
   });
 
   it('the stamps say accepted and not accepted to screen readers', () => {
@@ -270,20 +277,24 @@ describe('the licence desk styles', () => {
     expect(rulesOf(still, '.note')).toMatch(/text-wrap:\s*balance;/);
   });
 
-  it("from 64rem the red stamp leaves the 1949 booklet's year free", () => {
+  it.each([
+    ['on a phone', ''],
+    ['from 64rem', '-wide'],
+  ])("%s the red stamp leaves the 1949 booklet's year free", (_layout, wide) => {
     const tokens = readCss(join(import.meta.dirname, '../home-story/story-tokens.module.css'));
     /** The first number after `start`, the beginning of a token's declaration. */
     const numberAfter = (start: string) =>
       Number(new RegExp(`--story-${start}[^;\\d-]*(-?[\\d.]+)`).exec(tokens)?.[1]);
     // In board pixels, from the booklet's top: the year's line, and the stamp's lower edge at its
     // middle, which stands over the year (its box is 280 × 94, turned about its centre).
-    const em = numberAfter('text-permit-1949-wide:');
+    const em = numberAfter(`text-permit-1949${wide}:`);
     const yearLines =
       numberAfter('place-booklet-year: auto 0 ') + numberAfter('leading-booklet-title:');
     const yearTop =
       (numberAfter('size-booklet-block:') - yearLines * numberAfter('text-booklet-year:')) * em;
-    const stampTop = numberAfter('place-stamp-no-wide:') - numberAfter('place-permit-1949-wide:');
-    const half = (numberAfter('size-stamp-no-wide:') * 94) / 280 / 2;
+    const stampTop =
+      numberAfter(`place-stamp-no${wide}:`) - numberAfter(`place-permit-1949${wide}:`);
+    const half = (numberAfter(`size-stamp-no${wide}:`) * 94) / 280 / 2;
     const turn = (numberAfter('angle-stamp-no:') * Math.PI) / 180;
     const stampEdge = stampTop + half + half / Math.cos(turn);
     expect(stampEdge).toBeLessThan(yearTop);

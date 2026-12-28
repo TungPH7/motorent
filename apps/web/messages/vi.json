@@ -283,7 +283,7 @@
     "prices": {
       "title": "Thuê theo ngày. Xe giao tận nơi.",
       "lead": "Khách nào cũng một giá, tính bằng đồng Việt Nam.",
-      "leadCircle": "Trong vòng tròn đỏ, giao xe miễn phí.",
+      "leadCircle": "Giao xe miễn phí trong {freeKm, number} km tính theo đường đi thực tế; vòng tròn đỏ chỉ cho thấy khoảng đó xa chừng nào.",
       "heading": "Đà Nẵng · Bảng giá",
       "perDay": "{price} / ngày",
       "days": "{n, number} ngày",
@@ -295,7 +295,7 @@
       "late": "Trả trễ dưới {n, number} giờ",
       "currency": "Giá tính bằng đồng Việt Nam",
       "thanks": "Cảm ơn · Hẹn gặp lại",
-      "note": "Trong vòng tròn, giao xe miễn phí",
+      "note": "Miễn phí trong {freeKm, number} km đường đi",
       "farther": "Xa hơn: {perKm} cho mỗi km vượt"
     },
     "licence": {
@@ -314,11 +314,11 @@
       },
       "captions": {
         "ok": {
-          "permit": "IDP · Công\u00a0ước 1968",
+          "permit": "IDP · Công\u00a0ước 1968",
           "note": "{licenceClass, select, none {kèm bằng\u00a0lái của\u00a0bạn} other {kèm bằng\u00a0lái {licenceClass} của\u00a0bạn}}"
         },
         "no": {
-          "permit": "IDP · Công\u00a0ước 1949",
+          "permit": "IDP · Công\u00a0ước 1949",
           "note": "không\u00a0có giá\u00a0trị ở\u00a0đây"
         }
       },

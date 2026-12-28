@@ -1,6 +1,6 @@
 /* Frame 6, prices and delivery (spec §5.4 row 6; board StoryB, its frame 6 and the 390 px phone
    board). A thermal receipt, torn along its teeth, lists the prices; a folded paper map shows the
-   free delivery zone in red marker. Phone first: the receipt, then the map, each as wide as the
+   free distance round the shop in red marker. Phone first: the receipt, then the map, each as wide as the
    screen allows. From 64rem the receipt stands under the title at the start and the map takes the
    end side, in sizes of the board's unit (story tokens). The receipt's own sizes are in em of its
    text. The default style is the final state; motion sits in the queries at the end. Tokens:
@@ -33,6 +33,10 @@
   line-height: var(--leading-hero);
   letter-spacing: var(--tracking-hero);
   text-wrap: balance;
+}
+
+/* Japanese alone: elsewhere it would undo the page's own rule (Korean breaks between words). */
+.title:lang(ja) {
   word-break: auto-phrase;
 }
 
@@ -273,7 +277,7 @@
   font-size: var(--text-xs);
 }
 
-/* The free delivery zone, drawn round the shop with a red marker. */
+/* The free distance as the crow flies, drawn round the shop with a red marker. */
 .paper [data-role='range'] {
   fill: none;
   stroke: var(--story-color-marker);

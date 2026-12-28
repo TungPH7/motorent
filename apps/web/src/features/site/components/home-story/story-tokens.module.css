@@ -640,7 +640,7 @@
 
   /* The desk on a phone, in the phone board's pixels, which grow a little on a tablet: where each
      object stands (its inset), and the text size that sets its own. The two stamps stand clear of
-     each other, as they do not on the board. The desk ends with two lines of the 1968 caption. */
+     each other, and the red one of the 1949 booklet's year, as they do not on the board. The desk ends with two lines of the 1968 caption. */
   --story-size-desk-unit: min(100cqi / 390, 1.4px);
   --story-size-desk: calc(342 * var(--story-size-desk-unit));
   --story-size-desk-block: calc(376 * var(--story-size-desk-unit) + 3rem);
@@ -654,7 +654,7 @@
   --story-place-permit-1949: calc(26 * var(--story-size-desk-unit)) auto auto
     calc(204 * var(--story-size-desk-unit));
   --story-text-permit-1949: calc(9.9 * var(--story-size-desk-unit));
-  --story-place-stamp-no: calc(134 * var(--story-size-desk-unit)) auto auto
+  --story-place-stamp-no: calc(117 * var(--story-size-desk-unit)) auto auto
     calc(201 * var(--story-size-desk-unit));
   --story-size-stamp-no: calc(154 * var(--story-size-desk-unit));
   --story-place-caption-no: calc(236 * var(--story-size-desk-unit)) 0 auto

@@ -3,7 +3,7 @@ import { lateFee, MINUTES_PER_HOUR } from '@motorent/contracts/pricing';
 import type { PublicBikeModel, PublicSite } from '@motorent/contracts/public-site';
 import { screen, within } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
-import type { Locale } from '~/config/i18n';
+import { locales, type Locale } from '~/config/i18n';
 import { blockAt, blocks, readCss, rulesOf, without } from '~/testing/css-blocks';
 import { bikeModelFixture, siteFixture } from '~/testing/msw/public-api';
 import { MESSAGES, renderWithIntl } from '~/testing/render';
@@ -16,7 +16,8 @@ vi.mock('~/i18n/navigation', async () =>
 
 const SPRITE = '/story-objects.svg?v=0123abcd';
 const POINT = { lat: 16.0544, lng: 108.2022 };
-const CIRCLE = 'Delivery is free inside the red circle.';
+const CIRCLE =
+  'Delivery is free within 2 km by road; the red circle shows roughly how far that is.';
 
 interface FrameProps {
   site: PublicSite;
@@ -136,7 +137,7 @@ describe('PriceReceipt', () => {
       expect(range).toBeInTheDocument();
       expect(screen.getByRole('figure')).toHaveTextContent(/The circle marks 2 km around the shop/);
       expect(screen.getByText(CIRCLE)).toBeInTheDocument();
-      expect(screen.getByText('Free delivery inside the circle')).toBeInTheDocument();
+      expect(screen.getByText('Free within 2 km by road')).toBeInTheDocument();
       expect(screen.getByText('Farther away: ₫15,000 for each extra km')).toBeInTheDocument();
     });
 
@@ -160,6 +161,15 @@ describe('PriceReceipt', () => {
       delivery(0, 0);
       expect(fees()).toEqual([]);
     });
+  });
+
+  it('says how far delivery is free by road, never that the whole circle is', () => {
+    // The circle is as the crow flies and the fee follows the road, so a hotel inside it may pay.
+    for (const locale of locales) {
+      const { leadCircle, note } = MESSAGES[locale].story.prices;
+      expect(leadCircle, locale).toContain('{freeKm, number}');
+      expect(note, locale).toContain('{freeKm, number}');
+    }
   });
 
   it('no map and no red-circle sentence without a map point', () => {

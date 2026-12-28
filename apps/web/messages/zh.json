@@ -283,7 +283,7 @@
     "prices": {
       "title": "按天付费，送车上门。",
       "lead": "每位骑手同一价格，以越南盾计价。",
-      "leadCircle": "红圈以内免费送车。",
+      "leadCircle": "道路距离 {freeKm, number} 公里以内免费送车；红圈大致表示这段距离有多远。",
       "heading": "岘港 · 价目表",
       "perDay": "{price} / 天",
       "days": "{n, number} 天",
@@ -295,7 +295,7 @@
       "late": "逾期不到 {n, number} 小时",
       "currency": "价格以越南盾计",
       "thanks": "Cảm ơn · 谢谢",
-      "note": "圈内免费送车",
+      "note": "道路距离 {freeKm, number} 公里内免费",
       "farther": "更远：超出部分每公里 {perKm}"
     },
     "licence": {
@@ -314,11 +314,11 @@
       },
       "captions": {
         "ok": {
-          "permit": "IDP · 1968 年公约",
+          "permit": "IDP · 1968 年公约",
           "note": "{licenceClass, select, none {须连同您本人的驾照} other {须连同您本人的 {licenceClass} 驾照}}"
         },
         "no": {
-          "permit": "IDP · 1949 年公约",
+          "permit": "IDP · 1949 年公约",
           "note": "在这里无效"
         }
       },

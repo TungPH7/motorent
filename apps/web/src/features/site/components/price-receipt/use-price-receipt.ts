@@ -70,14 +70,18 @@ export function usePriceReceipt(
           circleMeters: site.delivery.freeDistanceMeters,
           caption: tPrices('deliveryMap', { freeKm: rule.freeKm }),
           labels: { open: tMap('open'), attribution: tMap('attribution') },
-          note: t('note'),
+          note: t('note', { freeKm: rule.freeKm }),
           farther: t('farther', { perKm: vnd(rule.perKmVnd) }),
         }
       : null;
 
+  // The free part is the distance by road; the circle, as the crow flies, only pictures it.
+  const lead = [t('lead')];
+  if (map !== null && rule?.key === 'delivery') lead.push(t('leadCircle', { freeKm: rule.freeKm }));
+
   return {
     title: t('title'),
-    lead: map === null ? [t('lead')] : [t('lead'), t('leadCircle')],
+    lead,
     shopName: upper(shopDisplayName(site) || tSite('fallbackName')),
     heading: upper(t('heading')),
     models: listed.map((model) => ({

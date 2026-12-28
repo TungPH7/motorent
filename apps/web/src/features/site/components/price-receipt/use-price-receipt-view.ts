@@ -32,10 +32,10 @@ export interface PriceReceiptProps {
   /** The receipt's foot, in capitals. */
   currency: string;
   thanks: string;
-  /** The free delivery zone; null without the shop's point or a free distance. */
+  /** The free distance round the shop; null without the shop's point or a free distance. */
   map:
     | (Required<Omit<MapFigureProps, 'styles'>> & {
-        /** Beside the map: the circle is free delivery, and what a km outside it costs. */
+        /** Beside the map: how far delivery is free by road, and what each km beyond costs. */
         note: string;
         farther: string;
       })

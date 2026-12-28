@@ -283,7 +283,7 @@
     "prices": {
       "title": "1日単位で借りて、バイクはお届け。",
       "lead": "料金はどなたも同じ、ベトナムドン建てです。",
-      "leadCircle": "赤い円の中は配達無料です。",
+      "leadCircle": "道のりで{freeKm, number}km以内なら配達は無料です。赤い円は、その距離のおおよその目安です。",
       "heading": "ダナン · 料金表",
       "perDay": "{price} / 日",
       "days": "{n, number}日間",
@@ -295,7 +295,7 @@
       "late": "{n, number}時間未満の返却遅れ",
       "currency": "料金はベトナムドン",
       "thanks": "Cảm ơn · ありがとう",
-      "note": "円の中は配達無料",
+      "note": "道のり{freeKm, number}km以内は無料",
       "farther": "それより遠くは、超えた1kmごとに{perKm}"
     },
     "licence": {
@@ -314,11 +314,11 @@
       },
       "captions": {
         "ok": {
-          "permit": "IDP · 1968年条約",
+          "permit": "IDP · 1968年条約",
           "note": "{licenceClass, select, none {ご自身の免許証と一緒に} other {ご自身の{licenceClass}免許証と一緒に}}"
         },
         "no": {
-          "permit": "IDP · 1949年条約",
+          "permit": "IDP · 1949年条約",
           "note": "ここでは無効です"
         }
       },

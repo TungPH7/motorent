@@ -283,7 +283,7 @@
     "prices": {
       "title": "Payez à la journée. On vous livre la moto.",
       "lead": "Le même prix pour tous, en dongs vietnamiens.",
-      "leadCircle": "La livraison est gratuite dans le cercle rouge.",
+      "leadCircle": "La livraison est gratuite jusqu’à {freeKm, number} km par la route ; le cercle rouge montre à peu près cette distance.",
       "heading": "Da Nang · Tarifs",
       "perDay": "{price} / jour",
       "days": "{n, number} jours",
@@ -295,7 +295,7 @@
       "late": "Moins de {n, number} h de retard",
       "currency": "Prix en dongs vietnamiens",
       "thanks": "Cảm ơn · Merci",
-      "note": "Livraison gratuite dans le cercle",
+      "note": "Gratuite jusqu’à {freeKm, number} km par la route",
       "farther": "Plus loin : {perKm} par km supplémentaire"
     },
     "licence": {
@@ -314,11 +314,11 @@
       },
       "captions": {
         "ok": {
-          "permit": "IDP · Convention de 1968",
+          "permit": "IDP · Convention de 1968",
           "note": "{licenceClass, select, none {avec votre propre permis} other {avec votre propre permis {licenceClass}}}"
         },
         "no": {
-          "permit": "IDP · Convention de 1949",
+          "permit": "IDP · Convention de 1949",
           "note": "non valable ici"
         }
       },

@@ -283,7 +283,7 @@
     "prices": {
       "title": "하루 단위로 빌리세요. 가져다드려요.",
       "lead": "누구에게나 같은 가격, 베트남 동으로 받습니다.",
-      "leadCircle": "빨간 원 안은 배달이 무료입니다.",
+      "leadCircle": "도로 거리 {freeKm, number}km 이내는 배달이 무료입니다. 빨간 원은 그 거리가 대략 어느 정도인지 보여 줍니다.",
       "heading": "다낭 · 요금표",
       "perDay": "{price} / 1일",
       "days": "{n, number}일",
@@ -295,7 +295,7 @@
       "late": "{n, number}시간 미만 지연 반납",
       "currency": "요금은 베트남 동 기준",
       "thanks": "Cảm ơn · 감사합니다",
-      "note": "원 안은 무료 배달",
+      "note": "도로 거리 {freeKm, number}km 이내 무료",
       "farther": "더 먼 곳은 초과 1km당 {perKm}"
     },
     "licence": {
@@ -314,11 +314,11 @@
       },
       "captions": {
         "ok": {
-          "permit": "IDP · 1968년 협약",
+          "permit": "IDP · 1968년 협약",
           "note": "{licenceClass, select, none {본인의 면허증과 함께} other {본인의 {licenceClass} 면허증과 함께}}"
         },
         "no": {
-          "permit": "IDP · 1949년 협약",
+          "permit": "IDP · 1949년 협약",
           "note": "여기서는 유효하지 않아요"
         }
       },

@@ -283,7 +283,7 @@
     "prices": {
       "title": "Pay by the day. We bring it to you.",
       "lead": "Same price for every rider, in Vietnamese dong.",
-      "leadCircle": "Delivery is free inside the red circle.",
+      "leadCircle": "Delivery is free within {freeKm, number} km by road; the red circle shows roughly how far that is.",
       "heading": "Da Nang · Price list",
       "perDay": "{price} / day",
       "days": "{n, number} days",
@@ -295,7 +295,7 @@
       "late": "Back less than {n, number} h late",
       "currency": "Prices in Vietnamese dong",
       "thanks": "Cảm ơn · Thank you",
-      "note": "Free delivery inside the circle",
+      "note": "Free within {freeKm, number} km by road",
       "farther": "Farther away: {perKm} for each extra km"
     },
     "licence": {
@@ -314,11 +314,11 @@
       },
       "captions": {
         "ok": {
-          "permit": "IDP · 1968 Convention",
+          "permit": "IDP · 1968 Convention",
           "note": "{licenceClass, select, none {with your own licence} other {with your own {licenceClass} licence}}"
         },
         "no": {
-          "permit": "IDP · 1949 Convention",
+          "permit": "IDP · 1949 Convention",
           "note": "not valid here"
         }
       },
