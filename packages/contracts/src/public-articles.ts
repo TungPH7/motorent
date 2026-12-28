@@ -4,6 +4,7 @@ import { articleKindSchema, articleLocaleSchema, sitePageSchema } from './articl
 import { timestampSchema } from './dates.js';
 import { entityIdSchema } from './ids.js';
 import { SITE_LOCALES } from './locales.js';
+import { publicImageSchema } from './public-site.js';
 import { shopValueSchema } from './shop-values.js';
 
 /** One published tab, as A1 lists them: enough to route, link and build the sitemap. */
@@ -24,6 +25,12 @@ export const publicArticleEntrySchema = z.object({
   formerSlugs: z.array(z.string()),
   /** The slug of each other published language, for hreflang. */
   alternates: z.partialRecord(z.enum(SITE_LOCALES), z.string()),
+  /**
+   * A guide's first body image, in reading order, whose photo is on the web; null for a body
+   * without one, and for the other kinds. An answer without it reads as null: during a deploy, or
+   * after the api alone is rolled back, the site must not lose every article for want of a picture.
+   */
+  cover: publicImageSchema.nullable().default(null),
 });
 export type PublicArticleEntry = z.infer<typeof publicArticleEntrySchema>;
 

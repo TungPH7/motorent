@@ -249,14 +249,16 @@ jobs:
       # made, and gtag set up as in production (the real gtag.js loads if it falls in the window).
       # The site must be indexable here: a noindex page fails the SEO category.
       - name: Lighthouse CI (A1)
+        id: lighthouse
         run: pnpm --filter @motorent/web lhci
 
       - name: Clear the test measurement ids
         if: success() || failure()
         run: pnpm --filter @motorent/web exec node scripts/measurement-ids.mjs clear
 
+      # Green runs too: the reports hold their speed index. Not when Lighthouse never ran.
       - uses: actions/upload-artifact@v7
-        if: failure()
+        if: (success() || failure()) && steps.lighthouse.outcome != 'skipped'
         with:
           name: lighthouse-report
           path: apps/web/.lighthouseci

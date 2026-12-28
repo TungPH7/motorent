@@ -1,4 +1,4 @@
-import type { PublicArticle } from '@motorent/contracts/public-articles';
+import type { PublicArticle, PublicArticleEntry } from '@motorent/contracts/public-articles';
 import { serverEnv } from '~/config/env/server-env';
 import { photoPath } from './photo-path';
 
@@ -18,4 +18,11 @@ export function articlePhotos(photos: PublicArticle['photos']): Record<string, A
       return src ? [[id, { src, width, height }]] : [];
     }),
   );
+}
+
+/** A guide's cover (its first image on the web) as the site serves it; null when it may not. */
+export function articleCover(cover: PublicArticleEntry['cover']): ArticlePhoto | null {
+  if (cover === null) return null;
+  const src = photoPath(cover.url, serverEnv().S3_PUBLIC_BASE_URL);
+  return src === null ? null : { src, width: cover.width, height: cover.height };
 }

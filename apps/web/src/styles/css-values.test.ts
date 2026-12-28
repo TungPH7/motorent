@@ -1,12 +1,20 @@
 // @vitest-environment node
-import { globSync, readFileSync } from 'node:fs';
+import { existsSync, globSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
 const SRC = join(import.meta.dirname, '..');
-const sheets = globSync('**/*.module.css', { cwd: SRC }).map(
-  (path) => [path, readFileSync(`${SRC}/${path}`, 'utf8')] as const,
-);
+
+/**
+ * Modules that hold token values themselves, each with its reason. The home story's tokens
+ * (`--story-*`, light and dark) live in their own module, loaded with the story's lazy stylesheet
+ * after the first paint: in tokens.css they would weigh on every page's render-blocking stylesheet.
+ */
+const TOKEN_MODULES = ['features/site/components/home-story/story-tokens.module.css'];
+
+const sheets = globSync('**/*.module.css', { cwd: SRC })
+  .map((path) => path.replaceAll('\\', '/'))
+  .map((path) => [path, readFileSync(`${SRC}/${path}`, 'utf8')] as const);
 
 /** Lengths, durations and colours belong in tokens.css. */
 const RAW_VALUE = /\b\d+(\.\d+)?(px|rem|em|ms|s|vh|vw)\b|#[0-9a-f]{3,8}\b|rgba?\(|hsla?\(/i;
@@ -16,10 +24,11 @@ const ALLOWED = [
   /^@media\b/, // custom properties do not work in media queries
 ];
 
-describe('CSS modules', () => {
-  it('use tokens for every length, duration and colour', () => {
-    expect(sheets.length).toBeGreaterThan(0);
-    const offenders = sheets.flatMap(([path, css]) =>
+/** Each line of a module, outside TOKEN_MODULES, that writes a raw value. */
+function offenders(modules: readonly (readonly [string, string])[]): string[] {
+  return modules
+    .filter(([path]) => !TOKEN_MODULES.includes(path))
+    .flatMap(([path, css]) =>
       css
         .replace(/\/\*[\s\S]*?\*\//g, '')
         .split('\n')
@@ -27,6 +36,30 @@ describe('CSS modules', () => {
         .filter((line) => RAW_VALUE.test(line) && !ALLOWED.some((rule) => rule.test(line)))
         .map((line) => `${path}: ${line}`),
     );
-    expect(offenders).toEqual([]);
+}
+
+describe('CSS modules', () => {
+  it('use tokens for every length, duration and colour', () => {
+    expect(sheets.length).toBeGreaterThan(0);
+    expect(offenders(sheets)).toEqual([]);
+  });
+
+  it('break lines between phrases in Japanese alone: Korean keeps its words whole (base.css)', () => {
+    const selectors = sheets.flatMap(([path, css]) =>
+      [...css.matchAll(/([^{};/]+)\{[^{}]*word-break:\s*auto-phrase/g)].flatMap(([, list = '']) =>
+        list.split(',').map((selector) => `${path}: ${selector.trim()}`),
+      ),
+    );
+    expect(selectors.length).toBeGreaterThan(0);
+    expect(selectors.filter((selector) => !selector.endsWith(':lang(ja)'))).toEqual([]);
+  });
+
+  it('skip only the token modules, which exist', () => {
+    for (const path of TOKEN_MODULES) expect(existsSync(join(SRC, path)), path).toBe(true);
+    const raw = '.a {\n  color: #e11d2e;\n}';
+    expect(offenders([[TOKEN_MODULES[0] ?? '', raw]])).toEqual([]);
+    expect(offenders([['features/site/components/home-story/home-story.module.css', raw]])).toEqual(
+      ['features/site/components/home-story/home-story.module.css: color: #e11d2e;'],
+    );
   });
 });

@@ -1,4 +1,5 @@
 import { chatLink } from '@motorent/contracts/chat';
+import { readFileSync } from 'node:fs';
 import { screen, within } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 import { ContactTrackingProvider } from '~/lib/measurement/contact-tracking-provider';
@@ -86,6 +87,13 @@ describe('RingChatButton', () => {
     expect(
       (gtagHost(window).dataLayer ?? []).map((entry) => Array.from<unknown>(entry))[0],
     ).toEqual(['event', 'generate_lead', { method: 'whatsapp', send_to: 'G-TEST1234' }]);
+  });
+
+  it('the letters stop turning while the ring is hovered or focused', () => {
+    const css = readFileSync(`${import.meta.dirname}/ring-chat-button.module.css`, 'utf8');
+    expect(css).toMatch(
+      /\.ring:is\(:hover, :focus-visible\) \.letters\s*\{\s*animation-play-state: paused;\s*\}/,
+    );
   });
 
   it('renders nothing without chat apps', () => {

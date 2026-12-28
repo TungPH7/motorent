@@ -86,12 +86,7 @@
     "lead": "Scooters et motos électriques, livrés à votre hôtel.",
     "seeBikes": "Voir les motos",
     "heroPrice": "à partir de <amount>{price}</amount> /jour",
-    "fromPrice": "Motos à partir de {price} par jour",
-    "deliveryFree": "Livraison gratuite dans un rayon de {km, number} km",
-    "pricesHeading": "Tarifs et livraison",
     "seePrices": "Tous les tarifs et la livraison",
-    "ratingHeading": "Noté sur Google",
-    "ratingValue": "{stars} sur 5",
     "ratingCount": "{count, plural, one {{label} avis} other {{label} avis}}",
     "ratingLink": "Lire les avis sur Google"
   },
@@ -206,7 +201,7 @@
     "bike": "Moto",
     "notOffered": "Non proposé",
     "deliveryHeading": "Livraison",
-    "delivery": "La livraison à votre hôtel est gratuite dans un rayon de {freeKm, number} km. Au-delà, elle coûte {perKm} par km supplémentaire, arrondi au km le plus proche.",
+    "delivery": "La livraison à votre hôtel est gratuite jusqu’à {freeKm, number} km. Au-delà, elle coûte {perKm} par km supplémentaire, arrondi au km le plus proche.",
     "deliveryAlwaysFree": "La livraison à votre hôtel est gratuite.",
     "deliveryPaid": "La livraison coûte {perKm} par km, arrondi au km le plus proche.",
     "lateHeading": "Retour en retard",
@@ -237,6 +232,127 @@
     "contact": {
       "openMap": "Ouvrir dans Google Maps",
       "chatHeading": "Écrivez-nous"
+    }
+  },
+  "story": {
+    "steps": {
+      "title": "D’un message à la route ouverte.",
+      "lead": "Réservez par chat ce soir, trouvez la moto à votre hôtel demain matin.",
+      "postLabel": "Étape",
+      "one": {
+        "title": "Écrivez-nous",
+        "text": "Envoyez vos dates, votre hôtel et la moto qui vous plaît sur {app}.",
+        "textNoApp": "Envoyez-nous vos dates, votre hôtel et la moto qui vous plaît."
+      },
+      "two": {
+        "title": "Nous apportons la moto",
+        "text": "Nous la livrons à votre hôtel, vérifions votre permis et signons avec vous un court contrat."
+      },
+      "three": {
+        "title": "Roulez, puis rendez-la",
+        "text": "Explorez Da Nang à votre rythme. Rapportez la moto à la boutique ou nous venons la chercher."
+      },
+      "chat": {
+        "label": "Un exemple de discussion avec la boutique",
+        "status": "en ligne",
+        "ask": "Bonjour ! Deux motos pour 3 jours, à partir de demain ? Notre hôtel est près de My Khe.",
+        "answer": "Bonjour ! Deux motos sont libres. Nous les apportons à votre hôtel à {time}.",
+        "thanks": "Parfait, à demain !"
+      },
+      "contract": {
+        "title": "Contrat de location",
+        "languages": "Vietnamien et anglais",
+        "checked": "Permis de conduire vérifié"
+      },
+      "stamp": {
+        "ring": "Jamais de passeport en gage ★ Il reste avec vous",
+        "top": "Votre",
+        "middle": "passeport",
+        "bottom": "reste avec vous",
+        "label": "Nous ne gardons jamais votre passeport. Il reste avec vous."
+      },
+      "hotelTag": "Hall de l’hôtel",
+      "keyPlace": "Da Nang"
+    },
+    "guides": {
+      "title": "Où rouler cette semaine.",
+      "allGuides": "Tous les guides de voyage",
+      "readGuide": "Lire le guide",
+      "place": "Da Nang"
+    },
+    "prices": {
+      "title": "Payez à la journée. On vous livre la moto.",
+      "lead": "Le même prix pour tous, en dongs vietnamiens.",
+      "leadCircle": "La livraison est gratuite jusqu’à {freeKm, number} km par la route ; le cercle rouge montre à peu près cette distance.",
+      "heading": "Da Nang · Tarifs",
+      "perDay": "{price} / jour",
+      "days": "{n, number} jours",
+      "deliveryWithin": "Livraison jusqu’à {freeKm, number} km",
+      "deliveryFarther": "Chaque km en plus",
+      "deliveryAlways": "Livraison à votre hôtel",
+      "deliveryPaid": "Livraison, par km",
+      "free": "Gratuit",
+      "late": "Moins de {n, number} h de retard",
+      "currency": "Prix en dongs vietnamiens",
+      "thanks": "Cảm ơn · Merci",
+      "note": "Gratuite jusqu’à {freeKm, number} km par la route",
+      "farther": "Plus loin : {perKm} par km supplémentaire"
+    },
+    "licence": {
+      "title": "Prenez le bon permis.",
+      "needs": "{count, plural, one {{names} demande un permis moto de catégorie {licenceClass}.} other {{names} demandent un permis moto de catégorie {licenceClass}.}}",
+      "idp": "Les visiteurs doivent avoir un permis de conduire international (IDP) selon la Convention de 1968, accompagné de leur propre permis.",
+      "carry": "Gardez les deux sur vous à chaque trajet, avec les papiers de la moto que nous vous remettons.",
+      "card": "Permis de conduire",
+      "booklet": {
+        "convention1968": "CONVENTION ON ROAD TRAFFIC OF 8 NOVEMBER 1968",
+        "convention1949": "CONVENTION ON ROAD TRAFFIC OF 19 SEPTEMBER 1949",
+        "title": "INTERNATIONAL DRIVING PERMIT",
+        "titleFr": "PERMIS DE CONDUIRE INTERNATIONAL",
+        "year1968": "1968",
+        "year1949": "1949"
+      },
+      "captions": {
+        "ok": {
+          "permit": "IDP · Convention de 1968",
+          "note": "{licenceClass, select, none {avec votre propre permis} other {avec votre propre permis {licenceClass}}}"
+        },
+        "no": {
+          "permit": "IDP · Convention de 1949",
+          "note": "non valable ici"
+        }
+      },
+      "stamps": {
+        "ok": {
+          "ring": "Accepté au Vietnam",
+          "word": "Convention",
+          "label": "Le permis international de la Convention de 1968 est accepté au Vietnam"
+        },
+        "no": {
+          "top": "Non accepté",
+          "bottom": "au Vietnam",
+          "label": "Le permis international de la Convention de 1949 n’est pas accepté au Vietnam"
+        }
+      }
+    },
+    "rating": {
+      "title": "Demandez à ceux qui ont roulé avant vous.",
+      "lead": "Notre note sur Google, avec tous les avis à lire.",
+      "leadNoReviews": "Voici notre note sur Google.",
+      "trade": "Location de scooters",
+      "decal": {
+        "ratedOn": "Noté sur",
+        "brand": "Google",
+        "label": "{count, plural, one {Noté {stars} sur 5 sur Google d’après {label} avis} other {Noté {stars} sur 5 sur Google d’après {label} avis}}"
+      },
+      "sign": {
+        "open": "Ouvert",
+        "openVi": "Mở cửa"
+      }
+    },
+    "faq": {
+      "title": "Bon à savoir avant de rouler.",
+      "allQuestions": "Toutes les questions"
     }
   }
 }

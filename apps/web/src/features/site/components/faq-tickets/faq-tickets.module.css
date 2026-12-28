@@ -1,0 +1,265 @@
+/* Frame 9, the first questions as ticket stubs (spec §5.4 row 9; board StoryC, its frame 9 and the
+   390 px phone board). The title, the tickets and the link one under the other on a phone; from
+   64rem the title and the link at the start, the tickets at the end. A ticket's sizes are in em of
+   its question, so one size sets them all. The default style is the final state; motion sits in
+   the query at the end. Tokens: home-story/story-tokens.module.css. */
+.frame {
+  container-type: inline-size;
+  content-visibility: auto;
+  contain-intrinsic-block-size: auto var(--story-size-faq-placeholder);
+  color: var(--story-color-ink);
+}
+
+.board {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  padding: var(--story-space-faq);
+}
+
+.title {
+  margin: 0 var(--story-space-faq-title);
+  font-size: var(--text-island-title);
+  font-weight: var(--weight-hero);
+  line-height: var(--leading-hero);
+  letter-spacing: var(--tracking-hero);
+  text-wrap: balance;
+}
+
+/* Japanese alone: elsewhere it would undo the page's own rule (Korean breaks between words). */
+.title:lang(ja),
+.question:lang(ja) {
+  word-break: auto-phrase;
+}
+
+.tickets {
+  display: grid;
+  gap: var(--story-space-tickets);
+  margin-block-start: var(--story-space-faq-tickets);
+}
+
+/* The shadow falls from the ticket's own shape, notches and all: the mask would cut one drawn on
+   the ticket itself. */
+.holder {
+  min-inline-size: 0;
+  filter: var(--story-filter-ticket);
+}
+
+.ticket {
+  position: relative;
+  background: var(--story-color-ticket);
+  color: var(--story-color-ticket-ink);
+  font-size: var(--story-text-ticket);
+  -webkit-mask: var(--story-image-ticket);
+  mask: var(--story-image-ticket);
+}
+
+/* The question, then the stub with its button in the middle. */
+.summary {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--story-size-ticket-stub);
+  column-gap: var(--story-space-ticket-gap);
+  align-items: center;
+  min-block-size: var(--story-size-ticket);
+  padding-block: var(--story-space-ticket-gap);
+  padding-inline-start: var(--story-space-ticket-start);
+  cursor: pointer;
+  list-style: none;
+}
+
+.summary::-webkit-details-marker {
+  display: none;
+}
+
+/* Inside the ticket, clear of its notches: the mask would cut a ring round it. */
+.summary:focus-visible {
+  outline-offset: var(--story-space-ticket-focus);
+}
+
+.question {
+  margin: 0;
+  font-size: inherit;
+  font-weight: var(--weight-heavy);
+  line-height: var(--story-leading-ticket);
+  letter-spacing: normal;
+  overflow-wrap: anywhere;
+}
+
+/* The perforation, down the whole ticket, open or not. */
+.tear {
+  position: absolute;
+  inset-block: var(--story-space-ticket-tear);
+  inset-inline-end: var(--story-size-ticket-stub);
+  border-inline-start: var(--story-size-ticket-line) dashed var(--story-color-perf);
+}
+
+.button {
+  position: relative;
+  grid-column: 2;
+  justify-self: center;
+  inline-size: var(--story-size-ticket-button);
+  block-size: var(--story-size-ticket-button);
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 var(--story-size-ticket-line) var(--story-color-perf);
+}
+
+/* The red of an open ticket's button. */
+.button::before {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--story-color-red);
+  content: '';
+  opacity: 0;
+}
+
+/* The plus: one bar level, the other upright. */
+.bar {
+  position: absolute;
+  inset: var(--story-place-ticket-bar);
+  border-radius: var(--radius-pill);
+  background: var(--story-color-ticket-ink);
+}
+
+.bar + .bar {
+  transform: rotate(90deg);
+}
+
+/* Open, the button has turned: the upright bar lies level, a minus, and the other is gone. */
+.ticket[open] .button {
+  transform: rotate(90deg);
+}
+
+.ticket[open] .button::before {
+  opacity: 1;
+}
+
+.ticket[open] .bar {
+  background: var(--story-color-on-red);
+}
+
+.ticket[open] .bar:first-child {
+  opacity: 0;
+}
+
+.answer {
+  display: grid;
+  gap: var(--story-space-ticket-paragraph);
+  padding: var(--story-space-ticket-answer);
+}
+
+.paragraph {
+  margin: 0;
+  color: var(--story-color-ticket-muted);
+  font-size: var(--story-text-ticket-answer);
+  font-weight: var(--weight-medium);
+  line-height: var(--story-leading-ticket-answer);
+  overflow-wrap: anywhere;
+}
+
+.all {
+  display: inline-flex;
+  align-items: center;
+  justify-self: center;
+  gap: var(--space-8);
+  min-block-size: var(--story-size-faq-all);
+  margin-block-start: var(--story-space-faq-all);
+  color: inherit;
+  font-size: var(--story-text-faq-all);
+  font-weight: var(--weight-bold);
+  text-decoration: none;
+}
+
+.all:hover {
+  text-decoration: underline;
+}
+
+.arrow {
+  flex: none;
+  inline-size: var(--story-size-arrow);
+  block-size: var(--story-size-arrow);
+  fill: none;
+  stroke: currentColor;
+}
+
+/* The wide board (from 64rem): the title and the link at the start, the tickets at the end. */
+@media (min-width: 64rem) {
+  .frame {
+    contain-intrinsic-block-size: auto var(--story-size-faq-placeholder-wide);
+  }
+
+  .board {
+    grid-template: auto 1fr / minmax(0, 1fr) var(--story-size-tickets-wide);
+    column-gap: var(--story-space-faq-column-wide);
+    inline-size: var(--story-size-faq-board-wide);
+    margin-inline: auto;
+    padding: var(--story-space-faq-wide);
+  }
+
+  .title {
+    margin: 0;
+    font-size: var(--story-text-faq-title-wide);
+  }
+
+  .tickets {
+    grid-area: 1 / 2 / span 2;
+    align-content: start;
+    margin: 0;
+  }
+
+  .ticket {
+    font-size: var(--story-text-ticket-wide);
+  }
+
+  .all {
+    align-self: start;
+    justify-self: start;
+    margin-block-start: var(--story-space-faq-all-wide);
+    font-size: var(--story-text-faq-all-wide);
+  }
+}
+
+/* Forced colours (Windows' contrast themes) drop backgrounds and shadows, which draw the plus, the
+   minus and the ring round them: they take the system's text colour instead. */
+@media (forced-colors: active) {
+  .button {
+    border: var(--story-size-ticket-line) solid CanvasText;
+  }
+
+  .bar,
+  .ticket[open] .bar {
+    background: CanvasText;
+  }
+}
+
+/* The button turns and the answer slides down, where the browser can animate a box to its own
+   height; elsewhere, and for a reader who asks for less motion, the ticket opens at once. */
+@media (prefers-reduced-motion: no-preference) {
+  .button,
+  .bar {
+    transition:
+      transform var(--duration-fade) var(--ease-out),
+      opacity var(--duration-fade) var(--ease-out);
+  }
+
+  .button::before {
+    transition: opacity var(--duration-fade) var(--ease-out);
+  }
+
+  @supports (interpolate-size: allow-keywords) {
+    .ticket {
+      interpolate-size: allow-keywords;
+    }
+
+    .ticket::details-content {
+      block-size: 0;
+      overflow: clip;
+      transition:
+        block-size var(--duration-fade) var(--ease-out),
+        content-visibility var(--duration-fade) allow-discrete;
+    }
+
+    .ticket[open]::details-content {
+      block-size: auto;
+    }
+  }
+}

@@ -1,0 +1,484 @@
+/* Frame 6, prices and delivery (spec §5.4 row 6; board StoryB, its frame 6 and the 390 px phone
+   board). A thermal receipt, torn along its teeth, lists the prices; a folded paper map shows the
+   free distance round the shop in red marker. Phone first: the receipt, then the map, each as wide as the
+   screen allows. From 64rem the receipt stands under the title at the start and the map takes the
+   end side, in sizes of the board's unit (story tokens). The receipt's own sizes are in em of its
+   text. The default style is the final state; motion sits in the queries at the end. Tokens:
+   home-story/story-tokens.module.css. */
+.frame {
+  container-type: inline-size;
+  content-visibility: auto;
+  contain-intrinsic-block-size: auto var(--story-size-prices-placeholder);
+  overflow-x: clip;
+  padding: var(--story-space-prices-top) var(--story-space-prices-edge)
+    var(--story-space-prices-end);
+  color: var(--story-color-ink);
+}
+
+.stage {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--story-space-prices-gap);
+}
+
+.head {
+  display: grid;
+  gap: var(--space-16);
+}
+
+.title {
+  margin: 0;
+  font-size: var(--text-island-title);
+  font-weight: var(--weight-hero);
+  line-height: var(--leading-hero);
+  letter-spacing: var(--tracking-hero);
+  text-wrap: balance;
+}
+
+/* Japanese alone: elsewhere it would undo the page's own rule (Korean breaks between words). */
+.title:lang(ja) {
+  word-break: auto-phrase;
+}
+
+.lead {
+  color: var(--story-color-muted);
+  font-size: var(--story-text-prices-lead);
+  font-weight: var(--weight-medium);
+  line-height: var(--story-leading-prices);
+}
+
+.sentence {
+  margin: 0;
+}
+
+/* The receipt: this box tilts it, casts its shadow and, where the reader allows motion, prints it;
+   the roll inside is the paper. */
+.receipt {
+  justify-self: center;
+  inline-size: var(--story-size-receipt);
+  max-inline-size: 100%;
+  font-size: var(--story-text-receipt);
+  filter: var(--story-filter-receipt);
+  rotate: var(--story-angle-receipt);
+}
+
+/* The paper, torn along its teeth at both ends: a mask of a row of teeth at the top, one at the
+   bottom, and the sheet between them, which overlaps both a little so no seam shows. */
+.roll {
+  padding: var(--story-space-receipt);
+  background: var(--story-color-receipt);
+  color: var(--story-color-receipt-ink);
+  text-align: center;
+  mask:
+    conic-gradient(
+        from var(--story-angle-tooth-top) at 50% 0,
+        var(--color-mask-solid) var(--story-angle-tooth),
+        transparent 0
+      )
+      top / var(--story-size-tooth) var(--story-size-tooth-depth) round no-repeat,
+    linear-gradient(var(--color-mask-solid) 0 0) center / 100% var(--story-size-receipt-sheet)
+      no-repeat,
+    conic-gradient(
+        from var(--story-angle-tooth-bottom) at 50% 100%,
+        var(--color-mask-solid) var(--story-angle-tooth),
+        transparent 0
+      )
+      bottom / var(--story-size-tooth) var(--story-size-tooth-depth) round no-repeat;
+}
+
+:global(:root[data-mode='dark']) .roll {
+  filter: var(--story-filter-paper);
+}
+
+.shop,
+.small,
+.thanks {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.shop {
+  font-size: var(--story-text-receipt-shop);
+  font-weight: var(--weight-hero);
+  letter-spacing: var(--story-tracking-receipt-shop);
+}
+
+.small {
+  color: var(--story-color-receipt-muted);
+  font-size: var(--story-text-receipt-small);
+  font-weight: var(--weight-bold);
+  letter-spacing: var(--story-tracking-receipt-small);
+}
+
+/* The prices between two dashed rules, a third above the fees. */
+.list {
+  margin: var(--story-space-receipt-rule) 0;
+  padding-block: var(--story-space-receipt-group);
+  border-block: var(--story-size-receipt-rule) dashed var(--story-color-receipt-rule);
+  text-align: start;
+}
+
+/* A term and its price on one line, a dotted leader between them. The term's column gives way
+   first: a long name wraps, down to a letter a line, and its price stays whole beside it. */
+.entry {
+  display: grid;
+  grid-template-columns: minmax(min-content, max-content) minmax(max-content, 1fr);
+  row-gap: var(--story-space-receipt-row);
+  align-items: last baseline;
+}
+
+.entry + .entry {
+  margin-block-start: var(--story-space-receipt-model);
+}
+
+.fee + .fee {
+  margin-block-start: var(--story-space-receipt-row);
+}
+
+.entry:not(.fee) + .fee {
+  margin-block-start: var(--story-space-receipt-rule);
+  padding-block-start: var(--story-space-receipt-group);
+  border-block-start: var(--story-size-receipt-rule) dashed var(--story-color-receipt-rule);
+}
+
+.term {
+  overflow-wrap: anywhere;
+  font-weight: var(--weight-hero);
+}
+
+.value {
+  display: flex;
+  align-items: baseline;
+  margin: 0;
+  font-weight: var(--weight-heavy);
+}
+
+.leader {
+  flex: 1;
+  min-inline-size: var(--story-size-receipt-leader);
+  margin-inline: var(--story-space-receipt-leader);
+  border-block-end: var(--story-size-receipt-rule) dotted var(--story-color-receipt-rule);
+}
+
+.price {
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+/* The longer plans under the day price, and the fees after the first, are quieter. */
+.row {
+  grid-column: 1 / -1;
+  color: var(--story-color-receipt-muted);
+  font-size: var(--story-text-receipt-row);
+  font-weight: var(--weight-bold);
+}
+
+.fee {
+  font-size: var(--story-text-receipt-row);
+}
+
+.fee .term {
+  font-weight: var(--weight-bold);
+}
+
+.fee + .fee {
+  color: var(--story-color-receipt-muted);
+}
+
+.barcode {
+  display: block;
+  inline-size: var(--story-size-barcode);
+  aspect-ratio: var(--story-ratio-barcode);
+  margin: var(--story-space-receipt-group) auto var(--story-space-receipt-thanks);
+}
+
+.thanks {
+  font-size: var(--story-text-receipt-thanks);
+  font-weight: var(--weight-heavy);
+  letter-spacing: var(--story-tracking-receipt-thanks);
+}
+
+.aside {
+  display: grid;
+  justify-items: start;
+}
+
+/* The paper map: the figure in its white margin, the creases of its folds over both. */
+.paper {
+  position: relative;
+  inline-size: 100%;
+  padding: var(--story-space-map-paper);
+  background: var(--story-color-map-paper);
+  box-shadow: var(--story-shadow-object);
+  rotate: var(--story-angle-map);
+}
+
+.paper::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--story-image-creases);
+  pointer-events: none;
+}
+
+/* The map's figure (MapFigure) in styles of its own: map-view.module.css, which other pages load,
+   would split the home page's render-blocking stylesheets (check:stylesheets). Its box keeps the
+   drawing's ratio, so the tiles never move the page; until they come it shows the map's land. */
+.map {
+  display: grid;
+  gap: var(--space-8);
+  margin: 0;
+}
+
+.picture {
+  position: relative;
+  aspect-ratio: var(--ratio-map);
+  overflow: hidden;
+  background: var(--story-color-map-land);
+}
+
+.tiles,
+.overlay {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+}
+
+:global(:root[data-mode='dark']) .tiles {
+  filter: var(--story-filter-map);
+}
+
+.pin {
+  fill: var(--color-map-pin);
+  stroke: var(--color-on-brand);
+  stroke-width: var(--stroke-map);
+}
+
+/* Over the creases, so none crosses the words; in the story's colours, which a holiday theme does
+   not change. */
+.caption {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-4) var(--space-16);
+  padding-inline: var(--space-4);
+  color: var(--story-color-muted);
+  font-size: var(--text-sm);
+}
+
+.caption a {
+  color: var(--story-color-ink);
+}
+
+.credit {
+  margin-inline-start: auto;
+  font-size: var(--text-xs);
+}
+
+/* The free distance as the crow flies, drawn round the shop with a red marker. */
+.paper [data-role='range'] {
+  fill: none;
+  stroke: var(--story-color-marker);
+  stroke-width: var(--story-size-marker);
+  stroke-linecap: round;
+  stroke-opacity: var(--story-opacity-marker);
+}
+
+.note {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+  margin: var(--story-space-map-note) 0 0;
+  color: var(--story-color-accent-text);
+  font-size: var(--story-text-map-note);
+  font-weight: var(--weight-hero);
+}
+
+.pointer {
+  flex: none;
+  inline-size: var(--story-size-marker-arrow);
+  aspect-ratio: var(--story-ratio-marker-arrow);
+}
+
+.farther {
+  margin: var(--space-4) 0 0 var(--story-space-map-words);
+  color: var(--story-color-muted);
+  font-size: var(--story-text-map-farther);
+  font-weight: var(--weight-semibold);
+}
+
+.all {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-8);
+  color: inherit;
+  font-size: var(--story-text-prices-all);
+  font-weight: var(--weight-bold);
+  text-decoration: none;
+}
+
+.farther + .all {
+  margin: var(--story-space-prices-all) 0 0 var(--story-space-map-words);
+}
+
+.all:hover {
+  text-decoration: underline;
+}
+
+.arrow {
+  flex: none;
+  inline-size: var(--story-size-arrow);
+  block-size: var(--story-size-arrow);
+  fill: none;
+  stroke: currentColor;
+}
+
+/* The wide board (from 64rem): the title over the receipt at the start, the map and its words at
+   the end. The receipt grows with the models, and the frame with it. */
+@media (min-width: 64rem) {
+  .frame {
+    contain-intrinsic-block-size: auto var(--story-size-prices-placeholder-wide);
+    padding: 0;
+  }
+
+  .stage {
+    grid-template-columns: var(--story-size-prices-start-wide) var(--story-size-prices-map-wide);
+    grid-template-rows: auto 1fr;
+    gap: 0;
+    align-items: start;
+    inline-size: var(--story-size-prices-board-wide);
+    margin-inline: auto;
+    padding: var(--story-space-prices-wide);
+  }
+
+  .head {
+    gap: var(--story-space-prices-lead-wide);
+  }
+
+  .title {
+    font-size: var(--story-text-prices-title-wide);
+  }
+
+  .lead {
+    max-inline-size: var(--story-size-prices-lead-wide);
+    font-size: var(--story-text-prices-lead-wide);
+  }
+
+  .receipt {
+    grid-area: 2 / 1;
+    justify-self: start;
+    margin: var(--story-space-receipt-wide);
+    font-size: var(--story-text-receipt-wide);
+    rotate: var(--story-angle-receipt-wide);
+  }
+
+  .aside {
+    grid-area: 1 / 2 / 3 / 3;
+    margin-block-start: var(--story-space-map-wide);
+  }
+
+  .paper {
+    padding: var(--story-space-map-paper-wide);
+    rotate: var(--story-angle-map-wide);
+  }
+
+  .note {
+    margin: var(--story-space-map-note-wide);
+    font-size: var(--story-text-map-note-wide);
+  }
+
+  .farther {
+    margin-inline-start: var(--story-space-map-words-wide);
+    font-size: var(--story-text-map-farther-wide);
+  }
+
+  .all {
+    font-size: var(--story-text-prices-all-wide);
+  }
+
+  .farther + .all {
+    margin: var(--story-space-prices-all-wide) 0 0 var(--story-space-map-words-wide);
+  }
+
+  /* Without a map, the receipt takes the end side and the link stays under the lead. */
+  .stage[data-map='none'] .receipt {
+    grid-area: 1 / 2 / 3 / 3;
+    justify-self: center;
+    margin: 0;
+  }
+
+  .stage[data-map='none'] .aside {
+    grid-area: 2 / 1;
+    margin-block-start: var(--story-space-prices-lead-wide);
+  }
+}
+
+/* Motion tied to the scroll (spec §5.4), where the browser has view timelines and the reader
+   allows motion: the receipt prints from its top as it comes up, its printed edge a little above
+   the screen's bottom edge at first, and its lines show one after another as the edge passes them.
+   All of it is printed once the receipt is wholly in view. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .receipt {
+      view-timeline: --prices-receipt block;
+      animation: prices-print linear both;
+      animation-timeline: --prices-receipt;
+      animation-range: entry-crossing var(--story-distance-receipt-edge) entry-crossing 100%;
+    }
+
+    .line {
+      /* Where this line starts to show: the lines share what the printing leaves for the last. */
+      --printed: calc(
+        var(--story-distance-receipt-edge) +
+          (100% - var(--story-distance-receipt-edge) - var(--story-distance-receipt-line)) *
+          var(--line) / var(--lines)
+      );
+
+      animation: prices-line linear both;
+      animation-timeline: --prices-receipt;
+      animation-range: entry-crossing var(--printed) entry-crossing
+        calc(var(--printed) + var(--story-distance-receipt-line));
+    }
+  }
+}
+
+/* The marker goes round once, when the map under it has drawn. Until then, and for a reader who
+   asks for less motion, the circle is there in full. */
+@media (prefers-reduced-motion: no-preference) {
+  .paper:has([data-tiles='ready']) [data-role='range'] {
+    stroke-dasharray: 1;
+    animation: prices-marker var(--story-duration-marker) var(--ease-in-out) both;
+  }
+}
+
+@keyframes prices-print {
+  from {
+    clip-path: var(--story-shape-receipt-out);
+  }
+
+  to {
+    clip-path: var(--story-shape-receipt-printed);
+  }
+}
+
+@keyframes prices-line {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes prices-marker {
+  from {
+    stroke-dashoffset: 1;
+  }
+
+  to {
+    stroke-dashoffset: 0;
+  }
+}

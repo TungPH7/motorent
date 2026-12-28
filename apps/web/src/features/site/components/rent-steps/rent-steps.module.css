@@ -1,0 +1,840 @@
+/* Frame 4, from one message to the open road (spec §5.4 row 4; board StoryA, its frame 4 and the
+   390 px phone board). Phone first: the road runs down the left, each step's text stands by its
+   post and its object follows the text. From 64rem the road crosses the page and every object
+   stands where the wide board puts it: its board pixels are written unitless (--x, --y), times
+   the board's unit --u (one pixel at 1440, less on a narrower frame); its sizes are tokens in
+   that unit. The default style is the final state; motion sits in the queries at the end.
+   Tokens: home-story/story-tokens.module.css. */
+.frame {
+  --u: var(--story-size-steps-unit);
+
+  container-type: inline-size;
+  /* No content-visibility: Chromium would straighten the ring text (ring-text-frames.test.ts). */
+  overflow-x: clip;
+  padding: var(--story-space-steps-top) var(--story-space-steps-edge) var(--story-space-steps-end);
+  color: var(--story-color-ink);
+}
+
+.stage {
+  display: grid;
+}
+
+.head {
+  display: grid;
+  gap: var(--space-16);
+}
+
+.title {
+  margin: 0;
+  font-size: var(--text-island-title);
+  font-weight: var(--weight-hero);
+  line-height: var(--leading-hero);
+  letter-spacing: var(--tracking-hero);
+  text-wrap: balance;
+}
+
+.lead {
+  margin: 0;
+  color: var(--story-color-muted);
+  font-size: var(--story-text-steps-lead);
+  font-weight: var(--weight-medium);
+  line-height: var(--story-leading-steps);
+}
+
+/* The road and the steps share this box: the road runs its whole height, from the page's edge. */
+.route {
+  position: relative;
+  margin-inline-start: calc(-1 * var(--story-space-steps-edge));
+  padding-block-start: var(--story-space-steps-road-start);
+}
+
+.road {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 0;
+  inline-size: var(--story-size-steps-road);
+  overflow: clip;
+  pointer-events: none;
+}
+
+.roadWide {
+  display: none;
+}
+
+/* Drawn at its own scale (one unit, one pixel), as long as the steps run: the box cuts it. */
+.roadSide {
+  display: block;
+  inline-size: 100%;
+  block-size: auto;
+}
+
+.road path {
+  fill: none;
+  stroke-linecap: round;
+}
+
+.roadShadow {
+  stroke: var(--story-color-road-shadow);
+  filter: var(--story-filter-road-shadow);
+}
+
+.roadShoulder {
+  stroke: var(--story-color-shoulder);
+}
+
+.roadAsphalt {
+  stroke: var(--story-color-asphalt);
+}
+
+.roadDashes,
+.roadSideDashes {
+  stroke: var(--story-color-dash);
+  stroke-opacity: var(--story-opacity-road-dash);
+}
+
+/* The scooter rides the road only where it moves with the scroll (the motion queries below). */
+.scooter {
+  display: none;
+}
+
+.steps {
+  position: relative;
+  display: grid;
+  gap: var(--story-space-steps-gap);
+  margin: 0;
+  padding: 0 0 0 var(--story-space-steps-edge);
+  list-style: none;
+}
+
+/* The post on the rail, the text beside it, the step's object under the text. */
+.step {
+  display: grid;
+  grid-template-columns: var(--story-size-steps-rail) minmax(0, 1fr);
+  row-gap: var(--story-space-steps-object);
+  align-items: start;
+}
+
+.post {
+  grid-area: 1 / 1;
+  display: block;
+  inline-size: var(--story-size-post);
+  aspect-ratio: var(--story-ratio-post);
+  overflow: visible;
+}
+
+.postLabel {
+  fill: var(--story-color-on-red);
+}
+
+.postNumber {
+  fill: var(--story-color-km-ink);
+}
+
+.words {
+  grid-area: 1 / 2;
+  display: grid;
+  gap: var(--space-6);
+}
+
+.stepTitle {
+  margin: 0;
+  font-size: var(--story-text-steps-step);
+  font-weight: var(--weight-hero);
+  line-height: var(--story-leading-steps-step);
+  letter-spacing: var(--story-tracking-steps-step);
+}
+
+.stepText {
+  margin: 0;
+  color: var(--story-color-muted);
+  font-size: var(--story-text-steps-body);
+  font-weight: var(--weight-medium);
+  line-height: var(--story-leading-steps);
+}
+
+.chat,
+.desk,
+.key {
+  grid-area: 2 / 2;
+}
+
+/* The sample chat: a phone chat's card, tilted, with a white sticker edge. */
+.chat {
+  inline-size: var(--story-size-chat);
+  max-inline-size: 100%;
+  margin: 0 0 0 var(--story-space-steps-chat-in);
+  overflow: hidden;
+  border-radius: var(--story-size-chat-radius);
+  background: var(--story-color-chat-bg);
+  box-shadow:
+    0 0 0 var(--story-size-chat-ring) var(--story-color-sticker),
+    var(--story-shadow-object);
+  color: var(--story-color-chat-ink);
+  font-size: var(--story-text-chat);
+  rotate: var(--story-angle-chat);
+}
+
+.chatHead {
+  display: flex;
+  align-items: center;
+  gap: var(--story-space-chat-sm);
+  padding: var(--story-space-chat-sm) var(--story-space-chat-lg);
+  background: var(--story-color-chat-head);
+}
+
+.avatar {
+  flex: none;
+  inline-size: var(--story-size-chat-avatar);
+  block-size: var(--story-size-chat-avatar);
+  border-radius: var(--radius-round);
+}
+
+.shop {
+  display: flex;
+  flex-direction: column;
+  line-height: var(--story-leading-chat-head);
+}
+
+.shopName {
+  font-size: var(--story-text-chat-name);
+  font-weight: var(--weight-heavy);
+}
+
+.status {
+  color: var(--story-color-chat-meta);
+  font-size: var(--story-text-chat-status);
+}
+
+.messages {
+  display: flex;
+  flex-direction: column;
+  gap: var(--story-space-chat-xs);
+  padding: var(--story-space-chat-md) var(--story-space-chat-md) var(--story-space-chat-lg);
+}
+
+.bubble {
+  --bubble: 0;
+
+  max-inline-size: var(--story-size-bubble);
+  margin: 0;
+  padding: var(--story-space-bubble);
+  border-radius: var(--story-size-bubble-radius);
+  background: var(--story-color-bubble-in);
+  box-shadow: var(--story-shadow-bubble);
+  line-height: var(--story-leading-chat);
+}
+
+.bubble:nth-child(2) {
+  --bubble: 1;
+}
+
+.bubble:nth-child(3) {
+  --bubble: 2;
+}
+
+.bubble[data-from='guest'] {
+  align-self: flex-end;
+  border-start-end-radius: var(--story-size-bubble-corner);
+  background: var(--story-color-bubble-out);
+}
+
+.bubble[data-from='shop'] {
+  align-self: flex-start;
+  border-start-start-radius: var(--story-size-bubble-corner);
+}
+
+/* The time (and the guest's read ticks) at the bubble's bottom end, as a chat app sets it. */
+.meta {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--story-space-chat-tick);
+  float: inline-end;
+  margin: var(--story-space-chat-time);
+  color: var(--story-color-chat-meta);
+  font-size: var(--story-text-chat-time);
+}
+
+.tick {
+  inline-size: var(--story-size-tick);
+  aspect-ratio: var(--story-ratio-tick);
+}
+
+/* Step 2's objects: the contract slip with the passport stamp on it, then the bike parked at the
+   hotel, under the slip on a phone (the stamp takes the slip's lower corner, where the phone board
+   parks the bike). */
+.desk {
+  display: grid;
+  justify-items: start;
+  row-gap: var(--space-4);
+  margin-inline-start: var(--story-space-steps-desk-in);
+}
+
+.slip {
+  position: relative;
+  inline-size: var(--story-size-slip-inline);
+  block-size: var(--story-size-slip-block);
+  padding: var(--story-space-slip-block) var(--story-space-slip-inline);
+  background: var(--story-color-slip);
+  box-shadow: var(--story-shadow-object);
+  color: var(--story-color-slip-ink);
+  font-size: var(--story-text-slip);
+  rotate: var(--story-angle-slip);
+}
+
+:global(:root[data-mode='dark']) .slip {
+  filter: var(--story-filter-paper);
+}
+
+.slipTitle {
+  margin: 0;
+  font-weight: var(--weight-hero);
+  letter-spacing: var(--story-tracking-slip);
+  text-transform: uppercase;
+}
+
+.slipLanguages {
+  margin: var(--story-space-slip-languages) 0 0;
+  color: var(--story-color-slip-muted);
+  font-size: var(--story-text-slip-languages);
+  font-weight: var(--weight-semibold);
+}
+
+.slipLines {
+  display: grid;
+  gap: var(--story-space-slip-line);
+  margin-block-start: var(--story-space-slip-lines);
+}
+
+.slipLine {
+  display: block;
+  block-size: var(--story-size-slip-line);
+  border-radius: var(--radius-pill);
+  background: var(--story-color-slip-line);
+}
+
+/* The lines of a printed page, of uneven lengths, as on the board. */
+.slipLine:nth-child(1) {
+  inline-size: var(--story-size-slip-line-1);
+}
+
+.slipLine:nth-child(2) {
+  inline-size: var(--story-size-slip-line-2);
+}
+
+.slipLine:nth-child(3) {
+  inline-size: var(--story-size-slip-line-3);
+}
+
+.slipLine:nth-child(4) {
+  inline-size: var(--story-size-slip-line-4);
+}
+
+.slipCheck {
+  display: flex;
+  align-items: center;
+  gap: var(--story-space-slip-check-gap);
+  margin: var(--story-space-slip-check) 0 0;
+  font-size: var(--story-text-slip-check);
+  font-weight: var(--weight-bold);
+}
+
+.checkBox {
+  flex: none;
+  inline-size: var(--story-size-slip-check);
+  block-size: var(--story-size-slip-check);
+}
+
+.signature {
+  display: block;
+  inline-size: var(--story-size-signature);
+  aspect-ratio: var(--story-ratio-signature);
+  margin-block-start: var(--story-space-signature);
+}
+
+/* The stamp lies wholly on the slip, over the signature in its lower corner, under the ticked
+   line: its ink is measured on the paper (story-tokens.test.ts), and it turns with the slip. */
+.stampBox {
+  position: absolute;
+  inset-block-end: var(--story-space-stamp-edge);
+  inset-inline-end: var(--story-space-stamp-edge);
+  inline-size: var(--story-size-stamp);
+  rotate: var(--story-angle-stamp);
+}
+
+.stamp {
+  display: block;
+  inline-size: 100%;
+  block-size: auto;
+  overflow: visible;
+}
+
+.stampInk {
+  fill: none;
+  stroke: var(--story-color-stamp-ink);
+}
+
+.stampText {
+  fill: var(--story-color-stamp-ink);
+  stroke: none;
+}
+
+/* The hero model's own photo, cut out (or a card), in a box of its own ratio: it never moves the
+   page when it loads. */
+.bike {
+  position: relative;
+  margin-inline-start: var(--story-space-steps-bike-x);
+  inline-size: var(--story-size-bike);
+  aspect-ratio: var(--steps-bike-ratio, var(--story-ratio-bike));
+  filter: var(--story-filter-bike);
+}
+
+:global(:root[data-mode='dark']) .bike {
+  filter: var(--story-filter-photo) var(--story-filter-bike);
+}
+
+/* The photo fills the bike's box (cover, centred), as the depth map lies on it. */
+.photoFrame {
+  position: absolute;
+  inset: 0;
+}
+
+.photo {
+  object-fit: cover;
+  object-position: center;
+}
+
+/* Once its depth map is in (useLivingPhoto), the map's alpha cuts the bike out of its background,
+   in both modes: it stands on the page, its shadow drawn by the box's filter. */
+.photoFrame[data-cutout='on'][data-mask='ready'] .photo {
+  mask-image: var(--living-photo-depth);
+  mask-size: cover;
+  mask-position: center;
+  mask-repeat: no-repeat;
+}
+
+/* Until then, and for good without a map, the whole photo stands as a white-bordered card, as on
+   the islands. The border keeps its room when it goes, so nothing moves. */
+.photoFrame[data-cutout] {
+  overflow: hidden;
+  border: var(--space-island-card) solid transparent;
+  border-radius: var(--radius-island-card);
+}
+
+.photoFrame[data-cutout='card'],
+.photoFrame[data-cutout='on']:not([data-mask='ready']) {
+  border-color: var(--color-island-card);
+  box-shadow: var(--shadow-island-card);
+}
+
+/* The hotel's tag hangs from the bike's mirror by its string. */
+.hotelTag {
+  position: absolute;
+  inset-block-start: var(--story-place-tag-y);
+  inset-inline-start: var(--story-place-tag-x);
+  inline-size: max-content;
+  color: var(--story-color-tag-ink);
+  font-size: var(--story-text-tag);
+  font-weight: var(--weight-heavy);
+  line-height: var(--story-leading-tag);
+  rotate: var(--story-angle-tag);
+  transform-origin: 0 0;
+}
+
+.tagString {
+  display: block;
+  inline-size: var(--story-size-tag-string);
+  aspect-ratio: var(--story-ratio-tag-string);
+}
+
+.tagCard {
+  display: block;
+  margin: var(--story-space-tag-hang);
+  padding: var(--story-space-tag);
+  background: var(--story-color-tag);
+  clip-path: var(--story-shape-tag);
+}
+
+.tagPlace {
+  display: block;
+  max-inline-size: var(--story-size-tag-place);
+}
+
+.tagTime {
+  display: block;
+  white-space: nowrap;
+  font-size: var(--story-text-tag-time);
+  font-weight: var(--weight-hero);
+}
+
+/* Step 3's key, with the shop's red tag. */
+.key {
+  display: block;
+  inline-size: var(--story-size-key);
+  aspect-ratio: var(--story-ratio-key);
+  margin-inline-start: var(--story-space-steps-key-in);
+  overflow: visible;
+  filter: var(--story-filter-lift);
+  rotate: var(--story-angle-key);
+}
+
+.keyName,
+.keyPlace {
+  fill: var(--story-color-on-red);
+}
+
+.keyPlace {
+  fill-opacity: var(--story-opacity-key-place);
+}
+
+/* The wide board (from 64rem): the road crosses the page and each object stands where the board
+   puts it, in board pixels (--x, --y) times the board's unit; its sizes are tokens in that unit.
+   Below 64rem the board's text would not fit between its objects; the side road carries on
+   there. */
+@media (min-width: 64rem) {
+  /* The stage holds the board's own margins; the end padding keeps objects at their smallest
+     sizes (a 64rem frame) inside the frame, off the next one. */
+  .frame {
+    padding: 0 0 var(--story-space-steps-end);
+  }
+
+  .stage {
+    position: relative;
+    display: block;
+    inline-size: calc(var(--story-size-steps-board) * var(--u));
+    block-size: calc(var(--story-size-steps-board-block) * var(--u));
+    margin-inline: auto;
+  }
+
+  .route,
+  .steps,
+  .step,
+  .desk {
+    position: static;
+    display: block;
+    block-size: auto;
+    margin: 0;
+    padding: 0;
+  }
+
+  .head,
+  .road,
+  .post,
+  .words,
+  .chat,
+  .slip,
+  .bike,
+  .key {
+    position: absolute;
+    inset-block-start: calc(var(--y) * var(--u));
+    inset-inline-start: calc(var(--x) * var(--u));
+    margin: 0;
+  }
+
+  .head {
+    --x: 72;
+    --y: 76;
+
+    gap: var(--space-32);
+  }
+
+  .title {
+    max-inline-size: var(--story-size-steps-title-wide);
+  }
+
+  .lead {
+    max-inline-size: var(--story-size-steps-lead-wide);
+    font-size: var(--story-text-steps-lead-wide);
+  }
+
+  .road {
+    --x: 0;
+    --y: 330;
+
+    inline-size: 100%;
+    block-size: var(--story-size-steps-road-wide);
+    overflow: visible;
+  }
+
+  .roadWide {
+    display: block;
+    inline-size: 100%;
+    block-size: 100%;
+    overflow: visible;
+  }
+
+  .roadSide {
+    display: none;
+  }
+
+  .post {
+    inline-size: var(--story-size-post-wide);
+  }
+
+  /* The board hides its second post under the chat: here it stands on the road past the chat
+     (also at its smallest, on a 64rem frame), under step 2's words, so all three show. */
+  .step:nth-child(1) .post {
+    --x: 150;
+    --y: 462;
+  }
+
+  .step:nth-child(2) .post {
+    --x: 750;
+    --y: 410;
+  }
+
+  .step:nth-child(3) .post {
+    --x: 1290;
+    --y: 352;
+  }
+
+  .words {
+    gap: var(--space-8);
+  }
+
+  .step:nth-child(1) .words {
+    --x: 76;
+    --y: 716;
+
+    inline-size: var(--story-size-steps-words-1);
+  }
+
+  .step:nth-child(2) .words {
+    --x: 696;
+    --y: 236;
+
+    inline-size: var(--story-size-steps-words-2);
+  }
+
+  .step:nth-child(3) .words {
+    --x: 1084;
+    --y: 716;
+
+    inline-size: var(--story-size-steps-words-3);
+  }
+
+  .stepTitle {
+    font-size: var(--story-text-steps-step-wide);
+  }
+
+  .stepText {
+    font-size: var(--story-text-steps-body-wide);
+  }
+
+  .chat {
+    --x: 372;
+    --y: 250;
+
+    max-inline-size: none;
+    font-size: var(--story-text-chat-wide);
+    rotate: var(--story-angle-chat-wide);
+  }
+
+  .slip {
+    --x: 548;
+    --y: 612;
+
+    font-size: var(--story-text-slip-wide);
+  }
+
+  /* Its wheels on the road's near half, whatever the photo's ratio. */
+  .bike {
+    --x: 930;
+
+    inset-block: auto calc((var(--story-size-steps-board-block) - 595) * var(--u));
+    inline-size: var(--story-size-bike-wide);
+  }
+
+  .hotelTag {
+    font-size: var(--story-text-tag-wide);
+  }
+
+  .key {
+    --x: 1196;
+    --y: 150;
+
+    inline-size: var(--story-size-key-wide);
+    rotate: var(--story-angle-key-wide);
+  }
+}
+
+/* Motion tied to the scroll (spec §5.4), where the browser has view timelines and the reader
+   allows motion. The road draws itself as the frame comes in, the scooter riding at its front;
+   the posts rise one after another; the chat's bubbles come one by one. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .road {
+      view-timeline: --steps-road block;
+    }
+
+    .chat {
+      view-timeline: --steps-chat block;
+    }
+
+    .roadLayer {
+      stroke-dasharray: 1;
+      animation: steps-road-draw linear both;
+      animation-timeline: --steps-road;
+      animation-range: entry 0% cover 50%;
+    }
+
+    .roadDashes {
+      animation: steps-fade linear both;
+      animation-timeline: --steps-road;
+      animation-range: cover 35% cover 50%;
+    }
+
+    .scooter {
+      display: inline;
+      offset-rotate: auto;
+      animation: steps-ride linear both;
+      animation-timeline: --steps-road;
+      animation-range: entry 0% cover 50%;
+    }
+
+    .post {
+      animation: steps-rise linear both;
+      animation-timeline: view();
+      animation-range: cover calc(4% + var(--steps-order) * 8%) cover
+        calc(22% + var(--steps-order) * 8%);
+    }
+
+    .step:nth-child(1) .post {
+      --steps-order: 0;
+    }
+
+    .step:nth-child(2) .post {
+      --steps-order: 1;
+    }
+
+    .step:nth-child(3) .post {
+      --steps-order: 2;
+    }
+
+    .bubble {
+      animation: steps-bubble linear both;
+      animation-timeline: --steps-chat;
+      animation-range: entry calc(15% + var(--bubble) * 25%) entry calc(40% + var(--bubble) * 25%);
+    }
+
+    /* The phone's side road draws itself down with the reader, one pixel of road for each pixel
+       scrolled (it is drawn at one unit a pixel), its front a little above the screen's bottom
+       edge; its dashes follow under the front's round cap. */
+    .roadSideLayer,
+    .roadSideDashes {
+      animation-timeline: --steps-road;
+      animation-range: entry-crossing var(--story-distance-steps-road-lag) entry-crossing
+        calc(var(--story-distance-steps-road-lag) + var(--story-distance-steps-road-run));
+    }
+
+    .roadSideLayer {
+      stroke-dasharray: var(--story-size-steps-road-length);
+      animation-name: steps-road-down;
+      animation-timing-function: linear;
+      animation-fill-mode: both;
+    }
+
+    .roadSideDashes {
+      animation-name: steps-road-dashes;
+      animation-timing-function: linear;
+      animation-fill-mode: both;
+    }
+  }
+}
+
+/* The stamp comes down once, the first time it is seen (useFirstView): hidden only once armed,
+   which a reader who asks for less motion never is. */
+@media (prefers-reduced-motion: no-preference) {
+  .stampBox[data-reveal='armed'] .stamp {
+    opacity: 0;
+  }
+
+  .stampBox[data-reveal='seen'] .stamp {
+    animation: steps-stamp var(--story-duration-stamp) var(--ease-in) both;
+  }
+}
+
+@keyframes steps-road-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes steps-road-down {
+  from {
+    stroke-dashoffset: var(--story-size-steps-road-length);
+  }
+
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes steps-road-dashes {
+  from {
+    clip-path: inset(0 0 100% 0);
+  }
+
+  to {
+    clip-path: inset(0);
+  }
+}
+
+@keyframes steps-fade {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes steps-ride {
+  from {
+    offset-distance: 0%;
+  }
+
+  to {
+    offset-distance: 100%;
+  }
+}
+
+@keyframes steps-rise {
+  from {
+    opacity: 0;
+    transform: translateY(var(--story-distance-post));
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes steps-bubble {
+  from {
+    opacity: 0;
+    transform: translateY(var(--story-distance-bubble));
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes steps-stamp {
+  from {
+    opacity: 0;
+    transform: scale(var(--story-scale-stamp-from)) rotate(var(--story-angle-stamp-from));
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}

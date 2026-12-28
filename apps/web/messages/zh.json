@@ -86,12 +86,7 @@
     "lead": "踏板车和电动摩托车，送车到酒店。",
     "seeBikes": "查看车辆",
     "heroPrice": "每天 <amount>{price}</amount> 起",
-    "fromPrice": "车辆每天 {price} 起",
-    "deliveryFree": "{km, number} 公里内免费送车",
-    "pricesHeading": "价格与送车",
     "seePrices": "全部价格与送车说明",
-    "ratingHeading": "Google 评分",
-    "ratingValue": "满分 5 分，{stars} 分",
     "ratingCount": "{count, plural, other {{label} 条评价}}",
     "ratingLink": "在 Google 上查看评价"
   },
@@ -237,6 +232,127 @@
     "contact": {
       "openMap": "在 Google 地图中打开",
       "chatHeading": "在线聊天联系我们"
+    }
+  },
+  "story": {
+    "steps": {
+      "title": "从一条消息，到无尽的路。",
+      "lead": "今晚在聊天里预订，明早在酒店取车。",
+      "postLabel": "步骤",
+      "one": {
+        "title": "给我们发消息",
+        "text": "在{app}上发送您的日期、酒店和喜欢的车型。",
+        "textNoApp": "把您的日期、酒店和喜欢的车型发给我们。"
+      },
+      "two": {
+        "title": "我们把车送来",
+        "text": "我们把车送到您的酒店，查看您的驾照，并与您签一份简短的合同。"
+      },
+      "three": {
+        "title": "尽情骑行，然后还车",
+        "text": "按自己的节奏游览岘港。把车骑回店里，或者我们上门取车。"
+      },
+      "chat": {
+        "label": "与店家聊天的示例",
+        "status": "在线",
+        "ask": "你好！明天开始租两辆车，租3天可以吗？我们的酒店在美溪海滩附近。",
+        "answer": "你好！两辆车都有空。我们{time}把车送到您的酒店。",
+        "thanks": "太好了，到时见！"
+      },
+      "contract": {
+        "title": "租车合同",
+        "languages": "越南语和英语",
+        "checked": "驾照已核验"
+      },
+      "stamp": {
+        "ring": "我们从不扣留您的护照 ★ 您的护照始终由您保管",
+        "top": "您的",
+        "middle": "护照",
+        "bottom": "由您保管",
+        "label": "我们从不扣留您的护照，护照始终由您自己保管。"
+      },
+      "hotelTag": "酒店大堂",
+      "keyPlace": "岘港"
+    },
+    "guides": {
+      "title": "这周骑去哪儿。",
+      "allGuides": "全部旅行指南",
+      "readGuide": "阅读指南",
+      "place": "岘港"
+    },
+    "prices": {
+      "title": "按天付费，送车上门。",
+      "lead": "每位骑手同一价格，以越南盾计价。",
+      "leadCircle": "道路距离 {freeKm, number} 公里以内免费送车；红圈大致表示这段距离有多远。",
+      "heading": "岘港 · 价目表",
+      "perDay": "{price} / 天",
+      "days": "{n, number} 天",
+      "deliveryWithin": "{freeKm, number} 公里内送车",
+      "deliveryFarther": "超出后每公里",
+      "deliveryAlways": "送车到酒店",
+      "deliveryPaid": "送车，每公里",
+      "free": "免费",
+      "late": "逾期不到 {n, number} 小时",
+      "currency": "价格以越南盾计",
+      "thanks": "Cảm ơn · 谢谢",
+      "note": "道路距离 {freeKm, number} 公里内免费",
+      "farther": "更远：超出部分每公里 {perKm}"
+    },
+    "licence": {
+      "title": "带对驾照。",
+      "needs": "{names}需要 {licenceClass} 类摩托车驾照。",
+      "idp": "游客需要持有依据 1968 年公约签发的国际驾驶许可证（IDP），并随身携带本人的驾照。",
+      "carry": "每次骑行都请带上这两份证件，以及我们提供的车辆文件。",
+      "card": "驾驶证",
+      "booklet": {
+        "convention1968": "CONVENTION ON ROAD TRAFFIC OF 8 NOVEMBER 1968",
+        "convention1949": "CONVENTION ON ROAD TRAFFIC OF 19 SEPTEMBER 1949",
+        "title": "INTERNATIONAL DRIVING PERMIT",
+        "titleFr": "PERMIS DE CONDUIRE INTERNATIONAL",
+        "year1968": "1968",
+        "year1949": "1949"
+      },
+      "captions": {
+        "ok": {
+          "permit": "IDP · 1968 年公约",
+          "note": "{licenceClass, select, none {须连同您本人的驾照} other {须连同您本人的 {licenceClass} 驾照}}"
+        },
+        "no": {
+          "permit": "IDP · 1949 年公约",
+          "note": "在这里无效"
+        }
+      },
+      "stamps": {
+        "ok": {
+          "ring": "越南认可",
+          "word": "公约",
+          "label": "1968 年公约的国际驾驶许可证在越南受认可"
+        },
+        "no": {
+          "top": "不予认可",
+          "bottom": "在越南",
+          "label": "1949 年公约的国际驾驶许可证在越南不受认可"
+        }
+      }
+    },
+    "rating": {
+      "title": "问问骑过的人。",
+      "lead": "这是我们在 Google 上的评分，每条评价都可以查看。",
+      "leadNoReviews": "这是我们在 Google 上的评分。",
+      "trade": "摩托车租赁",
+      "decal": {
+        "ratedOn": "评分来自",
+        "brand": "Google",
+        "label": "Google 评分：满分 5 分，{stars} 分，来自 {label} 条评价"
+      },
+      "sign": {
+        "open": "营业中",
+        "openVi": "Mở cửa"
+      }
+    },
+    "faq": {
+      "title": "出发前值得知道的事。",
+      "allQuestions": "查看全部问题"
     }
   }
 }

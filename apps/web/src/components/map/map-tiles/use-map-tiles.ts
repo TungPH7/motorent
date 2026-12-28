@@ -12,7 +12,9 @@ import type { MapTile } from '~/lib/map/tile-layout';
 /**
  * Draws the tiles into a canvas, but only once the canvas is near the screen and the guest has
  * interacted: a lab run never does, so tiles never weigh on its LCP or Speed Index, and a canvas's
- * content is not an LCP candidate in any case.
+ * content is not an LCP candidate in any case. The canvas carries `data-tiles="ready"` once a tile
+ * has drawn, so a stylesheet can wait for the map; it is set on the element, as a render for it
+ * would change nothing else.
  */
 export function useMapTiles(tiles: MapTile[]) {
   const canvas = useRef<HTMLCanvasElement>(null);
@@ -40,7 +42,9 @@ export function useMapTiles(tiles: MapTile[]) {
         const image = new Image();
         image.referrerPolicy = MAP_TILE_REFERRER_POLICY;
         image.onload = () => {
-          if (!stopped) context.drawImage(image, tile.left, tile.top, TILE_SIZE, TILE_SIZE);
+          if (stopped) return;
+          context.drawImage(image, tile.left, tile.top, TILE_SIZE, TILE_SIZE);
+          element.dataset.tiles = 'ready';
         };
         // A tile that fails stays empty; the background shows through.
         image.onerror = () => undefined;
@@ -72,6 +76,7 @@ export function useMapTiles(tiles: MapTile[]) {
 
     return () => {
       stopped = true;
+      delete element.dataset.tiles;
       observer?.disconnect();
       for (const image of images) {
         image.onload = null;

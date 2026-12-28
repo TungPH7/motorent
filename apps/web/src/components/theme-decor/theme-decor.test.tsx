@@ -1,7 +1,14 @@
 import { render } from '@testing-library/react';
 import { THEME_KEYS } from '@motorent/contracts/themes';
 import { readFileSync } from 'node:fs';
-import { FIREWORKS_VIEW_BOX, MAI_VIEW_BOX, MOON_VIEW_BOX } from '~/lib/theme-decor/shapes';
+import {
+  BURSTS,
+  FIREWORKS_VIEW_BOX,
+  LANTERN_HOOK,
+  MAI_VIEW_BOX,
+  MOON_VIEW_BOX,
+  originIn,
+} from '~/lib/theme-decor/shapes';
 import { describe, expect, it } from 'vitest';
 import { ThemeDecor } from './theme-decor';
 
@@ -12,7 +19,11 @@ const SOURCES = [
   'fireworks-decor.tsx',
   'mid-autumn-decor.tsx',
   'christmas-decor.tsx',
+  'falling-pieces.tsx',
 ];
+/** Every element with an animation of its own (the CSS test below checks the list is complete). */
+const ANIMATED_CLASSES = ['particle', 'burst', 'swing'];
+const ANIMATED = ANIMATED_CLASSES.map((name) => `[class*="${name}"]`).join(', ');
 const tokens = readFileSync(`${FOLDER}/../../styles/tokens.css`, 'utf8');
 const css = readFileSync(`${FOLDER}/theme-decor.module.css`, 'utf8');
 
@@ -34,11 +45,11 @@ function keyframeBodies(source: string): string[] {
 }
 
 describe('ThemeDecor', () => {
-  it.each(THEME_KEYS)('draws %s in an aria-hidden layer with an svg and no image', (theme) => {
+  it.each(THEME_KEYS)('draws %s in an aria-hidden layer without an image', (theme) => {
     const { container } = render(<ThemeDecor theme={theme} />);
     const layer = container.firstElementChild;
     expect(layer).toHaveAttribute('aria-hidden', 'true');
-    expect(container.querySelector('svg')).not.toBeNull();
+    expect(layer?.childElementCount).toBeGreaterThan(0);
     expect(container.querySelector('img')).toBeNull();
     expect(container.querySelector('a, button, input, [tabindex]')).toBeNull();
   });
@@ -55,12 +66,31 @@ describe('ThemeDecor', () => {
     expect(container).toBeEmptyDOMElement();
   });
 
+  // An animated shape makes its svg lay out again in every frame the page draws. During the load
+  // those are React's frames too, and Lighthouse's speed index then waits for React's download.
+  it.each(THEME_KEYS)('moves no shape inside an svg in %s', (theme) => {
+    const { container } = render(<ThemeDecor theme={theme} />);
+    const animated = [...container.querySelectorAll(ANIMATED)];
+    expect(animated.length).toBeGreaterThan(0);
+    expect(animated.filter((piece) => piece.parentElement?.closest('svg'))).toEqual([]);
+  });
+
+  it('opens each burst from its centre and swings the lantern from its hook', () => {
+    const fireworks = render(<ThemeDecor theme="FIREWORKS" />).container;
+    const bursts = [...fireworks.querySelectorAll<SVGElement>('[class*="burst"]')];
+    expect(bursts.map((burst) => burst.style.transformOrigin)).toEqual(
+      BURSTS.map((burst) => originIn(FIREWORKS_VIEW_BOX, burst.centre)),
+    );
+    const moon = render(<ThemeDecor theme="MID_AUTUMN" />).container;
+    expect(moon.querySelector<SVGElement>('[class*="swing"]')?.style.transformOrigin).toBe(
+      originIn(MOON_VIEW_BOX, LANTERN_HOOK),
+    );
+  });
+
   it('keeps its pieces few, so little is animated', () => {
     for (const theme of THEME_KEYS) {
       const { container } = render(<ThemeDecor theme={theme} />);
-      const animated = container.querySelectorAll(
-        '[class*="particle"], [class*="burst"], [class*="swing"]',
-      );
+      const animated = container.querySelectorAll(ANIMATED);
       expect(animated.length).toBeLessThanOrEqual(12);
     }
   });
@@ -88,7 +118,8 @@ describe('theme-decor.module.css', () => {
     const animated = [...outside.matchAll(/([^{}]+)\{[^{}]*\banimation\s*:/g)].map((m) =>
       (m[1] ?? '').trim(),
     );
-    expect(animated.length).toBeGreaterThanOrEqual(2);
+    const classes = animated.map((selector) => /^\.(\w+)/.exec(selector)?.[1]);
+    expect(new Set(classes)).toEqual(new Set(ANIMATED_CLASSES));
     expect(inside).toMatch(/animation:\s*none/);
     const disabled = inside.match(/\{\s*animation:\s*none/g) ?? [];
     expect(disabled.length).toBeGreaterThan(0);
@@ -115,6 +146,12 @@ describe('theme-decor.module.css', () => {
       const [width = 0, height = 0] = viewBox.split(' ').slice(2).map(Number);
       expect((Number(token?.[1]) * height) / width, name).toBeLessThanOrEqual(maxBlock);
     }
+  });
+
+  it('lays the svgs of one drawing over each other, without cutting a burst at its own edge', () => {
+    expect(css).toMatch(/\.stack\s*\{[^}]*display:\s*grid/);
+    expect(css).toMatch(/\.stack > svg\s*\{[^}]*grid-area:\s*1 \/ 1/);
+    expect(css).toMatch(/\.burst\s*\{[^}]*overflow:\s*visible/);
   });
 
   it('hides the falling pieces where container query units are missing', () => {

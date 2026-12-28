@@ -1,14 +1,21 @@
-import { MOON_VIEW_BOX } from '~/lib/theme-decor/shapes';
+import { LANTERN_HOOK, MOON_VIEW_BOX, originIn } from '~/lib/theme-decor/shapes';
 import styles from './theme-decor.module.css';
 
 /** Mid-Autumn: the full moon, and a star lantern swinging beside it. */
 export function MidAutumnDecor() {
   return (
-    <svg className={`${styles.art} ${styles.moon}`} viewBox={MOON_VIEW_BOX} focusable="false">
-      <circle className={styles.moonDisc} cx="84" cy="26" r="19" />
-      <circle className={styles.moonCrater} cx="78" cy="21" r="3" />
-      <circle className={styles.moonCrater} cx="90" cy="32" r="2.2" />
-      <g className={styles.swing}>
+    <div className={`${styles.art} ${styles.moon} ${styles.stack}`}>
+      <svg viewBox={MOON_VIEW_BOX} focusable="false">
+        <circle className={styles.moonDisc} cx="84" cy="26" r="19" />
+        <circle className={styles.moonCrater} cx="78" cy="21" r="3" />
+        <circle className={styles.moonCrater} cx="90" cy="32" r="2.2" />
+      </svg>
+      <svg
+        className={styles.swing}
+        style={{ transformOrigin: originIn(MOON_VIEW_BOX, LANTERN_HOOK) }}
+        viewBox={MOON_VIEW_BOX}
+        focusable="false"
+      >
         <line className={styles.lanternString} x1="62" y1="0" x2="62" y2="34" strokeWidth="1" />
         <path
           className={styles.lanternStar}
@@ -18,7 +25,7 @@ export function MidAutumnDecor() {
         />
         <path className={styles.lanternTrim} d="M62 63v14" strokeWidth="1.6" />
         <path className={styles.lanternTassel} d="M59 77h6l-1 8h-4z" />
-      </g>
-    </svg>
+      </svg>
+    </div>
   );
 }

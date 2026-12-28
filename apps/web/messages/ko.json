@@ -86,12 +86,7 @@
     "lead": "스쿠터와 전기 오토바이, 호텔까지 배달해 드립니다.",
     "seeBikes": "오토바이 보기",
     "heroPrice": "하루 <amount>{price}</amount>부터",
-    "fromPrice": "하루 {price}부터",
-    "deliveryFree": "{km, number}km 이내 무료 배달",
-    "pricesHeading": "요금과 배달",
     "seePrices": "전체 요금과 배달 안내",
-    "ratingHeading": "Google 평점",
-    "ratingValue": "5점 만점에 {stars}점",
     "ratingCount": "{count, plural, other {리뷰 {label}개}}",
     "ratingLink": "Google에서 리뷰 보기"
   },
@@ -237,6 +232,127 @@
     "contact": {
       "openMap": "Google 지도에서 열기",
       "chatHeading": "채팅으로 문의하기"
+    }
+  },
+  "story": {
+    "steps": {
+      "title": "메시지 한 통에서 탁 트인 길까지.",
+      "lead": "오늘 밤 채팅으로 예약하면, 내일 아침 호텔에서 바이크를 만나요.",
+      "postLabel": "단계",
+      "one": {
+        "title": "메시지 보내기",
+        "text": "{app}에서 날짜, 호텔, 원하는 바이크를 보내 주세요.",
+        "textNoApp": "날짜, 호텔, 원하는 바이크를 보내 주세요."
+      },
+      "two": {
+        "title": "바이크를 가져다드려요",
+        "text": "호텔로 배달하고, 면허증을 확인한 뒤 짧은 계약서에 함께 서명해요."
+      },
+      "three": {
+        "title": "타고 나서 돌려주세요",
+        "text": "원하는 속도로 다낭을 둘러보세요. 바이크는 가게로 가져오시거나, 저희가 가지러 가요."
+      },
+      "chat": {
+        "label": "가게와 나눈 채팅 예시",
+        "status": "온라인",
+        "ask": "안녕하세요! 내일부터 3일 동안 바이크 두 대 될까요? 호텔은 미케 해변 근처예요.",
+        "answer": "안녕하세요! 두 대 가능해요. {time}에 호텔로 가져다드릴게요.",
+        "thanks": "좋아요, 그때 봬요!"
+      },
+      "contract": {
+        "title": "임대 계약서",
+        "languages": "베트남어와 영어",
+        "checked": "운전면허 확인 완료"
+      },
+      "stamp": {
+        "ring": "여권은 맡기지 않아요 ★ 여권은 손님이 보관해요",
+        "top": "손님의",
+        "middle": "여권은",
+        "bottom": "손님이 보관해요",
+        "label": "여권은 절대 맡아 두지 않아요. 여권은 손님이 직접 보관해요."
+      },
+      "hotelTag": "호텔 로비",
+      "keyPlace": "다낭"
+    },
+    "guides": {
+      "title": "이번 주에 달려 볼 길.",
+      "allGuides": "여행 가이드 전체 보기",
+      "readGuide": "가이드 읽기",
+      "place": "다낭"
+    },
+    "prices": {
+      "title": "하루 단위로 빌리세요. 가져다드려요.",
+      "lead": "누구에게나 같은 가격, 베트남 동으로 받습니다.",
+      "leadCircle": "도로 거리 {freeKm, number}km 이내는 배달이 무료입니다. 빨간 원은 그 거리가 대략 어느 정도인지 보여 줍니다.",
+      "heading": "다낭 · 요금표",
+      "perDay": "{price} / 1일",
+      "days": "{n, number}일",
+      "deliveryWithin": "{freeKm, number}km 이내 배달",
+      "deliveryFarther": "초과 1km마다",
+      "deliveryAlways": "호텔까지 배달",
+      "deliveryPaid": "배달, 1km마다",
+      "free": "무료",
+      "late": "{n, number}시간 미만 지연 반납",
+      "currency": "요금은 베트남 동 기준",
+      "thanks": "Cảm ơn · 감사합니다",
+      "note": "도로 거리 {freeKm, number}km 이내 무료",
+      "farther": "더 먼 곳은 초과 1km당 {perKm}"
+    },
+    "licence": {
+      "title": "맞는 면허증을 가져오세요.",
+      "needs": "{names} 운전에는 {licenceClass}급 오토바이 면허가 필요해요.",
+      "idp": "여행객은 1968년 협약에 따른 국제운전면허증(IDP)이 필요하며, 본인의 면허증과 함께 지참해야 해요.",
+      "carry": "탈 때마다 두 가지 모두, 저희가 드리는 오토바이 서류와 함께 지참하세요.",
+      "card": "운전면허증",
+      "booklet": {
+        "convention1968": "CONVENTION ON ROAD TRAFFIC OF 8 NOVEMBER 1968",
+        "convention1949": "CONVENTION ON ROAD TRAFFIC OF 19 SEPTEMBER 1949",
+        "title": "INTERNATIONAL DRIVING PERMIT",
+        "titleFr": "PERMIS DE CONDUIRE INTERNATIONAL",
+        "year1968": "1968",
+        "year1949": "1949"
+      },
+      "captions": {
+        "ok": {
+          "permit": "IDP · 1968년 협약",
+          "note": "{licenceClass, select, none {본인의 면허증과 함께} other {본인의 {licenceClass} 면허증과 함께}}"
+        },
+        "no": {
+          "permit": "IDP · 1949년 협약",
+          "note": "여기서는 유효하지 않아요"
+        }
+      },
+      "stamps": {
+        "ok": {
+          "ring": "베트남에서 인정",
+          "word": "협약",
+          "label": "1968년 협약 국제운전면허증은 베트남에서 인정돼요"
+        },
+        "no": {
+          "top": "인정 안 됨",
+          "bottom": "베트남에서",
+          "label": "1949년 협약 국제운전면허증은 베트남에서 인정되지 않아요"
+        }
+      }
+    },
+    "rating": {
+      "title": "먼저 타 본 분들에게 물어보세요.",
+      "lead": "저희 가게의 Google 평점이에요. 모든 리뷰를 직접 읽어 보실 수 있어요.",
+      "leadNoReviews": "저희 가게의 Google 평점이에요.",
+      "trade": "오토바이 렌트",
+      "decal": {
+        "ratedOn": "리뷰 평점",
+        "brand": "Google",
+        "label": "Google 평점 5점 만점에 {stars}점, 리뷰 {label}개"
+      },
+      "sign": {
+        "open": "영업 중",
+        "openVi": "Mở cửa"
+      }
+    },
+    "faq": {
+      "title": "타기 전에 알아 두세요.",
+      "allQuestions": "질문 전체 보기"
     }
   }
 }

@@ -1,0 +1,1117 @@
+/* The home story's tokens (frames 4–9 and the scroll road, plan 5c). They sit on the story's root,
+   not in styles/tokens.css: that file is in every page's render-blocking stylesheet, and this one
+   arrives with the story's lazy stylesheet, after the first paint. Raw values are allowed here only
+   (styles/css-values.test.ts); every colour has a dark value (story-tokens.test.ts). Colours of
+   the boards (canvas "Vòng 5 · Khung 4–9"), never --color-accent: a holiday theme does not
+   recolour the story's objects. */
+.tokens {
+  /* The scroll road (board StoryC, under the footer): the track, its asphalt and centre dashes. */
+  --story-color-track: #e7e2d8;
+  --story-color-track-fill: #3b4048;
+  --story-color-track-dash: #ffffff;
+  --story-size-road: 0.75rem;
+  --story-size-road-line: 0.125rem;
+  --story-size-road-dash: 0.875rem;
+  --story-size-road-dash-period: 1.625rem;
+  /* The scooter riding the road: 38 px wide on a phone, 46 px on a wide screen. */
+  --story-size-road-bike: clamp(2.375rem, 2rem + 1vw, 2.875rem);
+
+  /* The red scooter of the sprite (lib/story/story-objects). */
+  --story-color-scooter: #e11d2e;
+  --story-color-scooter-tyre: #1c1f24;
+  --story-color-scooter-hub: #c9ced6;
+  --story-color-scooter-shine: rgba(255, 255, 255, 0.8);
+  --story-color-scooter-shadow: rgba(0, 0, 0, 0.18);
+
+  /* The road's layer: above the page, under the consent banner (19) and the dock (20). */
+  --z-story-road: 18;
+
+  /* Frame 4, from one message to the open road (board StoryA, its frame 4 and phone board). */
+  --story-color-ink: #10293a;
+  --story-color-muted: #4a6070;
+  --story-color-asphalt: #3b4048;
+  --story-color-shoulder: #cfc7b8;
+  --story-color-dash: #ffffff;
+  --story-color-road-shadow: rgba(30, 40, 50, 0.18);
+  --story-color-km-face: #ffffff;
+  --story-color-km-side: #d6d0c6;
+  --story-color-km-base: #b9b2a6;
+  --story-color-km-ink: #10293a;
+  /* The red of the posts' caps, the key's button and tag: the board's, never the theme's. */
+  --story-color-red: #e11d2e;
+  --story-color-on-red: #ffffff;
+  --story-color-chat-bg: #efe7dc;
+  --story-color-chat-head: #ffffff;
+  --story-color-bubble-in: #ffffff;
+  --story-color-bubble-out: #dcf5d0;
+  --story-color-bubble-shadow: rgba(0, 0, 0, 0.08);
+  --story-color-chat-ink: #13232e;
+  /* The board's #6b7a85 reaches 4.42:1 on white: darkened just enough for 4.5 on both bubbles. */
+  --story-color-chat-meta: #606d77;
+  --story-color-tick: #3a9bdc;
+  --story-color-sticker: #ffffff;
+  --story-color-slip: #fffdf7;
+  --story-color-slip-line: #e4ddd0;
+  --story-color-slip-ink: #10293a;
+  /* The board's second line is the ink at 60 % (4.2:1): a solid colour at 4.5. */
+  --story-color-slip-muted: #647178;
+  --story-color-pen: #1d3a8a;
+  --story-color-check: #ffffff;
+  --story-color-stamp-ink: #d0142a;
+  --story-color-tag: #d9b98c;
+  --story-color-tag-ink: #4a3418;
+  --story-color-key-body: #202329;
+  --story-color-key-metal: #c9ced6;
+  --story-color-key-metal-dark: #8d949e;
+  --story-color-key-rim: rgba(255, 255, 255, 0.12);
+  --story-color-key-shine: rgba(255, 255, 255, 0.6);
+  --story-color-object-shadow: rgba(30, 50, 70, 0.14);
+  --story-color-lift-shadow: rgba(0, 0, 0, 0.22);
+
+  --story-shadow-object: 0 0.875rem 2.125rem var(--story-color-object-shadow);
+  --story-shadow-bubble: 0 1px 1px var(--story-color-bubble-shadow);
+  --story-filter-lift: drop-shadow(0 0.75rem 0.875rem var(--story-color-lift-shadow));
+  --story-filter-bike: drop-shadow(0 1rem 1.125rem var(--story-color-lift-shadow));
+  --story-filter-road-shadow: blur(10px);
+  /* The boards' night filters, which the frame applies in dark mode only: the paper and the photo
+     a little dimmer on the dark page. */
+  --story-filter-paper: brightness(0.93);
+  --story-filter-photo: brightness(0.9);
+
+  /* The wide board's own unit: its coordinates are pixels of a 1440 px page, so one unit is the
+     frame's width over 1440, never more than a pixel: the composition shrinks with a narrower
+     frame and stays 1440 wide, centred, on a wider one. Resolved where it is used, inside the
+     frame (its size container). */
+  --story-size-steps-unit: min(100cqi / 1440, 1px);
+  --story-size-steps-board: 1440;
+  --story-size-steps-board-block: 980;
+  /* The wide board's sizes, in its unit (the board's pixels): they shrink with the composition,
+     the type never below its phone size. */
+  --story-size-steps-title-wide: calc(640 * var(--story-size-steps-unit));
+  --story-size-steps-lead-wide: calc(262 * var(--story-size-steps-unit));
+  --story-size-steps-road-wide: calc(420 * var(--story-size-steps-unit));
+  --story-size-steps-words-1: calc(330 * var(--story-size-steps-unit));
+  --story-size-steps-words-2: calc(270 * var(--story-size-steps-unit));
+  --story-size-steps-words-3: calc(320 * var(--story-size-steps-unit));
+  --story-size-post-wide: calc(88 * var(--story-size-steps-unit));
+  --story-size-bike-wide: calc(280 * var(--story-size-steps-unit));
+  --story-size-key-wide: calc(220 * var(--story-size-steps-unit));
+  --story-text-steps-lead-wide: max(
+    var(--story-text-steps-lead),
+    calc(18 * var(--story-size-steps-unit))
+  );
+  --story-text-steps-step-wide: max(
+    var(--story-text-steps-step),
+    calc(26 * var(--story-size-steps-unit))
+  );
+  --story-text-steps-body-wide: max(
+    var(--story-text-steps-body),
+    calc(16.5 * var(--story-size-steps-unit))
+  );
+  --story-text-chat-wide: max(var(--story-text-chat), calc(14.5 * var(--story-size-steps-unit)));
+  --story-text-slip-wide: max(var(--story-text-slip), calc(15 * var(--story-size-steps-unit)));
+  --story-text-tag-wide: max(var(--story-text-tag), calc(11 * var(--story-size-steps-unit)));
+  /* The phone board: the page's edge, the rail the road and posts run down, its gaps. */
+  --story-space-steps-edge: 1.25rem;
+  --story-space-steps-top: 2.125rem;
+  --story-space-steps-end: 2rem;
+  --story-size-steps-rail: 5rem;
+  --story-size-steps-road: 7.5rem;
+  --story-space-steps-road-start: 3.5rem;
+  --story-space-steps-gap: 1.75rem;
+  --story-space-steps-object: 1.625rem;
+  /* The phone's objects, from the start of their step's text, as the phone board sets them. */
+  --story-space-steps-chat-in: 0.25rem;
+  --story-space-steps-desk-in: 0.75rem;
+  --story-space-steps-key-in: 3.125rem;
+  --story-space-steps-bike-x: 3.625rem;
+  /* The phone's road keeps its front this far above the screen's bottom edge as it comes down;
+     its path is this long (rent-steps.tsx, ROAD_SIDE_PATH), drawn at one unit a pixel, so it
+     draws over as many pixels of scroll. */
+  --story-distance-steps-road-lag: 25vh;
+  --story-size-steps-road-length: 2823;
+  --story-distance-steps-road-run: 2823px;
+  --story-text-steps-lead: 1rem;
+  --story-text-steps-step: 1.25rem;
+  --story-text-steps-body: 0.9375rem;
+  --story-leading-steps: 1.5;
+  --story-leading-steps-step: 1.1;
+  --story-tracking-steps-step: -0.015em;
+  /* The km post: 88 px wide on the wide board, 62 % of that on the phone's. */
+  --story-size-post: 3.41rem;
+  --story-ratio-post: 88 / 134;
+  /* The chat card: sizes in em of its text, 11.6 px on a phone and 14.5 px wide. */
+  --story-text-chat: 0.725rem;
+  --story-size-chat: 22em;
+  --story-size-chat-radius: 1.5em;
+  --story-size-chat-ring: 0.48em;
+  --story-size-chat-avatar: 2.2em;
+  --story-space-chat-xs: 0.48em;
+  --story-space-chat-sm: 0.69em;
+  --story-space-chat-md: 0.83em;
+  --story-space-chat-lg: 0.97em;
+  --story-text-chat-name: 0.97em;
+  --story-text-chat-status: 0.79em;
+  --story-text-chat-time: 0.76em;
+  --story-leading-chat: 1.38;
+  --story-leading-chat-head: 1.15;
+  --story-size-bubble: 82%;
+  --story-size-bubble-radius: 0.97em;
+  --story-size-bubble-corner: 0.28em;
+  --story-space-bubble: 0.62em 0.83em 0.48em;
+  --story-space-chat-time: 0.41em 0 0 0.69em;
+  --story-space-chat-tick: 0.2em;
+  --story-size-tick: 1.1em;
+  --story-ratio-tick: 16 / 10;
+  --story-angle-chat: -2.5deg;
+  --story-angle-chat-wide: -3deg;
+  /* The contract slip: sizes in em of its title, 11.7 px on a phone and 15 px wide. */
+  --story-text-slip: 0.73125rem;
+  --story-size-slip-inline: 16.67em;
+  --story-size-slip-block: 21.33em;
+  --story-space-slip-block: 1.33em;
+  --story-space-slip-inline: 1.47em;
+  --story-text-slip-languages: 0.73em;
+  --story-space-slip-languages: 0.27em;
+  --story-text-slip-check: 0.83em;
+  --story-tracking-slip: 0.04em;
+  --story-size-slip-line: 0.4em;
+  --story-size-slip-line-1: 92%;
+  --story-size-slip-line-2: 78%;
+  --story-size-slip-line-3: 86%;
+  --story-size-slip-line-4: 60%;
+  --story-space-slip-lines: 0.93em;
+  --story-space-slip-line: 0.6em;
+  --story-space-slip-check: 1.28em;
+  --story-size-slip-check: 1.44em;
+  --story-space-slip-check-gap: 0.64em;
+  --story-size-signature: 10em;
+  --story-ratio-signature: 150 / 46;
+  --story-space-signature: 0.93em;
+  --story-angle-slip: 3deg;
+  /* The passport stamp, on the slip, in em of the slip's text (about 115 px on a phone, 147 px on
+     the wide board): its lower corner, over the signature. It turns -14deg on the page, within
+     the slip's own 3deg; it comes down, turning, when first seen. */
+  --story-size-stamp: 9.8em;
+  --story-space-stamp-edge: 0.5em;
+  --story-angle-stamp: -17deg;
+  --story-angle-stamp-from: 8deg;
+  --story-scale-stamp-from: 1.3;
+  --story-duration-stamp: 180ms;
+  /* The parked bike (the hero model's photo) and the hotel tag hanging on it. */
+  --story-size-bike: 11.875rem;
+  --story-ratio-bike: 4 / 3;
+  --story-text-tag: 0.5rem;
+  --story-text-tag-time: 1.45em;
+  --story-size-tag-place: 4.5em;
+  --story-size-tag-string: 3.64em;
+  --story-ratio-tag-string: 40 / 30;
+  /* The tag's card: a luggage label, its point to the string. */
+  --story-shape-tag: polygon(14% 0, 100% 0, 100% 100%, 14% 100%, 0 50%);
+  --story-space-tag: 0.82em 0.91em 0.73em 1.45em;
+  --story-space-tag-hang: -0.36em 0 0 2em;
+  --story-leading-tag: 1.25;
+  /* Where it hangs on the photo: the mirror, on the board's photo. */
+  --story-place-tag-x: 62%;
+  --story-place-tag-y: 2.6%;
+  --story-angle-tag: 9deg;
+  /* The key: 190 px on a phone, 220 px wide. */
+  --story-size-key: 11.875rem;
+  --story-ratio-key: 260 / 160;
+  --story-angle-key: -14deg;
+  --story-angle-key-wide: -16deg;
+  /* How far a post rises and a bubble comes up from, as they appear. */
+  --story-distance-post: 1.5rem;
+  --story-distance-bubble: 0.75rem;
+  --story-opacity-road-dash: 0.85;
+  --story-opacity-key-place: 0.85;
+
+  /* Frame 5, the newest guides as postcards (board StoryA, its frame 5 and phone board). */
+  --story-color-journal: #fbf5ea;
+  --story-color-journal-dot: rgba(120, 90, 40, 0.16);
+  /* The postcards' paper and ink: the same in both modes, the paper dimmed at night by
+     --story-filter-paper (story-tokens.test.ts measures the pairs as the eye sees them). */
+  --story-color-card: #fffaf1;
+  --story-color-card-shadow: rgba(60, 40, 10, 0.16);
+  --story-color-card-ink: #10293a;
+  --story-color-card-muted: #33495a;
+  --story-color-card-link: #d0142a;
+  --story-color-rule: rgba(16, 41, 58, 0.14);
+  /* The board's postmark is the card's ink at 55 % (3.5:1 on the card): a solid colour at 4.5,
+     also through the night filter, for its city and date. */
+  --story-color-postmark: #56666f;
+  --story-color-tape: rgba(225, 29, 46, 0.78);
+  --story-color-tape-gap: rgba(255, 255, 255, 0.35);
+  /* The postage stamp: white paper, and the plain stamp's one-colour print on its tint. */
+  --story-color-stamp-paper: #ffffff;
+  --story-color-stamp-shadow: rgba(0, 0, 0, 0.22);
+  --story-color-stamp-tint: #fbe6e2;
+  --story-color-stamp-print: #d0142a;
+
+  --story-shadow-card: 0 1.125rem 2.5rem var(--story-color-card-shadow);
+  --story-filter-stamp: drop-shadow(0 0.0625rem 0.09375rem var(--story-color-stamp-shadow));
+
+  /* The journal on a phone: its inset from the screen's edge, corners, padding and dots. */
+  --story-space-guides-edge: 0.5rem;
+  --story-space-guides-top: 1.25rem;
+  --story-space-guides-end: 2rem;
+  --story-size-journal-radius: 1.625rem;
+  --story-space-journal-top: 2.125rem;
+  --story-space-journal-inline: 1.125rem;
+  --story-space-journal-end: 3.5rem;
+  --story-size-journal-dot: 1.4px;
+  --story-size-journal-dot-edge: 1.6px;
+  --story-size-journal-grid: 1.25rem;
+  --story-size-journal-grid-wide: 1.375rem;
+  /* The phone's scroller: room above for the tape and below for the cards' shadow (its offset and
+     blur); one card per stop, never wider than four fifths of the frame, so the next one shows. */
+  --story-space-postcards-top: 2.625rem;
+  --story-space-postcards-scroller: 0.875rem 1rem 3.625rem;
+  --story-space-postcards-inline: 1rem;
+  --story-space-postcards-gap: 1rem;
+  --story-size-postcard: min(18.75rem, 80cqi);
+  /* A postcard on a phone: the front on top, the back under it, the marks by the title. */
+  --story-space-postcard: 0.625rem;
+  --story-size-postcard-front: 11.625rem;
+  --story-space-postcard-back: 1.25rem 0.5rem 0.75rem;
+  --story-space-postcard-words: 0.5rem;
+  --story-space-postcard-description: 1.25rem;
+  /* The room the title leaves at its end, on a phone, for the marks beside it. */
+  --story-space-postcard-title-end: 7rem;
+  --story-text-postcard-title: 1.25rem;
+  --story-text-postcard-body: 0.9375rem;
+  --story-size-postcard-line: 1.5rem;
+  --story-size-postcard-rule: 1px;
+  --story-size-postcard-divider: 1.5px;
+  --story-text-postcard-cue: 0.875rem;
+  --story-lines-postcard: 3;
+  --story-lines-postcard-small: 2;
+  /* The stamp and the postmark, in a box at the back's top end; the cover in the stamp's window
+     (5 units in from the edges of its 78 × 94 drawing). */
+  --story-size-marks: 7.125rem;
+  --story-space-marks-end: 0.875rem;
+  --story-space-marks-top: -0.5rem;
+  --story-size-postage-stamp: 3.25rem;
+  --story-ratio-postage-stamp: 78 / 94;
+  --story-place-stamp-window: 5.32% 6.41%;
+  --story-size-postmark: 6rem;
+  --story-space-postmark-top: 1rem;
+  --story-ratio-postmark: 2 / 1;
+  /* The strip of tape holding the first card to the journal. */
+  --story-size-tape: 5.625rem;
+  --story-size-tape-block: 1.875rem;
+  --story-place-tape-x: 2.25rem;
+  --story-place-tape-y: -0.875rem;
+  --story-angle-tape: -7deg;
+  --story-size-tape-stripe: 0.75rem;
+  --story-size-tape-period: 1rem;
+  --story-shape-tape: polygon(3% 0, 100% 6%, 97% 100%, 0 94%);
+  --story-opacity-tape: 0.9;
+  --story-text-guides-all: 0.9375rem;
+  --story-text-guides-all-wide: 1rem;
+  --story-size-arrow: 1.1em;
+  /* The cards' tilts on the wide board, and how a card lifts and straightens under the pointer. */
+  --story-angle-postcard-1: -1.6deg;
+  --story-angle-postcard-2: 2.2deg;
+  --story-angle-postcard-3: -1.2deg;
+  --story-angle-postcard-flat: 0deg;
+  --story-distance-postcard-lift: 0.375rem;
+  /* The front opens from its start edge as the cards come in; the photo drifts inside it. */
+  --story-shape-front-closed: inset(0 100% 0 0);
+  --story-shape-front-open: inset(0);
+  --story-scale-front-drift: 1.08;
+  --story-distance-front-drift: 3%;
+  /* The wide board: StoryA's, as frame 4's (its pixels times one unit, at most a pixel). */
+  --story-size-guides-unit: var(--story-size-steps-unit);
+  --story-size-journal-wide: calc(1408 * var(--story-size-guides-unit));
+  --story-space-guides-top-wide: calc(20 * var(--story-size-guides-unit));
+  --story-space-guides-end-wide: calc(30 * var(--story-size-guides-unit));
+  --story-size-journal-radius-wide: calc(36 * var(--story-size-guides-unit));
+  --story-space-journal-wide: calc(64 * var(--story-size-guides-unit))
+    calc(64 * var(--story-size-guides-unit)) calc(38 * var(--story-size-guides-unit))
+    calc(60 * var(--story-size-guides-unit));
+  --story-space-journal-head-wide: calc(46 * var(--story-size-guides-unit));
+  /* The title's measure, as frame 4's: two lines, as on the board. */
+  --story-size-guides-title-wide: calc(640 * var(--story-size-guides-unit));
+  /* The large card on the left over two rows, the small ones on the right. */
+  --story-size-card-large-wide: calc(760 * var(--story-size-guides-unit));
+  --story-size-card-small-wide: calc(480 * var(--story-size-guides-unit));
+  --story-space-postcards-column-wide: calc(44 * var(--story-size-guides-unit));
+  --story-space-postcards-row-wide: calc(24 * var(--story-size-guides-unit));
+  --story-space-postcard-drop-wide: calc(24 * var(--story-size-guides-unit));
+  --story-space-postcard-shift-wide: calc(-12 * var(--story-size-guides-unit));
+  /* Inside the large card: the front, the rule, the back with the marks above its words. */
+  --story-size-postcard-large-block-wide: calc(430 * var(--story-size-guides-unit));
+  --story-space-postcard-large-wide: calc(16 * var(--story-size-guides-unit));
+  --story-size-postcard-front-large-wide: calc(379 * var(--story-size-guides-unit));
+  --story-space-postcard-divider-wide: calc(8 * var(--story-size-guides-unit));
+  --story-space-postcard-back-large-wide: calc(116 * var(--story-size-guides-unit))
+    calc(10 * var(--story-size-guides-unit)) calc(16 * var(--story-size-guides-unit))
+    calc(20.5 * var(--story-size-guides-unit));
+  --story-space-postcard-words-large-wide: calc(12 * var(--story-size-guides-unit));
+  --story-size-marks-large-wide: calc(160 * var(--story-size-guides-unit));
+  --story-place-marks-large-wide: calc(20 * var(--story-size-guides-unit));
+  --story-size-postage-stamp-large-wide: calc(78 * var(--story-size-guides-unit));
+  --story-size-postmark-large-wide: calc(144 * var(--story-size-guides-unit));
+  --story-space-postmark-large-wide: calc(36 * var(--story-size-guides-unit));
+  /* Inside a small card. */
+  --story-size-postcard-small-block-wide: calc(236 * var(--story-size-guides-unit));
+  --story-space-postcard-small-wide: calc(12 * var(--story-size-guides-unit));
+  --story-size-postcard-front-small-wide: calc(180 * var(--story-size-guides-unit));
+  --story-space-postcard-back-small-wide: calc(76 * var(--story-size-guides-unit))
+    calc(10 * var(--story-size-guides-unit)) calc(12 * var(--story-size-guides-unit))
+    calc(16.5 * var(--story-size-guides-unit));
+  --story-space-postcard-words-small-wide: calc(8 * var(--story-size-guides-unit));
+  /* A text postcard's words, from the top, stop short of the marks at its end. */
+  --story-space-postcard-text-large-wide: calc(4 * var(--story-size-guides-unit))
+    calc(188 * var(--story-size-guides-unit)) calc(16 * var(--story-size-guides-unit))
+    calc(20.5 * var(--story-size-guides-unit));
+  --story-space-postcard-text-small-wide: calc(4 * var(--story-size-guides-unit))
+    calc(144 * var(--story-size-guides-unit)) calc(12 * var(--story-size-guides-unit))
+    calc(16.5 * var(--story-size-guides-unit));
+  --story-size-marks-small-wide: calc(120 * var(--story-size-guides-unit));
+  --story-place-marks-small-wide: calc(16 * var(--story-size-guides-unit));
+  --story-size-postage-stamp-small-wide: calc(58 * var(--story-size-guides-unit));
+  --story-size-postmark-small-wide: calc(112 * var(--story-size-guides-unit));
+  --story-space-postmark-small-wide: calc(24 * var(--story-size-guides-unit));
+  /* The type of the cards: the board's sizes, never below what a narrow wide frame can read. */
+  --story-text-postcard-title-large-wide: max(1.375rem, calc(30 * var(--story-size-guides-unit)));
+  --story-text-postcard-body-large-wide: max(0.9375rem, calc(16.5 * var(--story-size-guides-unit)));
+  --story-size-postcard-line-large-wide: max(1.5rem, calc(30 * var(--story-size-guides-unit)));
+  --story-text-postcard-cue-large-wide: max(0.875rem, calc(15.5 * var(--story-size-guides-unit)));
+  --story-text-postcard-title-small-wide: max(1rem, calc(20 * var(--story-size-guides-unit)));
+  --story-text-postcard-body-small-wide: max(0.8125rem, calc(14 * var(--story-size-guides-unit)));
+  --story-size-postcard-line-small-wide: max(1.375rem, calc(24 * var(--story-size-guides-unit)));
+  --story-text-postcard-cue-small-wide: max(0.8125rem, calc(13.5 * var(--story-size-guides-unit)));
+  /* The two strips of tape: over the large card's top start, over the first small card's end. */
+  --story-size-tape-large-wide: calc(120 * var(--story-size-guides-unit));
+  --story-size-tape-small-wide: calc(96 * var(--story-size-guides-unit));
+  --story-size-tape-block-wide: calc(30 * var(--story-size-guides-unit));
+  --story-place-tape-large-x-wide: calc(64 * var(--story-size-guides-unit));
+  --story-place-tape-large-y-wide: calc(-28 * var(--story-size-guides-unit));
+  --story-place-tape-small-x-wide: calc(380 * var(--story-size-guides-unit));
+  --story-place-tape-small-y-wide: calc(-12 * var(--story-size-guides-unit));
+  --story-angle-tape-large-wide: -8deg;
+  --story-angle-tape-small-wide: 10deg;
+
+  /* Frame 6, the price receipt and the delivery map (board StoryB, its frame 6 and phone board). */
+  --story-color-receipt: #fcfbf6;
+  --story-color-receipt-ink: #1b2a36;
+  /* The board's #6b7680 reaches 4.48:1 on the receipt: a little darker, for its smallest lines. */
+  --story-color-receipt-muted: #626d77;
+  --story-color-receipt-rule: rgba(107, 118, 128, 0.55);
+  --story-color-receipt-shadow: rgba(20, 30, 40, 0.18);
+  --story-color-map-paper: #f3eee2;
+  /* What the map's box shows until its tiles are in: the board's land. */
+  --story-color-map-land: #eee8d8;
+  --story-color-crease: rgba(60, 45, 20, 0.07);
+  --story-color-crease-light: rgba(255, 255, 255, 0.55);
+  --story-color-marker: #e11d2e;
+  --story-color-accent-text: #d0142a;
+
+  /* The map at night, applied in dark mode only: its light tiles turned dark, as the night board
+     draws them, their hues kept (blue water, green parks). */
+  --story-filter-map: invert(1) hue-rotate(180deg) contrast(0.8) brightness(0.9);
+  --story-filter-receipt: drop-shadow(0 1rem 1.375rem var(--story-color-receipt-shadow));
+  /* The map's folds, twice down and once across: a dark line and a light one beside it. */
+  --story-image-creases:
+    linear-gradient(
+      90deg,
+      transparent calc(33.3% - 2px),
+      var(--story-color-crease) calc(33.3% - 1px),
+      var(--story-color-crease-light) 33.3%,
+      transparent calc(33.3% + 3px),
+      transparent calc(66.6% - 2px),
+      var(--story-color-crease) calc(66.6% - 1px),
+      var(--story-color-crease-light) 66.6%,
+      transparent calc(66.6% + 3px)
+    ),
+    linear-gradient(
+      180deg,
+      transparent calc(50% - 2px),
+      var(--story-color-crease) calc(50% - 1px),
+      var(--story-color-crease-light) 50%,
+      transparent calc(50% + 3px)
+    );
+
+  /* The phone: the page's edge and the frame's gaps. */
+  --story-space-prices-edge: 1.25rem;
+  --story-space-prices-top: 2.125rem;
+  --story-space-prices-end: 2.5rem;
+  --story-space-prices-gap: 2rem;
+  --story-text-prices-lead: 1rem;
+  --story-leading-prices: 1.5;
+  --story-text-prices-all: 0.9375rem;
+  --story-space-prices-all: 1.5rem;
+  /* The receipt: sizes in em of its model names (15 px on a phone, the board's 15.5 px wide), its
+     small print never below 11 px. */
+  --story-text-receipt: 0.9375rem;
+  --story-size-receipt: 25.16em;
+  --story-space-receipt: 1.94em 1.68em 1.81em;
+  --story-text-receipt-shop: 1.23em;
+  --story-tracking-receipt-shop: 0.14em;
+  --story-text-receipt-small: max(0.74em, 0.6875rem);
+  --story-tracking-receipt-small: 0.18em;
+  --story-text-receipt-row: max(0.87em, 0.75rem);
+  --story-text-receipt-thanks: max(0.77em, 0.6875rem);
+  --story-tracking-receipt-thanks: 0.24em;
+  --story-size-receipt-rule: 2px;
+  --story-space-receipt-rule: 1.03em;
+  --story-space-receipt-group: 0.9em;
+  --story-space-receipt-model: 1.03em;
+  --story-space-receipt-row: 0.26em;
+  --story-size-receipt-leader: 1em;
+  --story-space-receipt-leader: 0.39em;
+  --story-space-receipt-thanks: 0.52em;
+  --story-size-barcode: 12.26em;
+  --story-ratio-barcode: 190 / 38;
+  --story-angle-receipt: -1.6deg;
+  --story-angle-receipt-wide: -2.2deg;
+  /* The receipt's teeth, 24 px apart and 7 px deep: each a triangle whose sides open from its tip
+     by twice atan(12 / 7), which turns from the mask's straight up to the tooth's first side. */
+  --story-size-tooth: 1.5rem;
+  --story-size-tooth-depth: 0.4375rem;
+  --story-angle-tooth: 119.5deg;
+  --story-angle-tooth-top: 120.25deg;
+  --story-angle-tooth-bottom: 300.25deg;
+  --story-size-receipt-sheet: calc(100% - 2 * var(--story-size-tooth-depth) + 1px);
+  /* The receipt prints with the scroll: it starts this far above the screen's bottom edge, each
+     line showing over this much of the scroll. The shapes leave room round the receipt for its
+     shadow. */
+  --story-distance-receipt-edge: 12vh;
+  --story-distance-receipt-line: 4rem;
+  --story-shape-receipt-out: inset(-4rem -4rem 100% -4rem);
+  --story-shape-receipt-printed: inset(-4rem);
+  /* The paper map and the red marker (its width in units of the 640-unit map). */
+  --story-space-map-paper: 0.4375rem 0.4375rem 0.625rem;
+  --story-angle-map: 1deg;
+  --story-angle-map-wide: 1.2deg;
+  --story-size-marker: 4.25;
+  --story-opacity-marker: 0.92;
+  --story-duration-marker: 800ms;
+  --story-size-marker-arrow: 2.75rem;
+  --story-ratio-marker-arrow: 60 / 44;
+  --story-space-map-note: 1.25rem;
+  /* The words under the note start where its own do, past the arrow and its gap. */
+  --story-space-map-words: calc(var(--story-size-marker-arrow) + var(--space-8));
+  --story-text-map-note: 1rem;
+  --story-text-map-farther: 0.875rem;
+  /* Room the frame keeps before it renders (content-visibility): the phone's and the wide one. */
+  --story-size-prices-placeholder: 81.5rem;
+  --story-size-prices-placeholder-wide: 64rem;
+  /* The wide board: StoryB's, as frame 4's (its pixels times one unit, at most a pixel). */
+  --story-size-prices-unit: var(--story-size-steps-unit);
+  --story-size-prices-board-wide: calc(1440 * var(--story-size-prices-unit));
+  --story-size-prices-start-wide: calc(508 * var(--story-size-prices-unit));
+  --story-size-prices-map-wide: calc(780 * var(--story-size-prices-unit));
+  --story-space-prices-wide: calc(76 * var(--story-size-prices-unit))
+    calc(80 * var(--story-size-prices-unit)) calc(72 * var(--story-size-prices-unit))
+    calc(72 * var(--story-size-prices-unit));
+  /* The island titles' size, less on a narrower board: two lines beside the map, as on the board. */
+  --story-text-prices-title-wide: min(
+    var(--text-island-title),
+    calc(58 * var(--story-size-prices-unit))
+  );
+  --story-size-prices-lead-wide: calc(440 * var(--story-size-prices-unit));
+  --story-space-prices-lead-wide: calc(32 * var(--story-size-prices-unit));
+  --story-text-prices-lead-wide: max(
+    var(--story-text-prices-lead),
+    calc(18 * var(--story-size-prices-unit))
+  );
+  --story-space-receipt-wide: calc(44 * var(--story-size-prices-unit)) 0 0
+    calc(24 * var(--story-size-prices-unit));
+  --story-text-receipt-wide: max(0.8125rem, calc(15.5 * var(--story-size-prices-unit)));
+  --story-space-map-wide: calc(20 * var(--story-size-prices-unit));
+  --story-space-map-paper-wide: calc(14 * var(--story-size-prices-unit));
+  --story-space-map-note-wide: calc(34 * var(--story-size-prices-unit)) 0 0
+    calc(360 * var(--story-size-prices-unit));
+  --story-space-map-words-wide: calc(
+    360 * var(--story-size-prices-unit) + var(--story-space-map-words)
+  );
+  --story-text-map-note-wide: max(
+    var(--story-text-map-note),
+    calc(17 * var(--story-size-prices-unit))
+  );
+  --story-text-map-farther-wide: max(
+    var(--story-text-map-farther),
+    calc(15 * var(--story-size-prices-unit))
+  );
+  --story-text-prices-all-wide: max(
+    var(--story-text-prices-all),
+    calc(16 * var(--story-size-prices-unit))
+  );
+  --story-space-prices-all-wide: calc(40 * var(--story-size-prices-unit));
+
+  /* Frame 7, the licence desk (board StoryB, its frame 7 and phone board). */
+  --story-color-panel: #f2f0ea;
+  /* The two permits. The board's inks do not read on its covers, by day or at night (its green on
+     the grey 1.5:1, its red on the tan 3.6:1, the grey's own print 2.9:1), and a stamp lies partly
+     on its booklet, partly on the panel. So the covers go with the panel, light by day and dark at
+     night, and each stamp's ink is dark enough, or light enough, for both. The 1949 one is a little
+     faded in its colours, not by opacity, so its contrast is what the test measures. */
+  --story-color-idp: #d9dde1;
+  --story-color-idp-ink: #3c444c;
+  --story-color-old: #dcd4c3;
+  --story-color-old-ink: #625843;
+  --story-color-idp-spine: rgba(0, 0, 0, 0.18);
+  --story-color-ok-ink: #0f6b3b;
+  --story-color-no-ink: #b01226;
+  /* The licence card, whose sheen runs from a pale blue to a pale pink, under frame 5's
+     --story-color-card-ink. */
+  --story-color-card-a: #eaf2f7;
+  --story-color-card-b: #f6e8ec;
+  --story-color-card-line: rgba(34, 50, 63, 0.16);
+  --story-color-card-photo-a: rgba(34, 50, 63, 0.22);
+  --story-color-card-photo-b: rgba(34, 50, 63, 0.08);
+  --story-color-card-edge: rgba(255, 255, 255, 0.6);
+
+  --story-image-spine: linear-gradient(90deg, var(--story-color-idp-spine), transparent 0.84em);
+  --story-image-licence-card: linear-gradient(
+    135deg,
+    var(--story-color-card-a),
+    var(--story-color-card-b)
+  );
+  --story-image-card-photo: linear-gradient(
+    160deg,
+    var(--story-color-card-photo-a),
+    var(--story-color-card-photo-b)
+  );
+  --story-shadow-licence-card-edge: inset 0 0 0 1px var(--story-color-card-edge);
+  /* The red stamp comes down this long after the green one. */
+  --story-delay-second-stamp: 300ms;
+
+  /* The words and the panel on a phone. */
+  --story-space-licence: 0.5rem;
+  --story-space-licence-panel: 2.25rem 1rem 2.25rem;
+  --story-space-licence-gap: 2.25rem;
+  --story-space-licence-sentences: 0.375em;
+  --story-size-licence-radius: var(--story-size-journal-radius);
+  --story-size-licence-words: 40rem;
+  --story-text-licence-lead: 1rem;
+  --story-text-licence-carry: 0.9375rem;
+  --story-text-licence-caption: 0.875rem;
+  --story-leading-licence: 1.5;
+  --story-leading-licence-caption: 1.35;
+
+  /* A permit's booklet, in em of its title. */
+  --story-size-booklet: 13.16em;
+  --story-size-booklet-block: 18.42em;
+  --story-size-booklet-radius: 0.42em 0.63em 0.63em 0.42em;
+  --story-space-booklet: 1.58em 0.95em 0 1.26em;
+  --story-text-booklet-print: 0.553em;
+  --story-leading-booklet-print: 1.25;
+  --story-tracking-booklet-print: 0.12em;
+  --story-size-emblem: 3.37em;
+  --story-space-emblem: 1.1em auto 0.95em;
+  --story-leading-booklet-title: 1.15;
+  --story-tracking-booklet-title: 0.06em;
+  --story-space-booklet-title: 0.5em;
+  --story-text-booklet-year: 1.474em;
+  --story-tracking-booklet-year: 0.08em;
+  --story-place-booklet-year: auto 0 0.78em 0;
+  --story-angle-permit-1968: -3deg;
+  --story-angle-permit-1949: 4deg;
+  /* The licence card, in em of its title. */
+  --story-size-licence-card: 24em;
+  --story-size-licence-card-block: 15.12em;
+  --story-size-licence-card-radius: 1.12em;
+  --story-space-licence-card: 1.12em 1.28em;
+  --story-space-licence-card-gap: 0.96em 1.12em;
+  --story-tracking-licence-card: 0.14em;
+  --story-size-card-photo: 4.96em;
+  --story-size-card-photo-block: 6.24em;
+  --story-size-card-photo-radius: 0.48em;
+  --story-size-card-line: 0.48em;
+  --story-size-card-line-1: 70%;
+  --story-size-card-line-2: 90%;
+  --story-size-card-line-3: 56%;
+  --story-size-card-line-4: 80%;
+  --story-space-card-lines: 0.72em;
+  --story-space-card-foot: 0.8em;
+  --story-size-card-bike: 3.36em;
+  --story-ratio-card-bike: 42 / 24;
+  --story-text-card-class: 1.76em;
+  --story-space-card-class: 0.5em;
+  --story-size-loop: 2.91em;
+  --story-ratio-loop: 64 / 44;
+  --story-angle-licence-card: 5deg;
+  --story-angle-stamp-ok: -12deg;
+  --story-angle-stamp-no: -16deg;
+
+  /* The desk on a phone, in the phone board's pixels, which grow a little on a tablet: where each
+     object stands (its inset), and the text size that sets its own. The two stamps stand clear of
+     each other, as they do not on the board; the red one crosses the 1949 booklet's year, as it
+     does there, so that its own words stay clear of the booklet's title. The desk ends with two
+     lines of the 1968 caption. */
+  --story-size-desk-unit: min(100cqi / 390, 1.4px);
+  --story-size-desk: calc(342 * var(--story-size-desk-unit));
+  --story-size-desk-block: calc(376 * var(--story-size-desk-unit) + 3rem);
+  --story-place-permit-1968: 0 auto auto calc(10 * var(--story-size-desk-unit));
+  --story-text-permit-1968: calc(12.8 * var(--story-size-desk-unit));
+  --story-place-stamp-ok: calc(126 * var(--story-size-desk-unit)) auto auto
+    calc(96 * var(--story-size-desk-unit));
+  --story-size-stamp-ok: calc(100 * var(--story-size-desk-unit));
+  --story-place-licence-card: calc(228 * var(--story-size-desk-unit)) auto auto 0;
+  --story-text-licence-card: calc(8.4 * var(--story-size-desk-unit));
+  --story-place-permit-1949: calc(26 * var(--story-size-desk-unit)) auto auto
+    calc(204 * var(--story-size-desk-unit));
+  --story-text-permit-1949: calc(9.9 * var(--story-size-desk-unit));
+  --story-place-stamp-no: calc(134 * var(--story-size-desk-unit)) auto auto
+    calc(201 * var(--story-size-desk-unit));
+  --story-size-stamp-no: calc(154 * var(--story-size-desk-unit));
+  --story-place-caption-no: calc(236 * var(--story-size-desk-unit)) 0 auto
+    calc(218 * var(--story-size-desk-unit));
+  --story-place-caption-ok: calc(376 * var(--story-size-desk-unit)) 0 auto
+    calc(4 * var(--story-size-desk-unit));
+
+  /* The wide board: StoryB's, as frame 4's (its pixels times one unit, at most a pixel). */
+  --story-size-licence-unit: var(--story-size-steps-unit);
+  --story-size-licence-panel-wide: calc(1408 * var(--story-size-licence-unit));
+  --story-size-licence-radius-wide: calc(36 * var(--story-size-licence-unit));
+  --story-space-licence-wide: 0 0 calc(16 * var(--story-size-licence-unit));
+  --story-space-licence-panel-wide: calc(68 * var(--story-size-licence-unit))
+    calc(84 * var(--story-size-licence-unit)) calc(82 * var(--story-size-licence-unit))
+    calc(60 * var(--story-size-licence-unit));
+  --story-size-licence-words-wide: calc(440 * var(--story-size-licence-unit));
+  --story-space-licence-head-wide: calc(30 * var(--story-size-licence-unit));
+  /* The island titles' size, less on a narrower board: two lines beside the desk. */
+  --story-text-licence-title-wide: min(
+    var(--text-island-title),
+    calc(58 * var(--story-size-licence-unit))
+  );
+  --story-text-licence-lead-wide: max(
+    var(--story-text-licence-lead),
+    calc(18 * var(--story-size-licence-unit))
+  );
+  --story-text-licence-carry-wide: max(
+    var(--story-text-licence-carry),
+    calc(16 * var(--story-size-licence-unit))
+  );
+  --story-text-licence-caption-wide: max(0.8125rem, calc(14 * var(--story-size-licence-unit)));
+  --story-size-desk-wide: calc(780 * var(--story-size-licence-unit));
+  --story-size-desk-block-wide: calc(534 * var(--story-size-licence-unit));
+  --story-place-permit-1968-wide: 0 auto auto calc(90 * var(--story-size-licence-unit));
+  --story-text-permit-1968-wide: calc(19 * var(--story-size-licence-unit));
+  --story-place-stamp-ok-wide: calc(200 * var(--story-size-licence-unit)) auto auto
+    calc(262 * var(--story-size-licence-unit));
+  --story-size-stamp-ok-wide: calc(150 * var(--story-size-licence-unit));
+  --story-place-licence-card-wide: calc(338 * var(--story-size-licence-unit)) auto auto 0;
+  --story-text-licence-card-wide: calc(12.5 * var(--story-size-licence-unit));
+  --story-place-permit-1949-wide: calc(36 * var(--story-size-licence-unit)) auto auto
+    calc(510 * var(--story-size-licence-unit));
+  --story-text-permit-1949-wide: calc(16.7 * var(--story-size-licence-unit));
+  --story-place-stamp-no-wide: calc(186 * var(--story-size-licence-unit)) auto auto
+    calc(480 * var(--story-size-licence-unit));
+  --story-size-stamp-no-wide: calc(280 * var(--story-size-licence-unit));
+  --story-place-caption-no-wide: calc(384 * var(--story-size-licence-unit)) 0 auto
+    calc(520 * var(--story-size-licence-unit));
+  --story-place-caption-ok-wide: calc(446 * var(--story-size-licence-unit)) 0 auto
+    calc(346 * var(--story-size-licence-unit));
+
+  /* Frame 8, the Google rating on the shop's door (board StoryC, its frame 8 and phone board). */
+  --story-color-wall: #f4efe6;
+  --story-color-wall-foot: rgba(0, 0, 0, 0.06);
+  --story-color-awning: #ffffff;
+  --story-color-awning-shadow: rgba(0, 0, 0, 0.14);
+  --story-color-door-frame: #2e3237;
+  --story-color-glass-a: rgba(214, 232, 240, 0.95);
+  --story-color-glass-b: rgba(188, 214, 226, 0.95);
+  --story-color-glass-top: rgba(255, 255, 255, 0.35);
+  --story-color-interior: rgba(120, 90, 60, 0.1);
+  --story-color-reflect: rgba(255, 255, 255, 0.55);
+  /* The board's #e11d2e reaches 3.9:1 on the glass: a little darker. By day the neon is off. */
+  --story-color-neon: #c4122a;
+  --story-color-neon-glow: rgba(255, 70, 90, 0);
+  --story-color-decal: #ffffff;
+  --story-color-decal-ink: #10293a;
+  /* The board's ink at 75 %, as a solid colour. */
+  --story-color-decal-muted: #4c5f6b;
+  --story-color-decal-line: rgba(16, 41, 58, 0.25);
+  --story-color-decal-shadow: rgba(0, 0, 0, 0.12);
+  --story-color-star: #f2a414;
+  --story-color-star-off: #e6dccb;
+  /* The board draws the cord in the handle's grey, which the day's glass hides: a darker one. */
+  --story-color-cord: #6f7882;
+  --story-color-handle: #c9ced6;
+  --story-color-handle-shine: #ffffff;
+  --story-color-fitting-shadow: rgba(0, 0, 0, 0.25);
+
+  /* The wall and the words on a phone. */
+  --story-space-rating: 0.5rem;
+  --story-space-rating-wall: 2rem 1rem 1.5rem;
+  --story-space-rating-gap: 1.75rem;
+  --story-space-rating-head: 1rem;
+  --story-size-rating-radius: var(--story-size-journal-radius);
+  --story-size-rating-words: 40rem;
+  --story-text-rating-lead: 0.9375rem;
+  --story-leading-rating: 1.5;
+  --story-size-rating-button: 3.25rem;
+  --story-size-rating-button-inline: 26rem;
+  --story-space-rating-button: 1.5rem;
+  --story-space-rating-button-gap: 0.5rem;
+  --story-text-rating-button: 0.9375rem;
+  /* Room the frame keeps before it renders (content-visibility): the phone's and the wide one. */
+  --story-size-rating-placeholder: 45.75rem;
+  --story-size-rating-placeholder-wide: 48.5rem;
+
+  /* The door: sizes in em of the entrance, one em ten pixels of the wide board. On a phone the
+     awning is as wide as the wall's content, and the door taller for its width. */
+  --story-text-entrance: calc(5.9 * var(--story-size-desk-unit));
+  --story-size-door: 45em;
+  --story-size-door-block: 70em;
+  --story-size-door-frame: 2.6em;
+  --story-size-door-radius: 1em 1em 0 0;
+  --story-size-glass-radius: 0.4em;
+  /* The awning: stripes 3.4 em wide, eight and a half pairs of them, so it starts and ends in red
+     (a hair less, or a sliver of the next white one shows); a half circle hangs under each. It
+     widens towards them. */
+  --story-size-awning: 57.7em;
+  --story-space-awning: -0.8em;
+  --story-size-canopy: 5.2em;
+  --story-size-scallops: 1.7em;
+  --story-space-scallops: -1px;
+  --story-shape-canopy: polygon(3% 0, 97% 0, 100% 100%, 0 100%);
+  --story-image-canopy: repeating-linear-gradient(
+    90deg,
+    var(--story-color-red) 0 3.4em,
+    var(--story-color-awning) 3.4em 6.8em
+  );
+  --story-image-scallops:
+    radial-gradient(circle at 1.7em 0, var(--story-color-red) 1.65em, transparent 1.7em) 0 0 / 6.8em
+      100%,
+    radial-gradient(circle at 5.1em 0, var(--story-color-awning) 1.65em, transparent 1.7em) 0 0 /
+      6.8em 100%;
+  --story-filter-awning: drop-shadow(0 0.6em 0.8em var(--story-color-awning-shadow));
+
+  /* The glass, from the back: the light inside, the bike, the shade at the top, whole behind the
+     neon and fading below it, and two bands of reflected sky. */
+  --story-image-glass: linear-gradient(
+    180deg,
+    var(--story-color-glass-a),
+    var(--story-color-glass-b)
+  );
+  --story-image-interior:
+    radial-gradient(60% 40% at 40% 65%, var(--story-color-interior), transparent 70%),
+    radial-gradient(30% 22% at 75% 35%, var(--story-color-interior), transparent 70%);
+  --story-image-glass-top: linear-gradient(
+    180deg,
+    var(--story-color-glass-top) 16%,
+    transparent 45%
+  );
+  --story-image-reflection: linear-gradient(
+    90deg,
+    transparent,
+    var(--story-color-reflect),
+    transparent
+  );
+  --story-angle-reflection: -18deg;
+  --story-place-reflection-wide: -20%;
+  --story-size-reflection-wide: 38%;
+  --story-place-reflection-narrow: 52%;
+  --story-size-reflection-narrow: 10%;
+  --story-opacity-reflection-narrow: 0.7;
+  /* On hover the wide band crosses the glass, in widths of its own. */
+  --story-distance-reflection: 240%;
+  --story-duration-reflection: 900ms;
+  --story-place-bike-behind: auto auto -0.6em 14%;
+  --story-size-bike-behind: 64%;
+  --story-ratio-bike-behind: 3 / 2;
+  --story-opacity-bike-through: 0.75;
+  --story-filter-bike-behind: blur(1.6px) saturate(0.8);
+  --story-image-bike-fade:
+    linear-gradient(90deg, transparent, #000000 12%, #000000 88%, transparent),
+    linear-gradient(180deg, transparent, #000000 12%, #000000 88%, transparent);
+
+  /* The neon: a long name wraps once, then ends in dots. Small print on the door keeps 9 px, the
+     second line of the sign 8. */
+  --story-place-neon: 1.6em 1.4em auto;
+  --story-size-neon: 7.6em;
+  --story-space-neon: 0.4em;
+  --story-text-door-min: 0.5625rem;
+  --story-text-neon: 2.2em;
+  --story-text-neon-trade: max(1.1em, var(--story-text-door-min));
+  --story-lines-neon: 2;
+  --story-tracking-neon: 0.3em;
+  --story-leading-neon: 1.2;
+  --story-shadow-neon: 0 0 0.45em var(--story-color-neon-glow);
+
+  /* The decal and its print. */
+  --story-place-decal: 12.8em 0 auto;
+  --story-size-decal: 27.9em;
+  --story-shadow-decal:
+    0 0.2em 1em var(--story-color-decal-shadow), inset 0 0 0 0.6em var(--story-color-red),
+    inset 0 0 0 0.9em var(--story-color-decal), inset 0 0 0 1.05em var(--story-color-decal-line);
+  --story-space-decal: 0.4em;
+  --story-leading-decal: 1.2;
+  --story-text-rated-on: max(1.2em, var(--story-text-door-min));
+  --story-tracking-rated-on: 0.22em;
+  --story-text-rating-brand: 2.2em;
+  --story-text-score: 7.6em;
+  --story-size-score: 2.2em;
+  --story-leading-score: 0.95;
+  --story-tracking-score: -0.04em;
+  --story-size-stars: 11.8em;
+  --story-text-rating-count: max(1.25em, 0.625rem);
+  --story-shape-stars-empty: inset(0 100% 0 0);
+  /* As long as the score counts (use-rating-count.ts, RATING_COUNT_MS). */
+  --story-duration-count: 900ms;
+
+  /* The sign, which swings out and back about its hook, a little less each time; the handle. */
+  --story-place-sign: 66% 6em auto auto;
+  --story-size-sign: max(10em, 3.75rem);
+  --story-ratio-cord: 92 / 26;
+  --story-angle-sign: -4deg;
+  --story-angle-sign-swing-1: 7deg;
+  --story-angle-sign-swing-2: -10deg;
+  --story-angle-sign-swing-3: -1deg;
+  --story-duration-swing: 1600ms;
+  --story-space-plate-top: -0.2em;
+  --story-space-plate: 0.6em 0 0.5em;
+  --story-size-plate-radius: 0.4em;
+  --story-shadow-plate: 0 0.3em 0.6em var(--story-color-fitting-shadow);
+  --story-text-sign: max(1.5em, var(--story-text-door-min));
+  --story-text-sign-vi: max(1em, 0.5rem);
+  --story-tracking-sign: 0.14em;
+  --story-place-handle: 46% 3em auto auto;
+  --story-size-handle: 1.2em;
+  --story-size-handle-block: 15em;
+  --story-shadow-handle: 0 0.4em 0.8em var(--story-color-fitting-shadow);
+
+  /* The wide board: StoryC's, as frame 4's (its pixels times one unit, at most a pixel). */
+  --story-size-rating-unit: var(--story-size-steps-unit);
+  --story-size-rating-wall-wide: calc(1408 * var(--story-size-rating-unit));
+  --story-size-rating-radius-wide: calc(36 * var(--story-size-rating-unit));
+  --story-space-rating-wide: 0 0 calc(16 * var(--story-size-rating-unit));
+  --story-space-rating-wall-wide: calc(58 * var(--story-size-rating-unit))
+    calc(140 * var(--story-size-rating-unit)) 0 calc(60 * var(--story-size-rating-unit));
+  --story-image-wall-foot: linear-gradient(180deg, var(--story-color-wall-foot), transparent) 0
+    100% / 100% calc(64 * var(--story-size-rating-unit)) no-repeat;
+  --story-size-rating-words-wide: calc(560 * var(--story-size-rating-unit));
+  --story-space-rating-words-wide: calc(96 * var(--story-size-rating-unit));
+  --story-space-rating-head-wide: calc(30 * var(--story-size-rating-unit));
+  --story-text-rating-title-wide: min(
+    var(--text-island-title),
+    calc(58 * var(--story-size-rating-unit))
+  );
+  --story-size-rating-lead-wide: calc(440 * var(--story-size-rating-unit));
+  --story-text-rating-lead-wide: max(
+    var(--story-text-rating-lead),
+    calc(18 * var(--story-size-rating-unit))
+  );
+  --story-size-rating-button-wide: max(3rem, calc(54 * var(--story-size-rating-unit)));
+  --story-space-rating-button-wide: calc(32 * var(--story-size-rating-unit));
+  --story-text-rating-button-wide: max(
+    var(--story-text-rating-button),
+    calc(16 * var(--story-size-rating-unit))
+  );
+  --story-text-entrance-wide: calc(10 * var(--story-size-rating-unit));
+  --story-size-door-block-wide: 64.4em;
+
+  /* Frame 9, the first questions as ticket stubs (board StoryC, its frame 9 and phone board). */
+  --story-color-ticket: #fff4e2;
+  --story-color-ticket-ink: #10293a;
+  --story-color-ticket-muted: #3d5262;
+  --story-color-ticket-shadow: rgba(20, 30, 40, 0.12);
+  --story-color-perf: rgba(16, 41, 58, 0.25);
+
+  --story-filter-ticket: drop-shadow(0 0.5rem 1rem var(--story-color-ticket-shadow));
+
+  /* The words on a phone, and the frame's gaps. */
+  --story-space-faq: 2.75rem 0.75rem 2.5rem;
+  --story-space-faq-title: 0.5rem;
+  --story-space-faq-tickets: 2rem;
+  --story-space-tickets: 1rem;
+  --story-space-faq-all: 1.25rem;
+  --story-size-faq-all: 2.75rem;
+  --story-text-faq-all: 0.9375rem;
+  /* Room the frame keeps before it renders (content-visibility): the phone's and the wide one. */
+  --story-size-faq-placeholder: 48.5rem;
+  --story-size-faq-placeholder-wide: 45.25rem;
+
+  /* A ticket: sizes in em of its question (16 px on a phone, the board's 19 px wide). A half round
+     notch in the middle of each end, cut out by a mask in two halves. */
+  --story-text-ticket: 1rem;
+  --story-leading-ticket: 1.25;
+  --story-text-ticket-answer: max(0.842em, 0.875rem);
+  --story-leading-ticket-answer: 1.6;
+  --story-size-ticket: 4.42em;
+  --story-size-ticket-stub: 4.1em;
+  --story-size-ticket-notch: 0.58em;
+  --story-size-ticket-notch-edge: 0.605em;
+  --story-image-ticket:
+    radial-gradient(
+        circle at 0 50%,
+        transparent var(--story-size-ticket-notch),
+        #000000 var(--story-size-ticket-notch-edge)
+      )
+      left / 51% 100% no-repeat,
+    radial-gradient(
+        circle at 100% 50%,
+        transparent var(--story-size-ticket-notch),
+        #000000 var(--story-size-ticket-notch-edge)
+      )
+      right / 51% 100% no-repeat;
+  --story-space-ticket-start: 1.58em;
+  --story-space-ticket-gap: 0.95em;
+  --story-space-ticket-answer: 0 5.05em 1.37em 1.58em;
+  --story-space-ticket-paragraph: 0.5em;
+  --story-space-ticket-tear: 0.53em;
+  --story-size-ticket-line: 0.11em;
+  --story-space-ticket-focus: -0.72em;
+  /* The stub's button, 30 px on the wide board, and the bars of its plus. */
+  --story-size-ticket-button: 1.58em;
+  --story-place-ticket-bar: calc(50% - 0.066em) 25%;
+
+  /* The wide board: StoryC's, as frame 4's (its pixels times one unit, at most a pixel). */
+  --story-size-faq-unit: var(--story-size-steps-unit);
+  --story-size-faq-board-wide: calc(1440 * var(--story-size-faq-unit));
+  --story-space-faq-wide: calc(78 * var(--story-size-faq-unit))
+    calc(72 * var(--story-size-faq-unit)) calc(74 * var(--story-size-faq-unit));
+  --story-size-tickets-wide: calc(808 * var(--story-size-faq-unit));
+  --story-space-faq-column-wide: calc(40 * var(--story-size-faq-unit));
+  --story-text-faq-title-wide: min(var(--text-island-title), calc(58 * var(--story-size-faq-unit)));
+  --story-space-faq-all-wide: calc(27 * var(--story-size-faq-unit));
+  --story-text-faq-all-wide: max(var(--story-text-faq-all), calc(16 * var(--story-size-faq-unit)));
+  --story-text-ticket-wide: max(var(--story-text-ticket), calc(19 * var(--story-size-faq-unit)));
+}
+
+:global(:root[data-mode='dark']) .tokens {
+  --story-color-track: #23262c;
+  --story-color-track-fill: #3b4048;
+  --story-color-track-dash: #e9e4d6;
+  /* The boards paint the scooter the same at night. */
+  --story-color-scooter: #e11d2e;
+  --story-color-scooter-tyre: #1c1f24;
+  --story-color-scooter-hub: #c9ced6;
+  --story-color-scooter-shine: rgba(255, 255, 255, 0.8);
+  --story-color-scooter-shadow: rgba(0, 0, 0, 0.18);
+
+  /* Frame 4 at night (board StoryANight). */
+  --story-color-ink: #f4f4f5;
+  --story-color-muted: #a9b4c6;
+  --story-color-asphalt: #23262c;
+  --story-color-shoulder: #30343b;
+  --story-color-dash: #e9e4d6;
+  --story-color-road-shadow: rgba(0, 0, 0, 0.5);
+  --story-color-km-face: #eeeae2;
+  --story-color-km-side: #a9a399;
+  --story-color-km-base: #77716a;
+  --story-color-km-ink: #10293a;
+  --story-color-red: #e11d2e;
+  --story-color-on-red: #ffffff;
+  --story-color-chat-bg: #0e1a20;
+  --story-color-chat-head: #18242b;
+  --story-color-bubble-in: #1f2c33;
+  --story-color-bubble-out: #0f5747;
+  --story-color-bubble-shadow: rgba(0, 0, 0, 0.08);
+  --story-color-chat-ink: #e9edef;
+  /* The board's #8fa0aa reaches 4.5:1 on the shop's bubble only: lightened just enough for the
+     guest's green one. */
+  --story-color-chat-meta: #b4c0c6;
+  --story-color-tick: #53bdeb;
+  --story-color-sticker: #2c3139;
+  --story-color-slip: #f1ece2;
+  --story-color-slip-line: #d8d0c2;
+  --story-color-slip-ink: #10293a;
+  /* Darker than by day: the paper filter dims the slip at night, and the line keeps its 4.5. */
+  --story-color-slip-muted: #566167;
+  --story-color-pen: #1d3a8a;
+  --story-color-check: #ffffff;
+  /* The board's #e11d2e reaches 3.9:1 on the slip as the night paper filter shows both: darkened
+     just enough for 4.5 there, still a rubber stamp's red. */
+  --story-color-stamp-ink: #c91a29;
+  --story-color-tag: #c9a676;
+  --story-color-tag-ink: #3a2810;
+  --story-color-key-body: #2b2f36;
+  --story-color-key-metal: #b8bec7;
+  --story-color-key-metal-dark: #7d848e;
+  --story-color-key-rim: rgba(255, 255, 255, 0.12);
+  --story-color-key-shine: rgba(255, 255, 255, 0.6);
+  --story-color-object-shadow: rgba(0, 0, 0, 0.45);
+  --story-color-lift-shadow: rgba(0, 0, 0, 0.22);
+
+  /* Frame 5 at night (board StoryANight): a dark journal; the postcards keep their paper and ink,
+     which --story-filter-paper dims. */
+  --story-color-journal: #17181d;
+  --story-color-journal-dot: rgba(255, 255, 255, 0.07);
+  --story-color-card: #f2ece1;
+  --story-color-card-shadow: rgba(0, 0, 0, 0.5);
+  --story-color-card-ink: #10293a;
+  --story-color-card-muted: #33495a;
+  --story-color-card-link: #d0142a;
+  --story-color-rule: rgba(16, 41, 58, 0.16);
+  --story-color-postmark: #56666f;
+  --story-color-tape: rgba(255, 90, 105, 0.72);
+  --story-color-tape-gap: rgba(255, 255, 255, 0.35);
+  --story-color-stamp-paper: #ffffff;
+  --story-color-stamp-shadow: rgba(0, 0, 0, 0.22);
+  --story-color-stamp-tint: #fbe6e2;
+  --story-color-stamp-print: #d0142a;
+
+  /* Frame 6 at night (board StoryBNight): the receipt keeps its paper, which --story-filter-paper
+     dims; the map's paper turns dark. */
+  --story-color-receipt: #ece8df;
+  --story-color-receipt-ink: #1b2a36;
+  /* Darker than by day: the filter dims the paper, and the small print keeps its 4.5. */
+  --story-color-receipt-muted: #566169;
+  --story-color-receipt-rule: rgba(107, 118, 128, 0.55);
+  --story-color-receipt-shadow: rgba(0, 0, 0, 0.45);
+  --story-color-map-paper: #1c2028;
+  --story-color-map-land: #20252d;
+  --story-color-crease: rgba(0, 0, 0, 0.3);
+  --story-color-crease-light: rgba(255, 255, 255, 0.05);
+  --story-color-marker: #ff4d5e;
+  --story-color-accent-text: #ff6b77;
+
+  /* Frame 7 at night (board StoryBNight): the panel and the permits' covers turn dark, the stamps'
+     inks light; the licence card keeps its paper, which --story-filter-paper dims. */
+  --story-color-panel: #17181d;
+  --story-color-idp: #41464d;
+  --story-color-idp-ink: #f1f1ee;
+  --story-color-old: #3a342a;
+  --story-color-old-ink: #b3a993;
+  --story-color-idp-spine: rgba(0, 0, 0, 0.3);
+  --story-color-ok-ink: #48d584;
+  --story-color-no-ink: #ff7884;
+  --story-color-card-a: #d9e2e8;
+  --story-color-card-b: #e6d8dc;
+  --story-color-card-line: rgba(34, 50, 63, 0.16);
+  --story-color-card-photo-a: rgba(34, 50, 63, 0.22);
+  --story-color-card-photo-b: rgba(34, 50, 63, 0.08);
+  --story-color-card-edge: rgba(255, 255, 255, 0.6);
+
+  /* Frame 8 at night (board StoryCNight): the light is on in the shop, and so is the neon; the
+     decal, the sign and the awning's red stay. */
+  --story-color-wall: #15161a;
+  --story-color-wall-foot: rgba(0, 0, 0, 0.06);
+  --story-color-awning: #ddd7cc;
+  --story-color-awning-shadow: rgba(0, 0, 0, 0.14);
+  --story-color-door-frame: #3b4047;
+  --story-color-glass-a: rgba(255, 196, 128, 0.3);
+  --story-color-glass-b: rgba(255, 160, 90, 0.18);
+  /* The board's glass (a shade of 0.25) and neon (#ff6b77) give 3:1, 2.3 under the reflection: a
+     darker shade behind the neon, and its tubes paler, their glow as red as the board's. */
+  --story-color-glass-top: rgba(0, 0, 0, 0.45);
+  --story-color-interior: rgba(255, 170, 90, 0.32);
+  --story-color-reflect: rgba(255, 255, 255, 0.1);
+  --story-color-neon: #ffb3ba;
+  --story-color-neon-glow: rgba(255, 70, 90, 0.85);
+  --story-color-decal: #ffffff;
+  --story-color-decal-ink: #10293a;
+  --story-color-decal-muted: #4c5f6b;
+  --story-color-decal-line: rgba(16, 41, 58, 0.25);
+  --story-color-decal-shadow: rgba(0, 0, 0, 0.12);
+  --story-color-star: #f2a414;
+  --story-color-star-off: #e6dccb;
+  --story-color-cord: #8d949e;
+  --story-color-handle: #8d949e;
+  --story-color-handle-shine: #ffffff;
+  --story-color-fitting-shadow: rgba(0, 0, 0, 0.25);
+
+  /* Frame 9 at night (board StoryCNight): the tickets turn dark, the open one's button stays red. */
+  --story-color-ticket: #1b1e25;
+  --story-color-ticket-ink: #f4f4f5;
+  --story-color-ticket-muted: #b3bdcc;
+  --story-color-ticket-shadow: rgba(20, 30, 40, 0.12);
+  --story-color-perf: rgba(255, 255, 255, 0.22);
+}

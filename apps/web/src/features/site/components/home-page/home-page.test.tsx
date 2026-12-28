@@ -18,7 +18,7 @@ const hero = () => document.getElementById(HOME_HERO_ID) ?? document.body;
 const islands = () => screen.getByRole('heading', { level: 2, name: /corners? of Da Nang/ });
 
 describe('HomePage', () => {
-  it('leads with the hero, then the bikes on their islands and the cheapest price', () => {
+  it('leads with the hero, then the bikes on their islands', () => {
     renderWithIntl(
       <HomePage
         site={siteFixture()}
@@ -50,8 +50,6 @@ describe('HomePage', () => {
         .getAllByRole('button')
         .map((button) => button.textContent),
     ).toEqual([expect.stringContaining('VinFast Evo')]);
-    expect(screen.getByText('Bikes from ₫150,000 a day')).toBeInTheDocument();
-    expect(screen.getByText('Free delivery within 2 km')).toBeInTheDocument();
   });
 
   it('renders the island section instead of the model grid', () => {
@@ -71,6 +69,30 @@ describe('HomePage', () => {
     expect(screen.queryAllByRole('heading', { level: 3 })).toEqual([]);
     expect(container.querySelector('article')).toBeNull();
     expect(screen.queryByRole('heading', { name: 'Our bikes today' })).not.toBeInTheDocument();
+  });
+
+  it('renders the story slot after the island section', () => {
+    renderWithIntl(
+      <HomePage
+        site={siteFixture()}
+        models={[bikeModelFixture({ slug: 'evo', name: 'VinFast Evo', photos: PHOTO })]}
+        locale="en"
+        now={NOW}
+        story={<div data-testid="story" />}
+      />,
+    );
+    const section = islands().closest('section');
+    expect(section?.nextElementSibling).toBe(screen.getByTestId('story'));
+  });
+
+  it('the old prices section is gone: the story tells the prices and the delivery', () => {
+    const { container } = renderWithIntl(
+      <HomePage site={siteFixture()} models={[bikeModelFixture()]} locale="en" now={NOW} />,
+    );
+    // Without a photo there are no islands: only the hero is left.
+    expect(container.querySelectorAll('main > *')).toHaveLength(1);
+    expect(screen.queryAllByRole('heading', { level: 2 })).toEqual([]);
+    expect(screen.queryByRole('link', { name: 'All prices and delivery' })).not.toBeInTheDocument();
   });
 
   it('hides the section with no model photos', () => {
@@ -133,21 +155,22 @@ describe('HomePage', () => {
     expect(screen.queryByRole('list', { name: 'Bikes' })).not.toBeInTheDocument();
   });
 
-  it('shows the Google rating after the bikes, and nothing without one', () => {
-    const { unmount } = renderWithIntl(
+  it('the old rating section is gone: the story shows the Google rating', () => {
+    const { container } = renderWithIntl(
       <HomePage
-        site={siteFixture({ googleRating: { stars: 4.8, reviewCount: 120 } })}
+        site={siteFixture({
+          googleRating: { stars: 4.8, reviewCount: 120 },
+          googleReviewUrl: 'https://g.page/r/example/review',
+        })}
         models={[]}
         locale="en"
         now={NOW}
       />,
     );
-    expect(screen.getByRole('heading', { name: 'Rated on Google' })).toBeInTheDocument();
-    unmount();
-    renderWithIntl(
-      <HomePage site={siteFixture({ googleRating: null })} models={[]} locale="en" now={NOW} />,
-    );
-    expect(screen.queryByRole('heading', { name: 'Rated on Google' })).not.toBeInTheDocument();
+    // Without a photo there are no islands: only the hero is left.
+    expect(container.querySelectorAll('main > *')).toHaveLength(1);
+    expect(container).not.toHaveTextContent('4.8');
+    expect(screen.queryByRole('link', { name: /Google/ })).not.toBeInTheDocument();
   });
 
   describe('the holiday decoration', () => {
@@ -160,7 +183,7 @@ describe('HomePage', () => {
           now={NOW}
         />,
       );
-      const layer = container.querySelector('[aria-hidden="true"] svg')?.parentElement ?? null;
+      const layer = container.querySelector<HTMLElement>('[class*="decor"]');
       expect(layer).toBeInTheDocument();
       expect(hero()).toContainElement(layer);
       // The layer comes before the text; the text is positioned above it (home-hero.module.css).
@@ -173,7 +196,7 @@ describe('HomePage', () => {
       const { container } = renderWithIntl(
         <HomePage site={siteFixture({ activeTheme: null })} models={[]} locale="en" now={NOW} />,
       );
-      expect(container.querySelector('[aria-hidden="true"] svg')).toBeNull();
+      expect(container.querySelector('[class*="decor"]')).toBeNull();
     });
   });
 

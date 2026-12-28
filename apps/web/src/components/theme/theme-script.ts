@@ -1,4 +1,5 @@
 import { DARK_DEVICE_QUERY, THEME_ATTRIBUTE, THEME_MODES, THEME_STORAGE_KEY } from '~/config/theme';
+import { inlineScript } from '~/lib/browser/inline-script';
 
 /**
  * Sets the mode on <html> before the first paint: the stored choice, else the device's setting.
@@ -31,9 +32,4 @@ export const THEME_SCRIPT_ARGUMENTS = [
   DARK_DEVICE_QUERY,
 ] as const;
 
-/** The inline script: the function called with its arguments; `<` escaped so no tag can close. */
-export const THEME_SCRIPT = `(${applyStoredTheme.toString()})(${JSON.stringify(
-  THEME_SCRIPT_ARGUMENTS,
-)
-  .slice(1, -1)
-  .replace(/</g, '\\u003c')})`;
+export const THEME_SCRIPT = inlineScript(applyStoredTheme, THEME_SCRIPT_ARGUMENTS);

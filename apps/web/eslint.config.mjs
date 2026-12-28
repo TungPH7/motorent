@@ -34,6 +34,24 @@ const boundaryZones = [
   })),
 ];
 
+// The page stops these events at the window, before React or any element hears them
+// (src/components/quiet-motion-events): a handler would wait for ever. A handler in a props spread
+// is not caught here.
+const NO_MOTION_HANDLERS = [
+  'JSXAttribute[name.name=/^on(Animation|Transition)/]',
+  "CallExpression[callee.property.name='addEventListener'][arguments.0.value=/^(webkit)?(animation|transition)/i]",
+  'AssignmentExpression[left.property.name=/^on(webkit)?(animation|transition)/]',
+].map((selector) => ({
+  selector,
+  message:
+    'Never called: animation and transition events stop at the window (quiet-motion-events).',
+}));
+
+const NO_INNER_HTML = {
+  selector: "JSXAttribute[name.name='dangerouslySetInnerHTML']",
+  message: 'XSS risk: no dangerouslySetInnerHTML; let React escape the text.',
+};
+
 export default tseslint.config(
   {
     ignores: [
@@ -93,19 +111,18 @@ export default tseslint.config(
   },
 
   // dangerouslySetInnerHTML is the first XSS vector: only the files listed here may use it, each
-  // writing a value it built itself (the theme script, JSON-LD).
+  // writing a value it built itself (the inline scripts, JSON-LD).
   {
     files: ['src/**/*.{ts,tsx}'],
-    ignores: ['src/components/theme/theme-first-frame.tsx', 'src/components/seo/json-ld.tsx'],
-    rules: {
-      'no-restricted-syntax': [
-        'error',
-        {
-          selector: "JSXAttribute[name.name='dangerouslySetInnerHTML']",
-          message: 'XSS risk: no dangerouslySetInnerHTML; let React escape the text.',
-        },
-      ],
-    },
+    rules: { 'no-restricted-syntax': ['error', ...NO_MOTION_HANDLERS, NO_INNER_HTML] },
+  },
+  {
+    files: [
+      'src/components/theme/theme-first-frame.tsx',
+      'src/components/quiet-motion-events/quiet-motion-events.tsx',
+      'src/components/seo/json-ld.tsx',
+    ],
+    rules: { 'no-restricted-syntax': ['error', ...NO_MOTION_HANDLERS] },
   },
 
   // The social image card is drawn by next/og, which takes plain <img> (data URLs); next/image

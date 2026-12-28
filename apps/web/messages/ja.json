@@ -86,12 +86,7 @@
     "lead": "スクーターと電動バイクをホテルまでお届けします。",
     "seeBikes": "バイクを見る",
     "heroPrice": "1日 <amount>{price}</amount> から",
-    "fromPrice": "バイクは1日 {price} から",
-    "deliveryFree": "{km, number}km以内は配達無料",
-    "pricesHeading": "料金と配達",
     "seePrices": "料金と配達のすべて",
-    "ratingHeading": "Googleでの評価",
-    "ratingValue": "5点満点中{stars}点",
     "ratingCount": "{count, plural, other {{label}件の口コミ}}",
     "ratingLink": "Googleで口コミを見る"
   },
@@ -237,6 +232,127 @@
     "contact": {
       "openMap": "Googleマップで開く",
       "chatHeading": "チャットで連絡"
+    }
+  },
+  "story": {
+    "steps": {
+      "title": "メッセージひとつで、ひらけた道へ。",
+      "lead": "今夜チャットで予約すれば、明日の朝にはホテルにバイクが届きます。",
+      "postLabel": "ステップ",
+      "one": {
+        "title": "メッセージを送る",
+        "text": "{app}で日程、ホテル、気になるバイクを送ってください。",
+        "textNoApp": "日程、ホテル、気になるバイクを送ってください。"
+      },
+      "two": {
+        "title": "バイクをお届け",
+        "text": "ホテルまでお届けし、免許証を確認して、短い契約書に一緒にサインします。"
+      },
+      "three": {
+        "title": "走って、返すだけ",
+        "text": "自分のペースでダナンを巡ってください。バイクはお店に返すか、こちらで引き取りに伺います。"
+      },
+      "chat": {
+        "label": "お店とのチャットの例",
+        "status": "オンライン",
+        "ask": "こんにちは！明日から3日間、バイクを2台借りられますか？ホテルはミーケービーチの近くです。",
+        "answer": "こんにちは！2台ご用意できます。{time}にホテルまでお届けします。",
+        "thanks": "完璧です、ではその時に！"
+      },
+      "contract": {
+        "title": "レンタル契約書",
+        "languages": "ベトナム語と英語",
+        "checked": "運転免許証を確認済み"
+      },
+      "stamp": {
+        "ring": "パスポートはお預かりしません ★ パスポートはお客様の手元に",
+        "top": "お客様の",
+        "middle": "パスポート",
+        "bottom": "お手元に",
+        "label": "パスポートをお預かりすることはありません。パスポートはお客様の手元に残ります。"
+      },
+      "hotelTag": "ホテルのロビー",
+      "keyPlace": "ダナン"
+    },
+    "guides": {
+      "title": "今週はどこを走ろう。",
+      "allGuides": "旅行ガイドをすべて見る",
+      "readGuide": "ガイドを読む",
+      "place": "ダナン"
+    },
+    "prices": {
+      "title": "1日単位で借りて、バイクはお届け。",
+      "lead": "料金はどなたも同じ、ベトナムドン建てです。",
+      "leadCircle": "道のりで{freeKm, number}km以内なら配達は無料です。赤い円は、その距離のおおよその目安です。",
+      "heading": "ダナン · 料金表",
+      "perDay": "{price} / 日",
+      "days": "{n, number}日間",
+      "deliveryWithin": "{freeKm, number}km以内の配達",
+      "deliveryFarther": "超えた1kmごとに",
+      "deliveryAlways": "ホテルへの配達",
+      "deliveryPaid": "配達、1kmごとに",
+      "free": "無料",
+      "late": "{n, number}時間未満の返却遅れ",
+      "currency": "料金はベトナムドン",
+      "thanks": "Cảm ơn · ありがとう",
+      "note": "道のり{freeKm, number}km以内は無料",
+      "farther": "それより遠くは、超えた1kmごとに{perKm}"
+    },
+    "licence": {
+      "title": "正しい免許証をお持ちください。",
+      "needs": "{names}には{licenceClass}クラスのバイク免許が必要です。",
+      "idp": "旅行者の方には、1968年条約に基づく国際運転免許証（IDP）が必要です。ご自身の免許証と一緒に携帯してください。",
+      "carry": "走るときは毎回、その両方を、当店がお渡しするバイクの書類と一緒に携帯してください。",
+      "card": "運転免許証",
+      "booklet": {
+        "convention1968": "CONVENTION ON ROAD TRAFFIC OF 8 NOVEMBER 1968",
+        "convention1949": "CONVENTION ON ROAD TRAFFIC OF 19 SEPTEMBER 1949",
+        "title": "INTERNATIONAL DRIVING PERMIT",
+        "titleFr": "PERMIS DE CONDUIRE INTERNATIONAL",
+        "year1968": "1968",
+        "year1949": "1949"
+      },
+      "captions": {
+        "ok": {
+          "permit": "IDP · 1968年条約",
+          "note": "{licenceClass, select, none {ご自身の免許証と一緒に} other {ご自身の{licenceClass}免許証と一緒に}}"
+        },
+        "no": {
+          "permit": "IDP · 1949年条約",
+          "note": "ここでは無効です"
+        }
+      },
+      "stamps": {
+        "ok": {
+          "ring": "ベトナムで使用可",
+          "word": "条約",
+          "label": "1968年条約の国際運転免許証はベトナムで認められています"
+        },
+        "no": {
+          "top": "使用不可",
+          "bottom": "ベトナム国内",
+          "label": "1949年条約の国際運転免許証はベトナムで認められていません"
+        }
+      }
+    },
+    "rating": {
+      "title": "先に乗った人に聞いてください。",
+      "lead": "当店のGoogleでの評価です。口コミはすべてお読みいただけます。",
+      "leadNoReviews": "当店のGoogleでの評価です。",
+      "trade": "バイクレンタル",
+      "decal": {
+        "ratedOn": "口コミ評価",
+        "brand": "Google",
+        "label": "Googleでの評価は5点満点中{stars}点、口コミ{label}件"
+      },
+      "sign": {
+        "open": "営業中",
+        "openVi": "Mở cửa"
+      }
+    },
+    "faq": {
+      "title": "乗る前に知っておこう。",
+      "allQuestions": "質問をすべて見る"
     }
   }
 }

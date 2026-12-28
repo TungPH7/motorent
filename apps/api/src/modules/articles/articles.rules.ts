@@ -183,6 +183,14 @@ export function firstTitled<T extends { locale: string; title: string }>(
   return ordered.find((t) => t.title.trim() !== '') ?? ordered[0];
 }
 
+/** The first of a body's photo ids, in reading order, that the web may show; null when none may. */
+export function firstVisiblePhotoId(
+  photoIds: readonly string[],
+  visible: ReadonlySet<string>,
+): string | null {
+  return photoIds.find((id) => visible.has(id)) ?? null;
+}
+
 /**
  * What a non-Vietnamese save leaves in `viRevisionSeen`. A tab only counts as having seen the
  * Vietnamese text its form was loaded with (`seen`), never a newer one; no `seen` leaves it as is.

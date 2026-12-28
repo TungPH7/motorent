@@ -1,0 +1,87 @@
+/* The progress road (board StoryC, under the footer): a track along the bottom edge, its asphalt
+   with centre dashes running in from the left as the page scrolls, and the scooter riding at the
+   asphalt's front. Hidden unless the browser ties animations to the scroll and the reader allows
+   motion; invisible at the top of the page, so it never changes the first paint. Tokens:
+   home-story/story-tokens.module.css. */
+.road {
+  position: fixed;
+  inset-inline: 0;
+  inset-block-end: env(safe-area-inset-bottom);
+  z-index: var(--z-story-road);
+  display: none;
+  overflow: clip;
+  pointer-events: none;
+}
+
+/* The track and the rider share one cell: the scooter stands on the road. */
+.track,
+.rider {
+  grid-area: 1 / 1;
+}
+
+.track {
+  align-self: end;
+  block-size: var(--story-size-road);
+  overflow: clip;
+  background: var(--story-color-track);
+}
+
+.fill {
+  display: block;
+  block-size: 100%;
+  background:
+    repeating-linear-gradient(
+        90deg,
+        var(--story-color-track-dash) 0 var(--story-size-road-dash),
+        transparent 0 var(--story-size-road-dash-period)
+      )
+      center / 100% var(--story-size-road-line) no-repeat,
+    var(--story-color-track-fill);
+}
+
+/* As wide as the road, the scooter at its end: moved with the asphalt, it rides at its front. */
+.rider {
+  display: flex;
+  justify-content: flex-end;
+  padding-block-end: calc(var(--story-size-road) / 3);
+}
+
+.bike {
+  display: block;
+  inline-size: var(--story-size-road-bike);
+  aspect-ratio: 3 / 2;
+}
+
+@supports (animation-timeline: scroll()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .road {
+      display: grid;
+      animation: road-show linear both;
+      animation-timeline: scroll(root block);
+    }
+
+    .fill,
+    .rider {
+      animation: road-drive linear both;
+      animation-timeline: scroll(root block);
+    }
+  }
+}
+
+/* Fades in over the first scroll, so nothing shows before the guest moves. */
+@keyframes road-show {
+  from {
+    opacity: 0;
+  }
+
+  3% {
+    opacity: 1;
+  }
+}
+
+/* From off the left edge to the whole road at the bottom of the page. */
+@keyframes road-drive {
+  from {
+    transform: translateX(-100%);
+  }
+}

@@ -4,6 +4,7 @@ import {
   MAI_VIEW_BOX,
   PETAL_COLUMNS,
 } from '~/lib/theme-decor/shapes';
+import { FallingPieces } from './falling-pieces';
 import styles from './theme-decor.module.css';
 
 /** Tet: a mai branch in the corner, and mai petals falling behind the text. */
@@ -39,19 +40,7 @@ export function TetDecor() {
           </g>
         ))}
       </svg>
-      <svg className={styles.fall} focusable="false">
-        {/* rx and ry are the fallback for Safari before 17.4, where the CSS tokens do not apply. */}
-        {PETAL_COLUMNS.map((column) => (
-          <ellipse
-            key={column}
-            className={`${styles.particle} ${styles.petal}`}
-            cx={`${column}%`}
-            cy="0"
-            rx="4"
-            ry="2.5"
-          />
-        ))}
-      </svg>
+      <FallingPieces columns={PETAL_COLUMNS} piece="petal" />
     </>
   );
 }

@@ -11,6 +11,7 @@ import { SiteFooter } from '~/components/layout/site-footer/site-footer';
 import { SiteHeader } from '~/components/layout/site-header/site-header';
 import { LanguageTargetsProvider } from '~/components/layout/language-picker/language-targets';
 import { SkipLink } from '~/components/layout/skip-link/skip-link';
+import { QuietMotionEvents } from '~/components/quiet-motion-events/quiet-motion-events';
 import { JsonLd } from '~/components/seo/json-ld';
 import { ThemeFirstFrame } from '~/components/theme/theme-first-frame';
 import { Measurement } from '~/features/measurement/components/measurement';
@@ -101,6 +102,7 @@ export default async function LocaleLayout({
     >
       <body>
         <ThemeFirstFrame />
+        <QuietMotionEvents />
         <NextIntlClientProvider messages={clientMessages(await getMessages())}>
           <ContactTrackingProvider config={measurement}>
             <LanguageTargetsProvider targets={targets}>

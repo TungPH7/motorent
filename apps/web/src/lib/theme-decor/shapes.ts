@@ -37,6 +37,15 @@ export interface Point {
   y: number;
 }
 
+/** Where the lantern hangs from, the point it swings around. */
+export const LANTERN_HOOK: Point = { x: 62, y: 0 };
+
+/** A point of a drawing as the `transform-origin` of its svg. */
+export function originIn(viewBox: string, { x, y }: Point): string {
+  const [left = 0, top = 0, width = 1, height = 1] = viewBox.split(' ').map(Number);
+  return `${round(((x - left) / width) * 100)}% ${round(((y - top) / height) * 100)}%`;
+}
+
 function round(value: number): number {
   return Number(value.toFixed(DECIMALS));
 }

@@ -1,0 +1,415 @@
+/* Frame 7, the licence desk (spec §5.4 row 7; board StoryB, its frame 7 and the 390 px phone
+   board). A rounded panel: the words, then the desk, a box of a fixed size on which every object
+   stands where the board puts it. Phone first: the desk under the words, in the phone board's unit;
+   from 64rem beside them, in the wide board's. The booklets' and the card's own sizes are in em of
+   their text, so one size sets each. The default style is the final state; motion sits in the
+   query at the end. Tokens: home-story/story-tokens.module.css. */
+.frame {
+  container-type: inline-size;
+  /* No content-visibility: Chromium would straighten the ring text (ring-text-frames.test.ts). */
+  overflow-x: clip;
+  padding: var(--story-space-licence);
+  color: var(--story-color-ink);
+}
+
+.panel {
+  display: grid;
+  gap: var(--story-space-licence-gap);
+  padding: var(--story-space-licence-panel);
+  border-radius: var(--story-size-licence-radius);
+  background: var(--story-color-panel);
+}
+
+.head {
+  display: grid;
+  gap: var(--space-16);
+  max-inline-size: var(--story-size-licence-words);
+}
+
+.title {
+  margin: 0;
+  font-size: var(--text-island-title);
+  font-weight: var(--weight-hero);
+  line-height: var(--leading-hero);
+  letter-spacing: var(--tracking-hero);
+  text-wrap: balance;
+}
+
+/* Japanese alone: elsewhere it would undo the page's own rule (Korean breaks between words). */
+.title:lang(ja) {
+  word-break: auto-phrase;
+}
+
+.lead {
+  display: grid;
+  gap: var(--story-space-licence-sentences);
+  color: var(--story-color-muted);
+  font-size: var(--story-text-licence-lead);
+  font-weight: var(--weight-medium);
+  line-height: var(--story-leading-licence);
+}
+
+.sentence {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.carry {
+  margin: 0;
+  color: var(--story-color-muted);
+  font-size: var(--story-text-licence-carry);
+  font-weight: var(--weight-medium);
+  line-height: var(--story-leading-licence);
+}
+
+.desk {
+  position: relative;
+  inline-size: var(--story-size-desk);
+  block-size: var(--story-size-desk-block);
+  margin-inline: auto;
+}
+
+/* A permit, its stamp and its caption, each placed on the desk itself. */
+.permitGroup {
+  display: contents;
+}
+
+.booklet,
+.card,
+.stampBox,
+.caption {
+  position: absolute;
+}
+
+/* An international permit's cover, its spine in shade. */
+.booklet {
+  inline-size: var(--story-size-booklet);
+  block-size: var(--story-size-booklet-block);
+  padding: var(--story-space-booklet);
+  border-radius: var(--story-size-booklet-radius);
+  box-shadow: var(--story-shadow-object);
+  text-align: center;
+}
+
+.current {
+  inset: var(--story-place-permit-1968);
+  background: var(--story-image-spine), var(--story-color-idp);
+  color: var(--story-color-idp-ink);
+  font-size: var(--story-text-permit-1968);
+  rotate: var(--story-angle-permit-1968);
+}
+
+.old {
+  inset: var(--story-place-permit-1949);
+  background: var(--story-image-spine), var(--story-color-old);
+  color: var(--story-color-old-ink);
+  font-size: var(--story-text-permit-1949);
+  rotate: var(--story-angle-permit-1949);
+}
+
+.print {
+  display: block;
+  font-size: var(--story-text-booklet-print);
+  font-weight: var(--weight-bold);
+  line-height: var(--story-leading-booklet-print);
+  letter-spacing: var(--story-tracking-booklet-print);
+}
+
+.convention {
+  text-wrap: balance;
+}
+
+.emblem {
+  display: block;
+  inline-size: var(--story-size-emblem);
+  block-size: var(--story-size-emblem);
+  margin: var(--story-space-emblem);
+  fill: currentColor;
+  stroke: currentColor;
+}
+
+.bookletTitle {
+  display: block;
+  margin-block-end: var(--story-space-booklet-title);
+  font-weight: var(--weight-hero);
+  line-height: var(--story-leading-booklet-title);
+  letter-spacing: var(--story-tracking-booklet-title);
+  text-wrap: balance;
+}
+
+.year {
+  position: absolute;
+  inset: var(--story-place-booklet-year);
+  font-size: var(--story-text-booklet-year);
+  font-weight: var(--weight-hero);
+  line-height: var(--story-leading-booklet-title);
+  letter-spacing: var(--story-tracking-booklet-year);
+}
+
+/* The visitor's own licence: no person's photo, name or number, only where they would be. */
+.card {
+  inset: var(--story-place-licence-card);
+  display: grid;
+  grid-template: auto auto 1fr / var(--story-size-card-photo) minmax(0, 1fr);
+  gap: var(--story-space-licence-card-gap);
+  inline-size: var(--story-size-licence-card);
+  block-size: var(--story-size-licence-card-block);
+  padding: var(--story-space-licence-card);
+  border-radius: var(--story-size-licence-card-radius);
+  background: var(--story-image-licence-card);
+  box-shadow: var(--story-shadow-object), var(--story-shadow-licence-card-edge);
+  color: var(--story-color-card-ink);
+  font-size: var(--story-text-licence-card);
+  rotate: var(--story-angle-licence-card);
+}
+
+:global(:root[data-mode='dark']) .card {
+  filter: var(--story-filter-paper);
+}
+
+.cardTitle {
+  grid-column: 1 / -1;
+  font-weight: var(--weight-hero);
+  line-height: var(--story-leading-booklet-title);
+  letter-spacing: var(--story-tracking-licence-card);
+  white-space: nowrap;
+}
+
+.cardPhoto {
+  block-size: var(--story-size-card-photo-block);
+  border-radius: var(--story-size-card-photo-radius);
+  background: var(--story-image-card-photo);
+}
+
+.cardLines {
+  display: grid;
+  align-content: start;
+  gap: var(--story-space-card-lines);
+}
+
+.cardLine {
+  block-size: var(--story-size-card-line);
+  border-radius: var(--radius-pill);
+  background: var(--story-color-card-line);
+}
+
+/* Printed lines of uneven lengths, as on the board. */
+.cardLines .cardLine:nth-child(1) {
+  inline-size: var(--story-size-card-line-1);
+}
+
+.cardLines .cardLine:nth-child(2) {
+  inline-size: var(--story-size-card-line-2);
+}
+
+.cardLines .cardLine:nth-child(3) {
+  inline-size: var(--story-size-card-line-3);
+}
+
+.cardLines .cardLine:nth-child(4) {
+  inline-size: var(--story-size-card-line-4);
+}
+
+.cardFoot {
+  grid-column: 1 / -1;
+  align-self: end;
+  display: flex;
+  align-items: center;
+  gap: var(--story-space-card-foot);
+}
+
+.cardFoot .cardLine {
+  flex: 1;
+}
+
+.cardBike {
+  flex: none;
+  inline-size: var(--story-size-card-bike);
+  aspect-ratio: var(--story-ratio-card-bike);
+}
+
+/* The class, circled by hand; its margins leave the loop its room. */
+.cardClass {
+  position: relative;
+  margin-inline: var(--story-space-card-class);
+  font-size: var(--story-text-card-class);
+  font-weight: var(--weight-hero);
+  line-height: var(--story-leading-booklet-title);
+}
+
+.loop {
+  position: absolute;
+  inset-block-start: 50%;
+  inset-inline-start: 50%;
+  inline-size: var(--story-size-loop);
+  max-inline-size: none;
+  aspect-ratio: var(--story-ratio-loop);
+  overflow: visible;
+  translate: -50% -50%;
+}
+
+/* The rubber stamps, in ink that reads on the booklets and on the panel (story-tokens.test.ts). */
+.accepted {
+  inset: var(--story-place-stamp-ok);
+  inline-size: var(--story-size-stamp-ok);
+  color: var(--story-color-ok-ink);
+  rotate: var(--story-angle-stamp-ok);
+}
+
+.refused {
+  inset: var(--story-place-stamp-no);
+  inline-size: var(--story-size-stamp-no);
+  color: var(--story-color-no-ink);
+  rotate: var(--story-angle-stamp-no);
+}
+
+.stamp {
+  display: block;
+  inline-size: 100%;
+  block-size: auto;
+  overflow: visible;
+}
+
+.ink {
+  fill: none;
+  stroke: currentColor;
+}
+
+.inkText {
+  fill: currentColor;
+  stroke: none;
+}
+
+.caption {
+  font-size: var(--story-text-licence-caption);
+  line-height: var(--story-leading-licence-caption);
+}
+
+.captionOk {
+  inset: var(--story-place-caption-ok);
+}
+
+.captionNo {
+  inset: var(--story-place-caption-no);
+}
+
+.permit,
+.note {
+  display: block;
+}
+
+.permit {
+  font-weight: var(--weight-heavy);
+  text-wrap: balance;
+}
+
+.note {
+  color: var(--story-color-muted);
+  font-weight: var(--weight-medium);
+  text-wrap: balance;
+}
+
+/* The wide board (from 64rem): the words at the start, the desk at the end, on one panel. */
+@media (min-width: 64rem) {
+  .frame {
+    padding: var(--story-space-licence-wide);
+  }
+
+  .panel {
+    grid-template-columns: var(--story-size-licence-words-wide) var(--story-size-desk-wide);
+    justify-content: space-between;
+    align-items: start;
+    gap: 0;
+    inline-size: var(--story-size-licence-panel-wide);
+    margin-inline: auto;
+    padding: var(--story-space-licence-panel-wide);
+    border-radius: var(--story-size-licence-radius-wide);
+  }
+
+  .head {
+    gap: var(--story-space-licence-head-wide);
+    max-inline-size: none;
+  }
+
+  .title {
+    font-size: var(--story-text-licence-title-wide);
+  }
+
+  .lead {
+    font-size: var(--story-text-licence-lead-wide);
+  }
+
+  .carry {
+    font-size: var(--story-text-licence-carry-wide);
+  }
+
+  .desk {
+    inline-size: var(--story-size-desk-wide);
+    block-size: var(--story-size-desk-block-wide);
+  }
+
+  .current {
+    inset: var(--story-place-permit-1968-wide);
+    font-size: var(--story-text-permit-1968-wide);
+  }
+
+  .old {
+    inset: var(--story-place-permit-1949-wide);
+    font-size: var(--story-text-permit-1949-wide);
+  }
+
+  .card {
+    inset: var(--story-place-licence-card-wide);
+    font-size: var(--story-text-licence-card-wide);
+  }
+
+  .accepted {
+    inset: var(--story-place-stamp-ok-wide);
+    inline-size: var(--story-size-stamp-ok-wide);
+  }
+
+  .refused {
+    inset: var(--story-place-stamp-no-wide);
+    inline-size: var(--story-size-stamp-no-wide);
+  }
+
+  .caption {
+    font-size: var(--story-text-licence-caption-wide);
+  }
+
+  .captionOk {
+    inset: var(--story-place-caption-ok-wide);
+  }
+
+  .captionNo {
+    inset: var(--story-place-caption-no-wide);
+  }
+}
+
+/* The stamps come down once, the first time the green one is seen (useFirstView), the red one after
+   it: hidden only once armed, which a reader who asks for less motion never is. */
+@media (prefers-reduced-motion: no-preference) {
+  .stampBox[data-reveal='armed'] .stamp {
+    opacity: 0;
+  }
+
+  .stampBox[data-reveal='seen'] .stamp {
+    animation: licence-stamp var(--story-duration-stamp) var(--ease-in) both;
+  }
+
+  .refused[data-reveal='seen'] .stamp {
+    animation-delay: var(--story-delay-second-stamp);
+  }
+}
+
+@keyframes licence-stamp {
+  from {
+    opacity: 0;
+    transform: scale(var(--story-scale-stamp-from)) rotate(var(--story-angle-stamp-from));
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}

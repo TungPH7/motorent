@@ -16,6 +16,13 @@ export default tseslint.config(
     },
     rules: {
       '@typescript-eslint/no-explicit-any': 'error',
+      // The site stops these events at the window (apps/web, quiet-motion-events): a handler would
+      // wait for ever. Keep in step with apps/web/eslint.config.mjs.
+      'no-restricted-syntax': [
+        'error',
+        "CallExpression[callee.property.name='addEventListener'][arguments.0.value=/^(webkit)?(animation|transition)/i]",
+        'AssignmentExpression[left.property.name=/^on(webkit)?(animation|transition)/]',
+      ],
       'prettier/prettier': ['error', { endOfLine: 'auto' }],
     },
   },

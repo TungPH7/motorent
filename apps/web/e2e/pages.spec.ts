@@ -1,6 +1,5 @@
 import type { Page } from '@playwright/test';
 import { expect, test } from './support/csp-test';
-import { TEST_REVIEW_URL } from './support/global-setup';
 import { islands, shownIsland } from './support/home-page';
 import { SEED_FAQ, SEED_GUIDE, SEED_MODEL_DESCRIPTION_EN, SEED_MODELS } from './support/seed';
 import { ADMIN_URL } from './support/shop-api';
@@ -27,7 +26,6 @@ test('the home page puts each bike on its island with its status, then leads to 
   await expect(
     page.getByRole('heading', { level: 1, name: 'Motorbike rental in Da Nang' }),
   ).toBeVisible();
-  await expect(page.getByText('Bikes from ₫90,000 a day')).toBeVisible();
 
   // The cheapest model, the seed's Evo, leads: its island is the one on show. Read in the section
   // only: the hero shows the seed's rider photo, and none of it is under test here.
@@ -191,17 +189,5 @@ test('loads the delivery map only once the guest scrolls', async ({ page, outsid
   await expect(map.getByRole('link', { name: '© OpenStreetMap contributors' })).toHaveAttribute(
     'href',
     'https://www.openstreetmap.org/copyright',
-  );
-});
-
-test('shows the Google rating', async ({ page }) => {
-  await page.goto('/en');
-  const rating = page.getByRole('region', { name: 'Rated on Google' });
-  await expect(rating.getByRole('heading', { level: 2, name: 'Rated on Google' })).toBeVisible();
-  await expect(rating.getByText('4.8', { exact: true })).toBeVisible();
-  await expect(rating).toContainText('120 reviews');
-  await expect(rating.getByRole('link', { name: 'Read the reviews on Google' })).toHaveAttribute(
-    'href',
-    TEST_REVIEW_URL,
   );
 });

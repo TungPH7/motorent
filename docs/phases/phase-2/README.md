@@ -15,7 +15,7 @@ Mỗi kế hoạch cho ra phần mềm chạy được. Kế hoạch sau chỉ v
 | 4   | [Theme dịp lễ](../../superpowers/plans/2026-12-24-phase-2-04-theme-dip-le.md)                               | 4 theme tự bật/tắt theo ngày, cài trong A2, áp cho A1 và A2                                | Xong       |
 | 5a  | [Ảnh sống](../../superpowers/plans/2026-12-26-phase-2-05a-anh-song.md)                                      | Bản đồ sống làm trong A2; ảnh sống ở trang chủ và trang dòng xe; chế độ tối cắt nền        | Xong       |
 | 5b  | [Hero và section đảo](../../superpowers/plans/2026-12-27-phase-2-05b-hero-dao.md)                           | Ảnh người lái ở hero, nút chat tròn; mỗi xe đứng trên một đảo mây, cắt nền, là ảnh sống    | Xong       |
-| 5c  | Khung 4–9 của trang chủ                                                                                     | Khung 4–9, hiệu ứng cuộn và rê chuột, thanh tiến độ                                        | Chưa làm   |
+| 5c  | [Khung 4–9 của trang chủ](../../superpowers/plans/2026-12-27-phase-2-05c-khung-4-9.md)                      | Khung 4–9, hiệu ứng cuộn và rê chuột, thanh tiến độ                                        | Xong       |
 | 5d  | Evo 3D xoay 360°                                                                                            | Chỉ làm khi bản thử dựng 3D miễn phí đạt                                                   | Chưa làm   |
 | 6   | [Đo lường và Naver](../../superpowers/plans/2026-12-24-phase-2-06-do-luong-naver.md)                        | GA4, Google Ads, banner cookie, Naver Search Advisor; làm gần ngày ra mắt                  | Xong       |
 
@@ -34,6 +34,7 @@ Mỗi kế hoạch cho ra phần mềm chạy được. Kế hoạch sau chỉ v
 | [F2.09](F2.09-do-luong-naver.md)             | Đo lường và Naver                      | Xong       |
 | [F2.10](F2.10-anh-song.md)                   | Ảnh sống                               | Xong       |
 | [F2.11](F2.11-hero-va-dao.md)                | Hero và section đảo của trang chủ      | Xong       |
+| [F2.12](F2.12-khung-4-9.md)                  | Khung 4–9 của trang chủ                | Xong       |
 
 Kế hoạch 1 xong ngày 22/12/2026: CI của PR #8 qua, Lighthouse đủ 6 trang.
 
@@ -47,6 +48,8 @@ Kế hoạch 4 xong ngày 24/12/2026: CI của PR #14 qua, gồm Playwright trê
 
 Kế hoạch 6 xong ngày 24/12/2026: CI của PR #16 qua, gồm e2e đo lường và Lighthouse có mã thử.
 
+Kế hoạch 5c xong ngày 28/12/2026: CI của PR #20 qua, gồm Playwright trên stack và Lighthouse đủ 7 trang, đủ khung 4–9.
+
 Thiết kế của kế hoạch 5: `docs/superpowers/specs/2026-12-26-trang-chu-song-design.md`.
 
 ## Ngoài code
@@ -59,6 +62,7 @@ Thiết kế của kế hoạch 5: `docs/superpowers/specs/2026-12-26-trang-chu-
 | Chủ tiệm nhập tọa độ tiệm (ADM-SET01) và điểm Google (ADM-SET05)                                                             | Chưa làm   |
 | Nguồn model 3D của VinFast Evo (§9): chốt ngày 26/12, dùng ảnh sống từ ảnh thật; 3D để kế hoạch 5d                           | Xong       |
 | Chủ tiệm tải ảnh hero ngang và dọc (A2, Cài đặt, Trang chủ), ảnh đảo và địa danh cho từng dòng xe                            | Chưa làm   |
+| Người bản ngữ đọc chữ của khung 4–9 trang chủ ở ko, zh, ja, fr (đang là bản nháp, xem [F2.12](F2.12-khung-4-9.md))           | Chưa làm   |
 | Người bản ngữ duyệt bảng thuật ngữ và từ khóa SEO (`docs/cms/bang-thuat-ngu.md`)                                             | Chưa làm   |
 | Bỏ basic auth của api (runbook `truoc-khi-dung-that.md` §5) để agent dùng được với production                                | Chưa làm   |
 | Trang chính sách bảo mật nói rõ bản đồ OpenStreetMap (gửi địa chỉ IP khi tải ô bản đồ) và video YouTube (khi khách bấm phát) | Chưa làm   |
@@ -68,16 +72,31 @@ Thiết kế của kế hoạch 5: `docs/superpowers/specs/2026-12-26-trang-chu-
 
 ## Việc sau
 
-Việc còn lại sau kế hoạch 5b, làm ở kế hoạch 5c hoặc đưa vào backlog:
+Việc còn lại sau kế hoạch 5b và 5c:
 
-| Việc                                                                                                                                                                    | Trạng thái |
-| ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------- |
-| Gỡ ảnh hero thì xóa luôn file trong bucket công khai và xóa bộ nhớ đệm ảnh (hôm nay **Gỡ ảnh** chỉ bỏ ảnh khỏi trang web, xem [F2.11](F2.11-hero-va-dao.md))            | Chưa làm   |
-| A2 báo ảnh bị từ chối hay kẹt khi tải, ở trang Trang chủ và mục đảo của dòng xe; A2 thu nhỏ ảnh đảo PNG nặng hơn 5 MB                                                   | Chưa làm   |
-| Mỗi đảo có link tới trang của dòng xe đó                                                                                                                                | Chưa làm   |
-| Chữ quanh nút chat tròn ngừng xoay khi rê chuột hay focus (WCAG 2.2.2)                                                                                                  | Chưa làm   |
-| Thanh điều hướng ở header xê dịch 6 px khi font của tiệm tải xong; bộ đếm CLS của e2e đang bỏ qua xê dịch chỉ nằm trong header (`apps/web/e2e/support/layout-shift.ts`) | Chưa làm   |
-| Chụp lại hai ảnh trang chủ trong `docs/nghiem-thu/11-trang-web-a1.md` khi đã có ảnh thật của chủ tiệm                                                                   | Chưa làm   |
+| Việc                                                                                                                                                                                                                                                                                                 | Trạng thái |
+| ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------- |
+| Gỡ ảnh hero thì xóa luôn file trong bucket công khai và xóa bộ nhớ đệm ảnh (hôm nay **Gỡ ảnh** chỉ bỏ ảnh khỏi trang web, xem [F2.11](F2.11-hero-va-dao.md))                                                                                                                                         | Chưa làm   |
+| A2 báo ảnh bị từ chối hay kẹt khi tải, ở trang Trang chủ và mục đảo của dòng xe; A2 thu nhỏ ảnh đảo PNG nặng hơn 5 MB                                                                                                                                                                                | Chưa làm   |
+| Mỗi đảo có link tới trang của dòng xe đó                                                                                                                                                                                                                                                             | Chưa làm   |
+| Chữ quanh nút chat tròn ngừng xoay khi rê chuột hay focus (WCAG 2.2.2)                                                                                                                                                                                                                               | Xong       |
+| Lần đầu vào trang, dấu của app chat hiện sau vòng tròn một chút (tải sprite): đo và quyết                                                                                                                                                                                                            | Chưa làm   |
+| Thanh điều hướng ở header xê dịch 6 px khi font của tiệm tải xong, giá trên thẻ của hero thỉnh thoảng xê dịch 2 px cùng lúc (CLS 0,0003, đôi khi làm trượt một phép thử e2e khi máy chạy nặng); bộ đếm CLS của e2e đang bỏ qua xê dịch chỉ nằm trong header (`apps/web/e2e/support/layout-shift.ts`) | Chưa làm   |
+| Ảnh xe bay từ thẻ xe sang trang của xe: đã làm thử rồi bỏ ở kế hoạch 5c ([F2.12](F2.12-khung-4-9.md)). Làm lại thì so speed index của hai bản trên CI                                                                                                                                                | Chưa làm   |
+| `check:stylesheets` chưa tính ảnh hero, ảnh này tải cùng lúc với CSS của trang chủ. CSS dùng chung chỉ còn dư khoảng 46 B trước khi trang chủ hiện chậm thêm khoảng 75 ms mà script không báo. Sửa script rồi mới thêm CSS vào `base.css` hay CSS riêng của trang chủ                                | Chưa làm   |
+| Có một mạng (mạng của máy dev) không tìm được máy chủ ảnh bản đồ `tile.openstreetmap.org`; chưa thử mạng nào khác ở Việt Nam. Khách dùng mạng như vậy thấy khung bản đồ trống ở trang chủ, trang giá và cẩm nang. Thử thêm vài mạng, rồi tìm nguồn ảnh khác nếu cần                                  | Chưa làm   |
+| Trước khi nhập mã Google Ads thật: kiểm tra CSP của web có cho đủ địa chỉ của Google Ads không (nay `googleads.g.doubleclick.net` được phép ở ảnh và kết nối, chưa được phép ở script và khung nhúng)                                                                                                | Chưa làm   |
+| Khung 9: dấu cộng, trừ biến mất khi máy bật chế độ tương phản cao của Windows                                                                                                                                                                                                                        | Xong       |
+| Khách vuốt thật nhanh hay bấm phím End lúc mới vào trang bị nhảy qua khung 4–9 xuống thẳng chân trang                                                                                                                                                                                                | Xong       |
+| Khung 6: nhớ sẵn cách xếp ô bản đồ thay vì tính lại mỗi lần vẽ; chỉ vẽ vòng bút đỏ khi khách đã thấy bản đồ; ghi chú trong `map-view.module.css` rằng `price-receipt.module.css` có bản chép các quy tắc của nó                                                                                      | Chưa làm   |
+| Khung 7: thẻ `figure` dùng `display: contents`, chưa kiểm trên cây accessibility của WebKit (trình đọc màn hình của Safari)                                                                                                                                                                          | Chưa làm   |
+| Khung 4: trên màn hình rộng, xe ở con đường chạy khuất một nửa ngoài mép; ảnh bìa dọc làm khung xe đỗ rất cao; `fittedSize` chưa có cỡ chữ tối thiểu                                                                                                                                                 | Chưa làm   |
+| Khung 5: các số viết thẳng trong SVG của `guide-postcards.tsx` chuyển thành hằng số có tên                                                                                                                                                                                                           | Chưa làm   |
+| api: `guideCovers` gom ảnh hai lần; cảnh báo bài không đọc được chưa ghi ngôn ngữ của bài                                                                                                                                                                                                            | Chưa làm   |
+| Khung 4–9 lặp lại CSS của khối tiêu đề, của link "xem tất cả" và keyframes của con dấu: gom về một chỗ                                                                                                                                                                                               | Chưa làm   |
+| `LATE_FREE_HOURS` của khung 6 chép lại ngưỡng của `lateFee` trong `packages/contracts`: dùng chung một hằng số                                                                                                                                                                                       | Chưa làm   |
+| Khi có hàng trăm cẩm nang: lưu sẵn ảnh bìa lúc đăng bài, vì nay api đọc lại nội dung mọi bài để tìm ảnh bìa                                                                                                                                                                                          | Chưa làm   |
+| Chụp lại hai ảnh trang chủ trong `docs/nghiem-thu/11-trang-web-a1.md` khi đã có ảnh thật của chủ tiệm                                                                                                                                                                                                | Chưa làm   |
 
 ## Điều kiện phát hành
 

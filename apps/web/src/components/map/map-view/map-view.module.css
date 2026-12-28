@@ -13,6 +13,8 @@
   background: var(--color-surface);
 }
 
+/* The tiles' canvas and, over it, the drawing of the pin and the circle. */
+.tiles,
 .overlay {
   position: absolute;
   inset: 0;

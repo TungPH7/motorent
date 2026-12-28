@@ -86,12 +86,7 @@
     "lead": "Scooters and electric bikes, delivered to your hotel.",
     "seeBikes": "See the bikes",
     "heroPrice": "from <amount>{price}</amount> /day",
-    "fromPrice": "Bikes from {price} a day",
-    "deliveryFree": "Free delivery within {km, number} km",
-    "pricesHeading": "Prices and delivery",
     "seePrices": "All prices and delivery",
-    "ratingHeading": "Rated on Google",
-    "ratingValue": "{stars} out of 5",
     "ratingCount": "{count, plural, one {{label} review} other {{label} reviews}}",
     "ratingLink": "Read the reviews on Google"
   },
@@ -237,6 +232,127 @@
     "contact": {
       "openMap": "Open in Google Maps",
       "chatHeading": "Chat with us"
+    }
+  },
+  "story": {
+    "steps": {
+      "title": "From one message to the open road.",
+      "lead": "Book in a chat tonight, find the bike at your hotel tomorrow morning.",
+      "postLabel": "Step",
+      "one": {
+        "title": "Message us",
+        "text": "Send your dates, your hotel and the bike you like on {app}.",
+        "textNoApp": "Send us your dates, your hotel and the bike you like."
+      },
+      "two": {
+        "title": "We bring the bike",
+        "text": "We deliver it to your hotel, check your licence and sign a short contract with you."
+      },
+      "three": {
+        "title": "Ride, then hand it back",
+        "text": "Explore Da Nang at your pace. Bring the bike back to the shop or we pick it up."
+      },
+      "chat": {
+        "label": "An example chat with the shop",
+        "status": "online",
+        "ask": "Hi! Two bikes for 3 days, from tomorrow? Our hotel is near My Khe.",
+        "answer": "Hi! Two bikes are free. We bring them to your hotel at {time}.",
+        "thanks": "Perfect, see you then!"
+      },
+      "contract": {
+        "title": "Rental contract",
+        "languages": "Vietnamese and English",
+        "checked": "Driving licence checked"
+      },
+      "stamp": {
+        "ring": "We never keep your passport ★ It stays with you",
+        "top": "Your",
+        "middle": "passport",
+        "bottom": "stays with you",
+        "label": "We never keep your passport. It stays with you."
+      },
+      "hotelTag": "Hotel lobby",
+      "keyPlace": "Da Nang"
+    },
+    "guides": {
+      "title": "Where to ride this week.",
+      "allGuides": "All travel guides",
+      "readGuide": "Read the guide",
+      "place": "Da Nang"
+    },
+    "prices": {
+      "title": "Pay by the day. We bring it to you.",
+      "lead": "Same price for every rider, in Vietnamese dong.",
+      "leadCircle": "Delivery is free within {freeKm, number} km by road; the red circle shows roughly how far that is.",
+      "heading": "Da Nang · Price list",
+      "perDay": "{price} / day",
+      "days": "{n, number} days",
+      "deliveryWithin": "Delivery within {freeKm, number} km",
+      "deliveryFarther": "Each km farther",
+      "deliveryAlways": "Delivery to your hotel",
+      "deliveryPaid": "Delivery, per km",
+      "free": "Free",
+      "late": "Back less than {n, number} h late",
+      "currency": "Prices in Vietnamese dong",
+      "thanks": "Cảm ơn · Thank you",
+      "note": "Free within {freeKm, number} km by road",
+      "farther": "Farther away: {perKm} for each extra km"
+    },
+    "licence": {
+      "title": "Bring the right licence.",
+      "needs": "{count, plural, one {{names} needs a class {licenceClass} motorbike licence.} other {{names} need a class {licenceClass} motorbike licence.}}",
+      "idp": "Visitors need an International Driving Permit under the 1968 Convention, carried with their own licence.",
+      "carry": "Carry both on every ride, with the bike papers we give you.",
+      "card": "Driving licence",
+      "booklet": {
+        "convention1968": "CONVENTION ON ROAD TRAFFIC OF 8 NOVEMBER 1968",
+        "convention1949": "CONVENTION ON ROAD TRAFFIC OF 19 SEPTEMBER 1949",
+        "title": "INTERNATIONAL DRIVING PERMIT",
+        "titleFr": "PERMIS DE CONDUIRE INTERNATIONAL",
+        "year1968": "1968",
+        "year1949": "1949"
+      },
+      "captions": {
+        "ok": {
+          "permit": "IDP · 1968 Convention",
+          "note": "{licenceClass, select, none {with your own licence} other {with your own {licenceClass} licence}}"
+        },
+        "no": {
+          "permit": "IDP · 1949 Convention",
+          "note": "not valid here"
+        }
+      },
+      "stamps": {
+        "ok": {
+          "ring": "Accepted in Vietnam",
+          "word": "Convention",
+          "label": "The 1968 permit is accepted in Vietnam"
+        },
+        "no": {
+          "top": "Not accepted",
+          "bottom": "in Vietnam",
+          "label": "The 1949 permit is not accepted in Vietnam"
+        }
+      }
+    },
+    "rating": {
+      "title": "Ask the riders who came before.",
+      "lead": "Our score on Google, with every review open to read.",
+      "leadNoReviews": "This is our score on Google.",
+      "trade": "Motorbike rental",
+      "decal": {
+        "ratedOn": "Rated on",
+        "brand": "Google",
+        "label": "{count, plural, one {Rated {stars} out of 5 on Google from {label} review} other {Rated {stars} out of 5 on Google from {label} reviews}}"
+      },
+      "sign": {
+        "open": "Open",
+        "openVi": "Mở cửa"
+      }
+    },
+    "faq": {
+      "title": "Good to know before you ride.",
+      "allQuestions": "All questions"
     }
   }
 }

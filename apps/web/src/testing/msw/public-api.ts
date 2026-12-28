@@ -84,6 +84,7 @@ export function articleEntryFixture(
     publishedAt: '2026-12-10T03:00:00.000Z',
     formerSlugs: [],
     alternates: { en: 'riding-in-da-nang' },
+    cover: null,
     ...overrides,
   };
 }

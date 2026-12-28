@@ -86,12 +86,7 @@
     "lead": "Xe tay ga và xe điện, giao tận khách sạn.",
     "seeBikes": "Xem các xe",
     "heroPrice": "từ <amount>{price}</amount> /ngày",
-    "fromPrice": "Xe từ {price} một ngày",
-    "deliveryFree": "Giao xe miễn phí trong {km, number} km",
-    "pricesHeading": "Giá và giao xe",
     "seePrices": "Xem bảng giá và phí giao xe",
-    "ratingHeading": "Điểm đánh giá trên Google",
-    "ratingValue": "{stars} trên 5",
     "ratingCount": "{count, plural, other {{label} đánh giá}}",
     "ratingLink": "Xem đánh giá trên Google"
   },
@@ -237,6 +232,127 @@
     "contact": {
       "openMap": "Mở trong Google Maps",
       "chatHeading": "Nhắn tin cho tiệm"
+    }
+  },
+  "story": {
+    "steps": {
+      "title": "Từ một tin nhắn tới con đường rộng mở.",
+      "lead": "Đặt xe qua chat tối nay, sáng mai xe đã chờ bạn ở khách sạn.",
+      "postLabel": "Bước",
+      "one": {
+        "title": "Nhắn cho chúng tôi",
+        "text": "Gửi ngày thuê, khách sạn và chiếc xe bạn thích qua {app}.",
+        "textNoApp": "Gửi cho chúng tôi ngày thuê, khách sạn và chiếc xe bạn thích."
+      },
+      "two": {
+        "title": "Chúng tôi mang xe tới",
+        "text": "Chúng tôi giao xe tới khách sạn, xem bằng lái và cùng bạn ký một hợp đồng ngắn."
+      },
+      "three": {
+        "title": "Đi chơi, rồi trả xe",
+        "text": "Khám phá Đà Nẵng theo nhịp của bạn. Mang xe về tiệm, hoặc chúng tôi tới lấy."
+      },
+      "chat": {
+        "label": "Một đoạn chat mẫu với tiệm",
+        "status": "đang trực tuyến",
+        "ask": "Chào bạn! Thuê hai xe trong 3 ngày, từ mai được không? Khách sạn của mình gần biển Mỹ Khê.",
+        "answer": "Chào bạn! Còn hai xe trống. Chúng tôi mang xe tới khách sạn lúc {time}.",
+        "thanks": "Tuyệt, hẹn gặp bạn!"
+      },
+      "contract": {
+        "title": "Hợp đồng thuê xe",
+        "languages": "Tiếng Việt và tiếng Anh",
+        "checked": "Đã xem bằng lái"
+      },
+      "stamp": {
+        "ring": "Không giữ hộ chiếu ★ Hộ chiếu ở lại với bạn",
+        "top": "Bạn giữ",
+        "middle": "hộ chiếu",
+        "bottom": "của mình",
+        "label": "Chúng tôi không bao giờ giữ hộ chiếu của bạn. Hộ chiếu luôn ở bên bạn."
+      },
+      "hotelTag": "Sảnh khách sạn",
+      "keyPlace": "Đà Nẵng"
+    },
+    "guides": {
+      "title": "Tuần này chạy xe đi đâu.",
+      "allGuides": "Tất cả cẩm nang du lịch",
+      "readGuide": "Đọc cẩm nang",
+      "place": "Đà Nẵng"
+    },
+    "prices": {
+      "title": "Thuê theo ngày. Xe giao tận nơi.",
+      "lead": "Khách nào cũng một giá, tính bằng đồng Việt Nam.",
+      "leadCircle": "Giao xe miễn phí trong {freeKm, number} km tính theo đường đi thực tế; vòng tròn đỏ chỉ cho thấy khoảng đó xa chừng nào.",
+      "heading": "Đà Nẵng · Bảng giá",
+      "perDay": "{price} / ngày",
+      "days": "{n, number} ngày",
+      "deliveryWithin": "Giao xe trong {freeKm, number} km",
+      "deliveryFarther": "Mỗi km xa hơn",
+      "deliveryAlways": "Giao xe tới khách sạn",
+      "deliveryPaid": "Giao xe, mỗi km",
+      "free": "Miễn phí",
+      "late": "Trả trễ dưới {n, number} giờ",
+      "currency": "Giá tính bằng đồng Việt Nam",
+      "thanks": "Cảm ơn · Hẹn gặp lại",
+      "note": "Miễn phí trong {freeKm, number} km đường đi",
+      "farther": "Xa hơn: {perKm} cho mỗi km vượt"
+    },
+    "licence": {
+      "title": "Mang đúng bằng lái.",
+      "needs": "{names} cần bằng lái xe máy hạng {licenceClass}.",
+      "idp": "Khách nước ngoài cần Giấy phép lái xe quốc tế (IDP) theo Công ước 1968, mang kèm bằng lái của chính mình.",
+      "carry": "Mỗi lần đi xe, hãy mang theo cả hai, cùng giấy tờ xe chúng tôi đưa.",
+      "card": "Bằng lái xe",
+      "booklet": {
+        "convention1968": "CONVENTION ON ROAD TRAFFIC OF 8 NOVEMBER 1968",
+        "convention1949": "CONVENTION ON ROAD TRAFFIC OF 19 SEPTEMBER 1949",
+        "title": "INTERNATIONAL DRIVING PERMIT",
+        "titleFr": "PERMIS DE CONDUIRE INTERNATIONAL",
+        "year1968": "1968",
+        "year1949": "1949"
+      },
+      "captions": {
+        "ok": {
+          "permit": "IDP · Công\u00a0ước 1968",
+          "note": "{licenceClass, select, none {kèm bằng\u00a0lái của\u00a0bạn} other {kèm bằng\u00a0lái {licenceClass} của\u00a0bạn}}"
+        },
+        "no": {
+          "permit": "IDP · Công\u00a0ước 1949",
+          "note": "không\u00a0có giá\u00a0trị ở\u00a0đây"
+        }
+      },
+      "stamps": {
+        "ok": {
+          "ring": "Chấp nhận ở Việt Nam",
+          "word": "Công ước",
+          "label": "Giấy phép lái xe quốc tế theo Công ước 1968 được chấp nhận ở Việt Nam"
+        },
+        "no": {
+          "top": "Không chấp nhận",
+          "bottom": "ở Việt Nam",
+          "label": "Giấy phép lái xe quốc tế theo Công ước 1949 không được chấp nhận ở Việt Nam"
+        }
+      }
+    },
+    "rating": {
+      "title": "Hỏi những người đã thuê trước bạn.",
+      "lead": "Điểm của chúng tôi trên Google, mọi đánh giá đều mở để bạn đọc.",
+      "leadNoReviews": "Đây là điểm của chúng tôi trên Google.",
+      "trade": "Cho thuê xe máy",
+      "decal": {
+        "ratedOn": "Điểm trên",
+        "brand": "Google",
+        "label": "Được chấm {stars} trên 5 trên Google, từ {label} đánh giá"
+      },
+      "sign": {
+        "open": "Mời vào",
+        "openVi": "Mở cửa"
+      }
+    },
+    "faq": {
+      "title": "Nên\u00a0biết trước\u00a0khi lên\u00a0xe.",
+      "allQuestions": "Tất\u00a0cả câu\u00a0hỏi"
     }
   }
 }

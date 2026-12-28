@@ -15,14 +15,19 @@ export interface GoogleRatingView {
   fillPercent: number;
 }
 
+/** A score with one decimal, always, the way a language writes numbers. */
+export function formatScore(stars: number, languageTag: string): string {
+  return new Intl.NumberFormat(languageTag, {
+    minimumFractionDigits: 1,
+    maximumFractionDigits: 1,
+  }).format(stars);
+}
+
 /** The numbers of the rating, ready to show. */
-export function useGoogleRating(rating: GoogleRating, locale: Locale): GoogleRatingView {
+export function googleRatingView(rating: GoogleRating, locale: Locale): GoogleRatingView {
   const tag = localeSettings[locale].languageTag;
   return {
-    stars: new Intl.NumberFormat(tag, {
-      minimumFractionDigits: 1,
-      maximumFractionDigits: 1,
-    }).format(rating.stars),
+    stars: formatScore(rating.stars, tag),
     count: new Intl.NumberFormat(tag).format(rating.reviewCount),
     fillPercent: (rating.stars / GOOGLE_RATING_MAX_STARS) * PERCENT,
   };
