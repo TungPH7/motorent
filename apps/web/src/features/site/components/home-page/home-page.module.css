@@ -3,3 +3,8 @@
   margin-block-start: calc(-1 * var(--size-header));
   padding-block-end: var(--space-48);
 }
+
+/* The last frame of the story, the questions, brings the room over the footer itself. */
+.main:has([data-page-end]) {
+  padding-block-end: 0;
+}

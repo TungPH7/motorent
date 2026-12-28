@@ -34,7 +34,7 @@ const english = new Map(leaves(readMessages(defaultLocale)));
  * which is Vietnamese whatever the page's language.
  */
 const SAME_IN_EVERY_LANGUAGE =
-  /^chat\.apps\.|^footer\.email$|^consent\.title$|^bikes\.summary\.(sentence|bare)$|^bikes\.types\.SCOOTER$|^bikes\.specValues\.|^guides\.(hoursGroup|distanceKm)$|^islands\.(kindAt|counter)$|^nav\.short\.faq$|^language\.menu$|^story\.(steps\.keyPlace|guides\.place|licence\.(booklet\.\w+|stamps\.ok\.word)|rating\.(decal\.brand|sign\.openVi))$/;
+  /^chat\.apps\.|^footer\.(email|rights)$|^consent\.title$|^bikes\.summary\.(sentence|bare)$|^bikes\.types\.SCOOTER$|^bikes\.specValues\.|^guides\.(hoursGroup|distanceKm)$|^islands\.(kindAt|counter)$|^nav\.short\.faq$|^language\.menu$|^story\.(steps\.keyPlace|guides\.place|licence\.(booklet\.\w+|stamps\.ok\.word)|rating\.(decal\.brand|sign\.openVi))$/;
 
 /** A value for every argument the messages use. */
 const SAMPLE_VALUES = {

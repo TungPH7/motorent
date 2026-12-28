@@ -2,7 +2,8 @@ import type { PublicSite } from '@motorent/contracts/public-site';
 import { getTranslations } from 'next-intl/server';
 import type { Locale } from '~/config/i18n';
 import { CHAT_MARKS_URL } from '~/lib/chat/chat-marks';
-import { chatDockButtons } from '../../model/chat-dock-data';
+import { siteChatButtons } from '~/lib/chat/site-chat-buttons';
+
 import { ChatDockView } from './chat-dock-view';
 
 /**
@@ -26,7 +27,7 @@ export async function ChatDock({
   giveWayTo?: string;
 }) {
   const t = await getTranslations({ locale, namespace: 'chat' });
-  const buttons = chatDockButtons(
+  const buttons = siteChatButtons(
     site,
     locale,
     bikeName ? t('prefillBike', { bike: bikeName }) : t('prefill'),

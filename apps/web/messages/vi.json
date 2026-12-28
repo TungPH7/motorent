@@ -78,14 +78,15 @@
     "ring": "Chat qua {app}"
   },
   "footer": {
+    "navLabel": "Chân trang",
+    "aboutLabel": "Về trang web này",
     "contact": "Liên hệ",
     "address": "Địa chỉ",
     "phone": "Điện thoại",
     "email": "Email",
     "hours": "Giờ mở cửa",
     "closed": "Nghỉ",
-    "languages": "Ngôn ngữ",
-    "rights": "© {year} {shop}. Bảo lưu mọi quyền."
+    "rights": "© {year} {shop}"
   },
   "home": {
     "title": "Cho thuê xe máy ở Đà Nẵng",

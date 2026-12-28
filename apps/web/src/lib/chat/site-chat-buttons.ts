@@ -8,11 +8,11 @@ import { photoPath } from '~/lib/photos/photo-path';
 const known = new WeakMap<PublicSite, Map<string, ChatButtons>>();
 
 /**
- * The dock's buttons. A page renders two docks, its own and the one of the not-found page that
- * Next sends with every page; handed the same object, React writes it into the page's payload once
- * and points the second dock at it.
+ * The chat buttons of a page: the dock's, the hero's ring and the footer's. A page renders two
+ * docks, its own and the one of the not-found page that Next sends with every page; handed the same
+ * object, React writes it into the page's payload once and points the others at it.
  */
-export function chatDockButtons(site: PublicSite, locale: Locale, prefill: string): ChatButtons {
+export function siteChatButtons(site: PublicSite, locale: Locale, prefill: string): ChatButtons {
   const forSite = known.get(site) ?? new Map<string, ChatButtons>();
   known.set(site, forSite);
   const key = `${locale} ${prefill}`;

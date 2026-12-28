@@ -211,6 +211,29 @@ describe('the home hero with a rider photo', () => {
   }
 });
 
+describe('the footer card', () => {
+  for (const mode of ['light', 'dark'] as const) {
+    it(`has its words at 4.5:1 on the card in ${mode} mode (WCAG 1.4.3)`, () => {
+      const tokens = modeTokens(mode, null);
+      const seeThrough = {
+        ...translucents(/:root \{([\s\S]*?)\n {2}\}/),
+        ...(mode === 'dark' ? translucents(/:root\[data-mode='dark'\] \{([\s\S]*?)\n {2}\}/) : {}),
+      };
+      const card = tokens['color-footer'] ?? '';
+      const words = ['color-footer-soft', 'color-footer-faint'];
+      const onCard = Object.fromEntries(
+        words.map((name) => {
+          const colour = seeThrough[name];
+          return [name, colour ? over(colour, card) : ''];
+        }),
+      );
+      expect(
+        failures({ ...tokens, ...onCard }, ['color-footer-ink', ...words], ['color-footer']),
+      ).toEqual([]);
+    });
+  }
+});
+
 describe('the ring chat button of the home hero', () => {
   it('has letters at 4.5:1 on its disc in both modes (WCAG 1.4.3)', () => {
     expect(css).toContain('--color-hero-ring: var(--color-brand);');

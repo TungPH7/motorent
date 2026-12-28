@@ -117,6 +117,7 @@ export default async function LocaleLayout({
                 site={site}
                 year={year}
                 livePages={livePages}
+                showGuides={targets.guideLocales.includes(locale)}
                 showCookieSettings={measurement !== null}
               />
             </LanguageTargetsProvider>

@@ -47,14 +47,14 @@
     --color-shadow: rgba(0, 0, 0, 0.14);
     --color-backdrop: rgba(17, 17, 19, 0.6);
 
-    /* Chat apps, darkened from their brand colours so the white mark reaches 4.3:1 and the button
-       3.9:1 against both page colours (WCAG 1.4.11). KakaoTalk keeps its yellow with a dark mark. */
-    --color-app-whatsapp: #128c4a;
+    /* Chat apps, darkened from their brand colours so white words on them reach 4.5:1 (the footer's
+       button, WCAG 1.4.3) and the button 3.9:1 against both page colours (WCAG 1.4.11). KakaoTalk keeps its yellow with a dark mark. */
+    --color-app-whatsapp: #118746;
     --color-app-messenger: #0866ff;
     --color-app-kakaotalk: #fee500;
     --color-app-kakaotalk-ink: #3a1d1d;
-    --color-app-line: #068b3c;
-    --color-app-wechat: #078a45;
+    --color-app-line: #06873a;
+    --color-app-wechat: #078743;
     --color-app-zalo: #0068ff;
     --color-app-call: #e11d2e;
     --color-app-ink: #ffffff;
@@ -351,10 +351,28 @@
     --wordmark-share: 0.98;
     --size-menu: 18rem;
     --size-footer-column: 16rem;
+    /* The footer: a dark card inset like the home page's stages, night a step darker than the page.
+       Its soft and faint words are at 4.5:1 on it (tokens-contrast.test.ts). */
+    --color-footer: #10293a;
+    --color-footer-ink: #ffffff;
+    --color-footer-soft: rgba(255, 255, 255, 0.8);
+    --color-footer-faint: rgba(255, 255, 255, 0.6);
+    --space-footer: 0 var(--space-stage);
+    --space-footer-end: 5.75rem;
+    --space-footer-card: var(--space-32) var(--space-24) var(--space-24);
+    --space-footer-link: 0.4375rem;
+    --size-footer-card: 21.25rem;
+    --size-footer-shop: 27rem;
+    --size-footer-chat: 3.125rem;
+    --size-footer-last-line: 1.5rem;
+    --text-footer-name: 1.25rem;
+    --text-footer-tagline: 0.875rem;
+    --text-footer-last: 0.75rem;
+    --leading-footer: 1.25;
     --size-card: 17rem;
     /* How tall a card and the footer are before they are first laid out (content-visibility). */
     --size-card-placeholder: 26rem;
-    --size-footer-placeholder: 36rem;
+    --size-footer-placeholder: 28.5rem;
     --size-gallery: 32rem;
     --size-facts: 32rem;
     --size-prose: 44rem;
@@ -496,6 +514,14 @@
       --leading-hero-title: 0.96;
       --leading-island-title: 1;
       --tracking-island-title: -0.03em;
+      --space-footer-end: 6.375rem;
+      --space-footer-card: var(--space-48) 3.5rem 2.25rem;
+      --size-footer-card: 16.25rem;
+      --size-footer-chat: 2.875rem;
+      --size-footer-placeholder: 24.25rem;
+      --text-footer-name: 1.5rem;
+      --text-footer-tagline: 0.9375rem;
+      --text-footer-last: 0.8125rem;
       --space-eyebrow: 0.4375rem 0.875rem;
       --text-eyebrow: 0.75rem;
       --tracking-eyebrow: 0.16em;
@@ -563,6 +589,10 @@
     --color-hero-stage-photo: #161e22;
     --color-status-available: #4ade80;
     --color-status-busy: #fb923c;
+    --color-footer: #0b0d12;
+    --color-footer-ink: #f4f4f5;
+    --color-footer-soft: rgba(244, 244, 245, 0.8);
+    --color-footer-faint: rgba(244, 244, 245, 0.6);
     --color-callout-info: #93c5fd;
     --color-callout-warning: #fbbf24;
     --decor-sky: #1b2250;

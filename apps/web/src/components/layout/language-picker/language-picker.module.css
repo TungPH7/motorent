@@ -82,6 +82,11 @@
   position: static;
 }
 
+.picker[data-placement='footer'] .words {
+  font-weight: inherit;
+  line-height: inherit;
+}
+
 .picker[data-placement='footer'] .panel {
   inset-block-end: 100%;
   max-inline-size: 100%;

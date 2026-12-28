@@ -78,14 +78,15 @@
     "ring": "用{app}聊天"
   },
   "footer": {
+    "navLabel": "页脚",
+    "aboutLabel": "关于本网站",
     "contact": "联系方式",
     "address": "地址",
     "phone": "电话",
     "email": "电子邮件",
     "hours": "营业时间",
     "closed": "休息",
-    "languages": "语言",
-    "rights": "© {year} {shop} 版权所有"
+    "rights": "© {year} {shop}"
   },
   "home": {
     "title": "岘港摩托车租赁",

@@ -78,14 +78,15 @@
     "ring": "Discuter sur {app}"
   },
   "footer": {
+    "navLabel": "Pied de page",
+    "aboutLabel": "À propos de ce site",
     "contact": "Coordonnées",
     "address": "Adresse",
     "phone": "Téléphone",
     "email": "E-mail",
     "hours": "Horaires d'ouverture",
     "closed": "Fermé",
-    "languages": "Langues",
-    "rights": "© {year} {shop}. Tous droits réservés."
+    "rights": "© {year} {shop}"
   },
   "home": {
     "title": "Location de scooters à Da Nang",

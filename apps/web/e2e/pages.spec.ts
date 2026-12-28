@@ -27,7 +27,7 @@ test('the home page puts each bike on its island with its status, then leads to 
     page.getByRole('heading', { level: 1, name: 'Motorbike rental in Da Nang' }),
   ).toBeVisible();
 
-  // The cheapest model, the seed's Evo, leads: its island is the one on show. Read in the section
+  // The electric model, the seed's Evo, leads: its island is the one on show. Read in the section
   // only: the hero shows the seed's rider photo, and none of it is under test here.
   const section = islands(page);
   const bikes = section.getByRole('list', { name: 'Bikes' });
@@ -42,19 +42,22 @@ test('the home page puts each bike on its island with its status, then leads to 
     'aria-current',
     'true',
   );
-  await expect(section.locator('[data-tone]')).toHaveText(STATUS[evo.name] ?? '');
+  // Free today: the island says nothing (the design shows no tag).
+  await expect(section.locator('[data-tone]')).toHaveCount(0);
   // The client has taken over the section (it marks the Evo's cut-out ready once its depth map is
   // in): a click before that would be lost.
   await expect(shown.locator('[data-cutout]')).toHaveAttribute('data-mask', 'ready');
 
-  // Each seed bike chosen in the list comes on show with today's status (both have a photo, so
-  // both have an island).
+  // Each seed bike chosen in the list comes on show, and Lead, which is not free, with today's
+  // status (both have a photo, so both have an island).
   for (const model of [lead, evo]) {
     const choice = bikes.getByRole('button', { name: model.name, exact: true });
     await choice.click();
     await expect(choice).toHaveAttribute('aria-current', 'true');
     await expect(shown.getByRole('img', { name: model.name, exact: true })).toBeAttached();
-    await expect(section.locator('[data-tone]')).toHaveText(STATUS[model.name] ?? '');
+    const status = section.locator('[data-tone]');
+    if (model === lead) await expect(status).toHaveText(STATUS[lead.name] ?? '');
+    else await expect(status).toHaveCount(0);
   }
 
   await section.getByRole('link', { name: 'See the bikes' }).click();

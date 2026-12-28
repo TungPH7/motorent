@@ -1,18 +1,23 @@
-import { SITE_PAGES, type SitePage } from '@motorent/contracts/articles';
+import type { SitePage } from '@motorent/contracts/articles';
 import type { PublicSite } from '@motorent/contracts/public-site';
 import { useLocale, useTranslations } from 'next-intl';
 import type { CSSProperties } from 'react';
-import { CookieSettingsButton } from '../cookie-settings-button/cookie-settings-button';
 import { defaultLocale, isLocale } from '~/config/i18n';
-import { PAGE_PATHS } from '~/config/routes';
+import { PAGE_PATHS, ROUTES } from '~/config/routes';
 import { Link } from '~/i18n/navigation';
+import { siteChatButtons } from '~/lib/chat/site-chat-buttons';
 import { shopDisplayName } from '~/lib/site/shop-name';
-import { LanguageLinks } from '../language-picker/language-links';
-import { ShopDetails } from '../shop-details/shop-details';
+import { CookieSettingsButton } from '../cookie-settings-button/cookie-settings-button';
+import { FooterChatButton } from '../footer-chat-button/footer-chat-button';
+import { LanguagePicker } from '../language-picker/language-picker';
+import { ShopWordmark } from '../shop-wordmark/shop-wordmark';
 import styles from './site-footer.module.css';
 
 /** The privacy page is always there: without a CMS article it shows its built-in text. */
 const ALWAYS_LINKED: SitePage = 'PRIVACY';
+
+/** The pages of the last line, in its order; the questions stand with the main pages. */
+const LAST_LINE_PAGES: readonly SitePage[] = [ALWAYS_LINKED, 'ABOUT', 'CONTACT', 'TERMS'];
 
 /**
  * The browser never keeps the footer still while the page grows above it (ruling P-20). On the
@@ -28,46 +33,87 @@ export interface SiteFooterProps {
   year: number;
   /** The site pages the CMS has published in this language. */
   livePages: readonly SitePage[];
+  /** This language has a guide. */
+  showGuides: boolean;
   /** Measurement is on: the guest may reopen the cookie banner from here. */
   showCookieSettings?: boolean;
 }
 
-/** The shop's contact details and hours (from A2), the live pages, the languages, the year. */
-export function SiteFooter({ site, year, livePages, showCookieSettings = false }: SiteFooterProps) {
+/**
+ * The dark card at the foot of every page (board StoryC): the shop's name, the main pages, the
+ * first chat app, then the year, the other live pages and the languages. The shop's address, phone
+ * and hours are on the contact page, and in the page's structured data.
+ */
+export function SiteFooter({
+  site,
+  year,
+  livePages,
+  showGuides,
+  showCookieSettings = false,
+}: SiteFooterProps) {
   const t = useTranslations('footer');
   const tSite = useTranslations('site');
-  const tNav = useTranslations('nav.pages');
+  const tNav = useTranslations('nav');
+  const tHome = useTranslations('home');
+  const tChat = useTranslations('chat');
   const active = useLocale();
   const locale = isLocale(active) ? active : defaultLocale;
   const name = shopDisplayName(site) || tSite('fallbackName');
-  const links = SITE_PAGES.filter((page) => page === ALWAYS_LINKED || livePages.includes(page));
+  const chat = siteChatButtons(site, locale, tChat('prefill'));
+  const [firstChat] = chat.main;
+  const mainPages = [
+    { href: ROUTES.bikes, text: tNav('bikes') },
+    { href: ROUTES.prices, text: tNav('prices') },
+    ...(showGuides ? [{ href: ROUTES.guides, text: tNav('guides') }] : []),
+    ...(livePages.includes('FAQ') ? [{ href: PAGE_PATHS.FAQ, text: tNav('pages.FAQ') }] : []),
+  ];
+  const otherPages = LAST_LINE_PAGES.filter(
+    (page) => page === ALWAYS_LINKED || livePages.includes(page),
+  );
   return (
     <footer className={styles.footer} style={NEVER_AN_ANCHOR}>
-      <div className={styles.inner}>
-        <ShopDetails site={site} locale={locale} idPrefix="footer" />
-        <section aria-labelledby="footer-languages" className={styles.block}>
-          <h2 id="footer-languages" className={styles.heading}>
-            {t('languages')}
-          </h2>
-          <LanguageLinks />
-        </section>
-      </div>
-      <div className={styles.bottom}>
-        <p>{t('rights', { year, shop: name })}</p>
-        <ul className={styles.pages}>
-          {links.map((page) => (
-            <li key={page}>
-              <Link href={PAGE_PATHS[page]} className={styles.bottomLink}>
-                {tNav(page)}
-              </Link>
-            </li>
+      <div className={styles.card}>
+        <div className={styles.shop}>
+          <div className={styles.name}>
+            <ShopWordmark name={name} />
+          </div>
+          <p className={styles.tagline}>{tHome('title')}</p>
+        </div>
+        <nav className={styles.nav} aria-label={t('navLabel')}>
+          {mainPages.map(({ href, text }) => (
+            <Link key={href} href={href}>
+              {text}
+            </Link>
           ))}
-          {showCookieSettings && (
-            <li>
-              <CookieSettingsButton />
-            </li>
-          )}
-        </ul>
+        </nav>
+        {firstChat && (
+          <div className={styles.chat}>
+            <FooterChatButton
+              button={firstChat}
+              label={tChat('ring', { app: tChat(`apps.${firstChat.app}`) })}
+              wechat={chat.wechat}
+              shopName={name}
+            />
+          </div>
+        )}
+        <div className={styles.lastLine}>
+          <ul role="list" className={styles.about} aria-label={t('aboutLabel')}>
+            <li>{t('rights', { year, shop: name })}</li>
+            {otherPages.map((page) => (
+              <li key={page}>
+                <Link href={PAGE_PATHS[page]}>{tNav(`pages.${page}`)}</Link>
+              </li>
+            ))}
+            {showCookieSettings && (
+              <li>
+                <CookieSettingsButton />
+              </li>
+            )}
+          </ul>
+          <div className={styles.language}>
+            <LanguagePicker placement="footer" />
+          </div>
+        </div>
       </div>
     </footer>
   );

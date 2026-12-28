@@ -78,14 +78,15 @@
     "ring": "Chat on {app}"
   },
   "footer": {
+    "navLabel": "Footer",
+    "aboutLabel": "About this site",
     "contact": "Contact",
     "address": "Address",
     "phone": "Phone",
     "email": "Email",
     "hours": "Opening hours",
     "closed": "Closed",
-    "languages": "Languages",
-    "rights": "© {year} {shop}. All rights reserved."
+    "rights": "© {year} {shop}"
   },
   "home": {
     "title": "Motorbike rental in Da Nang",

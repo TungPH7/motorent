@@ -78,14 +78,15 @@
     "ring": "{app}でチャット"
   },
   "footer": {
+    "navLabel": "フッター",
+    "aboutLabel": "このサイトについて",
     "contact": "連絡先",
     "address": "住所",
     "phone": "電話",
     "email": "メール",
     "hours": "営業時間",
     "closed": "定休日",
-    "languages": "言語",
-    "rights": "© {year} {shop}. 無断転載を禁じます。"
+    "rights": "© {year} {shop}"
   },
   "home": {
     "title": "ダナンのバイクレンタル",

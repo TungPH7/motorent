@@ -78,14 +78,15 @@
     "ring": "{app}에서 채팅"
   },
   "footer": {
+    "navLabel": "하단 메뉴",
+    "aboutLabel": "사이트 정보",
     "contact": "연락처",
     "address": "주소",
     "phone": "전화",
     "email": "이메일",
     "hours": "영업시간",
     "closed": "휴무",
-    "languages": "언어",
-    "rights": "© {year} {shop}. 모든 권리 보유."
+    "rights": "© {year} {shop}"
   },
   "home": {
     "title": "다낭 오토바이 렌트",
