@@ -6,6 +6,7 @@ import { describe, expect, it } from 'vitest';
 import { localeSettings, locales, type Locale } from '~/config/i18n';
 import { blockAt, blocks, readCss, rulesOf, without } from '~/testing/css-blocks';
 import { bikeModelFixture } from '~/testing/msw/public-api';
+import { heavyCapitalsEm } from '~/lib/format/text-fit';
 import { MESSAGES, renderWithIntl } from '~/testing/render';
 import { LicenceDesk } from './licence-desk';
 import { useLicenceDesk } from './use-licence-desk';
@@ -292,20 +293,52 @@ describe('LicenceDesk', () => {
     }
   });
 
-  it("a stamp's longer words are set smaller, inside its frame", () => {
-    const sizeOf = (stamp: number, line: number) =>
-      Number(
-        screen
-          .getAllByRole('img')
-          [stamp]?.querySelectorAll('text')
-          [line]?.getAttribute('font-size'),
-      );
-    const { unmount } = show([LEAD]);
-    const english = sizeOf(1, 0);
-    unmount();
-    show([LEAD], 'vi');
-    expect(screen.getAllByRole('img')[1]).toHaveTextContent('KHÔNG CHẤP NHẬN');
-    expect(sizeOf(1, 0)).toBeLessThan(english);
+  /** The red stamp's lines in one of its drawings: each one's size, and its width with its spacing. */
+  const boxLines = (width: number) =>
+    [...document.querySelectorAll(`[data-box-stamp="${width}"] text`)].map((line) => {
+      const text = line.textContent;
+      const size = Number(line.getAttribute('font-size'));
+      const spacing = Number(line.getAttribute('letter-spacing'));
+      return { size, width: heavyCapitalsEm(text) * size + spacing * ([...text].length - 1) };
+    });
+
+  it.each([
+    // The room between the inner frame's lines, five units from each.
+    { drawing: 150, room: 118 },
+    { drawing: 280, room: 248 },
+  ])(
+    "the red stamp's words stay inside its $drawing-unit drawing in every language",
+    ({ drawing, room }) => {
+      for (const locale of locales) {
+        const { unmount } = show([LEAD], locale);
+        const lines = boxLines(drawing);
+        expect(lines, locale).toHaveLength(2);
+        for (const { size, width } of lines) {
+          expect(size, locale).toBeGreaterThan(0);
+          expect(width, locale).toBeLessThanOrEqual(room);
+        }
+        unmount();
+      }
+    },
+  );
+
+  it('the English red stamp has the sizes of the board, on a phone and on a wide screen', () => {
+    show([LEAD]);
+    expect(boxLines(150).map(({ size }) => size)).toEqual([13, 11]);
+    expect(boxLines(280).map(({ size }) => size)).toEqual([24, 16]);
+  });
+
+  it("each stamp's backing lies under its ink, in the drawing that comes down", () => {
+    const { container } = show([LEAD]);
+    const drawings = [...container.querySelectorAll('[role="img"] svg, svg[role="img"]')];
+    expect(drawings).toHaveLength(3);
+    for (const drawing of drawings) {
+      const back = drawing.querySelector('[data-stamp-back]');
+      expect(back?.parentElement).toBe(drawing);
+      expect(back?.nextElementSibling?.tagName).toBe('g');
+    }
+    const ring = drawings[0]?.querySelector('[data-stamp-back]');
+    expect(ring).toHaveAttribute('r', '96');
   });
 });
 
@@ -362,11 +395,14 @@ describe('the licence desk styles', () => {
     /** The first number after `start`, the beginning of a token's declaration. */
     const numberAfter = (start: string) =>
       Number(new RegExp(`--story-${start}[^;\\d-]*(-?[\\d.]+)`).exec(tokens)?.[1]);
+    // The line of the site's font, in em: the booklet leaves its lines at `normal`.
+    const NORMAL_LINE = 1.26;
+    expect(rulesOf(css, '.booklet')).toMatch(/line-height:\s*normal;/);
+    expect(rulesOf(css, '.year')).not.toMatch(/line-height/);
     // In board pixels, from the booklet's top: the year's line, and the stamp's lower edge at its
     // middle, which stands over the year (its box is 280 × 94, turned about its centre).
     const em = numberAfter('text-permit-1949-wide:');
-    const yearLines =
-      numberAfter('place-booklet-year: auto 0 ') + numberAfter('leading-booklet-title:');
+    const yearLines = numberAfter('place-booklet-year: auto 0 ') + NORMAL_LINE;
     const yearTop =
       (numberAfter('size-booklet-block:') - yearLines * numberAfter('text-booklet-year:')) * em;
     const stampTop = numberAfter('place-stamp-no-wide:') - numberAfter('place-permit-1949-wide:');

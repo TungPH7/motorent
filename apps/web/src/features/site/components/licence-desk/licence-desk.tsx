@@ -5,7 +5,10 @@ import { storyObjectHref, type StoryObjectId } from '~/lib/story/story-object-id
 import { StampInkFilter } from '../home-story/stamp-ink-filter';
 import styles from './licence-desk.module.css';
 import {
+  NO_STAMP_PHONE,
+  NO_STAMP_WIDE,
   useLicenceDeskView,
+  type BoxStamp,
   type LicenceDeskProps,
   type PermitCaption,
 } from './use-licence-desk-view';
@@ -21,10 +24,6 @@ const STAMP_WEIGHT = 900;
 const RING_TEXT = { size: 15, spacing: 2.2 } as const;
 const YEAR_TEXT = { size: 28, spacing: 1 } as const;
 const OK_WORD_SPACING = 2;
-const NO_TOP_SPACING = 1.5;
-/** The box stamp's drawing, 94 units high: wide, and narrower on a phone. */
-const NO_STAMP_WIDE = { width: 280, bottomSpacing: 4 } as const;
-const NO_STAMP_PHONE = { width: 150, bottomSpacing: 3 } as const;
 /** The seeds of the two stamps' inks, so their specks differ. */
 const OK_INK_SEED = 7;
 const NO_INK_SEED = 11;
@@ -80,7 +79,7 @@ export function LicenceDesk({ spriteUrl, ...props }: LicenceDeskProps & { sprite
   );
   /** The box stamp, drawn for one of its two frames; the stylesheet shows the screen's own. */
   const boxStamp = (
-    { width, bottomSpacing }: typeof NO_STAMP_WIDE | typeof NO_STAMP_PHONE,
+    { width, top: { spacing: topSpacing }, bottom: { spacing: bottomSpacing } }: BoxStamp,
     { top, bottom }: { top: number; bottom: number },
     inkId: string,
     className: string | undefined,
@@ -95,6 +94,15 @@ export function LicenceDesk({ spriteUrl, ...props }: LicenceDeskProps & { sprite
       <defs>
         <StampInkFilter id={inkId} seed={NO_INK_SEED} />
       </defs>
+      <rect
+        className={styles.stampBack}
+        x="3"
+        y="3"
+        width={width - 6}
+        height="88"
+        rx="6"
+        data-stamp-back=""
+      />
       <g className={styles.ink} filter={`url(#${inkId})`}>
         <rect x="3" y="3" width={width - 6} height="88" rx="6" strokeWidth="5" />
         <rect x="11" y="11" width={width - 22} height="72" rx="3" strokeWidth="2" />
@@ -105,7 +113,7 @@ export function LicenceDesk({ spriteUrl, ...props }: LicenceDeskProps & { sprite
           textAnchor="middle"
           fontSize={top}
           fontWeight={STAMP_WEIGHT}
-          letterSpacing={NO_TOP_SPACING}
+          letterSpacing={topSpacing}
         >
           {stamps.no.lines[0]}
         </text>
@@ -156,6 +164,7 @@ export function LicenceDesk({ spriteUrl, ...props }: LicenceDeskProps & { sprite
                   <StampInkFilter id={ids.okInk} seed={OK_INK_SEED} />
                   <path id={ids.ring} d={STAMP_RING_PATH} />
                 </defs>
+                <circle className={styles.stampBack} cx="100" cy="100" r="96" data-stamp-back="" />
                 <g className={styles.ink} filter={`url(#${ids.okInk})`}>
                   <circle cx="100" cy="100" r="92" strokeWidth="5" />
                   <circle cx="100" cy="100" r="82" strokeWidth="2" />

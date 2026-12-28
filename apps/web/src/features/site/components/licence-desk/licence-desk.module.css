@@ -56,7 +56,6 @@
   display: none;
   margin: 0;
   color: var(--story-color-muted);
-  font-size: var(--story-text-licence-carry);
   font-weight: var(--weight-medium);
   line-height: var(--story-leading-licence);
 }
@@ -246,8 +245,8 @@
   overflow: visible;
 }
 
-/* The rubber stamps, partly on their booklet, partly on the panel, where their ink reads
-   (story-tokens.test.ts); on the booklets it cannot, so the captions say it again in words. */
+/* The rubber stamps, partly on their booklet, partly on the panel: a backing in the panel's colour
+   under the ink keeps their words readable on both (story-tokens.test.ts). */
 .accepted {
   inset: var(--story-place-stamp-ok);
   inline-size: var(--story-size-stamp-ok);
@@ -272,6 +271,11 @@
 /* The box stamp has a narrower frame on a phone. */
 .stampWide {
   display: none;
+}
+
+/* Part of the stamp's drawing, so it comes down with the ink. */
+.stampBack {
+  fill: var(--story-color-stamp-back);
 }
 
 .ink {

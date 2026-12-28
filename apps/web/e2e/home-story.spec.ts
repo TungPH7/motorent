@@ -16,6 +16,7 @@ import { loaded } from './support/images';
 import { layoutShift, watchLayoutShift } from './support/layout-shift';
 import { LIVING_TIMEOUT_MS, moveMouse } from './support/living-photo';
 import { watchErrors } from './support/page-errors';
+import { locales } from '../src/config/i18n';
 import { SEED_FAQ, SEED_GUIDE, SEED_MEDIA_GUIDE, SEED_MODELS } from './support/seed';
 
 /**
@@ -38,11 +39,16 @@ async function openFrame(page: Page, frame: keyof typeof STORY_TITLES): Promise<
   return storyFrame(page, frame);
 }
 
-/** Brings a stamp to the middle of the screen, and expects its ink on the paper. */
-async function expectStamped(stamp: Locator) {
-  await center(stamp);
-  // Hidden until first seen, then stamped down.
-  await expect(stamp).toHaveCSS('opacity', '1');
+/**
+ * Brings the stamps of a frame to the middle of the screen in turn, and expects their ink on the
+ * paper: the drawings themselves, hidden until first seen, then stamped down.
+ */
+async function expectStamped(...drawings: Locator[]) {
+  for (const drawing of drawings) await expect(drawing).toHaveCSS('opacity', '0');
+  for (const drawing of drawings) {
+    await center(drawing);
+    await expect(drawing).toHaveCSS('opacity', '1');
+  }
 }
 
 test('frame 4 tells the three steps, and that the shop never keeps a passport', async ({
@@ -134,11 +140,13 @@ test('frame 7 names the bike that needs a licence, never the one that needs none
   await expect(licence).toContainText(
     'Visitors need an International Driving Permit under the 1968 Convention',
   );
-  const stamps = [
-    'The 1968 permit is accepted in Vietnam',
-    'The 1949 permit is not accepted in Vietnam',
-  ];
-  for (const name of stamps) await expectStamped(licence.getByRole('img', { name, exact: true }));
+  // The red stamp has a drawing for each screen, inside the image that says it: one shows.
+  await expectStamped(
+    licence.getByRole('img', { name: 'The 1968 permit is accepted in Vietnam', exact: true }),
+    licence
+      .getByRole('img', { name: 'The 1949 permit is not accepted in Vietnam', exact: true })
+      .locator('[data-box-stamp]:visible'),
+  );
 });
 
 test('a ring text of the story stays round when the page is searched before it shows', async ({
@@ -369,6 +377,28 @@ test('every frame has colours of its own in dark mode', async ({ page }) => {
 
 test.describe('on a 375 px phone', () => {
   test.use({ viewport: PHONE });
+
+  for (const locale of locales) {
+    test(`the red stamp's words stay inside its frame on /${locale}`, async ({ page }) => {
+      await page.emulateMedia({ reducedMotion: 'reduce' });
+      await page.goto(`/${locale}`);
+      await openStory(page);
+      const drawing = page.locator('[data-box-stamp]:visible');
+      await center(drawing);
+      await page.evaluate(() => document.fonts.ready);
+      // The least room, in the drawing's units, between a line and the frame's inner edge.
+      const room = await drawing.evaluate((svg: SVGSVGElement) => {
+        const inner = [...svg.querySelectorAll('rect')].at(-1)?.getBBox();
+        if (inner === undefined) return -1;
+        const lines = [...svg.querySelectorAll('text')].map((line) => line.getBBox());
+        return Math.min(
+          ...lines.map((line) => line.x - inner.x),
+          ...lines.map((line) => inner.x + inner.width - line.x - line.width),
+        );
+      });
+      expect(room).toBeGreaterThan(2);
+    });
+  }
 
   for (const path of ['/en', '/vi']) {
     test(`${path} never scrolls sideways or cuts words off, down to its footer`, async ({

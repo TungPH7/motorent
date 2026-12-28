@@ -593,6 +593,7 @@
   --story-color-idp-spine: rgba(0, 0, 0, 0.18);
   --story-color-ok-ink: #0c6036;
   --story-color-no-ink: #b01226;
+  --story-color-stamp-back: rgba(242, 240, 234, 0.9);
   /* The licence card, whose sheen runs from a pale blue to a pale pink, and its
      own ink. */
   --story-color-licence-card-ink: #22323f;
@@ -1134,6 +1135,7 @@
   --story-color-idp-spine: rgba(0, 0, 0, 0.3);
   --story-color-ok-ink: #2fbf6c;
   --story-color-no-ink: #ff5266;
+  --story-color-stamp-back: rgba(23, 24, 29, 0.9);
   --story-color-licence-card-ink: #22323f;
   --story-color-card-a: #d9e2e8;
   --story-color-card-b: #e6d8dc;

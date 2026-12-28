@@ -30,17 +30,17 @@ const STORY_FOLDERS = [
  * --color-bg, the page under the frames. `paper`: the pair sits on paper (frame 4's contract slip, frame 5's postcards,
  * frame 6's receipt, frame 7's permits and licence card), which a filter dims at night
  * (--story-filter-paper; 'dim': --story-filter-paper-dim); it is measured as the eye sees it, both
- * colours through the filter ('background': the paper alone, a stamp's ink lying over it). A list
- * of backgrounds is a pile of layers, from the solid one at the bottom up: the text sits on what shows through them all (frame
- * 8's neon, on the door's glass). Tasks 4–9 add their pairs.
+ * colours through the filter ('background': the paper alone, a stamp's ink lying over it;
+ * 'dim-cover': the lowest layer alone, dimmed, a stamp's backing and ink lying over it). A list of
+ * backgrounds is a pile of layers, from the solid one at the bottom up: the text sits on what shows
+ * through them all (frame 7's stamps, on their backing; frame 8's neon, on the door's glass).
+ * Tasks 4–9 add their pairs.
  */
 interface Pair {
   text: string;
   background: string | readonly string[];
   minimum: 4.5 | 3;
-  paper?: true | 'dim' | 'background';
-  /** The one mode the pair is held in, where the other's colours cannot reach it. */
-  only?: 'light';
+  paper?: true | 'dim' | 'background' | 'dim-cover';
 }
 const PAIRS: readonly Pair[] = [
   // Frame 4: the title, lead and steps on the page.
@@ -81,12 +81,11 @@ const PAIRS: readonly Pair[] = [
   { text: 'muted', background: 'panel', minimum: 4.5 },
   { text: 'idp-ink', background: 'idp', minimum: 4.5, paper: 'dim' },
   { text: 'old-ink', background: 'old', minimum: 4.5, paper: 'dim' },
-  // Each stamp lies partly on its booklet, partly on the panel. The board's covers are mid-tones, on
-  // which no ink that reads on the panel reaches 4.5:1, but the red one by day; each caption repeats
-  // its stamp's claim.
-  { text: 'ok-ink', background: 'panel', minimum: 4.5 },
-  { text: 'no-ink', background: 'panel', minimum: 4.5 },
-  { text: 'no-ink', background: 'old', minimum: 4.5, only: 'light' },
+  // Each stamp lies partly on its booklet, partly on the panel: its ink on its backing, over both.
+  { text: 'ok-ink', background: ['idp', 'stamp-back'], minimum: 4.5, paper: 'dim-cover' },
+  { text: 'no-ink', background: ['old', 'stamp-back'], minimum: 4.5, paper: 'dim-cover' },
+  { text: 'ok-ink', background: ['panel', 'stamp-back'], minimum: 4.5 },
+  { text: 'no-ink', background: ['panel', 'stamp-back'], minimum: 4.5 },
   // The licence card, at both ends of its sheen, as seen.
   { text: 'licence-card-ink', background: 'card-a', minimum: 4.5, paper: 'dim' },
   { text: 'licence-card-ink', background: 'card-b', minimum: 4.5, paper: 'dim' },
@@ -227,14 +226,23 @@ describe('story tokens', () => {
     expect(DIM_BRIGHTNESS).toBeGreaterThan(0);
     expect(throughPaper('#f1ece2')).toBe('#e0dbd2');
     expect(flattened(['#000000', 'rgba(255, 255, 255, 0.5)'])).toBe('#808080');
-    const failures = PAIRS.flatMap(({ text, background, minimum, paper, only }) =>
-      (only ? [only] : (['light', 'dark'] as const)).flatMap((mode) => {
+    const failures = PAIRS.flatMap(({ text, background, minimum, paper }) =>
+      (['light', 'dark'] as const).flatMap((mode) => {
+        const layers = typeof background === 'string' ? [background] : background;
+        const onPaper = (name: string) =>
+          paper === 'background'
+            ? name !== text
+            : paper === 'dim-cover'
+              ? name === layers[0]
+              : paper !== undefined;
         // The filter applies at night only (the frames' own modules).
         const seen = (name: string) =>
-          paper && mode === 'dark' && !(paper === 'background' && name === text)
-            ? throughPaper(colour(name, mode), paper === 'dim' ? DIM_BRIGHTNESS : PAPER_BRIGHTNESS)
+          mode === 'dark' && onPaper(name)
+            ? throughPaper(
+                colour(name, mode),
+                paper === 'dim' || paper === 'dim-cover' ? DIM_BRIGHTNESS : PAPER_BRIGHTNESS,
+              )
             : colour(name, mode);
-        const layers = typeof background === 'string' ? [background] : background;
         const ratio = contrast(seen(text), flattened(layers.map(seen)));
         return ratio >= minimum
           ? []

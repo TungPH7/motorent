@@ -3,7 +3,7 @@
 import type { LicenseClass } from '@motorent/contracts/fleet';
 import { useId } from 'react';
 import { useFirstView } from '~/lib/browser/use-first-view';
-import { fittedSize, type TextFit } from '~/lib/format/text-fit';
+import { fittedSize, fittedSpacedSize, type SpacedFit, type TextFit } from '~/lib/format/text-fit';
 
 /** A licence class a model may need. */
 export type NeededClass = Exclude<LicenseClass, 'NONE'>;
@@ -47,12 +47,25 @@ export interface LicenceDeskProps {
  * units, a short Chinese, Japanese or Korean word larger, so it still reads.
  */
 const OK_WORD: TextFit = { size: 16, units: 7.5 };
-/** The red stamp's two lines inside its frame (280-unit box): "NOT ACCEPTED" at 24 units. */
-const NO_TOP: TextFit = { size: 32, units: 9 };
-const NO_BOTTOM: TextFit = { size: 16, units: 14 };
-/** The same two lines inside the phone's narrower frame (150-unit box). */
-const NO_TOP_PHONE: TextFit = { size: 20, units: 9 };
-const NO_BOTTOM_PHONE: TextFit = { size: 11, units: 10 };
+
+/** The box stamp's drawing, 94 units high, and how its two lines fit inside its frame. */
+export interface BoxStamp {
+  width: number;
+  top: SpacedFit;
+  bottom: SpacedFit;
+}
+/** Wide: "NOT ACCEPTED" at 24 units. */
+export const NO_STAMP_WIDE: BoxStamp = {
+  width: 280,
+  top: { size: 32, units: 9, spacing: 1.5, width: 248 },
+  bottom: { size: 16, units: 14, spacing: 4, width: 248 },
+};
+/** Narrower on a phone: "NOT ACCEPTED" at 13 units, as wide as the frame lets it be. */
+export const NO_STAMP_PHONE: BoxStamp = {
+  width: 150,
+  top: { size: 20, units: 9, spacing: 1.5, width: 118 },
+  bottom: { size: 11, units: 10, spacing: 3, width: 118 },
+};
 
 /**
  * What frame 7's view needs besides its props: its ids (the title, the green stamp's ring and the
@@ -63,6 +76,10 @@ export function useLicenceDeskView({ stamps }: Pick<LicenceDeskProps, 'stamps'>)
   const id = useId();
   const { ref: stampRef, reveal } = useFirstView<HTMLDivElement>();
   const [top, bottom] = stamps.no.lines;
+  const boxSizes = (stamp: BoxStamp) => ({
+    top: fittedSpacedSize(top, stamp.top),
+    bottom: fittedSpacedSize(bottom, stamp.bottom),
+  });
   return {
     ids: {
       title: `${id}-title`,
@@ -75,8 +92,8 @@ export function useLicenceDeskView({ stamps }: Pick<LicenceDeskProps, 'stamps'>)
     reveal,
     sizes: {
       okWord: fittedSize(stamps.ok.word, OK_WORD),
-      no: { top: fittedSize(top, NO_TOP), bottom: fittedSize(bottom, NO_BOTTOM) },
-      noPhone: { top: fittedSize(top, NO_TOP_PHONE), bottom: fittedSize(bottom, NO_BOTTOM_PHONE) },
+      no: boxSizes(NO_STAMP_WIDE),
+      noPhone: boxSizes(NO_STAMP_PHONE),
     },
   };
 }
