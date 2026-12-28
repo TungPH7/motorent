@@ -26,8 +26,8 @@ import { SEED_FAQ, SEED_GUIDE, SEED_MEDIA_GUIDE, SEED_MODELS } from './support/s
 const { evo, lead } = SEED_MODELS;
 const FRAMES = Object.keys(STORY_TITLES) as (keyof typeof STORY_TITLES)[];
 const PHONE = { width: 375, height: 812 };
-/** A small phone's screen under the browser's own bars. */
-const SHORT_PHONE = { width: 375, height: 560 };
+/** A phone with little of its screen left (its keyboard is open): less than the footer's height. */
+const SHORT_PHONE = { width: 375, height: 400 };
 /** How far, in px, Back may leave a reader from the place they left. */
 const PLACE_SLACK = 2;
 
@@ -242,6 +242,13 @@ test('a reader who jumps to the foot with the End key finds the story, not the f
 }) => {
   // A screen shorter than the footer: at the foot the story's sentinel is already above it.
   await page.setViewportSize(SHORT_PHONE);
+  // The same footer on a page without a story: on the home page, coming to it opens the story.
+  await page.goto('/en/prices');
+  const footer = page.getByRole('contentinfo');
+  await footer.scrollIntoViewIfNeeded();
+  await expect
+    .poll(async () => (await footer.boundingBox())?.height ?? 0)
+    .toBeGreaterThan(SHORT_PHONE.height);
   await page.goto('/en');
   await page.keyboard.press('End');
   await page.locator('[data-story]').waitFor({ state: 'attached' });
