@@ -1,5 +1,7 @@
 import type { Locator, Page } from '@playwright/test';
+import { RATING_COUNT_MS } from '../src/features/site/components/shop-door-rating/use-rating-count';
 import { twoFrames } from './support/animations';
+import { keepRealFrames, twoRealFrames } from './support/real-frames';
 import { expect, test } from './support/csp-test';
 import { TEST_REVIEW_URL } from './support/global-setup';
 import {
@@ -31,6 +33,10 @@ const PHONE = { width: 375, height: 812 };
 const SHORT_PHONE = { width: 375, height: 400 };
 /** How far, in px, Back may leave a reader from the place they left. */
 const PLACE_SLACK = 2;
+/** The steps in which a test moves the page's clock through the score's count. */
+const COUNT_STEP_MS = 50;
+/** How far ahead of the page's own time its clock stops: further than a slow machine gets. */
+const CLOCK_AHEAD_MS = 60_000;
 
 /** Opens the story of the English home page and gives one of its frames. */
 async function openFrame(page: Page, frame: keyof typeof STORY_TITLES): Promise<Locator> {
@@ -204,33 +210,42 @@ test('frame 8 shows the Google rating, and leads to the reviews', async ({ page 
 });
 
 test('the score of frame 8 counts up in its place: no digit moves', async ({ page }) => {
+  await keepRealFrames(page);
+  await page.clock.install();
   await watchLayoutShift(page);
   const rating = await openFrame(page, 'rating');
   await page.evaluate(() => document.fonts.ready);
-  await twoFrames(page);
-  const shiftBefore = await layoutShift(page);
+  // From here the test moves the page's clock itself: the count shows the same numbers on any machine.
+  await page.clock.pauseAt(await page.evaluate((ahead) => Date.now() + ahead, CLOCK_AHEAD_MS));
   const score = rating.locator('[data-score]');
+  await center(score);
+  await expect(rating.locator('[data-reveal="seen"]').first()).toBeAttached();
+  await twoRealFrames(page);
+  const shiftBefore = await layoutShift(page);
   /** Each number the score shows, with the place where its first digit starts. */
-  const seen = await score.evaluateHandle((element) => {
-    const starts: Record<string, number> = {};
-    const read = () => {
+  const places = new Map<string, number>();
+  for (let at = 0; at <= RATING_COUNT_MS + 2 * COUNT_STEP_MS; at += COUNT_STEP_MS) {
+    const [shown, start] = await score.evaluate((element): [string, number] => {
       const digits = document.createRange();
       digits.selectNodeContents(element);
-      starts[element.textContent] = digits.getBoundingClientRect().left;
-      requestAnimationFrame(read);
-    };
-    read();
-    return starts;
-  });
-  await center(score);
-  await expect(score).toHaveText('4.8');
-  await twoFrames(page);
-  const places = await seen.jsonValue();
-  // It has counted: from 0.0, over numbers on the way, to the shop's score.
-  expect(Object.keys(places)).toEqual(
-    expect.arrayContaining(['0.0', expect.stringMatching(/^[1-3]\.\d$/), '4.8']),
+      return [element.textContent, digits.getBoundingClientRect().left];
+    });
+    places.set(shown, start);
+    await page.clock.runFor(COUNT_STEP_MS);
+    // React draws the new number, and the browser reports what moved.
+    await twoRealFrames(page);
+  }
+  // It has counted: from 0.0, over numbers that start with 1, 2 and 3, to the shop's score.
+  expect([...places.keys()]).toEqual(
+    expect.arrayContaining([
+      '0.0',
+      expect.stringMatching(/^1\.\d$/),
+      expect.stringMatching(/^2\.\d$/),
+      expect.stringMatching(/^3\.\d$/),
+      '4.8',
+    ]),
   );
-  const starts = Object.values(places);
+  const starts = [...places.values()];
   expect(Math.max(...starts) - Math.min(...starts)).toBeLessThan(0.5);
   expect(await layoutShift(page)).toBe(shiftBefore);
 });
