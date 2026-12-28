@@ -1,11 +1,17 @@
 import { OSM_TILE_ORIGIN } from './map';
 import { YOUTUBE_EMBED_ORIGIN } from '../lib/articles/youtube';
 
-/** Google's tag, analytics and Ads origins (GA4 and Google Ads: Content Security Policy guides). */
+/**
+ * Google's tag, analytics and Ads origins (GA4 and Google Ads: Content Security Policy guides).
+ * The remarketing tag loads as a script from googleads.g.doubleclick.net, which the guide does not
+ * list: blocked, gtag falls back to an image. Remarketing also calls Google's own domain of the
+ * visitor's country, and a policy must name each one: only Vietnam's is here, where the shop is.
+ */
 const GOOGLE_TAG_ORIGINS = {
   script: [
     'https://*.googletagmanager.com',
     'https://www.googleadservices.com',
+    'https://googleads.g.doubleclick.net',
     'https://www.google.com',
   ],
   img: [
@@ -14,6 +20,7 @@ const GOOGLE_TAG_ORIGINS = {
     'https://*.googletagmanager.com',
     'https://*.g.doubleclick.net',
     'https://*.google.com',
+    'https://www.google.com.vn',
     'https://www.googleadservices.com',
     'https://pagead2.googlesyndication.com',
   ],
@@ -23,6 +30,7 @@ const GOOGLE_TAG_ORIGINS = {
     'https://*.googletagmanager.com',
     'https://*.g.doubleclick.net',
     'https://*.google.com',
+    'https://www.google.com.vn',
     'https://www.googleadservices.com',
     'https://pagead2.googlesyndication.com',
     'https://ad.doubleclick.net',
