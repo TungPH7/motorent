@@ -59,6 +59,9 @@
 }
 
 .burst {
+  /* The top sparks of the gold burst reach out of its drawing; the layer clips them, not the svg,
+     whose edge would grow and shrink with the burst. */
+  overflow: visible;
   animation: burst var(--duration-decor-burst) ease-out infinite;
 }
 
@@ -138,7 +141,7 @@
   inset-block-start: calc(var(--decor-piece-y) * -1);
   inline-size: calc(var(--decor-piece-x) * 2);
   block-size: calc(var(--decor-piece-y) * 2);
-  margin-inline-start: calc(var(--decor-piece-x) * -1);
+  margin-left: calc(var(--decor-piece-x) * -1);
   border-radius: 50%;
   opacity: 0;
   animation: fall var(--duration-decor-fall) linear infinite;

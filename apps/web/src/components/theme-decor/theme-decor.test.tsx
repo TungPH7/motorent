@@ -1,7 +1,14 @@
 import { render } from '@testing-library/react';
 import { THEME_KEYS } from '@motorent/contracts/themes';
 import { readFileSync } from 'node:fs';
-import { FIREWORKS_VIEW_BOX, MAI_VIEW_BOX, MOON_VIEW_BOX } from '~/lib/theme-decor/shapes';
+import {
+  BURSTS,
+  FIREWORKS_VIEW_BOX,
+  LANTERN_HOOK,
+  MAI_VIEW_BOX,
+  MOON_VIEW_BOX,
+  originIn,
+} from '~/lib/theme-decor/shapes';
 import { describe, expect, it } from 'vitest';
 import { ThemeDecor } from './theme-decor';
 
@@ -68,6 +75,18 @@ describe('ThemeDecor', () => {
     expect(animated.filter((piece) => piece.parentElement?.closest('svg'))).toEqual([]);
   });
 
+  it('opens each burst from its centre and swings the lantern from its hook', () => {
+    const fireworks = render(<ThemeDecor theme="FIREWORKS" />).container;
+    const bursts = [...fireworks.querySelectorAll<SVGElement>('[class*="burst"]')];
+    expect(bursts.map((burst) => burst.style.transformOrigin)).toEqual(
+      BURSTS.map((burst) => originIn(FIREWORKS_VIEW_BOX, burst.centre)),
+    );
+    const moon = render(<ThemeDecor theme="MID_AUTUMN" />).container;
+    expect(moon.querySelector<SVGElement>('[class*="swing"]')?.style.transformOrigin).toBe(
+      originIn(MOON_VIEW_BOX, LANTERN_HOOK),
+    );
+  });
+
   it('keeps its pieces few, so little is animated', () => {
     for (const theme of THEME_KEYS) {
       const { container } = render(<ThemeDecor theme={theme} />);
@@ -127,6 +146,12 @@ describe('theme-decor.module.css', () => {
       const [width = 0, height = 0] = viewBox.split(' ').slice(2).map(Number);
       expect((Number(token?.[1]) * height) / width, name).toBeLessThanOrEqual(maxBlock);
     }
+  });
+
+  it('lays the svgs of one drawing over each other, without cutting a burst at its own edge', () => {
+    expect(css).toMatch(/\.stack\s*\{[^}]*display:\s*grid/);
+    expect(css).toMatch(/\.stack > svg\s*\{[^}]*grid-area:\s*1 \/ 1/);
+    expect(css).toMatch(/\.burst\s*\{[^}]*overflow:\s*visible/);
   });
 
   it('hides the falling pieces where container query units are missing', () => {
