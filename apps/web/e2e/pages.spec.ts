@@ -80,7 +80,8 @@ test("the home page's receipt lists the prices, its map the free delivery, and l
   await expect(receipt.filter({ hasText: lead.name })).toContainText('₫120,000 / day');
   // The scroll is the guest's first act: the tiles come once the map is near.
   const map = prices.getByRole('figure');
-  await map.scrollIntoViewIfNeeded();
+  // Not Playwright's own scrolling: in WebKit it does nothing inside a `content-visibility` frame.
+  await map.evaluate((figure) => figure.scrollIntoView({ block: 'center' }));
   // The nudge repeats: the map may not listen yet when the first one comes.
   await expect
     .poll(async () => {
