@@ -40,7 +40,7 @@ describe('PricesPage', () => {
   describe('delivery map', () => {
     const POINT = { lat: 16.0544, lng: 108.2022 };
 
-    it('draws the free delivery zone', () => {
+    it('shows the shop, with how far delivery is free', () => {
       renderWithIntl(
         <PricesPage
           site={siteFixture({
@@ -52,8 +52,7 @@ describe('PricesPage', () => {
         />,
       );
       const figure = screen.getByRole('figure');
-      expect(figure.querySelector('circle[data-role="range"]')).toBeInTheDocument();
-      expect(figure).toHaveTextContent(/2 km/);
+      expect(figure).toHaveTextContent(/free within 2 km/);
     });
 
     it('has no map without a map point', () => {

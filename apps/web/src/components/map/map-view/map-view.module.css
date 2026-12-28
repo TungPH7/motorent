@@ -1,4 +1,5 @@
-/* A map: a box that keeps the drawing's ratio, so tiles arriving never move the page. */
+/* A map: a box that keeps its ratio, so the map arriving never moves the page. The home page keeps
+   its own copy of these rules (price-receipt.module.css): see MapFigure. */
 .map {
   display: grid;
   gap: var(--space-8);
@@ -13,25 +14,12 @@
   background: var(--color-surface);
 }
 
-/* The tiles' canvas and, over it, the drawing of the pin and the circle. */
-.tiles,
-.overlay {
+.embed {
   position: absolute;
   inset: 0;
   inline-size: 100%;
   block-size: 100%;
-}
-
-.range {
-  fill: var(--color-map-range-fill);
-  stroke: var(--color-map-range);
-  stroke-width: var(--stroke-map);
-}
-
-.pin {
-  fill: var(--color-map-pin);
-  stroke: var(--color-on-brand);
-  stroke-width: var(--stroke-map);
+  border: 0;
 }
 
 .caption {
@@ -44,9 +32,4 @@
 
 .caption a {
   color: var(--color-accent);
-}
-
-.credit {
-  margin-inline-start: auto;
-  font-size: var(--text-xs);
 }

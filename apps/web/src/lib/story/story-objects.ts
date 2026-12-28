@@ -196,7 +196,7 @@ const OBJECTS: Record<StoryObjectId, StoryObject> = {
     viewBox: `0 0 190 ${BARCODE_BLOCK}`,
     shapes: `<path d="${BARCODE_BARS.map(([x, width]) => `M${x} 0h${width}v${BARCODE_BLOCK}h-${width}z`).join('')}" ${paint('receipt-ink')}/>`,
   },
-  // An arrow drawn by hand with the map's red marker, from the note up to the circle.
+  // An arrow drawn by hand with a red marker, from the note up to the map.
   'marker-arrow': {
     viewBox: '0 0 60 44',
     shapes: `<path d="M56 40C40 38 18 30 8 8M4 18L8 6L18 12" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" ${line('marker')}/>`,

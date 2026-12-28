@@ -12,7 +12,7 @@ declare global {
  * cleanly under the CSP its proxy sends.
  */
 export const test = base.extend<{ cspViolations: string[]; outside: OutsideTraffic }>({
-  /** Every page stays off the real OpenStreetMap and YouTube; `tileRequests` lists the tiles asked for. */
+  /** Every page stays off the real Google Maps and YouTube; `mapRequests` lists the maps asked for. */
   outside: [
     async ({ page }, use) => {
       await use(await blockOutsideTraffic(page));

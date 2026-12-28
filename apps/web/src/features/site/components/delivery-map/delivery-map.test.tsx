@@ -1,14 +1,20 @@
 import { screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
-import { renderWithIntl } from '~/testing/render';
+import { locales } from '~/config/i18n';
+import { MESSAGES, renderWithIntl } from '~/testing/render';
 import { DeliveryMap } from './delivery-map';
 
 describe('DeliveryMap', () => {
-  it('draws the free zone around the shop and says how far it reaches', () => {
-    const { container } = renderWithIntl(
-      <DeliveryMap point={{ lat: 16.0544, lng: 108.2022 }} freeDistanceMeters={2_000} freeKm={2} />,
+  it('shows the shop on a map and says how far delivery is free', () => {
+    renderWithIntl(<DeliveryMap point={{ lat: 16.0544, lng: 108.2022 }} freeKm={2} />);
+    expect(screen.getByRole('figure')).toHaveTextContent(
+      'Delivery is free within 2 km of the shop, measured by road.',
     );
-    expect(container.querySelector('circle[data-role="range"]')).toBeInTheDocument();
-    expect(screen.getByText(/The circle marks 2 km around the shop/)).toBeInTheDocument();
+  });
+
+  it('gives the distance in every language', () => {
+    for (const locale of locales) {
+      expect(MESSAGES[locale].prices.deliveryMap, locale).toContain('{freeKm, number}');
+    }
   });
 });

@@ -45,11 +45,7 @@ export function PricesPage({ site, models, locale }: PricesPageProps) {
                 : t('deliveryAlwaysFree')}
           </p>
           {site.mapPoint !== null && delivery.key === 'delivery' && (
-            <DeliveryMap
-              point={site.mapPoint}
-              freeDistanceMeters={site.delivery.freeDistanceMeters}
-              freeKm={delivery.freeKm}
-            />
+            <DeliveryMap point={site.mapPoint} freeKm={delivery.freeKm} />
           )}
         </section>
       )}

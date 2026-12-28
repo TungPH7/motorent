@@ -16,8 +16,7 @@ vi.mock('~/i18n/navigation', async () =>
 
 const SPRITE = '/story-objects.svg?v=0123abcd';
 const POINT = { lat: 16.0544, lng: 108.2022 };
-const CIRCLE =
-  'Delivery is free within 2 km by road; the red circle shows roughly how far that is.';
+const NOTE = 'Free delivery within 2 km by road';
 
 interface FrameProps {
   site: PublicSite;
@@ -133,20 +132,17 @@ describe('PriceReceipt', () => {
       expect(linesOf('Delivery within 2 km')).toEqual(['FREE']);
       expect(linesOf('Each km farther')).toEqual(['₫15,000']);
       // The map tells the same rule.
-      const range = screen.getByRole('figure').querySelector('circle[data-role="range"]');
-      expect(range).toBeInTheDocument();
-      expect(screen.getByRole('figure')).toHaveTextContent(/The circle marks 2 km around the shop/);
-      expect(screen.getByText(CIRCLE)).toBeInTheDocument();
-      expect(screen.getByText('Free within 2 km by road')).toBeInTheDocument();
+      expect(screen.getByRole('figure')).toHaveTextContent('Tiệm Thử');
+      expect(screen.getByText(NOTE)).toBeInTheDocument();
       expect(screen.getByText('Farther away: ₫15,000 for each extra km')).toBeInTheDocument();
     });
 
-    it('always free: one row, and no circle that would say otherwise', () => {
+    it('always free: one row, and no map that would say otherwise', () => {
       delivery(2_000, 0);
       expect(fees()).toEqual(['Delivery to your hotel']);
       expect(linesOf('Delivery to your hotel')).toEqual(['FREE']);
       expect(screen.queryByRole('figure')).not.toBeInTheDocument();
-      expect(screen.queryByText(CIRCLE)).not.toBeInTheDocument();
+      expect(screen.queryByText(NOTE)).not.toBeInTheDocument();
     });
 
     it('paid from the first km: one row with the price', () => {
@@ -154,7 +150,7 @@ describe('PriceReceipt', () => {
       expect(fees()).toEqual(['Delivery, per km']);
       expect(linesOf('Delivery, per km')).toEqual(['₫15,000']);
       expect(screen.queryByRole('figure')).not.toBeInTheDocument();
-      expect(screen.queryByText(CIRCLE)).not.toBeInTheDocument();
+      expect(screen.queryByText(NOTE)).not.toBeInTheDocument();
     });
 
     it('none while the rule is unknown', () => {
@@ -163,19 +159,16 @@ describe('PriceReceipt', () => {
     });
   });
 
-  it('says how far delivery is free by road, never that the whole circle is', () => {
-    // The circle is as the crow flies and the fee follows the road, so a hotel inside it may pay.
+  it('says beside the map how far delivery is free, in every language', () => {
     for (const locale of locales) {
-      const { leadCircle, note } = MESSAGES[locale].story.prices;
-      expect(leadCircle, locale).toContain('{freeKm, number}');
-      expect(note, locale).toContain('{freeKm, number}');
+      expect(MESSAGES[locale].story.prices.note, locale).toContain('{freeKm, number}');
     }
   });
 
-  it('no map and no red-circle sentence without a map point', () => {
-    const { container } = show({ site: siteFixture({ mapPoint: null }) });
+  it('no map and no note about it without a map point', () => {
+    show({ site: siteFixture({ mapPoint: null }) });
     expect(screen.queryByRole('figure')).not.toBeInTheDocument();
-    expect(container).not.toHaveTextContent(/circle/i);
+    expect(screen.queryByText(NOTE)).not.toBeInTheDocument();
     expect(screen.getByText('Same price for every rider, in Vietnamese dong.')).toBeInTheDocument();
     // The prices, the delivery and the link stay.
     expect(linesOf('Delivery within 2 km')).toEqual(['FREE']);
@@ -234,8 +227,6 @@ describe('the price receipt styles', () => {
   const scrolled = blocks(css, VIEW_GATE)
     .flatMap((gate) => blocks(gate, MOTION))
     .join('\n');
-  /** What moves on its own, once: the motion query outside the scroll-driven one. */
-  const timed = blocks(without(css, VIEW_GATE), MOTION).join('\n');
   const played = (rules: string) => {
     const name = /animation:\s*([\w-]+)/.exec(rules)?.[1] ?? '';
     return keyframes.find((block) => block.startsWith(`@keyframes ${name} `)) ?? '';
@@ -267,18 +258,7 @@ describe('the price receipt styles', () => {
         [...blockAt(block, 0).matchAll(/([\w-]+)\s*:[^;{}]*;/g)].map(([, name]) => name),
       ),
     );
-    expect([...moved].sort()).toEqual(['clip-path', 'opacity', 'stroke-dashoffset']);
-  });
-
-  it('the marker draws only once the tiles are ready', () => {
-    const ready = rulesOf(timed, ".paper:has([data-tiles='ready']) [data-role='range']");
-    expect(ready).toMatch(/animation:[^;]*var\(--story-duration-marker\)/);
-    expect(ready).toMatch(/stroke-dasharray:\s*1;/);
-    expect(played(ready)).toMatch(/from\s*\{\s*stroke-dashoffset:\s*1;/);
-    // Until then, and for a reader who asks for less motion, the circle is drawn in full.
-    const drawn = rulesOf(still, ".paper [data-role='range']");
-    expect(drawn).toMatch(/stroke:\s*var\(--story-color-marker\)/);
-    expect(css.match(/stroke-dasharray/g)).toHaveLength(1);
+    expect([...moved].sort()).toEqual(['clip-path', 'opacity']);
   });
 
   it('keeps its room before it renders, as a frame without ring text does', () => {

@@ -26,7 +26,7 @@
   },
   "map": {
     "open": "Ouvrir dans Google Maps",
-    "attribution": "© OpenStreetMap contributors"
+    "frame": "Carte"
   },
   "guides": {
     "title": "Guides de voyage",
@@ -206,7 +206,7 @@
     "deliveryPaid": "La livraison coûte {perKm} par km, arrondi au km le plus proche.",
     "lateHeading": "Retour en retard",
     "late": "Moins d’une heure de retard est gratuit. Ensuite, chaque heure commencée coûte le prix horaire de la moto, et un jour de retard ne coûte jamais plus d’une journée de votre formule.",
-    "deliveryMap": "Le cercle marque {freeKm, number} km autour de la boutique à vol d’oiseau. Les frais de livraison suivent la distance par la route."
+    "deliveryMap": "La livraison est gratuite jusqu’à {freeKm, number} km de la boutique, par la route."
   },
   "privacy": {
     "title": "Confidentialité",
@@ -283,7 +283,6 @@
     "prices": {
       "title": "Payez à la journée. On vous livre la moto.",
       "lead": "Le même prix pour tous, en dongs vietnamiens.",
-      "leadCircle": "La livraison est gratuite jusqu’à {freeKm, number} km par la route ; le cercle rouge montre à peu près cette distance.",
       "heading": "Da Nang · Tarifs",
       "perDay": "{price} / jour",
       "days": "{n, number} jours",
@@ -295,7 +294,7 @@
       "late": "Moins de {n, number} h de retard",
       "currency": "Prix en dongs vietnamiens",
       "thanks": "Cảm ơn · Merci",
-      "note": "Gratuite jusqu’à {freeKm, number} km par la route",
+      "note": "Livraison gratuite jusqu’à {freeKm, number} km par la route",
       "farther": "Plus loin : {perKm} par km supplémentaire"
     },
     "licence": {

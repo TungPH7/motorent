@@ -402,16 +402,13 @@
   --story-color-receipt-rule: rgba(107, 118, 128, 0.55);
   --story-color-receipt-shadow: rgba(20, 30, 40, 0.18);
   --story-color-map-paper: #f3eee2;
-  /* What the map's box shows until its tiles are in: the board's land. */
+  /* What the map's box shows until the map is in: the board's land. */
   --story-color-map-land: #eee8d8;
   --story-color-crease: rgba(60, 45, 20, 0.07);
   --story-color-crease-light: rgba(255, 255, 255, 0.55);
   --story-color-marker: #e11d2e;
   --story-color-accent-text: #d0142a;
 
-  /* The map at night, applied in dark mode only: its light tiles turned dark, as the night board
-     draws them, their hues kept (blue water, green parks). */
-  --story-filter-map: invert(1) hue-rotate(180deg) contrast(0.8) brightness(0.9);
   --story-filter-receipt: drop-shadow(0 1rem 1.375rem var(--story-color-receipt-shadow));
   /* The map's folds, twice down and once across: a dark line and a light one beside it. */
   --story-image-creases:
@@ -482,13 +479,10 @@
   --story-distance-receipt-line: 4rem;
   --story-shape-receipt-out: inset(-4rem -4rem 100% -4rem);
   --story-shape-receipt-printed: inset(-4rem);
-  /* The paper map and the red marker (its width in units of the 640-unit map). */
+  /* The paper map, and the arrow from its note. */
   --story-space-map-paper: 0.4375rem 0.4375rem 0.625rem;
   --story-angle-map: 1deg;
   --story-angle-map-wide: 1.2deg;
-  --story-size-marker: 4.25;
-  --story-opacity-marker: 0.92;
-  --story-duration-marker: 800ms;
   --story-size-marker-arrow: 2.75rem;
   --story-ratio-marker-arrow: 60 / 44;
   --story-space-map-note: 1.25rem;

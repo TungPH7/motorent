@@ -16,7 +16,7 @@ export const STORY_OBJECT_IDS = [
   'postage-stamp',
   'postmark',
   'arrow',
-  // Frame 6: the receipt's barcode, and the arrow drawn with the map's marker beside its note.
+  // Frame 6: the receipt's barcode, and the arrow drawn with a marker beside the map's note.
   'barcode',
   'marker-arrow',
   // Frame 7: the emblem on the two permits, the bike on the licence card, and the loop the marker

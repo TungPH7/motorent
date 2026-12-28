@@ -91,8 +91,9 @@ test('frame 5 shows the guides as postcards, and leads to a guide', async ({ pag
   await expect(page).toHaveURL(new RegExp(`/en/guides/${SEED_GUIDE.en.slug}$`));
 });
 
-test('frame 6 lists the prices on the receipt, the free delivery on the map, and leads to every price', async ({
+test('frame 6 lists the prices on the receipt, the shop on the map, and leads to every price', async ({
   page,
+  outside,
 }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   const prices = await openFrame(page, 'prices');
@@ -103,17 +104,18 @@ test('frame 6 lists the prices on the receipt, the free delivery on the map, and
   await expect(receipt.filter({ hasText: lead.name })).toContainText('₫120,000 / day');
   await expect(receipt.filter({ hasText: 'Delivery within 2 km' })).toContainText('FREE');
   await expect(receipt.filter({ hasText: 'Each km farther' })).toContainText('₫15,000');
-  // The scroll is the guest's first act: the tiles come once the map is near.
+  // The scroll is the guest's first act: the map loads once it is near.
   const map = prices.getByRole('figure');
   await center(map);
   // The nudge repeats: the map may not listen yet when the first one comes.
   await expect
     .poll(async () => {
       await page.mouse.wheel(0, 1);
-      return map.locator('canvas').getAttribute('data-tiles');
+      return outside.mapRequests.length;
     })
-    .toBe('ready');
-  await expect(map.locator('circle[data-role="range"]')).toBeAttached();
+    .toBeGreaterThan(0);
+  await expect(map.locator('iframe')).toBeVisible();
+  await expect(prices.getByText('Free delivery within 2 km by road')).toBeVisible();
   await prices.getByRole('link', { name: 'All prices and delivery' }).click();
   await expect(page).toHaveURL(/\/en\/prices$/);
 });
