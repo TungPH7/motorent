@@ -1,9 +1,14 @@
 import { screen, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { getGuideEntries } from '~/lib/api/articles-data';
+import { getGuideEntries, loadPage } from '~/lib/api/articles-data';
 import type * as ArticlesData from '~/lib/api/articles-data';
 import { STORY_OBJECTS_URL } from '~/lib/story/story-objects';
-import { articleEntryFixture, bikeModelFixture, siteFixture } from '~/testing/msw/public-api';
+import {
+  articleEntryFixture,
+  articleFixture,
+  bikeModelFixture,
+  siteFixture,
+} from '~/testing/msw/public-api';
 import { MESSAGES, renderWithIntl } from '~/testing/render';
 import { HomeStory } from './home-story';
 import type * as StoryView from './home-story-view';
@@ -13,10 +18,14 @@ vi.mock('./use-story-gate', () => ({ useStoryGate: vi.fn() }));
 vi.mock('~/i18n/navigation', async () =>
   (await import('~/testing/navigation-mock')).navigationMock('/'),
 );
-/** Frame 5's read of the guide list; the rest of the module (guideEntriesOf) as it is. */
+vi.mock('next-intl/server', async () =>
+  (await import('~/testing/intl-server-mock')).intlServerMock(),
+);
+/** Frame 5's read of the guide list, frame 9's of the FAQ; the rest of the module as it is. */
 vi.mock('~/lib/api/articles-data', async (importOriginal) => ({
   ...(await importOriginal<typeof ArticlesData>()),
   getGuideEntries: vi.fn(),
+  loadPage: vi.fn(),
 }));
 /** Makes the view fail, as a chunk that cannot load after a deploy. */
 const view = vi.hoisted(() => ({ fails: false }));
@@ -32,11 +41,30 @@ vi.mock('./home-story-view', async (importOriginal) => {
 
 const props = () => ({ site: siteFixture(), models: [bikeModelFixture()], locale: 'en' as const });
 const gateRef = vi.fn();
+/** The published FAQ, with one question. */
+const faqArticle = () =>
+  articleFixture({
+    kind: 'PAGE',
+    page: 'FAQ',
+    slug: '',
+    body: {
+      type: 'doc',
+      content: [
+        {
+          type: 'heading',
+          attrs: { level: 2 },
+          content: [{ type: 'text', text: 'Do you lend helmets?' }],
+        },
+        { type: 'paragraph', content: [{ type: 'text', text: 'Two with every bike.' }] },
+      ],
+    },
+  });
 
 beforeEach(() => {
   view.fails = false;
   vi.mocked(useStoryGate).mockReturnValue({ ref: gateRef, open: false });
   vi.mocked(getGuideEntries).mockResolvedValue([]);
+  vi.mocked(loadPage).mockResolvedValue(null);
 });
 
 describe('HomeStory', () => {
@@ -151,6 +179,34 @@ describe('HomeStory', () => {
     // Frames 4 to 7.
     expect(other.container.querySelectorAll('[data-story] > section')).toHaveLength(4);
     expect(other.container).not.toHaveTextContent(MESSAGES.en.story.rating.title);
+  });
+
+  it('frame 9 closes the story with the first questions of the FAQ, before the road', async () => {
+    vi.mocked(loadPage).mockResolvedValue(faqArticle());
+    vi.mocked(useStoryGate).mockReturnValue({ ref: gateRef, open: true });
+    const site = siteFixture({ googleRating: { stars: 4.8, reviewCount: 120 } });
+    const { container } = renderWithIntl(await HomeStory({ ...props(), site }));
+    expect(loadPage).toHaveBeenCalledWith('FAQ', 'en');
+    await waitFor(() => expect(container.querySelector('[data-story]')).toBeInTheDocument());
+    const faq = screen.getByRole('region', { name: MESSAGES.en.story.faq.title });
+    expect([...container.querySelectorAll('[data-story] > section')].at(-1)).toBe(faq);
+    expect(faq.previousElementSibling).toBe(
+      screen.getByRole('region', { name: MESSAGES.en.story.rating.title }),
+    );
+    expect(faq).toHaveTextContent('Do you lend helmets?');
+    expect(faq).toHaveTextContent('Two with every bike.');
+  });
+
+  it('renders without frame 9 when the FAQ read fails', async () => {
+    vi.mocked(loadPage).mockRejectedValue(new Error('Public articles unavailable'));
+    const warned = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+    vi.mocked(useStoryGate).mockReturnValue({ ref: gateRef, open: true });
+    const { container } = renderWithIntl(await HomeStory(props()));
+    expect(warned).toHaveBeenCalledWith('Home story: the FAQ could not be read');
+    await waitFor(() => expect(container.querySelector('[data-story]')).toBeInTheDocument());
+    // Frames 4, 6 and 7.
+    expect(container.querySelectorAll('[data-story] > section')).toHaveLength(3);
+    expect(container).not.toHaveTextContent(MESSAGES.en.story.faq.title);
   });
 
   it('a view that fails to load leaves the sentinel alone, not the error page', async () => {

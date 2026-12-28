@@ -1,5 +1,7 @@
 'use client';
 
+import { FaqTickets } from '../faq-tickets/faq-tickets';
+import type { FaqTicketsProps } from '../faq-tickets/use-faq-tickets';
 import { GuidePostcards } from '../guide-postcards/guide-postcards';
 import type { GuidePostcardsProps } from '../guide-postcards/use-guide-postcards-view';
 import { LicenceDesk } from '../licence-desk/licence-desk';
@@ -27,6 +29,8 @@ export interface HomeStoryViewProps {
   licence: LicenceDeskProps;
   /** Frame 8, the Google rating on the shop's door; null while the shop has none. */
   rating: ShopDoorRatingProps | null;
+  /** Frame 9, the first questions of the FAQ; null without one in the language. */
+  faq: FaqTicketsProps | null;
 }
 
 /**
@@ -43,6 +47,7 @@ export function HomeStoryView({
   prices,
   licence,
   rating,
+  faq,
 }: HomeStoryViewProps) {
   return (
     <div className={`${tokens.tokens} ${styles.story}`} data-story="">
@@ -51,6 +56,7 @@ export function HomeStoryView({
       {prices && <PriceReceipt {...prices} spriteUrl={spriteUrl} />}
       <LicenceDesk {...licence} spriteUrl={spriteUrl} />
       {rating && <ShopDoorRating {...rating} spriteUrl={spriteUrl} />}
+      {faq && <FaqTickets {...faq} spriteUrl={spriteUrl} />}
       <ScrollRoad spriteUrl={spriteUrl} />
     </div>
   );

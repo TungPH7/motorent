@@ -1,9 +1,10 @@
 import type { PublicArticleEntry } from '@motorent/contracts/public-articles';
 import type { ReactElement } from 'react';
 import { getGuideEntries } from '~/lib/api/articles-data';
+import { homeFaqItems } from '~/lib/articles/home-faq';
 import { HomeStoryFrames, type HomeStoryFramesProps } from './home-story-frames';
 
-export type HomeStoryProps = Omit<HomeStoryFramesProps, 'guides'>;
+export type HomeStoryProps = Omit<HomeStoryFramesProps, 'guides' | 'faq'>;
 
 const GUIDES_UNREADABLE = 'Home story: the guide list could not be read';
 
@@ -28,6 +29,6 @@ async function readGuides(): Promise<readonly PublicArticleEntry[]> {
  * payload, and the story mounts there once the reader nears it (home-story-loader).
  */
 export async function HomeStory({ site, models, locale }: HomeStoryProps): Promise<ReactElement> {
-  const guides = await readGuides();
-  return <HomeStoryFrames site={site} models={models} guides={guides} locale={locale} />;
+  const [guides, faq] = await Promise.all([readGuides(), homeFaqItems(locale)]);
+  return <HomeStoryFrames site={site} models={models} guides={guides} faq={faq} locale={locale} />;
 }

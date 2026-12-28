@@ -904,6 +904,73 @@
   );
   --story-text-entrance-wide: calc(10 * var(--story-size-rating-unit));
   --story-size-door-block-wide: 64.4em;
+
+  /* Frame 9, the first questions as ticket stubs (board StoryC, its frame 9 and phone board). */
+  --story-color-ticket: #fff4e2;
+  --story-color-ticket-ink: #10293a;
+  --story-color-ticket-muted: #3d5262;
+  --story-color-ticket-shadow: rgba(20, 30, 40, 0.12);
+  --story-color-perf: rgba(16, 41, 58, 0.25);
+
+  --story-filter-ticket: drop-shadow(0 0.5rem 1rem var(--story-color-ticket-shadow));
+
+  /* The words on a phone, and the frame's gaps. */
+  --story-space-faq: 2.75rem 0.75rem 2.5rem;
+  --story-space-faq-title: 0.5rem;
+  --story-space-faq-tickets: 2rem;
+  --story-space-tickets: 1rem;
+  --story-space-faq-all: 1.25rem;
+  --story-size-faq-all: 2.75rem;
+  --story-text-faq-all: 0.9375rem;
+  /* Room the frame keeps before it renders (content-visibility): the phone's and the wide one. */
+  --story-size-faq-placeholder: 48.5rem;
+  --story-size-faq-placeholder-wide: 45.25rem;
+
+  /* A ticket: sizes in em of its question (16 px on a phone, the board's 19 px wide). A half round
+     notch in the middle of each end, cut out by a mask in two halves. */
+  --story-text-ticket: 1rem;
+  --story-leading-ticket: 1.25;
+  --story-text-ticket-answer: max(0.842em, 0.875rem);
+  --story-leading-ticket-answer: 1.6;
+  --story-size-ticket: 4.42em;
+  --story-size-ticket-stub: 4.1em;
+  --story-size-ticket-notch: 0.58em;
+  --story-size-ticket-notch-edge: 0.605em;
+  --story-image-ticket:
+    radial-gradient(
+        circle at 0 50%,
+        transparent var(--story-size-ticket-notch),
+        #000000 var(--story-size-ticket-notch-edge)
+      )
+      left / 51% 100% no-repeat,
+    radial-gradient(
+        circle at 100% 50%,
+        transparent var(--story-size-ticket-notch),
+        #000000 var(--story-size-ticket-notch-edge)
+      )
+      right / 51% 100% no-repeat;
+  --story-space-ticket-start: 1.58em;
+  --story-space-ticket-gap: 0.95em;
+  --story-space-ticket-answer: 0 5.05em 1.37em 1.58em;
+  --story-space-ticket-paragraph: 0.5em;
+  --story-space-ticket-tear: 0.53em;
+  --story-size-ticket-line: 0.11em;
+  --story-space-ticket-focus: -0.72em;
+  /* The stub's button, 30 px on the wide board, and the bars of its plus. */
+  --story-size-ticket-button: 1.58em;
+  --story-place-ticket-bar: calc(50% - 0.066em) 25%;
+
+  /* The wide board: StoryC's, as frame 4's (its pixels times one unit, at most a pixel). */
+  --story-size-faq-unit: var(--story-size-steps-unit);
+  --story-size-faq-board-wide: calc(1440 * var(--story-size-faq-unit));
+  --story-space-faq-wide: calc(78 * var(--story-size-faq-unit))
+    calc(72 * var(--story-size-faq-unit)) calc(74 * var(--story-size-faq-unit));
+  --story-size-tickets-wide: calc(808 * var(--story-size-faq-unit));
+  --story-space-faq-column-wide: calc(40 * var(--story-size-faq-unit));
+  --story-text-faq-title-wide: min(var(--text-island-title), calc(58 * var(--story-size-faq-unit)));
+  --story-space-faq-all-wide: calc(27 * var(--story-size-faq-unit));
+  --story-text-faq-all-wide: max(var(--story-text-faq-all), calc(16 * var(--story-size-faq-unit)));
+  --story-text-ticket-wide: max(var(--story-text-ticket), calc(19 * var(--story-size-faq-unit)));
 }
 
 :global(:root[data-mode='dark']) .tokens {
@@ -1038,4 +1105,11 @@
   --story-color-handle: #8d949e;
   --story-color-handle-shine: #ffffff;
   --story-color-fitting-shadow: rgba(0, 0, 0, 0.25);
+
+  /* Frame 9 at night (board StoryCNight): the tickets turn dark, the open one's button stays red. */
+  --story-color-ticket: #1b1e25;
+  --story-color-ticket-ink: #f4f4f5;
+  --story-color-ticket-muted: #b3bdcc;
+  --story-color-ticket-shadow: rgba(20, 30, 40, 0.12);
+  --story-color-perf: rgba(255, 255, 255, 0.22);
 }

@@ -349,6 +349,10 @@
         "open": "Open",
         "openVi": "Mở cửa"
       }
+    },
+    "faq": {
+      "title": "Good to know before you ride.",
+      "allQuestions": "All questions"
     }
   }
 }

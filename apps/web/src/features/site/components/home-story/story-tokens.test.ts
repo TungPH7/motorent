@@ -20,6 +20,7 @@ const STORY_FOLDERS = [
   'features/site/components/price-receipt',
   'features/site/components/licence-desk',
   'features/site/components/shop-door-rating',
+  'features/site/components/faq-tickets',
   'lib/story',
 ];
 
@@ -92,6 +93,9 @@ const PAIRS: readonly Pair[] = [
   // The neon name and trade at the top of the glass, which the reflection sweeps on hover.
   { text: 'neon', background: ['door-frame', 'glass-a', 'glass-top'], minimum: 4.5 },
   { text: 'neon', background: ['door-frame', 'glass-a', 'glass-top', 'reflect'], minimum: 4.5 },
+  // Frame 9: a ticket's question and its answer (the title and the link: 'ink' on 'page', above).
+  { text: 'ticket-ink', background: 'ticket', minimum: 4.5 },
+  { text: 'ticket-muted', background: 'ticket', minimum: 4.5 },
 ];
 
 /** The custom properties a block sets, by name (without the leading dashes). */

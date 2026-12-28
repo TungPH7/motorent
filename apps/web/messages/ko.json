@@ -349,6 +349,10 @@
         "open": "영업 중",
         "openVi": "Mở cửa"
       }
+    },
+    "faq": {
+      "title": "타기 전에 알아 두세요.",
+      "allQuestions": "질문 전체 보기"
     }
   }
 }
