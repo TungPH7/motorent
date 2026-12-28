@@ -65,12 +65,9 @@
   content: '';
 }
 
-:global(:root[data-mode='dark']) .frame[data-mask='ready']:not([data-cutout])::before {
+:global(:root[data-mode='dark'])
+  .frame[data-mask='ready']:not([data-cutout]):not([data-living])::before {
   opacity: 1;
-}
-
-:global(:root[data-mode='dark']) .frame[data-living='on']::before {
-  opacity: 0;
 }
 
 /* A cut-out bike has lost the photo's own shadow with its background: it gets the soft shadow in
