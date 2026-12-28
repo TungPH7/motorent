@@ -795,6 +795,9 @@
   /* The door: sizes in em of the entrance, one em ten pixels of the wide board. On a phone the
      awning is as wide as the wall's content, and the door taller for its width. */
   --story-text-entrance: calc(5.8 * var(--story-size-desk-unit));
+  /* One em of the entrance on the 390 px board (5.8 px): on a narrower phone the door shrinks, its
+     small texts, and the sign round its own, keep the size they have there. */
+  --story-text-entrance-least: 0.3625rem;
   --story-size-door: 39.655em;
   --story-size-door-wide: 45em;
   --story-size-awning-wide: 57.7em;
@@ -869,7 +872,7 @@
   --story-size-neon: 7.6em;
   --story-space-neon: 0.4em;
   --story-text-neon: 2.2em;
-  --story-text-neon-trade: 1.1em;
+  --story-text-neon-trade: max(1.1em, calc(1.1 * var(--story-text-entrance-least)));
   --story-lines-neon: 2;
   --story-tracking-neon: 0.3em;
   --story-tracking-neon-trade: 0.32em;
@@ -886,7 +889,7 @@
     0 0.2em 1em var(--story-color-decal-shadow), inset 0 0 0 0.6em var(--story-color-red),
     inset 0 0 0 0.9em var(--story-color-decal), inset 0 0 0 1.05em var(--story-color-decal-line);
   --story-space-decal: 0.4em;
-  --story-text-rated-on: 1.2em;
+  --story-text-rated-on: max(1.2em, calc(1.2 * var(--story-text-entrance-least)));
   --story-tracking-rated-on: 0.22em;
   --story-text-rating-brand: 2.2em;
   --story-text-score: 7.6em;
@@ -894,14 +897,14 @@
   --story-leading-score: 0.95;
   --story-tracking-score: -0.04em;
   --story-size-stars: 11.8em;
-  --story-text-rating-count: 1.25em;
+  --story-text-rating-count: max(1.25em, calc(1.25 * var(--story-text-entrance-least)));
   --story-shape-stars-empty: inset(0 100% 0 0);
   /* As long as the score counts (use-rating-count.ts, RATING_COUNT_MS). */
   --story-duration-count: 900ms;
 
   /* The sign, which swings out and back about its hook, a little less each time; the handle. */
   --story-place-sign: 66% 6em auto auto;
-  --story-size-sign: 9.2em;
+  --story-size-sign: max(9.2em, calc(9.2 * var(--story-text-entrance-least)));
   --story-ratio-cord: 92 / 26;
   --story-angle-sign: -4deg;
   --story-angle-sign-swing-1: 7deg;
@@ -912,8 +915,8 @@
   --story-space-plate: 0.7em 0 0.6em;
   --story-size-plate-radius: 0.4em;
   --story-shadow-plate: 0 0.3em 0.6em var(--story-color-fitting-shadow);
-  --story-text-sign: 1.5em;
-  --story-text-sign-vi: 1em;
+  --story-text-sign: max(1.5em, calc(1.5 * var(--story-text-entrance-least)));
+  --story-text-sign-vi: max(1em, var(--story-text-entrance-least));
   --story-tracking-sign: 0.14em;
   --story-tracking-sign-vi: 0.18em;
   --story-place-handle: 46% 3em auto auto;

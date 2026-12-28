@@ -268,13 +268,35 @@
   letter-spacing: var(--story-tracking-rating-brand);
 }
 
-/* The score counts up in the middle of a box of its own: nothing round it moves. */
+/* The score counts up in a box of its own, from the place where its final digits start (they hold
+   it, unseen), in figures of one width: neither a digit nor anything round it moves. At rest it has
+   the board's own figures. */
 .score {
+  display: grid;
+  justify-content: center;
   inline-size: var(--story-size-score);
   font-size: var(--story-text-score);
   font-weight: var(--weight-wordmark);
   line-height: var(--story-leading-score);
   letter-spacing: var(--story-tracking-score);
+}
+
+.score::before {
+  content: attr(data-final);
+  grid-area: 1 / 1;
+  visibility: hidden;
+}
+
+/* As wide as the final digits, whatever it shows: a wider count hangs over at the end. */
+.digits {
+  grid-area: 1 / 1;
+  inline-size: 0;
+  min-inline-size: 100%;
+  text-align: start;
+}
+
+.digits[data-counting] {
+  font-variant-numeric: tabular-nums;
 }
 
 /* Two rows of stars on top of each other: the empty ones, and the full ones cut at the score. */

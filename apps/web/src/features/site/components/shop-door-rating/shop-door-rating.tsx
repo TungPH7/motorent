@@ -18,9 +18,12 @@ const STAR_SLOTS = Array.from({ length: GOOGLE_RATING_MAX_STARS }, (_, index) =>
 
 /** The score, counting up: a component of its own, so only it renders while it counts. */
 function Score(props: RatingCount) {
+  const { shown, final, counting } = useRatingCount(props);
   return (
-    <span className={styles.score} data-score="">
-      {useRatingCount(props)}
+    <span className={styles.score} data-final={final}>
+      <span className={styles.digits} data-score="" data-counting={counting || undefined}>
+        {shown}
+      </span>
     </span>
   );
 }

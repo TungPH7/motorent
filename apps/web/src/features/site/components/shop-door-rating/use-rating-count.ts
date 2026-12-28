@@ -22,8 +22,13 @@ export interface RatingCount {
 /**
  * The score as it shows, always with one decimal in the language's digits: the final one while
  * `still`, 0 while `armed`, and once `seen` counted up from 0 over RATING_COUNT_MS, one time.
+ * `final` is where the count ends, whose room it keeps from the start; `counting` until then.
  */
-export function useRatingCount({ stars, languageTag, reveal }: RatingCount): string {
+export function useRatingCount({ stars, languageTag, reveal }: RatingCount): {
+  shown: string;
+  final: string;
+  counting: boolean;
+} {
   const [counted, setCounted] = useState(0);
 
   useEffect(() => {
@@ -38,6 +43,7 @@ export function useRatingCount({ stars, languageTag, reveal }: RatingCount): str
     return () => cancelAnimationFrame(frame);
   }, [reveal, stars]);
 
-  const shown = { still: stars, armed: 0, seen: counted }[reveal];
-  return formatScore(shown, languageTag);
+  const shown = formatScore({ still: stars, armed: 0, seen: counted }[reveal], languageTag);
+  const final = formatScore(stars, languageTag);
+  return { shown, final, counting: shown !== final };
 }

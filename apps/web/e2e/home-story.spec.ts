@@ -175,6 +175,38 @@ test('frame 8 shows the Google rating, and leads to the reviews', async ({ page 
   );
 });
 
+test('the score of frame 8 counts up in its place: no digit moves', async ({ page }) => {
+  await watchLayoutShift(page);
+  const rating = await openFrame(page, 'rating');
+  await page.evaluate(() => document.fonts.ready);
+  await twoFrames(page);
+  const shiftBefore = await layoutShift(page);
+  const score = rating.locator('[data-score]');
+  /** Each number the score shows, with the place where its first digit starts. */
+  const seen = await score.evaluateHandle((element) => {
+    const starts: Record<string, number> = {};
+    const read = () => {
+      const digits = document.createRange();
+      digits.selectNodeContents(element);
+      starts[element.textContent] = digits.getBoundingClientRect().left;
+      requestAnimationFrame(read);
+    };
+    read();
+    return starts;
+  });
+  await center(score);
+  await expect(score).toHaveText('4.8');
+  await twoFrames(page);
+  const places = await seen.jsonValue();
+  // It has counted: from 0.0, over numbers on the way, to the shop's score.
+  expect(Object.keys(places)).toEqual(
+    expect.arrayContaining(['0.0', expect.stringMatching(/^[1-3]\.\d$/), '4.8']),
+  );
+  const starts = Object.values(places);
+  expect(Math.max(...starts) - Math.min(...starts)).toBeLessThan(0.5);
+  expect(await layoutShift(page)).toBe(shiftBefore);
+});
+
 test('frame 9 answers the first questions on their tickets, and leads to every question', async ({
   page,
 }) => {
