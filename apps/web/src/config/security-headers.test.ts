@@ -31,6 +31,7 @@ describe('securityHeaders', () => {
     expect(sources('script-src')).toEqual([
       'https://*.googletagmanager.com',
       'https://www.googleadservices.com',
+      'https://googleads.g.doubleclick.net',
       'https://www.google.com',
     ]);
     expect(sources('img-src')).toEqual([
@@ -40,6 +41,7 @@ describe('securityHeaders', () => {
       'https://*.googletagmanager.com',
       'https://*.g.doubleclick.net',
       'https://*.google.com',
+      'https://www.google.com.vn',
       'https://www.googleadservices.com',
       'https://pagead2.googlesyndication.com',
     ]);
@@ -49,6 +51,7 @@ describe('securityHeaders', () => {
       'https://*.googletagmanager.com',
       'https://*.g.doubleclick.net',
       'https://*.google.com',
+      'https://www.google.com.vn',
       'https://www.googleadservices.com',
       'https://pagead2.googlesyndication.com',
       'https://ad.doubleclick.net',
