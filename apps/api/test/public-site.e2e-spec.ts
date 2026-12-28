@@ -243,30 +243,41 @@ describe('Public site (e2e)', () => {
     }
   });
 
-  it('lists the electric ones first, then by day price, then by name', async () => {
-    const { data } = (await site().get('/api/v1/public/bike-models').expect(200))
-      .body as PublicBikeModelList;
-    const evo = await prisma.bikeModel.findUniqueOrThrow({ where: { slug: 'public-evo' } });
-    // The dearest model, but electric: the type counts before the price.
-    await prisma.bikeModel.update({
-      where: { id: evo.id },
-      data: { type: 'ELECTRIC', dayVnd: 900_000 },
-    });
+  it('lists the electric ones first, then the scooters, then the manual ones; each by day price, then by name', async () => {
+    // Each type is dearer than the one after it, so the type has to count before the price; the two
+    // scooters of one price are made in the wrong order, so their names have to decide.
+    const order = [
+      { slug: 'order-electric', name: 'Order A', type: 'ELECTRIC', dayVnd: 900_000 },
+      { slug: 'order-scooter-cheap', name: 'Order Z', type: 'SCOOTER', dayVnd: 700_000 },
+      { slug: 'order-scooter-b', name: 'Order B', type: 'SCOOTER', dayVnd: 800_000 },
+      { slug: 'order-scooter-c', name: 'Order C', type: 'SCOOTER', dayVnd: 800_000 },
+      { slug: 'order-manual', name: 'Order D', type: 'MANUAL', dayVnd: 100_000 },
+    ] as const;
     try {
-      const listed = (
-        (await site().get('/api/v1/public/bike-models').expect(200)).body as PublicBikeModelList
-      ).data;
-      expect(listed[0]?.slug).toBe('public-evo');
-      const rest = listed.slice(1);
-      expect(rest).toEqual(
-        [...rest].sort((a, b) => a.dayVnd - b.dayVnd || a.name.localeCompare(b.name)),
+      for (const model of [...order].reverse()) {
+        const { model: made } = await modelWithVehicle(model.slug);
+        await prisma.bikeModel.update({ where: { id: made.id }, data: model });
+      }
+      const { data } = (await site().get('/api/v1/public/bike-models').expect(200))
+        .body as PublicBikeModelList;
+      const slugs: readonly string[] = order.map(({ slug }) => slug);
+      expect(data.map(({ slug }) => slug).filter((slug) => slugs.includes(slug))).toEqual(slugs);
+      // The whole list keeps the order, the models of the other tests included.
+      const TYPES = ['ELECTRIC', 'SCOOTER', 'MANUAL'];
+      expect(data.map(({ slug }) => slug)).toEqual(
+        [...data]
+          .sort(
+            (a, b) =>
+              TYPES.indexOf(a.type) - TYPES.indexOf(b.type) ||
+              a.dayVnd - b.dayVnd ||
+              a.name.localeCompare(b.name),
+          )
+          .map(({ slug }) => slug),
       );
-      expect(listed).toHaveLength(data.length);
     } finally {
-      await prisma.bikeModel.update({
-        where: { id: evo.id },
-        data: { type: evo.type, dayVnd: evo.dayVnd },
-      });
+      const made = { slug: { in: order.map(({ slug }) => slug) } };
+      await prisma.vehicle.deleteMany({ where: { bikeModel: made } });
+      await prisma.bikeModel.deleteMany({ where: made });
     }
   });
 
