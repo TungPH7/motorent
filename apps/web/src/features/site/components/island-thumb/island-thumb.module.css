@@ -67,6 +67,30 @@
   opacity: 1;
 }
 
+/* Without script no mask ever comes: the plain cover photo, as above, instead of an empty island. */
+@media (scripting: none) {
+  .thumb {
+    overflow: hidden;
+    border-radius: var(--radius-sm);
+    background: var(--color-island-thumb);
+  }
+
+  .scene,
+  .bike {
+    position: static;
+  }
+
+  .island {
+    display: none;
+  }
+
+  .cutout {
+    object-fit: contain;
+    mix-blend-mode: var(--island-thumb-blend);
+    opacity: 1;
+  }
+}
+
 @media (min-width: 48rem) {
   .thumb {
     inline-size: var(--size-island-thumb-inline);

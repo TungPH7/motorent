@@ -143,3 +143,22 @@ test.describe('on a device set to dark', () => {
     expect(mask).toContain('.png');
   });
 });
+
+test.describe('without script', () => {
+  test.use({ javaScriptEnabled: false });
+
+  test('every bike of the list shows, as its plain photo', async ({ page }) => {
+    await page.goto('/en');
+    const thumbs = islands(page).locator('[data-thumb="island"]');
+    // The Evo has an island picture and a depth map: with script it would stand on its island.
+    await expect(thumbs).not.toHaveCount(0);
+    for (const thumb of await thumbs.all()) {
+      const [picture, photo] = [thumb.locator('img').first(), thumb.locator('img').last()];
+      await expect(picture).toBeHidden();
+      await expect(photo).toBeVisible();
+      await expect(photo).toHaveCSS('opacity', '1');
+      // The whole box is its frame, not the small place a bike has on an island.
+      expect(await photo.boundingBox()).toEqual(await thumb.boundingBox());
+    }
+  });
+});

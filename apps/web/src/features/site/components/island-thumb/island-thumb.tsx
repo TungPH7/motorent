@@ -17,8 +17,8 @@ export interface IslandThumbProps {
 /**
  * A bike's little picture in the list: the bike standing on its island, put together here from the
  * island image and the cut-out photo exactly as the stage does it, with no canvas. The bike fades
- * in once the small copy of its depth map is in. Without an island image or a depth map, or when
- * the map cannot load, it is the plain cover photo.
+ * in once the small copy of its depth map is in. Without an island image or a depth map, when the
+ * map cannot load, on a data-saving connection or without script, it is the plain cover photo.
  */
 export function IslandThumb({ photo, island }: IslandThumbProps) {
   const { photoRef, onIsland, maskReady, maskStyle } = useIslandThumb(photo, island);

@@ -7,6 +7,7 @@ import { useEffect, useRef, useState, useSyncExternalStore, type CSSProperties }
 import { THEME_ATTRIBUTE } from '~/config/theme';
 import { preloadImage } from '~/lib/browser/preload-image';
 import { runWhenIdle } from '~/lib/browser/run-when-idle';
+import { isSavingData, useSavingData } from '~/lib/browser/use-saving-data';
 import { readMode } from '~/lib/theme/theme-store';
 
 /** How long after the page loaded the living photo waits before loading at an idle moment. */
@@ -33,10 +34,6 @@ const subscribeToNothing = (): (() => void) => () => undefined;
 const isDarkPage = (): boolean => readMode() === 'dark';
 /** The server does not know the mode: light, so its HTML and the first render agree. */
 const isDarkOnServer = (): boolean => false;
-
-const isSavingData = (): boolean => readEnvironment(window).saveData;
-/** The server, and a photo that is not cut out, do not ask about the connection. */
-const isNotSavingData = (): boolean => false;
 
 /**
  * A model photo that may come alive. With a depth map:
@@ -78,11 +75,7 @@ export function useLivingPhoto(
   const [drawn, setDrawn] = useState<string | null>(null);
   /** The pair whose depth map could not be loaded. */
   const [mapFailed, setMapFailed] = useState<string | null>(null);
-  const savingData = useSyncExternalStore(
-    subscribeToNothing,
-    cutout && depthSrc !== null ? isSavingData : isNotSavingData,
-    isNotSavingData,
-  );
+  const savingData = useSavingData(cutout && depthSrc !== null);
   const darkPage = useSyncExternalStore(
     depthSrc === null ? subscribeToNothing : subscribeToMode,
     isDarkPage,
@@ -99,7 +92,7 @@ export function useLivingPhoto(
     const image = imageRef.current;
     if (!loadMap || photoKey === null || depthSrc === null || image === null) return;
     // A data-saving connection never uses it: no mask, and canAnimate keeps the still image.
-    if (readEnvironment(window).saveData) return;
+    if (isSavingData()) return;
     const controller = new AbortController();
     const preload = () => {
       preloadImage(window, depthSrc, controller.signal).then(

@@ -1,11 +1,14 @@
+import { readEnvironment } from '@motorent/living-photo/capability';
 import { act, fireEvent, render, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { preloadImage } from '~/lib/browser/preload-image';
 import { IslandThumb, type IslandThumbProps } from './island-thumb';
 
+vi.mock('@motorent/living-photo/capability', () => ({ readEnvironment: vi.fn() }));
 vi.mock('~/lib/browser/preload-image', () => ({ preloadImage: vi.fn() }));
 
 const PHOTO = { src: '/photos/evo/p1.jpg', depthSrc: '/photos/evo/depth.png', ratio: '984 / 900' };
+const ENVIRONMENT = { reducedMotion: false, saveData: false, webgl: true, deviceMemoryGb: 8 };
 const ISLAND = { src: '/photos/evo/island.webp' };
 
 function renderThumb(props: Partial<IslandThumbProps> = {}) {
@@ -16,6 +19,7 @@ function renderThumb(props: Partial<IslandThumbProps> = {}) {
 }
 
 beforeEach(() => {
+  vi.mocked(readEnvironment).mockReturnValue(ENVIRONMENT);
   vi.mocked(preloadImage).mockResolvedValue(undefined);
   vi.spyOn(HTMLImageElement.prototype, 'complete', 'get').mockReturnValue(true);
 });
@@ -53,6 +57,15 @@ describe('IslandThumb', () => {
     ['a depth map', { photo: { ...PHOTO, depthSrc: null } }],
   ])('keeps the plain photo without %s', async (_, props) => {
     const { container, thumb } = renderThumb(props);
+    await act(() => Promise.resolve());
+    expect(thumb).toHaveAttribute('data-thumb', 'photo');
+    expect(container.querySelectorAll('img')).toHaveLength(1);
+    expect(preloadImage).not.toHaveBeenCalled();
+  });
+
+  it('keeps the plain photo, and loads no map, on a connection that saves data', async () => {
+    vi.mocked(readEnvironment).mockReturnValue({ ...ENVIRONMENT, saveData: true });
+    const { container, thumb } = renderThumb();
     await act(() => Promise.resolve());
     expect(thumb).toHaveAttribute('data-thumb', 'photo');
     expect(container.querySelectorAll('img')).toHaveLength(1);
