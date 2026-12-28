@@ -26,7 +26,7 @@
   },
   "map": {
     "open": "在 Google 地图中打开",
-    "attribution": "© OpenStreetMap contributors"
+    "frame": "地图"
   },
   "guides": {
     "title": "旅行指南",
@@ -206,7 +206,7 @@
     "deliveryPaid": "送车费每公里 {perKm}，按四舍五入计到整公里。",
     "lateHeading": "逾期还车",
     "late": "逾期不到一小时免费。之后每开始一小时按该车的小时价收费，每逾期一天最多收取您所选套餐一天的费用。",
-    "deliveryMap": "圆圈表示以店铺为中心、直线距离 {freeKm, number} 公里的范围。送车费按实际道路距离计算。"
+    "deliveryMap": "从店铺起，道路距离 {freeKm, number} 公里以内免费送车。"
   },
   "privacy": {
     "title": "隐私政策",
@@ -283,7 +283,6 @@
     "prices": {
       "title": "按天付费，送车上门。",
       "lead": "每位骑手同一价格，以越南盾计价。",
-      "leadCircle": "道路距离 {freeKm, number} 公里以内免费送车；红圈大致表示这段距离有多远。",
       "heading": "岘港 · 价目表",
       "perDay": "{price} / 天",
       "days": "{n, number} 天",
@@ -295,7 +294,7 @@
       "late": "逾期不到 {n, number} 小时",
       "currency": "价格以越南盾计",
       "thanks": "Cảm ơn · 谢谢",
-      "note": "道路距离 {freeKm, number} 公里内免费",
+      "note": "道路距离 {freeKm, number} 公里内免费送车",
       "farther": "更远：超出部分每公里 {perKm}"
     },
     "licence": {

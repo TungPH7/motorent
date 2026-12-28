@@ -26,7 +26,7 @@
   },
   "map": {
     "open": "Googleマップで開く",
-    "attribution": "© OpenStreetMap contributors"
+    "frame": "地図"
   },
   "guides": {
     "title": "旅行ガイド",
@@ -206,7 +206,7 @@
     "deliveryPaid": "配達料は1kmごとに{perKm}で、km単位で四捨五入します。",
     "lateHeading": "返却の遅れ",
     "late": "1時間未満の遅れは無料です。それ以降は、始まった1時間ごとにバイクの時間料金がかかり、1日の遅れはご利用プランの1日分を超えません。",
-    "deliveryMap": "円は店舗から直線距離で{freeKm, number}kmの範囲です。配達料は実際の道のりに応じて決まります。"
+    "deliveryMap": "店舗から道のりで{freeKm, number}km以内なら配達は無料です。"
   },
   "privacy": {
     "title": "プライバシー",
@@ -283,7 +283,6 @@
     "prices": {
       "title": "1日単位で借りて、バイクはお届け。",
       "lead": "料金はどなたも同じ、ベトナムドン建てです。",
-      "leadCircle": "道のりで{freeKm, number}km以内なら配達は無料です。赤い円は、その距離のおおよその目安です。",
       "heading": "ダナン · 料金表",
       "perDay": "{price} / 日",
       "days": "{n, number}日間",
@@ -295,7 +294,7 @@
       "late": "{n, number}時間未満の返却遅れ",
       "currency": "料金はベトナムドン",
       "thanks": "Cảm ơn · ありがとう",
-      "note": "道のり{freeKm, number}km以内は無料",
+      "note": "道のり{freeKm, number}km以内は配達無料",
       "farther": "それより遠くは、超えた1kmごとに{perKm}"
     },
     "licence": {

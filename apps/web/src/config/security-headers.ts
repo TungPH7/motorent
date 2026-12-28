@@ -1,4 +1,4 @@
-import { OSM_TILE_ORIGIN } from './map';
+import { GOOGLE_MAPS_ORIGIN } from './map';
 import { YOUTUBE_EMBED_ORIGIN } from '../lib/articles/youtube';
 
 /**
@@ -60,14 +60,15 @@ function contentSecurityPolicy({ https, dev }: SecurityHeaderOptions): string {
     `default-src 'self'`,
     `script-src 'self' 'unsafe-inline'${dev ? ` 'unsafe-eval'` : ''} ${GOOGLE_TAG_ORIGINS.script.join(' ')}`,
     `style-src 'self' 'unsafe-inline'`,
-    // Photos come through the site itself: /photos and Next's image optimiser. Map tiles come from
-    // OpenStreetMap; Google's tag sends its pixels. The list is only what may be loaded: it is there
-    // whether or not the shop has set measurement ids.
-    `img-src 'self' data: ${OSM_TILE_ORIGIN} ${GOOGLE_TAG_ORIGINS.img.join(' ')}`,
+    // Photos come through the site itself: /photos and Next's image optimiser. Google's tag
+    // sends its pixels. The list is only what may be loaded: it is there whether or not the shop has
+    // set measurement ids.
+    `img-src 'self' data: ${GOOGLE_TAG_ORIGINS.img.join(' ')}`,
     `font-src 'self'`,
     `connect-src 'self'${dev ? ' ws: wss:' : ''} ${GOOGLE_TAG_ORIGINS.connect.join(' ')}`,
-    // Videos play in YouTube's privacy-enhanced player; Google's tag frames its conversion page.
-    `frame-src ${YOUTUBE_EMBED_ORIGIN} ${GOOGLE_TAG_ORIGINS.frame.join(' ')}`,
+    // Videos play in YouTube's privacy-enhanced player, maps are Google's; Google's tag frames its
+    // conversion page.
+    `frame-src ${YOUTUBE_EMBED_ORIGIN} ${GOOGLE_MAPS_ORIGIN} ${GOOGLE_TAG_ORIGINS.frame.join(' ')}`,
     `object-src 'none'`,
     `base-uri 'self'`,
     `form-action 'self'`,

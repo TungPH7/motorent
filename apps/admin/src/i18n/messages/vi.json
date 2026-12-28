@@ -218,7 +218,7 @@
           "STREET": "Đường phố"
         },
         "badPoint": "Không đọc được tọa độ. Dán hai số kiểu 16.0544, 108.2022.",
-        "open": "Xem trên OpenStreetMap",
+        "open": "Xem trên Google Maps",
         "remove": "Bỏ bản đồ",
         "insert": "Chèn bản đồ"
       },

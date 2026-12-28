@@ -4,7 +4,7 @@ import { preventEnterSubmit } from './prevent-enter-submit';
 
 /** Decimals shown for a coordinate: about a metre. */
 const COORDINATE_DECIMALS = 5;
-const OSM_VIEW_URL = 'https://www.openstreetmap.org/';
+const MAPS_POINT_URL = 'https://www.google.com/maps/search/?api=1&query=';
 
 export interface MapViewArgs {
   lat: number;
@@ -26,7 +26,7 @@ export function useMapView({ lat, lng, zoom, label, update }: MapViewArgs) {
     label: useSyncedText(label, (text) => update({ label: text })),
     point: `${lat.toFixed(COORDINATE_DECIMALS)}, ${lng.toFixed(COORDINATE_DECIMALS)}`,
     zoomChoice: zoomChoiceOf(zoom),
-    openUrl: `${OSM_VIEW_URL}?mlat=${lat}&mlon=${lng}#map=${zoom}/${lat}/${lng}`,
+    openUrl: `${MAPS_POINT_URL}${lat},${lng}`,
     keepFormFromSubmitting: preventEnterSubmit,
   };
 }

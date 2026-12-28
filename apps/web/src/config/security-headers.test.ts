@@ -12,8 +12,8 @@ describe('securityHeaders', () => {
     expect(production).toContain("default-src 'self'");
     expect(production).toContain("frame-ancestors 'none'");
     expect(production).toContain("object-src 'none'");
-    // Photos come through the site itself (/photos, /_next/image); map tiles come from OpenStreetMap.
-    expect(production).toContain("img-src 'self' data: https://tile.openstreetmap.org ");
+    // Photos come through the site itself (/photos, /_next/image).
+    expect(production).toContain("img-src 'self' data: https://");
     expect(production).toContain('upgrade-insecure-requests');
     expect(production).not.toContain('unsafe-eval');
     // A production build served over plain http (the local stack): WebKit would fail every request.
@@ -35,7 +35,6 @@ describe('securityHeaders', () => {
       'https://www.google.com',
     ]);
     expect(sources('img-src')).toEqual([
-      'https://tile.openstreetmap.org',
       'https://*.google-analytics.com',
       'https://*.analytics.google.com',
       'https://*.googletagmanager.com',
@@ -56,16 +55,13 @@ describe('securityHeaders', () => {
       'https://pagead2.googlesyndication.com',
       'https://ad.doubleclick.net',
     ]);
-    // YouTube's privacy-enhanced player stays, and nothing else may be framed.
+    // YouTube's privacy-enhanced player, Google Maps and the tag's own: nothing else may be framed.
     expect(sources('frame-src')).toEqual([
       'https://www.youtube-nocookie.com',
+      'https://www.google.com',
       'https://td.doubleclick.net',
       'https://www.googletagmanager.com',
     ]);
-  });
-
-  it("lets a page load images from OpenStreetMap's tile server", () => {
-    expect(csp({ https: true, dev: false })).toContain('https://tile.openstreetmap.org');
   });
 
   it('sends HSTS only over https, and the other headers always', () => {

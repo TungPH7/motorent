@@ -11,18 +11,15 @@ import { usePriceReceiptView, type PriceReceiptProps } from './use-price-receipt
 const MAP_STYLES: MapFigureStyles = {
   map: styles.map,
   frame: styles.picture,
-  tiles: styles.tiles,
-  overlay: styles.overlay,
-  pin: styles.pin,
+  embed: styles.embed,
   caption: styles.caption,
-  credit: styles.credit,
 };
 
 /**
  * Frame 6, prices and delivery (spec §5.4 row 6, board StoryB): a thermal receipt lists each
  * model's day, week and month prices, the delivery fee and the free late return; beside it (below
- * it on a phone) a paper map with the free distance drawn round the shop in red marker, a note
- * about it, and the link to every price. Without the map, the receipt takes its place. The barcode
+ * it on a phone) a map of the shop on paper, a note on how far delivery is free, and the link
+ * to every price. Without the map, the receipt takes its place. The barcode
  * and the arrow are for the eye only.
  */
 export function PriceReceipt({ spriteUrl, ...props }: PriceReceiptProps & { spriteUrl: string }) {
@@ -38,13 +35,7 @@ export function PriceReceipt({ spriteUrl, ...props }: PriceReceiptProps & { spri
           <h2 id={titleId} className={styles.title}>
             {title}
           </h2>
-          <div className={styles.lead}>
-            {lead.map((sentence) => (
-              <p key={sentence} className={styles.sentence}>
-                {sentence}
-              </p>
-            ))}
-          </div>
+          <p className={styles.lead}>{lead}</p>
         </div>
         <div className={styles.receipt} style={receiptStyle} data-receipt="">
           <div className={styles.roll}>
@@ -102,7 +93,7 @@ export function PriceReceipt({ spriteUrl, ...props }: PriceReceiptProps & { spri
                 <MapFigure
                   center={map.center}
                   zoom={map.zoom}
-                  circleMeters={map.circleMeters}
+                  locale={map.locale}
                   caption={map.caption}
                   labels={map.labels}
                   styles={MAP_STYLES}

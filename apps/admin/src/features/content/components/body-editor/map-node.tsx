@@ -58,7 +58,7 @@ function MapView({ node, updateAttributes, deleteNode, selected }: ReactNodeView
 
 /**
  * A place on a map, as a block: a point, a zoom level and a label (each language writes its own).
- * A2 shows no map image: its policy does not let it load tiles, so it links to OpenStreetMap.
+ * A2 shows no map: its policy lets it frame no other site, so it links to Google Maps.
  */
 export const ArticleMap = Node.create({
   name: MAP_NODE_NAME,

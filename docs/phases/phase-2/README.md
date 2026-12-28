@@ -54,21 +54,21 @@ Thiết kế của kế hoạch 5: `docs/superpowers/specs/2026-12-26-trang-chu-
 
 ## Ngoài code
 
-| Việc                                                                                                                         | Trạng thái |
-| ---------------------------------------------------------------------------------------------------------------------------- | ---------- |
-| Người bản ngữ duyệt 4 lời chúc của theme dịp lễ ở ko, zh, ja, fr                                                             | Chưa làm   |
-| Chủ tiệm nhập ngày Pháo hoa mỗi năm (A2, Cài đặt, Theme dịp lễ)                                                              | Chưa làm   |
-| Chủ tiệm tạo tài khoản Người viết thật và thử soạn một cẩm nang                                                              | Chưa làm   |
-| Chủ tiệm nhập tọa độ tiệm (ADM-SET01) và điểm Google (ADM-SET05)                                                             | Chưa làm   |
-| Nguồn model 3D của VinFast Evo (§9): chốt ngày 26/12, dùng ảnh sống từ ảnh thật; 3D để kế hoạch 5d                           | Xong       |
-| Chủ tiệm tải ảnh hero ngang và dọc (A2, Cài đặt, Trang chủ), ảnh đảo và địa danh cho từng dòng xe                            | Chưa làm   |
-| Người bản ngữ đọc chữ của khung 4–9 trang chủ ở ko, zh, ja, fr (đang là bản nháp, xem [F2.12](F2.12-khung-4-9.md))           | Chưa làm   |
-| Người bản ngữ duyệt bảng thuật ngữ và từ khóa SEO (`docs/cms/bang-thuat-ngu.md`)                                             | Chưa làm   |
-| Bỏ basic auth của api (runbook `truoc-khi-dung-that.md` §5) để agent dùng được với production                                | Chưa làm   |
-| Trang chính sách bảo mật nói rõ bản đồ OpenStreetMap (gửi địa chỉ IP khi tải ô bản đồ) và video YouTube (khi khách bấm phát) | Chưa làm   |
-| Chủ tiệm tạo tài khoản GA4, Google Ads, Naver Search Advisor và nhập mã trong A2 (Cài đặt, Đo lường và tìm kiếm)             | Chưa làm   |
-| Chủ tiệm gửi sitemap lên Naver Search Advisor                                                                                | Chưa làm   |
-| Luật sư và người bản ngữ duyệt câu chữ banner cookie và mục đo lường của trang chính sách (ko, zh, ja, fr là bản nháp)       | Chưa làm   |
+| Việc                                                                                                                           | Trạng thái |
+| ------------------------------------------------------------------------------------------------------------------------------ | ---------- |
+| Người bản ngữ duyệt 4 lời chúc của theme dịp lễ ở ko, zh, ja, fr                                                               | Chưa làm   |
+| Chủ tiệm nhập ngày Pháo hoa mỗi năm (A2, Cài đặt, Theme dịp lễ)                                                                | Chưa làm   |
+| Chủ tiệm tạo tài khoản Người viết thật và thử soạn một cẩm nang                                                                | Chưa làm   |
+| Chủ tiệm nhập tọa độ tiệm (ADM-SET01) và điểm Google (ADM-SET05)                                                               | Chưa làm   |
+| Nguồn model 3D của VinFast Evo (§9): chốt ngày 26/12, dùng ảnh sống từ ảnh thật; 3D để kế hoạch 5d                             | Xong       |
+| Chủ tiệm tải ảnh hero ngang và dọc (A2, Cài đặt, Trang chủ), ảnh đảo và địa danh cho từng dòng xe                              | Chưa làm   |
+| Người bản ngữ đọc chữ của khung 4–9 trang chủ ở ko, zh, ja, fr (đang là bản nháp, xem [F2.12](F2.12-khung-4-9.md))             | Chưa làm   |
+| Người bản ngữ duyệt bảng thuật ngữ và từ khóa SEO (`docs/cms/bang-thuat-ngu.md`)                                               | Chưa làm   |
+| Bỏ basic auth của api (runbook `truoc-khi-dung-that.md` §5) để agent dùng được với production                                  | Chưa làm   |
+| Trang chính sách bảo mật nói rõ bản đồ Google Maps nhúng (gửi địa chỉ IP khi tải bản đồ) và video YouTube (khi khách bấm phát) | Chưa làm   |
+| Chủ tiệm tạo tài khoản GA4, Google Ads, Naver Search Advisor và nhập mã trong A2 (Cài đặt, Đo lường và tìm kiếm)               | Chưa làm   |
+| Chủ tiệm gửi sitemap lên Naver Search Advisor                                                                                  | Chưa làm   |
+| Luật sư và người bản ngữ duyệt câu chữ banner cookie và mục đo lường của trang chính sách (ko, zh, ja, fr là bản nháp)         | Chưa làm   |
 
 ## Việc sau
 
@@ -84,11 +84,11 @@ Việc còn lại sau kế hoạch 5b và 5c:
 | Thanh điều hướng ở header xê dịch 6 px khi font của tiệm tải xong, giá trên thẻ của hero thỉnh thoảng xê dịch 2 px cùng lúc (CLS 0,0003, đôi khi làm trượt một phép thử e2e khi máy chạy nặng); bộ đếm CLS của e2e đang bỏ qua xê dịch chỉ nằm trong header (`apps/web/e2e/support/layout-shift.ts`) | Chưa làm   |
 | Ảnh xe bay từ thẻ xe sang trang của xe: đã làm thử rồi bỏ ở kế hoạch 5c ([F2.12](F2.12-khung-4-9.md)). Làm lại thì so speed index của hai bản trên CI                                                                                                                                                | Chưa làm   |
 | `check:stylesheets` chưa tính ảnh hero, ảnh này tải cùng lúc với CSS của trang chủ. CSS dùng chung chỉ còn dư khoảng 46 B trước khi trang chủ hiện chậm thêm khoảng 75 ms mà script không báo. Sửa script rồi mới thêm CSS vào `base.css` hay CSS riêng của trang chủ                                | Chưa làm   |
-| Có một mạng (mạng của máy dev) không tìm được máy chủ ảnh bản đồ `tile.openstreetmap.org`; chưa thử mạng nào khác ở Việt Nam. Khách dùng mạng như vậy thấy khung bản đồ trống ở trang chủ, trang giá và cẩm nang. Thử thêm vài mạng, rồi tìm nguồn ảnh khác nếu cần                                  | Chưa làm   |
+| Khung bản đồ trống ở mạng VNPT và Viettel, vì DNS của họ không trả về địa chỉ thật của OpenStreetMap: đổi sang nhúng Google Maps (28/12/2026, xem [F2.05](F2.05-khoi-video-ban-do-chat.md))                                                                                                          | Xong       |
 | Trước khi nhập mã Google Ads thật: kiểm tra CSP của web có cho đủ địa chỉ của Google Ads không (đã kiểm ngày 28/12/2026, xem [F2.09](F2.09-do-luong-naver.md))                                                                                                                                       | Xong       |
 | Khung 9: dấu cộng, trừ biến mất khi máy bật chế độ tương phản cao của Windows                                                                                                                                                                                                                        | Xong       |
 | Khách vuốt thật nhanh hay bấm phím End lúc mới vào trang bị nhảy qua khung 4–9 xuống thẳng chân trang                                                                                                                                                                                                | Xong       |
-| Khung 6: nhớ sẵn cách xếp ô bản đồ thay vì tính lại mỗi lần vẽ; chỉ vẽ vòng bút đỏ khi khách đã thấy bản đồ; ghi chú trong `map-view.module.css` rằng `price-receipt.module.css` có bản chép các quy tắc của nó                                                                                      | Chưa làm   |
+| Khung 6: ghi chú trong `map-view.module.css` rằng `price-receipt.module.css` có bản chép các quy tắc của nó (hai việc về ô bản đồ và vòng bút đỏ không còn vì đã bỏ cả hai)                                                                                                                          | Xong       |
 | Khung 7: thẻ `figure` dùng `display: contents`, chưa kiểm trên cây accessibility của WebKit (trình đọc màn hình của Safari)                                                                                                                                                                          | Chưa làm   |
 | Khung 4: trên màn hình rộng, xe ở con đường chạy khuất một nửa ngoài mép; ảnh bìa dọc làm khung xe đỗ rất cao; `fittedSize` chưa có cỡ chữ tối thiểu                                                                                                                                                 | Chưa làm   |
 | Khung 5: các số viết thẳng trong SVG của `guide-postcards.tsx` chuyển thành hằng số có tên                                                                                                                                                                                                           | Chưa làm   |

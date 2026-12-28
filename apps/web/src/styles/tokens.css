@@ -41,10 +41,6 @@
     /* A guide's callouts: the bar and its label, 4.5:1 on the grey surface. */
     --color-callout-info: #1d4ed8;
     --color-callout-warning: #b45309;
-    /* A map's pin and distance circle, over the pale tiles. */
-    --color-map-pin: var(--color-brand);
-    --color-map-range: var(--color-brand);
-    --color-map-range-fill: rgba(225, 29, 46, 0.16);
     /* Under the bike of a living photo (packages/living-photo reads them from its canvas, as hex, with
        the same values as A2): a soft shadow on a light page, the shop's red as a pale halo on a dark
        one. Each is drawn in one mode only, so neither has a dark value. */
@@ -271,9 +267,8 @@
     --ratio-article-photo: 3 / 2;
     /* A video box in a guide. */
     --ratio-video: 16 / 9;
-    /* A map in a guide or on a page: the drawing's ratio, and the width of its pin's and circle's lines. */
+    /* A map in a guide or on a page: its box's ratio. */
     --ratio-map: 640 / 400;
-    --stroke-map: 2;
     --size-play: 4.5rem;
     --play-hover-scale: 1.08;
     --size-hit: 2.75rem;

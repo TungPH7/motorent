@@ -5,7 +5,7 @@ import { SEED_FAQ, SEED_GUIDE, SEED_MODEL_DESCRIPTION_EN, SEED_MODELS } from './
 import { ADMIN_URL } from './support/shop-api';
 
 const { evo, lead } = SEED_MODELS;
-/** How long the page stands still before the test counts the tile requests. */
+/** How long the page stands still before the test counts the map requests. */
 const QUIET_MS = 1_000;
 /** A model's card on the bikes page. */
 const card = (page: Page, name: string) =>
@@ -164,30 +164,30 @@ test.describe('on a 375 px phone', () => {
 });
 
 test('loads the delivery map only once the guest scrolls', async ({ page, outside }) => {
-  const { tileRequests } = outside;
+  const { mapRequests } = outside;
   await page.goto('/en/prices', { waitUntil: 'load' });
   const map = page.getByRole('figure').filter({ hasText: 'Open in Google Maps' });
   await expect(map).toBeAttached();
-  // A guest who has not moved has cost the tile server nothing, however long the page stands.
+  // A guest who has not moved has asked Google for nothing, however long the page stands.
   await page.waitForTimeout(QUIET_MS);
-  expect(tileRequests).toEqual([]);
+  expect(mapRequests).toEqual([]);
 
   await map.scrollIntoViewIfNeeded();
-  // A map already on screen needs a nudge: the tiles wait for the guest's first move.
+  // A map already on screen needs a nudge: it waits for the guest's first move.
   // The nudge repeats inside the poll: a page still hydrating would swallow a single one.
   await expect
     .poll(async () => {
       await page.mouse.wheel(0, 1);
-      return tileRequests.length;
+      return mapRequests.length;
     })
     .toBeGreaterThan(0);
+  expect(mapRequests[0]).toBe(
+    'https://www.google.com/maps?q=16.0544,108.2022&z=13&hl=en&output=embed',
+  );
+  await expect(map).toContainText('Delivery is free within 2 km of the shop, measured by road.');
 
   await expect(map.getByRole('link', { name: 'Open in Google Maps' })).toHaveAttribute(
     'href',
     /^https:\/\/www\.google\.com\/maps\/search\/\?api=1&query=16\.0544,108\.2022$/,
-  );
-  await expect(map.getByRole('link', { name: '© OpenStreetMap contributors' })).toHaveAttribute(
-    'href',
-    'https://www.openstreetmap.org/copyright',
   );
 });

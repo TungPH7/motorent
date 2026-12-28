@@ -738,10 +738,7 @@ describe('BodyEditor', () => {
       ]);
       expect(
         screen.getByRole('link', { name: translateVi('content.editor.map.open') }),
-      ).toHaveAttribute(
-        'href',
-        'https://www.openstreetmap.org/?mlat=16.0544&mlon=108.2022#map=16/16.0544/108.2022',
-      );
+      ).toHaveAttribute('href', 'https://www.google.com/maps/search/?api=1&query=16.0544,108.2022');
       expect(
         screen.getByText(`16.05440, 108.20220 · ${translateVi('content.editor.map.zooms.STREET')}`),
       ).toBeInTheDocument();

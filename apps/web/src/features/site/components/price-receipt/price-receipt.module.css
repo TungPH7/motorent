@@ -1,9 +1,9 @@
 /* Frame 6, prices and delivery (spec §5.4 row 6; board StoryB, its frame 6 and the 390 px phone
    board). A thermal receipt, torn along its teeth, lists the prices; a folded paper map shows the
-   free distance round the shop in red marker. Phone first: the receipt, then the map, each as wide as the
-   screen allows. From 64rem the receipt stands under the title at the start and the map takes the
-   end side, in sizes of the board's unit (story tokens). The receipt's own sizes are in em of its
-   text. The default style is the final state; motion sits in the queries at the end. Tokens:
+   shop. Phone first: the receipt, then the map, each as wide as the screen allows. From 64rem the
+   receipt stands under the title at the start and the map takes the end side, in sizes of the
+   board's unit (story tokens). The receipt's own sizes are in em of its text. The default style is
+   the final state; motion sits in the queries at the end. Tokens:
    home-story/story-tokens.module.css. */
 .frame {
   container-type: inline-size;
@@ -41,14 +41,11 @@
 }
 
 .lead {
+  margin: 0;
   color: var(--story-color-muted);
   font-size: var(--story-text-prices-lead);
   font-weight: var(--weight-medium);
   line-height: var(--story-leading-prices);
-}
-
-.sentence {
-  margin: 0;
 }
 
 /* The receipt: this box tilts it, casts its shadow and, where the reader allows motion, prints it;
@@ -222,8 +219,8 @@
 }
 
 /* The map's figure (MapFigure) in styles of its own: map-view.module.css, which other pages load,
-   would split the home page's render-blocking stylesheets (check:stylesheets). Its box keeps the
-   drawing's ratio, so the tiles never move the page; until they come it shows the map's land. */
+   would split the home page's render-blocking stylesheets (check:stylesheets). Its box keeps its
+   ratio, so the map never moves the page; until it comes the box shows the paper's land. */
 .map {
   display: grid;
   gap: var(--space-8);
@@ -237,22 +234,12 @@
   background: var(--story-color-map-land);
 }
 
-.tiles,
-.overlay {
+.embed {
   position: absolute;
   inset: 0;
   inline-size: 100%;
   block-size: 100%;
-}
-
-:global(:root[data-mode='dark']) .tiles {
-  filter: var(--story-filter-map);
-}
-
-.pin {
-  fill: var(--color-map-pin);
-  stroke: var(--color-on-brand);
-  stroke-width: var(--stroke-map);
+  border: 0;
 }
 
 /* Over the creases, so none crosses the words; in the story's colours, which a holiday theme does
@@ -270,20 +257,6 @@
 
 .caption a {
   color: var(--story-color-ink);
-}
-
-.credit {
-  margin-inline-start: auto;
-  font-size: var(--text-xs);
-}
-
-/* The free distance as the crow flies, drawn round the shop with a red marker. */
-.paper [data-role='range'] {
-  fill: none;
-  stroke: var(--story-color-marker);
-  stroke-width: var(--story-size-marker);
-  stroke-linecap: round;
-  stroke-opacity: var(--story-opacity-marker);
 }
 
 .note {
@@ -444,15 +417,6 @@
   }
 }
 
-/* The marker goes round once, when the map under it has drawn. Until then, and for a reader who
-   asks for less motion, the circle is there in full. */
-@media (prefers-reduced-motion: no-preference) {
-  .paper:has([data-tiles='ready']) [data-role='range'] {
-    stroke-dasharray: 1;
-    animation: prices-marker var(--story-duration-marker) var(--ease-in-out) both;
-  }
-}
-
 @keyframes prices-print {
   from {
     clip-path: var(--story-shape-receipt-out);
@@ -470,15 +434,5 @@
 
   to {
     opacity: 1;
-  }
-}
-
-@keyframes prices-marker {
-  from {
-    stroke-dashoffset: 1;
-  }
-
-  to {
-    stroke-dashoffset: 0;
   }
 }

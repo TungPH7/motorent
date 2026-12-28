@@ -2,10 +2,10 @@ import { MONTH_TIER_FROM_DAYS, WEEK_TIER_FROM_DAYS } from '@motorent/contracts/p
 import type { PublicBikeModel, PublicSite } from '@motorent/contracts/public-site';
 import { useTranslations } from 'next-intl';
 import { localeSettings, type Locale } from '~/config/i18n';
+import { DELIVERY_MAP_ZOOM } from '~/config/map';
 import { planPrice } from '~/lib/bikes/plans';
 import { deliveryRuleView } from '~/lib/format/delivery';
 import { formatVnd } from '~/lib/format/money';
-import { zoomForRadius } from '~/lib/map/tile-layout';
 import { shopDisplayName } from '~/lib/site/shop-name';
 import type { PriceReceiptProps, ReceiptLine } from './use-price-receipt-view';
 
@@ -24,8 +24,8 @@ const LONGER_PLANS = [
  * Frame 6's words and numbers (spec §5.4 row 6), worked out on the server: the models rented by
  * the day, in the site's order, at most PRICE_RECEIPT_LIMIT, each with its day price and the week
  * and month prices the shop offers; the delivery rule in rows, none while it is unknown; the free
- * late return. The map, and the sentences about its circle, come only when the shop's point is set
- * and delivery is free within a distance, then paid (the prices page's condition). Null when no
+ * late return. The map, and the note beside it, come only when the shop's point is set and
+ * delivery is free within a distance, then paid (the prices page's condition). Null when no
  * model has a day price, and the story goes on without the frame.
  */
 export function usePriceReceipt(
@@ -34,7 +34,6 @@ export function usePriceReceipt(
   locale: Locale,
 ): PriceReceiptProps | null {
   const t = useTranslations('story.prices');
-  const tPrices = useTranslations('prices');
   const tMap = useTranslations('map');
   const tHome = useTranslations('home');
   const tSite = useTranslations('site');
@@ -45,6 +44,7 @@ export function usePriceReceipt(
   const vnd = (amount: number) => formatVnd(amount, locale);
   const free = upper(t('free'));
   const rule = deliveryRuleView(site.delivery);
+  const shopName = shopDisplayName(site) || tSite('fallbackName');
 
   const deliveryRows = (): ReceiptLine[] => {
     switch (rule?.key) {
@@ -66,23 +66,19 @@ export function usePriceReceipt(
     site.mapPoint !== null && rule?.key === 'delivery'
       ? {
           center: site.mapPoint,
-          zoom: zoomForRadius(site.mapPoint.lat, site.delivery.freeDistanceMeters),
-          circleMeters: site.delivery.freeDistanceMeters,
-          caption: tPrices('deliveryMap', { freeKm: rule.freeKm }),
-          labels: { open: tMap('open'), attribution: tMap('attribution') },
+          zoom: DELIVERY_MAP_ZOOM,
+          locale,
+          caption: shopName,
+          labels: { open: tMap('open'), frame: tMap('frame') },
           note: t('note', { freeKm: rule.freeKm }),
           farther: t('farther', { perKm: vnd(rule.perKmVnd) }),
         }
       : null;
 
-  // The free part is the distance by road; the circle, as the crow flies, only pictures it.
-  const lead = [t('lead')];
-  if (map !== null && rule?.key === 'delivery') lead.push(t('leadCircle', { freeKm: rule.freeKm }));
-
   return {
     title: t('title'),
-    lead,
-    shopName: upper(shopDisplayName(site) || tSite('fallbackName')),
+    lead: t('lead'),
+    shopName: upper(shopName),
     heading: upper(t('heading')),
     models: listed.map((model) => ({
       name: model.name,
