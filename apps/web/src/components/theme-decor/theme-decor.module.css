@@ -21,6 +21,17 @@
   inset-inline-end: var(--decor-art-inset-end, 0);
 }
 
+/* The moving parts of a drawing are svgs of their own, laid over each other: only a whole svg moves
+   without a layout. */
+.stack {
+  display: grid;
+}
+
+.stack > svg {
+  grid-area: 1 / 1;
+  inline-size: 100%;
+}
+
 .mai {
   inline-size: var(--size-decor-mai);
 }
@@ -48,8 +59,6 @@
 }
 
 .burst {
-  transform-box: fill-box;
-  transform-origin: center;
   animation: burst var(--duration-decor-burst) ease-out infinite;
 }
 
@@ -97,8 +106,6 @@
 }
 
 .swing {
-  transform-box: fill-box;
-  transform-origin: top center;
   animation: swing var(--duration-decor-swing) ease-in-out infinite alternate;
 }
 
@@ -123,13 +130,16 @@
 .fall {
   position: absolute;
   inset: 0;
-  inline-size: 100%;
-  block-size: 100%;
 }
 
 .particle {
-  transform-box: fill-box;
-  transform-origin: center;
+  /* Centred on the top edge at its column. */
+  position: absolute;
+  inset-block-start: calc(var(--decor-piece-y) * -1);
+  inline-size: calc(var(--decor-piece-x) * 2);
+  block-size: calc(var(--decor-piece-y) * 2);
+  margin-inline-start: calc(var(--decor-piece-x) * -1);
+  border-radius: 50%;
   opacity: 0;
   animation: fall var(--duration-decor-fall) linear infinite;
 }
@@ -175,14 +185,17 @@
 }
 
 .petal {
-  fill: var(--decor-mai-petal);
-  rx: var(--size-decor-petal-x);
-  ry: var(--size-decor-petal-y);
+  --decor-piece-x: var(--size-decor-petal-x);
+  --decor-piece-y: var(--size-decor-petal-y);
+
+  background: var(--decor-mai-petal);
 }
 
 .flake {
-  fill: var(--decor-snow);
-  r: var(--size-decor-flake);
+  --decor-piece-x: var(--size-decor-flake);
+  --decor-piece-y: var(--size-decor-flake);
+
+  background: var(--decor-snow);
 }
 
 @keyframes fall {

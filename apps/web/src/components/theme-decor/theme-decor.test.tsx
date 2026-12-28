@@ -12,7 +12,11 @@ const SOURCES = [
   'fireworks-decor.tsx',
   'mid-autumn-decor.tsx',
   'christmas-decor.tsx',
+  'falling-pieces.tsx',
 ];
+/** Every element with an animation of its own (the CSS test below checks the list is complete). */
+const ANIMATED_CLASSES = ['particle', 'burst', 'swing'];
+const ANIMATED = ANIMATED_CLASSES.map((name) => `[class*="${name}"]`).join(', ');
 const tokens = readFileSync(`${FOLDER}/../../styles/tokens.css`, 'utf8');
 const css = readFileSync(`${FOLDER}/theme-decor.module.css`, 'utf8');
 
@@ -34,11 +38,11 @@ function keyframeBodies(source: string): string[] {
 }
 
 describe('ThemeDecor', () => {
-  it.each(THEME_KEYS)('draws %s in an aria-hidden layer with an svg and no image', (theme) => {
+  it.each(THEME_KEYS)('draws %s in an aria-hidden layer without an image', (theme) => {
     const { container } = render(<ThemeDecor theme={theme} />);
     const layer = container.firstElementChild;
     expect(layer).toHaveAttribute('aria-hidden', 'true');
-    expect(container.querySelector('svg')).not.toBeNull();
+    expect(layer?.childElementCount).toBeGreaterThan(0);
     expect(container.querySelector('img')).toBeNull();
     expect(container.querySelector('a, button, input, [tabindex]')).toBeNull();
   });
@@ -55,12 +59,19 @@ describe('ThemeDecor', () => {
     expect(container).toBeEmptyDOMElement();
   });
 
+  // An animated shape makes its svg lay out again in every frame the page draws. During the load
+  // those are React's frames too, and Lighthouse's speed index then waits for React's download.
+  it.each(THEME_KEYS)('moves no shape inside an svg in %s', (theme) => {
+    const { container } = render(<ThemeDecor theme={theme} />);
+    const animated = [...container.querySelectorAll(ANIMATED)];
+    expect(animated.length).toBeGreaterThan(0);
+    expect(animated.filter((piece) => piece.parentElement?.closest('svg'))).toEqual([]);
+  });
+
   it('keeps its pieces few, so little is animated', () => {
     for (const theme of THEME_KEYS) {
       const { container } = render(<ThemeDecor theme={theme} />);
-      const animated = container.querySelectorAll(
-        '[class*="particle"], [class*="burst"], [class*="swing"]',
-      );
+      const animated = container.querySelectorAll(ANIMATED);
       expect(animated.length).toBeLessThanOrEqual(12);
     }
   });
@@ -88,7 +99,8 @@ describe('theme-decor.module.css', () => {
     const animated = [...outside.matchAll(/([^{}]+)\{[^{}]*\banimation\s*:/g)].map((m) =>
       (m[1] ?? '').trim(),
     );
-    expect(animated.length).toBeGreaterThanOrEqual(2);
+    const classes = animated.map((selector) => /^\.(\w+)/.exec(selector)?.[1]);
+    expect(new Set(classes)).toEqual(new Set(ANIMATED_CLASSES));
     expect(inside).toMatch(/animation:\s*none/);
     const disabled = inside.match(/\{\s*animation:\s*none/g) ?? [];
     expect(disabled.length).toBeGreaterThan(0);

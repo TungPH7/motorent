@@ -182,7 +182,7 @@ describe('HomePage', () => {
           now={NOW}
         />,
       );
-      const layer = container.querySelector('[aria-hidden="true"] svg')?.parentElement ?? null;
+      const layer = container.querySelector<HTMLElement>('[class*="decor"]');
       expect(layer).toBeInTheDocument();
       expect(hero()).toContainElement(layer);
       // The layer comes before the text; the text is positioned above it (home-hero.module.css).
@@ -195,7 +195,7 @@ describe('HomePage', () => {
       const { container } = renderWithIntl(
         <HomePage site={siteFixture({ activeTheme: null })} models={[]} locale="en" now={NOW} />,
       );
-      expect(container.querySelector('[aria-hidden="true"] svg')).toBeNull();
+      expect(container.querySelector('[class*="decor"]')).toBeNull();
     });
   });
 
