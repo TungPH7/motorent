@@ -81,8 +81,13 @@ test("the home page's receipt lists the prices, its map the free delivery, and l
   // The scroll is the guest's first act: the tiles come once the map is near.
   const map = prices.getByRole('figure');
   await map.scrollIntoViewIfNeeded();
-  await page.mouse.wheel(0, 1);
-  await expect(map.locator('canvas')).toHaveAttribute('data-tiles', 'ready');
+  // The nudge repeats: the map may not listen yet when the first one comes.
+  await expect
+    .poll(async () => {
+      await page.mouse.wheel(0, 1);
+      return map.locator('canvas').getAttribute('data-tiles');
+    })
+    .toBe('ready');
   await expect(map.locator('circle[data-role="range"]')).toBeAttached();
   await prices.getByRole('link', { name: 'All prices and delivery' }).click();
   await expect(page).toHaveURL(/\/en\/prices$/);

@@ -1,6 +1,6 @@
 import type { Page } from '@playwright/test';
 import { expect, test } from './support/csp-test';
-import { islands, scrollToIsland, shownIsland } from './support/home-page';
+import { islands, livingCanvases, scrollToIsland, shownIsland } from './support/home-page';
 import { layoutShift, watchLayoutShift } from './support/layout-shift';
 import {
   LIVING_TIMEOUT_MS,
@@ -55,7 +55,7 @@ test("the first island's bike comes alive on the first move, the page's one canv
   // The canvas took over: the still image hides, and stays in the layout.
   await expect(bike(page, evo.name)).toHaveCSS('opacity', '0');
   // Spec §5.7.1: one WebGL canvas on the page; the hero has none.
-  await expect(page.locator('canvas')).toHaveCount(1);
+  await expect(livingCanvases(page)).toHaveCount(1);
   expect(await layoutShift(page)).toBe(0);
   expect(errors).toEqual([]);
 });
@@ -75,12 +75,12 @@ test('the canvas goes with the island on show: never two, none for a card', asyn
   await section.getByRole('button', { name: 'Next bike' }).click();
   // Lead has no depth map, so no canvas; the Evo's falling island lets go of its own.
   await expect(bike(page, lead.name)).toBeAttached();
-  await expect(page.locator('canvas')).toHaveCount(0);
+  await expect(livingCanvases(page)).toHaveCount(0);
 
   await section.getByRole('button', { name: 'Previous bike' }).click();
   await expect(bike(page, evo.name)).toBeAttached();
   await expect(livingCanvas(page)).toBeVisible({ timeout: LIVING_TIMEOUT_MS });
-  await expect(page.locator('canvas')).toHaveCount(1);
+  await expect(livingCanvases(page)).toHaveCount(1);
 });
 
 test('next brings Lead, which has no depth map, as a card on the sky; the tags and counter follow', async ({
@@ -126,7 +126,7 @@ test("with reduced motion the island's bike stays a still image, cut out by its 
   expect(mask).toContain('.png');
   // Nothing to wait for: the check is that nothing has happened after the living photo would have.
   await page.waitForTimeout(STILL_WAIT_MS);
-  await expect(page.locator('canvas')).toHaveCount(0);
+  await expect(livingCanvases(page)).toHaveCount(0);
   await expect(bike(page, evo.name)).toBeVisible();
   await expect(bike(page, evo.name)).toHaveCSS('opacity', '1');
 });

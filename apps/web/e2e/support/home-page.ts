@@ -6,6 +6,9 @@ export const islands = (page: Page) => page.getByRole('region', { name: /corners
 /** The island on show (the others are falling away or put away). */
 export const shownIsland = (page: Page) => islands(page).locator('[data-island][data-current]');
 
+/** The page's living photos at work: every canvas but the delivery map's, which has no WebGL. */
+export const livingCanvases = (page: Page) => page.locator('canvas:not(figure canvas)');
+
 /**
  * Brings the island on show to the middle of the screen, where its lazy pictures load. Not with
  * Playwright's own scrolling: that waits for the element to stand still, and an island floats for
