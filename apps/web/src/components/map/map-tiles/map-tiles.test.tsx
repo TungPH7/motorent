@@ -103,6 +103,29 @@ describe('MapTiles', () => {
     expect(context.drawImage).toHaveBeenCalledExactlyOnceWith(images[1], 256, 0, 256, 256);
   });
 
+  it('marks the canvas ready after a tile draws', async () => {
+    const { container } = await mount();
+    const canvas = container.querySelector('canvas');
+    see();
+    await interact();
+    images[0]?.onerror?.();
+    expect(canvas).not.toHaveAttribute('data-tiles');
+    images[1]?.onload?.();
+    expect(canvas).toHaveAttribute('data-tiles', 'ready');
+  });
+
+  it('is not ready again until the tiles of a new place draw', async () => {
+    vi.resetModules();
+    const { MapTiles } = await import('./map-tiles');
+    const { container, rerender } = render(<MapTiles tiles={TILES} />);
+    see();
+    await interact();
+    images[0]?.onload?.();
+    rerender(<MapTiles tiles={TILES.slice(1)} />);
+    // A new place starts from an empty canvas.
+    expect(container.querySelector('canvas')).not.toHaveAttribute('data-tiles');
+  });
+
   it('draws nothing and does not throw where there is no canvas support', async () => {
     vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null);
     await mount();

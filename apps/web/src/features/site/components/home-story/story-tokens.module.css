@@ -399,6 +399,154 @@
   --story-place-tape-small-y-wide: calc(-12 * var(--story-size-guides-unit));
   --story-angle-tape-large-wide: -8deg;
   --story-angle-tape-small-wide: 10deg;
+
+  /* Frame 6, the price receipt and the delivery map (board StoryB, its frame 6 and phone board). */
+  --story-color-receipt: #fcfbf6;
+  --story-color-receipt-ink: #1b2a36;
+  /* The board's #6b7680 reaches 4.48:1 on the receipt: a little darker, for its smallest lines. */
+  --story-color-receipt-muted: #626d77;
+  --story-color-receipt-rule: rgba(107, 118, 128, 0.55);
+  --story-color-receipt-shadow: rgba(20, 30, 40, 0.18);
+  --story-color-map-paper: #f3eee2;
+  /* What the map's box shows until its tiles are in: the board's land. */
+  --story-color-map-land: #eee8d8;
+  --story-color-crease: rgba(60, 45, 20, 0.07);
+  --story-color-crease-light: rgba(255, 255, 255, 0.55);
+  --story-color-marker: #e11d2e;
+  --story-color-accent-text: #d0142a;
+
+  /* The map at night, applied in dark mode only: its light tiles turned dark, as the night board
+     draws them, their hues kept (blue water, green parks). */
+  --story-filter-map: invert(1) hue-rotate(180deg) contrast(0.8) brightness(0.9);
+  --story-filter-receipt: drop-shadow(0 1rem 1.375rem var(--story-color-receipt-shadow));
+  /* The map's folds, twice down and once across: a dark line and a light one beside it. */
+  --story-image-creases:
+    linear-gradient(
+      90deg,
+      transparent calc(33.3% - 2px),
+      var(--story-color-crease) calc(33.3% - 1px),
+      var(--story-color-crease-light) 33.3%,
+      transparent calc(33.3% + 3px),
+      transparent calc(66.6% - 2px),
+      var(--story-color-crease) calc(66.6% - 1px),
+      var(--story-color-crease-light) 66.6%,
+      transparent calc(66.6% + 3px)
+    ),
+    linear-gradient(
+      180deg,
+      transparent calc(50% - 2px),
+      var(--story-color-crease) calc(50% - 1px),
+      var(--story-color-crease-light) 50%,
+      transparent calc(50% + 3px)
+    );
+
+  /* The phone: the page's edge and the frame's gaps. */
+  --story-space-prices-edge: 1.25rem;
+  --story-space-prices-top: 2.125rem;
+  --story-space-prices-end: 2.5rem;
+  --story-space-prices-gap: 2rem;
+  --story-text-prices-lead: 1rem;
+  --story-leading-prices: 1.5;
+  --story-text-prices-all: 0.9375rem;
+  --story-space-prices-all: 1.5rem;
+  /* The receipt: sizes in em of its model names (15 px on a phone, the board's 15.5 px wide), its
+     small print never below 11 px. */
+  --story-text-receipt: 0.9375rem;
+  --story-size-receipt: 25.16em;
+  --story-space-receipt: 1.94em 1.68em 1.81em;
+  --story-text-receipt-shop: 1.23em;
+  --story-tracking-receipt-shop: 0.14em;
+  --story-text-receipt-small: max(0.74em, 0.6875rem);
+  --story-tracking-receipt-small: 0.18em;
+  --story-text-receipt-row: max(0.87em, 0.75rem);
+  --story-text-receipt-thanks: max(0.77em, 0.6875rem);
+  --story-tracking-receipt-thanks: 0.24em;
+  --story-size-receipt-rule: 2px;
+  --story-space-receipt-rule: 1.03em;
+  --story-space-receipt-group: 0.9em;
+  --story-space-receipt-model: 1.03em;
+  --story-space-receipt-row: 0.26em;
+  --story-size-receipt-leader: 1em;
+  --story-space-receipt-leader: 0.39em;
+  --story-space-receipt-thanks: 0.52em;
+  --story-size-barcode: 12.26em;
+  --story-ratio-barcode: 190 / 38;
+  --story-angle-receipt: -1.6deg;
+  --story-angle-receipt-wide: -2.2deg;
+  /* The receipt's teeth, 24 px apart and 7 px deep: each a triangle whose sides open from its tip
+     by twice atan(12 / 7), which turns from the mask's straight up to the tooth's first side. */
+  --story-size-tooth: 1.5rem;
+  --story-size-tooth-depth: 0.4375rem;
+  --story-angle-tooth: 119.5deg;
+  --story-angle-tooth-top: 120.25deg;
+  --story-angle-tooth-bottom: 300.25deg;
+  --story-size-receipt-sheet: calc(100% - 2 * var(--story-size-tooth-depth) + 1px);
+  /* The receipt prints with the scroll: it starts this far above the screen's bottom edge, each
+     line showing over this much of the scroll. The shapes leave room round the receipt for its
+     shadow. */
+  --story-distance-receipt-edge: 12vh;
+  --story-distance-receipt-line: 4rem;
+  --story-shape-receipt-out: inset(-4rem -4rem 100% -4rem);
+  --story-shape-receipt-printed: inset(-4rem);
+  /* The paper map and the red marker (its width in units of the 640-unit map). */
+  --story-space-map-paper: 0.4375rem 0.4375rem 0.625rem;
+  --story-angle-map: 1deg;
+  --story-angle-map-wide: 1.2deg;
+  --story-size-marker: 4.25;
+  --story-opacity-marker: 0.92;
+  --story-duration-marker: 800ms;
+  --story-size-marker-arrow: 2.75rem;
+  --story-ratio-marker-arrow: 60 / 44;
+  --story-space-map-note: 1.25rem;
+  /* The words under the note start where its own do, past the arrow and its gap. */
+  --story-space-map-words: calc(var(--story-size-marker-arrow) + var(--space-8));
+  --story-text-map-note: 1rem;
+  --story-text-map-farther: 0.875rem;
+  /* Room the frame keeps before it renders (content-visibility): the phone's and the wide one. */
+  --story-size-prices-placeholder: 81.5rem;
+  --story-size-prices-placeholder-wide: 64rem;
+  /* The wide board: StoryB's, as frame 4's (its pixels times one unit, at most a pixel). */
+  --story-size-prices-unit: var(--story-size-steps-unit);
+  --story-size-prices-board-wide: calc(1440 * var(--story-size-prices-unit));
+  --story-size-prices-start-wide: calc(508 * var(--story-size-prices-unit));
+  --story-size-prices-map-wide: calc(780 * var(--story-size-prices-unit));
+  --story-space-prices-wide: calc(76 * var(--story-size-prices-unit))
+    calc(80 * var(--story-size-prices-unit)) calc(72 * var(--story-size-prices-unit))
+    calc(72 * var(--story-size-prices-unit));
+  /* The island titles' size, less on a narrower board: two lines beside the map, as on the board. */
+  --story-text-prices-title-wide: min(
+    var(--text-island-title),
+    calc(58 * var(--story-size-prices-unit))
+  );
+  --story-size-prices-lead-wide: calc(440 * var(--story-size-prices-unit));
+  --story-space-prices-lead-wide: calc(32 * var(--story-size-prices-unit));
+  --story-text-prices-lead-wide: max(
+    var(--story-text-prices-lead),
+    calc(18 * var(--story-size-prices-unit))
+  );
+  --story-space-receipt-wide: calc(44 * var(--story-size-prices-unit)) 0 0
+    calc(24 * var(--story-size-prices-unit));
+  --story-text-receipt-wide: max(0.8125rem, calc(15.5 * var(--story-size-prices-unit)));
+  --story-space-map-wide: calc(20 * var(--story-size-prices-unit));
+  --story-space-map-paper-wide: calc(14 * var(--story-size-prices-unit));
+  --story-space-map-note-wide: calc(34 * var(--story-size-prices-unit)) 0 0
+    calc(360 * var(--story-size-prices-unit));
+  --story-space-map-words-wide: calc(
+    360 * var(--story-size-prices-unit) + var(--story-space-map-words)
+  );
+  --story-text-map-note-wide: max(
+    var(--story-text-map-note),
+    calc(17 * var(--story-size-prices-unit))
+  );
+  --story-text-map-farther-wide: max(
+    var(--story-text-map-farther),
+    calc(15 * var(--story-size-prices-unit))
+  );
+  --story-text-prices-all-wide: max(
+    var(--story-text-prices-all),
+    calc(16 * var(--story-size-prices-unit))
+  );
+  --story-space-prices-all-wide: calc(40 * var(--story-size-prices-unit));
 }
 
 :global(:root[data-mode='dark']) .tokens {
@@ -473,4 +621,19 @@
   --story-color-stamp-shadow: rgba(0, 0, 0, 0.22);
   --story-color-stamp-tint: #fbe6e2;
   --story-color-stamp-print: #d0142a;
+
+  /* Frame 6 at night (board StoryBNight): the receipt keeps its paper, which --story-filter-paper
+     dims; the map's paper turns dark. */
+  --story-color-receipt: #ece8df;
+  --story-color-receipt-ink: #1b2a36;
+  /* Darker than by day: the filter dims the paper, and the small print keeps its 4.5. */
+  --story-color-receipt-muted: #566169;
+  --story-color-receipt-rule: rgba(107, 118, 128, 0.55);
+  --story-color-receipt-shadow: rgba(0, 0, 0, 0.45);
+  --story-color-map-paper: #1c2028;
+  --story-color-map-land: #20252d;
+  --story-color-crease: rgba(0, 0, 0, 0.3);
+  --story-color-crease-light: rgba(255, 255, 255, 0.05);
+  --story-color-marker: #ff4d5e;
+  --story-color-accent-text: #ff6b77;
 }

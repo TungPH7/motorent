@@ -86,9 +86,6 @@
     "lead": "踏板车和电动摩托车，送车到酒店。",
     "seeBikes": "查看车辆",
     "heroPrice": "每天 <amount>{price}</amount> 起",
-    "fromPrice": "车辆每天 {price} 起",
-    "deliveryFree": "{km, number} 公里内免费送车",
-    "pricesHeading": "价格与送车",
     "seePrices": "全部价格与送车说明",
     "ratingHeading": "Google 评分",
     "ratingValue": "满分 5 分，{stars} 分",
@@ -284,6 +281,24 @@
       "allGuides": "全部旅行指南",
       "readGuide": "阅读指南",
       "place": "岘港"
+    },
+    "prices": {
+      "title": "按天付费，送车上门。",
+      "lead": "每位骑手同一价格，以越南盾计价。",
+      "leadCircle": "红圈以内免费送车。",
+      "heading": "岘港 · 价目表",
+      "perDay": "{price} / 天",
+      "days": "{n, number} 天",
+      "deliveryWithin": "{freeKm, number} 公里内送车",
+      "deliveryFarther": "超出后每公里",
+      "deliveryAlways": "送车到酒店",
+      "deliveryPaid": "送车，每公里",
+      "free": "免费",
+      "late": "逾期不到 {n, number} 小时",
+      "currency": "价格以越南盾计",
+      "thanks": "Cảm ơn · 谢谢",
+      "note": "圈内免费送车",
+      "farther": "更远：超出部分每公里 {perKm}"
     }
   }
 }

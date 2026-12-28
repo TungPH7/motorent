@@ -86,9 +86,6 @@
     "lead": "スクーターと電動バイクをホテルまでお届けします。",
     "seeBikes": "バイクを見る",
     "heroPrice": "1日 <amount>{price}</amount> から",
-    "fromPrice": "バイクは1日 {price} から",
-    "deliveryFree": "{km, number}km以内は配達無料",
-    "pricesHeading": "料金と配達",
     "seePrices": "料金と配達のすべて",
     "ratingHeading": "Googleでの評価",
     "ratingValue": "5点満点中{stars}点",
@@ -284,6 +281,24 @@
       "allGuides": "旅行ガイドをすべて見る",
       "readGuide": "ガイドを読む",
       "place": "ダナン"
+    },
+    "prices": {
+      "title": "1日単位で借りて、バイクはお届け。",
+      "lead": "料金はどなたも同じ、ベトナムドン建てです。",
+      "leadCircle": "赤い円の中は配達無料です。",
+      "heading": "ダナン · 料金表",
+      "perDay": "{price} / 日",
+      "days": "{n, number}日間",
+      "deliveryWithin": "{freeKm, number}km以内の配達",
+      "deliveryFarther": "超えた1kmごとに",
+      "deliveryAlways": "ホテルへの配達",
+      "deliveryPaid": "配達、1kmごとに",
+      "free": "無料",
+      "late": "{n, number}時間未満の返却遅れ",
+      "currency": "料金はベトナムドン",
+      "thanks": "Cảm ơn · ありがとう",
+      "note": "円の中は配達無料",
+      "farther": "それより遠くは、超えた1kmごとに{perKm}"
     }
   }
 }

@@ -16,6 +16,9 @@ export const STORY_OBJECT_IDS = [
   'postage-stamp',
   'postmark',
   'arrow',
+  // Frame 6: the receipt's barcode, and the arrow drawn with the map's marker beside its note.
+  'barcode',
+  'marker-arrow',
 ] as const;
 export type StoryObjectId = (typeof STORY_OBJECT_IDS)[number];
 

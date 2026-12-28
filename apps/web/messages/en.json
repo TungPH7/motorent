@@ -86,9 +86,6 @@
     "lead": "Scooters and electric bikes, delivered to your hotel.",
     "seeBikes": "See the bikes",
     "heroPrice": "from <amount>{price}</amount> /day",
-    "fromPrice": "Bikes from {price} a day",
-    "deliveryFree": "Free delivery within {km, number} km",
-    "pricesHeading": "Prices and delivery",
     "seePrices": "All prices and delivery",
     "ratingHeading": "Rated on Google",
     "ratingValue": "{stars} out of 5",
@@ -284,6 +281,24 @@
       "allGuides": "All travel guides",
       "readGuide": "Read the guide",
       "place": "Da Nang"
+    },
+    "prices": {
+      "title": "Pay by the day. We bring it to you.",
+      "lead": "Same price for every rider, in Vietnamese dong.",
+      "leadCircle": "Delivery is free inside the red circle.",
+      "heading": "Da Nang · Price list",
+      "perDay": "{price} / day",
+      "days": "{n, number} days",
+      "deliveryWithin": "Delivery within {freeKm, number} km",
+      "deliveryFarther": "Each km farther",
+      "deliveryAlways": "Delivery to your hotel",
+      "deliveryPaid": "Delivery, per km",
+      "free": "Free",
+      "late": "Back less than {n, number} h late",
+      "currency": "Prices in Vietnamese dong",
+      "thanks": "Cảm ơn · Thank you",
+      "note": "Free delivery inside the circle",
+      "farther": "Farther away: {perKm} for each extra km"
     }
   }
 }

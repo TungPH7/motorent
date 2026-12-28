@@ -86,9 +86,6 @@
     "lead": "Scooters et motos électriques, livrés à votre hôtel.",
     "seeBikes": "Voir les motos",
     "heroPrice": "à partir de <amount>{price}</amount> /jour",
-    "fromPrice": "Motos à partir de {price} par jour",
-    "deliveryFree": "Livraison gratuite dans un rayon de {km, number} km",
-    "pricesHeading": "Tarifs et livraison",
     "seePrices": "Tous les tarifs et la livraison",
     "ratingHeading": "Noté sur Google",
     "ratingValue": "{stars} sur 5",
@@ -284,6 +281,24 @@
       "allGuides": "Tous les guides de voyage",
       "readGuide": "Lire le guide",
       "place": "Da Nang"
+    },
+    "prices": {
+      "title": "Payez à la journée. On vous livre la moto.",
+      "lead": "Le même prix pour tous, en dongs vietnamiens.",
+      "leadCircle": "La livraison est gratuite dans le cercle rouge.",
+      "heading": "Da Nang · Tarifs",
+      "perDay": "{price} / jour",
+      "days": "{n, number} jours",
+      "deliveryWithin": "Livraison jusqu’à {freeKm, number} km",
+      "deliveryFarther": "Chaque km en plus",
+      "deliveryAlways": "Livraison à votre hôtel",
+      "deliveryPaid": "Livraison, par km",
+      "free": "Gratuit",
+      "late": "Moins de {n, number} h de retard",
+      "currency": "Prix en dongs vietnamiens",
+      "thanks": "Cảm ơn · Merci",
+      "note": "Livraison gratuite dans le cercle",
+      "farther": "Plus loin : {perKm} par km supplémentaire"
     }
   }
 }

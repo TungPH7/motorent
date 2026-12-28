@@ -52,6 +52,41 @@ function perforatedEdge({ width, height, hole, pitch }: typeof STAMP): string {
 /** Waves across the plain stamp's sea, from x 11 to 67, one under the other. */
 const STAMP_WAVES = [74, 79, 84].map((y) => `M11 ${y}q3.5-2.5 7 0${'t7 0'.repeat(7)}`).join('');
 
+/** The barcode's bars, each its start and its width, in a box this tall. */
+const BARCODE_BLOCK = 38;
+const BARCODE_BARS: readonly (readonly [number, number])[] = [
+  [0, 2],
+  [6, 3],
+  [13, 1],
+  [18, 4],
+  [26, 2],
+  [32, 3],
+  [39, 1],
+  [44, 2],
+  [52, 1],
+  [57, 1],
+  [65, 1],
+  [70, 3],
+  [77, 2],
+  [83, 3],
+  [90, 1],
+  [95, 4],
+  [103, 2],
+  [109, 3],
+  [116, 1],
+  [121, 2],
+  [129, 1],
+  [134, 1],
+  [142, 1],
+  [147, 3],
+  [154, 2],
+  [160, 3],
+  [167, 1],
+  [172, 4],
+  [180, 2],
+  [186, 3],
+];
+
 /**
  * The home story's objects, our own drawings. Their colours are `var(--story-…)` in style
  * attributes: custom properties inherit into the shadow tree of <use>, so the story's tokens paint
@@ -155,6 +190,16 @@ const OBJECTS: Record<StoryObjectId, StoryObject> = {
   arrow: {
     viewBox: '0 0 24 24',
     shapes: `<path d="M5 12h14M13 6l6 6-6 6" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="fill:none"/>`,
+  },
+  // The barcode at the receipt's foot: bars of no meaning, it encodes nothing.
+  barcode: {
+    viewBox: `0 0 190 ${BARCODE_BLOCK}`,
+    shapes: `<path d="${BARCODE_BARS.map(([x, width]) => `M${x} 0h${width}v${BARCODE_BLOCK}h-${width}z`).join('')}" ${paint('receipt-ink')}/>`,
+  },
+  // An arrow drawn by hand with the map's red marker, from the note up to the circle.
+  'marker-arrow': {
+    viewBox: '0 0 60 44',
+    shapes: `<path d="M56 40C40 38 18 30 8 8M4 18L8 6L18 12" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" ${line('marker')}/>`,
   },
 };
 

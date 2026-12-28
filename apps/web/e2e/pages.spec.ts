@@ -1,7 +1,7 @@
 import type { Page } from '@playwright/test';
 import { expect, test } from './support/csp-test';
 import { TEST_REVIEW_URL } from './support/global-setup';
-import { islands, shownIsland } from './support/home-page';
+import { islands, openStory, shownIsland } from './support/home-page';
 import { SEED_FAQ, SEED_GUIDE, SEED_MODEL_DESCRIPTION_EN, SEED_MODELS } from './support/seed';
 import { ADMIN_URL } from './support/shop-api';
 
@@ -27,7 +27,6 @@ test('the home page puts each bike on its island with its status, then leads to 
   await expect(
     page.getByRole('heading', { level: 1, name: 'Motorbike rental in Da Nang' }),
   ).toBeVisible();
-  await expect(page.getByText('Bikes from ₫90,000 a day')).toBeVisible();
 
   // The cheapest model, the seed's Evo, leads: its island is the one on show. Read in the section
   // only: the hero shows the seed's rider photo, and none of it is under test here.
@@ -65,6 +64,28 @@ test('the home page puts each bike on its island with its status, then leads to 
   await expect(card(page, lead.name)).toContainText('In maintenance');
   await card(page, lead.name).getByRole('link').click();
   await expect(page).toHaveURL(/\/en\/bikes\/e2e-lead$/);
+});
+
+test("the home page's receipt lists the prices, its map the free delivery, and leads to every price", async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/en');
+  await openStory(page);
+  const prices = page.getByRole('region', { name: 'Pay by the day. We bring it to you.' });
+  // One group a model: its name, its day price, the longer plans'.
+  const receipt = prices.locator('dl > div');
+  await expect(receipt.filter({ hasText: evo.name })).toContainText('₫90,000 / day');
+  await expect(receipt.filter({ hasText: evo.name })).toContainText('₫1,800,000');
+  await expect(receipt.filter({ hasText: lead.name })).toContainText('₫120,000 / day');
+  // The scroll is the guest's first act: the tiles come once the map is near.
+  const map = prices.getByRole('figure');
+  await map.scrollIntoViewIfNeeded();
+  await page.mouse.wheel(0, 1);
+  await expect(map.locator('canvas')).toHaveAttribute('data-tiles', 'ready');
+  await expect(map.locator('circle[data-role="range"]')).toBeAttached();
+  await prices.getByRole('link', { name: 'All prices and delivery' }).click();
+  await expect(page).toHaveURL(/\/en\/prices$/);
 });
 
 test("a model's page shows its prices, specs and summary", async ({ page }) => {

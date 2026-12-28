@@ -86,9 +86,6 @@
     "lead": "Xe tay ga và xe điện, giao tận khách sạn.",
     "seeBikes": "Xem các xe",
     "heroPrice": "từ <amount>{price}</amount> /ngày",
-    "fromPrice": "Xe từ {price} một ngày",
-    "deliveryFree": "Giao xe miễn phí trong {km, number} km",
-    "pricesHeading": "Giá và giao xe",
     "seePrices": "Xem bảng giá và phí giao xe",
     "ratingHeading": "Điểm đánh giá trên Google",
     "ratingValue": "{stars} trên 5",
@@ -284,6 +281,24 @@
       "allGuides": "Tất cả cẩm nang du lịch",
       "readGuide": "Đọc cẩm nang",
       "place": "Đà Nẵng"
+    },
+    "prices": {
+      "title": "Thuê theo ngày. Xe giao tận nơi.",
+      "lead": "Khách nào cũng một giá, tính bằng đồng Việt Nam.",
+      "leadCircle": "Trong vòng tròn đỏ, giao xe miễn phí.",
+      "heading": "Đà Nẵng · Bảng giá",
+      "perDay": "{price} / ngày",
+      "days": "{n, number} ngày",
+      "deliveryWithin": "Giao xe trong {freeKm, number} km",
+      "deliveryFarther": "Mỗi km xa hơn",
+      "deliveryAlways": "Giao xe tới khách sạn",
+      "deliveryPaid": "Giao xe, mỗi km",
+      "free": "Miễn phí",
+      "late": "Trả trễ dưới {n, number} giờ",
+      "currency": "Giá tính bằng đồng Việt Nam",
+      "thanks": "Cảm ơn · Hẹn gặp lại",
+      "note": "Trong vòng tròn, giao xe miễn phí",
+      "farther": "Xa hơn: {perKm} cho mỗi km vượt"
     }
   }
 }

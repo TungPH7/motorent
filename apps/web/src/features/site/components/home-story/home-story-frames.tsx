@@ -3,6 +3,7 @@ import type { PublicBikeModel, PublicSite } from '@motorent/contracts/public-sit
 import type { Locale } from '~/config/i18n';
 import { STORY_OBJECTS_URL } from '~/lib/story/story-objects';
 import { useGuidePostcards } from '../guide-postcards/use-guide-postcards';
+import { usePriceReceipt } from '../price-receipt/use-price-receipt';
 import { useRentSteps } from '../rent-steps/use-rent-steps';
 import { HomeStoryLoader } from './home-story-loader';
 
@@ -22,5 +23,13 @@ export interface HomeStoryFramesProps {
 export function HomeStoryFrames({ site, models, guides, locale }: HomeStoryFramesProps) {
   const steps = useRentSteps(site, models, locale);
   const postcards = useGuidePostcards(guides, locale);
-  return <HomeStoryLoader spriteUrl={STORY_OBJECTS_URL} steps={steps} guides={postcards} />;
+  const prices = usePriceReceipt(site, models, locale);
+  return (
+    <HomeStoryLoader
+      spriteUrl={STORY_OBJECTS_URL}
+      steps={steps}
+      guides={postcards}
+      prices={prices}
+    />
+  );
 }

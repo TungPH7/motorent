@@ -18,7 +18,7 @@ const hero = () => document.getElementById(HOME_HERO_ID) ?? document.body;
 const islands = () => screen.getByRole('heading', { level: 2, name: /corners? of Da Nang/ });
 
 describe('HomePage', () => {
-  it('leads with the hero, then the bikes on their islands and the cheapest price', () => {
+  it('leads with the hero, then the bikes on their islands', () => {
     renderWithIntl(
       <HomePage
         site={siteFixture()}
@@ -50,8 +50,6 @@ describe('HomePage', () => {
         .getAllByRole('button')
         .map((button) => button.textContent),
     ).toEqual([expect.stringContaining('VinFast Evo')]);
-    expect(screen.getByText('Bikes from ₫150,000 a day')).toBeInTheDocument();
-    expect(screen.getByText('Free delivery within 2 km')).toBeInTheDocument();
   });
 
   it('renders the island section instead of the model grid', () => {
@@ -85,6 +83,16 @@ describe('HomePage', () => {
     );
     const section = islands().closest('section');
     expect(section?.nextElementSibling).toBe(screen.getByTestId('story'));
+  });
+
+  it('the old prices section is gone: the story tells the prices and the delivery', () => {
+    const { container } = renderWithIntl(
+      <HomePage site={siteFixture()} models={[bikeModelFixture()]} locale="en" now={NOW} />,
+    );
+    // Without a photo there are no islands: only the hero is left.
+    expect(container.querySelectorAll('main > *')).toHaveLength(1);
+    expect(screen.queryAllByRole('heading', { level: 2 })).toEqual([]);
+    expect(screen.queryByRole('link', { name: 'All prices and delivery' })).not.toBeInTheDocument();
   });
 
   it('hides the section with no model photos', () => {

@@ -96,8 +96,26 @@ describe('HomeStory', () => {
     expect(warned).toHaveBeenCalledWith('Home story: the guide list could not be read');
     await waitFor(() => expect(container.querySelector('[data-story]')).toBeInTheDocument());
     expect(screen.getByRole('region', { name: MESSAGES.en.story.steps.title })).toBeInTheDocument();
-    expect(container.querySelectorAll('[data-story] > section')).toHaveLength(1);
+    // Frames 4 and 6.
+    expect(container.querySelectorAll('[data-story] > section')).toHaveLength(2);
     expect(container).not.toHaveTextContent(MESSAGES.en.story.guides.title);
+  });
+
+  it('frame 6 follows the guides with the prices, and goes when no model has a day price', async () => {
+    vi.mocked(getGuideEntries).mockResolvedValue([articleEntryFixture()]);
+    vi.mocked(useStoryGate).mockReturnValue({ ref: gateRef, open: true });
+    const { container, unmount } = renderWithIntl(await HomeStory(props()));
+    await waitFor(() => expect(container.querySelector('[data-story]')).toBeInTheDocument());
+    const prices = screen.getByRole('region', { name: MESSAGES.en.story.prices.title });
+    expect(container.querySelectorAll('[data-story] > section')[2]).toBe(prices);
+    expect(prices).toHaveTextContent('Honda Lead');
+    unmount();
+
+    const priceless = { ...props(), models: [bikeModelFixture({ dayVnd: 0 })] };
+    const other = renderWithIntl(await HomeStory(priceless));
+    await waitFor(() => expect(other.container.querySelector('[data-story]')).toBeInTheDocument());
+    expect(other.container.querySelectorAll('[data-story] > section')).toHaveLength(2);
+    expect(other.container).not.toHaveTextContent(MESSAGES.en.story.prices.title);
   });
 
   it('a view that fails to load leaves the sentinel alone, not the error page', async () => {

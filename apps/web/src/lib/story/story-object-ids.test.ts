@@ -20,4 +20,8 @@ describe('storyObjectHref', () => {
       expect.arrayContaining(['postage-stamp', 'postmark', 'arrow']),
     );
   });
+
+  it("holds frame 6's objects: the receipt's barcode, the arrow drawn with the map's marker", () => {
+    expect(STORY_OBJECT_IDS).toEqual(expect.arrayContaining(['barcode', 'marker-arrow']));
+  });
 });

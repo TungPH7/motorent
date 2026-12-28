@@ -2,9 +2,3 @@
 .main {
   padding-block-end: var(--space-48);
 }
-
-.section {
-  display: grid;
-  gap: var(--space-16);
-  margin-block-start: var(--space-48);
-}
