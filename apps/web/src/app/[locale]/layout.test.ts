@@ -99,13 +99,19 @@ describe('LocaleLayout', () => {
     expect(html.props).not.toHaveProperty('data-theme');
   });
 
-  it('preloads the Vietnamese face on a Vietnamese page only', async () => {
-    vi.mocked(getSite).mockResolvedValue(siteFixture());
+  it('preloads the Vietnamese face on a Vietnamese page, elsewhere only for the shown name', async () => {
+    // The header shows the short name: the long one's letters are not on the first screen.
+    vi.mocked(getSite).mockResolvedValue(
+      siteFixture({ shortName: 'Motorent', shopName: 'Tiệm thử' }),
+    );
     vi.mocked(preload).mockClear();
     await htmlElement('en');
     expect(preload).not.toHaveBeenCalled();
     await htmlElement('vi');
     expect(preload).toHaveBeenCalledTimes(1);
+    vi.mocked(getSite).mockResolvedValue(siteFixture({ shortName: '', shopName: 'Tiệm thử' }));
+    await htmlElement('en');
+    expect(preload).toHaveBeenCalledTimes(2);
   });
 
   describe('measurement', () => {

@@ -1,6 +1,6 @@
 /* The Vietnamese letters of Google Sans Flex (@motorent/brand; ROND 100, weights 400–900). Written
    here and not with next/font, which preloads a face on every page or on none: this one is
-   preloaded on Vietnamese pages only (config/fonts.ts). The range names what the file has: no "₫"
+   preloaded only where the first layout draws its letters (config/fonts.ts). The range names what the file has: no "₫"
    (tokens.css, "Price signs"), which would download it for nothing. No fallback face of its own, or
    that face would draw Latin text before the Latin face. */
 @font-face {

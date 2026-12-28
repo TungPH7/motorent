@@ -71,8 +71,8 @@ export default async function LocaleLayout({
   const { locale } = await params;
   if (!isLocale(locale)) notFound();
   setRequestLocale(locale);
-  preloadFaces(locale);
   const [site, articleEntries] = await Promise.all([getSite(), getArticleEntries()]);
+  preloadFaces(locale, shopDisplayName(site));
   const targets = languageTargets(articleEntries, locale);
   const livePages = SITE_PAGES.filter((page) =>
     articleEntries.some((entry) => isPageEntry(entry, page, locale)),
