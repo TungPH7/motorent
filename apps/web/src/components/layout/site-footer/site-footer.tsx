@@ -42,7 +42,8 @@ export interface SiteFooterProps {
 /**
  * The dark card at the foot of every page (board StoryC): the shop's name, the main pages, the
  * first chat app, then the year, the other live pages and the languages. The shop's address, phone
- * and hours are on the contact page, and in the page's structured data.
+ * and hours are on the contact page, once the CMS has published one in this language, and in the
+ * page's structured data.
  */
 export function SiteFooter({
   site,
