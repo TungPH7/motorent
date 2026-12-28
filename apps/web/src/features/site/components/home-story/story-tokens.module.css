@@ -320,8 +320,8 @@
   --story-space-postcard-words: 0.5rem;
   --story-space-postcard-description: 1.25rem;
   /* The room the title leaves at its end, on a phone, for the marks beside it: all of theirs. The
-     board's own titles, in English, leave less, but on a screen narrower than the board's (374 px
-     inside the frame's edges). */
+     board's English titles leave less, and one of them runs into the postmark's ring there: as
+     drawn, but not on a screen narrower than the board's (374 px inside the frame's edges). */
   --story-space-postcard-title-end: var(--story-size-marks);
   --story-space-postcard-title-end-board: clamp(
     6rem,
@@ -341,7 +341,9 @@
   --story-lines-postcard-small: 2;
   /* The stamp and the postmark, in a box at the back's top end; the cover in the stamp's window
      (5 units in from the edges of its 78 × 94 drawing). */
-  --story-size-marks: 7.125rem;
+  /* On a narrower screen than the board's the postmark lies nearer the stamp, on its edge at 320 px:
+     the longest words of the titles need the room. */
+  --story-size-marks: clamp(5.875rem, 30.5cqi, 7.125rem);
   --story-space-marks-end: 0.875rem;
   --story-space-marks-top: -0.5rem;
   --story-size-postage-stamp: 3.25rem;

@@ -463,6 +463,31 @@ test.describe('on a 375 px phone', () => {
     });
   }
 
+  test('a postcard title stops short of the postmark, whatever its words, on a narrower phone too', async ({
+    page,
+  }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto('/vi');
+    await openStory(page);
+    const card = page.locator('[data-story] li', { has: page.locator('[data-postmark]') }).first();
+    await center(card);
+    const title = card.getByRole('link');
+    for (const width of [320, 360, 390, 430]) {
+      await page.setViewportSize({ width, height: PHONE.height });
+      for (const words of ['De My Khe aux montagnes de Marbre', 'Hoàixuânthượnghải']) {
+        const room = await title.evaluate((link, text) => {
+          link.textContent = text;
+          const range = document.createRange();
+          range.selectNodeContents(link);
+          const end = Math.max(...[...range.getClientRects()].map(({ right }) => right));
+          const mark = link.closest('li')?.querySelector('[data-postmark]');
+          return (mark?.getBoundingClientRect().left ?? Number.NaN) - end;
+        }, words);
+        expect(room, `${width} px: ${words}`).toBeGreaterThanOrEqual(0);
+      }
+    }
+  });
+
   for (const path of ['/en', '/vi']) {
     test(`${path} never scrolls sideways or cuts words off, down to its footer`, async ({
       page,
