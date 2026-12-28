@@ -299,6 +299,43 @@
       "thanks": "Cảm ơn · 谢谢",
       "note": "圈内免费送车",
       "farther": "更远：超出部分每公里 {perKm}"
+    },
+    "licence": {
+      "title": "带对驾照。",
+      "needs": "{names}需要 {licenceClass} 类摩托车驾照。",
+      "idp": "游客需要持有依据 1968 年公约签发的国际驾驶许可证（IDP），并随身携带本人的驾照。",
+      "carry": "每次骑行都请带上这两份证件，以及我们提供的车辆文件。",
+      "card": "驾驶证",
+      "booklet": {
+        "convention1968": "CONVENTION ON ROAD TRAFFIC OF 8 NOVEMBER 1968",
+        "convention1949": "CONVENTION ON ROAD TRAFFIC OF 19 SEPTEMBER 1949",
+        "title": "INTERNATIONAL DRIVING PERMIT",
+        "titleFr": "PERMIS DE CONDUIRE INTERNATIONAL",
+        "year1968": "1968",
+        "year1949": "1949"
+      },
+      "captions": {
+        "ok": {
+          "permit": "IDP · 1968 年公约",
+          "note": "{licenceClass, select, none {须连同您本人的驾照} other {须连同您本人的 {licenceClass} 驾照}}"
+        },
+        "no": {
+          "permit": "IDP · 1949 年公约",
+          "note": "在这里无效"
+        }
+      },
+      "stamps": {
+        "ok": {
+          "ring": "越南认可",
+          "word": "公约",
+          "label": "1968 年公约的国际驾驶许可证在越南受认可"
+        },
+        "no": {
+          "top": "不予认可",
+          "bottom": "在越南",
+          "label": "1949 年公约的国际驾驶许可证在越南不受认可"
+        }
+      }
     }
   }
 }

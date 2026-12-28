@@ -19,6 +19,11 @@ export const STORY_OBJECT_IDS = [
   // Frame 6: the receipt's barcode, and the arrow drawn with the map's marker beside its note.
   'barcode',
   'marker-arrow',
+  // Frame 7: the emblem on the two permits, the bike on the licence card, and the loop the marker
+  // draws round the card's class.
+  'idp-emblem',
+  'licence-bike',
+  'marker-loop',
 ] as const;
 export type StoryObjectId = (typeof STORY_OBJECT_IDS)[number];
 

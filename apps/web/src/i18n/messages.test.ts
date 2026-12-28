@@ -27,11 +27,13 @@ const english = new Map(leaves(readMessages(defaultLocale)));
 /**
  * Text that may stay as in English: the chat apps' names (brands), "Email" and "Cookies" (loanwords), the
  * map's credit line, whose wording OpenStreetMap asks for, the island section's two patterns of
- * punctuation only ("{kind} · {landmark}", "01 / 03"), and the city on the story's key tag and
- * postmarks ("Da Nang", which French writes as English does).
+ * punctuation only ("{kind} · {landmark}", "01 / 03"), the city on the story's key tag and
+ * postmarks ("Da Nang", which French writes as English does), the words printed on the story's two
+ * international permits (they depict a real document), and "Convention" on its stamp, which French
+ * writes as English does.
  */
 const SAME_IN_EVERY_LANGUAGE =
-  /^chat\.apps\.|^footer\.email$|^consent\.title$|^bikes\.summary\.(sentence|bare)$|^bikes\.types\.SCOOTER$|^bikes\.specValues\.|^guides\.(hoursGroup|distanceKm)$|^map\.attribution$|^islands\.(kindAt|counter)$|^story\.(steps\.keyPlace|guides\.place)$/;
+  /^chat\.apps\.|^footer\.email$|^consent\.title$|^bikes\.summary\.(sentence|bare)$|^bikes\.types\.SCOOTER$|^bikes\.specValues\.|^guides\.(hoursGroup|distanceKm)$|^map\.attribution$|^islands\.(kindAt|counter)$|^story\.(steps\.keyPlace|guides\.place|licence\.(booklet\.\w+|stamps\.ok\.word))$/;
 
 /** A value for every argument the messages use. */
 const SAMPLE_VALUES = {
@@ -69,6 +71,9 @@ const SAMPLE_VALUES = {
   current: '02',
   total: '03',
   position: 2,
+  // The licence the story's models need: their names already joined as the language joins a list.
+  names: 'Honda Lead and Yamaha Sirius',
+  licenceClass: 'A1',
   // The story's sample chat: a time already written in the language's way.
   time: '9:00 AM',
   // Rich-text tags (t.rich): the price set apart inside its sentence, the island on show.

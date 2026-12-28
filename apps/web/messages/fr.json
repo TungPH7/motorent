@@ -299,6 +299,43 @@
       "thanks": "Cảm ơn · Merci",
       "note": "Livraison gratuite dans le cercle",
       "farther": "Plus loin : {perKm} par km supplémentaire"
+    },
+    "licence": {
+      "title": "Prenez le bon permis.",
+      "needs": "{count, plural, one {{names} demande un permis moto de catégorie {licenceClass}.} other {{names} demandent un permis moto de catégorie {licenceClass}.}}",
+      "idp": "Les visiteurs doivent avoir un permis de conduire international (IDP) selon la Convention de 1968, accompagné de leur propre permis.",
+      "carry": "Gardez les deux sur vous à chaque trajet, avec les papiers de la moto que nous vous remettons.",
+      "card": "Permis de conduire",
+      "booklet": {
+        "convention1968": "CONVENTION ON ROAD TRAFFIC OF 8 NOVEMBER 1968",
+        "convention1949": "CONVENTION ON ROAD TRAFFIC OF 19 SEPTEMBER 1949",
+        "title": "INTERNATIONAL DRIVING PERMIT",
+        "titleFr": "PERMIS DE CONDUIRE INTERNATIONAL",
+        "year1968": "1968",
+        "year1949": "1949"
+      },
+      "captions": {
+        "ok": {
+          "permit": "IDP · Convention de 1968",
+          "note": "{licenceClass, select, none {avec votre propre permis} other {avec votre propre permis {licenceClass}}}"
+        },
+        "no": {
+          "permit": "IDP · Convention de 1949",
+          "note": "non valable ici"
+        }
+      },
+      "stamps": {
+        "ok": {
+          "ring": "Accepté au Vietnam",
+          "word": "Convention",
+          "label": "Le permis international de la Convention de 1968 est accepté au Vietnam"
+        },
+        "no": {
+          "top": "Non accepté",
+          "bottom": "au Vietnam",
+          "label": "Le permis international de la Convention de 1949 n’est pas accepté au Vietnam"
+        }
+      }
     }
   }
 }

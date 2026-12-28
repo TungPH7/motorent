@@ -96,8 +96,8 @@ describe('HomeStory', () => {
     expect(warned).toHaveBeenCalledWith('Home story: the guide list could not be read');
     await waitFor(() => expect(container.querySelector('[data-story]')).toBeInTheDocument());
     expect(screen.getByRole('region', { name: MESSAGES.en.story.steps.title })).toBeInTheDocument();
-    // Frames 4 and 6.
-    expect(container.querySelectorAll('[data-story] > section')).toHaveLength(2);
+    // Frames 4, 6 and 7.
+    expect(container.querySelectorAll('[data-story] > section')).toHaveLength(3);
     expect(container).not.toHaveTextContent(MESSAGES.en.story.guides.title);
   });
 
@@ -114,8 +114,25 @@ describe('HomeStory', () => {
     const priceless = { ...props(), models: [bikeModelFixture({ dayVnd: 0 })] };
     const other = renderWithIntl(await HomeStory(priceless));
     await waitFor(() => expect(other.container.querySelector('[data-story]')).toBeInTheDocument());
-    expect(other.container.querySelectorAll('[data-story] > section')).toHaveLength(2);
+    // Frames 4, 5 and 7.
+    expect(other.container.querySelectorAll('[data-story] > section')).toHaveLength(3);
     expect(other.container).not.toHaveTextContent(MESSAGES.en.story.prices.title);
+  });
+
+  it('frame 7 follows the prices with the licence the models need, and is always there', async () => {
+    vi.mocked(getGuideEntries).mockResolvedValue([articleEntryFixture()]);
+    vi.mocked(useStoryGate).mockReturnValue({ ref: gateRef, open: true });
+    const { container, unmount } = renderWithIntl(await HomeStory(props()));
+    await waitFor(() => expect(container.querySelector('[data-story]')).toBeInTheDocument());
+    const licence = screen.getByRole('region', { name: MESSAGES.en.story.licence.title });
+    expect(container.querySelectorAll('[data-story] > section')[3]).toBe(licence);
+    expect(licence).toHaveTextContent('Honda Lead needs a class A1 motorbike licence.');
+    unmount();
+
+    renderWithIntl(await HomeStory({ ...props(), models: [] }));
+    expect(
+      await screen.findByRole('region', { name: MESSAGES.en.story.licence.title }),
+    ).toBeInTheDocument();
   });
 
   it('a view that fails to load leaves the sentinel alone, not the error page', async () => {

@@ -18,6 +18,7 @@ const STORY_FOLDERS = [
   'features/site/components/rent-steps',
   'features/site/components/guide-postcards',
   'features/site/components/price-receipt',
+  'features/site/components/licence-desk',
   'lib/story',
 ];
 
@@ -25,8 +26,8 @@ const STORY_FOLDERS = [
  * Text on background in the story, with the ratio it must reach in both modes (WCAG 1.4.3: 4.5
  * for body text, 3 for the large titles only). `page` is tokens.css's --color-bg, the page under
  * the frames. `paper`: the pair sits on paper (frame 4's contract slip, frame 5's postcards,
- * frame 6's receipt), which --story-filter-paper dims at night; it is measured as the eye sees it,
- * both colours through the filter. Tasks 4–9 add their pairs.
+ * frame 6's receipt, frame 7's licence card), which --story-filter-paper dims at night; it is
+ * measured as the eye sees it, both colours through the filter. Tasks 4–9 add their pairs.
  */
 const PAIRS: readonly { text: string; background: string; minimum: 4.5 | 3; paper?: true }[] = [
   // Frame 4: the title, lead and steps on the page.
@@ -60,6 +61,19 @@ const PAIRS: readonly { text: string; background: string; minimum: 4.5 | 3; pape
   { text: 'accent-text', background: 'page', minimum: 4.5 },
   { text: 'ink', background: 'map-paper', minimum: 4.5 },
   { text: 'muted', background: 'map-paper', minimum: 4.5 },
+  // Frame 7: the words and the captions on the panel, the booklets' print on their covers.
+  { text: 'ink', background: 'panel', minimum: 4.5 },
+  { text: 'muted', background: 'panel', minimum: 4.5 },
+  { text: 'idp-ink', background: 'idp', minimum: 4.5 },
+  { text: 'old-ink', background: 'old', minimum: 4.5 },
+  // Each stamp lies partly on its booklet, partly on the panel: its claim reads on both.
+  { text: 'ok-ink', background: 'idp', minimum: 4.5 },
+  { text: 'ok-ink', background: 'panel', minimum: 4.5 },
+  { text: 'no-ink', background: 'old', minimum: 4.5 },
+  { text: 'no-ink', background: 'panel', minimum: 4.5 },
+  // The licence card, at both ends of its sheen, as seen.
+  { text: 'card-ink', background: 'card-a', minimum: 4.5, paper: true },
+  { text: 'card-ink', background: 'card-b', minimum: 4.5, paper: true },
 ];
 
 /** The custom properties a block sets, by name (without the leading dashes). */

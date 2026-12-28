@@ -3,6 +3,8 @@
 import Image from 'next/image';
 import { LOGO_SIZE_PX, LOGO_URL } from '~/lib/site/brand-assets';
 import { storyObjectHref, type StoryObjectId } from '~/lib/story/story-object-ids';
+import { STAMP_RING_LENGTH, STAMP_RING_PATH } from '~/lib/story/stamp-ring';
+import { StampInkFilter } from '../home-story/stamp-ink-filter';
 import { ParkedBike } from './parked-bike';
 import styles from './rent-steps.module.css';
 import { useRentStepsView, type RentStep, type RentStepsProps } from './use-rent-steps-view';
@@ -20,9 +22,8 @@ const ROAD_WIDE_PATH =
  */
 export const ROAD_SIDE_PATH =
   'M 40 32 C 40 172, 64 252, 52 382 S 20 612, 46 752 S 70 992, 40 1132 S 30 1232, 44 1312 S 60 1560, 46 1700 S 22 1940, 44 2080 S 66 2320, 44 2460 S 24 2700, 42 2840';
-/** The ring the stamp's words run round, from the left, over the top; its length, less a gap. */
-const STAMP_RING_PATH = 'M100 100 m-70 0 a70 70 0 1 1 140 0 a70 70 0 1 1 -140 0';
-const STAMP_RING_LENGTH = 436;
+/** The seed of the passport stamp's ink. */
+const STAMP_INK_SEED = 7;
 
 /**
  * Frame 4, from one message to the open road (spec §5.4 row 4, board StoryA): a road with three
@@ -231,35 +232,7 @@ export function RentSteps({ spriteUrl, ...props }: RentStepsProps & { spriteUrl:
                       aria-label={stamp.label}
                     >
                       <defs>
-                        <filter id={ids.ink} x="-10%" y="-10%" width="120%" height="120%">
-                          <feTurbulence
-                            type="fractalNoise"
-                            baseFrequency="0.9"
-                            numOctaves={2}
-                            seed={7}
-                            result="noise"
-                          />
-                          <feColorMatrix
-                            in="noise"
-                            type="matrix"
-                            values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -1.5 1.45"
-                            result="holes"
-                          />
-                          <feComposite
-                            in="SourceGraphic"
-                            in2="holes"
-                            operator="in"
-                            result="speckled"
-                          />
-                          <feTurbulence
-                            type="fractalNoise"
-                            baseFrequency="0.035"
-                            numOctaves={2}
-                            seed={3}
-                            result="warp"
-                          />
-                          <feDisplacementMap in="speckled" in2="warp" scale="3.5" />
-                        </filter>
+                        <StampInkFilter id={ids.ink} seed={STAMP_INK_SEED} />
                         <path id={ids.ring} d={STAMP_RING_PATH} />
                       </defs>
                       <g className={styles.stampInk} filter={`url(#${ids.ink})`}>

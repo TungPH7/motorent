@@ -299,6 +299,43 @@
       "thanks": "Cảm ơn · 감사합니다",
       "note": "원 안은 무료 배달",
       "farther": "더 먼 곳은 초과 1km당 {perKm}"
+    },
+    "licence": {
+      "title": "맞는 면허증을 가져오세요.",
+      "needs": "{names} 운전에는 {licenceClass}급 오토바이 면허가 필요해요.",
+      "idp": "여행객은 1968년 협약에 따른 국제운전면허증(IDP)이 필요하며, 본인의 면허증과 함께 지참해야 해요.",
+      "carry": "탈 때마다 두 가지 모두, 저희가 드리는 오토바이 서류와 함께 지참하세요.",
+      "card": "운전면허증",
+      "booklet": {
+        "convention1968": "CONVENTION ON ROAD TRAFFIC OF 8 NOVEMBER 1968",
+        "convention1949": "CONVENTION ON ROAD TRAFFIC OF 19 SEPTEMBER 1949",
+        "title": "INTERNATIONAL DRIVING PERMIT",
+        "titleFr": "PERMIS DE CONDUIRE INTERNATIONAL",
+        "year1968": "1968",
+        "year1949": "1949"
+      },
+      "captions": {
+        "ok": {
+          "permit": "IDP · 1968년 협약",
+          "note": "{licenceClass, select, none {본인의 면허증과 함께} other {본인의 {licenceClass} 면허증과 함께}}"
+        },
+        "no": {
+          "permit": "IDP · 1949년 협약",
+          "note": "여기서는 유효하지 않아요"
+        }
+      },
+      "stamps": {
+        "ok": {
+          "ring": "베트남에서 인정",
+          "word": "협약",
+          "label": "1968년 협약 국제운전면허증은 베트남에서 인정돼요"
+        },
+        "no": {
+          "top": "인정 안 됨",
+          "bottom": "베트남에서",
+          "label": "1949년 협약 국제운전면허증은 베트남에서 인정되지 않아요"
+        }
+      }
     }
   }
 }

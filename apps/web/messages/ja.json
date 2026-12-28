@@ -299,6 +299,43 @@
       "thanks": "Cảm ơn · ありがとう",
       "note": "円の中は配達無料",
       "farther": "それより遠くは、超えた1kmごとに{perKm}"
+    },
+    "licence": {
+      "title": "正しい免許証をお持ちください。",
+      "needs": "{names}には{licenceClass}クラスのバイク免許が必要です。",
+      "idp": "旅行者の方には、1968年条約に基づく国際運転免許証（IDP）が必要です。ご自身の免許証と一緒に携帯してください。",
+      "carry": "走るときは毎回、その両方を、当店がお渡しするバイクの書類と一緒に携帯してください。",
+      "card": "運転免許証",
+      "booklet": {
+        "convention1968": "CONVENTION ON ROAD TRAFFIC OF 8 NOVEMBER 1968",
+        "convention1949": "CONVENTION ON ROAD TRAFFIC OF 19 SEPTEMBER 1949",
+        "title": "INTERNATIONAL DRIVING PERMIT",
+        "titleFr": "PERMIS DE CONDUIRE INTERNATIONAL",
+        "year1968": "1968",
+        "year1949": "1949"
+      },
+      "captions": {
+        "ok": {
+          "permit": "IDP · 1968年条約",
+          "note": "{licenceClass, select, none {ご自身の免許証と一緒に} other {ご自身の{licenceClass}免許証と一緒に}}"
+        },
+        "no": {
+          "permit": "IDP · 1949年条約",
+          "note": "ここでは無効です"
+        }
+      },
+      "stamps": {
+        "ok": {
+          "ring": "ベトナムで使用可",
+          "word": "条約",
+          "label": "1968年条約の国際運転免許証はベトナムで認められています"
+        },
+        "no": {
+          "top": "使用不可",
+          "bottom": "ベトナム国内",
+          "label": "1949年条約の国際運転免許証はベトナムで認められていません"
+        }
+      }
     }
   }
 }

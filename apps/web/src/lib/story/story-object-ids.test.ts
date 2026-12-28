@@ -24,4 +24,10 @@ describe('storyObjectHref', () => {
   it("holds frame 6's objects: the receipt's barcode, the arrow drawn with the map's marker", () => {
     expect(STORY_OBJECT_IDS).toEqual(expect.arrayContaining(['barcode', 'marker-arrow']));
   });
+
+  it("holds frame 7's objects: the permits' emblem, the licence's bike, the marker's loop", () => {
+    expect(STORY_OBJECT_IDS).toEqual(
+      expect.arrayContaining(['idp-emblem', 'licence-bike', 'marker-loop']),
+    );
+  });
 });

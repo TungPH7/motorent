@@ -201,6 +201,32 @@ const OBJECTS: Record<StoryObjectId, StoryObject> = {
     viewBox: '0 0 60 44',
     shapes: `<path d="M56 40C40 38 18 30 8 8M4 18L8 6L18 12" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" ${line('marker')}/>`,
   },
+  // The emblem on an international permit's cover: a compass star in two rings. Its ink is the
+  // booklet's print: the frame sets fill and stroke on the drawing (currentColor), as for the arrow.
+  'idp-emblem': {
+    viewBox: '0 0 64 64',
+    shapes: [
+      '<circle cx="32" cy="32" r="28" stroke-width="2.4" opacity="0.8" style="fill:none"/>',
+      '<circle cx="32" cy="32" r="20" stroke-width="1.4" opacity="0.6" style="fill:none"/>',
+      '<path d="M32 12l4 16 16 4-16 4-4 16-4-16-16-4 16-4z" opacity="0.55" style="stroke:none"/>',
+    ].join(''),
+  },
+  // The motorbike printed on the licence card, beside its class. Its wheels are rings.
+  'licence-bike': {
+    viewBox: '0 0 42 24',
+    shapes: [
+      ...[8, 34].map(
+        (cx) => `<circle cx="${cx}" cy="17" r="4.2" stroke-width="3.6" ${line('card-ink')}/>`,
+      ),
+      `<path d="M8 17l8-8h10l4-5h5M26 9l8 8M16 9l4 6h8" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" ${line('card-ink')}/>`,
+    ].join(''),
+  },
+  // The loop drawn by hand round the card's class, in the red of the story's marks: the card stays
+  // light at night, and so does its ink.
+  'marker-loop': {
+    viewBox: '0 0 64 44',
+    shapes: `<path d="M8 26C4 12 22 3 38 4S62 14 58 26S36 42 22 40S2 30 12 16" stroke-width="2.6" stroke-linecap="round" ${line('red')}/>`,
+  },
 };
 
 /**

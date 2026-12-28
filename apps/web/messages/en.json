@@ -299,6 +299,43 @@
       "thanks": "Cảm ơn · Thank you",
       "note": "Free delivery inside the circle",
       "farther": "Farther away: {perKm} for each extra km"
+    },
+    "licence": {
+      "title": "Bring the right licence.",
+      "needs": "{count, plural, one {{names} needs a class {licenceClass} motorbike licence.} other {{names} need a class {licenceClass} motorbike licence.}}",
+      "idp": "Visitors need an International Driving Permit under the 1968 Convention, carried with their own licence.",
+      "carry": "Carry both on every ride, with the bike papers we give you.",
+      "card": "Driving licence",
+      "booklet": {
+        "convention1968": "CONVENTION ON ROAD TRAFFIC OF 8 NOVEMBER 1968",
+        "convention1949": "CONVENTION ON ROAD TRAFFIC OF 19 SEPTEMBER 1949",
+        "title": "INTERNATIONAL DRIVING PERMIT",
+        "titleFr": "PERMIS DE CONDUIRE INTERNATIONAL",
+        "year1968": "1968",
+        "year1949": "1949"
+      },
+      "captions": {
+        "ok": {
+          "permit": "IDP · 1968 Convention",
+          "note": "{licenceClass, select, none {with your own licence} other {with your own {licenceClass} licence}}"
+        },
+        "no": {
+          "permit": "IDP · 1949 Convention",
+          "note": "not valid here"
+        }
+      },
+      "stamps": {
+        "ok": {
+          "ring": "Accepted in Vietnam",
+          "word": "Convention",
+          "label": "The 1968 permit is accepted in Vietnam"
+        },
+        "no": {
+          "top": "Not accepted",
+          "bottom": "in Vietnam",
+          "label": "The 1949 permit is not accepted in Vietnam"
+        }
+      }
     }
   }
 }

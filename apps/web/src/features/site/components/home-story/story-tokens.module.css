@@ -547,6 +547,173 @@
     calc(16 * var(--story-size-prices-unit))
   );
   --story-space-prices-all-wide: calc(40 * var(--story-size-prices-unit));
+
+  /* Frame 7, the licence desk (board StoryB, its frame 7 and phone board). */
+  --story-color-panel: #f2f0ea;
+  /* The two permits. The board's inks do not read on its covers, by day or at night (its green on
+     the grey 1.5:1, its red on the tan 3.6:1, the grey's own print 2.9:1), and a stamp lies partly
+     on its booklet, partly on the panel. So the covers go with the panel, light by day and dark at
+     night, and each stamp's ink is dark enough, or light enough, for both. The 1949 one is a little
+     faded in its colours, not by opacity, so its contrast is what the test measures. */
+  --story-color-idp: #d9dde1;
+  --story-color-idp-ink: #3c444c;
+  --story-color-old: #dcd4c3;
+  --story-color-old-ink: #625843;
+  --story-color-idp-spine: rgba(0, 0, 0, 0.18);
+  --story-color-ok-ink: #0f6b3b;
+  --story-color-no-ink: #b01226;
+  /* The licence card, whose sheen runs from a pale blue to a pale pink, under frame 5's
+     --story-color-card-ink. */
+  --story-color-card-a: #eaf2f7;
+  --story-color-card-b: #f6e8ec;
+  --story-color-card-line: rgba(34, 50, 63, 0.16);
+  --story-color-card-photo-a: rgba(34, 50, 63, 0.22);
+  --story-color-card-photo-b: rgba(34, 50, 63, 0.08);
+  --story-color-card-edge: rgba(255, 255, 255, 0.6);
+
+  --story-image-spine: linear-gradient(90deg, var(--story-color-idp-spine), transparent 0.84em);
+  --story-image-licence-card: linear-gradient(
+    135deg,
+    var(--story-color-card-a),
+    var(--story-color-card-b)
+  );
+  --story-image-card-photo: linear-gradient(
+    160deg,
+    var(--story-color-card-photo-a),
+    var(--story-color-card-photo-b)
+  );
+  --story-shadow-licence-card-edge: inset 0 0 0 1px var(--story-color-card-edge);
+  /* The red stamp comes down this long after the green one. */
+  --story-delay-second-stamp: 300ms;
+
+  /* The words and the panel on a phone. */
+  --story-space-licence: 0.5rem;
+  --story-space-licence-panel: 2.25rem 1rem 2.25rem;
+  --story-space-licence-gap: 2.25rem;
+  --story-space-licence-sentences: 0.375em;
+  --story-size-licence-radius: var(--story-size-journal-radius);
+  --story-size-licence-words: 40rem;
+  --story-text-licence-lead: 1rem;
+  --story-text-licence-carry: 0.9375rem;
+  --story-text-licence-caption: 0.875rem;
+  --story-leading-licence: 1.5;
+  --story-leading-licence-caption: 1.35;
+  /* Room the frame keeps before it renders (content-visibility): the phone's and the wide one. */
+  --story-size-licence-placeholder: 48rem;
+  --story-size-licence-placeholder-wide: 43.75rem;
+
+  /* A permit's booklet, in em of its title. */
+  --story-size-booklet: 13.16em;
+  --story-size-booklet-block: 18.42em;
+  --story-size-booklet-radius: 0.42em 0.63em 0.63em 0.42em;
+  --story-space-booklet: 1.58em 0.95em 0 1.26em;
+  --story-text-booklet-print: 0.553em;
+  --story-leading-booklet-print: 1.25;
+  --story-tracking-booklet-print: 0.12em;
+  --story-size-emblem: 3.37em;
+  --story-space-emblem: 1.1em auto 0.95em;
+  --story-leading-booklet-title: 1.15;
+  --story-tracking-booklet-title: 0.06em;
+  --story-space-booklet-title: 0.5em;
+  --story-text-booklet-year: 1.474em;
+  --story-tracking-booklet-year: 0.08em;
+  --story-place-booklet-year: auto 0 0.78em 0;
+  --story-angle-permit-1968: -3deg;
+  --story-angle-permit-1949: 4deg;
+  /* The licence card, in em of its title. */
+  --story-size-licence-card: 24em;
+  --story-size-licence-card-block: 15.12em;
+  --story-size-licence-card-radius: 1.12em;
+  --story-space-licence-card: 1.12em 1.28em;
+  --story-space-licence-card-gap: 0.96em 1.12em;
+  --story-tracking-licence-card: 0.14em;
+  --story-size-card-photo: 4.96em;
+  --story-size-card-photo-block: 6.24em;
+  --story-size-card-photo-radius: 0.48em;
+  --story-size-card-line: 0.48em;
+  --story-size-card-line-1: 70%;
+  --story-size-card-line-2: 90%;
+  --story-size-card-line-3: 56%;
+  --story-size-card-line-4: 80%;
+  --story-space-card-lines: 0.72em;
+  --story-space-card-foot: 0.8em;
+  --story-size-card-bike: 3.36em;
+  --story-ratio-card-bike: 42 / 24;
+  --story-text-card-class: 1.76em;
+  --story-space-card-class: 0.5em;
+  --story-size-loop: 2.91em;
+  --story-ratio-loop: 64 / 44;
+  --story-angle-licence-card: 5deg;
+  --story-angle-stamp-ok: -12deg;
+  --story-angle-stamp-no: -16deg;
+
+  /* The desk on a phone, in the phone board's pixels, which grow a little on a tablet: where each
+     object stands (its inset), and the text size that sets its own. The two stamps stand clear of
+     each other, as they do not on the board. The desk ends with two lines of the 1968 caption. */
+  --story-size-desk-unit: min(100cqi / 390, 1.4px);
+  --story-size-desk: calc(342 * var(--story-size-desk-unit));
+  --story-size-desk-block: calc(376 * var(--story-size-desk-unit) + 3rem);
+  --story-place-permit-1968: 0 auto auto calc(10 * var(--story-size-desk-unit));
+  --story-text-permit-1968: calc(12.8 * var(--story-size-desk-unit));
+  --story-place-stamp-ok: calc(126 * var(--story-size-desk-unit)) auto auto
+    calc(96 * var(--story-size-desk-unit));
+  --story-size-stamp-ok: calc(100 * var(--story-size-desk-unit));
+  --story-place-licence-card: calc(228 * var(--story-size-desk-unit)) auto auto 0;
+  --story-text-licence-card: calc(8.4 * var(--story-size-desk-unit));
+  --story-place-permit-1949: calc(26 * var(--story-size-desk-unit)) auto auto
+    calc(204 * var(--story-size-desk-unit));
+  --story-text-permit-1949: calc(9.9 * var(--story-size-desk-unit));
+  --story-place-stamp-no: calc(134 * var(--story-size-desk-unit)) auto auto
+    calc(201 * var(--story-size-desk-unit));
+  --story-size-stamp-no: calc(154 * var(--story-size-desk-unit));
+  --story-place-caption-no: calc(236 * var(--story-size-desk-unit)) 0 auto
+    calc(218 * var(--story-size-desk-unit));
+  --story-place-caption-ok: calc(376 * var(--story-size-desk-unit)) 0 auto
+    calc(4 * var(--story-size-desk-unit));
+
+  /* The wide board: StoryB's, as frame 4's (its pixels times one unit, at most a pixel). */
+  --story-size-licence-unit: var(--story-size-steps-unit);
+  --story-size-licence-panel-wide: calc(1408 * var(--story-size-licence-unit));
+  --story-size-licence-radius-wide: calc(36 * var(--story-size-licence-unit));
+  --story-space-licence-wide: 0 0 calc(16 * var(--story-size-licence-unit));
+  --story-space-licence-panel-wide: calc(68 * var(--story-size-licence-unit))
+    calc(84 * var(--story-size-licence-unit)) calc(82 * var(--story-size-licence-unit))
+    calc(60 * var(--story-size-licence-unit));
+  --story-size-licence-words-wide: calc(440 * var(--story-size-licence-unit));
+  --story-space-licence-head-wide: calc(30 * var(--story-size-licence-unit));
+  /* The island titles' size, less on a narrower board: two lines beside the desk. */
+  --story-text-licence-title-wide: min(
+    var(--text-island-title),
+    calc(58 * var(--story-size-licence-unit))
+  );
+  --story-text-licence-lead-wide: max(
+    var(--story-text-licence-lead),
+    calc(18 * var(--story-size-licence-unit))
+  );
+  --story-text-licence-carry-wide: max(
+    var(--story-text-licence-carry),
+    calc(16 * var(--story-size-licence-unit))
+  );
+  --story-text-licence-caption-wide: max(0.8125rem, calc(14 * var(--story-size-licence-unit)));
+  --story-size-desk-wide: calc(780 * var(--story-size-licence-unit));
+  --story-size-desk-block-wide: calc(534 * var(--story-size-licence-unit));
+  --story-place-permit-1968-wide: 0 auto auto calc(90 * var(--story-size-licence-unit));
+  --story-text-permit-1968-wide: calc(19 * var(--story-size-licence-unit));
+  --story-place-stamp-ok-wide: calc(200 * var(--story-size-licence-unit)) auto auto
+    calc(262 * var(--story-size-licence-unit));
+  --story-size-stamp-ok-wide: calc(150 * var(--story-size-licence-unit));
+  --story-place-licence-card-wide: calc(338 * var(--story-size-licence-unit)) auto auto 0;
+  --story-text-licence-card-wide: calc(12.5 * var(--story-size-licence-unit));
+  --story-place-permit-1949-wide: calc(36 * var(--story-size-licence-unit)) auto auto
+    calc(510 * var(--story-size-licence-unit));
+  --story-text-permit-1949-wide: calc(16.7 * var(--story-size-licence-unit));
+  --story-place-stamp-no-wide: calc(212 * var(--story-size-licence-unit)) auto auto
+    calc(480 * var(--story-size-licence-unit));
+  --story-size-stamp-no-wide: calc(280 * var(--story-size-licence-unit));
+  --story-place-caption-no-wide: calc(384 * var(--story-size-licence-unit)) 0 auto
+    calc(520 * var(--story-size-licence-unit));
+  --story-place-caption-ok-wide: calc(446 * var(--story-size-licence-unit)) 0 auto
+    calc(346 * var(--story-size-licence-unit));
 }
 
 :global(:root[data-mode='dark']) .tokens {
@@ -636,4 +803,21 @@
   --story-color-crease-light: rgba(255, 255, 255, 0.05);
   --story-color-marker: #ff4d5e;
   --story-color-accent-text: #ff6b77;
+
+  /* Frame 7 at night (board StoryBNight): the panel and the permits' covers turn dark, the stamps'
+     inks light; the licence card keeps its paper, which --story-filter-paper dims. */
+  --story-color-panel: #17181d;
+  --story-color-idp: #41464d;
+  --story-color-idp-ink: #f1f1ee;
+  --story-color-old: #3a342a;
+  --story-color-old-ink: #b3a993;
+  --story-color-idp-spine: rgba(0, 0, 0, 0.3);
+  --story-color-ok-ink: #48d584;
+  --story-color-no-ink: #ff7884;
+  --story-color-card-a: #d9e2e8;
+  --story-color-card-b: #e6d8dc;
+  --story-color-card-line: rgba(34, 50, 63, 0.16);
+  --story-color-card-photo-a: rgba(34, 50, 63, 0.22);
+  --story-color-card-photo-b: rgba(34, 50, 63, 0.08);
+  --story-color-card-edge: rgba(255, 255, 255, 0.6);
 }

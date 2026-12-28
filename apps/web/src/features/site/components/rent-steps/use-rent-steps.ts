@@ -6,6 +6,7 @@ import { chatButtons } from '~/lib/chat/chat-buttons';
 import { ringText } from '~/lib/format/ring-text';
 import { modelPhotos } from '~/lib/photos/model-photos';
 import { shopDisplayName } from '~/lib/site/shop-name';
+import { STAMP_RING_SEPARATOR, STAMP_RING_UNITS } from '~/lib/story/stamp-ring';
 import type { RentStep, RentStepsProps } from './use-rent-steps-view';
 
 /** A time of day, as [hour, minute]. */
@@ -21,11 +22,6 @@ export const SAMPLE_TIMES = {
   thanked: [21, 7],
   delivery: [9, 0],
 } as const satisfies Record<string, ClockTime>;
-
-/** How many Latin capitals fit once round the passport stamp's ring at its drawn size. */
-export const STAMP_RING_UNITS = 52;
-/** What closes each copy of the stamp's words round its ring. */
-const STAMP_RING_SEPARATOR = ' ★ ';
 
 /**
  * Frame 4's words and data (spec §5.4 row 4), worked out on the server: the three steps numbered

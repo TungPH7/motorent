@@ -299,6 +299,43 @@
       "thanks": "Cảm ơn · Hẹn gặp lại",
       "note": "Trong vòng tròn, giao xe miễn phí",
       "farther": "Xa hơn: {perKm} cho mỗi km vượt"
+    },
+    "licence": {
+      "title": "Mang đúng bằng lái.",
+      "needs": "{names} cần bằng lái xe máy hạng {licenceClass}.",
+      "idp": "Khách nước ngoài cần Giấy phép lái xe quốc tế (IDP) theo Công ước 1968, mang kèm bằng lái của chính mình.",
+      "carry": "Mỗi lần đi xe, hãy mang theo cả hai, cùng giấy tờ xe chúng tôi đưa.",
+      "card": "Bằng lái xe",
+      "booklet": {
+        "convention1968": "CONVENTION ON ROAD TRAFFIC OF 8 NOVEMBER 1968",
+        "convention1949": "CONVENTION ON ROAD TRAFFIC OF 19 SEPTEMBER 1949",
+        "title": "INTERNATIONAL DRIVING PERMIT",
+        "titleFr": "PERMIS DE CONDUIRE INTERNATIONAL",
+        "year1968": "1968",
+        "year1949": "1949"
+      },
+      "captions": {
+        "ok": {
+          "permit": "IDP · Công ước 1968",
+          "note": "{licenceClass, select, none {kèm bằng lái của bạn} other {kèm bằng lái {licenceClass} của bạn}}"
+        },
+        "no": {
+          "permit": "IDP · Công ước 1949",
+          "note": "không có giá trị ở đây"
+        }
+      },
+      "stamps": {
+        "ok": {
+          "ring": "Chấp nhận ở Việt Nam",
+          "word": "Công ước",
+          "label": "Giấy phép lái xe quốc tế theo Công ước 1968 được chấp nhận ở Việt Nam"
+        },
+        "no": {
+          "top": "Không chấp nhận",
+          "bottom": "ở Việt Nam",
+          "label": "Giấy phép lái xe quốc tế theo Công ước 1949 không được chấp nhận ở Việt Nam"
+        }
+      }
     }
   }
 }
