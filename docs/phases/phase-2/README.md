@@ -15,7 +15,7 @@ Mỗi kế hoạch cho ra phần mềm chạy được. Kế hoạch sau chỉ v
 | 4   | [Theme dịp lễ](../../superpowers/plans/2026-12-24-phase-2-04-theme-dip-le.md)                               | 4 theme tự bật/tắt theo ngày, cài trong A2, áp cho A1 và A2                                | Xong       |
 | 5a  | [Ảnh sống](../../superpowers/plans/2026-12-26-phase-2-05a-anh-song.md)                                      | Bản đồ sống làm trong A2; ảnh sống ở trang chủ và trang dòng xe; chế độ tối cắt nền        | Xong       |
 | 5b  | [Hero và section đảo](../../superpowers/plans/2026-12-27-phase-2-05b-hero-dao.md)                           | Ảnh người lái ở hero, nút chat tròn; mỗi xe đứng trên một đảo mây, cắt nền, là ảnh sống    | Xong       |
-| 5c  | [Khung 4–9 của trang chủ](../../superpowers/plans/2026-12-27-phase-2-05c-khung-4-9.md)                      | Khung 4–9, hiệu ứng cuộn và rê chuột, thanh tiến độ                                        | Đang làm   |
+| 5c  | [Khung 4–9 của trang chủ](../../superpowers/plans/2026-12-27-phase-2-05c-khung-4-9.md)                      | Khung 4–9, hiệu ứng cuộn và rê chuột, thanh tiến độ                                        | Xong       |
 | 5d  | Evo 3D xoay 360°                                                                                            | Chỉ làm khi bản thử dựng 3D miễn phí đạt                                                   | Chưa làm   |
 | 6   | [Đo lường và Naver](../../superpowers/plans/2026-12-24-phase-2-06-do-luong-naver.md)                        | GA4, Google Ads, banner cookie, Naver Search Advisor; làm gần ngày ra mắt                  | Xong       |
 
@@ -34,7 +34,7 @@ Mỗi kế hoạch cho ra phần mềm chạy được. Kế hoạch sau chỉ v
 | [F2.09](F2.09-do-luong-naver.md)             | Đo lường và Naver                      | Xong       |
 | [F2.10](F2.10-anh-song.md)                   | Ảnh sống                               | Xong       |
 | [F2.11](F2.11-hero-va-dao.md)                | Hero và section đảo của trang chủ      | Xong       |
-| [F2.12](F2.12-khung-4-9.md)                  | Khung 4–9 của trang chủ                | Đang làm   |
+| [F2.12](F2.12-khung-4-9.md)                  | Khung 4–9 của trang chủ                | Xong       |
 
 Kế hoạch 1 xong ngày 22/12/2026: CI của PR #8 qua, Lighthouse đủ 6 trang.
 
@@ -47,6 +47,8 @@ Kế hoạch 3 xong ngày 24/12/2026: CI của PR #13 qua, gồm Playwright trê
 Kế hoạch 4 xong ngày 24/12/2026: CI của PR #14 qua, gồm Playwright trên stack và Lighthouse có theme Giáng sinh.
 
 Kế hoạch 6 xong ngày 24/12/2026: CI của PR #16 qua, gồm e2e đo lường và Lighthouse có mã thử.
+
+Kế hoạch 5c xong ngày 28/12/2026: CI của PR #20 qua, gồm Playwright trên stack và Lighthouse đủ 7 trang, đủ khung 4–9.
 
 Thiết kế của kế hoạch 5: `docs/superpowers/specs/2026-12-26-trang-chu-song-design.md`.
 
