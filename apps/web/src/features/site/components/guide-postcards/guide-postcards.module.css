@@ -138,8 +138,9 @@
   fill: var(--story-color-postmark);
 }
 
-/* On a phone the title stops short of the marks beside it. */
+/* On a phone the title stops short of the marks beside it, but never breaks a word for them. */
 .cardTitle {
+  min-inline-size: min-content;
   max-inline-size: calc(100% - var(--story-space-postcard-title-end));
   margin: 0;
   font-size: var(--story-text-postcard-title);
@@ -148,6 +149,15 @@
   letter-spacing: var(--tracking-heading);
   overflow-wrap: break-word;
   text-wrap: wrap;
+}
+
+.cardTitle:lang(en) {
+  max-inline-size: calc(100% - var(--story-space-postcard-title-end-board));
+}
+
+/* A Japanese line may break anywhere: a phrase kept whole would run under the marks. */
+.cardTitle:lang(ja) {
+  min-inline-size: 0;
 }
 
 .link {
@@ -383,7 +393,9 @@
   }
 
   /* Below the marks the title has the back's whole width. */
+  .cardTitle:lang(en),
   .cardTitle {
+    min-inline-size: 0;
     max-inline-size: none;
     font-size: var(--story-text-postcard-title-small-wide);
     line-height: var(--story-leading-postcard-title-wide);

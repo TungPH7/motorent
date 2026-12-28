@@ -67,6 +67,26 @@ test('frame 4 tells the three steps, and that the shop never keeps a passport', 
   await expectStamped(steps.getByRole('img', { name: /^We never keep your passport\./ }));
 });
 
+test("step 2's words stand beside the chat card, never under it, however narrow the wide board", async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  const steps = await openFrame(page, 'steps');
+  await center(steps);
+  for (const width of [1024, 1152, 1280, 1439]) {
+    await page.setViewportSize({ width, height: 720 });
+    const gap = await steps.evaluate((frame) => {
+      const [first, second] = frame.querySelectorAll('li');
+      const words = second?.querySelector('h3')?.parentElement;
+      const card = first?.querySelector('[data-from]')?.parentElement?.parentElement;
+      if (!words || !card) return Number.NaN;
+      // The card before it is tilted.
+      return words.offsetLeft - card.offsetLeft - card.offsetWidth;
+    });
+    expect(gap, `${width} px`).toBeGreaterThan(0);
+  }
+});
+
 test('frame 5 shows the guides as postcards, and leads to a guide', async ({ page }) => {
   // Content only: with motion a cover opens and drifts with the scroll.
   await page.emulateMedia({ reducedMotion: 'reduce' });

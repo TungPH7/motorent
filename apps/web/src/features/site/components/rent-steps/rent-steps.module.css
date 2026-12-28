@@ -562,6 +562,7 @@
 
   .title {
     max-inline-size: var(--story-size-steps-title-wide);
+    font-size: var(--story-text-steps-title-wide);
   }
 
   .lead {
@@ -622,9 +623,9 @@
   }
 
   .step:nth-child(2) .words {
-    --x: 696;
     --y: 236;
 
+    inset-inline-start: var(--story-place-steps-words-2);
     inline-size: var(--story-size-steps-words-2);
   }
 
@@ -648,7 +649,7 @@
     --y: 250;
 
     max-inline-size: none;
-    inline-size: var(--story-size-chat-wide);
+    inline-size: var(--story-size-chat-card-wide);
     font-size: var(--story-text-chat-wide);
     rotate: var(--story-angle-chat-wide);
   }

@@ -24,7 +24,7 @@ export const STORY_OBJECT_IDS = [
   'idp-emblem',
   'licence-bike',
   'marker-loop',
-  // Frame 8: the rating's star, the cord the sign hangs by, and the door's handle.
+  // Frame 8: the rating's star, and the cord the sign hangs by.
   'star',
   'sign-cord',
 ] as const;

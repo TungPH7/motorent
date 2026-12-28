@@ -92,6 +92,11 @@
   /* The wide board's sizes, in its unit (the board's pixels): they shrink with the composition,
      the type never below its phone size. */
   --story-size-steps-title-wide: calc(640 * var(--story-size-steps-unit));
+  /* Two lines on a narrower board too, as in frames 6 to 8: a third would run under the chat card. */
+  --story-text-steps-title-wide: min(
+    var(--text-island-title),
+    calc(58 * var(--story-size-steps-unit))
+  );
   --story-size-steps-lead-wide: calc(262 * var(--story-size-steps-unit));
   --story-space-steps-end-wide: calc(6.875rem - 110 * var(--story-size-steps-unit));
   --story-space-steps-head-wide: calc(34 * var(--story-size-steps-unit));
@@ -116,6 +121,12 @@
     var(--story-text-steps-body),
     calc(16.5 * var(--story-size-steps-unit))
   );
+  /* Where the words of step 2 start: the board's place, but past the chat card (372 units in) where
+     its text has stopped shrinking with the composition. */
+  --story-place-steps-words-2: max(
+    696 * var(--story-size-steps-unit),
+    375 * var(--story-size-steps-unit) + var(--story-size-chat-card-wide)
+  );
   --story-text-chat-wide: max(var(--story-text-chat), calc(14.5 * var(--story-size-steps-unit)));
   --story-text-slip-wide: max(var(--story-text-slip), calc(15 * var(--story-size-steps-unit)));
   --story-text-tag-wide: max(var(--story-text-tag), calc(11 * var(--story-size-steps-unit)));
@@ -126,7 +137,7 @@
   --story-space-steps-head: 1.25rem;
   --story-space-steps-route: 0.625rem;
   --story-space-steps-road-end: -0.75rem;
-  --story-size-steps-words: 15.875rem;
+  --story-size-steps-words: max(15.875rem, 60cqi);
   --story-space-steps-post-2: 0.125rem;
   --story-space-steps-chat-end: 0.9375rem;
   --story-space-steps-desk-start: 0.25rem;
@@ -164,7 +175,7 @@
   /* The chat card: sizes in em of its text, 11.6 px on a phone and 14.5 px wide. */
   --story-text-chat: 0.725rem;
   --story-size-chat: 21.38em;
-  --story-size-chat-wide: 22.07em;
+  --story-size-chat-card-wide: calc(22.07 * var(--story-text-chat-wide));
   --story-size-chat-radius: 1.5em;
   --story-size-chat-ring: 0.48em;
   --story-size-chat-avatar: 2.2em;
@@ -300,8 +311,15 @@
   --story-space-postcard-back: 1.25rem 0.5rem 0;
   --story-space-postcard-words: 0.5rem;
   --story-space-postcard-description: 1.25rem;
-  /* The room the title leaves at its end, on a phone, for the marks beside it. */
-  --story-space-postcard-title-end: 6rem;
+  /* The room the title leaves at its end, on a phone, for the marks beside it: all of theirs. The
+     board's own titles, in English, leave less, but on a screen narrower than the board's (374 px
+     inside the frame's edges). */
+  --story-space-postcard-title-end: var(--story-size-marks);
+  --story-space-postcard-title-end-board: clamp(
+    6rem,
+    (23.375rem - 100cqi) * 1000,
+    var(--story-size-marks)
+  );
   --story-text-postcard-title: 1.25rem;
   --story-leading-postcard-title: calc(var(--leading-heading) - 0.05);
   --story-leading-postcard-title-wide: calc(var(--leading-heading) - 0.07);
@@ -531,7 +549,7 @@
   --story-size-marker-arrow: calc(60 * var(--story-size-prices-unit));
   --story-ratio-marker-arrow: 60 / 44;
   --story-space-map-note: 1.375rem;
-  /* The words under the note start where its own do, past the arrow and its gap. */
+  /* The note under the map, and the words under it a little smaller. */
   --story-text-map-note: 0.9375rem;
   --story-text-map-farther: 0.875rem;
   /* Room the frame keeps before it renders (content-visibility): the phone's and the wide one. */
@@ -583,9 +601,9 @@
 
   /* Frame 7, the licence desk (board StoryB, its frame 7 and phone board). */
   --story-color-panel: #f2f0ea;
-  /* The two permits, as the board paints them, but for contrast. The grey is the board's (#8d9298)
-     darkened just enough for its white print to reach 4.5:1. Each stamp lies partly on its booklet,
-     partly on the panel: no ink reads on both, so it is measured on the panel. */
+  /* The two permits, as the board paints them: the grey just dark enough for its white print to
+     reach 4.5:1. A stamp lies partly on its booklet, partly on the panel: under its ink lies a
+     backing in the panel's colour, on which the ink reads wherever it lies. */
   --story-color-idp: #6d7176;
   --story-color-idp-ink: #f6f6f3;
   --story-color-old: #dbd3c1;
