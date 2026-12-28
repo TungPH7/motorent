@@ -27,9 +27,10 @@ export const publicArticleEntrySchema = z.object({
   alternates: z.partialRecord(z.enum(SITE_LOCALES), z.string()),
   /**
    * A guide's first body image, in reading order, whose photo is on the web; null for a body
-   * without one, and for the other kinds.
+   * without one, and for the other kinds. An answer without it reads as null: during a deploy, or
+   * after the api alone is rolled back, the site must not lose every article for want of a picture.
    */
-  cover: publicImageSchema.nullable(),
+  cover: publicImageSchema.nullable().default(null),
 });
 export type PublicArticleEntry = z.infer<typeof publicArticleEntrySchema>;
 
