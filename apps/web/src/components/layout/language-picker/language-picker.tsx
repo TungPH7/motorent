@@ -1,26 +1,53 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
+import type { ReactNode } from 'react';
+import { useDismissibleMenu } from '~/lib/browser/use-dismissible-menu';
+import { ThemeToggle } from '../theme-toggle/theme-toggle';
 import { LanguageLinks } from './language-links';
 import styles from './language-picker.module.css';
-import { useDismissibleMenu, useLanguageLinks } from './use-language-picker';
+import { useLanguageLinks } from './use-language-picker';
 
-/** The header's language menu: a disclosure that needs no script to open. */
-export function LanguagePicker() {
+/** The three bars of the phone's menu button. */
+const BARS_PATH = 'M4 7h16M4 12h16M4 17h16';
+
+export interface LanguagePickerProps {
+  /** Where it stands: a pill (a round menu button on a phone), or plain words in the footer. */
+  placement: 'header' | 'footer';
+  /**
+   * The header's page links. On a phone the navigation pill is away: this menu lists the pages too,
+   * and its button shows three bars instead of the language.
+   */
+  pages?: ReactNode;
+}
+
+/**
+ * "EN · Language": a disclosure with the six languages and the light or dark switch, that needs no
+ * script to open.
+ */
+export function LanguagePicker({ placement, pages }: LanguagePickerProps) {
   const t = useTranslations('language');
-  const { current } = useLanguageLinks();
+  const { code } = useLanguageLinks();
   const menuRef = useDismissibleMenu();
   return (
-    <details ref={menuRef} className={styles.picker}>
-      <summary className={styles.summary} aria-label={t('choose')}>
-        <svg className={styles.globe} viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-          <circle cx="12" cy="12" r="9" />
-          <path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z" />
-        </svg>
-        <span lang={current.languageTag}>{current.nativeName}</span>
+    <details ref={menuRef} className={styles.picker} data-placement={placement}>
+      <summary className={styles.summary}>
+        {pages !== undefined && (
+          <span className={styles.bars}>
+            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+              <path d={BARS_PATH} />
+            </svg>
+            <span className={styles.visuallyHidden}>{t('menu')}</span>
+          </span>
+        )}
+        <span className={styles.words}>{t('button', { code })}</span>
       </summary>
       <div className={styles.panel}>
+        {pages !== undefined && <div className={styles.pages}>{pages}</div>}
         <LanguageLinks />
+        <div className={styles.mode}>
+          <ThemeToggle />
+        </div>
       </div>
     </details>
   );

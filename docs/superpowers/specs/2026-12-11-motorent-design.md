@@ -474,7 +474,7 @@ Mỗi màn hình có một mã riêng, ví dụ `ADM-RENT01` hay `USR-HOME01`, g
   - Chữ Hàn, Nhật, Trung dùng font sẵn có của máy, chọn theo `:lang()`, như private-car-v1.
 - **Sáng/tối:**
   - Lần đầu vào, trang theo cài đặt của máy khách.
-  - Nút mặt trăng/mặt trời trên thanh đầu trang để đổi, trình duyệt nhớ lựa chọn.
+  - Nút mặt trăng/mặt trời nằm trong trình đơn "EN · Language" (trên điện thoại là nút trình đơn) để đổi, trình duyệt nhớ lựa chọn. Lúc trình đơn đóng thì không thấy nút (thiết kế đã duyệt 28/12).
   - Trang đúng màu ngay từ khung hình đầu, không chớp.
 - **Theme dịp lễ:**
 

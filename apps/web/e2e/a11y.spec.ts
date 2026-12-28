@@ -45,8 +45,8 @@ for (const colorScheme of ['light', 'dark'] as const) {
           await readToFoot(page);
           // At the foot every frame has printed, drawn and stamped all it has: back at the top the
           // browsers that tie motion to the scroll take most of it off again, and Axe skips it.
-          // A link that happens to stand half under the sticky header there is no small target:
-          // the sizes are checked at the top.
+          // A link that happens to stand half under a chat button there is no small target: the
+          // sizes are checked at the top.
           expect(await violations(page, ['target-size']), 'at the foot').toEqual([]);
           await page.evaluate(() => window.scrollTo(0, 0));
         }

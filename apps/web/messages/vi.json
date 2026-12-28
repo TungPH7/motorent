@@ -16,7 +16,11 @@
       "TERMS": "Điều khoản",
       "PRIVACY": "Bảo mật"
     },
-    "guides": "Cẩm nang"
+    "guides": "Cẩm nang",
+    "short": {
+      "guides": "Cẩm nang",
+      "faq": "Hỏi đáp"
+    }
   },
   "preview": {
     "banner": "Bản nháp",
@@ -48,6 +52,8 @@
     "toLight": "Chuyển sang nền sáng"
   },
   "language": {
+    "button": "{code} · Ngôn ngữ",
+    "menu": "Trình đơn",
     "choose": "Chọn ngôn ngữ"
   },
   "chat": {

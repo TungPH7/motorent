@@ -16,7 +16,7 @@
     --color-on-brand: #ffffff;
     --color-bg: #ffffff;
     --color-surface: #f4f4f5;
-    --color-ink: #18181b;
+    --color-ink: #17171a;
     --color-muted: #6b6b73;
     --color-line: #e4e4e7;
     --color-shadow: rgba(0, 0, 0, 0.14);
@@ -165,11 +165,7 @@
        same in both modes. */
     --color-hero-ring: var(--color-brand);
     --color-hero-ring-text: #ffffff;
-    --size-hero-stage: clamp(
-      34rem,
-      min(100svh - var(--size-header) - var(--space-32), 62vw),
-      54rem
-    );
+    --size-hero-stage: clamp(34rem, min(100svh - var(--space-32), 62vw), 54.25rem);
     /* On a phone: a tall frame (3:2 of the width), and short enough that the lead, the price and the
        actions still fit the first screen under it. */
     --size-hero-stage-tall: min(150vw, 62svh);
@@ -226,10 +222,14 @@
     --weight-regular: 400;
     --weight-medium: 500;
     --weight-semibold: 600;
+    --weight-strong: 650;
     --weight-bold: 700;
     --weight-heavy: 800;
+    --weight-wordmark: 900;
+    --tracking-wordmark: 0.06em;
     --text-xs: 0.75rem;
     --text-sm: 0.875rem;
+    --text-nav: 0.9375rem;
     --text-md: 1rem;
     --text-lg: 1.25rem;
     --text-xl: 1.75rem;
@@ -243,14 +243,38 @@
     --space-4: 0.25rem;
     --space-6: 0.375rem;
     --space-8: 0.5rem;
+    --space-10: 0.625rem;
     --space-12: 0.75rem;
+    --space-14: 0.875rem;
     --space-16: 1rem;
+    --space-18: 1.125rem;
+    --space-20: 1.25rem;
     --space-24: 1.5rem;
     --space-32: 2rem;
+    --space-40: 2.5rem;
     --space-48: 3rem;
+    /* Round the home page's stages: the hero's, the islands' and the footer's card. */
+    --space-stage: 0.5rem;
     --size-content: 72rem;
-    /* At least the sticky header's height: focused elements scroll clear of it. */
-    --size-header: 4.5rem;
+    /* The header: in the page's flow, not sticky. On the home page the hero's stage starts at the
+       page's top, under it. Phone first; the sizes from 48rem up are below. */
+    --size-header: 3.75rem;
+    --size-header-pill: 2.5rem;
+    --size-header-notch: min(10.625rem, 100vw - 11.5rem);
+    --size-header-notch-block: 3.5rem;
+    --space-header-notch: 0.375rem;
+    --space-header-pill: 1rem;
+    --radius-header-notch: 1.375rem;
+    --radius-header-fillet: 1.5rem;
+    /* The pills on a plain page, and over the home page's stage. */
+    --color-header-pill: var(--color-surface);
+    --color-header-pill-on-stage: #ffffff;
+    /* The shop's name: as large as drawn on the board, smaller when long. A capital takes about
+       0.85 of its size with its spacing: the share is 1 / 0.85, less the room at both ends. */
+    --text-wordmark: 1rem;
+    --text-wordmark-min: 0.625rem;
+    --wordmark-share: 0.98;
+    --size-menu: 18rem;
     --size-footer-column: 16rem;
     --size-card: 17rem;
     /* How tall a card and the footer are before they are first laid out (content-visibility). */
@@ -273,6 +297,7 @@
     --play-hover-scale: 1.08;
     --size-hit: 2.75rem;
     --size-icon: 1.25rem;
+    /* The shop's mark on the home page's key tag. */
     --size-logo: 2.25rem;
     --size-chat: 3rem;
     --size-chat-more: 2.25rem;
@@ -358,9 +383,32 @@
 
     /* Layers. */
     --z-header: 10;
+    /* An open header menu: over the chat buttons and the cookie banner, on a short phone. */
+    --z-menu: 21;
     --z-banner: 19;
     --z-dock: 20;
     --z-skip: 30;
+  }
+
+  @media (min-width: 48rem) {
+    :root {
+      --size-header: 4.5rem;
+      --size-header-notch: 22.5rem;
+      --size-header-notch-block: 4.5rem;
+      --space-header-notch: 0.5rem;
+      --space-header-pill: 1.625rem;
+      --radius-header-notch: 1.75rem;
+      --radius-header-fillet: 2rem;
+      --text-wordmark: 1.375rem;
+      --space-stage: 1rem;
+    }
+  }
+
+  /* Beside the pill of page links the notch gives way first. */
+  @media (min-width: 64rem) {
+    :root {
+      --size-header-notch: clamp(13rem, 100vw - 45rem, 22.5rem);
+    }
   }
 
   :root[data-mode='dark'] {
@@ -374,6 +422,7 @@
     --color-line: #2b2b31;
     --color-shadow: rgba(0, 0, 0, 0.5);
     --color-chat-ring: rgba(244, 244, 245, 0.2);
+    --color-header-pill-on-stage: #1d1d21;
     --color-living-photo-backdrop: transparent;
     /* Still white paper, the dark palette's near-white, so it does not glare. */
     --color-island-card: #f4f4f5;

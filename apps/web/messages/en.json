@@ -16,7 +16,11 @@
       "TERMS": "Terms",
       "PRIVACY": "Privacy"
     },
-    "guides": "Travel guide"
+    "guides": "Travel guide",
+    "short": {
+      "guides": "Guides",
+      "faq": "FAQ"
+    }
   },
   "preview": {
     "banner": "Draft preview",
@@ -48,6 +52,8 @@
     "toLight": "Switch to light mode"
   },
   "language": {
+    "button": "{code} · Language",
+    "menu": "Menu",
     "choose": "Choose a language"
   },
   "chat": {

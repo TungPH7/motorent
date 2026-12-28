@@ -22,6 +22,9 @@ async function watchFirstFrame(page: Page) {
   });
 }
 
+/** The light or dark switch is inside the header's language menu. */
+const openMenu = (page: Page) => page.getByRole('banner').locator('summary').click();
+
 const modeAtFirstContent = (page: Page) => page.evaluate(() => window.__modeAtFirstContent);
 
 test.describe('on a device set to dark', () => {
@@ -41,6 +44,7 @@ test.describe('on a device set to dark', () => {
   }) => {
     await watchFirstFrame(page);
     await page.goto('/en');
+    await openMenu(page);
     await page.getByRole('button', { name: 'Switch to light mode' }).click();
     await expect(page.locator('html')).toHaveAttribute('data-mode', 'light');
     await page.reload();
@@ -49,6 +53,7 @@ test.describe('on a device set to dark', () => {
     await page.goto('/ja');
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
     expect(await modeAtFirstContent(page)).toBe('light');
+    await openMenu(page);
     await expect(page.getByRole('button', { name: 'ダークモードに切り替え' })).toBeVisible();
   });
 });
@@ -56,6 +61,7 @@ test.describe('on a device set to dark', () => {
 test('on a light device a guest can switch to dark', async ({ page }) => {
   await page.goto('/en');
   await expect(page.locator('html')).toHaveAttribute('data-mode', 'light');
+  await openMenu(page);
   await page.getByRole('button', { name: 'Switch to dark mode' }).click();
   await expect(page.locator('html')).toHaveAttribute('data-mode', 'dark');
   await expect(page.getByRole('button', { name: 'Switch to light mode' })).toBeVisible();

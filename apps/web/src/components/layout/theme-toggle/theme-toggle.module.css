@@ -1,17 +1,21 @@
+/* A row of the language menu: the moon or the sun, and the mode it switches to. */
 .toggle {
-  display: inline-grid;
-  place-items: center;
-  inline-size: var(--size-hit);
-  block-size: var(--size-hit);
-  padding: 0;
-  border: var(--border-width) solid var(--color-line);
-  border-radius: var(--radius-round);
-  background: var(--color-bg);
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+  inline-size: 100%;
+  min-block-size: var(--size-hit);
+  padding-inline: var(--space-12);
+  border: none;
+  border-radius: var(--radius-sm);
+  background: none;
   color: var(--color-ink);
+  text-align: start;
   cursor: pointer;
 }
 
 .toggle svg {
+  flex: none;
   inline-size: var(--size-icon);
   block-size: var(--size-icon);
   fill: none;

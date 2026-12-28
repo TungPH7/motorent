@@ -38,8 +38,6 @@
 
 @layer base {
   html {
-    /* Keyboard focus and in-page links stop below the sticky header (WCAG 2.4.11). */
-    scroll-padding-block-start: var(--size-header);
     /* The page keeps its width whether or not it scrolls. On a short page the footer is first
        laid out at its placeholder height (content-visibility), which can make the page scroll
        for one rendering pass only; a scrollbar that came and went would move every centred box.

@@ -16,7 +16,11 @@
       "TERMS": "条款",
       "PRIVACY": "隐私"
     },
-    "guides": "旅行指南"
+    "guides": "旅行指南",
+    "short": {
+      "guides": "指南",
+      "faq": "常见问题"
+    }
   },
   "preview": {
     "banner": "草稿预览",
@@ -48,6 +52,8 @@
     "toLight": "切换到浅色模式"
   },
   "language": {
+    "button": "{code} · 语言",
+    "menu": "菜单",
     "choose": "选择语言"
   },
   "chat": {

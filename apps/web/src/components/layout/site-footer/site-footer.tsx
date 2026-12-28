@@ -49,7 +49,7 @@ export function SiteFooter({ site, year, livePages, showCookieSettings = false }
           <h2 id="footer-languages" className={styles.heading}>
             {t('languages')}
           </h2>
-          <LanguageLinks layout="inline" />
+          <LanguageLinks />
         </section>
       </div>
       <div className={styles.bottom}>

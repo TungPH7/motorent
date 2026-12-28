@@ -34,13 +34,14 @@ const english = new Map(leaves(readMessages(defaultLocale)));
  * which is Vietnamese whatever the page's language.
  */
 const SAME_IN_EVERY_LANGUAGE =
-  /^chat\.apps\.|^footer\.email$|^consent\.title$|^bikes\.summary\.(sentence|bare)$|^bikes\.types\.SCOOTER$|^bikes\.specValues\.|^guides\.(hoursGroup|distanceKm)$|^islands\.(kindAt|counter)$|^story\.(steps\.keyPlace|guides\.place|licence\.(booklet\.\w+|stamps\.ok\.word)|rating\.(decal\.brand|sign\.openVi))$/;
+  /^chat\.apps\.|^footer\.email$|^consent\.title$|^bikes\.summary\.(sentence|bare)$|^bikes\.types\.SCOOTER$|^bikes\.specValues\.|^guides\.(hoursGroup|distanceKm)$|^islands\.(kindAt|counter)$|^nav\.short\.faq$|^language\.menu$|^story\.(steps\.keyPlace|guides\.place|licence\.(booklet\.\w+|stamps\.ok\.word)|rating\.(decal\.brand|sign\.openVi))$/;
 
 /** A value for every argument the messages use. */
 const SAMPLE_VALUES = {
   year: 2026,
   shop: 'Shop name',
   id: 'shop_id',
+  code: 'EN',
   app: 'App name',
   title: 'Hai Van Pass',
   date: 'Friday, December 11',

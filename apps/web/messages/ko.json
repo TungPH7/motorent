@@ -16,7 +16,11 @@
       "TERMS": "이용약관",
       "PRIVACY": "개인정보"
     },
-    "guides": "여행 가이드"
+    "guides": "여행 가이드",
+    "short": {
+      "guides": "가이드",
+      "faq": "FAQ"
+    }
   },
   "preview": {
     "banner": "초안 미리보기",
@@ -48,6 +52,8 @@
     "toLight": "라이트 모드로 전환"
   },
   "language": {
+    "button": "{code} · 언어",
+    "menu": "메뉴",
     "choose": "언어 선택"
   },
   "chat": {

@@ -1,7 +1,6 @@
 'use client';
 
 import { useLocale } from 'next-intl';
-import { useEffect, useRef } from 'react';
 import { isLocale, localeSettings, locales, defaultLocale } from '~/config/i18n';
 import { getPathname, usePathname } from '~/i18n/navigation';
 import { pathInLanguage } from '~/lib/i18n/language-targets';
@@ -17,7 +16,8 @@ export function useLanguageLinks() {
   const pathname = usePathname();
   const targets = useLanguageTargets();
   return {
-    current: localeSettings[current],
+    /** The page's language as its button writes it: "EN". */
+    code: current.toUpperCase(),
     options: locales.map((locale) => ({
       locale,
       href: getPathname({ locale, href: pathInLanguage(pathname, locale, targets) }),
@@ -26,33 +26,4 @@ export function useLanguageLinks() {
       isCurrent: locale === current,
     })),
   };
-}
-
-/**
- * Closes the <details> menu as people expect a menu to close: Esc (focus back on its button) and a
- * press anywhere outside it.
- */
-export function useDismissibleMenu() {
-  const menuRef = useRef<HTMLDetailsElement>(null);
-  useEffect(() => {
-    const menu = menuRef.current;
-    if (!menu) return;
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key !== 'Escape' || !menu.open) return;
-      menu.open = false;
-      menu.querySelector('summary')?.focus();
-    };
-    const onPointerDown = (event: PointerEvent) => {
-      if (menu.open && event.target instanceof Node && !menu.contains(event.target)) {
-        menu.open = false;
-      }
-    };
-    document.addEventListener('keydown', onKeyDown);
-    document.addEventListener('pointerdown', onPointerDown);
-    return () => {
-      document.removeEventListener('keydown', onKeyDown);
-      document.removeEventListener('pointerdown', onPointerDown);
-    };
-  }, []);
-  return menuRef;
 }

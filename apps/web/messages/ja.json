@@ -16,7 +16,11 @@
       "TERMS": "利用規約",
       "PRIVACY": "プライバシー"
     },
-    "guides": "旅行ガイド"
+    "guides": "旅行ガイド",
+    "short": {
+      "guides": "ガイド",
+      "faq": "FAQ"
+    }
   },
   "preview": {
     "banner": "下書きプレビュー",
@@ -48,6 +52,8 @@
     "toLight": "ライトモードに切り替え"
   },
   "language": {
+    "button": "{code} · 言語",
+    "menu": "メニュー",
     "choose": "言語を選択"
   },
   "chat": {

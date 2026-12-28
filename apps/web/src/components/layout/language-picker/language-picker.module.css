@@ -3,16 +3,10 @@
 }
 
 .summary {
-  display: inline-flex;
+  display: flex;
   align-items: center;
-  gap: var(--space-6);
-  min-block-size: var(--size-hit);
-  padding-inline: var(--space-12);
-  border: var(--border-width) solid var(--color-line);
-  border-radius: var(--radius-pill);
-  font-size: var(--text-sm);
-  font-weight: var(--weight-semibold);
   list-style: none;
+  white-space: nowrap;
   cursor: pointer;
 }
 
@@ -20,41 +14,84 @@
   display: none;
 }
 
-.globe {
+.words {
+  font-weight: var(--weight-strong);
+  line-height: normal;
+}
+
+/* The header's: a pill with the language; on a phone, a round button with three bars. */
+.picker[data-placement='header'] .summary {
+  justify-content: center;
+  min-inline-size: var(--size-hit);
+  min-block-size: var(--size-hit);
+  border-radius: var(--radius-pill);
+  background: var(--color-header-pill);
+  color: var(--color-ink);
+  font-size: var(--text-sm);
+}
+
+/* Inside the pill: over the hero's photo a ring round it would hardly show. */
+.picker[data-placement='header'] .summary:focus-visible {
+  outline-offset: calc(-1 * var(--focus-width));
+}
+
+.bars svg {
   inline-size: var(--size-icon);
   block-size: var(--size-icon);
   fill: none;
   stroke: currentColor;
   stroke-width: var(--icon-stroke);
+  stroke-linecap: round;
+}
+
+.bars + .words {
+  display: none;
 }
 
 .panel {
   position: absolute;
   inset-inline-end: 0;
+  z-index: 1;
+  display: grid;
+  gap: var(--space-8);
+  inline-size: var(--size-menu);
   margin-block-start: var(--space-8);
   padding: var(--space-8);
   border: var(--border-width) solid var(--color-line);
   border-radius: var(--radius-md);
   background: var(--color-bg);
+  color: var(--color-ink);
   box-shadow: var(--shadow-dialog);
+  font-size: var(--text-md);
+}
+
+/* The page links, the languages, the light or dark switch: a line between them. */
+.pages {
+  padding-block-end: var(--space-8);
+  border-block-end: var(--border-width) solid var(--color-line);
+}
+
+.mode {
+  padding-block-start: var(--space-8);
+  border-block-start: var(--border-width) solid var(--color-line);
+}
+
+/* The footer's: plain words. Its menu opens upwards, over the footer's last line: the footer
+   places it (site-footer.module.css). */
+.picker[data-placement='footer'] {
+  position: static;
+}
+
+.picker[data-placement='footer'] .panel {
+  inset-block-end: 100%;
+  max-inline-size: 100%;
+  margin-block: 0 var(--space-8);
 }
 
 .list {
   display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: var(--space-2);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.inline {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-4);
-  margin: 0;
-  margin-inline-start: calc(-1 * var(--space-12));
-  padding: 0;
-  list-style: none;
 }
 
 .option {
@@ -64,10 +101,33 @@
   padding-inline: var(--space-12);
   border-radius: var(--radius-sm);
   text-decoration: none;
-  white-space: nowrap;
 }
 
 .option[aria-current='true'] {
   color: var(--color-accent);
   font-weight: var(--weight-bold);
+}
+
+.visuallyHidden {
+  position: absolute;
+  inline-size: var(--border-width);
+  block-size: var(--border-width);
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+@media (min-width: 64rem) {
+  .picker[data-placement='header'] .summary {
+    min-block-size: var(--size-header-pill);
+    padding-inline: var(--space-18);
+  }
+
+  .bars,
+  .pages {
+    display: none;
+  }
+
+  .bars + .words {
+    display: inline;
+  }
 }

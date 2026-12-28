@@ -16,7 +16,11 @@
       "TERMS": "Conditions",
       "PRIVACY": "Confidentialité"
     },
-    "guides": "Guide"
+    "guides": "Guide",
+    "short": {
+      "guides": "Guide",
+      "faq": "FAQ"
+    }
   },
   "preview": {
     "banner": "Aperçu du brouillon",
@@ -48,6 +52,8 @@
     "toLight": "Passer en mode clair"
   },
   "language": {
+    "button": "{code} · Langue",
+    "menu": "Menu",
     "choose": "Choisir une langue"
   },
   "chat": {

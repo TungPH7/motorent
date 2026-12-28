@@ -20,13 +20,6 @@ describe('global CSS', () => {
     }
   });
 
-  it('scrolls a focused element clear of the sticky header (WCAG 2.4.11)', () => {
-    expect(read('base.css')).toMatch(
-      /html \{[^}]*scroll-padding-block-start: var\(--size-header\);/,
-    );
-    expect(read('tokens.css')).toMatch(/--size-header: [\d.]+rem;/);
-  });
-
   it("keeps the video cover's focus ring inside the frame that clips it (WCAG 2.4.7)", () => {
     const css = read('../features/articles/components/article-video/article-video.module.css');
     expect(css).toMatch(/\.frame \{[^}]*overflow: hidden;/);

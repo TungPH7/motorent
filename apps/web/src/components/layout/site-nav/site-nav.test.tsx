@@ -9,7 +9,7 @@ vi.mock('~/i18n/navigation', async () =>
 
 describe('SiteNav', () => {
   it('links to the bikes and the prices, marking the current page', () => {
-    renderWithIntl(<SiteNav showGuides={false} />);
+    renderWithIntl(<SiteNav placement="pill" showGuides={false} showFaq={false} />);
     const nav = screen.getByRole('navigation', { name: 'Main' });
     expect(nav).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Bikes' })).toHaveAttribute('href', '/bikes');
@@ -18,17 +18,20 @@ describe('SiteNav', () => {
     expect(screen.getByRole('link', { name: 'Prices' })).not.toHaveAttribute('aria-current');
   });
 
-  it('shows the guides link only when the language has a guide', () => {
-    const { unmount } = renderWithIntl(<SiteNav showGuides />);
-    expect(screen.getByRole('link', { name: 'Travel guide' })).toHaveAttribute('href', '/guides');
+  it('shows the guides and the questions only when the language has them', () => {
+    const { unmount } = renderWithIntl(<SiteNav placement="pill" showGuides showFaq />);
+    expect(screen.getByRole('link', { name: 'Guides' })).toHaveAttribute('href', '/guides');
+    expect(screen.getByRole('link', { name: 'FAQ' })).toHaveAttribute('href', '/faq');
     unmount();
-    renderWithIntl(<SiteNav showGuides />, { locale: 'vi' });
+    renderWithIntl(<SiteNav placement="pill" showGuides showFaq={false} />, { locale: 'vi' });
     expect(screen.getByRole('link', { name: 'Cẩm nang' })).toHaveAttribute('href', '/guides');
+    expect(screen.queryByRole('link', { name: 'Hỏi đáp' })).not.toBeInTheDocument();
   });
 
-  it('leaves the guides link out when the language has none', () => {
-    renderWithIntl(<SiteNav showGuides={false} />, { locale: 'ko' });
-    expect(screen.queryByRole('link', { name: '여행 가이드' })).not.toBeInTheDocument();
+  it('leaves both out when the language has none', () => {
+    renderWithIntl(<SiteNav placement="menu" showGuides={false} showFaq={false} />, {
+      locale: 'ko',
+    });
     expect(screen.getAllByRole('link')).toHaveLength(2);
   });
 });

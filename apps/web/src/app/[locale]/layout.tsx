@@ -110,6 +110,7 @@ export default async function LocaleLayout({
               <SiteHeader
                 shopName={shopDisplayName(site)}
                 showGuides={targets.guideLocales.includes(locale)}
+                showFaq={livePages.includes('FAQ')}
               />
               {children}
               <SiteFooter

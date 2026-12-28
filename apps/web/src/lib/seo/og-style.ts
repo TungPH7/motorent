@@ -5,7 +5,7 @@ export const OG_IMAGE_SIZE = { width: 1200, height: 630 } as const;
 export const OG_COLORS = {
   brand: '#e11d2e',
   bg: '#ffffff',
-  ink: '#18181b',
+  ink: '#17171a',
   muted: '#6b6b73',
 } as const;
 

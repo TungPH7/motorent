@@ -1,38 +1,35 @@
-/* On a phone the links take a second row under the shop's name; wider, they sit between. */
-.nav {
-  order: 3;
-  flex-basis: 100%;
-}
-
-.list {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-4);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
 .link {
-  display: inline-flex;
+  display: flex;
   align-items: center;
-  min-block-size: var(--size-hit);
   padding-inline: var(--space-12);
-  border-radius: var(--radius-pill);
-  color: var(--color-ink);
   font-weight: var(--weight-semibold);
   text-decoration: none;
+  white-space: nowrap;
 }
 
 .link[aria-current='page'] {
-  background: var(--color-surface);
   color: var(--color-accent);
 }
 
-@media (min-width: 48rem) {
-  .nav {
-    order: 0;
-    flex-basis: auto;
-    margin-inline-end: auto;
-  }
+/* The pill at the header's start: its ring of focus stays inside it, on its own colour. */
+.nav[data-placement='pill'] .list {
+  display: flex;
+  padding-inline: var(--space-10);
+  border-radius: var(--radius-pill);
+  background: var(--color-header-pill);
+}
+
+.nav[data-placement='pill'] .link {
+  min-block-size: var(--size-header-pill);
+  border-radius: var(--radius-pill);
+  font-size: var(--text-nav);
+}
+
+.nav[data-placement='pill'] .link:focus-visible {
+  outline-offset: calc(-1 * var(--focus-width));
+}
+
+.nav[data-placement='menu'] .link {
+  min-block-size: var(--size-hit);
+  border-radius: var(--radius-sm);
 }
