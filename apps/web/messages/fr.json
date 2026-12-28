@@ -201,7 +201,7 @@
     "bike": "Moto",
     "notOffered": "Non proposé",
     "deliveryHeading": "Livraison",
-    "delivery": "La livraison à votre hôtel est gratuite dans un rayon de {freeKm, number} km. Au-delà, elle coûte {perKm} par km supplémentaire, arrondi au km le plus proche.",
+    "delivery": "La livraison à votre hôtel est gratuite jusqu’à {freeKm, number} km. Au-delà, elle coûte {perKm} par km supplémentaire, arrondi au km le plus proche.",
     "deliveryAlwaysFree": "La livraison à votre hôtel est gratuite.",
     "deliveryPaid": "La livraison coûte {perKm} par km, arrondi au km le plus proche.",
     "lateHeading": "Retour en retard",

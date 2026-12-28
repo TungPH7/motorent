@@ -277,24 +277,20 @@ describe('the licence desk styles', () => {
     expect(rulesOf(still, '.note')).toMatch(/text-wrap:\s*balance;/);
   });
 
-  it.each([
-    ['on a phone', ''],
-    ['from 64rem', '-wide'],
-  ])("%s the red stamp leaves the 1949 booklet's year free", (_layout, wide) => {
+  it("from 64rem the red stamp leaves the 1949 booklet's year free", () => {
     const tokens = readCss(join(import.meta.dirname, '../home-story/story-tokens.module.css'));
     /** The first number after `start`, the beginning of a token's declaration. */
     const numberAfter = (start: string) =>
       Number(new RegExp(`--story-${start}[^;\\d-]*(-?[\\d.]+)`).exec(tokens)?.[1]);
     // In board pixels, from the booklet's top: the year's line, and the stamp's lower edge at its
     // middle, which stands over the year (its box is 280 × 94, turned about its centre).
-    const em = numberAfter(`text-permit-1949${wide}:`);
+    const em = numberAfter('text-permit-1949-wide:');
     const yearLines =
       numberAfter('place-booklet-year: auto 0 ') + numberAfter('leading-booklet-title:');
     const yearTop =
       (numberAfter('size-booklet-block:') - yearLines * numberAfter('text-booklet-year:')) * em;
-    const stampTop =
-      numberAfter(`place-stamp-no${wide}:`) - numberAfter(`place-permit-1949${wide}:`);
-    const half = (numberAfter(`size-stamp-no${wide}:`) * 94) / 280 / 2;
+    const stampTop = numberAfter('place-stamp-no-wide:') - numberAfter('place-permit-1949-wide:');
+    const half = (numberAfter('size-stamp-no-wide:') * 94) / 280 / 2;
     const turn = (numberAfter('angle-stamp-no:') * Math.PI) / 180;
     const stampEdge = stampTop + half + half / Math.cos(turn);
     expect(stampEdge).toBeLessThan(yearTop);

@@ -26,8 +26,8 @@ let openedInDocument = false;
  * It starts watching the sentinel (`ref`) only once the window has loaded: without island photos
  * the sentinel sits right under the hero and would open the gate during the load. Then it opens
  * once the sentinel comes within STORY_MOUNT_MARGIN of the viewport, or at once where the browser
- * has no IntersectionObserver, and stays open until the document goes. The first scroll calls `preload`, so the view's chunk is in the
- * cache by the time the gate opens.
+ * has no IntersectionObserver, and stays open until the document goes. The first scroll calls
+ * `preload`, so the view's chunk is in the cache by the time the gate opens.
  */
 export function useStoryGate(preload: () => Promise<unknown>): {
   ref: RefCallback<HTMLElement>;

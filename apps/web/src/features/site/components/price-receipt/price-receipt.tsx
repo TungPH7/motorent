@@ -21,9 +21,9 @@ const MAP_STYLES: MapFigureStyles = {
 /**
  * Frame 6, prices and delivery (spec §5.4 row 6, board StoryB): a thermal receipt lists each
  * model's day, week and month prices, the delivery fee and the free late return; beside it (below
- * it on a phone) a paper map with the free distance drawn round the shop in red marker, a note about it, and
- * the link to every price. Without the map, the receipt takes its place. The barcode and the arrow
- * are for the eye only.
+ * it on a phone) a paper map with the free distance drawn round the shop in red marker, a note
+ * about it, and the link to every price. Without the map, the receipt takes its place. The barcode
+ * and the arrow are for the eye only.
  */
 export function PriceReceipt({ spriteUrl, ...props }: PriceReceiptProps & { spriteUrl: string }) {
   const { title, lead, shopName, heading, currency, thanks, map, seePrices } = props;
