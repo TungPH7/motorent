@@ -44,6 +44,16 @@ describe('CSS modules', () => {
     expect(offenders(sheets)).toEqual([]);
   });
 
+  it('break lines between phrases in Japanese alone: Korean keeps its words whole (base.css)', () => {
+    const selectors = sheets.flatMap(([path, css]) =>
+      [...css.matchAll(/([^{};/]+)\{[^{}]*word-break:\s*auto-phrase/g)].flatMap(([, list = '']) =>
+        list.split(',').map((selector) => `${path}: ${selector.trim()}`),
+      ),
+    );
+    expect(selectors.length).toBeGreaterThan(0);
+    expect(selectors.filter((selector) => !selector.endsWith(':lang(ja)'))).toEqual([]);
+  });
+
   it('skip only the token modules, which exist', () => {
     for (const path of TOKEN_MODULES) expect(existsSync(join(SRC, path)), path).toBe(true);
     const raw = '.a {\n  color: #e11d2e;\n}';

@@ -33,6 +33,10 @@
   line-height: var(--leading-hero);
   letter-spacing: var(--tracking-hero);
   text-wrap: balance;
+}
+
+/* Japanese alone: elsewhere it would undo the page's own rule (Korean breaks between words). */
+.title:lang(ja) {
   word-break: auto-phrase;
 }
 

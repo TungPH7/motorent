@@ -218,6 +218,19 @@
   }
 }
 
+/* Forced colours (Windows' contrast themes) drop backgrounds and shadows, which draw the plus, the
+   minus and the ring round them: they take the system's text colour instead. */
+@media (forced-colors: active) {
+  .button {
+    border: var(--story-size-ticket-line) solid CanvasText;
+  }
+
+  .bar,
+  .ticket[open] .bar {
+    background: CanvasText;
+  }
+}
+
 /* The button turns and the answer slides down, where the browser can animate a box to its own
    height; elsewhere, and for a reader who asks for less motion, the ticket opens at once. */
 @media (prefers-reduced-motion: no-preference) {

@@ -3,7 +3,7 @@ import { screen, within } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import { locales, type Locale } from '~/config/i18n';
 import type { HomeFaqItem } from '~/lib/articles/home-faq';
-import { blocks, readCss, rulesOf, without } from '~/testing/css-blocks';
+import { blockAt, blocks, readCss, rulesOf, without } from '~/testing/css-blocks';
 import { MESSAGES, renderWithIntl } from '~/testing/render';
 import { FaqTickets } from './faq-tickets';
 import { useFaqTickets } from './use-faq-tickets';
@@ -116,6 +116,17 @@ describe('the ticket styles', () => {
       ([, value = '']) => value.split(',').map((one) => one.trim().split(/\s/)[0]),
     );
     expect(new Set(moved)).toEqual(new Set(['transform', 'opacity']));
+  });
+
+  it('keeps the plus, the minus and their ring in forced colours, which drop backgrounds and shadows', () => {
+    const FORCED = '@media (forced-colors: active)';
+    const [forced = ''] = blocks(still, FORCED);
+    const rules = blockAt(forced, 0);
+    // The system's text colour, on the closed ticket's bars and on the open one's.
+    expect(rules).toMatch(/\.bar,\s*\.ticket\[open\] \.bar\s*\{\s*background:\s*CanvasText;/);
+    expect(rulesOf(rules, '.button')).toMatch(
+      /border:\s*var\(--story-size-ticket-line\) solid CanvasText;/,
+    );
   });
 
   it('keeps its room before it renders, as a frame without ring text does', () => {
