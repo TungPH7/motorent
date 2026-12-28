@@ -87,8 +87,6 @@
     "seeBikes": "Xem các xe",
     "heroPrice": "từ <amount>{price}</amount> /ngày",
     "seePrices": "Xem bảng giá và phí giao xe",
-    "ratingHeading": "Điểm đánh giá trên Google",
-    "ratingValue": "{stars} trên 5",
     "ratingCount": "{count, plural, other {{label} đánh giá}}",
     "ratingLink": "Xem đánh giá trên Google"
   },
@@ -335,6 +333,21 @@
           "bottom": "ở Việt Nam",
           "label": "Giấy phép lái xe quốc tế theo Công ước 1949 không được chấp nhận ở Việt Nam"
         }
+      }
+    },
+    "rating": {
+      "title": "Hỏi những người đã thuê trước bạn.",
+      "lead": "Điểm của chúng tôi trên Google, mọi đánh giá đều mở để bạn đọc.",
+      "leadNoReviews": "Đây là điểm của chúng tôi trên Google.",
+      "trade": "Cho thuê xe máy",
+      "decal": {
+        "ratedOn": "Điểm trên",
+        "brand": "Google",
+        "label": "Được chấm {stars} trên 5 trên Google, từ {label} đánh giá"
+      },
+      "sign": {
+        "open": "Mời vào",
+        "openVi": "Mở cửa"
       }
     }
   }

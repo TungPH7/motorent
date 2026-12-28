@@ -227,6 +227,30 @@ const OBJECTS: Record<StoryObjectId, StoryObject> = {
     viewBox: '0 0 64 44',
     shapes: `<path d="M8 26C4 12 22 3 38 4S62 14 58 26S36 42 22 40S2 30 12 16" stroke-width="2.6" stroke-linecap="round" ${line('red')}/>`,
   },
+  // A star of the rating. Its colour, full or empty, is the row's: the frame sets fill on the
+  // drawing, and it inherits into the shadow tree of <use>.
+  star: {
+    viewBox: '0 0 24 24',
+    shapes:
+      '<path d="M12 2.6l2.9 6 6.5.8-4.8 4.5 1.2 6.5L12 17.3 6.2 20.4l1.2-6.5L2.6 9.4l6.5-.8z"/>',
+  },
+  // The cord the door's sign hangs by, from its hook down to the plate's two corners.
+  'sign-cord': {
+    viewBox: '0 0 92 26',
+    shapes: [
+      `<path d="M14 26L46 3L78 26" stroke-width="1.6" ${line('cord')}/>`,
+      `<circle cx="46" cy="3" r="2.5" ${paint('cord')}/>`,
+    ].join(''),
+  },
+  // The door's pull handle, a steel bar with the light down its middle.
+  'door-handle': {
+    viewBox: '0 0 12 150',
+    shapes: [
+      `<rect width="12" height="150" rx="6" ${paint('handle')}/>`,
+      `<rect x="2" y="2" width="7" height="146" rx="3.5" opacity="0.5" ${paint('handle-shine')}/>`,
+      `<rect x="4" y="3" width="3" height="144" rx="1.5" ${paint('handle-shine')}/>`,
+    ].join(''),
+  },
 };
 
 /**

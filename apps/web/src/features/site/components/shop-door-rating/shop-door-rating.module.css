@@ -1,0 +1,424 @@
+/* Frame 8, the Google rating on the shop's door (spec §5.4 row 8; board StoryC, its frame 8 and the
+   390 px phone board). A rounded wall: the words, the door, the button to the reviews one under
+   the other on a phone; from 64rem the words and the button beside the door, which stands on the
+   wall's foot. The door's sizes are in em of the entrance, one em ten pixels of the wide board, so
+   one size sets them all; its small print never goes below what reads. The default style is the
+   final state; motion sits in the queries at the end. Tokens: home-story/story-tokens.module.css. */
+.frame {
+  container-type: inline-size;
+  content-visibility: auto;
+  contain-intrinsic-block-size: auto var(--story-size-rating-placeholder);
+  overflow-x: clip;
+  padding: var(--story-space-rating);
+  color: var(--story-color-ink);
+}
+
+.wall {
+  display: grid;
+  gap: var(--story-space-rating-gap);
+  padding: var(--story-space-rating-wall);
+  border-radius: var(--story-size-rating-radius);
+  background: var(--story-color-wall);
+}
+
+.head {
+  display: grid;
+  gap: var(--story-space-rating-head);
+  max-inline-size: var(--story-size-rating-words);
+}
+
+.title {
+  margin: 0;
+  font-size: var(--text-island-title);
+  font-weight: var(--weight-hero);
+  line-height: var(--leading-hero);
+  letter-spacing: var(--tracking-hero);
+  text-wrap: balance;
+  word-break: auto-phrase;
+}
+
+.lead {
+  margin: 0;
+  color: var(--story-color-muted);
+  font-size: var(--story-text-rating-lead);
+  font-weight: var(--weight-medium);
+  line-height: var(--story-leading-rating);
+  text-wrap: balance;
+  word-break: auto-phrase;
+}
+
+.reviews {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  justify-self: center;
+  gap: var(--story-space-rating-button-gap);
+  inline-size: min(100%, var(--story-size-rating-button-inline));
+  min-block-size: var(--story-size-rating-button);
+  padding-inline: var(--story-space-rating-button);
+  border-radius: var(--radius-pill);
+  background: var(--story-color-red);
+  color: var(--story-color-on-red);
+  font-size: var(--story-text-rating-button);
+  font-weight: var(--weight-heavy);
+  text-align: center;
+  text-decoration: none;
+}
+
+.arrow {
+  flex: none;
+  inline-size: var(--story-size-arrow);
+  block-size: var(--story-size-arrow);
+  fill: none;
+  stroke: currentColor;
+}
+
+/* The door under its awning, which hangs in front of it. */
+.entrance {
+  display: grid;
+  justify-items: center;
+  margin-inline: auto;
+  font-size: var(--story-text-entrance);
+}
+
+.awning {
+  position: relative;
+  z-index: 1;
+  inline-size: var(--story-size-awning);
+  margin-block-end: var(--story-space-awning);
+  filter: var(--story-filter-awning);
+}
+
+.canopy {
+  display: block;
+  block-size: var(--story-size-canopy);
+  background: var(--story-image-canopy);
+  clip-path: var(--story-shape-canopy);
+}
+
+/* They start a little under the canopy, so no line shows between the two. */
+.scallops {
+  display: block;
+  margin-block-start: var(--story-space-scallops);
+  block-size: var(--story-size-scallops);
+  background: var(--story-image-scallops);
+}
+
+.door {
+  position: relative;
+  inline-size: var(--story-size-door);
+  block-size: var(--story-size-door-block);
+  padding: var(--story-size-door-frame);
+  border-radius: var(--story-size-door-radius);
+  background: var(--story-color-door-frame);
+  box-shadow: var(--story-shadow-object);
+}
+
+/* The glass, its tint over the solid frame: the bike's photo is multiplied into it, so the white of
+   a studio photo leaves only the bike. */
+.glass {
+  position: relative;
+  block-size: 100%;
+  overflow: hidden;
+  isolation: isolate;
+  border-radius: var(--story-size-glass-radius);
+  background: var(--story-image-interior), var(--story-image-glass), var(--story-color-door-frame);
+}
+
+.inside,
+.shade {
+  position: absolute;
+  inset: 0;
+}
+
+.bike {
+  position: absolute;
+  inset: var(--story-place-bike-behind);
+  inline-size: var(--story-size-bike-behind);
+  aspect-ratio: var(--story-ratio-bike-behind);
+  opacity: var(--story-opacity-bike-through);
+  mix-blend-mode: multiply;
+}
+
+/* Out of focus behind the glass; its edges fade, so a photo with a background shows no frame. */
+.bikePhoto {
+  object-fit: cover;
+  filter: var(--story-filter-bike-behind);
+  mask-image: var(--story-image-bike-fade);
+  mask-composite: intersect;
+}
+
+.shade {
+  background: var(--story-image-glass-top);
+}
+
+.reflection {
+  position: absolute;
+  inset-block: 0;
+  background: var(--story-image-reflection);
+  transform: skewX(var(--story-angle-reflection));
+}
+
+.reflectionWide {
+  inset-inline-start: var(--story-place-reflection-wide);
+  inline-size: var(--story-size-reflection-wide);
+}
+
+.reflectionNarrow {
+  inset-inline-start: var(--story-place-reflection-narrow);
+  inline-size: var(--story-size-reflection-narrow);
+  opacity: var(--story-opacity-reflection-narrow);
+}
+
+/* The neon, centred in the room above the decal. */
+.neon {
+  position: absolute;
+  inset: var(--story-place-neon);
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: var(--story-space-neon);
+  block-size: var(--story-size-neon);
+  color: var(--story-color-neon);
+  font-weight: var(--weight-hero);
+  line-height: var(--story-leading-neon);
+  text-align: center;
+  text-shadow: var(--story-shadow-neon);
+}
+
+.neonName {
+  display: -webkit-box;
+  overflow: hidden;
+  max-inline-size: 100%;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: var(--story-lines-neon);
+  font-size: max(calc(var(--story-text-neon) * var(--neon-scale)), var(--story-text-door-min));
+  letter-spacing: var(--story-tracking-neon);
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+
+.neonTrade {
+  font-size: var(--story-text-neon-trade);
+  letter-spacing: var(--story-tracking-neon);
+}
+
+/* The round decal on the glass: a red ring, a thin line inside it, the print. */
+.decal {
+  position: absolute;
+  inset: var(--story-place-decal);
+  inline-size: var(--story-size-decal);
+  block-size: var(--story-size-decal);
+  margin-inline: auto;
+  border-radius: 50%;
+  background: var(--story-color-decal);
+  box-shadow: var(--story-shadow-decal);
+  color: var(--story-color-decal-ink);
+}
+
+.print {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: var(--story-space-decal);
+  block-size: 100%;
+  line-height: var(--story-leading-decal);
+  text-align: center;
+  white-space: nowrap;
+}
+
+.ratedOn {
+  font-size: var(--story-text-rated-on);
+  font-weight: var(--weight-heavy);
+  letter-spacing: var(--story-tracking-rated-on);
+}
+
+.brand {
+  font-size: var(--story-text-rating-brand);
+  font-weight: var(--weight-hero);
+}
+
+/* The score counts up in a box of its own width, its figures all as wide: nothing moves. */
+.score {
+  inline-size: var(--story-size-score);
+  font-size: var(--story-text-score);
+  font-variant-numeric: tabular-nums;
+  font-weight: var(--weight-hero);
+  line-height: var(--story-leading-score);
+  letter-spacing: var(--story-tracking-score);
+}
+
+/* Two rows of stars on top of each other: the empty ones, and the full ones cut at the score. */
+.stars {
+  position: relative;
+  inline-size: var(--story-size-stars);
+}
+
+.starsRow {
+  display: block;
+  inline-size: 100%;
+  block-size: auto;
+  fill: var(--story-color-star-off);
+}
+
+.starsFill {
+  position: absolute;
+  inset: 0;
+  fill: var(--story-color-star);
+  clip-path: inset(0 calc(100% - var(--rating-fill)) 0 0);
+}
+
+.count {
+  color: var(--story-color-decal-muted);
+  font-size: var(--story-text-rating-count);
+  font-weight: var(--weight-bold);
+}
+
+/* The sign, hung by its cord from a hook on the glass, about which it swings. */
+.sign {
+  position: absolute;
+  inset: var(--story-place-sign);
+  inline-size: var(--story-size-sign);
+  transform: rotate(var(--story-angle-sign));
+  transform-origin: 50% 0;
+}
+
+.cord {
+  display: block;
+  inline-size: 100%;
+  aspect-ratio: var(--story-ratio-cord);
+}
+
+.plate {
+  display: grid;
+  justify-items: center;
+  margin-block-start: var(--story-space-plate-top);
+  padding: var(--story-space-plate);
+  border-radius: var(--story-size-plate-radius);
+  background: var(--story-color-red);
+  box-shadow: var(--story-shadow-plate);
+  color: var(--story-color-on-red);
+  line-height: var(--story-leading-decal);
+  white-space: nowrap;
+}
+
+.open {
+  font-size: var(--story-text-sign);
+  font-weight: var(--weight-hero);
+  letter-spacing: var(--story-tracking-sign);
+}
+
+.openVi {
+  font-size: var(--story-text-sign-vi);
+  font-weight: var(--weight-heavy);
+  letter-spacing: var(--story-tracking-sign);
+}
+
+.handle {
+  position: absolute;
+  inset: var(--story-place-handle);
+  inline-size: var(--story-size-handle);
+  block-size: var(--story-size-handle-block);
+  border-radius: var(--radius-pill);
+  box-shadow: var(--story-shadow-handle);
+}
+
+/* The wide board (from 64rem): the words and the button at the start, the door at the end. */
+@media (min-width: 64rem) {
+  .frame {
+    contain-intrinsic-block-size: auto var(--story-size-rating-placeholder-wide);
+    padding: var(--story-space-rating-wide);
+  }
+
+  .wall {
+    grid-template: auto 1fr / var(--story-size-rating-words-wide) auto;
+    justify-content: space-between;
+    justify-items: start;
+    gap: 0;
+    inline-size: var(--story-size-rating-wall-wide);
+    margin-inline: auto;
+    padding: var(--story-space-rating-wall-wide);
+    border-radius: var(--story-size-rating-radius-wide);
+    background: var(--story-image-wall-foot), var(--story-color-wall);
+  }
+
+  .head {
+    gap: var(--story-space-rating-head-wide);
+    max-inline-size: none;
+    padding-block-start: var(--story-space-rating-words-wide);
+  }
+
+  .title {
+    font-size: var(--story-text-rating-title-wide);
+  }
+
+  .lead {
+    max-inline-size: var(--story-size-rating-lead-wide);
+    font-size: var(--story-text-rating-lead-wide);
+  }
+
+  .reviews {
+    align-self: start;
+    justify-self: start;
+    inline-size: auto;
+    min-block-size: var(--story-size-rating-button-wide);
+    margin-block-start: var(--story-space-rating-button-wide);
+    font-size: var(--story-text-rating-button-wide);
+  }
+
+  .entrance {
+    grid-area: 1 / 2 / span 2;
+    font-size: var(--story-text-entrance-wide);
+  }
+
+  .door {
+    block-size: var(--story-size-door-block-wide);
+  }
+}
+
+/* The stars fill as the score counts up, and the sign swings, each once, the first time it is seen
+   (useFirstView): empty only once armed, which a reader who asks for less motion never is. */
+@media (prefers-reduced-motion: no-preference) {
+  .decal[data-reveal='armed'] .starsFill {
+    clip-path: var(--story-shape-stars-empty);
+  }
+
+  .decal[data-reveal='seen'] .starsFill {
+    animation: rating-stars var(--story-duration-count) var(--ease-out) both;
+  }
+
+  .sign[data-reveal='seen'] {
+    animation: rating-sign var(--story-duration-swing) var(--ease-in-out);
+  }
+}
+
+/* A reflection sweeps the glass as the pointer comes to the door, and back as it leaves. */
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .reflectionWide {
+    transition: transform var(--story-duration-reflection) var(--ease-out);
+  }
+
+  .door:hover .reflectionWide {
+    transform: translateX(var(--story-distance-reflection)) skewX(var(--story-angle-reflection));
+  }
+}
+
+@keyframes rating-stars {
+  from {
+    clip-path: var(--story-shape-stars-empty);
+  }
+}
+
+@keyframes rating-sign {
+  20% {
+    transform: rotate(var(--story-angle-sign-swing-1));
+  }
+
+  45% {
+    transform: rotate(var(--story-angle-sign-swing-2));
+  }
+
+  70% {
+    transform: rotate(var(--story-angle-sign-swing-3));
+  }
+}

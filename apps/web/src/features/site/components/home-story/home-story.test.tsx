@@ -135,6 +135,24 @@ describe('HomeStory', () => {
     ).toBeInTheDocument();
   });
 
+  it('frame 8 follows the licence with the Google rating, and goes without one', async () => {
+    vi.mocked(getGuideEntries).mockResolvedValue([articleEntryFixture()]);
+    vi.mocked(useStoryGate).mockReturnValue({ ref: gateRef, open: true });
+    const site = siteFixture({ googleRating: { stars: 4.8, reviewCount: 120 } });
+    const { container, unmount } = renderWithIntl(await HomeStory({ ...props(), site }));
+    await waitFor(() => expect(container.querySelector('[data-story]')).toBeInTheDocument());
+    const rating = screen.getByRole('region', { name: MESSAGES.en.story.rating.title });
+    expect(container.querySelectorAll('[data-story] > section')[4]).toBe(rating);
+    expect(rating).toHaveTextContent('120 reviews');
+    unmount();
+
+    const other = renderWithIntl(await HomeStory(props()));
+    await waitFor(() => expect(other.container.querySelector('[data-story]')).toBeInTheDocument());
+    // Frames 4 to 7.
+    expect(other.container.querySelectorAll('[data-story] > section')).toHaveLength(4);
+    expect(other.container).not.toHaveTextContent(MESSAGES.en.story.rating.title);
+  });
+
   it('a view that fails to load leaves the sentinel alone, not the error page', async () => {
     view.fails = true;
     const reported = vi.spyOn(console, 'error').mockImplementation(() => undefined);

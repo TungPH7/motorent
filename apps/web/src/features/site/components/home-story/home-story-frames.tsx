@@ -6,6 +6,7 @@ import { useGuidePostcards } from '../guide-postcards/use-guide-postcards';
 import { useLicenceDesk } from '../licence-desk/use-licence-desk';
 import { usePriceReceipt } from '../price-receipt/use-price-receipt';
 import { useRentSteps } from '../rent-steps/use-rent-steps';
+import { useShopDoorRating } from '../shop-door-rating/use-shop-door-rating';
 import { HomeStoryLoader } from './home-story-loader';
 
 export interface HomeStoryFramesProps {
@@ -26,6 +27,7 @@ export function HomeStoryFrames({ site, models, guides, locale }: HomeStoryFrame
   const postcards = useGuidePostcards(guides, locale);
   const prices = usePriceReceipt(site, models, locale);
   const licence = useLicenceDesk(models, locale);
+  const rating = useShopDoorRating(site, models, locale);
   return (
     <HomeStoryLoader
       spriteUrl={STORY_OBJECTS_URL}
@@ -33,6 +35,7 @@ export function HomeStoryFrames({ site, models, guides, locale }: HomeStoryFrame
       guides={postcards}
       prices={prices}
       licence={licence}
+      rating={rating}
     />
   );
 }

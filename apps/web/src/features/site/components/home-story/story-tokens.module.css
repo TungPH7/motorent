@@ -714,6 +714,205 @@
     calc(520 * var(--story-size-licence-unit));
   --story-place-caption-ok-wide: calc(446 * var(--story-size-licence-unit)) 0 auto
     calc(346 * var(--story-size-licence-unit));
+
+  /* Frame 8, the Google rating on the shop's door (board StoryC, its frame 8 and phone board). */
+  --story-color-wall: #f4efe6;
+  --story-color-wall-foot: rgba(0, 0, 0, 0.06);
+  --story-color-awning: #ffffff;
+  --story-color-awning-shadow: rgba(0, 0, 0, 0.14);
+  --story-color-door-frame: #2e3237;
+  --story-color-glass-a: rgba(214, 232, 240, 0.95);
+  --story-color-glass-b: rgba(188, 214, 226, 0.95);
+  --story-color-glass-top: rgba(255, 255, 255, 0.35);
+  --story-color-interior: rgba(120, 90, 60, 0.1);
+  --story-color-reflect: rgba(255, 255, 255, 0.55);
+  /* The board's #e11d2e reaches 3.9:1 on the glass: a little darker. By day the neon is off. */
+  --story-color-neon: #c4122a;
+  --story-color-neon-glow: rgba(255, 70, 90, 0);
+  --story-color-decal: #ffffff;
+  --story-color-decal-ink: #10293a;
+  /* The board's ink at 75 %, as a solid colour. */
+  --story-color-decal-muted: #4c5f6b;
+  --story-color-decal-line: rgba(16, 41, 58, 0.25);
+  --story-color-decal-shadow: rgba(0, 0, 0, 0.12);
+  --story-color-star: #f2a414;
+  --story-color-star-off: #e6dccb;
+  /* The board draws the cord in the handle's grey, which the day's glass hides: a darker one. */
+  --story-color-cord: #6f7882;
+  --story-color-handle: #c9ced6;
+  --story-color-handle-shine: #ffffff;
+  --story-color-fitting-shadow: rgba(0, 0, 0, 0.25);
+
+  /* The wall and the words on a phone. */
+  --story-space-rating: 0.5rem;
+  --story-space-rating-wall: 2rem 1rem 1.5rem;
+  --story-space-rating-gap: 1.75rem;
+  --story-space-rating-head: 1rem;
+  --story-size-rating-radius: var(--story-size-journal-radius);
+  --story-size-rating-words: 40rem;
+  --story-text-rating-lead: 0.9375rem;
+  --story-leading-rating: 1.5;
+  --story-size-rating-button: 3.25rem;
+  --story-size-rating-button-inline: 26rem;
+  --story-space-rating-button: 1.5rem;
+  --story-space-rating-button-gap: 0.5rem;
+  --story-text-rating-button: 0.9375rem;
+  /* Room the frame keeps before it renders (content-visibility): the phone's and the wide one. */
+  --story-size-rating-placeholder: 45.75rem;
+  --story-size-rating-placeholder-wide: 48.5rem;
+
+  /* The door: sizes in em of the entrance, one em ten pixels of the wide board. On a phone the
+     awning is as wide as the wall's content, and the door taller for its width. */
+  --story-text-entrance: calc(5.9 * var(--story-size-desk-unit));
+  --story-size-door: 45em;
+  --story-size-door-block: 70em;
+  --story-size-door-frame: 2.6em;
+  --story-size-door-radius: 1em 1em 0 0;
+  --story-size-glass-radius: 0.4em;
+  /* The awning: stripes 3.4 em wide, eight and a half pairs of them, so it starts and ends in red
+     (a hair less, or a sliver of the next white one shows); a half circle hangs under each. It
+     widens towards them. */
+  --story-size-awning: 57.7em;
+  --story-space-awning: -0.8em;
+  --story-size-canopy: 5.2em;
+  --story-size-scallops: 1.7em;
+  --story-space-scallops: -1px;
+  --story-shape-canopy: polygon(3% 0, 97% 0, 100% 100%, 0 100%);
+  --story-image-canopy: repeating-linear-gradient(
+    90deg,
+    var(--story-color-red) 0 3.4em,
+    var(--story-color-awning) 3.4em 6.8em
+  );
+  --story-image-scallops:
+    radial-gradient(circle at 1.7em 0, var(--story-color-red) 1.65em, transparent 1.7em) 0 0 / 6.8em
+      100%,
+    radial-gradient(circle at 5.1em 0, var(--story-color-awning) 1.65em, transparent 1.7em) 0 0 /
+      6.8em 100%;
+  --story-filter-awning: drop-shadow(0 0.6em 0.8em var(--story-color-awning-shadow));
+
+  /* The glass, from the back: the light inside, the bike, the shade at the top, whole behind the
+     neon and fading below it, and two bands of reflected sky. */
+  --story-image-glass: linear-gradient(
+    180deg,
+    var(--story-color-glass-a),
+    var(--story-color-glass-b)
+  );
+  --story-image-interior:
+    radial-gradient(60% 40% at 40% 65%, var(--story-color-interior), transparent 70%),
+    radial-gradient(30% 22% at 75% 35%, var(--story-color-interior), transparent 70%);
+  --story-image-glass-top: linear-gradient(
+    180deg,
+    var(--story-color-glass-top) 16%,
+    transparent 45%
+  );
+  --story-image-reflection: linear-gradient(
+    90deg,
+    transparent,
+    var(--story-color-reflect),
+    transparent
+  );
+  --story-angle-reflection: -18deg;
+  --story-place-reflection-wide: -20%;
+  --story-size-reflection-wide: 38%;
+  --story-place-reflection-narrow: 52%;
+  --story-size-reflection-narrow: 10%;
+  --story-opacity-reflection-narrow: 0.7;
+  /* On hover the wide band crosses the glass, in widths of its own. */
+  --story-distance-reflection: 240%;
+  --story-duration-reflection: 900ms;
+  --story-place-bike-behind: auto auto -0.6em 14%;
+  --story-size-bike-behind: 64%;
+  --story-ratio-bike-behind: 3 / 2;
+  --story-opacity-bike-through: 0.75;
+  --story-filter-bike-behind: blur(1.6px) saturate(0.8);
+  --story-image-bike-fade:
+    linear-gradient(90deg, transparent, #000000 12%, #000000 88%, transparent),
+    linear-gradient(180deg, transparent, #000000 12%, #000000 88%, transparent);
+
+  /* The neon: a long name wraps once, then ends in dots. Small print on the door keeps 9 px, the
+     second line of the sign 8. */
+  --story-place-neon: 1.6em 1.4em auto;
+  --story-size-neon: 7.6em;
+  --story-space-neon: 0.4em;
+  --story-text-door-min: 0.5625rem;
+  --story-text-neon: 2.2em;
+  --story-text-neon-trade: max(1.1em, var(--story-text-door-min));
+  --story-lines-neon: 2;
+  --story-tracking-neon: 0.3em;
+  --story-leading-neon: 1.2;
+  --story-shadow-neon: 0 0 0.45em var(--story-color-neon-glow);
+
+  /* The decal and its print. */
+  --story-place-decal: 12.8em 0 auto;
+  --story-size-decal: 27.9em;
+  --story-shadow-decal:
+    0 0.2em 1em var(--story-color-decal-shadow), inset 0 0 0 0.6em var(--story-color-red),
+    inset 0 0 0 0.9em var(--story-color-decal), inset 0 0 0 1.05em var(--story-color-decal-line);
+  --story-space-decal: 0.4em;
+  --story-leading-decal: 1.2;
+  --story-text-rated-on: max(1.2em, var(--story-text-door-min));
+  --story-tracking-rated-on: 0.22em;
+  --story-text-rating-brand: 2.2em;
+  --story-text-score: 7.6em;
+  --story-size-score: 2.2em;
+  --story-leading-score: 0.95;
+  --story-tracking-score: -0.04em;
+  --story-size-stars: 11.8em;
+  --story-text-rating-count: max(1.25em, 0.625rem);
+  --story-shape-stars-empty: inset(0 100% 0 0);
+  /* As long as the score counts (use-rating-count.ts, RATING_COUNT_MS). */
+  --story-duration-count: 900ms;
+
+  /* The sign, which swings out and back about its hook, a little less each time; the handle. */
+  --story-place-sign: 66% 6em auto auto;
+  --story-size-sign: max(10em, 3.75rem);
+  --story-ratio-cord: 92 / 26;
+  --story-angle-sign: -4deg;
+  --story-angle-sign-swing-1: 7deg;
+  --story-angle-sign-swing-2: -10deg;
+  --story-angle-sign-swing-3: -1deg;
+  --story-duration-swing: 1600ms;
+  --story-space-plate-top: -0.2em;
+  --story-space-plate: 0.6em 0 0.5em;
+  --story-size-plate-radius: 0.4em;
+  --story-shadow-plate: 0 0.3em 0.6em var(--story-color-fitting-shadow);
+  --story-text-sign: max(1.5em, var(--story-text-door-min));
+  --story-text-sign-vi: max(1em, 0.5rem);
+  --story-tracking-sign: 0.14em;
+  --story-place-handle: 46% 3em auto auto;
+  --story-size-handle: 1.2em;
+  --story-size-handle-block: 15em;
+  --story-shadow-handle: 0 0.4em 0.8em var(--story-color-fitting-shadow);
+
+  /* The wide board: StoryC's, as frame 4's (its pixels times one unit, at most a pixel). */
+  --story-size-rating-unit: var(--story-size-steps-unit);
+  --story-size-rating-wall-wide: calc(1408 * var(--story-size-rating-unit));
+  --story-size-rating-radius-wide: calc(36 * var(--story-size-rating-unit));
+  --story-space-rating-wide: 0 0 calc(16 * var(--story-size-rating-unit));
+  --story-space-rating-wall-wide: calc(58 * var(--story-size-rating-unit))
+    calc(140 * var(--story-size-rating-unit)) 0 calc(60 * var(--story-size-rating-unit));
+  --story-image-wall-foot: linear-gradient(180deg, var(--story-color-wall-foot), transparent) 0
+    100% / 100% calc(64 * var(--story-size-rating-unit)) no-repeat;
+  --story-size-rating-words-wide: calc(560 * var(--story-size-rating-unit));
+  --story-space-rating-words-wide: calc(96 * var(--story-size-rating-unit));
+  --story-space-rating-head-wide: calc(30 * var(--story-size-rating-unit));
+  --story-text-rating-title-wide: min(
+    var(--text-island-title),
+    calc(58 * var(--story-size-rating-unit))
+  );
+  --story-size-rating-lead-wide: calc(440 * var(--story-size-rating-unit));
+  --story-text-rating-lead-wide: max(
+    var(--story-text-rating-lead),
+    calc(18 * var(--story-size-rating-unit))
+  );
+  --story-size-rating-button-wide: max(3rem, calc(54 * var(--story-size-rating-unit)));
+  --story-space-rating-button-wide: calc(32 * var(--story-size-rating-unit));
+  --story-text-rating-button-wide: max(
+    var(--story-text-rating-button),
+    calc(16 * var(--story-size-rating-unit))
+  );
+  --story-text-entrance-wide: calc(10 * var(--story-size-rating-unit));
+  --story-size-door-block-wide: 64.4em;
 }
 
 :global(:root[data-mode='dark']) .tokens {
@@ -820,4 +1019,32 @@
   --story-color-card-photo-a: rgba(34, 50, 63, 0.22);
   --story-color-card-photo-b: rgba(34, 50, 63, 0.08);
   --story-color-card-edge: rgba(255, 255, 255, 0.6);
+
+  /* Frame 8 at night (board StoryCNight): the light is on in the shop, and so is the neon; the
+     decal, the sign and the awning's red stay. */
+  --story-color-wall: #15161a;
+  --story-color-wall-foot: rgba(0, 0, 0, 0.06);
+  --story-color-awning: #ddd7cc;
+  --story-color-awning-shadow: rgba(0, 0, 0, 0.14);
+  --story-color-door-frame: #3b4047;
+  --story-color-glass-a: rgba(255, 196, 128, 0.3);
+  --story-color-glass-b: rgba(255, 160, 90, 0.18);
+  /* The board's glass (a shade of 0.25) and neon (#ff6b77) give 3:1, 2.3 under the reflection: a
+     darker shade behind the neon, and its tubes paler, their glow as red as the board's. */
+  --story-color-glass-top: rgba(0, 0, 0, 0.45);
+  --story-color-interior: rgba(255, 170, 90, 0.32);
+  --story-color-reflect: rgba(255, 255, 255, 0.1);
+  --story-color-neon: #ffb3ba;
+  --story-color-neon-glow: rgba(255, 70, 90, 0.85);
+  --story-color-decal: #ffffff;
+  --story-color-decal-ink: #10293a;
+  --story-color-decal-muted: #4c5f6b;
+  --story-color-decal-line: rgba(16, 41, 58, 0.25);
+  --story-color-decal-shadow: rgba(0, 0, 0, 0.12);
+  --story-color-star: #f2a414;
+  --story-color-star-off: #e6dccb;
+  --story-color-cord: #8d949e;
+  --story-color-handle: #8d949e;
+  --story-color-handle-shine: #ffffff;
+  --story-color-fitting-shadow: rgba(0, 0, 0, 0.25);
 }

@@ -30,4 +30,8 @@ describe('storyObjectHref', () => {
       expect.arrayContaining(['idp-emblem', 'licence-bike', 'marker-loop']),
     );
   });
+
+  it("holds frame 8's objects: the rating's star, the sign's cord, the door's handle", () => {
+    expect(STORY_OBJECT_IDS).toEqual(expect.arrayContaining(['star', 'sign-cord', 'door-handle']));
+  });
 });

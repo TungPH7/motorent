@@ -87,8 +87,6 @@
     "seeBikes": "오토바이 보기",
     "heroPrice": "하루 <amount>{price}</amount>부터",
     "seePrices": "전체 요금과 배달 안내",
-    "ratingHeading": "Google 평점",
-    "ratingValue": "5점 만점에 {stars}점",
     "ratingCount": "{count, plural, other {리뷰 {label}개}}",
     "ratingLink": "Google에서 리뷰 보기"
   },
@@ -335,6 +333,21 @@
           "bottom": "베트남에서",
           "label": "1949년 협약 국제운전면허증은 베트남에서 인정되지 않아요"
         }
+      }
+    },
+    "rating": {
+      "title": "먼저 타 본 분들에게 물어보세요.",
+      "lead": "저희 가게의 Google 평점이에요. 모든 리뷰를 직접 읽어 보실 수 있어요.",
+      "leadNoReviews": "저희 가게의 Google 평점이에요.",
+      "trade": "오토바이 렌트",
+      "decal": {
+        "ratedOn": "리뷰 평점",
+        "brand": "Google",
+        "label": "Google 평점 5점 만점에 {stars}점, 리뷰 {label}개"
+      },
+      "sign": {
+        "open": "영업 중",
+        "openVi": "Mở cửa"
       }
     }
   }

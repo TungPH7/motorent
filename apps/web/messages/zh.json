@@ -87,8 +87,6 @@
     "seeBikes": "查看车辆",
     "heroPrice": "每天 <amount>{price}</amount> 起",
     "seePrices": "全部价格与送车说明",
-    "ratingHeading": "Google 评分",
-    "ratingValue": "满分 5 分，{stars} 分",
     "ratingCount": "{count, plural, other {{label} 条评价}}",
     "ratingLink": "在 Google 上查看评价"
   },
@@ -335,6 +333,21 @@
           "bottom": "在越南",
           "label": "1949 年公约的国际驾驶许可证在越南不受认可"
         }
+      }
+    },
+    "rating": {
+      "title": "问问骑过的人。",
+      "lead": "这是我们在 Google 上的评分，每条评价都可以查看。",
+      "leadNoReviews": "这是我们在 Google 上的评分。",
+      "trade": "摩托车租赁",
+      "decal": {
+        "ratedOn": "评分来自",
+        "brand": "Google",
+        "label": "Google 评分：满分 5 分，{stars} 分，来自 {label} 条评价"
+      },
+      "sign": {
+        "open": "营业中",
+        "openVi": "Mở cửa"
       }
     }
   }

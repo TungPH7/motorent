@@ -19,6 +19,7 @@ const STORY_FOLDERS = [
   'features/site/components/guide-postcards',
   'features/site/components/price-receipt',
   'features/site/components/licence-desk',
+  'features/site/components/shop-door-rating',
   'lib/story',
 ];
 
@@ -27,9 +28,17 @@ const STORY_FOLDERS = [
  * for body text, 3 for the large titles only). `page` is tokens.css's --color-bg, the page under
  * the frames. `paper`: the pair sits on paper (frame 4's contract slip, frame 5's postcards,
  * frame 6's receipt, frame 7's licence card), which --story-filter-paper dims at night; it is
- * measured as the eye sees it, both colours through the filter. Tasks 4–9 add their pairs.
+ * measured as the eye sees it, both colours through the filter. A list of backgrounds is a pile of
+ * layers, from the solid one at the bottom up: the text sits on what shows through them all (frame
+ * 8's neon, on the door's glass). Tasks 4–9 add their pairs.
  */
-const PAIRS: readonly { text: string; background: string; minimum: 4.5 | 3; paper?: true }[] = [
+interface Pair {
+  text: string;
+  background: string | readonly string[];
+  minimum: 4.5 | 3;
+  paper?: true;
+}
+const PAIRS: readonly Pair[] = [
   // Frame 4: the title, lead and steps on the page.
   { text: 'ink', background: 'page', minimum: 4.5 },
   { text: 'muted', background: 'page', minimum: 4.5 },
@@ -74,6 +83,15 @@ const PAIRS: readonly { text: string; background: string; minimum: 4.5 | 3; pape
   // The licence card, at both ends of its sheen, as seen.
   { text: 'card-ink', background: 'card-a', minimum: 4.5, paper: true },
   { text: 'card-ink', background: 'card-b', minimum: 4.5, paper: true },
+  // Frame 8: the title and the lead on the wall, the decal's print, the words of the red button
+  // and of the sign ('on-red' on 'red', above).
+  { text: 'ink', background: 'wall', minimum: 4.5 },
+  { text: 'muted', background: 'wall', minimum: 4.5 },
+  { text: 'decal-ink', background: 'decal', minimum: 4.5 },
+  { text: 'decal-muted', background: 'decal', minimum: 4.5 },
+  // The neon name and trade at the top of the glass, which the reflection sweeps on hover.
+  { text: 'neon', background: ['door-frame', 'glass-a', 'glass-top'], minimum: 4.5 },
+  { text: 'neon', background: ['door-frame', 'glass-a', 'glass-top', 'reflect'], minimum: 4.5 },
 ];
 
 /** The custom properties a block sets, by name (without the leading dashes). */
@@ -124,6 +142,22 @@ function throughPaper(hex: string): string {
         .toString(16)
         .padStart(2, '0'),
     )
+    .join('')}`;
+}
+
+/** What shows of a pile of layers, the bottom one solid, the others #rrggbb or rgba(…). */
+function flattened(layers: readonly string[]): string {
+  const channels = (colour: string) =>
+    colour.startsWith('#')
+      ? [...[1, 3, 5].map((index) => parseInt(colour.slice(index, index + 2), 16)), 1]
+      : [...colour.matchAll(/[\d.]+/g)].map(([value]) => Number(value));
+  const seen = layers.map(channels).reduce((below, layer) => {
+    const alpha = layer[3] ?? 1;
+    return below.map((value, index) => (layer[index] ?? 0) * alpha + value * (1 - alpha));
+  });
+  return `#${seen
+    .slice(0, 3)
+    .map((value) => Math.round(value).toString(16).padStart(2, '0'))
     .join('')}`;
 }
 
@@ -180,13 +214,17 @@ describe('story tokens', () => {
   it('every text/background pair reaches its contrast in both modes', () => {
     expect(PAPER_BRIGHTNESS).toBeGreaterThan(0);
     expect(throughPaper('#f1ece2')).toBe('#e0dbd2');
+    expect(flattened(['#000000', 'rgba(255, 255, 255, 0.5)'])).toBe('#808080');
     const failures = PAIRS.flatMap(({ text, background, minimum, paper }) =>
       (['light', 'dark'] as const).flatMap((mode) => {
         // The filter applies at night only (the frames' own modules).
         const seen = (name: string) =>
           paper && mode === 'dark' ? throughPaper(colour(name, mode)) : colour(name, mode);
-        const ratio = contrast(seen(text), seen(background));
-        return ratio >= minimum ? [] : [`${text} on ${background} (${mode}): ${ratio.toFixed(2)}`];
+        const layers = typeof background === 'string' ? [background] : background;
+        const ratio = contrast(seen(text), flattened(layers.map(seen)));
+        return ratio >= minimum
+          ? []
+          : [`${text} on ${layers.join(' + ')} (${mode}): ${ratio.toFixed(2)}`];
       }),
     );
     expect(failures).toEqual([]);

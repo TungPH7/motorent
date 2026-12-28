@@ -155,21 +155,22 @@ describe('HomePage', () => {
     expect(screen.queryByRole('list', { name: 'Bikes' })).not.toBeInTheDocument();
   });
 
-  it('shows the Google rating after the bikes, and nothing without one', () => {
-    const { unmount } = renderWithIntl(
+  it('the old rating section is gone: the story shows the Google rating', () => {
+    const { container } = renderWithIntl(
       <HomePage
-        site={siteFixture({ googleRating: { stars: 4.8, reviewCount: 120 } })}
+        site={siteFixture({
+          googleRating: { stars: 4.8, reviewCount: 120 },
+          googleReviewUrl: 'https://g.page/r/example/review',
+        })}
         models={[]}
         locale="en"
         now={NOW}
       />,
     );
-    expect(screen.getByRole('heading', { name: 'Rated on Google' })).toBeInTheDocument();
-    unmount();
-    renderWithIntl(
-      <HomePage site={siteFixture({ googleRating: null })} models={[]} locale="en" now={NOW} />,
-    );
-    expect(screen.queryByRole('heading', { name: 'Rated on Google' })).not.toBeInTheDocument();
+    // Without a photo there are no islands: only the hero is left.
+    expect(container.querySelectorAll('main > *')).toHaveLength(1);
+    expect(container).not.toHaveTextContent('4.8');
+    expect(screen.queryByRole('link', { name: /Google/ })).not.toBeInTheDocument();
   });
 
   describe('the holiday decoration', () => {

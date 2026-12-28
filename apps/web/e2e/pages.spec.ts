@@ -223,10 +223,13 @@ test('loads the delivery map only once the guest scrolls', async ({ page, outsid
 
 test('shows the Google rating', async ({ page }) => {
   await page.goto('/en');
-  const rating = page.getByRole('region', { name: 'Rated on Google' });
-  await expect(rating.getByRole('heading', { level: 2, name: 'Rated on Google' })).toBeVisible();
-  await expect(rating.getByText('4.8', { exact: true })).toBeVisible();
-  await expect(rating).toContainText('120 reviews');
+  await openStory(page);
+  const rating = page.getByRole('region', { name: 'Ask the riders who came before.' });
+  const decal = rating.getByRole('img', { name: 'Rated 4.8 out of 5 on Google from 120 reviews' });
+  await decal.scrollIntoViewIfNeeded();
+  // The score counts up once seen, then rests.
+  await expect(decal.getByText('4.8', { exact: true })).toBeVisible();
+  await expect(decal).toContainText('120 reviews');
   await expect(rating.getByRole('link', { name: 'Read the reviews on Google' })).toHaveAttribute(
     'href',
     TEST_REVIEW_URL,

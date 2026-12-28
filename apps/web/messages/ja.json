@@ -87,8 +87,6 @@
     "seeBikes": "バイクを見る",
     "heroPrice": "1日 <amount>{price}</amount> から",
     "seePrices": "料金と配達のすべて",
-    "ratingHeading": "Googleでの評価",
-    "ratingValue": "5点満点中{stars}点",
     "ratingCount": "{count, plural, other {{label}件の口コミ}}",
     "ratingLink": "Googleで口コミを見る"
   },
@@ -335,6 +333,21 @@
           "bottom": "ベトナム国内",
           "label": "1949年条約の国際運転免許証はベトナムで認められていません"
         }
+      }
+    },
+    "rating": {
+      "title": "先に乗った人に聞いてください。",
+      "lead": "当店のGoogleでの評価です。口コミはすべてお読みいただけます。",
+      "leadNoReviews": "当店のGoogleでの評価です。",
+      "trade": "バイクレンタル",
+      "decal": {
+        "ratedOn": "口コミ評価",
+        "brand": "Google",
+        "label": "Googleでの評価は5点満点中{stars}点、口コミ{label}件"
+      },
+      "sign": {
+        "open": "営業中",
+        "openVi": "Mở cửa"
       }
     }
   }

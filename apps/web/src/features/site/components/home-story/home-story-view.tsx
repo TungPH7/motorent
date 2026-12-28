@@ -9,6 +9,8 @@ import type { PriceReceiptProps } from '../price-receipt/use-price-receipt-view'
 import { RentSteps } from '../rent-steps/rent-steps';
 import type { RentStepsProps } from '../rent-steps/use-rent-steps-view';
 import { ScrollRoad } from '../scroll-road/scroll-road';
+import { ShopDoorRating } from '../shop-door-rating/shop-door-rating';
+import type { ShopDoorRatingProps } from '../shop-door-rating/use-shop-door-rating-view';
 import styles from './home-story.module.css';
 import tokens from './story-tokens.module.css';
 
@@ -23,6 +25,8 @@ export interface HomeStoryViewProps {
   prices: PriceReceiptProps | null;
   /** Frame 7, the licence the listed models need and the permits Vietnam accepts. */
   licence: LicenceDeskProps;
+  /** Frame 8, the Google rating on the shop's door; null while the shop has none. */
+  rating: ShopDoorRatingProps | null;
 }
 
 /**
@@ -32,13 +36,21 @@ export interface HomeStoryViewProps {
  * load, near the viewport), never in the page's head. Every word and number comes worked out
  * from the server, as props.
  */
-export function HomeStoryView({ spriteUrl, steps, guides, prices, licence }: HomeStoryViewProps) {
+export function HomeStoryView({
+  spriteUrl,
+  steps,
+  guides,
+  prices,
+  licence,
+  rating,
+}: HomeStoryViewProps) {
   return (
     <div className={`${tokens.tokens} ${styles.story}`} data-story="">
       <RentSteps {...steps} spriteUrl={spriteUrl} />
       {guides && <GuidePostcards {...guides} spriteUrl={spriteUrl} />}
       {prices && <PriceReceipt {...prices} spriteUrl={spriteUrl} />}
       <LicenceDesk {...licence} spriteUrl={spriteUrl} />
+      {rating && <ShopDoorRating {...rating} spriteUrl={spriteUrl} />}
       <ScrollRoad spriteUrl={spriteUrl} />
     </div>
   );

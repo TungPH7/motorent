@@ -87,8 +87,6 @@
     "seeBikes": "Voir les motos",
     "heroPrice": "à partir de <amount>{price}</amount> /jour",
     "seePrices": "Tous les tarifs et la livraison",
-    "ratingHeading": "Noté sur Google",
-    "ratingValue": "{stars} sur 5",
     "ratingCount": "{count, plural, one {{label} avis} other {{label} avis}}",
     "ratingLink": "Lire les avis sur Google"
   },
@@ -335,6 +333,21 @@
           "bottom": "au Vietnam",
           "label": "Le permis international de la Convention de 1949 n’est pas accepté au Vietnam"
         }
+      }
+    },
+    "rating": {
+      "title": "Demandez à ceux qui ont roulé avant vous.",
+      "lead": "Notre note sur Google, avec tous les avis à lire.",
+      "leadNoReviews": "Voici notre note sur Google.",
+      "trade": "Location de scooters",
+      "decal": {
+        "ratedOn": "Noté sur",
+        "brand": "Google",
+        "label": "{count, plural, one {Noté {stars} sur 5 sur Google d’après {label} avis} other {Noté {stars} sur 5 sur Google d’après {label} avis}}"
+      },
+      "sign": {
+        "open": "Ouvert",
+        "openVi": "Mở cửa"
       }
     }
   }

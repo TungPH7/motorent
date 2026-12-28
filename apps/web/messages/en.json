@@ -87,8 +87,6 @@
     "seeBikes": "See the bikes",
     "heroPrice": "from <amount>{price}</amount> /day",
     "seePrices": "All prices and delivery",
-    "ratingHeading": "Rated on Google",
-    "ratingValue": "{stars} out of 5",
     "ratingCount": "{count, plural, one {{label} review} other {{label} reviews}}",
     "ratingLink": "Read the reviews on Google"
   },
@@ -335,6 +333,21 @@
           "bottom": "in Vietnam",
           "label": "The 1949 permit is not accepted in Vietnam"
         }
+      }
+    },
+    "rating": {
+      "title": "Ask the riders who came before.",
+      "lead": "Our score on Google, with every review open to read.",
+      "leadNoReviews": "This is our score on Google.",
+      "trade": "Motorbike rental",
+      "decal": {
+        "ratedOn": "Rated on",
+        "brand": "Google",
+        "label": "{count, plural, one {Rated {stars} out of 5 on Google from {label} review} other {Rated {stars} out of 5 on Google from {label} reviews}}"
+      },
+      "sign": {
+        "open": "Open",
+        "openVi": "Mở cửa"
       }
     }
   }
