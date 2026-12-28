@@ -3,41 +3,55 @@
 import { useCallback, useEffect, useState, type RefCallback } from 'react';
 
 /**
- * How near the viewport the story's sentinel comes before the story mounts: half a screen below
- * it. Far enough ahead that a reader scrolling down finds the frames there; short of the first
- * screen of Lighthouse's phone (412 × 823) and desktop (1350 × 940), so the story never renders
- * during the page's load (home-first-paint.spec.ts).
+ * Where the story's sentinel is when the story mounts: from half a screen below the viewport to
+ * anywhere above it. Below: far enough ahead that a reader scrolling down finds the frames there,
+ * short of the first screen of Lighthouse's phone (412 × 823) and desktop (1350 × 940), so the
+ * story never renders during the page's load (home-first-paint.spec.ts). Above, more than any
+ * page's height: a reader who jumps past the sentinel (the End key, a fling), or is below it when
+ * the watching starts, gets the story too (ruling P-20).
  */
-export const STORY_MOUNT_MARGIN = '0px 0px 50% 0px';
+export const STORY_MOUNT_MARGIN = '1000000px 0px 50% 0px';
 
 /**
- * The gate of the home story (plan 5c, rulings P-10 and P-12): closed on the server and at the
- * first client render, so the page loads with no story markup, stylesheet, hydration or layout.
+ * The story has opened in this document. The home page mounts anew when the reader comes Back from
+ * a postcard or a link of the story; with the story there from the first render the page is as
+ * long as they left it, and the browser finds their place. A fresh document starts closed, as the
+ * server's HTML does.
+ */
+let openedInDocument = false;
+
+/**
+ * The gate of the home story (plan 5c, rulings P-10, P-12 and P-20): closed on the server and at a
+ * document's first render, so the page loads with no story markup, stylesheet, hydration or layout.
  * It starts watching the sentinel (`ref`) only once the window has loaded: without island photos
  * the sentinel sits right under the hero and would open the gate during the load. Then it opens
  * once the sentinel comes within STORY_MOUNT_MARGIN of the viewport, or at once where the browser
- * has no IntersectionObserver. The first scroll calls `preload`, so the view's chunk is in the
+ * has no IntersectionObserver, and stays open until the document goes. The first scroll calls `preload`, so the view's chunk is in the
  * cache by the time the gate opens.
  */
 export function useStoryGate(preload: () => Promise<unknown>): {
   ref: RefCallback<HTMLElement>;
   open: boolean;
 } {
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState(openedInDocument);
 
   const ref = useCallback<RefCallback<HTMLElement>>((sentinel) => {
-    if (sentinel === null) return;
+    if (sentinel === null || openedInDocument) return;
     let observer: IntersectionObserver | undefined;
+    const openGate = () => {
+      openedInDocument = true;
+      setOpen(true);
+    };
     const watch = () => {
       if (typeof IntersectionObserver === 'undefined') {
-        setOpen(true);
+        openGate();
         return;
       }
       const watching = new IntersectionObserver(
         (entries) => {
           if (!entries.some((entry) => entry.isIntersecting)) return;
           watching.disconnect();
-          setOpen(true);
+          openGate();
         },
         { rootMargin: STORY_MOUNT_MARGIN },
       );

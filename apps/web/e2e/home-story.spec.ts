@@ -12,6 +12,7 @@ import {
   storyFrame,
   storyRoad,
 } from './support/home-page';
+import { loaded } from './support/images';
 import { layoutShift, watchLayoutShift } from './support/layout-shift';
 import { LIVING_TIMEOUT_MS, moveMouse } from './support/living-photo';
 import { watchErrors } from './support/page-errors';
@@ -25,8 +26,10 @@ import { SEED_FAQ, SEED_GUIDE, SEED_MEDIA_GUIDE, SEED_MODELS } from './support/s
 const { evo, lead } = SEED_MODELS;
 const FRAMES = Object.keys(STORY_TITLES) as (keyof typeof STORY_TITLES)[];
 const PHONE = { width: 375, height: 812 };
-
-const loaded = (image: HTMLImageElement) => image.complete && image.naturalWidth > 0;
+/** A small phone's screen under the browser's own bars. */
+const SHORT_PHONE = { width: 375, height: 560 };
+/** How far, in px, Back may leave a reader from the place they left. */
+const PLACE_SLACK = 2;
 
 /** Opens the story of the English home page and gives one of its frames. */
 async function openFrame(page: Page, frame: keyof typeof STORY_TITLES): Promise<Locator> {
@@ -171,6 +174,7 @@ test('frame 9 answers the first questions on their tickets, and leads to every q
 }) => {
   const faq = await openFrame(page, 'faq');
   const tickets = faq.locator('details');
+  await expect(tickets).toHaveCount(SEED_FAQ.questions.length);
   await center(tickets.nth(1));
   // Every question is in the page's outline, on a ticket open or not.
   await expect(faq.getByRole('heading', { level: 3 })).toHaveText(
@@ -218,11 +222,43 @@ test('the whole page reads down to its footer with one living photo, no layout s
   await expect(page.locator('[data-story] canvas:not(figure canvas)')).toHaveCount(0);
   await expect(page.getByRole('contentinfo')).toBeInViewport();
   // The pictures of the story, lazy, have come into their boxes by now.
-  for (const picture of await page.locator('[data-story] img').all()) {
+  const pictures = await page.locator('[data-story] img').all();
+  expect(pictures.length).toBeGreaterThan(0);
+  for (const picture of pictures) {
     await expect.poll(() => picture.evaluate(loaded)).toBe(true);
   }
   expect(await layoutShift(page)).toBe(shiftAtLoad);
   expect(errors).toEqual([]);
+});
+
+test('a reader who jumps to the foot with the End key finds the story, not the footer', async ({
+  page,
+}) => {
+  // A screen shorter than the footer: at the foot the story's sentinel is already above it.
+  await page.setViewportSize(SHORT_PHONE);
+  await page.goto('/en');
+  await page.keyboard.press('End');
+  await page.locator('[data-story]').waitFor({ state: 'attached' });
+  // The story comes in where the footer stood, and the footer goes below the screen.
+  await expect(storyFrame(page, 'steps')).toBeInViewport();
+  await expect(page.getByRole('contentinfo')).not.toBeInViewport();
+});
+
+test('Back from a guide finds the story open, at the place the reader left', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  const guides = await openFrame(page, 'guides');
+  const postcard = guides.locator(`a[href$="/${SEED_GUIDE.en.slug}"]`);
+  await center(postcard);
+  await twoFrames(page);
+  // The page's scroll, not the card's box: a card under the pointer turns flat, which moves it.
+  const place = () => page.evaluate(() => window.scrollY);
+  const left = await place();
+  await postcard.click();
+  await expect(page).toHaveURL(new RegExp(`/en/guides/${SEED_GUIDE.en.slug}$`));
+  await page.goBack();
+  await expect(page).toHaveURL(/\/en$/);
+  await expect(postcard).toBeInViewport();
+  await expect.poll(async () => Math.abs((await place()) - left)).toBeLessThanOrEqual(PLACE_SLACK);
 });
 
 test('with reduced motion every frame stands in its final state at once', async ({ page }) => {
@@ -304,7 +340,7 @@ test.describe('on a 375 px phone', () => {
           element !== null &&
           element !== story &&
           (getComputedStyle(element).overflowX === 'auto' || inSwipeRow(element.parentElement));
-        return [...story.querySelectorAll('h2, h3, p, a, summary')]
+        return [...story.querySelectorAll('h2, h3, p, a, summary, dt, dd, li')]
           .filter((element) => element.checkVisibility() && !inSwipeRow(element))
           .filter((element) => {
             const { left, right } = element.getBoundingClientRect();

@@ -23,6 +23,14 @@ describe('SiteFooter', () => {
     expect(screen.getByText(/© 2026 Tiệm Thử/)).toBeInTheDocument();
   });
 
+  it('is never what the browser keeps still while the page grows above it', () => {
+    const { container } = renderWithIntl(
+      <SiteFooter site={siteFixture()} year={2026} livePages={[]} />,
+    );
+    // In the HTML itself: WebKit keeps the anchor it chose before a later rule (home-story.spec.ts).
+    expect(container.querySelector('footer')).toHaveStyle({ overflowAnchor: 'none' });
+  });
+
   it('offers the cookie settings only while measurement is on', () => {
     const { rerender } = renderWithIntl(
       <SiteFooter site={siteFixture()} year={2026} livePages={[]} />,

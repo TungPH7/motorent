@@ -1,6 +1,7 @@
 import { SITE_PAGES, type SitePage } from '@motorent/contracts/articles';
 import type { PublicSite } from '@motorent/contracts/public-site';
 import { useLocale, useTranslations } from 'next-intl';
+import type { CSSProperties } from 'react';
 import { CookieSettingsButton } from '../cookie-settings-button/cookie-settings-button';
 import { defaultLocale, isLocale } from '~/config/i18n';
 import { PAGE_PATHS } from '~/config/routes';
@@ -12,6 +13,15 @@ import styles from './site-footer.module.css';
 
 /** The privacy page is always there: without a CMS article it shows its built-in text. */
 const ALWAYS_LINKED: SitePage = 'PRIVACY';
+
+/**
+ * The browser never keeps the footer still while the page grows above it (ruling P-20). On the
+ * home page a fast reader may reach the foot before the story mounts; with the footer as the
+ * scroll anchor, the story would open above the screen and frames 4–9 would go by unseen. In the
+ * HTML rather than a sheet: it adds nothing to the render-blocking stylesheets, and a rule that
+ * comes with the story is too late for WebKit, which keeps the anchor it already chose.
+ */
+const NEVER_AN_ANCHOR: CSSProperties = { overflowAnchor: 'none' };
 
 export interface SiteFooterProps {
   site: PublicSite;
@@ -32,7 +42,7 @@ export function SiteFooter({ site, year, livePages, showCookieSettings = false }
   const name = shopDisplayName(site) || tSite('fallbackName');
   const links = SITE_PAGES.filter((page) => page === ALWAYS_LINKED || livePages.includes(page));
   return (
-    <footer className={styles.footer}>
+    <footer className={styles.footer} style={NEVER_AN_ANCHOR}>
       <div className={styles.inner}>
         <ShopDetails site={site} locale={locale} idPrefix="footer" />
         <section aria-labelledby="footer-languages" className={styles.block}>

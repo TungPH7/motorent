@@ -1,6 +1,7 @@
 import type { Page } from '@playwright/test';
 import { expect, test } from './support/csp-test';
 import { islands, livingCanvases, scrollToIsland, shownIsland } from './support/home-page';
+import { loaded } from './support/images';
 import { layoutShift, watchLayoutShift } from './support/layout-shift';
 import {
   LIVING_TIMEOUT_MS,
@@ -29,8 +30,6 @@ const bike = (page: Page, name: string) =>
   shownIsland(page).getByRole('img', { name, exact: true });
 /** The canvas of a living photo on the island on show. */
 const livingCanvas = (page: Page) => shownIsland(page).locator('[data-living="on"] canvas');
-
-const loaded = (image: HTMLImageElement) => image.complete && image.naturalWidth > 0;
 
 test("the first island's bike comes alive on the first move, the page's one canvas, with no error and no layout shift", async ({
   page,

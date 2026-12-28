@@ -1,7 +1,7 @@
 import { act, render, renderHook } from '@testing-library/react';
 import { createElement } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { STORY_MOUNT_MARGIN, useStoryGate } from './use-story-gate';
+import type * as StoryGate from './use-story-gate';
 
 /** An IntersectionObserver that records how it was made and lets the test report entries. */
 class StubObserver {
@@ -38,11 +38,14 @@ class StubObserver {
   }
 }
 
+/** The hook as a fresh document has it: the module remembers that the story has opened. */
+let storyGate: typeof StoryGate;
+
 const preloadView = () => vi.fn(() => Promise.resolve({}));
 
 /** Renders the hook and hands it a sentinel, as the loader's <div ref> does. */
 function gate(preload: () => Promise<unknown> = preloadView()) {
-  const view = renderHook(() => useStoryGate(preload));
+  const view = renderHook(() => storyGate.useStoryGate(preload));
   const sentinel = document.createElement('div');
   act(() => {
     view.result.current.ref(sentinel);
@@ -52,14 +55,16 @@ function gate(preload: () => Promise<unknown> = preloadView()) {
 
 /** A sentinel React owns, so unmounting runs the ref's cleanup and the hook's effects'. */
 function Sentinel({ preload }: { preload: () => Promise<unknown> }) {
-  const { ref } = useStoryGate(preload);
+  const { ref } = storyGate.useStoryGate(preload);
   return createElement('div', { ref });
 }
 
 /** The document's load state the hook reads: complete unless a test says otherwise. */
 const readyState = vi.fn<() => DocumentReadyState>(() => 'complete');
 
-beforeEach(() => {
+beforeEach(async () => {
+  vi.resetModules();
+  storyGate = await import('./use-story-gate');
   StubObserver.made = [];
   vi.stubGlobal('IntersectionObserver', StubObserver);
   vi.spyOn(document, 'readyState', 'get').mockImplementation(() => readyState());
@@ -72,17 +77,49 @@ afterEach(() => {
 
 describe('useStoryGate', () => {
   it('stays closed until the sentinel nears the viewport', () => {
-    expect(STORY_MOUNT_MARGIN).toBe('0px 0px 50% 0px');
     const { result, sentinel } = gate();
     expect(result.current.open).toBe(false);
     const [observer] = StubObserver.made;
-    expect(observer?.options?.rootMargin).toBe(STORY_MOUNT_MARGIN);
+    expect(observer?.options?.rootMargin).toBe(storyGate.STORY_MOUNT_MARGIN);
     expect(observer?.observed).toEqual([sentinel]);
 
     act(() => observer?.report(false));
     expect(result.current.open).toBe(false);
     act(() => observer?.report(true));
     expect(result.current.open).toBe(true);
+  });
+
+  it('opens for a reader anywhere below the sentinel, and half a screen above it', () => {
+    const [top, right, bottom, left] = storyGate.STORY_MOUNT_MARGIN.split(' ');
+    // Taller than any home page, so no jump lands beyond it (the End key, a fling).
+    expect(top).toMatch(/^\d+px$/);
+    expect(Number.parseInt(top ?? '', 10)).toBeGreaterThanOrEqual(100_000);
+    // Below Lighthouse's first screens the sentinel still waits (home-first-paint.spec.ts).
+    expect([right, bottom, left]).toEqual(['0px', '50%', '0px']);
+  });
+
+  it('is open from the first render once it has opened in this document', () => {
+    const first = gate();
+    act(() => StubObserver.made[0]?.report(true));
+    first.unmount();
+
+    const states: boolean[] = [];
+    const { result } = renderHook(() => {
+      const { ref, open } = storyGate.useStoryGate(preloadView());
+      states.push(open);
+      return { ref };
+    });
+    act(() => {
+      result.current.ref(document.createElement('div'));
+    });
+    expect(states[0]).toBe(true);
+    // Nothing left to watch for.
+    expect(StubObserver.made).toHaveLength(1);
+  });
+
+  it('starts closed again when the reader left before it opened', () => {
+    gate().unmount();
+    expect(gate().result.current.open).toBe(false);
   });
 
   it('opens once and stops observing', () => {
