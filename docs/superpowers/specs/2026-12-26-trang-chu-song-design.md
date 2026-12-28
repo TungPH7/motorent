@@ -242,7 +242,7 @@ Bảng dưới đây theo thiết kế vòng 5 đã duyệt (§5.8). Mỗi khung
 
 ### 5.8 Bàn giao thiết kế vòng 5 (cho FE)
 
-**Nguồn UI:** canvas Claude Design "Motorent trang chủ sống — Màn hình", https://claude.ai/artifact/AA9YfWziaAqvYsDiUmRJB1, bản `1798291592-53e0`.
+**Nguồn UI:** canvas Claude Design "Motorent trang chủ sống — Màn hình", https://claude.ai/artifact/AA9YfWziaAqvYsDiUmRJB1, bản `1798484091-2dec`. Bản vẽ là gốc: đổi giao diện thì sửa bản vẽ trước, rồi web theo.
 
 - Hero và section đảo: trang "Vòng 5 · Hero người lái + section đảo".
 - Khung 4–9, chân trang, thanh tiến độ: trang "Vòng 5 · Khung 4–9 (bản nháp)", tên trang giữ từ lúc vẽ.
