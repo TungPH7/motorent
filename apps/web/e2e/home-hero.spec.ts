@@ -1,7 +1,7 @@
 import { chatLink, normalizeHandle } from '@motorent/contracts/chat';
 import { publicSiteSchema } from '@motorent/contracts/public-site';
 import type { APIRequestContext, Page } from '@playwright/test';
-import { finiteAnimationsDone } from './support/animations';
+import { finiteAnimationsDone, twoFrames } from './support/animations';
 import { expect, test } from './support/csp-test';
 import { TEST_HANDLES } from './support/global-setup';
 import { layoutShift, watchLayoutShift } from './support/layout-shift';
@@ -39,15 +39,6 @@ async function heroFiles(request: APIRequestContext): Promise<{ wide: string; ta
   if (wide === null || tall === null) throw new Error('The seed hero pictures are not public.');
   return { wide: fileName(wide.url), tall: fileName(tall.url) };
 }
-
-/** Lets the page paint twice, so its scroll listener and IntersectionObserver have both run. */
-const twoFrames = (page: Page) =>
-  page.evaluate(
-    () =>
-      new Promise<void>((resolve) => {
-        requestAnimationFrame(() => requestAnimationFrame(() => resolve()));
-      }),
-  );
 
 test('the rider photo is in the first screen, from the wide source, with its size written', async ({
   page,

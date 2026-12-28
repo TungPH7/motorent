@@ -1,4 +1,6 @@
-import type { Page } from '@playwright/test';
+import type { Locator, Page } from '@playwright/test';
+import en from '../../messages/en.json' with { type: 'json' };
+import { twoFrames } from './animations';
 
 /** The home page's island section ("Two bikes, two corners of Da Nang."). */
 export const islands = (page: Page) => page.getByRole('region', { name: /corners? of Da Nang\.$/ });
@@ -18,6 +20,30 @@ export async function scrollToIsland(page: Page) {
   await shownIsland(page).evaluate((island) => island.scrollIntoView({ block: 'center' }));
 }
 
+/** The titles of the home story's frames 4 to 9 in English, in the order the reader meets them. */
+export const STORY_TITLES = {
+  steps: en.story.steps.title,
+  guides: en.story.guides.title,
+  prices: en.story.prices.title,
+  licence: en.story.licence.title,
+  rating: en.story.rating.title,
+  faq: en.story.faq.title,
+} as const;
+
+/** A frame of the English home story, by its title. */
+export const storyFrame = (page: Page, frame: keyof typeof STORY_TITLES) =>
+  page.getByRole('region', { name: STORY_TITLES[frame], exact: true });
+
+/** The home story's progress road, fixed to the bottom edge. */
+export const storyRoad = (page: Page) => page.locator('[data-story] > [aria-hidden="true"]');
+
+/**
+ * Brings something of the story to the middle of the screen. Not with Playwright's own scrolling:
+ * in WebKit that does nothing inside a `content-visibility` frame.
+ */
+export const center = (target: Locator) =>
+  target.evaluate((element) => element.scrollIntoView({ block: 'center' }));
+
 /**
  * Opens the home story (plan 5c): it mounts only once its sentinel, after the islands, nears the
  * viewport. Scrolls the sentinel into view and waits for the story's root. Every e2e test of a
@@ -28,4 +54,24 @@ export async function openStory(page: Page) {
   // below the screen while the story comes in.
   await page.locator('[data-story-gate]').evaluate((gate) => gate.scrollIntoView({ block: 'end' }));
   await page.locator('[data-story]').waitFor({ state: 'attached' });
+}
+
+/**
+ * Opens the story and reads the page on down to its foot, half a screen at a time, so every frame
+ * comes on screen and plays its reveals. `atEachStop` runs wherever the reader stops.
+ */
+export async function readToFoot(
+  page: Page,
+  atEachStop: () => Promise<void> = () => Promise.resolve(),
+) {
+  await openStory(page);
+  for (let atFoot = false; !atFoot;) {
+    await page.evaluate(() => window.scrollBy(0, window.innerHeight / 2));
+    await twoFrames(page);
+    await atEachStop();
+    // A frame may have grown to its real height since: the foot is where the page ends now.
+    atFoot = await page.evaluate(
+      () => window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 1,
+    );
+  }
 }

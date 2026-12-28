@@ -1,0 +1,318 @@
+import type { Locator, Page } from '@playwright/test';
+import { twoFrames } from './support/animations';
+import { expect, test } from './support/csp-test';
+import { TEST_REVIEW_URL } from './support/global-setup';
+import {
+  center,
+  livingCanvases,
+  openStory,
+  readToFoot,
+  scrollToIsland,
+  STORY_TITLES,
+  storyFrame,
+  storyRoad,
+} from './support/home-page';
+import { layoutShift, watchLayoutShift } from './support/layout-shift';
+import { LIVING_TIMEOUT_MS, moveMouse } from './support/living-photo';
+import { watchErrors } from './support/page-errors';
+import { SEED_FAQ, SEED_GUIDE, SEED_MEDIA_GUIDE, SEED_MODELS } from './support/seed';
+
+/**
+ * The home page's story below the islands (spec §5.4 rows 4–9, plan 5c) with the seed: each frame's
+ * words, numbers and links, then the story as a whole. A2's e2e leaves models of its own on the
+ * same stack, so a test names the seed's and never counts the models.
+ */
+const { evo, lead } = SEED_MODELS;
+const FRAMES = Object.keys(STORY_TITLES) as (keyof typeof STORY_TITLES)[];
+const PHONE = { width: 375, height: 812 };
+
+const loaded = (image: HTMLImageElement) => image.complete && image.naturalWidth > 0;
+
+/** Opens the story of the English home page and gives one of its frames. */
+async function openFrame(page: Page, frame: keyof typeof STORY_TITLES): Promise<Locator> {
+  await page.goto('/en');
+  await openStory(page);
+  return storyFrame(page, frame);
+}
+
+/** Brings a stamp to the middle of the screen, and expects its ink on the paper. */
+async function expectStamped(stamp: Locator) {
+  await center(stamp);
+  // Hidden until first seen, then stamped down.
+  await expect(stamp).toHaveCSS('opacity', '1');
+}
+
+test('frame 4 tells the three steps, and that the shop never keeps a passport', async ({
+  page,
+}) => {
+  const steps = await openFrame(page, 'steps');
+  await expect(steps.getByRole('heading', { level: 3 })).toHaveText([
+    'Message us',
+    'We bring the bike',
+    'Ride, then hand it back',
+  ]);
+  // The first chat app of the English page.
+  await expect(steps.getByRole('listitem').first()).toContainText('the bike you like on WhatsApp.');
+  await expectStamped(steps.getByRole('img', { name: /^We never keep your passport\./ }));
+});
+
+test('frame 5 shows the guides as postcards, and leads to a guide', async ({ page }) => {
+  // Content only: with motion a cover opens and drifts with the scroll.
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  const guides = await openFrame(page, 'guides');
+  const postcard = (title: string) =>
+    guides
+      .getByRole('listitem')
+      .filter({ has: page.getByRole('heading', { level: 3, name: title, exact: true }) });
+
+  const media = postcard(SEED_MEDIA_GUIDE.title);
+  await expect(media.getByRole('link')).toHaveAttribute(
+    'href',
+    `/en/guides/${SEED_MEDIA_GUIDE.slug}`,
+  );
+  await expect(media).toContainText(SEED_MEDIA_GUIDE.description);
+  // No picture in its body: a postcard of words alone.
+  await expect(media.locator('img')).toHaveCount(0);
+
+  const guide = postcard(SEED_GUIDE.en.title);
+  await expect(guide).toContainText(SEED_GUIDE.en.description);
+  const cover = guide.locator('[data-front] img');
+  await center(cover);
+  await expect.poll(() => cover.evaluate(loaded)).toBe(true);
+
+  await expect(guides.getByRole('link', { name: 'All travel guides' })).toHaveAttribute(
+    'href',
+    '/en/guides',
+  );
+  await guide.getByRole('link').click();
+  await expect(page).toHaveURL(new RegExp(`/en/guides/${SEED_GUIDE.en.slug}$`));
+});
+
+test('frame 6 lists the prices on the receipt, the free delivery on the map, and leads to every price', async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  const prices = await openFrame(page, 'prices');
+  // One group a model or a fee: its name, its day price, the longer plans'.
+  const receipt = prices.locator('dl > div');
+  await expect(receipt.filter({ hasText: evo.name })).toContainText('₫90,000 / day');
+  await expect(receipt.filter({ hasText: evo.name })).toContainText('₫1,800,000');
+  await expect(receipt.filter({ hasText: lead.name })).toContainText('₫120,000 / day');
+  await expect(receipt.filter({ hasText: 'Delivery within 2 km' })).toContainText('FREE');
+  await expect(receipt.filter({ hasText: 'Each km farther' })).toContainText('₫15,000');
+  // The scroll is the guest's first act: the tiles come once the map is near.
+  const map = prices.getByRole('figure');
+  await center(map);
+  // The nudge repeats: the map may not listen yet when the first one comes.
+  await expect
+    .poll(async () => {
+      await page.mouse.wheel(0, 1);
+      return map.locator('canvas').getAttribute('data-tiles');
+    })
+    .toBe('ready');
+  await expect(map.locator('circle[data-role="range"]')).toBeAttached();
+  await prices.getByRole('link', { name: 'All prices and delivery' }).click();
+  await expect(page).toHaveURL(/\/en\/prices$/);
+});
+
+test('frame 7 names the bike that needs a licence, never the one that needs none', async ({
+  page,
+}) => {
+  const licence = await openFrame(page, 'licence');
+  // Other class A1 models may stand in the same sentence.
+  await expect(licence.getByText(lead.name)).toHaveText(/ class A1 motorbike licence\.$/);
+  await expect(licence).not.toContainText(evo.name);
+  await expect(licence).toContainText(
+    'Visitors need an International Driving Permit under the 1968 Convention',
+  );
+  const stamps = [
+    'The 1968 permit is accepted in Vietnam',
+    'The 1949 permit is not accepted in Vietnam',
+  ];
+  for (const name of stamps) await expectStamped(licence.getByRole('img', { name, exact: true }));
+});
+
+test('a ring text of the story stays round when the page is searched before it shows', async ({
+  page,
+}) => {
+  const licence = await openFrame(page, 'licence');
+  // Reading `offsetParent` lays a frame out while it is still off screen, as find in page does.
+  await page.locator('[data-story] textPath').evaluateAll((paths) => {
+    for (const path of paths) void path.closest<HTMLElement>('div, span')?.offsetParent;
+  });
+  const stamp = licence.getByRole('img', { name: 'The 1968 permit is accepted in Vietnam' });
+  await center(stamp);
+  const ring = stamp.locator('text:has(textPath)');
+  /** The text's width over its height: 1 on a ring, over 20 on a straight line. */
+  const flatness = () =>
+    ring.evaluate((text: SVGTextElement) => {
+      const { width, height } = text.getBBox();
+      return width / height;
+    });
+  await expect.poll(flatness).toBeLessThan(1.1);
+  expect(await flatness()).toBeGreaterThan(0.9);
+});
+
+test('frame 8 shows the Google rating, and leads to the reviews', async ({ page }) => {
+  const rating = await openFrame(page, 'rating');
+  const decal = rating.getByRole('img', { name: 'Rated 4.8 out of 5 on Google from 120 reviews' });
+  await center(decal);
+  // The score counts up once seen, then rests.
+  await expect(decal.getByText('4.8', { exact: true })).toBeVisible();
+  await expect(decal).toContainText('120 reviews');
+  await expect(rating.getByRole('link', { name: 'Read the reviews on Google' })).toHaveAttribute(
+    'href',
+    TEST_REVIEW_URL,
+  );
+});
+
+test('frame 9 answers the first questions on their tickets, and leads to every question', async ({
+  page,
+}) => {
+  const faq = await openFrame(page, 'faq');
+  const tickets = faq.locator('details');
+  await center(tickets.nth(1));
+  // Every question is in the page's outline, on a ticket open or not.
+  await expect(faq.getByRole('heading', { level: 3 })).toHaveText(
+    SEED_FAQ.questions.map(({ ask }) => ask),
+  );
+  const [first, second, third] = SEED_FAQ.questions.map(({ answer }) =>
+    faq.getByText(answer, { exact: true }),
+  ) as [Locator, Locator, Locator];
+  await expect(first).toBeVisible();
+  await expect(second).toBeHidden();
+  await expect(third).toBeHidden();
+  await tickets.nth(1).getByRole('heading', { level: 3 }).click();
+  await expect(second).toBeVisible();
+  // The first stays open beside it, until the keyboard closes it.
+  await expect(first).toBeVisible();
+  await tickets.nth(0).locator('summary').focus();
+  await page.keyboard.press('Enter');
+  await expect(first).toBeHidden();
+  await faq.getByRole('link', { name: 'All questions' }).click();
+  await expect(page).toHaveURL(/\/en\/faq$/);
+});
+
+test('the whole page reads down to its footer with one living photo, no layout shift and no error', async ({
+  page,
+  browserName,
+}) => {
+  const errors = watchErrors(page);
+  await watchLayoutShift(page);
+  await page.goto('/en');
+  await scrollToIsland(page);
+  await moveMouse(page);
+  // Chromium always has WebGL: the island's living photo is at work before the story comes.
+  if (browserName === 'chromium') {
+    await expect(livingCanvases(page)).toHaveCount(1, { timeout: LIVING_TIMEOUT_MS });
+  }
+  // The load's own shifts are home-hero.spec's: the brand font, in after the first paint, may still
+  // move a price of the hero by two pixels. From here on nothing may move.
+  await page.evaluate(() => document.fonts.ready);
+  await twoFrames(page);
+  const shiftAtLoad = await layoutShift(page);
+  // Spec §5.7.1: one WebGL canvas on the page, so none in the story, whose map draws without it.
+  await readToFoot(page, async () => {
+    expect(await livingCanvases(page).count()).toBeLessThanOrEqual(1);
+  });
+  await expect(page.locator('[data-story] canvas:not(figure canvas)')).toHaveCount(0);
+  await expect(page.getByRole('contentinfo')).toBeInViewport();
+  // The pictures of the story, lazy, have come into their boxes by now.
+  for (const picture of await page.locator('[data-story] img').all()) {
+    await expect.poll(() => picture.evaluate(loaded)).toBe(true);
+  }
+  expect(await layoutShift(page)).toBe(shiftAtLoad);
+  expect(errors).toEqual([]);
+});
+
+test('with reduced motion every frame stands in its final state at once', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/en');
+  await openStory(page);
+  // Read before any frame has been scrolled to: nothing waits to be seen.
+  const story = page.locator('[data-story]');
+  const reveals = await story
+    .locator('[data-reveal]')
+    .evaluateAll((objects) => objects.map((object) => object.getAttribute('data-reveal')));
+  expect(reveals.length).toBeGreaterThan(0);
+  expect([...new Set(reveals)]).toEqual(['still']);
+  const opacities = await story
+    .locator('[data-reveal] > svg, [data-receipt] p, [data-receipt] dt, [data-receipt] dd')
+    .evaluateAll((objects) => objects.map((object) => getComputedStyle(object).opacity));
+  expect(opacities.length).toBeGreaterThan(0);
+  expect([...new Set(opacities)]).toEqual(['1']);
+  await expect(story.locator('[data-receipt]')).toHaveCSS('clip-path', 'none');
+  expect(await story.locator('[data-score]').textContent()).toBe('4.8');
+  await expect(storyRoad(page)).toBeHidden();
+  // Nor does any frame move once it is on screen.
+  for (const frame of FRAMES) {
+    const section = storyFrame(page, frame);
+    await center(section);
+    await twoFrames(page);
+    expect(
+      await section.evaluate((element) => element.getAnimations({ subtree: true }).length),
+      frame,
+    ).toBe(0);
+  }
+});
+
+test('every frame has colours of its own in dark mode', async ({ page }) => {
+  /** Of each frame: its title's colour, and the colour of the first thing it paints. */
+  const coloursIn = async (colorScheme: 'light' | 'dark') => {
+    await page.emulateMedia({ colorScheme });
+    await page.goto('/en');
+    await openStory(page);
+    await expect(page.locator('html')).toHaveAttribute('data-mode', colorScheme);
+    return Promise.all(
+      FRAMES.map((frame) =>
+        storyFrame(page, frame).evaluate((section) => {
+          const transparent = 'rgba(0, 0, 0, 0)';
+          const title = section.querySelector('h2');
+          return {
+            title: title && getComputedStyle(title).color,
+            object: [...section.querySelectorAll('*')]
+              .map((element) => getComputedStyle(element).backgroundColor)
+              .find((colour) => colour !== transparent),
+          };
+        }),
+      ),
+    );
+  };
+  const light = await coloursIn('light');
+  const dark = await coloursIn('dark');
+  for (const [index, frame] of FRAMES.entries()) {
+    expect(dark[index]?.title, `${frame}: title`).not.toBe(light[index]?.title);
+    expect(dark[index]?.object, `${frame}: object`).not.toBe(light[index]?.object);
+  }
+});
+
+test.describe('on a 375 px phone', () => {
+  test.use({ viewport: PHONE });
+
+  for (const path of ['/en', '/vi']) {
+    test(`${path} never scrolls sideways or cuts words off, down to its footer`, async ({
+      page,
+    }) => {
+      await page.goto(path);
+      await readToFoot(page, async () => {
+        expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(PHONE.width);
+      });
+      // A frame clips what hangs over its sides, so words too wide for the phone scroll nothing.
+      // The postcards alone may wait beside the screen: they are a row to swipe.
+      const cutOff = await page.locator('[data-story]').evaluate((story) => {
+        const inSwipeRow = (element: Element | null): boolean =>
+          element !== null &&
+          element !== story &&
+          (getComputedStyle(element).overflowX === 'auto' || inSwipeRow(element.parentElement));
+        return [...story.querySelectorAll('h2, h3, p, a, summary')]
+          .filter((element) => element.checkVisibility() && !inSwipeRow(element))
+          .filter((element) => {
+            const { left, right } = element.getBoundingClientRect();
+            return left < 0 || right > document.documentElement.clientWidth;
+          })
+          .map((element) => element.textContent);
+      });
+      expect(cutOff).toEqual([]);
+    });
+  }
+});

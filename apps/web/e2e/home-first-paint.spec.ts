@@ -5,7 +5,7 @@ import {
   STORY_TOKEN_PREFIX,
 } from '../src/lib/perf/stylesheet-round-trips';
 import { expect, test } from './support/csp-test';
-import { openStory } from './support/home-page';
+import { openStory, STORY_TITLES, storyRoad } from './support/home-page';
 import { layoutShift, watchLayoutShift } from './support/layout-shift';
 import { motionEvents, watchMotionEvents } from './support/motion-events';
 
@@ -74,10 +74,23 @@ test("the head links only the first paint's stylesheets", async ({ request }) =>
   }
 });
 
-test('the story is not in the server HTML', async ({ request }) => {
+test("the story is not in the server HTML, and has every frame's title once opened", async ({
+  page,
+  request,
+}) => {
+  const titles = Object.values(STORY_TITLES);
   const { html } = await homeHtml(request, LIGHTHOUSE_MOBILE_UA);
   expect(html).toContain('data-story-gate');
   expect(html).not.toMatch(/\sdata-story=/);
+  // The words wait in the page's payload, a script; none of them is markup.
+  const markup = html.replace(/<script\b[^>]*>.*?<\/script>/gs, '');
+  for (const title of titles) {
+    expect(html, title).toContain(title);
+    expect(markup, title).not.toContain(title);
+  }
+  await page.goto('/en');
+  await openStory(page);
+  await expect(page.locator('[data-story] h2')).toHaveText(titles);
 });
 
 test("the story waits below Lighthouse's viewports", async ({ page, request }) => {
@@ -128,8 +141,7 @@ test('the story opens with its styles near the viewport', async ({ page }) => {
   expect(
     await story.evaluate((root) => getComputedStyle(root).getPropertyValue('--story-color-track')),
   ).not.toBe('');
-  // Until frames 4–9 come, the story holds only the road, fixed to the bottom edge.
-  const road = story.locator(':scope > [aria-hidden="true"]');
+  const road = storyRoad(page);
   await expect(road).toHaveCSS('position', 'fixed');
   // Chromium with motion allowed ties the road to the scroll, so it is on show.
   await expect(road).not.toHaveCSS('display', 'none');

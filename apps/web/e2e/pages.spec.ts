@@ -1,7 +1,6 @@
 import type { Page } from '@playwright/test';
 import { expect, test } from './support/csp-test';
-import { TEST_REVIEW_URL } from './support/global-setup';
-import { islands, openStory, shownIsland } from './support/home-page';
+import { islands, shownIsland } from './support/home-page';
 import { SEED_FAQ, SEED_GUIDE, SEED_MODEL_DESCRIPTION_EN, SEED_MODELS } from './support/seed';
 import { ADMIN_URL } from './support/shop-api';
 
@@ -64,56 +63,6 @@ test('the home page puts each bike on its island with its status, then leads to 
   await expect(card(page, lead.name)).toContainText('In maintenance');
   await card(page, lead.name).getByRole('link').click();
   await expect(page).toHaveURL(/\/en\/bikes\/e2e-lead$/);
-});
-
-test("the home page's receipt lists the prices, its map the free delivery, and leads to every price", async ({
-  page,
-}) => {
-  await page.emulateMedia({ reducedMotion: 'reduce' });
-  await page.goto('/en');
-  await openStory(page);
-  const prices = page.getByRole('region', { name: 'Pay by the day. We bring it to you.' });
-  // One group a model: its name, its day price, the longer plans'.
-  const receipt = prices.locator('dl > div');
-  await expect(receipt.filter({ hasText: evo.name })).toContainText('₫90,000 / day');
-  await expect(receipt.filter({ hasText: evo.name })).toContainText('₫1,800,000');
-  await expect(receipt.filter({ hasText: lead.name })).toContainText('₫120,000 / day');
-  // The scroll is the guest's first act: the tiles come once the map is near.
-  const map = prices.getByRole('figure');
-  // Not Playwright's own scrolling: in WebKit it does nothing inside a `content-visibility` frame.
-  await map.evaluate((figure) => figure.scrollIntoView({ block: 'center' }));
-  // The nudge repeats: the map may not listen yet when the first one comes.
-  await expect
-    .poll(async () => {
-      await page.mouse.wheel(0, 1);
-      return map.locator('canvas').getAttribute('data-tiles');
-    })
-    .toBe('ready');
-  await expect(map.locator('circle[data-role="range"]')).toBeAttached();
-  await prices.getByRole('link', { name: 'All prices and delivery' }).click();
-  await expect(page).toHaveURL(/\/en\/prices$/);
-});
-
-test('a ring text of the story stays round when the page is searched before it shows', async ({
-  page,
-}) => {
-  await page.goto('/en');
-  await openStory(page);
-  // Reading `offsetParent` lays a frame out while it is still off screen, as find in page does.
-  await page.locator('[data-story] textPath').evaluateAll((paths) => {
-    for (const path of paths) void path.closest<HTMLElement>('div, span')?.offsetParent;
-  });
-  const stamp = page.getByRole('img', { name: 'The 1968 permit is accepted in Vietnam' });
-  await stamp.evaluate((svg) => svg.scrollIntoView({ block: 'center' }));
-  const ring = stamp.locator('text:has(textPath)');
-  /** The text's width over its height: 1 on a ring, over 20 on a straight line. */
-  const flatness = () =>
-    ring.evaluate((text: SVGTextElement) => {
-      const { width, height } = text.getBBox();
-      return width / height;
-    });
-  await expect.poll(flatness).toBeLessThan(1.1);
-  expect(await flatness()).toBeGreaterThan(0.9);
 });
 
 test("a model's page shows its prices, specs and summary", async ({ page }) => {
@@ -241,45 +190,4 @@ test('loads the delivery map only once the guest scrolls', async ({ page, outsid
     'href',
     'https://www.openstreetmap.org/copyright',
   );
-});
-
-test('shows the Google rating', async ({ page }) => {
-  await page.goto('/en');
-  await openStory(page);
-  const rating = page.getByRole('region', { name: 'Ask the riders who came before.' });
-  const decal = rating.getByRole('img', { name: 'Rated 4.8 out of 5 on Google from 120 reviews' });
-  // Not Playwright's own scrolling: in WebKit it does nothing inside a `content-visibility` frame.
-  await decal.evaluate((box) => box.scrollIntoView({ block: 'center' }));
-  // The score counts up once seen, then rests.
-  await expect(decal.getByText('4.8', { exact: true })).toBeVisible();
-  await expect(decal).toContainText('120 reviews');
-  await expect(rating.getByRole('link', { name: 'Read the reviews on Google' })).toHaveAttribute(
-    'href',
-    TEST_REVIEW_URL,
-  );
-});
-
-test('the home page answers the first questions on their tickets, and leads to every question', async ({
-  page,
-}) => {
-  await page.goto('/en');
-  await openStory(page);
-  const faq = page.getByRole('region', { name: 'Good to know before you ride.' });
-  const tickets = faq.locator('details');
-  // Not Playwright's own scrolling: in WebKit it does nothing inside a `content-visibility` frame.
-  await tickets.nth(1).evaluate((ticket) => ticket.scrollIntoView({ block: 'center' }));
-  // Every question is in the page's outline, on a ticket open or not.
-  expect(await faq.getByRole('heading', { level: 3 }).count()).toBe(await tickets.count());
-  const answer = (index: number) => tickets.nth(index).locator('p').first();
-  await expect(answer(0)).toBeVisible();
-  await expect(answer(1)).toBeHidden();
-  await tickets.nth(1).getByRole('heading', { level: 3 }).click();
-  await expect(answer(1)).toBeVisible();
-  // The first stays open beside it, until the keyboard closes it.
-  await expect(answer(0)).toBeVisible();
-  await tickets.nth(0).locator('summary').focus();
-  await page.keyboard.press('Enter');
-  await expect(answer(0)).toBeHidden();
-  await faq.getByRole('link', { name: 'All questions' }).click();
-  await expect(page).toHaveURL(/\/en\/faq$/);
 });

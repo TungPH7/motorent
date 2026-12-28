@@ -9,6 +9,7 @@ import {
   skipWithoutWebgl,
   STILL_WAIT_MS,
 } from './support/living-photo';
+import { watchErrors } from './support/page-errors';
 import { SEED_MODELS } from './support/seed';
 
 /**
@@ -35,11 +36,7 @@ test("the first island's bike comes alive on the first move, the page's one canv
   page,
   browserName,
 }) => {
-  const errors: string[] = [];
-  page.on('console', (message) => {
-    if (message.type() === 'error') errors.push(message.text());
-  });
-  page.on('pageerror', (error) => errors.push(error.message));
+  const errors = watchErrors(page);
   await watchLayoutShift(page);
 
   await page.goto('/en');
