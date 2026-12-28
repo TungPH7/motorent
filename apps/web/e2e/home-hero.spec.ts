@@ -4,6 +4,7 @@ import type { APIRequestContext, Page } from '@playwright/test';
 import { finiteAnimationsDone, twoFrames } from './support/animations';
 import { expect, test } from './support/csp-test';
 import { TEST_HANDLES } from './support/global-setup';
+import { openStory } from './support/home-page';
 import { loaded } from './support/images';
 import { layoutShift, watchLayoutShift } from './support/layout-shift';
 import { fileName } from './support/seed';
@@ -22,6 +23,8 @@ const WIDE_MEDIA = '(min-width: 48rem)';
 /** How far past the hero's foot the guest scrolls, then how far back up (both > the dock's 8 px). */
 const PAST_HERO_PX = 300;
 const BACK_UP_PX = 100;
+/** A step down with the hero still on screen, longer than the dock's top zone (40 px). */
+const INSIDE_HERO_PX = 100;
 /** A width or height attribute written as a whole number of pixels. */
 const PIXELS = /^[1-9]\d*$/;
 
@@ -29,6 +32,34 @@ const hero = (page: Page) => page.getByRole('region', { name: TITLE, exact: true
 /** The rider photo: decorative (alt=""), so found by its place, not by a name. */
 const heroPhoto = (page: Page) => hero(page).locator('picture > img');
 const dock = (page: Page) => page.getByRole('complementary', { name: en.chat.dockLabel });
+
+/**
+ * Waits until the dock follows the scroll, then stands at the top again. The dock is in the server's
+ * HTML, and its scroll listener comes with an effect, up to a quarter of a second after React has
+ * taken the element over: a scroll before that says nothing to it. So a small step down inside the
+ * hero is made until the dock answers it (it stops standing over the hero).
+ */
+async function dockFollows(page: Page) {
+  await expect
+    .poll(async () => {
+      await page.evaluate(() => window.scrollTo(0, 0));
+      await twoFrames(page);
+      await page.evaluate((step) => window.scrollTo(0, step), INSIDE_HERO_PX);
+      await twoFrames(page);
+      return dock(page).getAttribute('data-giving-way');
+    })
+    .toBeNull();
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await expect(dock(page)).toHaveAttribute('data-giving-way', 'true');
+  await twoFrames(page);
+}
+
+/** Scrolls down past the hero in one step. */
+const scrollPastHero = (page: Page) =>
+  page.evaluate((past) => {
+    const foot = document.getElementById('home-hero')?.getBoundingClientRect().bottom ?? 0;
+    window.scrollTo(0, window.scrollY + foot + past);
+  }, PAST_HERO_PX);
 
 const currentSrc = (image: HTMLImageElement) => image.currentSrc;
 
@@ -122,14 +153,40 @@ test.describe('on a 390 px phone', () => {
     const box = await hero(page).boundingBox();
     expect(box?.height).toBeGreaterThanOrEqual(844);
 
-    await page.evaluate((past) => {
-      const foot = document.getElementById('home-hero')?.getBoundingClientRect().bottom ?? 0;
-      window.scrollTo(0, window.scrollY + foot + past);
-    }, PAST_HERO_PX);
-    await expect(dock(page)).toHaveAttribute('data-hidden', 'true');
+    await dockFollows(page);
+    await scrollPastHero(page);
+    // Gone from sight: over the hero `data-hidden` is true too, and says nothing about the scroll.
+    // Two scrolls in one frame would reach the page as a single one, down.
+    await expect(dock(page)).toHaveCSS('opacity', '0');
     await page.evaluate((step) => window.scrollBy(0, -step), BACK_UP_PX);
     await expect(dock(page)).toHaveAttribute('data-hidden', 'false');
     await expect(plus).toBeVisible();
+  });
+
+  test('the chat buttons take the place of the one over the hero without a layout shift', async ({
+    page,
+  }) => {
+    await watchLayoutShift(page);
+    await page.goto('/en');
+    await page.evaluate(() => document.fonts.ready);
+    await dockFollows(page);
+    // The story comes in first, below the screen: the jump past the hero would land where it is not
+    // there yet, and the footer giving way to it is not the dock's doing.
+    await openStory(page);
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await expect(dock(page)).toHaveAttribute('data-giving-way', 'true');
+    await twoFrames(page);
+    const shiftBefore = await layoutShift(page);
+    await scrollPastHero(page);
+    await expect(dock(page)).toHaveCSS('opacity', '0');
+    await page.evaluate((step) => window.scrollBy(0, -step), BACK_UP_PX);
+    await expect(dock(page).getByRole('button', { name: en.chat.more })).toBeInViewport();
+    await finiteAnimationsDone(page);
+    // Back to the top: the hero's own button stands there again.
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await expect(dock(page)).toHaveAttribute('data-giving-way', 'true');
+    await twoFrames(page);
+    expect(await layoutShift(page)).toBe(shiftBefore);
   });
 });
 
@@ -139,20 +196,11 @@ test('the chat dock waits until the hero has left the screen', async ({ page }) 
   // Hidden from the server's HTML on: the hero has its own chat button.
   await expect(aside).toHaveAttribute('data-hidden', 'true');
   await expect(aside).toHaveCSS('opacity', '0');
-  // React has hydrated the dock (it is in the server's HTML before that): it now follows the page.
-  await expect
-    .poll(() =>
-      aside.evaluate((element) => Object.keys(element).some((key) => key.startsWith('__react'))),
-    )
-    .toBe(true);
-  await twoFrames(page);
+  await dockFollows(page);
   await expect(aside).toHaveAttribute('data-hidden', 'true');
 
   // Down past the hero: still hidden, as on every page while the guest scrolls down.
-  await page.evaluate((past) => {
-    const foot = document.getElementById('home-hero')?.getBoundingClientRect().bottom ?? 0;
-    window.scrollTo(0, window.scrollY + foot + past);
-  }, PAST_HERO_PX);
+  await scrollPastHero(page);
   await twoFrames(page);
   await expect(hero(page)).not.toBeInViewport();
   await expect(aside).toHaveAttribute('data-hidden', 'true');
