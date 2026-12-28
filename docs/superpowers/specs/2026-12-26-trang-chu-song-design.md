@@ -26,13 +26,12 @@ Ba mục đích, theo lời anh:
 
 - Ảnh sống cho mọi dòng xe có ảnh, cả Honda, Yamaha và VinFast. Chủ tiệm tự tạo trong A2, không cần lập trình viên.
 - Trang chủ đủ storyboard 9 khung (§6.6.3), lấy nội dung từ dữ liệu đã có: dòng xe, giá, bài CMS, đánh giá Google.
-- Hiệu ứng khi vào trang, khi dùng chuột, khi kéo ngón tay, khi nghiêng máy (Android) và khi cuộn.
+- Hiệu ứng khi vào trang, khi dùng chuột, khi kéo ngón tay, khi nghiêng máy và khi cuộn.
 
 **Không làm trong kế hoạch này**
 
 - Model 3D xoay 360°. Việc này là kế hoạch 5d, chỉ làm khi bản thử miễn phí đạt (mục 7).
 - Điểm nhấn gắn vào từng bộ phận trên ảnh (pin, cốp, đèn).
-- Con quay hồi chuyển trên iPhone, vì iPhone bắt hỏi quyền riêng. Trên iPhone, khách kéo ngón tay để nghiêng xe.
 - Âm thanh, con trỏ chuột tùy biến.
 
 **Thất bại nếu** (kể cả khi mọi thứ chạy đúng)
@@ -149,12 +148,13 @@ Ba cách bị loại:
 
 **Đầu vào:**
 
-| Loại máy hoặc trạng thái   | Cách khách điều khiển                                          |
-| -------------------------- | -------------------------------------------------------------- |
-| Có chuột (`pointer: fine`) | Rê chuột                                                       |
-| Màn hình cảm ứng           | Kéo ngang. Dùng `touch-action: pan-y`, nên không chặn cuộn dọc |
-| Android                    | Nghiêng máy (`deviceorientation`)                              |
-| Không có thao tác nào      | Xe "thở" chậm, biên độ nhỏ, chu kỳ khoảng 6 giây               |
+| Loại máy hoặc trạng thái   | Cách khách điều khiển                                                                                               |
+| -------------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| Có chuột (`pointer: fine`) | Rê chuột                                                                                                            |
+| Màn hình cảm ứng           | Kéo ngang. Dùng `touch-action: pan-y`, nên không chặn cuộn dọc                                                      |
+| Android                    | Nghiêng máy (`deviceorientation`)                                                                                   |
+| iPhone (iOS 13 trở lên)    | Nghiêng máy, sau khi khách chạm vào xe và cho phép (hỏi một lần mỗi lượt xem trang). Từ chối thì vẫn kéo ngang được |
+| Không có thao tác nào      | Xe "thở" chậm, biên độ nhỏ, chu kỳ khoảng 6 giây                                                                    |
 
 Mọi đầu vào đi qua một lò xo làm mượt chuyển động.
 

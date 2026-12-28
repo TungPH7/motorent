@@ -108,6 +108,40 @@ test.describe('on a device set to dark', () => {
   });
 });
 
+/** What a tap asked an iPhone: a stub, since no browser here has the question. */
+declare global {
+  interface Window {
+    tiltQuestions?: number;
+  }
+}
+
+test("a tap on the living bike asks an iPhone's guest for the tilt, once", async ({
+  page,
+  browserName,
+}) => {
+  await page.addInitScript(() => {
+    window.tiltQuestions = 0;
+    const requestPermission = () => {
+      window.tiltQuestions = (window.tiltQuestions ?? 0) + 1;
+      return Promise.resolve('denied');
+    };
+    Object.defineProperty(window, 'DeviceOrientationEvent', { value: { requestPermission } });
+  });
+  const questions = () => page.evaluate(() => window.tiltQuestions);
+  await page.goto(`/en/bikes/${evo.slug}`);
+  await skipWithoutWebgl(page, browserName);
+  await moveMouse(page);
+  const canvas = photoFrame(page).locator('canvas');
+  await expect(photoFrame(page)).toHaveAttribute('data-living', 'on', {
+    timeout: LIVING_TIMEOUT_MS,
+  });
+  expect(await questions()).toBe(0);
+  await canvas.click();
+  expect(await questions()).toBe(1);
+  await canvas.click();
+  expect(await questions()).toBe(1);
+});
+
 test("on a model's page the canvas takes over from the still image without a visible jump", async ({
   page,
   browserName,

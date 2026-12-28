@@ -32,6 +32,16 @@ export interface MountedLivingPhoto {
 export const IDLE_BEFORE_BREATHING_MS = 2000;
 /** Device tilt smaller than this (after recentring) does not count as input. */
 const ORIENTATION_DEAD_ZONE = 0.04;
+/**
+ * iOS 13+ sends the device's tilt only once the guest allows it, and shows that question only when
+ * it is asked from a tap. Not in the DOM typings, and not in any other browser.
+ */
+interface TiltPermission {
+  DeviceOrientationEvent?: { requestPermission?: () => Promise<PermissionState> };
+}
+/** The guest was asked: once a page view, whichever bike they tapped and whatever they answered. */
+let tiltAsked = false;
+
 const FINE_POINTER_QUERY = '(pointer: fine)';
 const MS_PER_S = 1000;
 
@@ -48,10 +58,10 @@ function loadImage(win: Window, url: string): Promise<HTMLImageElement> {
 /**
  * Loads the photo and its depth map, draws the living photo on `canvas` and wires the input: the
  * mouse over the frame (on a `pointer: fine` device), a sideways drag (touch), the device's tilt
- * (`deviceorientation`, when it fires), and a slow breathing after 2 s without input. Stops
- * drawing while the frame is off-screen or the tab hidden. Resolves once the first frame is drawn
- * (the still image may then hide); null on any failure, before wiring anything when WebGL is
- * missing.
+ * (`deviceorientation`, when it fires; iOS asks the guest first, at a tap on the photo), and a slow
+ * breathing after 2 s without input. Stops drawing while the frame is off-screen or the tab hidden.
+ * Resolves once the first frame is drawn (the still image may then hide); null on any failure,
+ * before wiring anything when WebGL is missing.
  */
 export async function mountLivingPhoto(options: MountOptions): Promise<MountedLivingPhoto | null> {
   const { frame, canvas, photoUrl, depthUrl, halo, cutout = false, win } = options;
@@ -162,6 +172,25 @@ export async function mountLivingPhoto(options: MountOptions): Promise<MountedLi
       touched();
     };
 
+    const passive = { passive: true } as const;
+    const tilt = (win as Window & TiltPermission).DeviceOrientationEvent;
+    let destroyed = false;
+
+    const onTap = (): void => {
+      if (tiltAsked) return;
+      tiltAsked = true;
+      tilt?.requestPermission?.().then(
+        (answer) => {
+          if (answer !== 'granted' || destroyed) return;
+          // Added before the answer, the listener may stay deaf: it starts anew.
+          win.removeEventListener('deviceorientation', onOrientation);
+          win.addEventListener('deviceorientation', onOrientation, passive);
+        },
+        // Refused by the browser itself: dragging still turns the bike.
+        () => undefined,
+      );
+    };
+
     const onVisibility = (): void => update();
 
     const intersection =
@@ -175,7 +204,8 @@ export async function mountLivingPhoto(options: MountOptions): Promise<MountedLi
     const resizing =
       typeof ResizeObserver === 'function' ? new ResizeObserver(() => renderer.resize()) : null;
 
-    const passive = { passive: true } as const;
+    // Only where there is a question to ask: elsewhere a tap does nothing here.
+    if (tilt?.requestPermission !== undefined) frame.addEventListener('click', onTap);
     frame.addEventListener('pointerdown', onPointerDown, passive);
     frame.addEventListener('pointermove', onPointerMove, passive);
     frame.addEventListener('pointerup', onPointerEnd, passive);
@@ -187,8 +217,10 @@ export async function mountLivingPhoto(options: MountOptions): Promise<MountedLi
     resizing?.observe(frame);
 
     const destroy = (): void => {
+      destroyed = true;
       stopBreathing();
       running = false;
+      frame.removeEventListener('click', onTap);
       frame.removeEventListener('pointerdown', onPointerDown);
       frame.removeEventListener('pointermove', onPointerMove);
       frame.removeEventListener('pointerup', onPointerEnd);
