@@ -42,18 +42,28 @@ export function PriceReceipt({ spriteUrl, ...props }: PriceReceiptProps & { spri
             <p className={`${styles.line} ${styles.shop}`} style={lineStyle(0)}>
               {shopName}
             </p>
-            <p className={`${styles.line} ${styles.small}`} style={lineStyle(1)}>
+            <p className={`${styles.line} ${styles.small} ${styles.heading}`} style={lineStyle(1)}>
               {heading}
             </p>
             <dl className={styles.list}>
-              {entries.map(({ label, value, rows, fee, line }) => (
+              {entries.map(({ label, value, unit, rows, fee, line }) => (
                 <div key={line} className={fee ? `${styles.entry} ${styles.fee}` : styles.entry}>
                   <dt className={`${styles.line} ${styles.term}`} style={lineStyle(line)}>
                     {label}
                   </dt>
                   <dd className={`${styles.line} ${styles.value}`} style={lineStyle(line)}>
                     {leader}
-                    <span className={styles.price}>{value}</span>
+                    <span className={styles.price}>
+                      {value}
+                      {unit && (
+                        <>
+                          {' '}
+                          <span className={styles.unit} data-unit="">
+                            {unit}
+                          </span>
+                        </>
+                      )}
+                    </span>
                   </dd>
                   {rows.map((row, index) => (
                     <dd

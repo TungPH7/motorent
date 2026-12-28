@@ -151,7 +151,16 @@ describe('the island section of the home page', () => {
     const softOverSky = Object.fromEntries(
       SKY.map((stop) => [`soft card over ${stop}`, soft ? over(soft, tokens[stop] ?? '') : '']),
     );
-    const all = { ...tokens, ...softOverSky };
+    // So are the chips at night: the pill, the landmark and the hint, each over the sky.
+    const chip = translucent[mode]['color-island-chip'];
+    const CHIPS = SKY.map((stop) => `chip over ${stop}`);
+    const chipOverSky = Object.fromEntries(
+      SKY.map((stop, index) => [
+        CHIPS[index] ?? '',
+        chip ? over(chip, tokens[stop] ?? '') : (tokens['color-island-chip'] ?? ''),
+      ]),
+    );
+    const all = { ...tokens, ...softOverSky, ...chipOverSky };
 
     it(`has text at 4.5:1 on the sky, the chips and the list in ${mode} mode (WCAG 1.4.3)`, () => {
       expect(soft).toBeDefined();
@@ -159,17 +168,20 @@ describe('the island section of the home page', () => {
         failures(
           all,
           ['color-island-ink', 'color-island-muted'],
-          [...SKY, 'color-island-chip', 'color-island-item', ...Object.keys(softOverSky)],
+          [...SKY, ...CHIPS, 'color-island-item', ...Object.keys(softOverSky)],
         ),
       ).toEqual([]);
-      // The counter's number stands on the sky; today's status on its chip.
-      expect(failures(all, ['color-island-accent'], [...SKY, 'color-island-chip'])).toEqual([]);
+      // The counter's number stands on the sky under the stage, below its middle stop; the pill's
+      // words and today's status on their chips.
       expect(
         failures(
           all,
-          ['color-status-available', 'color-status-busy', 'color-island-muted'],
-          ['color-island-chip'],
+          ['color-island-accent'],
+          [...SKY.filter((s) => !s.endsWith('top')), ...CHIPS],
         ),
+      ).toEqual([]);
+      expect(
+        failures(all, ['color-status-available', 'color-status-busy', 'color-island-muted'], CHIPS),
       ).toEqual([]);
     });
   }
@@ -195,6 +207,29 @@ describe('the home hero with a rider photo', () => {
       expect(failures(tokens, ['color-hero-on-photo'], stage, LARGE_TEXT)).toEqual([]);
       // From 48rem the lead stands on the stage too, in the same colour.
       expect(failures(tokens, ['color-hero-on-photo'], stage, BODY_TEXT)).toEqual([]);
+    });
+  }
+});
+
+describe('the footer card', () => {
+  for (const mode of ['light', 'dark'] as const) {
+    it(`has its words at 4.5:1 on the card in ${mode} mode (WCAG 1.4.3)`, () => {
+      const tokens = modeTokens(mode, null);
+      const seeThrough = {
+        ...translucents(/:root \{([\s\S]*?)\n {2}\}/),
+        ...(mode === 'dark' ? translucents(/:root\[data-mode='dark'\] \{([\s\S]*?)\n {2}\}/) : {}),
+      };
+      const card = tokens['color-footer'] ?? '';
+      const words = ['color-footer-soft', 'color-footer-faint'];
+      const onCard = Object.fromEntries(
+        words.map((name) => {
+          const colour = seeThrough[name];
+          return [name, colour ? over(colour, card) : ''];
+        }),
+      );
+      expect(
+        failures({ ...tokens, ...onCard }, ['color-footer-ink', ...words], ['color-footer']),
+      ).toEqual([]);
     });
   }
 });

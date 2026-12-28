@@ -16,7 +16,11 @@
       "TERMS": "Conditions",
       "PRIVACY": "Confidentialité"
     },
-    "guides": "Guide"
+    "guides": "Guide",
+    "short": {
+      "guides": "Guide",
+      "faq": "FAQ"
+    }
   },
   "preview": {
     "banner": "Aperçu du brouillon",
@@ -48,6 +52,8 @@
     "toLight": "Passer en mode clair"
   },
   "language": {
+    "button": "{code} · Langue",
+    "menu": "Menu",
     "choose": "Choisir une langue"
   },
   "chat": {
@@ -72,17 +78,20 @@
     "ring": "Discuter sur {app}"
   },
   "footer": {
+    "navLabel": "Pied de page",
+    "aboutLabel": "À propos de ce site",
     "contact": "Coordonnées",
     "address": "Adresse",
     "phone": "Téléphone",
     "email": "E-mail",
     "hours": "Horaires d'ouverture",
     "closed": "Fermé",
-    "languages": "Langues",
-    "rights": "© {year} {shop}. Tous droits réservés."
+    "rights": "© {year} {shop}"
   },
   "home": {
     "title": "Location de scooters à Da Nang",
+    "eyebrow": "Da Nang · Location de scooters",
+    "heroTitle": "Location de scooters à Da Nang.",
     "lead": "Scooters et motos électriques, livrés à votre hôtel.",
     "seeBikes": "Voir les motos",
     "heroPrice": "à partir de <amount>{price}</amount> /jour",
@@ -91,15 +100,23 @@
     "ratingLink": "Lire les avis sur Google"
   },
   "islands": {
+    "eyebrow": "Nos motos aujourd'hui",
     "title": "{count, plural, =1 {Une moto, un coin de Da Nang.} =2 {Deux motos, deux coins de Da Nang.} =3 {Trois motos, trois coins de Da Nang.} =4 {Quatre motos, quatre coins de Da Nang.} =5 {Cinq motos, cinq coins de Da Nang.} =6 {Six motos, six coins de Da Nang.} other {# motos, # coins de Da Nang.}}",
     "lead": "Passez la souris sur une moto et elle bouge avec vous. Choisissez-en une autre et envolez-vous vers son île.",
     "leadTouch": "Inclinez votre téléphone ou faites glisser la moto et elle bouge avec vous. Choisissez-en une autre et envolez-vous vers son île.",
+    "hint": "Passez la souris sur la moto pour regarder autour",
+    "hintTouch": "Inclinez votre téléphone pour regarder autour",
     "list": "Motos",
     "previous": "Moto précédente",
     "next": "Moto suivante",
     "kindAt": "{kind} · {landmark}",
     "counter": "<mark>{current}</mark> / {total}",
     "announce": "{name}, {position, number} sur {count, number}",
+    "kinds": {
+      "ELECTRIC": "Scooter électrique",
+      "SCOOTER": "Scooter automatique",
+      "MANUAL": "Moto semi-automatique"
+    },
     "landmarks": {
       "DRAGON_BRIDGE": "Pont du Dragon",
       "MY_KHE_BEACH": "Plage de My Khe",
@@ -107,6 +124,14 @@
       "SON_TRA_PENINSULA": "Péninsule de Son Tra",
       "MARBLE_MOUNTAINS": "Montagnes de Marbre",
       "HOI_AN_OLD_TOWN": "Vieille ville de Hoi An"
+    },
+    "places": {
+      "DRAGON_BRIDGE": "Pont du Dragon · Rivière Han",
+      "MY_KHE_BEACH": "Plage de My Khe · Son Tra",
+      "HAI_VAN_PASS": "Col de Hai Van · Baie de Da Nang",
+      "SON_TRA_PENINSULA": "Péninsule de Son Tra · Tho Quang",
+      "MARBLE_MOUNTAINS": "Montagnes de Marbre · Plage de Non Nuoc",
+      "HOI_AN_OLD_TOWN": "Vieille ville de Hoi An · Rivière Thu Bon"
     }
   },
   "themes": {
@@ -142,7 +167,7 @@
       "MANUAL": "moto à vitesses manuelles"
     },
     "status": {
-      "availableToday": "Disponible aujourd’hui",
+      "availableToday": "Disponible aujourd'hui",
       "backOn": "Loué, de nouveau libre le {date}",
       "maintenance": "En entretien"
     },
@@ -241,8 +266,8 @@
       "postLabel": "Étape",
       "one": {
         "title": "Écrivez-nous",
-        "text": "Envoyez vos dates, votre hôtel et la moto qui vous plaît sur {app}.",
-        "textNoApp": "Envoyez-nous vos dates, votre hôtel et la moto qui vous plaît."
+        "text": "Envoyez vos dates, votre hôtel et la moto qui vous plaît sur {app}. Nous répondons en anglais.",
+        "textNoApp": "Envoyez-nous vos dates, votre hôtel et la moto qui vous plaît. Nous répondons en anglais."
       },
       "two": {
         "title": "Nous apportons la moto",
@@ -257,7 +282,8 @@
         "status": "en ligne",
         "ask": "Bonjour ! Deux motos pour 3 jours, à partir de demain ? Notre hôtel est près de My Khe.",
         "answer": "Bonjour ! Deux motos sont libres. Nous les apportons à votre hôtel à {time}.",
-        "thanks": "Parfait, à demain !"
+        "thanks": "Parfait, à demain !",
+        "answerModels": "Bonjour ! {first} et {second} sont libres. Nous les apportons à votre hôtel à {time}."
       },
       "contract": {
         "title": "Contrat de location",
@@ -284,7 +310,7 @@
       "title": "Payez à la journée. On vous livre la moto.",
       "lead": "Le même prix pour tous, en dongs vietnamiens.",
       "heading": "Da Nang · Tarifs",
-      "perDay": "{price} / jour",
+      "perDay": "/ jour",
       "days": "{n, number} jours",
       "deliveryWithin": "Livraison jusqu’à {freeKm, number} km",
       "deliveryFarther": "Chaque km en plus",
@@ -304,8 +330,8 @@
       "carry": "Gardez les deux sur vous à chaque trajet, avec les papiers de la moto que nous vous remettons.",
       "card": "Permis de conduire",
       "booklet": {
-        "convention1968": "CONVENTION ON ROAD TRAFFIC OF 8 NOVEMBER 1968",
-        "convention1949": "CONVENTION ON ROAD TRAFFIC OF 19 SEPTEMBER 1949",
+        "convention1968": "CONVENTION ON ROAD TRAFFIC\u00a0OF 8 NOVEMBER 1968",
+        "convention1949": "CONVENTION ON ROAD TRAFFIC\u00a0OF 19 SEPTEMBER 1949",
         "title": "INTERNATIONAL DRIVING PERMIT",
         "titleFr": "PERMIS DE CONDUIRE INTERNATIONAL",
         "year1968": "1968",
@@ -314,11 +340,13 @@
       "captions": {
         "ok": {
           "permit": "IDP · Convention de 1968",
-          "note": "{licenceClass, select, none {avec votre propre permis} other {avec votre propre permis {licenceClass}}}"
+          "note": "{licenceClass, select, none {avec votre propre permis} other {avec votre propre permis {licenceClass}}}",
+          "short": "IDP\u00a0·\u00a01968"
         },
         "no": {
           "permit": "IDP · Convention de 1949",
-          "note": "non valable ici"
+          "note": "non valable ici",
+          "short": "IDP\u00a0·\u00a01949"
         }
       },
       "stamps": {
@@ -332,7 +360,9 @@
           "bottom": "au Vietnam",
           "label": "Le permis international de la Convention de 1949 n’est pas accepté au Vietnam"
         }
-      }
+      },
+      "needsAll": "Les {count, plural, =2 {deux} =3 {trois} =4 {quatre} =5 {cinq} =6 {six} other {#}} motos demandent un permis moto de catégorie {licenceClass}.",
+      "join": "{before} {after}"
     },
     "rating": {
       "title": "Demandez à ceux qui ont roulé avant vous.",

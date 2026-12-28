@@ -109,7 +109,7 @@ describe('homeFaqItems', () => {
     };
     publish(body, { shopValues });
     const { homeFaqItems } = await load();
-    expect((await homeFaqItems('en'))[0]?.answer).toEqual(['+₫150,000']);
+    expect((await homeFaqItems('en'))[0]?.answer).toEqual(['+150.000\u00a0₫']);
 
     vi.resetModules();
     publish(body, { shopValues, locale: 'vi' });

@@ -3,6 +3,7 @@
 import { useId, type CSSProperties } from 'react';
 import { useFirstView } from '~/lib/browser/use-first-view';
 import { fittedSize, type TextFit } from '~/lib/format/text-fit';
+import type { BikeBehindProps } from './use-bike-behind';
 
 /** Frame 8's words and numbers, worked out on the server (use-shop-door-rating). */
 export interface ShopDoorRatingProps {
@@ -26,7 +27,7 @@ export interface ShopDoorRatingProps {
   /** The sign on the door, in capitals: in the page's language, and in Vietnamese. */
   sign: { open: string; openVi: string };
   /** The hero model's cover (/photos/…), behind the glass; null when no model has a photo. */
-  bike: { src: string } | null;
+  bike: BikeBehindProps | null;
 }
 
 /** The neon name: this many Latin capitals fit the glass in one line at its full size (1). */

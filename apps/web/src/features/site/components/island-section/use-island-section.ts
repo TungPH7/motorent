@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useReducer, useRef, type CSSProperties, type ReactNode } from 'react';
+import { useEffect, useReducer, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import type { AvailabilityTone } from '~/lib/format/availability';
 
 /**
@@ -16,12 +16,14 @@ const BIKE_RATIO_PROPERTY = '--island-bike-ratio';
 export interface IslandBike {
   slug: string;
   name: string;
-  /** "electric scooter · Dragon Bridge", or the kind alone without a landmark. */
+  /** The name in two parts, the make and the rest: two lines on a phone's chip. */
+  nameLines: { make: string; model: string | null };
+  /** "Electric scooter · Dragon Bridge", or the kind alone without a landmark. */
   detail: string;
-  /** The landmark's name in the page's language; null when the owner chose none. */
-  landmark: string | null;
-  /** Today's status in words. */
-  status: { tone: AvailabilityTone; text: string };
+  /** Where the island is ("Dragon Bridge · Han River"); null when the owner chose no landmark. */
+  place: string | null;
+  /** Today's status in words, when the bike cannot be rented today; else null. */
+  status: { tone: AvailabilityTone; text: string } | null;
   /** The cover photo (/photos/…), its depth map, and its ratio ("1600 / 1200") when known. */
   photo: { src: string; depthSrc: string | null; ratio: string | null };
   /** The island image (/photos/…); null draws the sky and a cloud instead. */
@@ -34,9 +36,13 @@ export interface IslandBike {
 
 /** The section's words, in the page's language. */
 export interface IslandLabels {
+  eyebrow: string;
   title: string;
   lead: string;
   leadTouch: string;
+  /** Under the island: how to look around, with a mouse and with a phone. */
+  hint: string;
+  hintTouch: string;
   list: string;
   previous: string;
   next: string;
@@ -111,6 +117,8 @@ function reducer(state: State, action: Action): State {
  */
 export function useIslandSection(bikes: IslandBikes) {
   const [state, dispatch] = useReducer(reducer, INITIAL);
+  /** The bike on show is alive: only then can the guest look around it, as the hint says. */
+  const [moving, setMoving] = useState(false);
   const lastId = useRef(0);
   const timers = useRef(new Set<ReturnType<typeof setTimeout>>());
 
@@ -130,6 +138,7 @@ export function useIslandSection(bikes: IslandBikes) {
     lastId.current += 1;
     const id = lastId.current;
     dispatch({ type: 'show', index, id });
+    setMoving(false);
     const timer = setTimeout(() => {
       timers.current.delete(timer);
       dispatch({ type: 'landed', id });
@@ -153,6 +162,8 @@ export function useIslandSection(bikes: IslandBikes) {
     current: state.current,
     bike,
     islands,
+    moving,
+    setMoving,
     select,
     previous: () => select((state.current - 1 + count) % count),
     next: () => select((state.current + 1) % count),
@@ -161,8 +172,11 @@ export function useIslandSection(bikes: IslandBikes) {
   };
 }
 
-/** The bike's box takes its cover photo's ratio, so the cut-out is never cropped; else 4:3. */
-export function bikeBoxStyle(bike: IslandBike): CSSProperties | undefined {
-  if (bike.photo.ratio === null) return undefined;
-  return { [BIKE_RATIO_PROPERTY]: bike.photo.ratio } as CSSProperties;
+/**
+ * The bike's box, on the stage and in a thumb, takes its cover photo's ratio, so the cut-out is
+ * never cropped; without a known ratio, the island's own (--ratio-island).
+ */
+export function bikeBoxStyle(ratio: string | null): CSSProperties | undefined {
+  if (ratio === null) return undefined;
+  return { [BIKE_RATIO_PROPERTY]: ratio } as CSSProperties;
 }

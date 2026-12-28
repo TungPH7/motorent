@@ -28,6 +28,8 @@ const frame = (page: Page) => shownIsland(page).locator('[data-cutout]');
 /** The bike on the island on show, by its name. */
 const bike = (page: Page, name: string) =>
   shownIsland(page).getByRole('img', { name, exact: true });
+/** "Move over the bike to look around", under the stage. */
+const hint = (page: Page) => islands(page).locator('[data-hint]');
 /** The canvas of a living photo on the island on show. */
 const livingCanvas = (page: Page) => shownIsland(page).locator('[data-living="on"] canvas');
 
@@ -40,14 +42,18 @@ test("the first island's bike comes alive on the first move, the page's one canv
 
   await page.goto('/en');
   await skipWithoutWebgl(page, browserName);
-  // The cheapest model, the seed's Evo, is on show first: on its island picture, cut out.
+  // The electric model, the seed's Evo, is on show first: on its island picture, cut out.
   await expect(bike(page, evo.name)).toBeAttached();
   await expect(shownIsland(page)).toHaveAttribute('data-island', 'image');
   await expect(frame(page)).toHaveAttribute('data-cutout', 'on');
   await scrollToIsland(page);
+  // A still bike does not follow the mouse: nothing says it does, though the hint has its room.
+  await expect(hint(page)).toBeHidden();
+  expect((await hint(page).boundingBox())?.height).toBeGreaterThan(0);
   await moveMouse(page);
 
   await expect(livingCanvas(page)).toBeVisible({ timeout: LIVING_TIMEOUT_MS });
+  await expect(hint(page)).toBeVisible();
   // The canvas took over: the still image hides, and stays in the layout.
   await expect(bike(page, evo.name)).toHaveCSS('opacity', '0');
   // Spec §5.7.1: one WebGL canvas on the page; the hero has none.
@@ -72,6 +78,7 @@ test('the canvas goes with the island on show: never two, none for a card', asyn
   // Lead has no depth map, so no canvas; the Evo's falling island lets go of its own.
   await expect(bike(page, lead.name)).toBeAttached();
   await expect(livingCanvases(page)).toHaveCount(0);
+  await expect(hint(page)).toBeHidden();
 
   await section.getByRole('button', { name: 'Previous bike' }).click();
   await expect(bike(page, evo.name)).toBeAttached();
@@ -86,8 +93,9 @@ test('next brings Lead, which has no depth map, as a card on the sky; the tags a
   await page.goto('/en');
   await scrollToIsland(page);
   const section = islands(page);
-  await expect(section.locator('[data-landmark]')).toHaveText('Dragon Bridge');
-  await expect(section.locator('[data-tone]')).toHaveText('Available today');
+  await expect(section.locator('[data-landmark]')).toHaveText('Dragon Bridge · Han River');
+  // Free today: nothing to say (the design shows no tag).
+  await expect(section.locator('[data-tone]')).toHaveCount(0);
   await expect(section.locator('[data-counter]')).toHaveText(/^01 \/ 0\d$/);
   // The Evo's island picture, a transparent PNG, comes through the site's image route under its CSP.
   const picture = shownIsland(page).locator('img[alt=""]');
@@ -140,5 +148,24 @@ test.describe('on a device set to dark', () => {
     const mask = await maskImage(bike(page, evo.name));
     expect(mask).toContain('.depth-');
     expect(mask).toContain('.png');
+  });
+});
+
+test.describe('without script', () => {
+  test.use({ javaScriptEnabled: false });
+
+  test('every bike of the list shows, as its plain photo', async ({ page }) => {
+    await page.goto('/en');
+    const thumbs = islands(page).locator('[data-thumb="island"]');
+    // The Evo has an island picture and a depth map: with script it would stand on its island.
+    await expect(thumbs).not.toHaveCount(0);
+    for (const thumb of await thumbs.all()) {
+      const [picture, photo] = [thumb.locator('img').first(), thumb.locator('img').last()];
+      await expect(picture).toBeHidden();
+      await expect(photo).toBeVisible();
+      await expect(photo).toHaveCSS('opacity', '1');
+      // The whole box is its frame, not the small place a bike has on an island.
+      expect(await photo.boundingBox()).toEqual(await thumb.boundingBox());
+    }
   });
 });

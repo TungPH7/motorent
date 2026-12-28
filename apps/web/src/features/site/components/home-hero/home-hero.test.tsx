@@ -66,7 +66,7 @@ describe('HomeHero', () => {
     const page = new DOMParser().parseFromString(html, 'text/html');
     const hero = page.getElementById(HOME_HERO_ID);
     const title = hero?.querySelector('h1');
-    expect(title?.textContent).toBe('Motorbike rental in Da Nang');
+    expect(title?.textContent).toBe('Motorbike rental in Da Nang.');
     // The LCP text: never hidden or faded in, so it paints with the first frame.
     expect(title?.hasAttribute('hidden')).toBe(false);
     expect(title?.hasAttribute('style')).toBe(false);
@@ -138,8 +138,8 @@ describe('HomeHero', () => {
 
   it('price card shows the lowest day price and the estimate', () => {
     renderWithIntl(<HomeHero {...props({ site: siteFixture({ rates: RATES }) })} />);
-    const price = screen.getByText('₫150,000').closest('p');
-    expect(plain(price?.textContent)).toBe('from ₫150,000 /day ≈ $6');
+    const price = screen.getByText('150.000 ₫').closest('p');
+    expect(plain(price?.textContent)).toBe('from 150.000 ₫ /day ≈ US$6');
     expect(screen.getByText('Available today')).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'See the bikes' })).toHaveAttribute('href', '/bikes');
     expect(screen.getByRole('link', { name: 'Prices' })).toHaveAttribute('href', '/prices');
@@ -166,7 +166,7 @@ describe('HomeHero', () => {
       />,
     );
     expect(screen.queryByText('Available today')).not.toBeInTheDocument();
-    expect(screen.getByText('₫150,000')).toBeInTheDocument();
+    expect(screen.getByText('150.000 ₫')).toBeInTheDocument();
   });
 
   it('shows no price without a priced model, and stays a text hero without models', () => {
@@ -184,18 +184,21 @@ describe('HomeHero', () => {
     );
     const greeting = screen.getByText('Happy Lunar New Year!');
     const title = screen.getByRole('heading', { level: 1 });
+    expect(screen.queryByText('Da Nang · Motorbike rental')).not.toBeInTheDocument();
     expect(greeting.compareDocumentPosition(title) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     // The drawings stand in the hero, behind its text.
     const layer = container.querySelector('[aria-hidden="true"] svg')?.parentElement;
     expect(container.querySelector(`#${HOME_HERO_ID}`)).toContainElement(layer ?? null);
   });
 
-  it('has no greeting and no drawings without a theme, and no eyebrow above the title', () => {
+  it('has no greeting and no drawings without a theme: the pill says where and what', () => {
     const { container } = renderWithIntl(
       <HomeHero {...props({ site: siteFixture({ activeTheme: null }) })} />,
     );
     expect(screen.queryByText('Happy Lunar New Year!')).not.toBeInTheDocument();
-    expect(screen.getByRole('heading', { level: 1 }).previousElementSibling).toBeNull();
+    expect(screen.getByRole('heading', { level: 1 }).previousElementSibling).toHaveTextContent(
+      'Da Nang · Motorbike rental',
+    );
     expect(container.querySelector('[aria-hidden="true"] svg')).toBeNull();
   });
 

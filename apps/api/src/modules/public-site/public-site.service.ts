@@ -133,7 +133,8 @@ export class PublicSiteService {
       include: {
         vehicles: { where: { isActive: true }, select: { id: true, technicalStatus: true } },
       },
-      orderBy: [{ dayVnd: 'asc' }, { name: 'asc' }],
+      // The electric bikes first, then the scooters (the enum's order in schema.prisma).
+      orderBy: [{ type: 'asc' }, { dayVnd: 'asc' }, { name: 'asc' }],
     });
     const vehicleIds = models.flatMap((model) => model.vehicles.map((vehicle) => vehicle.id));
     const [busy, photos] = await Promise.all([

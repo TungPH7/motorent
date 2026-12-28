@@ -4,6 +4,31 @@
 @layer reset, tokens, base, components, utilities;
 
 @layer tokens {
+  /* The brand font has no "₫" and no "≈". The device's own interface font draws them, in the weight
+     of the digits beside them; without this, the brand font's fallback (Arial) draws a small raised
+     dong sign.
+     Nothing is downloaded, and a device without these fonts goes on to the next of the stack. */
+  @font-face {
+    font-family: 'Price signs';
+    font-weight: 400 599;
+    src: local('Segoe UI'), local('Roboto');
+    unicode-range: U+2248, U+20AB;
+  }
+
+  @font-face {
+    font-family: 'Price signs';
+    font-weight: 600 749;
+    src: local('Segoe UI Bold'), local('Roboto Bold');
+    unicode-range: U+2248, U+20AB;
+  }
+
+  @font-face {
+    font-family: 'Price signs';
+    font-weight: 750 900;
+    src: local('Segoe UI Black'), local('Roboto Black');
+    unicode-range: U+2248, U+20AB;
+  }
+
   :root {
     /* Brand red: logo and buttons. As text it is a shade darker, to reach 4.5:1 on the grey surface
        too (tokens-contrast.test.ts). */
@@ -16,20 +41,20 @@
     --color-on-brand: #ffffff;
     --color-bg: #ffffff;
     --color-surface: #f4f4f5;
-    --color-ink: #18181b;
+    --color-ink: #17171a;
     --color-muted: #6b6b73;
     --color-line: #e4e4e7;
     --color-shadow: rgba(0, 0, 0, 0.14);
     --color-backdrop: rgba(17, 17, 19, 0.6);
 
-    /* Chat apps, darkened from their brand colours so the white mark reaches 4.3:1 and the button
-       3.9:1 against both page colours (WCAG 1.4.11). KakaoTalk keeps its yellow with a dark mark. */
-    --color-app-whatsapp: #128c4a;
+    /* Chat apps, darkened from their brand colours so white words on them reach 4.5:1 (the footer's
+       button, WCAG 1.4.3) and the button 3.9:1 against both page colours (WCAG 1.4.11). KakaoTalk keeps its yellow with a dark mark. */
+    --color-app-whatsapp: #118746;
     --color-app-messenger: #0866ff;
     --color-app-kakaotalk: #fee500;
     --color-app-kakaotalk-ink: #3a1d1d;
-    --color-app-line: #068b3c;
-    --color-app-wechat: #078a45;
+    --color-app-line: #06873a;
+    --color-app-wechat: #078743;
     --color-app-zalo: #0068ff;
     --color-app-call: #e11d2e;
     --color-app-ink: #ffffff;
@@ -62,15 +87,16 @@
     --color-mask-solid: #000000;
 
     /* The island section of the home page (spec §5.8, round 5): a sky panel with clouds; each bike
-       stands on its island in a 4:3 stage, in a box where A2's island preview draws it (A2's
+       stands on its island in a stage of the island's ratio, in a box where A2's island preview draws it (A2's
        tokens.css carries the same three values). Without an island image, the bike stands on a
        cloud drawn here. */
-    --ratio-island: 4 / 3;
-    --island-bike-width: 56%;
-    --island-bike-bottom: 18%;
-    /* On a phone the island is drawn a quarter larger than its stage (its sides and its sky run
-       out of the stage, faded), as on the board; the bike stays where A2's preview puts it on it. */
-    --inset-island-tall: -18% -12.5% -7%;
+    --ratio-island: 164 / 125;
+    --island-bike-width: 60%;
+    --island-bike-bottom: 30%;
+    /* On a phone the stage is nearly square and the island as high as it: the clouds at its sides
+       run out of the panel; the bike stays where A2's preview puts it on the island. */
+    --ratio-island-stage-tall: 358 / 344;
+    --inset-island-tall: 0 -12.85%;
     /* A bike that cannot be cut out (or not yet) is a postcard standing on its island: this share
        of the bike's box, a little tilted, so the island shows round it. Still with reduced motion. */
     --island-card-share: 0.64;
@@ -92,19 +118,21 @@
     --color-island-cloud-shade: rgba(96, 150, 188, 0.42);
     --color-island-glow: rgba(255, 255, 255, 0.55);
     --color-island-ground: rgba(40, 90, 120, 0.2);
+    /* The shadow between the wheels of a cut-out bike, on the island: the shop's photos show a bike
+       from its front right, so its line falls a little towards the front wheel. */
+    --color-island-contact: rgba(24, 18, 14, 0.62);
+    --inset-island-contact: 79% 30% 8% 10%;
+    --island-contact-tilt: 11deg;
     --island-photo-filter: none;
     /* Text on the sky and on the list, at 4.5:1 on every stop of the sky (tokens-contrast.test.ts). */
     --color-island-ink: #10293a;
     --color-island-muted: #4a6070;
-    --color-island-accent: #c0121f;
+    --color-island-accent: #d0142a;
     --color-island-chip: #ffffff;
     --color-island-item: #ffffff;
     --color-island-item-soft: rgba(255, 255, 255, 0.55);
     --shadow-island-item: 0 10px 30px rgba(30, 80, 110, 0.12);
     --border-island-current: 2px;
-    /* The owner's island image (sky, clouds, the island low in the frame) fades into the panel's
-       sky towards its edges, so no rectangle shows; its sky melts into the panel's. */
-    --island-photo-mask: radial-gradient(closest-side, var(--color-mask-solid) 58%, transparent);
     /* A list thumb: the studio photo's white melts into its card (light mode). */
     --color-island-thumb: transparent;
     --island-thumb-blend: multiply;
@@ -112,10 +140,26 @@
     --size-island-lead: 25rem;
     --size-island-copy: 28.75rem;
     --size-island-copy-min: 17rem;
-    --space-island-panel: 3.5rem;
-    --space-island-panel-end: 2rem;
+    /* The panel's own padding: 80 px over the copy, 34 px beside the stage, 36 px under it. */
+    --space-island-panel: 5rem 2.125rem 2.25rem 3.5rem;
+    --space-island-columns: 2.375rem;
+    --size-island-panel: 54.25rem;
+    --size-island-list: 27.5rem;
+    --size-island-action: 3.25rem;
+    --space-island-action: 1.75rem;
+    /* Under the stage: the hint, then previous and next, which stand a little out of the stage. */
+    --size-island-hint: 2.375rem;
+    --text-island-hint: 0.8125rem;
+    --space-island-hint-end: 4.5625rem;
+    --size-island-counter: 3.375rem;
+    --space-island-controls-out: 0.4375rem;
     --text-island-title: clamp(1.875rem, 1rem + 3.2vw, 3.625rem);
+    --leading-island-title: 1.02;
+    --tracking-island-title: -0.025em;
     --text-island-lead: 1.0625rem;
+    --leading-island-lead: 1.5;
+    --leading-island-item: 1.25;
+    --weight-island-detail: 550;
     --text-island-name: 1.1875rem;
     --text-island-chip-name: 0.8125rem;
     --size-island-item: 5.5rem;
@@ -131,6 +175,9 @@
     --size-island-landmark: 2.5rem;
     --size-island-landmark-tall: 2rem;
     --size-island-pin: 1.125rem;
+    --size-island-pin-tall: 0.9375rem;
+    --space-island-tag-tall: 0.5625rem;
+    --space-island-tags: 2.25rem;
     --size-island-nav: 3rem;
     --tracking-island-counter: 0.08em;
     /* The old island falls and the new one rises in 600 ms (use-island-section.ts waits as long
@@ -156,6 +203,12 @@
     --color-hero-on-photo: #ffffff;
     --color-hero-scrim: rgba(8, 18, 22, 0.62);
     --color-hero-scrim-mid: rgba(8, 18, 22, 0.32);
+    --color-hero-scrim-tall: rgba(8, 18, 22, 0.66);
+    --color-hero-scrim-tall-mid: rgba(8, 18, 22, 0.3);
+    --size-hero-scrim: 51.25rem;
+    --size-hero-scrim-tall: 15.625rem;
+    /* The price card's small words: a step darker than the page's muted text. */
+    --color-hero-muted: #4b4b55;
     --hero-photo-filter: none;
     /* What of the rider photo stays in view when the stage crops it: the riders stand at the end
        side of the wide photo (the text takes the start side), a little low in the tall one. */
@@ -165,42 +218,56 @@
        same in both modes. */
     --color-hero-ring: var(--color-brand);
     --color-hero-ring-text: #ffffff;
-    --size-hero-stage: clamp(
-      34rem,
-      min(100svh - var(--size-header) - var(--space-32), 62vw),
-      54rem
-    );
+    --size-hero-stage: clamp(34rem, min(100svh - var(--space-32), 62vw), 54.25rem);
     /* On a phone: a tall frame (3:2 of the width), and short enough that the lead, the price and the
        actions still fit the first screen under it. */
-    --size-hero-stage-tall: min(150vw, 62svh);
-    --size-hero-copy: 34rem;
+    --size-hero-stage-tall: min(150vw, 64svh);
+    --size-hero-copy: 30rem;
+    --size-hero-lead: 26.875rem;
+    /* Where the text starts on the stage: clear of the header over it, higher on a low screen. */
+    --space-hero-copy-top: clamp(4.5rem, 100svh * 0.1333, 7.5rem);
+    --space-hero-copy-top-tall: 4.125rem;
+    /* Where the holiday drawings end on a wide stage: past the text column. */
+    --size-hero-decor-end: 34rem;
     --radius-hero-stage: 2.25rem;
     --radius-hero-stage-tall: 1.625rem;
     /* The notches: the card's inner corner, the ring's, and the photo's rounded edge beside each. */
     --radius-hero-notch: 2.25rem;
     --radius-hero-ring-notch: 2.75rem;
-    --radius-hero-ring-notch-tall: 2rem;
     --radius-hero-fillet: 2rem;
-    --radius-hero-fillet-tall: 1.5rem;
     --size-hero-card-inline: 28.75rem;
     --size-hero-card-block: 13.375rem;
     --size-hero-ring-notch: 11.25rem;
-    --size-hero-ring-notch-tall: 8.75rem;
     --size-hero-ring: 9.75rem;
-    --size-hero-ring-tall: 7.5rem;
     --size-hero-ring-arrow: 2.125rem;
-    --size-hero-swoosh: clamp(10.625rem, 6rem + 13vw, 18.75rem);
-    --stroke-hero-swoosh: 7;
-    --size-hero-action: 3.125rem;
+    --size-hero-swoosh: 10.625rem;
+    --size-hero-swoosh-block: 0.875rem;
+    --stroke-hero-swoosh: 5;
+    --size-hero-action: 3.25rem;
+    --size-hero-action-inline: 15.625rem;
+    --text-hero-action: 1rem;
+    --text-hero-lead: 0.9375rem;
+    --leading-hero-lead: 1.4;
+    --text-hero-price-note: 0.8125rem;
+    --leading-hero-price: 1.234;
+    --text-hero-status: 0.8125rem;
+    --size-hero-status-dot: 0.5rem;
+    /* The pill above a home title: the hero's red one, the islands' white one. */
+    --space-eyebrow: 0.3125rem 0.625rem;
+    --text-eyebrow: 0.625rem;
+    --leading-eyebrow: 1.25;
+    --tracking-eyebrow: 0.14em;
     --size-status-dot: 0.5625rem;
     /* A hard mask edge is jagged; this soft band smooths the notches' curves. */
     --size-mask-feather: 1px;
     --text-hero: clamp(2.25rem, 1rem + 4.5vw, 5rem);
     /* Korean, Japanese and Chinese letters fill their square: the same title is drawn a size down. */
     --text-hero-cjk: clamp(2rem, 0.9rem + 3.6vw, 4rem);
-    --text-hero-price: clamp(1.3125rem, 0.95rem + 1vw, 1.875rem);
+    --text-hero-price: 1.3125rem;
     --weight-hero: 850;
     --leading-hero: 1;
+    --leading-hero-title: 1;
+    --weight-button: 750;
     --tracking-hero: -0.03em;
     /* The price card, then the status, each fades and rises in after the other; the title never
        moves. The ring's letters turn once in 20 s. Both stand still with reduced motion. */
@@ -211,25 +278,31 @@
     /* Type: Google Sans Flex for Latin and Vietnamese; Korean, Japanese and Chinese use the device's
        fonts (base.css). The Vietnamese face comes first: it covers only Vietnamese letters, so the
        Latin face and its metric-matched fallback never draw them. */
+    --font-gsf-vi: 'Google Sans Flex Vietnamese';
     --font-sans:
-      var(--font-gsf-vi), var(--font-gsf-latin), system-ui, -apple-system, 'Segoe UI', Roboto,
-      'Helvetica Neue', Arial, sans-serif;
+      'Price signs', var(--font-gsf-vi), var(--font-gsf-latin), system-ui, -apple-system,
+      'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
     --font-sans-ko:
-      var(--font-gsf-vi), var(--font-gsf-latin), 'Apple SD Gothic Neo', 'Malgun Gothic',
-      'Noto Sans CJK KR', 'Noto Sans KR', sans-serif;
+      'Price signs', var(--font-gsf-vi), var(--font-gsf-latin), 'Apple SD Gothic Neo',
+      'Malgun Gothic', 'Noto Sans CJK KR', 'Noto Sans KR', sans-serif;
     --font-sans-ja:
-      var(--font-gsf-vi), var(--font-gsf-latin), 'Hiragino Sans', 'Hiragino Kaku Gothic ProN',
-      'Yu Gothic', Meiryo, 'Noto Sans CJK JP', 'Noto Sans JP', sans-serif;
+      'Price signs', var(--font-gsf-vi), var(--font-gsf-latin), 'Hiragino Sans',
+      'Hiragino Kaku Gothic ProN', 'Yu Gothic', Meiryo, 'Noto Sans CJK JP', 'Noto Sans JP',
+      sans-serif;
     --font-sans-zh:
-      var(--font-gsf-vi), var(--font-gsf-latin), 'PingFang SC', 'Hiragino Sans GB',
+      'Price signs', var(--font-gsf-vi), var(--font-gsf-latin), 'PingFang SC', 'Hiragino Sans GB',
       'Microsoft YaHei', 'Noto Sans CJK SC', 'Noto Sans SC', sans-serif;
     --weight-regular: 400;
     --weight-medium: 500;
     --weight-semibold: 600;
+    --weight-strong: 650;
     --weight-bold: 700;
     --weight-heavy: 800;
+    --weight-wordmark: 900;
+    --tracking-wordmark: 0.06em;
     --text-xs: 0.75rem;
     --text-sm: 0.875rem;
+    --text-nav: 0.9375rem;
     --text-md: 1rem;
     --text-lg: 1.25rem;
     --text-xl: 1.75rem;
@@ -243,19 +316,64 @@
     --space-4: 0.25rem;
     --space-6: 0.375rem;
     --space-8: 0.5rem;
+    --space-10: 0.625rem;
     --space-12: 0.75rem;
+    --space-14: 0.875rem;
     --space-16: 1rem;
+    --space-18: 1.125rem;
+    --space-20: 1.25rem;
+    --space-22: 1.375rem;
     --space-24: 1.5rem;
+    --space-26: 1.625rem;
+    --space-30: 1.875rem;
     --space-32: 2rem;
+    --space-40: 2.5rem;
     --space-48: 3rem;
+    /* Round the home page's stages: the hero's, the islands' and the footer's card. */
+    --space-stage: 0.5rem;
     --size-content: 72rem;
-    /* At least the sticky header's height: focused elements scroll clear of it. */
-    --size-header: 4.5rem;
+    /* The header: in the page's flow, not sticky. On the home page the hero's stage starts at the
+       page's top, under it. Phone first; the sizes from 48rem up are below. */
+    --size-header: 3.75rem;
+    --size-header-pill: 2.5rem;
+    --size-header-notch: min(10.625rem, 100vw - 11.5rem);
+    --size-header-notch-block: 3.5rem;
+    --space-header-notch: 0.375rem;
+    --space-header-pill: 1rem;
+    --radius-header-notch: 1.375rem;
+    --radius-header-fillet: 1.5rem;
+    /* The pills on a plain page, and over the home page's stage. */
+    --color-header-pill: var(--color-surface);
+    --color-header-pill-on-stage: #ffffff;
+    /* The shop's name: as large as drawn on the board, smaller when long. A capital takes about
+       0.85 of its size with its spacing: the share is 1 / 0.85, less the room at both ends. */
+    --text-wordmark: 1rem;
+    --text-wordmark-min: 0.625rem;
+    --wordmark-share: 0.98;
+    --size-menu: 18rem;
     --size-footer-column: 16rem;
+    /* The footer: a dark card inset like the home page's stages, night a step darker than the page.
+       Its soft and faint words are at 4.5:1 on it (tokens-contrast.test.ts). */
+    --color-footer: #10293a;
+    --color-footer-ink: #ffffff;
+    --color-footer-soft: rgba(255, 255, 255, 0.8);
+    --color-footer-faint: rgba(255, 255, 255, 0.6);
+    --space-footer: 0 var(--space-stage);
+    --space-footer-end: 5.75rem;
+    --space-footer-card: var(--space-32) var(--space-24) var(--space-24);
+    --space-footer-link: 0.4375rem;
+    --size-footer-card: 21.25rem;
+    --size-footer-shop: 27rem;
+    --size-footer-chat: 3.125rem;
+    --size-footer-last-line: 1.5rem;
+    --text-footer-name: 1.25rem;
+    --text-footer-tagline: 0.875rem;
+    --text-footer-last: 0.75rem;
+    --leading-footer: 1.25;
     --size-card: 17rem;
     /* How tall a card and the footer are before they are first laid out (content-visibility). */
     --size-card-placeholder: 26rem;
-    --size-footer-placeholder: 36rem;
+    --size-footer-placeholder: 28.5rem;
     --size-gallery: 32rem;
     --size-facts: 32rem;
     --size-prose: 44rem;
@@ -273,14 +391,21 @@
     --play-hover-scale: 1.08;
     --size-hit: 2.75rem;
     --size-icon: 1.25rem;
-    --size-logo: 2.25rem;
     --size-chat: 3rem;
+    /* The one button a phone shows over the home hero: a dock button (--size-chat) scaled up from
+       its bottom corner to --size-chat-hero, and lifted from --space-16 to --space-18. */
+    --size-chat-hero: 3.5rem;
+    --size-chat-hero-mark: 1.625rem;
+    --chat-hero-scale: calc(3.5 / 3);
+    --chat-hero-lift: -0.125rem;
     --size-chat-more: 2.25rem;
     --size-chat-mark: 1.5rem;
     --size-qr: 12rem;
     --size-dialog: 22rem;
     --size-banner: 26rem;
     --icon-stroke: 2;
+    --icon-stroke-bold: 2.2;
+    --icon-stroke-heavy: 2.6;
     --border-width: 1px;
     --border-strong: 1.5px;
     /* The bar down the side of a callout. */
@@ -358,9 +483,58 @@
 
     /* Layers. */
     --z-header: 10;
+    /* An open header menu: over the chat buttons and the cookie banner, on a short phone. */
+    --z-menu: 21;
     --z-banner: 19;
     --z-dock: 20;
     --z-skip: 30;
+  }
+
+  @media (min-width: 48rem) {
+    :root {
+      --size-header: 4.5rem;
+      --size-header-notch: 22.5rem;
+      --size-header-notch-block: 4.5rem;
+      --space-header-notch: 0.5rem;
+      --space-header-pill: 1.625rem;
+      --radius-header-notch: 1.75rem;
+      --radius-header-fillet: 2rem;
+      --text-wordmark: 1.375rem;
+      --space-stage: 1rem;
+      --size-hero-swoosh: 18.75rem;
+      --size-hero-swoosh-block: 1.375rem;
+      --stroke-hero-swoosh: 7;
+      --size-hero-action: 3.125rem;
+      --size-hero-action-inline: auto;
+      --text-hero-action: 0.9375rem;
+      --text-hero-lead: 1.1875rem;
+      --leading-hero-lead: 1.5;
+      --text-hero-price: 1.875rem;
+      --text-hero-price-note: 0.9375rem;
+      --text-hero-status: 0.875rem;
+      --size-hero-status-dot: 0.5625rem;
+      --leading-hero-title: 0.96;
+      --leading-island-title: 1;
+      --tracking-island-title: -0.03em;
+      --space-footer-end: 6.375rem;
+      --space-footer-card: var(--space-48) 3.5rem 2.25rem;
+      --size-footer-card: 16.25rem;
+      --size-footer-chat: 2.875rem;
+      --size-footer-placeholder: 24.25rem;
+      --text-footer-name: 1.5rem;
+      --text-footer-tagline: 0.9375rem;
+      --text-footer-last: 0.8125rem;
+      --space-eyebrow: 0.4375rem 0.875rem;
+      --text-eyebrow: 0.75rem;
+      --tracking-eyebrow: 0.16em;
+    }
+  }
+
+  /* Beside the pill of page links the notch gives way first. */
+  @media (min-width: 64rem) {
+    :root {
+      --size-header-notch: clamp(13rem, 100vw - 50rem, 22.5rem);
+    }
   }
 
   :root[data-mode='dark'] {
@@ -374,11 +548,12 @@
     --color-line: #2b2b31;
     --color-shadow: rgba(0, 0, 0, 0.5);
     --color-chat-ring: rgba(244, 244, 245, 0.2);
+    --color-header-pill-on-stage: #1d1d21;
     --color-living-photo-backdrop: transparent;
     /* Still white paper, the dark palette's near-white, so it does not glare. */
     --color-island-card: #f4f4f5;
     /* The island section at night: a deep blue sky with stars, faint clouds, a warm glow behind the
-       island, and the island image dimmed a little. */
+       island, and the scene dimmed a little. */
     --color-island-sky-top: #0b1628;
     --color-island-sky-mid: #12284a;
     --color-island-sky-bottom: #1e3357;
@@ -397,30 +572,29 @@
     --color-island-cloud-shade: rgba(0, 0, 0, 0.4);
     --color-island-glow: rgba(255, 214, 150, 0.16);
     --color-island-ground: rgba(0, 0, 0, 0.35);
-    /* The island image is painted in daylight: at night only the island itself and the clouds
-       round it show, dimmed, and its day sky fades out well before the frame's edges. */
-    --island-photo-filter: brightness(0.8) saturate(0.95);
-    --island-photo-mask: radial-gradient(
-      48% 36% at 50% 64%,
-      var(--color-mask-solid) 40%,
-      transparent
-    );
+    /* The island image is painted in daylight: at night it shows a little dimmed, like its bike. */
+    --island-photo-filter: brightness(0.9) saturate(0.95);
     /* A white photo cannot melt into a dark card: it sits on its own paper. */
     --color-island-thumb: var(--color-island-card);
     --island-thumb-blend: normal;
     --color-island-ink: #f4f4f5;
     --color-island-muted: #a9b4c6;
     --color-island-accent: #ff6b77;
-    --color-island-chip: #101a2e;
+    --color-island-chip: rgba(16, 26, 46, 0.86);
     --color-island-item: #18233a;
     --color-island-item-soft: rgba(255, 255, 255, 0.07);
     --shadow-island-item: 0 10px 30px rgba(0, 0, 0, 0.35);
     /* The rider photo is dimmed a little so it does not glare on a dark page; its stage is a step
        darker too. */
     --hero-photo-filter: brightness(0.82);
+    --color-hero-muted: #a1a1aa;
     --color-hero-stage-photo: #161e22;
     --color-status-available: #4ade80;
     --color-status-busy: #fb923c;
+    --color-footer: #0b0d12;
+    --color-footer-ink: #f4f4f5;
+    --color-footer-soft: rgba(244, 244, 245, 0.8);
+    --color-footer-faint: rgba(244, 244, 245, 0.6);
     --color-callout-info: #93c5fd;
     --color-callout-warning: #fbbf24;
     --decor-sky: #1b2250;

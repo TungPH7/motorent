@@ -48,7 +48,7 @@ import { z } from 'zod';
  * today: its photo has a depth map and it stands on a made-up island picture at the Dragon Bridge,
  * the home page's first island (a living photo). A scooter whose only bike is in maintenance, with
  * no depth map, island picture or landmark: a card on the CSS sky. Cheaper than any model A2's e2e
- * makes (150 000 a day), so both are among the home page's first six, Evo first.
+ * makes (150 000 a day), so both are among the home page's first six; the electric Evo first.
  */
 export const SEED_MODELS = {
   evo: {
@@ -236,19 +236,21 @@ function heroPicture(width: number, height: number): Promise<Buffer> {
   });
 }
 
-/** An island picture's size: the island frame's 4:3 at the long edge A2 keeps. */
+/** An island picture's size: the island frame's 164:125 at the long edge A2 keeps. */
 const ISLAND_WIDTH = 1600;
-const ISLAND_HEIGHT = 1200;
+const ISLAND_HEIGHT = 1220;
+/** Where the bike stands, from the top: the site draws its wheels 30 % above the bottom edge. */
+const ISLAND_GROUND = 0.7;
 
 /**
  * A made-up island cut out on a transparent PNG, as the owner's AI islands are (spec §5.8, Task
- * 5x): a rock narrowing to a point under a green top at about 80 % of the height, where the bike
+ * 5x): a rock narrowing to a point under a green top at 70 % of the height, where the bike
  * stands, and a few cloud puffs. Nothing else is drawn: the site's own sky shows through.
  */
 function islandPicture(): Promise<Buffer> {
   return inBlankPage(async (page) => {
     const base64 = await page.evaluate(
-      ({ width, height }) => {
+      ({ width, height, ground }) => {
         const canvas = document.createElement('canvas');
         canvas.width = width;
         canvas.height = height;
@@ -262,19 +264,19 @@ function islandPicture(): Promise<Buffer> {
           };
           context.fillStyle = '#7a5a3c';
           context.beginPath();
-          context.moveTo(width * 0.15, height * 0.8);
-          context.lineTo(width * 0.85, height * 0.8);
+          context.moveTo(width * 0.15, height * ground);
+          context.lineTo(width * 0.85, height * ground);
           context.lineTo(width * 0.5, height * 0.99);
           context.closePath();
           context.fill();
-          oval(0.5, 0.8, 0.36, 0.07, '#4f9a5a');
-          oval(0.16, 0.88, 0.1, 0.04, '#ffffff');
-          oval(0.84, 0.9, 0.12, 0.045, '#ffffff');
+          oval(0.5, ground, 0.36, 0.07, '#4f9a5a');
+          oval(0.16, 0.8, 0.1, 0.04, '#ffffff');
+          oval(0.84, 0.82, 0.12, 0.045, '#ffffff');
           oval(0.2, 0.22, 0.09, 0.035, '#ffffff');
         }
         return canvas.toDataURL('image/png').split(',')[1] ?? '';
       },
-      { width: ISLAND_WIDTH, height: ISLAND_HEIGHT },
+      { width: ISLAND_WIDTH, height: ISLAND_HEIGHT, ground: ISLAND_GROUND },
     );
     return Buffer.from(base64, 'base64');
   });

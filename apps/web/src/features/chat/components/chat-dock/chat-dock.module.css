@@ -17,6 +17,9 @@
 .more {
   /* Drawn above the plus, though it follows the plus in the Tab order. */
   order: -1;
+  /* The labels hang out to the left: their width, which changes as the font comes in, is not the
+     dock's, so its box stays put. */
+  inline-size: 0;
   display: flex;
   flex-direction: column;
   align-items: flex-end;
@@ -164,6 +167,51 @@
 
 .dock[data-hidden='true']:not(:has(:focus-visible)) :is(.row, .plus) {
   pointer-events: none;
+}
+
+.bubble {
+  display: none;
+}
+
+/* On a phone the home hero has no chat button of its own: the dock's first one stands over it from
+   the start, larger and with a speech bubble; the others come once the hero has gone. They keep
+   their room meanwhile, and the first one grows by a transform: the dock's layout never changes, so
+   the page never counts a layout shift as the hero comes and goes. */
+@media (max-width: 47.99rem) {
+  .dock[data-giving-way]:not(:has(:focus-visible)) {
+    transform: none;
+    opacity: 1;
+  }
+
+  .dock[data-giving-way] > :not(:last-child) {
+    visibility: hidden;
+  }
+
+  .dock[data-giving-way] > :last-child {
+    transform: translateY(var(--chat-hero-lift)) scale(var(--chat-hero-scale));
+    transform-origin: 100% 100%;
+  }
+
+  .dock[data-giving-way]:not(:has(:focus-visible)) > .row {
+    pointer-events: auto;
+  }
+
+  .dock[data-giving-way] .mark {
+    box-shadow: none;
+  }
+
+  .dock[data-giving-way] .mark svg {
+    inline-size: calc(var(--size-chat-hero-mark) / var(--chat-hero-scale));
+    block-size: calc(var(--size-chat-hero-mark) / var(--chat-hero-scale));
+  }
+
+  .dock[data-giving-way] .mark:has(.bubble) > :not(.bubble) {
+    display: none;
+  }
+
+  .dock[data-giving-way] .bubble {
+    display: block;
+  }
 }
 
 /* Reduced motion: the dock and the list only fade. */

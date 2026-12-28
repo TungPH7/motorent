@@ -1,20 +1,20 @@
 import { describe, expect, it } from 'vitest';
 import { channelsOn } from '~/testing/chat-fixtures';
 import { siteFixture } from '~/testing/msw/public-api';
-import { chatDockButtons } from './chat-dock-data';
+import { siteChatButtons } from './site-chat-buttons';
 
 const site = siteFixture({ chatChannels: channelsOn('WHATSAPP') });
 
-describe('chatDockButtons', () => {
+describe('siteChatButtons', () => {
   it('the same site, language and message give the same buttons object', () => {
-    expect(chatDockButtons(site, 'en', 'Hello')).toBe(chatDockButtons(site, 'en', 'Hello'));
+    expect(siteChatButtons(site, 'en', 'Hello')).toBe(siteChatButtons(site, 'en', 'Hello'));
   });
 
   it('another language gives other buttons', () => {
-    expect(chatDockButtons(site, 'ko', 'Hello')).not.toBe(chatDockButtons(site, 'en', 'Hello'));
+    expect(siteChatButtons(site, 'ko', 'Hello')).not.toBe(siteChatButtons(site, 'en', 'Hello'));
   });
 
   it('another prefill gives other buttons', () => {
-    expect(chatDockButtons(site, 'en', 'Hi')).not.toBe(chatDockButtons(site, 'en', 'Hello'));
+    expect(siteChatButtons(site, 'en', 'Hi')).not.toBe(siteChatButtons(site, 'en', 'Hello'));
   });
 });

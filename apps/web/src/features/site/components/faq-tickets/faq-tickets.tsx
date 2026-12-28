@@ -12,7 +12,8 @@ import type { FaqTicketsProps } from './use-faq-tickets';
  * ticket a native <details>, the first one open, its question the heading of the <summary> (the
  * one heading a summary may hold), so the page's outline lists the questions. The tear line and
  * the stub's round button are for the eye only: the browser says itself whether a ticket is open.
- * Then the link to every question, which the wide board sets under the title.
+ * Then the link to every question, which the wide board sets under the title. The frame brings the
+ * room between the tickets and the footer itself (`data-page-end`, read by home-page.module.css).
  */
 export function FaqTickets({
   title,
@@ -22,7 +23,7 @@ export function FaqTickets({
 }: FaqTicketsProps & { spriteUrl: string }) {
   const titleId = useId();
   return (
-    <section className={styles.frame} aria-labelledby={titleId}>
+    <section className={styles.frame} aria-labelledby={titleId} data-page-end="">
       <div className={styles.board}>
         <h2 id={titleId} className={styles.title}>
           {title}

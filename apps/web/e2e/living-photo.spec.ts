@@ -83,6 +83,65 @@ test("a model's page has one living photo, over its first gallery photo", async 
   await expect(page.locator('canvas')).toHaveCount(1);
 });
 
+test.describe('on a device set to dark', () => {
+  test.use({ colorScheme: 'dark' });
+
+  test('the bike has one red halo: the still image’s goes when the canvas brings its own', async ({
+    page,
+    browserName,
+  }) => {
+    await page.goto(`/en/bikes/${evo.slug}`);
+    await skipWithoutWebgl(page, browserName);
+    const frame = photoFrame(page);
+    const stillHalo = () =>
+      frame.evaluate((element) => {
+        const { content, opacity } = getComputedStyle(element, '::before');
+        // No box at all would also read as "no halo".
+        return content === 'none' ? 'missing' : opacity;
+      });
+    // The mask cuts the bike out, and the page's own halo lies under it.
+    await expect(frame).toHaveAttribute('data-mask', 'ready');
+    await expect.poll(stillHalo).toBe('1');
+    await moveMouse(page);
+    await expect(frame).toHaveAttribute('data-living', 'on', { timeout: LIVING_TIMEOUT_MS });
+    await expect.poll(stillHalo).toBe('0');
+  });
+});
+
+/** What a tap asked an iPhone: a stub, since no browser here has the question. */
+declare global {
+  interface Window {
+    tiltQuestions?: number;
+  }
+}
+
+test("a tap on the living bike asks an iPhone's guest for the tilt, once", async ({
+  page,
+  browserName,
+}) => {
+  await page.addInitScript(() => {
+    window.tiltQuestions = 0;
+    const requestPermission = () => {
+      window.tiltQuestions = (window.tiltQuestions ?? 0) + 1;
+      return Promise.resolve('denied');
+    };
+    Object.defineProperty(window, 'DeviceOrientationEvent', { value: { requestPermission } });
+  });
+  const questions = () => page.evaluate(() => window.tiltQuestions);
+  await page.goto(`/en/bikes/${evo.slug}`);
+  await skipWithoutWebgl(page, browserName);
+  await moveMouse(page);
+  const canvas = photoFrame(page).locator('canvas');
+  await expect(photoFrame(page)).toHaveAttribute('data-living', 'on', {
+    timeout: LIVING_TIMEOUT_MS,
+  });
+  expect(await questions()).toBe(0);
+  await canvas.click();
+  expect(await questions()).toBe(1);
+  await canvas.click();
+  expect(await questions()).toBe(1);
+});
+
 test("on a model's page the canvas takes over from the still image without a visible jump", async ({
   page,
   browserName,

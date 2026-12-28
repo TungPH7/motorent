@@ -20,8 +20,8 @@ const week = (closedDays: string[], opens = '07:30') =>
   }));
 
 describe('shopValueText', () => {
-  it('writes dong the way the language writes money', () => {
-    expect(shopValueText({ type: 'VND', amount: 150_000 }, 'en', LABELS)).toBe('₫150,000');
+  it('writes dong the Vietnamese way in every language', () => {
+    expect(shopValueText({ type: 'VND', amount: 150_000 }, 'en', LABELS)).toBe('150.000\u00a0₫');
     expect(plain(shopValueText({ type: 'VND', amount: 150_000 }, 'vi', LABELS))).toBe('150.000 ₫');
   });
 

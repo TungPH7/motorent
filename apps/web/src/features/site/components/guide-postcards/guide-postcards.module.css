@@ -29,7 +29,7 @@
 
 .title {
   margin: 0 var(--story-space-journal-inline);
-  font-size: var(--text-island-title);
+  font-size: var(--story-text-title);
   font-weight: var(--weight-hero);
   line-height: var(--leading-hero);
   letter-spacing: var(--tracking-hero);
@@ -62,6 +62,7 @@
   position: relative;
   display: grid;
   align-content: start;
+  min-block-size: var(--story-size-postcard-block);
   padding: var(--story-space-postcard);
   background: var(--story-color-card);
   box-shadow: var(--story-shadow-card);
@@ -137,15 +138,26 @@
   fill: var(--story-color-postmark);
 }
 
-/* On a phone the title stops short of the marks beside it. */
+/* On a phone the title stops short of the marks beside it, but never breaks a word for them. */
 .cardTitle {
+  min-inline-size: min-content;
   max-inline-size: calc(100% - var(--story-space-postcard-title-end));
   margin: 0;
   font-size: var(--story-text-postcard-title);
   font-weight: var(--weight-hero);
-  line-height: var(--leading-heading);
+  line-height: var(--story-leading-postcard-title);
   letter-spacing: var(--tracking-heading);
   overflow-wrap: break-word;
+  text-wrap: wrap;
+}
+
+.cardTitle:lang(en) {
+  max-inline-size: calc(100% - var(--story-space-postcard-title-end-board));
+}
+
+/* A Japanese line may break anywhere: a phrase kept whole would run under the marks. */
+.cardTitle:lang(ja) {
+  min-inline-size: 0;
 }
 
 .link {
@@ -183,7 +195,7 @@
   );
   color: var(--story-color-card-muted);
   font-size: var(--story-text-postcard-body);
-  font-weight: var(--weight-medium);
+  font-weight: var(--weight-island-detail);
   line-height: var(--line);
   -webkit-box-orient: vertical;
   -webkit-line-clamp: var(--story-lines-postcard);
@@ -197,6 +209,7 @@
   color: var(--story-color-card-link);
   font-size: var(--story-text-postcard-cue);
   font-weight: var(--weight-heavy);
+  line-height: normal;
 }
 
 .arrow {
@@ -236,7 +249,8 @@
   gap: var(--space-8);
   color: inherit;
   font-size: var(--story-text-guides-all);
-  font-weight: var(--weight-bold);
+  font-weight: var(--weight-button);
+  line-height: normal;
   text-decoration: none;
 }
 
@@ -263,12 +277,13 @@
   .title {
     grid-area: 1 / 1;
     max-inline-size: var(--story-size-guides-title-wide);
-    margin: 0;
+    margin: 0 0 0 var(--story-space-guides-title-wide);
   }
 
   .all {
     grid-area: 1 / 2;
     align-self: end;
+    margin: var(--story-space-guides-all-wide);
     font-size: var(--story-text-guides-all-wide);
   }
 
@@ -326,9 +341,9 @@
 
   .back {
     gap: var(--story-space-postcard-words-small-wide);
-    margin-block: var(--story-space-postcard-divider-wide);
     padding: var(--story-space-postcard-back-small-wide);
-    border-inline-start: var(--story-size-postcard-divider) solid var(--story-color-rule);
+    background: linear-gradient(var(--story-color-rule) 0 0) no-repeat 0 50% /
+      var(--story-size-postcard-divider) var(--story-size-postcard-rule-wide);
   }
 
   .card:first-child .back {
@@ -339,7 +354,7 @@
   /* A text postcard: its words at the start, from the top, the marks at the end, no rule. */
   .card[data-cover='none'] .back {
     padding: var(--story-space-postcard-text-small-wide);
-    border-inline-start: none;
+    background: none;
   }
 
   .card[data-cover='none']:first-child .back {
@@ -378,9 +393,12 @@
   }
 
   /* Below the marks the title has the back's whole width. */
+  .cardTitle:lang(en),
   .cardTitle {
+    min-inline-size: 0;
     max-inline-size: none;
     font-size: var(--story-text-postcard-title-small-wide);
+    line-height: var(--story-leading-postcard-title-wide);
   }
 
   .card:first-child .cardTitle {
@@ -406,7 +424,13 @@
     font-size: var(--story-text-postcard-cue-small-wide);
   }
 
+  .cue .arrow {
+    inline-size: var(--story-size-arrow-cue-wide);
+    block-size: var(--story-size-arrow-cue-wide);
+  }
+
   .card:first-child .cue {
+    margin-block-start: var(--story-space-postcard-cue-large-wide);
     font-size: var(--story-text-postcard-cue-large-wide);
   }
 

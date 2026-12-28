@@ -1,4 +1,10 @@
-/* The hero starts right under the header; the page's blocks follow it. */
+/* The hero's stage starts at the page's top, under the header; the page's blocks follow it. */
 .main {
+  margin-block-start: calc(-1 * var(--size-header));
   padding-block-end: var(--space-48);
+}
+
+/* The last frame of the story, the questions, brings the room over the footer itself. */
+.main:has([data-page-end]) {
+  padding-block-end: 0;
 }

@@ -4,6 +4,8 @@ import { SITE_LOCALES, type SiteLocale } from '@motorent/contracts/locales';
 export const locales = SITE_LOCALES;
 export type Locale = SiteLocale;
 export const defaultLocale: Locale = 'en';
+/** The shop's own language: prices in dong are written its way on every page. */
+export const SHOP_LOCALE: Locale = 'vi';
 
 export function isLocale(value: string): value is Locale {
   return (locales as readonly string[]).includes(value);

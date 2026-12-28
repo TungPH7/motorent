@@ -20,8 +20,9 @@ export interface ChatDockViewProps {
 
 /**
  * The round chat buttons at the bottom right (§6.6.4): WhatsApp and the page language's app, a
- * plus that lists the others and the call button, hidden while the guest scrolls down, and on the
- * home page while the hero, with its own chat button, is on screen.
+ * plus that lists the others and the call button, hidden while the guest scrolls down. On the home
+ * page it gives way to the hero while that is on screen: hidden on a wide screen, where the hero
+ * has its own chat button; on a phone only its first button stands there, larger.
  */
 export function ChatDockView({ buttons, marks, shopName, giveWayTo }: ChatDockViewProps) {
   const plusRef = useRef<HTMLButtonElement>(null);
@@ -36,6 +37,7 @@ export function ChatDockView({ buttons, marks, shopName, giveWayTo }: ChatDockVi
         aria-label={t('dockLabel')}
         data-hidden={dock.hidden}
         data-open={dock.open}
+        data-giving-way={dock.givingWay || undefined}
       >
         {dock.showPlus && (
           <>
@@ -92,6 +94,7 @@ export function ChatDockView({ buttons, marks, shopName, giveWayTo }: ChatDockVi
             showLabel={false}
             marks={marks}
             onWechat={dock.openWechat}
+            bubble={giveWayTo !== undefined && button === buttons.main[0]}
           />
         ))}
         {dock.callAlone && (

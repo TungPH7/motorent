@@ -16,7 +16,11 @@
       "TERMS": "Terms",
       "PRIVACY": "Privacy"
     },
-    "guides": "Travel guide"
+    "guides": "Travel guide",
+    "short": {
+      "guides": "Guides",
+      "faq": "FAQ"
+    }
   },
   "preview": {
     "banner": "Draft preview",
@@ -48,6 +52,8 @@
     "toLight": "Switch to light mode"
   },
   "language": {
+    "button": "{code} · Language",
+    "menu": "Menu",
     "choose": "Choose a language"
   },
   "chat": {
@@ -72,17 +78,20 @@
     "ring": "Chat on {app}"
   },
   "footer": {
+    "navLabel": "Footer",
+    "aboutLabel": "About this site",
     "contact": "Contact",
     "address": "Address",
     "phone": "Phone",
     "email": "Email",
     "hours": "Opening hours",
     "closed": "Closed",
-    "languages": "Languages",
-    "rights": "© {year} {shop}. All rights reserved."
+    "rights": "© {year} {shop}"
   },
   "home": {
     "title": "Motorbike rental in Da Nang",
+    "eyebrow": "Da Nang · Motorbike rental",
+    "heroTitle": "Motorbike rental in Da Nang.",
     "lead": "Scooters and electric bikes, delivered to your hotel.",
     "seeBikes": "See the bikes",
     "heroPrice": "from <amount>{price}</amount> /day",
@@ -91,15 +100,23 @@
     "ratingLink": "Read the reviews on Google"
   },
   "islands": {
+    "eyebrow": "Our bikes today",
     "title": "{count, plural, =1 {One bike, one corner of Da Nang.} =2 {Two bikes, two corners of Da Nang.} =3 {Three bikes, three corners of Da Nang.} =4 {Four bikes, four corners of Da Nang.} =5 {Five bikes, five corners of Da Nang.} =6 {Six bikes, six corners of Da Nang.} other {# bikes, # corners of Da Nang.}}",
     "lead": "Move over a bike and it moves with you. Pick another and fly to its island.",
     "leadTouch": "Tilt your phone or drag the bike and it moves with you. Pick another and fly to its island.",
+    "hint": "Move over the bike to look around",
+    "hintTouch": "Tilt your phone to look around",
     "list": "Bikes",
     "previous": "Previous bike",
     "next": "Next bike",
     "kindAt": "{kind} · {landmark}",
     "counter": "<mark>{current}</mark> / {total}",
     "announce": "{name}, {position, number} of {count, number}",
+    "kinds": {
+      "ELECTRIC": "Electric scooter",
+      "SCOOTER": "Automatic scooter",
+      "MANUAL": "Semi-automatic"
+    },
     "landmarks": {
       "DRAGON_BRIDGE": "Dragon Bridge",
       "MY_KHE_BEACH": "My Khe Beach",
@@ -107,6 +124,14 @@
       "SON_TRA_PENINSULA": "Son Tra Peninsula",
       "MARBLE_MOUNTAINS": "Marble Mountains",
       "HOI_AN_OLD_TOWN": "Hoi An Old Town"
+    },
+    "places": {
+      "DRAGON_BRIDGE": "Dragon Bridge · Han River",
+      "MY_KHE_BEACH": "My Khe Beach · Son Tra",
+      "HAI_VAN_PASS": "Hai Van Pass · Da Nang Bay",
+      "SON_TRA_PENINSULA": "Son Tra Peninsula · Tho Quang",
+      "MARBLE_MOUNTAINS": "Marble Mountains · Non Nuoc Beach",
+      "HOI_AN_OLD_TOWN": "Hoi An Old Town · Thu Bon River"
     }
   },
   "themes": {
@@ -241,8 +266,8 @@
       "postLabel": "Step",
       "one": {
         "title": "Message us",
-        "text": "Send your dates, your hotel and the bike you like on {app}.",
-        "textNoApp": "Send us your dates, your hotel and the bike you like."
+        "text": "Send your dates, your hotel and the bike you like on {app}. We answer in English.",
+        "textNoApp": "Send us your dates, your hotel and the bike you like. We answer in English."
       },
       "two": {
         "title": "We bring the bike",
@@ -257,7 +282,8 @@
         "status": "online",
         "ask": "Hi! Two bikes for 3 days, from tomorrow? Our hotel is near My Khe.",
         "answer": "Hi! Two bikes are free. We bring them to your hotel at {time}.",
-        "thanks": "Perfect, see you then!"
+        "thanks": "Perfect, see you then!",
+        "answerModels": "Hi! {first} and {second} are free. We bring them to your hotel at {time}."
       },
       "contract": {
         "title": "Rental contract",
@@ -284,7 +310,7 @@
       "title": "Pay by the day. We bring it to you.",
       "lead": "Same price for every rider, in Vietnamese dong.",
       "heading": "Da Nang · Price list",
-      "perDay": "{price} / day",
+      "perDay": "/ day",
       "days": "{n, number} days",
       "deliveryWithin": "Delivery within {freeKm, number} km",
       "deliveryFarther": "Each km farther",
@@ -304,8 +330,8 @@
       "carry": "Carry both on every ride, with the bike papers we give you.",
       "card": "Driving licence",
       "booklet": {
-        "convention1968": "CONVENTION ON ROAD TRAFFIC OF 8 NOVEMBER 1968",
-        "convention1949": "CONVENTION ON ROAD TRAFFIC OF 19 SEPTEMBER 1949",
+        "convention1968": "CONVENTION ON ROAD TRAFFIC\u00a0OF 8 NOVEMBER 1968",
+        "convention1949": "CONVENTION ON ROAD TRAFFIC\u00a0OF 19 SEPTEMBER 1949",
         "title": "INTERNATIONAL DRIVING PERMIT",
         "titleFr": "PERMIS DE CONDUIRE INTERNATIONAL",
         "year1968": "1968",
@@ -314,11 +340,13 @@
       "captions": {
         "ok": {
           "permit": "IDP · 1968 Convention",
-          "note": "{licenceClass, select, none {with your own licence} other {with your own {licenceClass} licence}}"
+          "note": "{licenceClass, select, none {with your own licence} other {with your own {licenceClass} licence}}",
+          "short": "IDP\u00a0·\u00a01968"
         },
         "no": {
           "permit": "IDP · 1949 Convention",
-          "note": "not valid here"
+          "note": "not valid here",
+          "short": "IDP\u00a0·\u00a01949"
         }
       },
       "stamps": {
@@ -332,7 +360,9 @@
           "bottom": "in Vietnam",
           "label": "The 1949 permit is not accepted in Vietnam"
         }
-      }
+      },
+      "needsAll": "{count, plural, =2 {Both bikes} =3 {All three bikes} =4 {All four bikes} =5 {All five bikes} =6 {All six bikes} other {All # bikes}} need an {licenceClass} motorbike licence.",
+      "join": "{before} {after}"
     },
     "rating": {
       "title": "Ask the riders who came before.",

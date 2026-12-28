@@ -26,7 +26,7 @@ test('writes zh-Hans for the Chinese pages', async ({ page }) => {
 
 test('the language menu keeps the page and loads it in the chosen language', async ({ page }) => {
   await page.goto('/en/some-page');
-  await page.getByRole('banner').getByLabel('Choose a language').click();
+  await page.getByRole('banner').getByText('EN · Language').click();
   await page.getByRole('banner').getByRole('link', { name: 'Français' }).click();
   await expect(page).toHaveURL(/\/fr\/some-page$/);
   await expect(page.locator('html')).toHaveAttribute('lang', 'fr');

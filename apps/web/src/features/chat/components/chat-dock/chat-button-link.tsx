@@ -14,10 +14,19 @@ interface ChatButtonLinkProps {
   /** The address of the marks' sprite (lib/chat/chat-marks). */
   marks: string;
   onWechat: () => void;
+  /** The dock's first button on the home page: it shows a speech bubble over the hero on a phone. */
+  bubble?: boolean;
 }
 
 /** One app: a link that opens the chat, or for WeChat a button that opens its sheet. */
-export function ChatButtonLink({ button, label, showLabel, marks, onWechat }: ChatButtonLinkProps) {
+export function ChatButtonLink({
+  button,
+  label,
+  showLabel,
+  marks,
+  onWechat,
+  bubble = false,
+}: ChatButtonLinkProps) {
   const track = useContactTracker();
   const face = (
     <>
@@ -26,7 +35,7 @@ export function ChatButtonLink({ button, label, showLabel, marks, onWechat }: Ch
           {label}
         </span>
       )}
-      <ChatAppMark app={button.app} marks={marks} />
+      <ChatAppMark app={button.app} marks={marks} bubble={bubble} />
     </>
   );
   if (button.href === null) {

@@ -1,0 +1,23 @@
+.pill {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-block-size: var(--size-footer-chat);
+  padding-inline: var(--space-20);
+  border: none;
+  border-radius: var(--radius-pill);
+  background: var(--app-color);
+  color: var(--app-ink);
+  font: inherit;
+  font-size: var(--text-nav);
+  font-weight: var(--weight-button);
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+/* The ring lies outside the pill, on the footer's dark card: the card's ink, not the app's own
+   (KakaoTalk's is nearly black). [data-app] puts it before the card's rule (site-footer). */
+.pill[data-app]:focus-visible {
+  outline-color: var(--color-footer-ink);
+}

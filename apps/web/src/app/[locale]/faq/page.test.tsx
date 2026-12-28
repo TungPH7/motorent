@@ -86,7 +86,7 @@ describe('faq page', () => {
       {
         '@type': 'Question',
         name: 'Q1',
-        acceptedAnswer: { '@type': 'Answer', text: 'It costs ₫150,000 a day.' },
+        acceptedAnswer: { '@type': 'Answer', text: 'It costs 150.000\u00a0₫ a day.' },
       },
     ]);
     expect(jsonLd().some((data) => data['@type'] === 'BreadcrumbList')).toBe(true);

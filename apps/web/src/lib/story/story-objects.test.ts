@@ -30,6 +30,17 @@ describe('STORY_OBJECTS_SVG', () => {
   });
 });
 
+describe('the key', () => {
+  it("has a red tag with four round corners and a hole in the page's colour", () => {
+    const tag = sprite().querySelector('[id="key"] g');
+    expect(tag?.querySelector('rect')?.getAttribute('rx')).toBe('12');
+    // Turned on its ring, it reaches past the drawing's box: a symbol would cut that corner off.
+    expect(tag?.closest('symbol')?.getAttribute('style')).toBe('overflow:visible');
+    expect(tag?.querySelector('rect')?.getAttribute('style')).toContain('--story-color-red');
+    expect(tag?.querySelector('circle')?.getAttribute('style')).toContain('--story-color-key-hole');
+  });
+});
+
 describe('STORY_OBJECTS_URL', () => {
   it("the URL carries the sprite's hash", () => {
     expect(STORY_OBJECTS_PATH).toBe('/story-objects.svg');

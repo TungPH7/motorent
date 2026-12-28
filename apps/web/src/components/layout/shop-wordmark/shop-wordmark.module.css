@@ -1,0 +1,6 @@
+.wordmark {
+  display: block;
+  font-weight: var(--weight-wordmark);
+  letter-spacing: var(--tracking-wordmark);
+  text-transform: uppercase;
+}

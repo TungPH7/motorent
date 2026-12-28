@@ -80,7 +80,7 @@ PNG cùng tỷ lệ khung với ảnh (lệch tối đa 1%), cạnh dài tối �
 ## Giới hạn đã biết
 
 - Khi xoay ngang điện thoại, trục nghiêng không được đổi theo hướng màn hình.
-- iOS cần xin quyền mới có `deviceorientation`. Package không xin quyền, nên trên iOS khách dùng thao tác kéo ngang.
+- iOS 13 trở lên cần xin quyền mới có `deviceorientation`. Package hỏi ở lần đầu khách chạm (không kéo) vào ảnh đang sống, mỗi lượt xem trang chỉ hỏi một lần. Khách từ chối thì vẫn kéo ngang được. Luồng này mới kiểm bằng hàm giả, chưa chạy trên iPhone thật.
 - Màu ở mép xe vẫn còn lẫn nền gốc của ảnh, giống hệt cách `mask-image` cắt ảnh tĩnh.
 
 ## Kiểm thử

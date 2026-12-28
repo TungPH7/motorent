@@ -8,8 +8,14 @@ import { modelPhotos } from '~/lib/photos/model-photos';
 import { photoPath } from '~/lib/photos/photo-path';
 import type { IslandBike, IslandLabels } from './use-island-section';
 
-/** The home page shows the first models only (the api's order, cheapest first): one island each. */
+/** The home page shows the first models only (the api's order: by type, then price): one island each. */
 export const ISLAND_LIMIT = 6;
+
+/** "Honda Air Blade": the make, then the model; a name of one word has no second line. */
+function nameLines(name: string): IslandBike['nameLines'] {
+  const [make = name, ...model] = name.trim().split(/\s+/);
+  return { make, model: model.length === 0 ? null : model.join(' ') };
+}
 
 /**
  * The island section's bikes and words, worked out on the server: the listed models that have a
@@ -38,16 +44,20 @@ export function useIslandBikes(
   const total = shown.length;
 
   const bikes = shown.map(({ model, cover }, index): IslandBike => {
-    const kind = tBikes(`types.${model.type}`);
+    const kind = t(`kinds.${model.type}`);
     const landmark = model.islandLandmark === null ? null : t(`landmarks.${model.islandLandmark}`);
     const status = availabilityView(model.availability, locale);
     const island = model.island === null ? null : photoPath(model.island.url, base);
     return {
       slug: model.slug,
       name: model.name,
+      nameLines: nameLines(model.name),
       detail: landmark === null ? kind : t('kindAt', { kind, landmark }),
-      landmark,
-      status: { tone: status.tone, text: tBikes(`status.${status.key}`, status.values) },
+      place: model.islandLandmark === null ? null : t(`places.${model.islandLandmark}`),
+      status:
+        status.tone === 'available'
+          ? null
+          : { tone: status.tone, text: tBikes(`status.${status.key}`, status.values) },
       photo: {
         src: cover.src,
         depthSrc: cover.depthSrc,
@@ -66,9 +76,12 @@ export function useIslandBikes(
   return {
     bikes,
     labels: {
+      eyebrow: t('eyebrow'),
       title: t('title', { count: total }),
       lead: t('lead'),
       leadTouch: t('leadTouch'),
+      hint: t('hint'),
+      hintTouch: t('hintTouch'),
       list: t('list'),
       previous: t('previous'),
       next: t('next'),

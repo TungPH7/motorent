@@ -5,14 +5,16 @@ import { storyObjectHref, type StoryObjectId } from '~/lib/story/story-object-id
 import { StampInkFilter } from '../home-story/stamp-ink-filter';
 import styles from './licence-desk.module.css';
 import {
+  NO_STAMP_PHONE,
+  NO_STAMP_WIDE,
   useLicenceDeskView,
+  type BoxStamp,
   type LicenceDeskProps,
   type PermitCaption,
 } from './use-licence-desk-view';
 
-/** The drawing boxes: the round stamp's, the box stamp's, and those of the sprite's objects. */
+/** The drawing boxes: the round stamp's and those of the sprite's objects. */
 const RING_STAMP_BOX = '0 0 200 200';
-const BOX_STAMP_BOX = '0 0 280 94';
 const EMBLEM_BOX = '0 0 64 64';
 const BIKE_BOX = '0 0 42 24';
 const LOOP_BOX = '0 0 64 44';
@@ -22,8 +24,6 @@ const STAMP_WEIGHT = 900;
 const RING_TEXT = { size: 15, spacing: 2.2 } as const;
 const YEAR_TEXT = { size: 28, spacing: 1 } as const;
 const OK_WORD_SPACING = 2;
-const NO_TOP_SPACING = 1.5;
-const NO_BOTTOM_SPACING = 4;
 /** The seeds of the two stamps' inks, so their specks differ. */
 const OK_INK_SEED = 7;
 const NO_INK_SEED = 11;
@@ -43,7 +43,7 @@ interface Cover {
  * stamps carry a claim, so each is an image that says it, in a figure with its permit's caption.
  */
 export function LicenceDesk({ spriteUrl, ...props }: LicenceDeskProps & { spriteUrl: string }) {
-  const { title, classes, idp, carry, card, cardClass, booklet, captions, stamps } = props;
+  const { title, lead, carry, card, cardClass, booklet, captions, stamps } = props;
   const { ids, stampRef, reveal, sizes } = useLicenceDeskView(props);
   const object = (id: StoryObjectId) => storyObjectHref(spriteUrl, id);
 
@@ -66,10 +66,70 @@ export function LicenceDesk({ spriteUrl, ...props }: LicenceDeskProps & { sprite
       <span className={styles.year}>{year}</span>
     </div>
   );
-  const caption = ([permit, note]: PermitCaption, className: string | undefined) => (
+  const caption = ({ permit, short, note }: PermitCaption, className: string | undefined) => (
     <figcaption className={`${styles.caption} ${className}`}>
-      <span className={styles.permit}>{permit}</span> <span className={styles.note}>{note}</span>
+      <span className={styles.permit} data-permit="">
+        {permit}
+      </span>
+      <span className={styles.permitShort} data-permit-short="">
+        {short}
+      </span>{' '}
+      <span className={styles.note}>{note}</span>
     </figcaption>
+  );
+  /** The box stamp, drawn for one of its two frames; the stylesheet shows the screen's own. */
+  const boxStamp = (
+    { width, top: { spacing: topSpacing }, bottom: { spacing: bottomSpacing } }: BoxStamp,
+    { top, bottom }: { top: number; bottom: number },
+    inkId: string,
+    className: string | undefined,
+  ) => (
+    <svg
+      className={`${styles.stamp} ${className}`}
+      viewBox={`0 0 ${width} 94`}
+      aria-hidden="true"
+      focusable="false"
+      data-box-stamp={width}
+    >
+      <defs>
+        <StampInkFilter id={inkId} seed={NO_INK_SEED} />
+      </defs>
+      <rect
+        className={styles.stampBack}
+        x="3"
+        y="3"
+        width={width - 6}
+        height="88"
+        rx="6"
+        data-stamp-back=""
+      />
+      <g className={styles.ink} filter={`url(#${inkId})`}>
+        <rect x="3" y="3" width={width - 6} height="88" rx="6" strokeWidth="5" />
+        <rect x="11" y="11" width={width - 22} height="72" rx="3" strokeWidth="2" />
+        <text
+          className={styles.inkText}
+          x={width / 2}
+          y="42"
+          textAnchor="middle"
+          fontSize={top}
+          fontWeight={STAMP_WEIGHT}
+          letterSpacing={topSpacing}
+        >
+          {stamps.no.lines[0]}
+        </text>
+        <text
+          className={styles.inkText}
+          x={width / 2}
+          y="72"
+          textAnchor="middle"
+          fontSize={bottom}
+          fontWeight={STAMP_WEIGHT}
+          letterSpacing={bottomSpacing}
+        >
+          {stamps.no.lines[1]}
+        </text>
+      </g>
+    </svg>
   );
 
   return (
@@ -79,14 +139,7 @@ export function LicenceDesk({ spriteUrl, ...props }: LicenceDeskProps & { sprite
           <h2 id={ids.title} className={styles.title}>
             {title}
           </h2>
-          <div className={styles.lead}>
-            {classes.map((sentence) => (
-              <p key={sentence} className={styles.sentence}>
-                {sentence}
-              </p>
-            ))}
-            <p className={styles.sentence}>{idp}</p>
-          </div>
+          <p className={styles.lead}>{lead}</p>
           <p className={styles.carry}>{carry}</p>
         </div>
         <div className={styles.desk}>
@@ -111,6 +164,7 @@ export function LicenceDesk({ spriteUrl, ...props }: LicenceDeskProps & { sprite
                   <StampInkFilter id={ids.okInk} seed={OK_INK_SEED} />
                   <path id={ids.ring} d={STAMP_RING_PATH} />
                 </defs>
+                <circle className={styles.stampBack} cx="100" cy="100" r="96" data-stamp-back="" />
                 <g className={styles.ink} filter={`url(#${ids.okInk})`}>
                   <circle cx="100" cy="100" r="92" strokeWidth="5" />
                   <circle cx="100" cy="100" r="82" strokeWidth="2" />
@@ -182,43 +236,14 @@ export function LicenceDesk({ spriteUrl, ...props }: LicenceDeskProps & { sprite
               year: booklet.year1949,
               className: styles.old,
             })}
-            <div className={`${styles.stampBox} ${styles.refused}`} data-reveal={reveal}>
-              <svg
-                className={styles.stamp}
-                viewBox={BOX_STAMP_BOX}
-                role="img"
-                aria-label={stamps.no.label}
-              >
-                <defs>
-                  <StampInkFilter id={ids.noInk} seed={NO_INK_SEED} />
-                </defs>
-                <g className={styles.ink} filter={`url(#${ids.noInk})`}>
-                  <rect x="3" y="3" width="274" height="88" rx="6" strokeWidth="5" />
-                  <rect x="11" y="11" width="258" height="72" rx="3" strokeWidth="2" />
-                  <text
-                    className={styles.inkText}
-                    x="140"
-                    y="42"
-                    textAnchor="middle"
-                    fontSize={sizes.noTop}
-                    fontWeight={STAMP_WEIGHT}
-                    letterSpacing={NO_TOP_SPACING}
-                  >
-                    {stamps.no.lines[0]}
-                  </text>
-                  <text
-                    className={styles.inkText}
-                    x="140"
-                    y="72"
-                    textAnchor="middle"
-                    fontSize={sizes.noBottom}
-                    fontWeight={STAMP_WEIGHT}
-                    letterSpacing={NO_BOTTOM_SPACING}
-                  >
-                    {stamps.no.lines[1]}
-                  </text>
-                </g>
-              </svg>
+            <div
+              className={`${styles.stampBox} ${styles.refused}`}
+              role="img"
+              aria-label={stamps.no.label}
+              data-reveal={reveal}
+            >
+              {boxStamp(NO_STAMP_WIDE, sizes.no, ids.noInk, styles.stampWide)}
+              {boxStamp(NO_STAMP_PHONE, sizes.noPhone, ids.noInkPhone, styles.stampPhone)}
             </div>
             {caption(captions.no, styles.captionNo)}
           </figure>

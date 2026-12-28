@@ -5,11 +5,5 @@
   background: none;
   color: inherit;
   font: inherit;
-  text-decoration: underline;
   cursor: pointer;
-}
-
-.button:focus-visible {
-  outline: var(--focus-width) solid var(--color-brand-text);
-  outline-offset: var(--focus-offset);
 }

@@ -1,6 +1,5 @@
 import type { PublicBikeModel } from '@motorent/contracts/public-site';
 import { useTranslations } from 'next-intl';
-import type { Locale } from '~/config/i18n';
 import { ROUTES } from '~/config/routes';
 import { Link } from '~/i18n/navigation';
 import { PLAN_KEYS, planPrice } from '~/lib/bikes/plans';
@@ -11,13 +10,7 @@ import styles from './price-table.module.css';
  * Every model's price per plan and its deposit, in dong. On a narrow screen the table scrolls
  * sideways in its own frame, which keyboard users can focus and scroll.
  */
-export function PriceTable({
-  models,
-  locale,
-}: {
-  models: readonly PublicBikeModel[];
-  locale: Locale;
-}) {
+export function PriceTable({ models }: { models: readonly PublicBikeModel[] }) {
   const t = useTranslations('prices');
   const tBikes = useTranslations('bikes');
   return (
@@ -46,7 +39,7 @@ export function PriceTable({
                 return (
                   <td key={plan}>
                     {vnd > 0 ? (
-                      formatVnd(vnd, locale)
+                      formatVnd(vnd)
                     ) : (
                       <>
                         <span aria-hidden="true">—</span>
@@ -56,9 +49,7 @@ export function PriceTable({
                   </td>
                 );
               })}
-              <td>
-                {model.depositVnd > 0 ? formatVnd(model.depositVnd, locale) : tBikes('depositNone')}
-              </td>
+              <td>{model.depositVnd > 0 ? formatVnd(model.depositVnd) : tBikes('depositNone')}</td>
             </tr>
           ))}
         </tbody>

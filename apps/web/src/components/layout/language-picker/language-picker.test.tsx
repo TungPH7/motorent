@@ -1,4 +1,4 @@
-import { fireEvent, screen, within } from '@testing-library/react';
+import { act, fireEvent, screen, within } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import { renderWithIntl } from '~/testing/render';
 import { languageTargets } from '~/lib/i18n/language-targets';
@@ -15,7 +15,7 @@ vi.mock('~/i18n/navigation', () => ({
 
 describe('LanguagePicker', () => {
   it('lists the six languages as plain links to the same page, each in its own language', () => {
-    renderWithIntl(<LanguagePicker />, { locale: 'en' });
+    renderWithIntl(<LanguagePicker placement="header" />, { locale: 'en' });
     const list = screen.getByRole('list');
     const links = within(list).getAllByRole('link');
     expect(links.map((link) => link.getAttribute('href'))).toEqual([
@@ -38,13 +38,13 @@ describe('LanguagePicker', () => {
   it('closes the language menu on Esc, focus back on its button, and on a click outside', async () => {
     const { user, container } = renderWithIntl(
       <>
-        <LanguagePicker />
+        <LanguagePicker placement="header" />
         <p>Elsewhere</p>
       </>,
       { locale: 'en' },
     );
     const menu = container.querySelector('details');
-    const button = screen.getByText('English', { selector: 'summary span' });
+    const button = screen.getByText('EN · Language', { selector: 'summary span' });
     await user.click(button);
     expect(menu).toHaveAttribute('open');
     await user.keyboard('{Escape}');
@@ -55,6 +55,33 @@ describe('LanguagePicker', () => {
     expect(menu).toHaveAttribute('open');
     fireEvent.pointerDown(screen.getByText('Elsewhere'));
     expect(menu).not.toHaveAttribute('open');
+  });
+
+  it('closes when the focus leaves it and when one of its links is chosen', async () => {
+    const { user, container } = renderWithIntl(
+      <>
+        <LanguagePicker placement="header" pages={<a href="#bikes">Bikes</a>} />
+        <button type="button">After</button>
+      </>,
+      { locale: 'en' },
+    );
+    const menu = container.querySelector('details');
+    const button = screen.getByText('EN · Language', { selector: 'summary span' });
+    await user.click(button);
+    expect(menu).toHaveAttribute('open');
+    act(() => screen.getByRole('button', { name: 'After' }).focus());
+    expect(menu).not.toHaveAttribute('open');
+
+    await user.click(button);
+    await user.click(screen.getByRole('link', { name: 'Bikes' }));
+    expect(menu).not.toHaveAttribute('open');
+  });
+
+  it('holds the light or dark switch', () => {
+    renderWithIntl(<LanguagePicker placement="footer" />, { locale: 'en' });
+    expect(
+      screen.getByRole('button', { name: 'Switch to dark mode', hidden: true }),
+    ).toBeInTheDocument();
   });
 
   describe('on a guide', () => {
@@ -80,7 +107,7 @@ describe('LanguagePicker', () => {
       pathname = path;
       renderWithIntl(
         <LanguageTargetsProvider targets={languageTargets(ENTRIES, locale)}>
-          <LanguagePicker />
+          <LanguagePicker placement="header" />
         </LanguageTargetsProvider>,
         { locale },
       );
@@ -119,7 +146,7 @@ describe('LanguagePicker', () => {
       pathname = '/about';
       renderWithIntl(
         <LanguageTargetsProvider targets={languageTargets([aboutVi], 'vi')}>
-          <LanguagePicker />
+          <LanguagePicker placement="header" />
         </LanguageTargetsProvider>,
         { locale: 'vi' },
       );

@@ -13,16 +13,15 @@ const RATES: Rates = {
 };
 
 describe('formatVnd', () => {
-  it('writes VND the way each language does', () => {
-    expect(plain(formatVnd(150_000, 'en'))).toBe('₫150,000');
-    expect(plain(formatVnd(150_000, 'vi'))).toBe('150.000 ₫');
-    expect(plain(formatVnd(150_000, 'ko'))).toBe('₫150,000');
+  it('writes VND the Vietnamese way, whatever the language of the page', () => {
+    expect(plain(formatVnd(150_000))).toBe('150.000 ₫');
+    expect(plain(formatVnd(1_800_000))).toBe('1.800.000 ₫');
   });
 });
 
 describe('formatEstimate', () => {
   it("estimates in the page language's currency, whole units, KRW and JPY without decimals", () => {
-    expect(plain(formatEstimate(150_000, 'en', RATES, NOW))).toBe('≈ $6');
+    expect(plain(formatEstimate(150_000, 'en', RATES, NOW))).toBe('≈ US$6');
     expect(plain(formatEstimate(150_000, 'fr', RATES, NOW))).toBe('≈ 5 €');
     expect(plain(formatEstimate(150_000, 'ko', RATES, NOW))).toBe('≈ ₩8,190');
     expect(plain(formatEstimate(150_000, 'ja', RATES, NOW))).toBe('≈ ￥895');

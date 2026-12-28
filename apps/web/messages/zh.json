@@ -16,7 +16,11 @@
       "TERMS": "条款",
       "PRIVACY": "隐私"
     },
-    "guides": "旅行指南"
+    "guides": "旅行指南",
+    "short": {
+      "guides": "指南",
+      "faq": "常见问题"
+    }
   },
   "preview": {
     "banner": "草稿预览",
@@ -48,6 +52,8 @@
     "toLight": "切换到浅色模式"
   },
   "language": {
+    "button": "{code} · 语言",
+    "menu": "菜单",
     "choose": "选择语言"
   },
   "chat": {
@@ -72,17 +78,20 @@
     "ring": "用{app}聊天"
   },
   "footer": {
+    "navLabel": "页脚",
+    "aboutLabel": "关于本网站",
     "contact": "联系方式",
     "address": "地址",
     "phone": "电话",
     "email": "电子邮件",
     "hours": "营业时间",
     "closed": "休息",
-    "languages": "语言",
-    "rights": "© {year} {shop} 版权所有"
+    "rights": "© {year} {shop}"
   },
   "home": {
     "title": "岘港摩托车租赁",
+    "eyebrow": "岘港 · 摩托车租赁",
+    "heroTitle": "岘港摩托车租赁。",
     "lead": "踏板车和电动摩托车，送车到酒店。",
     "seeBikes": "查看车辆",
     "heroPrice": "每天 <amount>{price}</amount> 起",
@@ -91,15 +100,23 @@
     "ratingLink": "在 Google 上查看评价"
   },
   "islands": {
+    "eyebrow": "今日车辆",
     "title": "{count, plural, =1 {一辆摩托车，岘港的一个角落。} =2 {两辆摩托车，岘港的两个角落。} =3 {三辆摩托车，岘港的三个角落。} =4 {四辆摩托车，岘港的四个角落。} =5 {五辆摩托车，岘港的五个角落。} =6 {六辆摩托车，岘港的六个角落。} other {# 辆摩托车，岘港的 # 个角落。}}",
     "lead": "把鼠标移到摩托车上，它会跟着你动。选另一辆，就飞到它的小岛。",
     "leadTouch": "倾斜手机或拖动摩托车，它会跟着你动。选另一辆，就飞到它的小岛。",
+    "hint": "把鼠标移到车上，四处看看",
+    "hintTouch": "倾斜手机，四处看看",
     "list": "车辆列表",
     "previous": "上一辆",
     "next": "下一辆",
     "kindAt": "{kind} · {landmark}",
     "counter": "<mark>{current}</mark> / {total}",
     "announce": "{name}，第 {position, number} 辆，共 {count, number} 辆",
+    "kinds": {
+      "ELECTRIC": "电动踏板车",
+      "SCOOTER": "自动挡踏板车",
+      "MANUAL": "半自动摩托车"
+    },
     "landmarks": {
       "DRAGON_BRIDGE": "龙桥",
       "MY_KHE_BEACH": "美溪海滩",
@@ -107,6 +124,14 @@
       "SON_TRA_PENINSULA": "山茶半岛",
       "MARBLE_MOUNTAINS": "五行山",
       "HOI_AN_OLD_TOWN": "会安古城"
+    },
+    "places": {
+      "DRAGON_BRIDGE": "龙桥 · 瀚江",
+      "MY_KHE_BEACH": "美溪海滩 · 山茶",
+      "HAI_VAN_PASS": "海云岭 · 岘港湾",
+      "SON_TRA_PENINSULA": "山茶半岛 · 寿光",
+      "MARBLE_MOUNTAINS": "五行山 · 山水海滩",
+      "HOI_AN_OLD_TOWN": "会安古城 · 秋盆河"
     }
   },
   "themes": {
@@ -241,8 +266,8 @@
       "postLabel": "步骤",
       "one": {
         "title": "给我们发消息",
-        "text": "在{app}上发送您的日期、酒店和喜欢的车型。",
-        "textNoApp": "把您的日期、酒店和喜欢的车型发给我们。"
+        "text": "在{app}上发送您的日期、酒店和喜欢的车型。我们用英语回复。",
+        "textNoApp": "把您的日期、酒店和喜欢的车型发给我们。我们用英语回复。"
       },
       "two": {
         "title": "我们把车送来",
@@ -257,7 +282,8 @@
         "status": "在线",
         "ask": "你好！明天开始租两辆车，租3天可以吗？我们的酒店在美溪海滩附近。",
         "answer": "你好！两辆车都有空。我们{time}把车送到您的酒店。",
-        "thanks": "太好了，到时见！"
+        "thanks": "太好了，到时见！",
+        "answerModels": "你好！{first} 和 {second} 都有空。我们{time}把车送到您的酒店。"
       },
       "contract": {
         "title": "租车合同",
@@ -284,7 +310,7 @@
       "title": "按天付费，送车上门。",
       "lead": "每位骑手同一价格，以越南盾计价。",
       "heading": "岘港 · 价目表",
-      "perDay": "{price} / 天",
+      "perDay": "/ 天",
       "days": "{n, number} 天",
       "deliveryWithin": "{freeKm, number} 公里内送车",
       "deliveryFarther": "超出后每公里",
@@ -304,8 +330,8 @@
       "carry": "每次骑行都请带上这两份证件，以及我们提供的车辆文件。",
       "card": "驾驶证",
       "booklet": {
-        "convention1968": "CONVENTION ON ROAD TRAFFIC OF 8 NOVEMBER 1968",
-        "convention1949": "CONVENTION ON ROAD TRAFFIC OF 19 SEPTEMBER 1949",
+        "convention1968": "CONVENTION ON ROAD TRAFFIC\u00a0OF 8 NOVEMBER 1968",
+        "convention1949": "CONVENTION ON ROAD TRAFFIC\u00a0OF 19 SEPTEMBER 1949",
         "title": "INTERNATIONAL DRIVING PERMIT",
         "titleFr": "PERMIS DE CONDUIRE INTERNATIONAL",
         "year1968": "1968",
@@ -314,11 +340,13 @@
       "captions": {
         "ok": {
           "permit": "IDP · 1968 年公约",
-          "note": "{licenceClass, select, none {须连同您本人的驾照} other {须连同您本人的 {licenceClass} 驾照}}"
+          "note": "{licenceClass, select, none {须连同您本人的驾照} other {须连同您本人的 {licenceClass} 驾照}}",
+          "short": "IDP\u00a0·\u00a01968"
         },
         "no": {
           "permit": "IDP · 1949 年公约",
-          "note": "在这里无效"
+          "note": "在这里无效",
+          "short": "IDP\u00a0·\u00a01949"
         }
       },
       "stamps": {
@@ -332,7 +360,9 @@
           "bottom": "在越南",
           "label": "1949 年公约的国际驾驶许可证在越南不受认可"
         }
-      }
+      },
+      "needsAll": "{count, plural, =2 {两} =3 {三} =4 {四} =5 {五} =6 {六} other {# }}辆车都需要 {licenceClass} 类摩托车驾照。",
+      "join": "{before}{after}"
     },
     "rating": {
       "title": "问问骑过的人。",

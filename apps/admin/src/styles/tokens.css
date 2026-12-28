@@ -153,9 +153,9 @@
   --ratio-hero-wide: 16 / 9;
   --ratio-hero-tall: 4 / 5;
   /* A model's island, and the bike on it: the same values as the site's island stage. */
-  --ratio-island: 4 / 3;
-  --island-bike-width: 56%;
-  --island-bike-bottom: 18%;
+  --ratio-island: 164 / 125;
+  --island-bike-width: 60%;
+  --island-bike-bottom: 30%;
 
   /* Layout */
   --gap: 16px;

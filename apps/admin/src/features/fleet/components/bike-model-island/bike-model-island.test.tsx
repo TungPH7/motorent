@@ -49,7 +49,7 @@ describe('BikeModelIsland', () => {
     expect(screen.getByTestId('island-bike-frame')).toBeInTheDocument();
     expect(
       screen.getByText(
-        'Nên dùng PNG nền trong suốt, đảo đã cắt rời. Mặt đảo nằm ở khoảng 80 % chiều cao ảnh (tính từ trên xuống), xe đứng trong khung nét đứt. Ảnh còn bầu trời vẫn dùng được, nhưng ban đêm sẽ thành một mảng sáng.',
+        'Nên dùng PNG nền trong suốt, đảo đã cắt rời. Mặt đảo nằm ở khoảng 70 % chiều cao ảnh (tính từ trên xuống), xe đứng trong khung nét đứt. Ảnh còn bầu trời sẽ hiện thành một khung chữ nhật trên nền trời của trang.',
       ),
     ).toBeInTheDocument();
     expect(screen.getByLabelText('Tải ảnh đảo')).not.toHaveAttribute('capture');
@@ -84,8 +84,8 @@ describe('BikeModelIsland', () => {
     expect(sheet).toContain('bottom: var(--island-bike-bottom);');
     expect(sheet).toContain('aspect-ratio: var(--ratio-island);');
     const tokens = read('../../../../styles/tokens.css');
-    expect(tokens).toContain('--ratio-island: 4 / 3;');
-    expect(tokens).toContain('--island-bike-width: 56%;');
-    expect(tokens).toContain('--island-bike-bottom: 18%;');
+    expect(tokens).toContain('--ratio-island: 164 / 125;');
+    expect(tokens).toContain('--island-bike-width: 60%;');
+    expect(tokens).toContain('--island-bike-bottom: 30%;');
   });
 });

@@ -68,15 +68,15 @@ describe('BikeDetailPage', () => {
     expect(within(plans).getByText('Per month')).toBeInTheDocument();
     expect(within(plans).queryByText('Per week')).not.toBeInTheDocument();
     expect(within(plans).queryByText('Per hour')).not.toBeInTheDocument();
-    expect(within(plans).getByText('₫2,000,000')).toBeInTheDocument();
-    expect(plans).not.toHaveTextContent(/₫0\b/);
+    expect(within(plans).getByText('2.000.000 ₫')).toBeInTheDocument();
+    expect(plans).not.toHaveTextContent(/(?<![\d.])0 ₫/);
   });
 
-  it('says in words that the model needs no deposit, instead of ₫0', () => {
+  it('says in words that the model needs no deposit, instead of 0 ₫', () => {
     detail({ depositVnd: 0 });
     const plans = screen.getByRole('region', { name: 'Prices' });
     expect(within(plans).getByText('Deposit').nextElementSibling).toHaveTextContent('None');
-    expect(plans).not.toHaveTextContent(/₫0\b/);
+    expect(plans).not.toHaveTextContent(/(?<![\d.])0 ₫/);
   });
 
   it('lists only the specs that are known', () => {

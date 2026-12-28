@@ -1,9 +1,8 @@
 import { join } from 'node:path';
-import { SHOP_TIME_ZONE } from '@motorent/contracts/shop-time';
 import type { PublicArticleEntry } from '@motorent/contracts/public-articles';
 import { screen, within } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
-import { localeSettings, type Locale } from '~/config/i18n';
+import type { Locale } from '~/config/i18n';
 import { blockAt, blocks, readCss, rulesOf, without } from '~/testing/css-blocks';
 import { articleEntryFixture } from '~/testing/msw/public-api';
 import { MESSAGES, renderWithIntl } from '~/testing/render';
@@ -156,23 +155,15 @@ describe('GuidePostcards', () => {
   it("the postmark date is written in the language, in the shop's time zone", () => {
     // 01:30 on 20 December in Da Nang, still the 19th in UTC.
     const publishedAt = '2026-12-19T18:30:00.000Z';
-    const written = (locale: Locale, timeZone: string) => {
-      const tag = localeSettings[locale].languageTag;
-      return new Intl.DateTimeFormat(tag, { day: 'numeric', month: 'short', timeZone })
-        .format(new Date(publishedAt))
-        .toLocaleUpperCase(tag);
-    };
-    for (const locale of ['en', 'vi', 'ja'] as const) {
+    // The day before the month, in English too: a postmark is read that way round.
+    const dates = { en: '20 DEC', vi: '20 THG 12', ja: '12月20日', fr: '20 DÉC.' } as const;
+    for (const locale of ['en', 'vi', 'ja', 'fr'] as const) {
       const view = show([guide('son-tra', 20, { locale, publishedAt })], locale);
       const postmark = view.container.querySelector('[data-postmark]');
       expect(postmark?.querySelector('use')).toHaveAttribute('href', `${SPRITE}#postmark`);
-      expect(postmark?.querySelector('[data-postmark-date]')).toHaveTextContent(
-        written(locale, SHOP_TIME_ZONE),
-      );
+      expect(postmark?.querySelector('[data-postmark-date]')).toHaveTextContent(dates[locale]);
       view.unmount();
     }
-    expect(written('en', SHOP_TIME_ZONE)).toBe('DEC 20');
-    expect(written('en', 'UTC')).not.toBe(written('en', SHOP_TIME_ZONE));
   });
 
   it("the postmark names the city in the language's capitals", () => {
@@ -261,6 +252,11 @@ describe('the guide postcards styles', () => {
       .flatMap((block) => blocks(block, HOVER))
       .join('\n');
     expect(rulesOf(moving, '.card')).toMatch(/transition:[^;]*var\(--duration-fade\)/);
+  });
+
+  it('breaks a card title where its line is full, as the board does', () => {
+    // base.css balances every heading; a postcard's title fills its first line.
+    expect(rulesOf(phone, '.cardTitle')).toMatch(/text-wrap:\s*wrap;/);
   });
 
   it('on a phone the cards scroll sideways, one card per stop', () => {

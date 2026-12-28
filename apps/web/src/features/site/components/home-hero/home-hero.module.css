@@ -1,6 +1,7 @@
 /* The home hero (spec §5.8, round 5).
-   Phone (below 48rem): the stage is the tall photo, the title at its top and the ring button in a
-   notch at its bottom end; the lead, the price card and the actions follow under it.
+   Phone (below 48rem): the stage is the tall photo, the title at its top; the lead, the price and
+   the action follow under it, in the page's own colour, and fill the first screen. No ring button
+   and no notch: the chat button stands at the bottom of the screen (the chat dock).
    From 48rem: the wide photo fills a stage as tall as the first screen allows, the text over its
    start side, the price card in a notch at its bottom start and the ring button in one at its
    bottom end.
@@ -8,11 +9,10 @@
    stage, less a few pieces (rectangles, a rounded inner corner, and the photo's rounded edge on each
    side of a notch). The stage is a fixed box, whatever loads into it (CLS 0). */
 .hero {
-  /* The ring's notch, phone first. */
-  --hero-ring-notch: var(--size-hero-ring-notch-tall);
-  --hero-ring-radius: var(--radius-hero-ring-notch-tall);
-  --hero-fillet: var(--radius-hero-fillet-tall);
-  /* The card's notch (from 48rem). */
+  /* The notches (from 48rem): the ring's, then the card's. */
+  --hero-ring-notch: var(--size-hero-ring-notch);
+  --hero-ring-radius: var(--radius-hero-ring-notch);
+  --hero-fillet: var(--radius-hero-fillet);
   --hero-card-inline: var(--size-hero-card-inline);
   --hero-card-block: var(--size-hero-card-block);
   --hero-card-radius: var(--radius-hero-notch);
@@ -77,16 +77,16 @@
 
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  /* On a phone the stage spans the first three rows: the title, the bike photo (without a rider
-     photo), and the ring's notch; it grows rather than let them overlap. */
+  /* On a phone the stage spans the first two rows: the title and the bike photo (without a rider
+     photo); it grows rather than let them overlap. */
   grid-template-areas:
     'head'
     'bike'
-    'foot'
     'lead'
     'card';
-  grid-template-rows: auto 1fr auto auto auto;
-  padding: var(--space-8) var(--space-8) 0;
+  grid-template-rows: auto auto auto 1fr;
+  min-block-size: 100svh;
+  padding: var(--space-stage);
 }
 
 .hero[data-scene='rider'] {
@@ -94,7 +94,7 @@
 }
 
 .stage {
-  grid-area: 1 / 1 / 4 / 2;
+  grid-area: 1 / 1 / 3 / 2;
   position: relative;
   isolation: isolate;
   overflow: hidden;
@@ -103,21 +103,6 @@
   background: var(--color-hero-stage);
   /* The holiday drawings stand in the top end corner. */
   --decor-art-inset-end: 0;
-
-  mask-image: var(--hero-mask-whole), var(--hero-mask-ring);
-  mask-size:
-    100% 100%,
-    var(--hero-mask-ring-size);
-  mask-position:
-    0 0,
-    var(--hero-mask-ring-position);
-  mask-repeat: no-repeat;
-  mask-composite: subtract, add, add, add, add, add;
-}
-
-/* No chat app on: no ring button, so no notch for it. */
-.hero:not(:has(.ring > *)) .stage {
-  mask-image: none;
 }
 
 /* Under the rider photo: dark like the photo, so the white copy reads before it loads. */
@@ -144,24 +129,24 @@
 .scrim {
   position: absolute;
   inset: 0 0 auto;
-  block-size: 50%;
+  block-size: var(--size-hero-scrim-tall);
   background: linear-gradient(
     to bottom,
-    var(--color-hero-scrim),
-    var(--color-hero-scrim-mid) 60%,
+    var(--color-hero-scrim-tall),
+    var(--color-hero-scrim-tall-mid) 60%,
     transparent
   );
 }
 
-/* Without a rider photo: the hero model's photo, framed as before plan 5b, on the stage above the
-   ring's notch (beside the text from 48rem), so the notch never cuts into the bike. */
+/* Without a rider photo: the hero model's photo, framed as before plan 5b, on the stage under the
+   title (from 48rem beside the text, above the notches, so none cuts into the bike). */
 .bike {
   grid-area: bike;
   align-self: end;
   justify-self: stretch;
   position: relative;
   z-index: 1;
-  margin: var(--space-8) var(--space-16) 0;
+  margin: 0 var(--space-16) var(--space-16);
   aspect-ratio: var(--ratio-photo);
   overflow: hidden;
   border-radius: var(--radius-md);
@@ -185,9 +170,22 @@
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: var(--space-12);
-  padding: var(--space-24) var(--space-16);
+  gap: var(--space-10);
+  padding: var(--space-hero-copy-top-tall) var(--space-16) var(--space-16);
   color: var(--hero-ink);
+}
+
+.eyebrow {
+  max-inline-size: 100%;
+  padding: var(--space-eyebrow);
+  border-radius: var(--radius-pill);
+  background: var(--color-brand);
+  color: var(--color-on-brand);
+  font-size: var(--text-eyebrow);
+  font-weight: var(--weight-heavy);
+  line-height: var(--leading-eyebrow);
+  letter-spacing: var(--tracking-eyebrow);
+  text-transform: uppercase;
 }
 
 .greeting {
@@ -204,27 +202,37 @@
 .title {
   font-size: var(--text-hero);
   font-weight: var(--weight-hero);
-  line-height: var(--leading-hero);
+  line-height: var(--leading-hero-title);
   letter-spacing: var(--tracking-hero);
   text-wrap: balance;
 }
 
+/* Close under the title: its gap taken back, and a little more on a wide screen. */
 .swoosh {
   inline-size: var(--size-hero-swoosh);
+  block-size: var(--size-hero-swoosh-block);
+  margin-block-start: calc(-1 * var(--space-10));
   fill: none;
   stroke: var(--color-brand);
   stroke-width: var(--stroke-hero-swoosh);
   stroke-linecap: round;
 }
 
+.swoosh[data-layout='wide'] {
+  display: none;
+}
+
 .lead {
   grid-area: lead;
-  padding: var(--space-16) var(--space-12) 0;
-  font-size: var(--text-md);
+  padding: var(--space-18) var(--space-12) 0;
+  font-size: var(--text-hero-lead);
+  font-weight: var(--weight-medium);
+  line-height: var(--leading-hero-lead);
 }
 
 .card {
   grid-area: card;
+  align-self: start;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -235,8 +243,9 @@
 }
 
 .price {
-  color: var(--color-muted);
-  font-size: var(--text-sm);
+  color: var(--color-hero-muted);
+  padding-block-start: var(--space-4);
+  font-size: var(--text-hero-price-note);
   font-weight: var(--weight-semibold);
 }
 
@@ -244,20 +253,28 @@
   color: var(--color-ink);
   font-size: var(--text-hero-price);
   font-weight: var(--weight-hero);
+  line-height: var(--leading-hero-price);
+}
+
+/* The estimate and the second button: from 48rem, where the card has the room. */
+.estimate,
+.secondary {
+  display: none;
 }
 
 .status {
   display: inline-flex;
   align-items: center;
-  gap: var(--space-8);
+  gap: var(--space-6);
   color: var(--color-status-available);
-  font-size: var(--text-sm);
-  font-weight: var(--weight-semibold);
+  font-size: var(--text-hero-status);
+  font-weight: var(--weight-strong);
+  line-height: normal;
 }
 
 .dot {
-  inline-size: var(--size-status-dot);
-  block-size: var(--size-status-dot);
+  inline-size: var(--size-hero-status-dot);
+  block-size: var(--size-hero-status-dot);
   border-radius: var(--radius-round);
   background: currentColor;
 }
@@ -271,36 +288,34 @@
 
 .primary,
 .secondary {
-  display: inline-flex;
   align-items: center;
+  justify-content: center;
   min-block-size: var(--size-hero-action);
-  padding-inline: var(--space-24);
   border-radius: var(--radius-pill);
-  font-weight: var(--weight-bold);
+  font-size: var(--text-hero-action);
   text-decoration: none;
 }
 
 .primary {
+  display: inline-flex;
+  inline-size: var(--size-hero-action-inline);
+  /* Clear of the chat button at the bottom of a narrow screen. */
+  max-inline-size: calc(100% - var(--size-chat-hero) - var(--space-12));
+  padding-inline: var(--space-26);
   background: var(--color-brand);
   color: var(--color-on-brand);
+  font-weight: var(--weight-button);
 }
 
 .secondary {
+  padding-inline: var(--space-22);
   border: var(--border-strong) solid var(--color-ink);
   color: var(--color-ink);
+  font-weight: var(--weight-bold);
 }
 
-/* The ring button, centred in its notch. */
 .ring {
-  --ring-size: var(--size-hero-ring-tall);
-  grid-area: foot;
-  align-self: end;
-  justify-self: end;
-  z-index: 1;
-  display: grid;
-  place-items: center;
-  inline-size: var(--hero-ring-notch);
-  block-size: var(--hero-ring-notch);
+  display: none;
 }
 
 /* The price card, then the status: each fades and rises in after the other. */
@@ -324,24 +339,26 @@
 
 @media (min-width: 48rem) {
   .hero {
-    --hero-ring-notch: var(--size-hero-ring-notch);
-    --hero-ring-radius: var(--radius-hero-ring-notch);
-    --hero-fillet: var(--radius-hero-fillet);
     /* The copy in the top row, the card and the ring in the bottom one; the stage spans both, as
        tall as the first screen allows, and grows rather than let the copy run into the card. */
     grid-template-areas:
       'copy'
       'foot';
     grid-template-rows: auto auto;
-    padding: var(--space-16) var(--space-16) 0;
+    min-block-size: auto;
   }
 
   .stage {
     grid-area: 1 / 1 / -1 / -1;
     min-block-size: var(--size-hero-stage);
     border-radius: var(--radius-hero-stage);
+    /* Square where a notch takes the corner away: a rounded edge there leaves a faint line. */
+    border-end-start-radius: 0;
+    border-end-end-radius: 0;
     /* The drawings stand at the end of the text column. */
-    --decor-art-inset-end: calc(100% - var(--size-hero-copy));
+    --decor-art-inset-end: calc(100% - var(--size-hero-decor-end));
+    /* Under the header's notch, which would cover them. */
+    --decor-art-inset-start: calc(var(--size-header) - var(--space-stage));
 
     mask-image: var(--hero-mask-whole), var(--hero-mask-card), var(--hero-mask-ring);
     mask-size:
@@ -352,10 +369,13 @@
       0 0,
       var(--hero-mask-card-position),
       var(--hero-mask-ring-position);
+    mask-repeat: no-repeat;
     mask-composite: subtract, add, add, add, add, add, add, add, add, add, add;
   }
 
+  /* No chat app on: no ring button, so no notch for it. */
   .hero:not(:has(.ring > *)) .stage {
+    border-end-end-radius: var(--radius-hero-stage);
     mask-image: var(--hero-mask-whole), var(--hero-mask-card);
   }
 
@@ -369,7 +389,7 @@
 
   .scrim {
     inset: 0 auto 0 0;
-    inline-size: 60%;
+    inline-size: min(60%, var(--size-hero-scrim));
     block-size: auto;
     background: linear-gradient(
       to right,
@@ -384,10 +404,13 @@
     grid-area: copy;
     align-self: start;
     justify-self: end;
-    margin: var(--space-48) var(--space-48) 0 0;
+    margin: var(--space-hero-copy-top) var(--space-48) 0 0;
     inline-size: min(
       46%,
-      calc((var(--size-hero-stage) - var(--hero-card-block) - var(--space-48)) * var(--ratio-photo))
+      calc(
+        (var(--size-hero-stage) - var(--hero-card-block) - var(--space-hero-copy-top)) *
+          var(--ratio-photo)
+      )
     );
   }
 
@@ -398,19 +421,33 @@
     z-index: 1;
     display: flex;
     flex-direction: column;
-    gap: var(--space-16);
+    gap: var(--space-20);
+    box-sizing: content-box;
     max-inline-size: var(--size-hero-copy);
-    padding: var(--space-48) 0 var(--space-24) var(--space-48);
+    padding: var(--space-hero-copy-top) 0 var(--space-24) var(--space-40);
     color: var(--hero-ink);
   }
 
   .headline {
+    gap: var(--space-20);
     padding: 0;
   }
 
+  .swoosh {
+    margin-block-start: calc(-1 * var(--space-18));
+  }
+
+  .swoosh[data-layout='wide'] {
+    display: block;
+  }
+
+  .swoosh[data-layout='tall'] {
+    display: none;
+  }
+
   .lead {
+    max-inline-size: var(--size-hero-lead);
     padding: 0;
-    font-size: var(--text-lg);
   }
 
   /* The card fills its notch: the page's colour, its inner corner rounded like the notch's. */
@@ -423,18 +460,48 @@
     flex-wrap: nowrap;
     align-items: flex-start;
     justify-content: flex-start;
+    gap: var(--space-14);
     inline-size: var(--hero-card-inline);
     block-size: var(--hero-card-block);
-    padding: var(--space-32) var(--space-32) var(--space-12) var(--space-48);
+    padding: var(--space-30) var(--space-32) var(--space-12) var(--space-40);
     border-start-end-radius: var(--hero-card-radius);
+  }
+
+  .estimate {
+    display: inline;
+  }
+
+  .primary {
+    max-inline-size: 100%;
+  }
+
+  .status {
+    gap: var(--space-8);
   }
 
   .actions {
     flex-basis: auto;
+    align-items: flex-start;
+    margin-block-start: var(--space-4);
   }
 
+  /* Its border goes round the height the first button has. */
+  .secondary {
+    display: inline-flex;
+    min-block-size: calc(var(--size-hero-action) + 2 * var(--border-width));
+  }
+
+  /* The ring button in its notch, close to the page's corner. */
   .ring {
     --ring-size: var(--size-hero-ring);
     grid-area: foot;
+    align-self: end;
+    justify-self: end;
+    z-index: 1;
+    display: grid;
+    place-items: end;
+    inline-size: var(--hero-ring-notch);
+    block-size: var(--hero-ring-notch);
+    padding: var(--space-6);
   }
 }

@@ -9,6 +9,8 @@ export const STORY_OBJECTS_PATH = '/story-objects.svg';
 interface StoryObject {
   viewBox: string;
   shapes: string;
+  /** Its drawing reaches past its box, where a symbol would cut it off. */
+  spills?: true;
 }
 
 const paint = (fill: string) => `style="fill:var(--story-color-${fill})"`;
@@ -124,6 +126,7 @@ const OBJECTS: Record<StoryObjectId, StoryObject> = {
   // its hole (the frame writes the shop's name and the city on it).
   key: {
     viewBox: '0 0 260 160',
+    spills: true,
     shapes: [
       `<path d="M150 64h70l8 6-8 6h-6v8h-8v-8h-6v10h-8v-10h-8v6h-8v-6h-26z" ${paint('key-metal')}/>`,
       `<path d="M150 70h76" stroke-width="2" ${line('key-metal-dark')}/>`,
@@ -132,7 +135,7 @@ const OBJECTS: Record<StoryObjectId, StoryObject> = {
       `<circle cx="112" cy="70" r="6" ${paint('red')}/>`,
       `<circle cx="70" cy="70" r="22" stroke-width="5" ${line('key-metal')}/>`,
       `<path d="M58 52a22 22 0 0 1 26-2" stroke-width="2" ${line('key-shine')}/>`,
-      `<path transform="rotate(14 54 88)" fill-rule="evenodd" d="M14 84h68a12 12 0 0 1 12 12v32a12 12 0 0 1-12 12H14a12 12 0 0 1-12-12V96a12 12 0 0 1 12-12zm47 11a5 5 0 1 0 10 0a5 5 0 1 0-10 0z" ${paint('red')}/>`,
+      `<g transform="rotate(14 54 88)"><rect x="2" y="84" width="92" height="56" rx="12" ${paint('red')}/><circle cx="66" cy="95" r="5" ${paint('key-hole')}/></g>`,
     ].join(''),
   },
   // The chat app's two read ticks after a guest's message.
@@ -216,9 +219,10 @@ const OBJECTS: Record<StoryObjectId, StoryObject> = {
     viewBox: '0 0 42 24',
     shapes: [
       ...[8, 34].map(
-        (cx) => `<circle cx="${cx}" cy="17" r="4.2" stroke-width="3.6" ${line('card-ink')}/>`,
+        (cx) =>
+          `<circle cx="${cx}" cy="17" r="4.2" stroke-width="3.6" ${line('licence-card-ink')}/>`,
       ),
-      `<path d="M8 17l8-8h10l4-5h5M26 9l8 8M16 9l4 6h8" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" ${line('card-ink')}/>`,
+      `<path d="M8 17l8-8h10l4-5h5M26 9l8 8M16 9l4 6h8" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" ${line('licence-card-ink')}/>`,
     ].join(''),
   },
   // The loop drawn by hand round the card's class, in the red of the story's marks: the card stays
@@ -242,15 +246,6 @@ const OBJECTS: Record<StoryObjectId, StoryObject> = {
       `<circle cx="46" cy="3" r="2.5" ${paint('cord')}/>`,
     ].join(''),
   },
-  // The door's pull handle, a steel bar with the light down its middle.
-  'door-handle': {
-    viewBox: '0 0 12 150',
-    shapes: [
-      `<rect width="12" height="150" rx="6" ${paint('handle')}/>`,
-      `<rect x="2" y="2" width="7" height="146" rx="3.5" opacity="0.5" ${paint('handle-shine')}/>`,
-      `<rect x="4" y="3" width="3" height="144" rx="1.5" ${paint('handle-shine')}/>`,
-    ].join(''),
-  },
 };
 
 /**
@@ -258,7 +253,10 @@ const OBJECTS: Record<StoryObjectId, StoryObject> = {
  * its payload: the browser fetches the sprite once, after the first paint, with the story.
  */
 export const STORY_OBJECTS_SVG = `<svg xmlns="http://www.w3.org/2000/svg"><defs>${STORY_OBJECT_IDS.map(
-  (id) => `<symbol id="${id}" viewBox="${OBJECTS[id].viewBox}">${OBJECTS[id].shapes}</symbol>`,
+  (id) => {
+    const { viewBox, shapes, spills } = OBJECTS[id];
+    return `<symbol id="${id}" viewBox="${viewBox}"${spills ? ' style="overflow:visible"' : ''}>${shapes}</symbol>`;
+  },
 ).join('')}</defs></svg>`;
 
 /** The sprite's address, its version taken from its content: cached for good, never stale. */

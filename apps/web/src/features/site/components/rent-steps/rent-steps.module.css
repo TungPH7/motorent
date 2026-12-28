@@ -11,7 +11,7 @@
   container-type: inline-size;
   /* No content-visibility: Chromium would straighten the ring text (ring-text-frames.test.ts). */
   overflow-x: clip;
-  padding: var(--story-space-steps-top) var(--story-space-steps-edge) var(--story-space-steps-end);
+  padding: var(--story-space-steps-top) var(--story-space-steps-edge) 0;
   color: var(--story-color-ink);
 }
 
@@ -21,12 +21,12 @@
 
 .head {
   display: grid;
-  gap: var(--space-16);
+  gap: var(--story-space-steps-head);
 }
 
 .title {
   margin: 0;
-  font-size: var(--text-island-title);
+  font-size: var(--story-text-title);
   font-weight: var(--weight-hero);
   line-height: var(--leading-hero);
   letter-spacing: var(--tracking-hero);
@@ -34,6 +34,7 @@
 }
 
 .lead {
+  max-inline-size: var(--story-size-lead);
   margin: 0;
   color: var(--story-color-muted);
   font-size: var(--story-text-steps-lead);
@@ -41,16 +42,24 @@
   line-height: var(--story-leading-steps);
 }
 
-/* The road and the steps share this box: the road runs its whole height, from the page's edge. */
+/* Japanese alone: elsewhere it would undo the page's own rule (Korean breaks between words). */
+.title:lang(ja),
+.lead:lang(ja) {
+  word-break: auto-phrase;
+}
+
+/* The road and the steps share this box, down to the frame's end: the road runs its whole height,
+   from the page's edge, and a little past it, to the next frame's journal. */
 .route {
   position: relative;
+  margin-block-start: var(--story-space-steps-route);
   margin-inline-start: calc(-1 * var(--story-space-steps-edge));
-  padding-block-start: var(--story-space-steps-road-start);
+  padding-block: var(--story-space-steps-road-start) var(--story-space-steps-end);
 }
 
 .road {
   position: absolute;
-  inset-block: 0;
+  inset-block: 0 var(--story-space-steps-road-end);
   inset-inline-start: 0;
   inline-size: var(--story-size-steps-road);
   overflow: clip;
@@ -122,6 +131,10 @@
   overflow: visible;
 }
 
+.step:nth-child(2) .post {
+  margin-inline-start: var(--story-space-steps-post-2);
+}
+
 .postLabel {
   fill: var(--story-color-on-red);
 }
@@ -134,6 +147,7 @@
   grid-area: 1 / 2;
   display: grid;
   gap: var(--space-6);
+  max-inline-size: var(--story-size-steps-words);
 }
 
 .stepTitle {
@@ -162,7 +176,7 @@
 .chat {
   inline-size: var(--story-size-chat);
   max-inline-size: 100%;
-  margin: 0 0 0 var(--story-space-steps-chat-in);
+  margin: 0 0 var(--story-space-steps-chat-end) var(--story-space-steps-chat-in);
   overflow: hidden;
   border-radius: var(--story-size-chat-radius);
   background: var(--story-color-chat-bg);
@@ -197,7 +211,7 @@
 
 .shopName {
   font-size: var(--story-text-chat-name);
-  font-weight: var(--weight-heavy);
+  font-weight: var(--weight-bold);
 }
 
 .status {
@@ -259,18 +273,25 @@
   aspect-ratio: var(--story-ratio-tick);
 }
 
-/* Step 2's objects: the contract slip with the passport stamp on it, then the bike parked at the
-   hotel, under the slip on a phone (the stamp takes the slip's lower corner, where the phone board
-   parks the bike). */
+/* Step 2's objects lie on one another: the contract slip, the passport stamp over its top corner
+   and the bike parked at the hotel over its lower half. */
 .desk {
   display: grid;
   justify-items: start;
-  row-gap: var(--space-4);
+  align-items: start;
+  margin-block: var(--story-space-steps-desk-start) var(--story-space-steps-desk-end);
+  /* On a screen narrower than the board's, the desk moves over the road's edge, still whole. */
   margin-inline-start: var(--story-space-steps-desk-in);
 }
 
+.slip,
+.stampBox,
+.bike {
+  grid-area: 1 / 1;
+}
+
 .slip {
-  position: relative;
+  margin-inline-start: var(--story-space-steps-slip-x);
   inline-size: var(--story-size-slip-inline);
   block-size: var(--story-size-slip-block);
   padding: var(--story-space-slip-block) var(--story-space-slip-inline);
@@ -278,6 +299,7 @@
   box-shadow: var(--story-shadow-object);
   color: var(--story-color-slip-ink);
   font-size: var(--story-text-slip);
+  line-height: normal;
   rotate: var(--story-angle-slip);
 }
 
@@ -351,12 +373,10 @@
   margin-block-start: var(--story-space-signature);
 }
 
-/* The stamp lies wholly on the slip, over the signature in its lower corner, under the ticked
-   line: its ink is measured on the paper (story-tokens.test.ts), and it turns with the slip. */
+/* The stamp hangs over the slip's edge, partly on the page: its ink is measured on both
+   (story-tokens.test.ts). */
 .stampBox {
-  position: absolute;
-  inset-block-end: var(--story-space-stamp-edge);
-  inset-inline-end: var(--story-space-stamp-edge);
+  margin-inline-start: var(--story-space-steps-stamp-x);
   inline-size: var(--story-size-stamp);
   rotate: var(--story-angle-stamp);
 }
@@ -382,20 +402,21 @@
    page when it loads. */
 .bike {
   position: relative;
-  margin-inline-start: var(--story-space-steps-bike-x);
+  margin: var(--story-space-steps-bike-y) 0 0 var(--story-space-steps-bike-x);
   inline-size: var(--story-size-bike);
   aspect-ratio: var(--steps-bike-ratio, var(--story-ratio-bike));
-  filter: var(--story-filter-bike);
 }
 
-:global(:root[data-mode='dark']) .bike {
-  filter: var(--story-filter-photo) var(--story-filter-bike);
-}
-
-/* The photo fills the bike's box (cover, centred), as the depth map lies on it. */
+/* The photo fills the bike's box (cover, centred), as the depth map lies on it. Its shadow and its
+   night dimming are its own: the hotel's tag beside it keeps its colour. */
 .photoFrame {
   position: absolute;
   inset: 0;
+  filter: var(--story-filter-bike);
+}
+
+:global(:root[data-mode='dark']) .photoFrame {
+  filter: var(--story-filter-photo) var(--story-filter-bike);
 }
 
 .photo {
@@ -404,7 +425,7 @@
 }
 
 /* Once its depth map is in (useLivingPhoto), the map's alpha cuts the bike out of its background,
-   in both modes: it stands on the page, its shadow drawn by the box's filter. */
+   in both modes: it stands on the page, its shadow drawn by the frame's filter. */
 .photoFrame[data-cutout='on'][data-mask='ready'] .photo {
   mask-image: var(--living-photo-depth);
   mask-size: cover;
@@ -413,17 +434,17 @@
 }
 
 /* Until then, and for good without a map, the whole photo stands as a white-bordered card, as on
-   the islands. The border keeps its room when it goes, so nothing moves. */
+   the islands. The border is a ring round the photo, so nothing moves when it goes. */
 .photoFrame[data-cutout] {
   overflow: hidden;
-  border: var(--space-island-card) solid transparent;
   border-radius: var(--radius-island-card);
 }
 
 .photoFrame[data-cutout='card'],
 .photoFrame[data-cutout='on']:not([data-mask='ready']) {
-  border-color: var(--color-island-card);
-  box-shadow: var(--shadow-island-card);
+  box-shadow:
+    0 0 0 var(--space-island-card) var(--color-island-card),
+    var(--shadow-island-card);
 }
 
 /* The hotel's tag hangs from the bike's mirror by its string. */
@@ -437,13 +458,14 @@
   font-weight: var(--weight-heavy);
   line-height: var(--story-leading-tag);
   rotate: var(--story-angle-tag);
-  transform-origin: 0 0;
+  transform-origin: var(--story-place-tag-turn);
 }
 
 .tagString {
   display: block;
   inline-size: var(--story-size-tag-string);
   aspect-ratio: var(--story-ratio-tag-string);
+  margin-inline-start: var(--story-space-tag-string);
 }
 
 .tagCard {
@@ -463,7 +485,7 @@
   display: block;
   white-space: nowrap;
   font-size: var(--story-text-tag-time);
-  font-weight: var(--weight-hero);
+  font-weight: var(--weight-wordmark);
 }
 
 /* Step 3's key, with the shop's red tag. */
@@ -471,7 +493,7 @@
   display: block;
   inline-size: var(--story-size-key);
   aspect-ratio: var(--story-ratio-key);
-  margin-inline-start: var(--story-space-steps-key-in);
+  margin: var(--story-space-steps-desk-start) 0 0 var(--story-space-steps-key-in);
   overflow: visible;
   filter: var(--story-filter-lift);
   rotate: var(--story-angle-key);
@@ -491,10 +513,10 @@
    Below 64rem the board's text would not fit between its objects; the side road carries on
    there. */
 @media (min-width: 64rem) {
-  /* The stage holds the board's own margins; the end padding keeps objects at their smallest
-     sizes (a 64rem frame) inside the frame, off the next one. */
+  /* The stage holds the board's own margins; on a narrower frame an end padding keeps objects at
+     their smallest sizes inside it, off the next one. */
   .frame {
-    padding: 0 0 var(--story-space-steps-end);
+    padding: 0 0 var(--story-space-steps-end-wide);
   }
 
   .stage {
@@ -522,6 +544,7 @@
   .words,
   .chat,
   .slip,
+  .stampBox,
   .bike,
   .key {
     position: absolute;
@@ -534,14 +557,16 @@
     --x: 72;
     --y: 76;
 
-    gap: var(--space-32);
+    gap: var(--story-space-steps-head-wide);
   }
 
   .title {
     max-inline-size: var(--story-size-steps-title-wide);
+    font-size: var(--story-text-steps-title-wide);
   }
 
   .lead {
+    margin-inline-start: var(--story-space-steps-lead-wide);
     max-inline-size: var(--story-size-steps-lead-wide);
     font-size: var(--story-text-steps-lead-wide);
   }
@@ -570,15 +595,13 @@
     inline-size: var(--story-size-post-wide);
   }
 
-  /* The board hides its second post under the chat: here it stands on the road past the chat
-     (also at its smallest, on a 64rem frame), under step 2's words, so all three show. */
   .step:nth-child(1) .post {
     --x: 150;
     --y: 462;
   }
 
   .step:nth-child(2) .post {
-    --x: 750;
+    --x: 752;
     --y: 410;
   }
 
@@ -589,6 +612,7 @@
 
   .words {
     gap: var(--space-8);
+    max-inline-size: none;
   }
 
   .step:nth-child(1) .words {
@@ -599,9 +623,9 @@
   }
 
   .step:nth-child(2) .words {
-    --x: 696;
     --y: 236;
 
+    inset-inline-start: var(--story-place-steps-words-2);
     inline-size: var(--story-size-steps-words-2);
   }
 
@@ -625,6 +649,7 @@
     --y: 250;
 
     max-inline-size: none;
+    inline-size: var(--story-size-chat-card-wide);
     font-size: var(--story-text-chat-wide);
     rotate: var(--story-angle-chat-wide);
   }
@@ -633,14 +658,22 @@
     --x: 548;
     --y: 612;
 
+    inline-size: var(--story-size-slip-inline-wide);
     font-size: var(--story-text-slip-wide);
+  }
+
+  .stampBox {
+    --x: 690;
+    --y: 770;
+
+    inline-size: var(--story-size-stamp-wide);
   }
 
   /* Its wheels on the road's near half, whatever the photo's ratio. */
   .bike {
-    --x: 930;
+    --x: 912;
 
-    inset-block: auto calc((var(--story-size-steps-board-block) - 595) * var(--u));
+    inset-block: auto calc((var(--story-size-steps-board-block) - 645) * var(--u));
     inline-size: var(--story-size-bike-wide);
   }
 

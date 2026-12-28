@@ -55,6 +55,11 @@ const show = (...args: Parameters<typeof frame>) =>
   renderWithIntl(frame(...args), { locale: args[1]?.locale ?? 'en' });
 
 const score = () => document.querySelector('[data-score]')?.textContent;
+/** Set in figures of one width, as while it counts. */
+const isCounting = () => document.querySelector('[data-score][data-counting]') !== null;
+/** The digits whose room the count keeps. */
+const finalRoom = () =>
+  document.querySelector('[data-score]')?.parentElement?.getAttribute('data-final');
 
 beforeEach(() => {
   revealAs('still');
@@ -171,7 +176,11 @@ describe('ShopDoorRating', () => {
           bikeModelFixture({
             photos: [modelPhotoFixture('https://photos.test/public/a/lead.jpg')],
           }),
-          bikeModelFixture({ slug: 'evo', type: 'ELECTRIC', photos: [PHOTO] }),
+          bikeModelFixture({
+            slug: 'evo',
+            type: 'ELECTRIC',
+            photos: [{ ...PHOTO, width: 984, height: 900 }],
+          }),
         ],
       },
     );
@@ -181,6 +190,27 @@ describe('ShopDoorRating', () => {
     expect(bike?.getAttribute('src')).toContain(encodeURIComponent('/photos/bike-models/evo/p1'));
     expect(bike?.getAttribute('sizes')).toBeTruthy();
     expect(bike?.closest('[aria-hidden="true"]')).toBeInTheDocument();
+    // A box of the photo's own shape: nothing moves when it loads.
+    const box = container.querySelector<HTMLElement>('[data-bike-behind]');
+    expect(box?.style.getPropertyValue('--rating-bike-ratio')).toBe('984 / 900');
+  });
+
+  it('cuts the bike out with its depth map, a still picture; without one it is tinted glass', () => {
+    const depthUrl = 'https://photos.test/public/bike-models/evo/p1.depth-a1.png';
+    const cut = show({}, { models: [bikeModelFixture({ photos: [{ ...PHOTO, depthUrl }] })] });
+    const box = cut.container.querySelector<HTMLElement>('[data-bike-behind]');
+    expect(box?.style.getPropertyValue('--living-photo-depth')).toBe(
+      'url("/photos/bike-models/evo/p1.depth-a1.png")',
+    );
+    // The map is not in yet (jsdom loads no picture): the whole photo, multiplied into the glass.
+    expect(box).not.toHaveAttribute('data-mask');
+    expect(cut.container.querySelector('canvas')).toBeNull();
+    cut.unmount();
+
+    const { container } = show({}, { models: [bikeModelFixture({ photos: [PHOTO] })] });
+    const whole = container.querySelector<HTMLElement>('[data-bike-behind]');
+    expect(whole).not.toHaveAttribute('data-mask');
+    expect(whole?.style.getPropertyValue('--living-photo-depth')).toBe('');
   });
 
   it('no bike behind the glass without a model photo', () => {
@@ -195,7 +225,6 @@ describe('ShopDoorRating', () => {
     expect(sign).toHaveAttribute('aria-hidden', 'true');
     expect(sign).toHaveTextContent('OPENMỞ CỬA');
     expect(sign?.querySelector('use')).toHaveAttribute('href', `${SPRITE}#sign-cord`);
-    expect(container.querySelector(`use[href="${SPRITE}#door-handle"]`)).toBeInTheDocument();
     unmount();
 
     for (const locale of locales) {
@@ -237,6 +266,7 @@ describe('the score', () => {
   it('shows the final score while still: with reduced motion, and before the script can tell', () => {
     show();
     expect(score()).toBe('4.8');
+    expect(isCounting()).toBe(false);
     expect(frames.size).toBe(0);
   });
 
@@ -252,10 +282,12 @@ describe('the score', () => {
     for (let at = 0; at <= RATING_COUNT_MS; at += RATING_COUNT_MS / 10) {
       frameAt(1000 + at);
       seen.push(score() ?? '');
+      expect(isCounting()).toBe(score() !== '4,8');
+      expect(finalRoom()).toBe('4,8');
     }
     expect(seen[0]).toBe('0,0');
     expect(seen.at(-1)).toBe('4,8');
-    // One digit, a comma, one digit all the way up, so its width never changes.
+    // One digit, a comma, one digit all the way up, in figures of one width until it rests.
     for (const text of seen) expect(text).toMatch(/^\d,\d$/);
     const values = seen.map((text) => Number(text.replace(',', '.')));
     expect(values).toEqual([...values].sort((a, b) => a - b));
@@ -315,9 +347,43 @@ describe('the shop door styles', () => {
     expect([...new Set(animated)].sort()).toEqual(['clip-path', 'transform']);
   });
 
-  it('the counting score keeps its width: a fixed box, figures all as wide', () => {
+  it("the counting score moves nothing: figures of one width, from the final score's start", () => {
     expect(rulesOf(still, '.score')).toMatch(/inline-size:\s*var\(--story-size-score\);/);
-    expect(rulesOf(still, '.score')).toMatch(/font-variant-numeric:\s*tabular-nums;/);
+    expect(rulesOf(still, '.score::before')).toMatch(/content:\s*attr\(data-final\);/);
+    expect(rulesOf(still, '.score::before')).toMatch(/visibility:\s*hidden;/);
+    expect(rulesOf(still, '.digits')).toMatch(/text-align:\s*start;/);
+    expect(rulesOf(still, '.digits[data-counting]')).toMatch(
+      /font-variant-numeric:\s*tabular-nums;/,
+    );
+    // At rest the board's own figures.
+    expect(rulesOf(still, '.digits')).not.toMatch(/font-variant-numeric/);
+  });
+
+  it('the cut-out bike is the photo itself behind the glass, a photo with a background its tint', () => {
+    expect(rulesOf(still, '.bike')).toMatch(/mix-blend-mode:\s*multiply;/);
+    expect(rulesOf(still, ".bike[data-mask='ready']")).toMatch(/mix-blend-mode:\s*normal;/);
+    expect(rulesOf(still, ".bike[data-mask='ready'] .bikePhoto")).toMatch(
+      /mask-image:\s*var\(--living-photo-depth\);/,
+    );
+  });
+
+  it('keeps the small texts of the door, and the sign, at their 390 px size on a narrower phone', () => {
+    for (const token of [
+      'text-neon-trade',
+      'text-rated-on',
+      'text-rating-count',
+      'text-sign',
+      'text-sign-vi',
+      'size-sign',
+    ]) {
+      expect(tokens, token).toMatch(
+        new RegExp(`--story-${token}: max\\([^;]*var\\(--story-text-entrance-least\\)[^;]*;`),
+      );
+    }
+  });
+
+  it('wraps the lead plainly, as wide as the board sets it', () => {
+    expect(rulesOf(still, '.lead')).toMatch(/text-wrap:\s*wrap;/);
   });
 
   it('keeps its room before it renders, as a frame without ring text does', () => {

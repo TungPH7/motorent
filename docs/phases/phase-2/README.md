@@ -54,21 +54,23 @@ Thiết kế của kế hoạch 5: `docs/superpowers/specs/2026-12-26-trang-chu-
 
 ## Ngoài code
 
-| Việc                                                                                                                           | Trạng thái |
-| ------------------------------------------------------------------------------------------------------------------------------ | ---------- |
-| Người bản ngữ duyệt 4 lời chúc của theme dịp lễ ở ko, zh, ja, fr                                                               | Chưa làm   |
-| Chủ tiệm nhập ngày Pháo hoa mỗi năm (A2, Cài đặt, Theme dịp lễ)                                                                | Chưa làm   |
-| Chủ tiệm tạo tài khoản Người viết thật và thử soạn một cẩm nang                                                                | Chưa làm   |
-| Chủ tiệm nhập tọa độ tiệm (ADM-SET01) và điểm Google (ADM-SET05)                                                               | Chưa làm   |
-| Nguồn model 3D của VinFast Evo (§9): chốt ngày 26/12, dùng ảnh sống từ ảnh thật; 3D để kế hoạch 5d                             | Xong       |
-| Chủ tiệm tải ảnh hero ngang và dọc (A2, Cài đặt, Trang chủ), ảnh đảo và địa danh cho từng dòng xe                              | Chưa làm   |
-| Người bản ngữ đọc chữ của khung 4–9 trang chủ ở ko, zh, ja, fr (đang là bản nháp, xem [F2.12](F2.12-khung-4-9.md))             | Chưa làm   |
-| Người bản ngữ duyệt bảng thuật ngữ và từ khóa SEO (`docs/cms/bang-thuat-ngu.md`)                                               | Chưa làm   |
-| Bỏ basic auth của api (runbook `truoc-khi-dung-that.md` §5) để agent dùng được với production                                  | Chưa làm   |
-| Trang chính sách bảo mật nói rõ bản đồ Google Maps nhúng (gửi địa chỉ IP khi tải bản đồ) và video YouTube (khi khách bấm phát) | Chưa làm   |
-| Chủ tiệm tạo tài khoản GA4, Google Ads, Naver Search Advisor và nhập mã trong A2 (Cài đặt, Đo lường và tìm kiếm)               | Chưa làm   |
-| Chủ tiệm gửi sitemap lên Naver Search Advisor                                                                                  | Chưa làm   |
-| Luật sư và người bản ngữ duyệt câu chữ banner cookie và mục đo lường của trang chính sách (ko, zh, ja, fr là bản nháp)         | Chưa làm   |
+| Việc                                                                                                                                                                                                                                                  | Trạng thái |
+| ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------- |
+| Người bản ngữ duyệt 4 lời chúc của theme dịp lễ ở ko, zh, ja, fr                                                                                                                                                                                      | Chưa làm   |
+| Chủ tiệm nhập ngày Pháo hoa mỗi năm (A2, Cài đặt, Theme dịp lễ)                                                                                                                                                                                       | Chưa làm   |
+| Chủ tiệm tạo tài khoản Người viết thật và thử soạn một cẩm nang                                                                                                                                                                                       | Chưa làm   |
+| Trước khi ra mắt, thay dữ liệu mẫu trong A2 bằng dữ liệu thật: tọa độ và địa chỉ tiệm, email, điểm và link đánh giá Google (đang là 4,9 và 212 đánh giá mẫu), xe mẫu 43MD1-000.01, thông số VinFast Evo và Yamaha Sirius (lấy từ báo và trang bán xe) | Chưa làm   |
+| Nguồn model 3D của VinFast Evo (§9): chốt ngày 26/12, dùng ảnh sống từ ảnh thật; 3D để kế hoạch 5d                                                                                                                                                    | Xong       |
+| Chủ tiệm tải ảnh hero ngang và dọc (A2, Cài đặt, Trang chủ), ảnh đảo và địa danh cho từng dòng xe                                                                                                                                                     | Xong       |
+| Người bản ngữ đọc chữ của khung 4–9 trang chủ ở ko, zh, ja, fr (đang là bản nháp, xem [F2.12](F2.12-khung-4-9.md))                                                                                                                                    | Chưa làm   |
+| Người bản ngữ đọc trang Hỏi đáp và ba cẩm nang ở ko, zh, ja, fr                                                                                                                                                                                       | Chưa làm   |
+| Viết và đăng trang Liên hệ ở 6 thứ tiếng (chân trang không còn địa chỉ, email và giờ mở cửa như bản cũ)                                                                                                                                               | Chưa làm   |
+| Người bản ngữ duyệt bảng thuật ngữ và từ khóa SEO (`docs/cms/bang-thuat-ngu.md`)                                                                                                                                                                      | Chưa làm   |
+| Bỏ basic auth của api (runbook `truoc-khi-dung-that.md` §5) để agent dùng được với production                                                                                                                                                         | Chưa làm   |
+| Trang chính sách bảo mật nói rõ bản đồ Google Maps nhúng (gửi địa chỉ IP khi tải bản đồ) và video YouTube (khi khách bấm phát)                                                                                                                        | Chưa làm   |
+| Chủ tiệm tạo tài khoản GA4, Google Ads, Naver Search Advisor và nhập mã trong A2 (Cài đặt, Đo lường và tìm kiếm)                                                                                                                                      | Chưa làm   |
+| Chủ tiệm gửi sitemap lên Naver Search Advisor                                                                                                                                                                                                         | Chưa làm   |
+| Luật sư và người bản ngữ duyệt câu chữ banner cookie và mục đo lường của trang chính sách (ko, zh, ja, fr là bản nháp)                                                                                                                                | Chưa làm   |
 
 ## Việc sau
 

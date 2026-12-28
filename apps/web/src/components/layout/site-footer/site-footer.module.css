@@ -1,56 +1,171 @@
-/* Laid out only as it nears the screen: its language names would otherwise make the first layout
-   look up CJK system fonts for text no one sees yet. */
+/* The dark card at the foot of every page (board StoryC, "Chân trang"). Laid out only as it nears
+   the screen: its language names would otherwise make the first layout look up CJK system fonts for
+   text no one sees yet. Under the card there is room for the home page's road (scroll-road). */
 .footer {
   content-visibility: auto;
   contain-intrinsic-block-size: auto var(--size-footer-placeholder);
-  margin-block-start: var(--space-48);
-  border-block-start: var(--border-width) solid var(--color-line);
-  background: var(--color-surface);
+  padding: var(--space-footer);
+  padding-block-end: calc(var(--space-footer-end) + env(safe-area-inset-bottom));
 }
 
-.inner {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--size-footer-column)), 1fr));
-  gap: var(--space-32);
-  max-inline-size: var(--size-content);
-  margin-inline: auto;
-  padding: var(--space-48) var(--space-16) var(--space-24);
+/* The open language menu rises above the footer, which would cut it off at its own edge. */
+.footer:has(details[open]) {
+  content-visibility: visible;
 }
 
-.block {
+.card {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   align-content: start;
-  gap: var(--space-12);
+  min-block-size: var(--size-footer-card);
+  padding: var(--space-footer-card);
+  border-radius: var(--radius-hero-stage-tall);
+  background: var(--color-footer);
+  color: var(--color-footer-ink);
+  line-height: var(--leading-footer);
 }
 
-.heading {
-  font-size: var(--text-md);
-  font-weight: var(--weight-bold);
+/* The page's red ring would hardly show on the dark card. */
+.card :focus-visible {
+  outline-color: currentColor;
 }
 
-.bottom {
+.name {
+  color: var(--color-brand);
+  font-size: var(--text-footer-name);
+}
+
+.tagline {
+  margin-block: var(--space-8) var(--space-24);
+  color: var(--color-footer-soft);
+  font-size: var(--text-footer-tagline);
+}
+
+.nav a,
+.about a,
+.about button {
+  color: inherit;
+  text-decoration: none;
+}
+
+@media (hover: hover) {
+  .nav a:hover,
+  .about a:hover,
+  .about button:hover {
+    text-decoration: underline;
+  }
+}
+
+/* Two columns; each link is taller than its words, for a finger. */
+.nav {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: var(--space-14);
+  margin-block: calc(-1 * var(--space-footer-link));
+  font-size: var(--text-nav);
+  font-weight: var(--weight-strong);
+}
+
+.nav a {
+  padding-block: var(--space-footer-link);
+}
+
+.chat {
+  margin-block-start: var(--space-22);
+}
+
+/* "© 2026 Motorent · Privacy · EN · Language": one line that wraps between its parts. */
+.lastLine {
+  position: relative;
   display: flex;
   flex-wrap: wrap;
-  justify-content: space-between;
-  gap: var(--space-8) var(--space-24);
-  max-inline-size: var(--size-content);
-  margin-inline: auto;
-  padding: var(--space-16);
-  /* Clear of the chat buttons' column and of the phone's home bar. */
-  padding-block-end: calc(var(--space-16) + var(--size-chat) + env(safe-area-inset-bottom));
-  color: var(--color-muted);
-  font-size: var(--text-sm);
+  margin-block-start: var(--space-16);
+  color: var(--color-footer-faint);
+  font-size: var(--text-footer-last);
+  line-height: var(--size-footer-last-line);
 }
 
-.pages {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-8) var(--space-24);
-  margin: 0;
-  padding: 0;
+.about {
+  display: contents;
   list-style: none;
 }
 
-.bottomLink {
-  color: inherit;
+.about a {
+  display: inline-block;
+}
+
+.about li + li::before,
+.language::before {
+  content: ' · ';
+  content: ' · ' / '';
+  white-space: pre;
+}
+
+.language {
+  display: flex;
+}
+
+@media (min-width: 48rem) {
+  .card {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-rows: auto auto 1fr;
+    column-gap: var(--space-32);
+    border-radius: var(--radius-hero-stage);
+  }
+
+  .tagline {
+    margin-block-start: var(--space-10);
+  }
+
+  .nav {
+    grid-row: 2;
+    grid-column: 1 / -1;
+    display: flex;
+    flex-wrap: wrap;
+    column-gap: var(--space-40);
+  }
+
+  .chat {
+    grid-row: 1;
+    grid-column: 2;
+    margin-block-start: calc(-1 * var(--space-4));
+  }
+
+  .lastLine {
+    grid-column: 1 / -1;
+    align-self: end;
+    align-items: flex-end;
+  }
+
+  .language {
+    margin-inline-start: auto;
+    margin-block-end: calc(-1 * var(--space-4));
+    color: var(--color-footer-soft);
+    font-weight: var(--weight-strong);
+  }
+
+  .language::before {
+    content: none;
+  }
+}
+
+@media (min-width: 64rem) {
+  .card {
+    grid-template-columns:
+      minmax(min-content, var(--size-footer-shop)) minmax(max-content, auto)
+      auto;
+    grid-template-rows: auto 1fr;
+  }
+
+  .nav {
+    grid-row: 1;
+    grid-column: 2;
+    align-self: start;
+    margin-block-start: calc(var(--space-4) - var(--space-footer-link));
+  }
+
+  .chat {
+    grid-column: 3;
+    justify-self: end;
+  }
 }

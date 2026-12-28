@@ -45,6 +45,13 @@ export function useShopDoorRating(
       languageTag: tag,
     },
     sign: { open: upper(t('sign.open')), openVi: upper(t('sign.openVi')) },
-    bike: photo === undefined ? null : { src: photo.src },
+    bike:
+      photo === undefined
+        ? null
+        : {
+            src: photo.src,
+            depthSrc: photo.depthSrc,
+            ratio: photo.width && photo.height ? `${photo.width} / ${photo.height}` : null,
+          },
   };
 }

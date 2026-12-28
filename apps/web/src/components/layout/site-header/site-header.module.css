@@ -1,42 +1,104 @@
+/* In the page's normal flow, above the content. On the home page the hero's stage is drawn up under
+   it (home-page.module.css), so its boxes stand where the design puts them on the stage. */
 .header {
-  position: sticky;
-  inset-block-start: 0;
+  position: relative;
   z-index: var(--z-header);
-  border-block-end: var(--border-width) solid var(--color-line);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  block-size: var(--size-header);
+  padding-inline: var(--space-16);
+}
+
+/* Over the stage the pills are the page's own white (a step lighter than it at night); on the other
+   pages, the grey of a surface, so they show on the page. */
+.header:has(+ main[data-stage]) {
+  --color-header-pill: var(--color-header-pill-on-stage);
+}
+
+.header:has([open]) {
+  z-index: var(--z-menu);
+}
+
+.pages {
+  display: none;
+}
+
+/* The notch: the page's colour, cut into the top of the stage with a rounded edge on each side. */
+.notch {
+  grid-column: 2;
+  position: relative;
+  container-type: inline-size;
+  inline-size: var(--size-header-notch);
+  block-size: var(--size-header-notch-block);
+  padding-block-start: var(--space-header-notch);
+  border-end-start-radius: var(--radius-header-notch);
+  border-end-end-radius: var(--radius-header-notch);
   background: var(--color-bg);
 }
 
-.inner {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-16);
-  max-inline-size: var(--size-content);
-  margin-inline: auto;
-  padding: var(--space-8) var(--space-16);
+.notch::before,
+.notch::after {
+  content: '';
+  position: absolute;
+  inset-block-start: var(--space-stage);
+  inline-size: var(--radius-header-fillet);
+  block-size: var(--radius-header-fillet);
+  background: radial-gradient(
+    circle var(--radius-header-fillet) at 0 100%,
+    transparent calc(100% - var(--size-mask-feather)),
+    var(--color-bg)
+  );
 }
 
-.brand {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-8);
-  min-block-size: var(--size-hit);
+.notch::before {
+  inset-inline-end: 100%;
+}
+
+.notch::after {
+  inset-inline-start: 100%;
+  transform: scaleX(-1);
+}
+
+.home {
+  display: grid;
+  align-content: center;
+  block-size: 100%;
+  margin-inline: var(--space-12);
+  border-radius: var(--radius-sm);
+  color: var(--color-brand);
+  font-size: clamp(
+    var(--text-wordmark-min),
+    100cqi * var(--wordmark-share) / max(1, var(--wordmark-units)),
+    var(--text-wordmark)
+  );
+  line-height: normal;
+  text-align: center;
+  text-wrap: balance;
   text-decoration: none;
+  overflow: hidden;
 }
 
-.logo {
-  inline-size: var(--size-logo);
-  block-size: var(--size-logo);
-}
-
-.name {
-  font-size: var(--text-lg);
-  font-weight: var(--weight-heavy);
+.home:focus-visible {
+  outline-offset: calc(-1 * var(--focus-width));
 }
 
 .tools {
-  display: flex;
-  align-items: center;
-  gap: var(--space-8);
+  grid-column: 3;
+  justify-self: end;
+  padding-block-start: var(--space-header-pill);
+}
+
+@media (min-width: 48rem) {
+  .header {
+    padding-inline: var(--space-40);
+  }
+}
+
+@media (min-width: 64rem) {
+  .pages {
+    display: block;
+    grid-column: 1;
+    justify-self: start;
+    padding-block-start: var(--space-header-pill);
+  }
 }

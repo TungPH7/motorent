@@ -1,0 +1,105 @@
+/* A bike's little picture in the island section's list. */
+.thumb {
+  position: relative;
+  display: grid;
+  flex: none;
+  place-items: center;
+  inline-size: var(--size-island-chip-thumb-inline);
+  block-size: var(--size-island-chip-thumb-block);
+}
+
+/* The plain cover photo: its studio white melts into the card in light mode; on a dark card it
+   keeps its own white paper. */
+.thumb[data-thumb='photo'] {
+  overflow: hidden;
+  border-radius: var(--radius-sm);
+  background: var(--color-island-thumb);
+}
+
+.photo {
+  object-fit: contain;
+  mix-blend-mode: var(--island-thumb-blend);
+}
+
+/* The stage in small: the same box, the same place for the bike. */
+.scene {
+  position: relative;
+  block-size: 100%;
+  max-inline-size: 100%;
+  aspect-ratio: var(--ratio-island);
+}
+
+.island {
+  object-fit: contain;
+}
+
+.bike {
+  position: absolute;
+  inset-inline: 0;
+  inset-block-end: var(--island-bike-bottom);
+  margin-inline: auto;
+  inline-size: var(--island-bike-width);
+  aspect-ratio: var(--island-bike-ratio, var(--ratio-island));
+}
+
+/* The shadow between the wheels, as on the stage; under the photo. */
+.thumb[data-mask='ready'] .bike::before {
+  position: absolute;
+  inset: var(--inset-island-contact);
+  border-radius: var(--radius-round);
+  background: radial-gradient(closest-side, var(--color-island-contact), transparent);
+  transform: rotate(var(--island-contact-tilt));
+  content: '';
+}
+
+/* Out of sight until its mask is in, so a white photo never flashes on the island. */
+.cutout {
+  object-fit: cover;
+  opacity: 0;
+  transition: opacity var(--duration-fade) var(--ease-out);
+}
+
+.thumb[data-mask='ready'] .cutout {
+  mask-image: var(--island-thumb-mask);
+  mask-size: cover;
+  mask-position: center;
+  mask-repeat: no-repeat;
+  opacity: 1;
+}
+
+/* Without script no mask ever comes: the plain cover photo, as above, instead of an empty island. */
+@media (scripting: none) {
+  .thumb {
+    overflow: hidden;
+    border-radius: var(--radius-sm);
+    background: var(--color-island-thumb);
+  }
+
+  .scene,
+  .bike {
+    position: static;
+  }
+
+  .island {
+    display: none;
+  }
+
+  .cutout {
+    object-fit: contain;
+    mix-blend-mode: var(--island-thumb-blend);
+    opacity: 1;
+  }
+}
+
+@media (min-width: 48rem) {
+  .thumb {
+    inline-size: var(--size-island-thumb-inline);
+    block-size: var(--size-island-thumb-block);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cutout {
+    transition: none;
+  }
+}

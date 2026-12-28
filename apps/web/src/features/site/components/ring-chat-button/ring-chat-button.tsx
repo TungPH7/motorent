@@ -1,10 +1,8 @@
 import type { PublicSite } from '@motorent/contracts/public-site';
 import { useTranslations } from 'next-intl';
-import { serverEnv } from '~/config/env/server-env';
 import { localeSettings, type Locale } from '~/config/i18n';
-import { chatButtons } from '~/lib/chat/chat-buttons';
+import { siteChatButtons } from '~/lib/chat/site-chat-buttons';
 import { ringText } from '~/lib/format/ring-text';
-import { photoPath } from '~/lib/photos/photo-path';
 import { shopDisplayName } from '~/lib/site/shop-name';
 import { RingChatButtonView } from './ring-chat-button-view';
 
@@ -22,15 +20,7 @@ export interface RingChatButtonProps {
 export function RingChatButton({ site, locale }: RingChatButtonProps) {
   const t = useTranslations('chat');
   const tSite = useTranslations('site');
-  // The QR comes through the site itself (/photos), the only image origin the CSP allows.
-  const buttons = chatButtons(
-    locale,
-    {
-      ...site,
-      wechatQrUrl: site.wechatQrUrl && photoPath(site.wechatQrUrl, serverEnv().S3_PUBLIC_BASE_URL),
-    },
-    t('prefill'),
-  );
+  const buttons = siteChatButtons(site, locale, t('prefill'));
   const button = buttons.main[0];
   if (!button) return null;
   const label = t('ring', { app: t(`apps.${button.app}`) });

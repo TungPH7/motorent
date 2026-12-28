@@ -9,7 +9,7 @@ export interface ReceiptLine {
   value: string;
 }
 
-/** A model on the receipt: its day price ("₫150,000 / day"), then its longer plans' prices. */
+/** A model on the receipt: its day price, then its longer plans' prices. */
 export interface ReceiptModel {
   name: string;
   day: string;
@@ -25,6 +25,8 @@ export interface PriceReceiptProps {
   heading: string;
   /** At least one. */
   models: readonly ReceiptModel[];
+  /** After each day price, in small print: what it is for ("/ day"). */
+  perDay: string;
   /** The delivery rule; empty while the shop has none. */
   delivery: readonly ReceiptLine[];
   late: ReceiptLine;
@@ -47,6 +49,8 @@ export interface PriceReceiptProps {
 interface ReceiptEntry extends ReceiptLine {
   line: number;
   rows: ReceiptModel['rows'];
+  /** What the value is for, in small print after it; none after a fee. */
+  unit?: string;
   /** A fee (delivery, late return), not a model's price. */
   fee: boolean;
 }
@@ -58,11 +62,18 @@ const FOOT_LINES = 3;
 /** The list's entries, the models then the fees, numbered in the order the receipt prints them. */
 function numberedEntries({
   models,
+  perDay,
   delivery,
   late,
-}: Pick<PriceReceiptProps, 'models' | 'delivery' | 'late'>): ReceiptEntry[] {
+}: Pick<PriceReceiptProps, 'models' | 'perDay' | 'delivery' | 'late'>): ReceiptEntry[] {
   const entries = [
-    ...models.map(({ name, day, rows }) => ({ label: name, value: day, rows, fee: false })),
+    ...models.map(({ name, day, rows }) => ({
+      label: name,
+      value: day,
+      unit: perDay,
+      rows,
+      fee: false,
+    })),
     ...[...delivery, late].map((fee) => ({ ...fee, rows: [], fee: true })),
   ];
   return entries.map((entry, index) => ({

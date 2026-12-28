@@ -1,5 +1,7 @@
 import type { Locator, Page } from '@playwright/test';
+import { RATING_COUNT_MS } from '../src/features/site/components/shop-door-rating/use-rating-count';
 import { twoFrames } from './support/animations';
+import { keepRealFrames, twoRealFrames } from './support/real-frames';
 import { expect, test } from './support/csp-test';
 import { TEST_REVIEW_URL } from './support/global-setup';
 import {
@@ -16,6 +18,7 @@ import { loaded } from './support/images';
 import { layoutShift, watchLayoutShift } from './support/layout-shift';
 import { LIVING_TIMEOUT_MS, moveMouse } from './support/living-photo';
 import { watchErrors } from './support/page-errors';
+import { locales } from '../src/config/i18n';
 import { SEED_FAQ, SEED_GUIDE, SEED_MEDIA_GUIDE, SEED_MODELS } from './support/seed';
 
 /**
@@ -26,10 +29,14 @@ import { SEED_FAQ, SEED_GUIDE, SEED_MEDIA_GUIDE, SEED_MODELS } from './support/s
 const { evo, lead } = SEED_MODELS;
 const FRAMES = Object.keys(STORY_TITLES) as (keyof typeof STORY_TITLES)[];
 const PHONE = { width: 375, height: 812 };
-/** A small phone's screen under the browser's own bars. */
-const SHORT_PHONE = { width: 375, height: 560 };
+/** A phone with little of its screen left (its keyboard is open): less than the footer's height. */
+const SHORT_PHONE = { width: 375, height: 400 };
 /** How far, in px, Back may leave a reader from the place they left. */
 const PLACE_SLACK = 2;
+/** The steps in which a test moves the page's clock through the score's count. */
+const COUNT_STEP_MS = 50;
+/** How far ahead of the page's own time its clock stops: further than a slow machine gets. */
+const CLOCK_AHEAD_MS = 60_000;
 
 /** Opens the story of the English home page and gives one of its frames. */
 async function openFrame(page: Page, frame: keyof typeof STORY_TITLES): Promise<Locator> {
@@ -38,11 +45,16 @@ async function openFrame(page: Page, frame: keyof typeof STORY_TITLES): Promise<
   return storyFrame(page, frame);
 }
 
-/** Brings a stamp to the middle of the screen, and expects its ink on the paper. */
-async function expectStamped(stamp: Locator) {
-  await center(stamp);
-  // Hidden until first seen, then stamped down.
-  await expect(stamp).toHaveCSS('opacity', '1');
+/**
+ * Brings the stamps of a frame to the middle of the screen in turn, and expects their ink on the
+ * paper: the drawings themselves, hidden until first seen, then stamped down.
+ */
+async function expectStamped(...drawings: Locator[]) {
+  for (const drawing of drawings) await expect(drawing).toHaveCSS('opacity', '0');
+  for (const drawing of drawings) {
+    await center(drawing);
+    await expect(drawing).toHaveCSS('opacity', '1');
+  }
 }
 
 test('frame 4 tells the three steps, and that the shop never keeps a passport', async ({
@@ -55,8 +67,30 @@ test('frame 4 tells the three steps, and that the shop never keeps a passport', 
     'Ride, then hand it back',
   ]);
   // The first chat app of the English page.
-  await expect(steps.getByRole('listitem').first()).toContainText('the bike you like on WhatsApp.');
+  await expect(steps.getByRole('listitem').first()).toContainText(
+    'the bike you like on WhatsApp. We answer in English.',
+  );
   await expectStamped(steps.getByRole('img', { name: /^We never keep your passport\./ }));
+});
+
+test("step 2's words stand beside the chat card, never under it, however narrow the wide board", async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  const steps = await openFrame(page, 'steps');
+  await center(steps);
+  for (const width of [1024, 1152, 1280, 1439]) {
+    await page.setViewportSize({ width, height: 720 });
+    const gap = await steps.evaluate((frame) => {
+      const [first, second] = frame.querySelectorAll('li');
+      const words = second?.querySelector('h3')?.parentElement;
+      const card = first?.querySelector('[data-from]')?.parentElement?.parentElement;
+      if (!words || !card) return Number.NaN;
+      // The card before it is tilted.
+      return words.offsetLeft - card.offsetLeft - card.offsetWidth;
+    });
+    expect(gap, `${width} px`).toBeGreaterThan(0);
+  }
 });
 
 test('frame 5 shows the guides as postcards, and leads to a guide', async ({ page }) => {
@@ -99,11 +133,11 @@ test('frame 6 lists the prices on the receipt, the shop on the map, and leads to
   const prices = await openFrame(page, 'prices');
   // One group a model or a fee: its name, its day price, the longer plans'.
   const receipt = prices.locator('dl > div');
-  await expect(receipt.filter({ hasText: evo.name })).toContainText('₫90,000 / day');
-  await expect(receipt.filter({ hasText: evo.name })).toContainText('₫1,800,000');
-  await expect(receipt.filter({ hasText: lead.name })).toContainText('₫120,000 / day');
+  await expect(receipt.filter({ hasText: evo.name })).toContainText('90.000 ₫ / day');
+  await expect(receipt.filter({ hasText: evo.name })).toContainText('1.800.000 ₫');
+  await expect(receipt.filter({ hasText: lead.name })).toContainText('120.000 ₫ / day');
   await expect(receipt.filter({ hasText: 'Delivery within 2 km' })).toContainText('FREE');
-  await expect(receipt.filter({ hasText: 'Each km farther' })).toContainText('₫15,000');
+  await expect(receipt.filter({ hasText: 'Each km farther' })).toContainText('15.000 ₫');
   // The scroll is the guest's first act: the map loads once it is near.
   const map = prices.getByRole('figure');
   await center(map);
@@ -124,17 +158,21 @@ test('frame 7 names the bike that needs a licence, never the one that needs none
   page,
 }) => {
   const licence = await openFrame(page, 'licence');
-  // Other class A1 models may stand in the same sentence.
-  await expect(licence.getByText(lead.name)).toHaveText(/ class A1 motorbike licence\.$/);
+  // Other class A1 models may stand in the same sentence; the permit's follows in one paragraph.
+  await expect(licence.getByText(lead.name)).toHaveText(
+    / class A1 motorbike licence\. Visitors need an International Driving Permit/,
+  );
   await expect(licence).not.toContainText(evo.name);
   await expect(licence).toContainText(
     'Visitors need an International Driving Permit under the 1968 Convention',
   );
-  const stamps = [
-    'The 1968 permit is accepted in Vietnam',
-    'The 1949 permit is not accepted in Vietnam',
-  ];
-  for (const name of stamps) await expectStamped(licence.getByRole('img', { name, exact: true }));
+  // The red stamp has a drawing for each screen, inside the image that says it: one shows.
+  await expectStamped(
+    licence.getByRole('img', { name: 'The 1968 permit is accepted in Vietnam', exact: true }),
+    licence
+      .getByRole('img', { name: 'The 1949 permit is not accepted in Vietnam', exact: true })
+      .locator('[data-box-stamp]:visible'),
+  );
 });
 
 test('a ring text of the story stays round when the page is searched before it shows', async ({
@@ -169,6 +207,47 @@ test('frame 8 shows the Google rating, and leads to the reviews', async ({ page 
     'href',
     TEST_REVIEW_URL,
   );
+});
+
+test('the score of frame 8 counts up in its place: no digit moves', async ({ page }) => {
+  await keepRealFrames(page);
+  await page.clock.install();
+  await watchLayoutShift(page);
+  const rating = await openFrame(page, 'rating');
+  await page.evaluate(() => document.fonts.ready);
+  // From here the test moves the page's clock itself: the count shows the same numbers on any machine.
+  await page.clock.pauseAt(await page.evaluate((ahead) => Date.now() + ahead, CLOCK_AHEAD_MS));
+  const score = rating.locator('[data-score]');
+  await center(score);
+  await expect(rating.locator('[data-reveal="seen"]').first()).toBeAttached();
+  await twoRealFrames(page);
+  const shiftBefore = await layoutShift(page);
+  /** Each number the score shows, with the place where its first digit starts. */
+  const places = new Map<string, number>();
+  for (let at = 0; at <= RATING_COUNT_MS + 2 * COUNT_STEP_MS; at += COUNT_STEP_MS) {
+    const [shown, start] = await score.evaluate((element): [string, number] => {
+      const digits = document.createRange();
+      digits.selectNodeContents(element);
+      return [element.textContent, digits.getBoundingClientRect().left];
+    });
+    places.set(shown, start);
+    await page.clock.runFor(COUNT_STEP_MS);
+    // React draws the new number, and the browser reports what moved.
+    await twoRealFrames(page);
+  }
+  // It has counted: from 0.0, over numbers that start with 1, 2 and 3, to the shop's score.
+  expect([...places.keys()]).toEqual(
+    expect.arrayContaining([
+      '0.0',
+      expect.stringMatching(/^1\.\d$/),
+      expect.stringMatching(/^2\.\d$/),
+      expect.stringMatching(/^3\.\d$/),
+      '4.8',
+    ]),
+  );
+  const starts = [...places.values()];
+  expect(Math.max(...starts) - Math.min(...starts)).toBeLessThan(0.5);
+  expect(await layoutShift(page)).toBe(shiftBefore);
 });
 
 test('frame 9 answers the first questions on their tickets, and leads to every question', async ({
@@ -238,6 +317,13 @@ test('a reader who jumps to the foot with the End key finds the story, not the f
 }) => {
   // A screen shorter than the footer: at the foot the story's sentinel is already above it.
   await page.setViewportSize(SHORT_PHONE);
+  // The same footer on a page without a story: on the home page, coming to it opens the story.
+  await page.goto('/en/prices');
+  const footer = page.getByRole('contentinfo');
+  await footer.scrollIntoViewIfNeeded();
+  await expect
+    .poll(async () => (await footer.boundingBox())?.height ?? 0)
+    .toBeGreaterThan(SHORT_PHONE.height);
   await page.goto('/en');
   await page.keyboard.press('End');
   await page.locator('[data-story]').waitFor({ state: 'attached' });
@@ -326,6 +412,28 @@ test('every frame has colours of its own in dark mode', async ({ page }) => {
 
 test.describe('on a 375 px phone', () => {
   test.use({ viewport: PHONE });
+
+  for (const locale of locales) {
+    test(`the red stamp's words stay inside its frame on /${locale}`, async ({ page }) => {
+      await page.emulateMedia({ reducedMotion: 'reduce' });
+      await page.goto(`/${locale}`);
+      await openStory(page);
+      const drawing = page.locator('[data-box-stamp]:visible');
+      await center(drawing);
+      await page.evaluate(() => document.fonts.ready);
+      // The least room, in the drawing's units, between a line and the frame's inner edge.
+      const room = await drawing.evaluate((svg: SVGSVGElement) => {
+        const inner = [...svg.querySelectorAll('rect')].at(-1)?.getBBox();
+        if (inner === undefined) return -1;
+        const lines = [...svg.querySelectorAll('text')].map((line) => line.getBBox());
+        return Math.min(
+          ...lines.map((line) => line.x - inner.x),
+          ...lines.map((line) => inner.x + inner.width - line.x - line.width),
+        );
+      });
+      expect(room).toBeGreaterThan(2);
+    });
+  }
 
   for (const path of ['/en', '/vi']) {
     test(`${path} never scrolls sideways or cuts words off, down to its footer`, async ({

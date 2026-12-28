@@ -16,7 +16,7 @@ import { JsonLd } from '~/components/seo/json-ld';
 import { ThemeFirstFrame } from '~/components/theme/theme-first-frame';
 import { Measurement } from '~/features/measurement/components/measurement';
 import { serverEnv } from '~/config/env/server-env';
-import { brandLatin, brandVietnamese } from '~/config/fonts';
+import { brandLatin, preloadFaces } from '~/config/fonts';
 import { defaultLocale, isLocale, localeSettings } from '~/config/i18n';
 import { ROUTES } from '~/config/routes';
 import { getPathname } from '~/i18n/navigation';
@@ -33,6 +33,7 @@ import { ogImageUrl } from '~/lib/seo/urls';
 import { LOGO_URL } from '~/lib/site/brand-assets';
 import { shopDisplayName } from '~/lib/site/shop-name';
 import { shopNameFor } from '~/lib/site/shop-name-for';
+import '~/styles/fonts.css';
 import '~/styles/tokens.css';
 import '~/styles/base.css';
 
@@ -71,6 +72,7 @@ export default async function LocaleLayout({
   if (!isLocale(locale)) notFound();
   setRequestLocale(locale);
   const [site, articleEntries] = await Promise.all([getSite(), getArticleEntries()]);
+  preloadFaces(locale, shopDisplayName(site));
   const targets = languageTargets(articleEntries, locale);
   const livePages = SITE_PAGES.filter((page) =>
     articleEntries.some((entry) => isPageEntry(entry, page, locale)),
@@ -96,7 +98,7 @@ export default async function LocaleLayout({
     // The theme script sets data-mode and color-scheme before React hydrates.
     <html
       lang={localeSettings[locale].languageTag}
-      className={`${brandLatin.variable} ${brandVietnamese.variable}`}
+      className={brandLatin.variable}
       suppressHydrationWarning
       {...themeAttribute}
     >
@@ -110,12 +112,14 @@ export default async function LocaleLayout({
               <SiteHeader
                 shopName={shopDisplayName(site)}
                 showGuides={targets.guideLocales.includes(locale)}
+                showFaq={livePages.includes('FAQ')}
               />
               {children}
               <SiteFooter
                 site={site}
                 year={year}
                 livePages={livePages}
+                showGuides={targets.guideLocales.includes(locale)}
                 showCookieSettings={measurement !== null}
               />
             </LanguageTargetsProvider>

@@ -2,13 +2,15 @@
    390 px phone board). A rounded wall: the words, the door, the button to the reviews one under
    the other on a phone; from 64rem the words and the button beside the door, which stands on the
    wall's foot. The door's sizes are in em of the entrance, one em ten pixels of the wide board, so
-   one size sets them all; its small print never goes below what reads. The default style is the
+   one size sets them all. The default style is the
    final state; motion sits in the queries at the end. Tokens: home-story/story-tokens.module.css. */
 .frame {
   container-type: inline-size;
   content-visibility: auto;
   contain-intrinsic-block-size: auto var(--story-size-rating-placeholder);
   overflow-x: clip;
+  /* The door's shadow falls past the wall's foot, which content-visibility would cut. */
+  overflow-clip-margin: var(--story-space-rating-shadow);
   padding: var(--story-space-rating);
   color: var(--story-color-ink);
 }
@@ -29,7 +31,7 @@
 
 .title {
   margin: 0;
-  font-size: var(--text-island-title);
+  font-size: var(--story-text-title);
   font-weight: var(--weight-hero);
   line-height: var(--leading-hero);
   letter-spacing: var(--tracking-hero);
@@ -42,7 +44,7 @@
   font-size: var(--story-text-rating-lead);
   font-weight: var(--weight-medium);
   line-height: var(--story-leading-rating);
-  text-wrap: balance;
+  text-wrap: wrap;
 }
 
 /* Japanese alone: elsewhere it would undo the page's own rule (Korean breaks between words). */
@@ -64,7 +66,7 @@
   background: var(--story-color-red);
   color: var(--story-color-on-red);
   font-size: var(--story-text-rating-button);
-  font-weight: var(--weight-heavy);
+  font-weight: var(--weight-button);
   text-align: center;
   text-decoration: none;
 }
@@ -81,6 +83,7 @@
 .entrance {
   display: grid;
   justify-items: center;
+  margin-block-start: var(--story-space-entrance);
   margin-inline: auto;
   font-size: var(--story-text-entrance);
 }
@@ -118,8 +121,7 @@
   box-shadow: var(--story-shadow-object);
 }
 
-/* The glass, its tint over the solid frame: the bike's photo is multiplied into it, so the white of
-   a studio photo leaves only the bike. */
+/* The glass, its tint over the solid frame. */
 .glass {
   position: relative;
   block-size: 100%;
@@ -139,17 +141,38 @@
   position: absolute;
   inset: var(--story-place-bike-behind);
   inline-size: var(--story-size-bike-behind);
-  aspect-ratio: var(--story-ratio-bike-behind);
-  opacity: var(--story-opacity-bike-through);
+  aspect-ratio: var(--rating-bike-ratio, var(--story-ratio-bike-behind));
+  opacity: var(--story-opacity-bike-tint);
   mix-blend-mode: multiply;
 }
 
-/* Out of focus behind the glass; its edges fade, so a photo with a background shows no frame. */
+.bike[data-mask='ready'] {
+  filter: var(--story-filter-bike-behind);
+  opacity: var(--story-opacity-bike-through);
+  mix-blend-mode: normal;
+}
+
+:global(:root[data-mode='dark']) .bike[data-mask='ready'] {
+  opacity: var(--story-opacity-bike-through-night);
+}
+
+/* Out of focus behind the glass. The whole photo is multiplied into it, so the white of a studio
+   photo leaves only the bike, and its edges fade, so another background shows no frame. */
 .bikePhoto {
   object-fit: cover;
   filter: var(--story-filter-bike-behind);
   mask-image: var(--story-image-bike-fade);
   mask-composite: intersect;
+}
+
+/* Once its depth map is in (useLivingPhoto), the map's alpha cuts the bike out; the blur is then
+   the box's, after the cut, so no rim of the photo's background shows. */
+.bike[data-mask='ready'] .bikePhoto {
+  filter: none;
+  mask-image: var(--living-photo-depth);
+  mask-size: cover;
+  mask-position: center;
+  mask-repeat: no-repeat;
 }
 
 .shade {
@@ -184,8 +207,8 @@
   gap: var(--story-space-neon);
   block-size: var(--story-size-neon);
   color: var(--story-color-neon);
-  font-weight: var(--weight-hero);
-  line-height: var(--story-leading-neon);
+  font-weight: var(--weight-wordmark);
+  line-height: normal;
   text-align: center;
   text-shadow: var(--story-shadow-neon);
 }
@@ -196,7 +219,7 @@
   max-inline-size: 100%;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: var(--story-lines-neon);
-  font-size: max(calc(var(--story-text-neon) * var(--neon-scale)), var(--story-text-door-min));
+  font-size: calc(var(--story-text-neon) * var(--neon-scale));
   letter-spacing: var(--story-tracking-neon);
   overflow-wrap: anywhere;
   text-wrap: balance;
@@ -204,7 +227,8 @@
 
 .neonTrade {
   font-size: var(--story-text-neon-trade);
-  letter-spacing: var(--story-tracking-neon);
+  font-weight: var(--weight-heavy);
+  letter-spacing: var(--story-tracking-neon-trade);
 }
 
 /* The round decal on the glass: a red ring, a thin line inside it, the print. */
@@ -226,7 +250,7 @@
   justify-items: center;
   gap: var(--story-space-decal);
   block-size: 100%;
-  line-height: var(--story-leading-decal);
+  line-height: normal;
   text-align: center;
   white-space: nowrap;
 }
@@ -238,18 +262,41 @@
 }
 
 .brand {
+  margin-block-start: var(--story-space-rating-brand);
   font-size: var(--story-text-rating-brand);
   font-weight: var(--weight-hero);
+  letter-spacing: var(--story-tracking-rating-brand);
 }
 
-/* The score counts up in a box of its own width, its figures all as wide: nothing moves. */
+/* The score counts up in a box of its own, from the place where its final digits start (they hold
+   it, unseen), in figures of one width: neither a digit nor anything round it moves. At rest it has
+   the board's own figures. */
 .score {
+  display: grid;
+  justify-content: center;
   inline-size: var(--story-size-score);
   font-size: var(--story-text-score);
-  font-variant-numeric: tabular-nums;
-  font-weight: var(--weight-hero);
+  font-weight: var(--weight-wordmark);
   line-height: var(--story-leading-score);
   letter-spacing: var(--story-tracking-score);
+}
+
+.score::before {
+  content: attr(data-final);
+  grid-area: 1 / 1;
+  visibility: hidden;
+}
+
+/* As wide as the final digits, whatever it shows: a wider count hangs over at the end. */
+.digits {
+  grid-area: 1 / 1;
+  inline-size: 0;
+  min-inline-size: 100%;
+  text-align: start;
+}
+
+.digits[data-counting] {
+  font-variant-numeric: tabular-nums;
 }
 
 /* Two rows of stars on top of each other: the empty ones, and the full ones cut at the score. */
@@ -273,6 +320,7 @@
 }
 
 .count {
+  margin-block-start: var(--story-space-rating-count);
   color: var(--story-color-decal-muted);
   font-size: var(--story-text-rating-count);
   font-weight: var(--weight-bold);
@@ -302,28 +350,30 @@
   background: var(--story-color-red);
   box-shadow: var(--story-shadow-plate);
   color: var(--story-color-on-red);
-  line-height: var(--story-leading-decal);
+  line-height: normal;
   white-space: nowrap;
 }
 
 .open {
   font-size: var(--story-text-sign);
-  font-weight: var(--weight-hero);
+  font-weight: var(--weight-wordmark);
   letter-spacing: var(--story-tracking-sign);
 }
 
 .openVi {
   font-size: var(--story-text-sign-vi);
   font-weight: var(--weight-heavy);
-  letter-spacing: var(--story-tracking-sign);
+  letter-spacing: var(--story-tracking-sign-vi);
 }
 
+/* A steel bar with the light down its middle. */
 .handle {
   position: absolute;
   inset: var(--story-place-handle);
   inline-size: var(--story-size-handle);
   block-size: var(--story-size-handle-block);
   border-radius: var(--radius-pill);
+  background: var(--story-image-handle);
   box-shadow: var(--story-shadow-handle);
 }
 
@@ -353,6 +403,7 @@
   }
 
   .title {
+    margin-inline-start: var(--story-space-rating-title-wide);
     font-size: var(--story-text-rating-title-wide);
   }
 
@@ -364,18 +415,31 @@
   .reviews {
     align-self: start;
     justify-self: start;
+    gap: var(--story-space-rating-button-gap-wide);
     inline-size: auto;
     min-block-size: var(--story-size-rating-button-wide);
     margin-block-start: var(--story-space-rating-button-wide);
+    padding-inline: var(--story-space-rating-button-inline-wide);
     font-size: var(--story-text-rating-button-wide);
   }
 
   .entrance {
     grid-area: 1 / 2 / span 2;
+    margin-block-start: 0;
     font-size: var(--story-text-entrance-wide);
   }
 
+  .awning {
+    inline-size: var(--story-size-awning-wide);
+  }
+
+  .decal {
+    inline-size: var(--story-size-decal-wide);
+    block-size: var(--story-size-decal-wide);
+  }
+
   .door {
+    inline-size: var(--story-size-door-wide);
     block-size: var(--story-size-door-block-wide);
   }
 }

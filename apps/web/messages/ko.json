@@ -16,7 +16,11 @@
       "TERMS": "이용약관",
       "PRIVACY": "개인정보"
     },
-    "guides": "여행 가이드"
+    "guides": "여행 가이드",
+    "short": {
+      "guides": "가이드",
+      "faq": "FAQ"
+    }
   },
   "preview": {
     "banner": "초안 미리보기",
@@ -48,6 +52,8 @@
     "toLight": "라이트 모드로 전환"
   },
   "language": {
+    "button": "{code} · 언어",
+    "menu": "메뉴",
     "choose": "언어 선택"
   },
   "chat": {
@@ -72,17 +78,20 @@
     "ring": "{app}에서 채팅"
   },
   "footer": {
+    "navLabel": "하단 메뉴",
+    "aboutLabel": "사이트 정보",
     "contact": "연락처",
     "address": "주소",
     "phone": "전화",
     "email": "이메일",
     "hours": "영업시간",
     "closed": "휴무",
-    "languages": "언어",
-    "rights": "© {year} {shop}. 모든 권리 보유."
+    "rights": "© {year} {shop}"
   },
   "home": {
     "title": "다낭 오토바이 렌트",
+    "eyebrow": "다낭 · 오토바이 대여",
+    "heroTitle": "다낭 오토바이 렌트.",
     "lead": "스쿠터와 전기 오토바이, 호텔까지 배달해 드립니다.",
     "seeBikes": "오토바이 보기",
     "heroPrice": "하루 <amount>{price}</amount>부터",
@@ -91,15 +100,23 @@
     "ratingLink": "Google에서 리뷰 보기"
   },
   "islands": {
+    "eyebrow": "오늘의 오토바이",
     "title": "{count, plural, =1 {오토바이 한 대, 다낭의 한 곳.} =2 {오토바이 두 대, 다낭의 두 곳.} =3 {오토바이 세 대, 다낭의 세 곳.} =4 {오토바이 네 대, 다낭의 네 곳.} =5 {오토바이 다섯 대, 다낭의 다섯 곳.} =6 {오토바이 여섯 대, 다낭의 여섯 곳.} other {오토바이 #대, 다낭의 #곳.}}",
     "lead": "오토바이 위로 마우스를 움직이면 함께 움직입니다. 다른 오토바이를 고르면 그 섬으로 날아갑니다.",
     "leadTouch": "휴대폰을 기울이거나 오토바이를 끌면 함께 움직입니다. 다른 오토바이를 고르면 그 섬으로 날아갑니다.",
+    "hint": "오토바이 위로 마우스를 움직여 둘러보세요",
+    "hintTouch": "휴대폰을 기울여 둘러보세요",
     "list": "오토바이 목록",
     "previous": "이전 오토바이",
     "next": "다음 오토바이",
     "kindAt": "{kind} · {landmark}",
     "counter": "<mark>{current}</mark> / {total}",
     "announce": "{name}, {count, number}대 중 {position, number}번째",
+    "kinds": {
+      "ELECTRIC": "전기 스쿠터",
+      "SCOOTER": "자동 스쿠터",
+      "MANUAL": "반자동 오토바이"
+    },
     "landmarks": {
       "DRAGON_BRIDGE": "용다리",
       "MY_KHE_BEACH": "미케 해변",
@@ -107,6 +124,14 @@
       "SON_TRA_PENINSULA": "선짜 반도",
       "MARBLE_MOUNTAINS": "오행산",
       "HOI_AN_OLD_TOWN": "호이안 구시가지"
+    },
+    "places": {
+      "DRAGON_BRIDGE": "용다리 · 한강",
+      "MY_KHE_BEACH": "미케 해변 · 선짜",
+      "HAI_VAN_PASS": "하이반 고개 · 다낭만",
+      "SON_TRA_PENINSULA": "선짜 반도 · 토꽝",
+      "MARBLE_MOUNTAINS": "오행산 · 논느억 해변",
+      "HOI_AN_OLD_TOWN": "호이안 구시가지 · 투본강"
     }
   },
   "themes": {
@@ -241,8 +266,8 @@
       "postLabel": "단계",
       "one": {
         "title": "메시지 보내기",
-        "text": "{app}에서 날짜, 호텔, 원하는 바이크를 보내 주세요.",
-        "textNoApp": "날짜, 호텔, 원하는 바이크를 보내 주세요."
+        "text": "{app}에서 날짜, 호텔, 원하는 바이크를 보내 주세요. 답변은 영어로 드려요.",
+        "textNoApp": "날짜, 호텔, 원하는 바이크를 보내 주세요. 답변은 영어로 드려요."
       },
       "two": {
         "title": "바이크를 가져다드려요",
@@ -257,7 +282,8 @@
         "status": "온라인",
         "ask": "안녕하세요! 내일부터 3일 동안 바이크 두 대 될까요? 호텔은 미케 해변 근처예요.",
         "answer": "안녕하세요! 두 대 가능해요. {time}에 호텔로 가져다드릴게요.",
-        "thanks": "좋아요, 그때 봬요!"
+        "thanks": "좋아요, 그때 봬요!",
+        "answerModels": "안녕하세요! {first}, {second} 두 대 모두 가능해요. {time}에 호텔로 가져다드릴게요."
       },
       "contract": {
         "title": "임대 계약서",
@@ -284,7 +310,7 @@
       "title": "하루 단위로 빌리세요. 가져다드려요.",
       "lead": "누구에게나 같은 가격, 베트남 동으로 받습니다.",
       "heading": "다낭 · 요금표",
-      "perDay": "{price} / 1일",
+      "perDay": "/ 1일",
       "days": "{n, number}일",
       "deliveryWithin": "{freeKm, number}km 이내 배달",
       "deliveryFarther": "초과 1km마다",
@@ -304,8 +330,8 @@
       "carry": "탈 때마다 두 가지 모두, 저희가 드리는 오토바이 서류와 함께 지참하세요.",
       "card": "운전면허증",
       "booklet": {
-        "convention1968": "CONVENTION ON ROAD TRAFFIC OF 8 NOVEMBER 1968",
-        "convention1949": "CONVENTION ON ROAD TRAFFIC OF 19 SEPTEMBER 1949",
+        "convention1968": "CONVENTION ON ROAD TRAFFIC\u00a0OF 8 NOVEMBER 1968",
+        "convention1949": "CONVENTION ON ROAD TRAFFIC\u00a0OF 19 SEPTEMBER 1949",
         "title": "INTERNATIONAL DRIVING PERMIT",
         "titleFr": "PERMIS DE CONDUIRE INTERNATIONAL",
         "year1968": "1968",
@@ -314,11 +340,13 @@
       "captions": {
         "ok": {
           "permit": "IDP · 1968년 협약",
-          "note": "{licenceClass, select, none {본인의 면허증과 함께} other {본인의 {licenceClass} 면허증과 함께}}"
+          "note": "{licenceClass, select, none {본인의 면허증과 함께} other {본인의 {licenceClass} 면허증과 함께}}",
+          "short": "IDP\u00a0·\u00a01968"
         },
         "no": {
           "permit": "IDP · 1949년 협약",
-          "note": "여기서는 유효하지 않아요"
+          "note": "여기서는 유효하지 않아요",
+          "short": "IDP\u00a0·\u00a01949"
         }
       },
       "stamps": {
@@ -332,7 +360,9 @@
           "bottom": "베트남에서",
           "label": "1949년 협약 국제운전면허증은 베트남에서 인정되지 않아요"
         }
-      }
+      },
+      "needsAll": "{count, plural, =2 {두} =3 {세} =4 {네} =5 {다섯} =6 {여섯} other {#}} 대 모두 {licenceClass}급 오토바이 면허가 필요해요.",
+      "join": "{before} {after}"
     },
     "rating": {
       "title": "먼저 타 본 분들에게 물어보세요.",

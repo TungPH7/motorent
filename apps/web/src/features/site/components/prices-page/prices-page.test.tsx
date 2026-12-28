@@ -14,15 +14,14 @@ describe('PricesPage', () => {
       <PricesPage
         site={siteFixture({ delivery: { freeDistanceMeters: 2_000, feePerKmVnd: 15_000 } })}
         models={[bikeModelFixture()]}
-        locale="en"
       />,
     );
     expect(screen.getByRole('heading', { level: 1, name: 'Prices' })).toBeInTheDocument();
-    expect(screen.getByText(/free within 2 km/)).toHaveTextContent(/₫15,000 per km/);
+    expect(screen.getByText(/free within 2 km/)).toHaveTextContent(/15\.000 ₫ per km/);
   });
 
   it('explains the late return rule', () => {
-    renderWithIntl(<PricesPage site={siteFixture()} models={[]} locale="en" />);
+    renderWithIntl(<PricesPage site={siteFixture()} models={[]} />);
     expect(screen.getByText(/Less than an hour late is free/)).toBeInTheDocument();
   });
 
@@ -31,7 +30,6 @@ describe('PricesPage', () => {
       <PricesPage
         site={siteFixture({ delivery: { freeDistanceMeters: 0, feePerKmVnd: 0 } })}
         models={[]}
-        locale="en"
       />,
     );
     expect(screen.queryByRole('heading', { name: 'Delivery' })).not.toBeInTheDocument();
@@ -48,7 +46,6 @@ describe('PricesPage', () => {
             delivery: { freeDistanceMeters: 2_000, feePerKmVnd: 15_000 },
           })}
           models={[]}
-          locale="en"
         />,
       );
       const figure = screen.getByRole('figure');
@@ -63,7 +60,6 @@ describe('PricesPage', () => {
             delivery: { freeDistanceMeters: 2_000, feePerKmVnd: 15_000 },
           })}
           models={[]}
-          locale="en"
         />,
       );
       expect(screen.queryByRole('figure')).not.toBeInTheDocument();
@@ -77,7 +73,6 @@ describe('PricesPage', () => {
             delivery: { freeDistanceMeters: 0, feePerKmVnd: 15_000 },
           })}
           models={[]}
-          locale="en"
         />,
       );
       expect(screen.queryByRole('figure')).not.toBeInTheDocument();

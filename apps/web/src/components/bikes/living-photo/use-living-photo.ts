@@ -7,6 +7,7 @@ import { useEffect, useRef, useState, useSyncExternalStore, type CSSProperties }
 import { THEME_ATTRIBUTE } from '~/config/theme';
 import { preloadImage } from '~/lib/browser/preload-image';
 import { runWhenIdle } from '~/lib/browser/run-when-idle';
+import { isSavingData, useSavingData } from '~/lib/browser/use-saving-data';
 import { readMode } from '~/lib/theme/theme-store';
 
 /** How long after the page loaded the living photo waits before loading at an idle moment. */
@@ -15,8 +16,8 @@ export const LIVING_PHOTO_IDLE_MS = 3000;
 /** The custom property that hands the depth map to the dark-mode mask (living-photo.module.css). */
 const DEPTH_PROPERTY = '--living-photo-depth';
 
-/** A red halo on a dark page, a grey shadow on a light one. */
-const haloFor = (dark: boolean): Halo => (dark ? 'red' : 'shadow');
+/** A red halo on a dark page; a grey shadow on a light one, and always on an island's own ground. */
+const haloFor = (dark: boolean, cutout: boolean): Halo => (dark && !cutout ? 'red' : 'shadow');
 
 /** Calls back when the page's mode changes (the theme script and the toggle set it on <html>). */
 function subscribeToMode(onChange: () => void): () => void {
@@ -34,10 +35,6 @@ const isDarkPage = (): boolean => readMode() === 'dark';
 /** The server does not know the mode: light, so its HTML and the first render agree. */
 const isDarkOnServer = (): boolean => false;
 
-const isSavingData = (): boolean => readEnvironment(window).saveData;
-/** The server, and a photo that is not cut out, do not ask about the connection. */
-const isNotSavingData = (): boolean => false;
-
 /**
  * A model photo that may come alive. With a depth map:
  * - on the first interaction or an idle moment after load (runWhenIdle), it checks the device
@@ -54,7 +51,7 @@ const isNotSavingData = (): boolean => false;
  * background. Without a map, on a data-saving connection, or when the map cannot load, it is a card
  * instead.
  * A still photo (`still`) never has a canvas, and lets go of the one it had; its mask or card stays.
- * The halo follows the page's mode. Leaving the page cancels the waits and the map's download, and
+ * The halo follows the page's mode, except on an island. Leaving the page cancels the waits and the map's download, and
  * ends the living photo, also one that finishes mounting afterwards.
  */
 export function useLivingPhoto(
@@ -62,6 +59,7 @@ export function useLivingPhoto(
   depthSrc: string | null,
   cutout: boolean,
   still = false,
+  onLivingChange?: (living: boolean) => void,
 ) {
   const frameRef = useRef<HTMLDivElement>(null);
   const imageRef = useRef<HTMLImageElement>(null);
@@ -78,11 +76,7 @@ export function useLivingPhoto(
   const [drawn, setDrawn] = useState<string | null>(null);
   /** The pair whose depth map could not be loaded. */
   const [mapFailed, setMapFailed] = useState<string | null>(null);
-  const savingData = useSyncExternalStore(
-    subscribeToNothing,
-    cutout && depthSrc !== null ? isSavingData : isNotSavingData,
-    isNotSavingData,
-  );
+  const savingData = useSavingData(cutout && depthSrc !== null);
   const darkPage = useSyncExternalStore(
     depthSrc === null ? subscribeToNothing : subscribeToMode,
     isDarkPage,
@@ -99,7 +93,7 @@ export function useLivingPhoto(
     const image = imageRef.current;
     if (!loadMap || photoKey === null || depthSrc === null || image === null) return;
     // A data-saving connection never uses it: no mask, and canAnimate keeps the still image.
-    if (readEnvironment(window).saveData) return;
+    if (isSavingData()) return;
     const controller = new AbortController();
     const preload = () => {
       preloadImage(window, depthSrc, controller.signal).then(
@@ -151,7 +145,7 @@ export function useLivingPhoto(
       // The size next/image chose for this screen: the pixels the guest already sees, so the
       // first frame matches the still image.
       const shown = imageRef.current?.currentSrc ?? '';
-      const halo = haloFor(isDarkPage());
+      const halo = haloFor(isDarkPage(), cutout);
       const result = await mountLivingPhoto({
         frame,
         canvas,
@@ -194,11 +188,15 @@ export function useLivingPhoto(
   useEffect(() => {
     const current = mountedRef.current;
     if (!living || current === null) return;
-    const halo = haloFor(darkPage);
+    const halo = haloFor(darkPage, cutout);
     if (halo === current.halo) return;
     current.halo = halo;
     current.photo.setHalo(halo);
-  }, [living, darkPage]);
+  }, [living, darkPage, cutout]);
+
+  useEffect(() => {
+    onLivingChange?.(living);
+  }, [living, onLivingChange]);
 
   return {
     frameRef,

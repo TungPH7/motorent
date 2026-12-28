@@ -16,7 +16,11 @@
       "TERMS": "利用規約",
       "PRIVACY": "プライバシー"
     },
-    "guides": "旅行ガイド"
+    "guides": "旅行ガイド",
+    "short": {
+      "guides": "ガイド",
+      "faq": "FAQ"
+    }
   },
   "preview": {
     "banner": "下書きプレビュー",
@@ -48,6 +52,8 @@
     "toLight": "ライトモードに切り替え"
   },
   "language": {
+    "button": "{code} · 言語",
+    "menu": "メニュー",
     "choose": "言語を選択"
   },
   "chat": {
@@ -72,17 +78,20 @@
     "ring": "{app}でチャット"
   },
   "footer": {
+    "navLabel": "フッター",
+    "aboutLabel": "このサイトについて",
     "contact": "連絡先",
     "address": "住所",
     "phone": "電話",
     "email": "メール",
     "hours": "営業時間",
     "closed": "定休日",
-    "languages": "言語",
-    "rights": "© {year} {shop}. 無断転載を禁じます。"
+    "rights": "© {year} {shop}"
   },
   "home": {
     "title": "ダナンのバイクレンタル",
+    "eyebrow": "ダナン · バイクレンタル",
+    "heroTitle": "ダナンのバイクレンタル。",
     "lead": "スクーターと電動バイクをホテルまでお届けします。",
     "seeBikes": "バイクを見る",
     "heroPrice": "1日 <amount>{price}</amount> から",
@@ -91,15 +100,23 @@
     "ratingLink": "Googleで口コミを見る"
   },
   "islands": {
+    "eyebrow": "本日のバイク",
     "title": "{count, plural, =1 {一台のバイク、ダナンの一つの街角。} =2 {二台のバイク、ダナンの二つの街角。} =3 {三台のバイク、ダナンの三つの街角。} =4 {四台のバイク、ダナンの四つの街角。} =5 {五台のバイク、ダナンの五つの街角。} =6 {六台のバイク、ダナンの六つの街角。} other {バイク#台、ダナンの街角#か所。}}",
     "lead": "バイクの上でマウスを動かすと、バイクも一緒に動きます。別のバイクを選ぶと、その島へ飛んでいきます。",
     "leadTouch": "スマホを傾けるかバイクをドラッグすると、バイクも一緒に動きます。別のバイクを選ぶと、その島へ飛んでいきます。",
+    "hint": "バイクの上でマウスを動かして見回す",
+    "hintTouch": "スマホを傾けて見回す",
     "list": "バイク一覧",
     "previous": "前のバイク",
     "next": "次のバイク",
     "kindAt": "{kind} · {landmark}",
     "counter": "<mark>{current}</mark> / {total}",
     "announce": "{name}、{count, number}台中{position, number}台目",
+    "kinds": {
+      "ELECTRIC": "電動スクーター",
+      "SCOOTER": "オートマのスクーター",
+      "MANUAL": "セミオートマ"
+    },
     "landmarks": {
       "DRAGON_BRIDGE": "ドラゴン橋",
       "MY_KHE_BEACH": "ミーケービーチ",
@@ -107,6 +124,14 @@
       "SON_TRA_PENINSULA": "ソンチャ半島",
       "MARBLE_MOUNTAINS": "五行山",
       "HOI_AN_OLD_TOWN": "ホイアン旧市街"
+    },
+    "places": {
+      "DRAGON_BRIDGE": "ドラゴン橋 · ハン川",
+      "MY_KHE_BEACH": "ミーケービーチ · ソンチャ",
+      "HAI_VAN_PASS": "ハイヴァン峠 · ダナン湾",
+      "SON_TRA_PENINSULA": "ソンチャ半島 · トークアン",
+      "MARBLE_MOUNTAINS": "五行山 · ノンヌオックビーチ",
+      "HOI_AN_OLD_TOWN": "ホイアン旧市街 · トゥボン川"
     }
   },
   "themes": {
@@ -241,8 +266,8 @@
       "postLabel": "ステップ",
       "one": {
         "title": "メッセージを送る",
-        "text": "{app}で日程、ホテル、気になるバイクを送ってください。",
-        "textNoApp": "日程、ホテル、気になるバイクを送ってください。"
+        "text": "{app}で日程、ホテル、気になるバイクを送ってください。お返事は英語になります。",
+        "textNoApp": "日程、ホテル、気になるバイクを送ってください。お返事は英語になります。"
       },
       "two": {
         "title": "バイクをお届け",
@@ -257,7 +282,8 @@
         "status": "オンライン",
         "ask": "こんにちは！明日から3日間、バイクを2台借りられますか？ホテルはミーケービーチの近くです。",
         "answer": "こんにちは！2台ご用意できます。{time}にホテルまでお届けします。",
-        "thanks": "完璧です、ではその時に！"
+        "thanks": "完璧です、ではその時に！",
+        "answerModels": "こんにちは！{first}と{second}をご用意できます。{time}にホテルまでお届けします。"
       },
       "contract": {
         "title": "レンタル契約書",
@@ -284,7 +310,7 @@
       "title": "1日単位で借りて、バイクはお届け。",
       "lead": "料金はどなたも同じ、ベトナムドン建てです。",
       "heading": "ダナン · 料金表",
-      "perDay": "{price} / 日",
+      "perDay": "/ 日",
       "days": "{n, number}日間",
       "deliveryWithin": "{freeKm, number}km以内の配達",
       "deliveryFarther": "超えた1kmごとに",
@@ -304,8 +330,8 @@
       "carry": "走るときは毎回、その両方を、当店がお渡しするバイクの書類と一緒に携帯してください。",
       "card": "運転免許証",
       "booklet": {
-        "convention1968": "CONVENTION ON ROAD TRAFFIC OF 8 NOVEMBER 1968",
-        "convention1949": "CONVENTION ON ROAD TRAFFIC OF 19 SEPTEMBER 1949",
+        "convention1968": "CONVENTION ON ROAD TRAFFIC\u00a0OF 8 NOVEMBER 1968",
+        "convention1949": "CONVENTION ON ROAD TRAFFIC\u00a0OF 19 SEPTEMBER 1949",
         "title": "INTERNATIONAL DRIVING PERMIT",
         "titleFr": "PERMIS DE CONDUIRE INTERNATIONAL",
         "year1968": "1968",
@@ -314,11 +340,13 @@
       "captions": {
         "ok": {
           "permit": "IDP · 1968年条約",
-          "note": "{licenceClass, select, none {ご自身の免許証と一緒に} other {ご自身の{licenceClass}免許証と一緒に}}"
+          "note": "{licenceClass, select, none {ご自身の免許証と一緒に} other {ご自身の{licenceClass}免許証と一緒に}}",
+          "short": "IDP\u00a0·\u00a01968"
         },
         "no": {
           "permit": "IDP · 1949年条約",
-          "note": "ここでは無効です"
+          "note": "ここでは無効です",
+          "short": "IDP\u00a0·\u00a01949"
         }
       },
       "stamps": {
@@ -332,7 +360,9 @@
           "bottom": "ベトナム国内",
           "label": "1949年条約の国際運転免許証はベトナムで認められていません"
         }
-      }
+      },
+      "needsAll": "{count, plural, =2 {二} =3 {三} =4 {四} =5 {五} =6 {六} other {#}}台とも、{licenceClass}クラスのバイク免許が必要です。",
+      "join": "{before}{after}"
     },
     "rating": {
       "title": "先に乗った人に聞いてください。",

@@ -2,10 +2,10 @@
 
 import { useId } from 'react';
 import { ContactLink } from '~/components/contact-link/contact-link';
+import { useWechatContact } from '~/components/wechat-dialog/use-wechat-contact';
 import { WechatDialog } from '~/components/wechat-dialog/wechat-dialog';
 import type { ChatButton, ChatButtons } from '~/lib/chat/chat-buttons';
 import styles from './ring-chat-button.module.css';
-import { useRingChatButton } from './use-ring-chat-button';
 
 /** The ring's drawing box, and the circle its letters run on: from the left, over the top. */
 const RING_VIEW_BOX = '0 0 156 156';
@@ -38,7 +38,7 @@ export function RingChatButtonView({
   wechat,
   shopName,
 }: RingChatButtonViewProps) {
-  const ring = useRingChatButton(button.app);
+  const ring = useWechatContact(button.app);
   const circleId = useId();
   const face = (
     <>

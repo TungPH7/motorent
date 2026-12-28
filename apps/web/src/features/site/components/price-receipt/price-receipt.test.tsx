@@ -63,14 +63,14 @@ describe('PriceReceipt', () => {
       'Pay by the day. We bring it to you.',
     );
     expect(linesOf('Honda Lead')).toEqual([
-      '₫150,000 / day',
-      '7 days₫900,000',
-      '30 days₫2,500,000',
+      '150.000 ₫ / day',
+      '7 days900.000 ₫',
+      '30 days2.500.000 ₫',
     ]);
     expect(linesOf('Yamaha Sirius')).toEqual([
-      '₫120,000 / day',
-      '7 days₫700,000',
-      '30 days₫2,000,000',
+      '120.000 ₫ / day',
+      '7 days700.000 ₫',
+      '30 days2.000.000 ₫',
     ]);
     expect(section).toHaveTextContent('TIỆM THỬ');
     expect(section).toHaveTextContent('DA NANG · PRICE LIST');
@@ -90,6 +90,13 @@ describe('PriceReceipt', () => {
     ]);
   });
 
+  it('says what the day price is for in small, muted print', () => {
+    const { container } = show();
+    const unit = container.querySelector('[data-unit]');
+    expect(unit).toHaveTextContent('/ day');
+    expect(unit?.parentElement).toHaveTextContent('150.000 ₫ / day');
+  });
+
   it('skips a plan the shop does not offer', () => {
     show({
       models: [
@@ -99,8 +106,8 @@ describe('PriceReceipt', () => {
         bikeModelFixture({ slug: 'vespa', name: 'Vespa', dayVnd: 0 }),
       ],
     });
-    expect(linesOf('Honda Lead')).toEqual(['₫150,000 / day', '30 days₫2,500,000']);
-    expect(linesOf('VinFast Evo')).toEqual(['₫150,000 / day', '7 days₫900,000']);
+    expect(linesOf('Honda Lead')).toEqual(['150.000 ₫ / day', '30 days2.500.000 ₫']);
+    expect(linesOf('VinFast Evo')).toEqual(['150.000 ₫ / day', '7 days900.000 ₫']);
     expect(terms()).not.toContain('Vespa');
   });
 
@@ -130,11 +137,11 @@ describe('PriceReceipt', () => {
       delivery(2_000, 15_000);
       expect(fees()).toEqual(['Delivery within 2 km', 'Each km farther']);
       expect(linesOf('Delivery within 2 km')).toEqual(['FREE']);
-      expect(linesOf('Each km farther')).toEqual(['₫15,000']);
+      expect(linesOf('Each km farther')).toEqual(['15.000 ₫']);
       // The map tells the same rule.
       expect(screen.getByRole('figure')).toHaveTextContent('Tiệm Thử');
       expect(screen.getByText(NOTE)).toBeInTheDocument();
-      expect(screen.getByText('Farther away: ₫15,000 for each extra km')).toBeInTheDocument();
+      expect(screen.getByText('Farther away: 15.000 ₫ for each extra km')).toBeInTheDocument();
     });
 
     it('always free: one row, and no map that would say otherwise', () => {
@@ -148,7 +155,7 @@ describe('PriceReceipt', () => {
     it('paid from the first km: one row with the price', () => {
       delivery(0, 15_000);
       expect(fees()).toEqual(['Delivery, per km']);
-      expect(linesOf('Delivery, per km')).toEqual(['₫15,000']);
+      expect(linesOf('Delivery, per km')).toEqual(['15.000 ₫']);
       expect(screen.queryByRole('figure')).not.toBeInTheDocument();
       expect(screen.queryByText(NOTE)).not.toBeInTheDocument();
     });
@@ -239,6 +246,19 @@ describe('the price receipt styles', () => {
     );
     expect(rulesOf(still, '.term')).toMatch(/overflow-wrap:\s*anywhere;/);
     expect(rulesOf(still, '.price')).toMatch(/white-space:\s*nowrap;/);
+  });
+
+  it('is torn along its teeth at both ends on a phone, at the top only on the wide board', () => {
+    const teeth = (rules: string) => rules.match(/conic-gradient\(/g)?.length ?? 0;
+    const wide = blocks(css, '@media (min-width: 64rem)')
+      .map((block) => blockAt(block, 0))
+      .join('\n');
+    expect(teeth(rulesOf(without(still, '@media'), '.roll'))).toBe(2);
+    expect(teeth(rulesOf(wide, '.roll'))).toBe(1);
+  });
+
+  it('has no arrow by the note on a phone, where the map is above it', () => {
+    expect(rulesOf(without(still, '@media'), '.pointer')).toMatch(/display:\s*none;/);
   });
 
   it("the receipt's printing sits inside the motion queries", () => {

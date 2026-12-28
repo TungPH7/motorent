@@ -28,7 +28,7 @@ export default async function Page({ params }: { params: Promise<{ locale: strin
   const [site, models] = await Promise.all([getSite(), getBikeModels()]);
   return (
     <>
-      <PricesPage site={site} models={models} locale={locale} />
+      <PricesPage site={site} models={models} />
       <SiteChatDock locale={locale} />
     </>
   );

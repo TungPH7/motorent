@@ -195,7 +195,7 @@ export function RentSteps({ spriteUrl, ...props }: RentStepsProps & { spriteUrl:
             <li className={styles.step}>
               {post(second)}
               {words(second)}
-              <div className={styles.desk}>
+              <div className={styles.desk} data-desk="">
                 <div className={styles.slip} data-slip="">
                   <p className={styles.slipTitle}>{contract.title}</p>
                   <p className={styles.slipLanguages}>{contract.languages}</p>
@@ -224,49 +224,49 @@ export function RentSteps({ spriteUrl, ...props }: RentStepsProps & { spriteUrl:
                   >
                     <use href={object('signature')} />
                   </svg>
-                  <div ref={stampRef} className={styles.stampBox} data-reveal={stampReveal}>
-                    <svg
-                      className={styles.stamp}
-                      viewBox="0 0 200 200"
-                      role="img"
-                      aria-label={stamp.label}
-                    >
-                      <defs>
-                        <StampInkFilter id={ids.ink} seed={STAMP_INK_SEED} />
-                        <path id={ids.ring} d={STAMP_RING_PATH} />
-                      </defs>
-                      <g className={styles.stampInk} filter={`url(#${ids.ink})`}>
-                        <circle cx="100" cy="100" r="92" strokeWidth="5" />
-                        <circle cx="100" cy="100" r="82" strokeWidth="2" />
-                        <circle cx="100" cy="100" r="54" strokeWidth="2" />
+                </div>
+                <div ref={stampRef} className={styles.stampBox} data-reveal={stampReveal}>
+                  <svg
+                    className={styles.stamp}
+                    viewBox="0 0 200 200"
+                    role="img"
+                    aria-label={stamp.label}
+                  >
+                    <defs>
+                      <StampInkFilter id={ids.ink} seed={STAMP_INK_SEED} />
+                      <path id={ids.ring} d={STAMP_RING_PATH} />
+                    </defs>
+                    <g className={styles.stampInk} filter={`url(#${ids.ink})`}>
+                      <circle cx="100" cy="100" r="92" strokeWidth="5" />
+                      <circle cx="100" cy="100" r="82" strokeWidth="2" />
+                      <circle cx="100" cy="100" r="54" strokeWidth="2" />
+                      <text
+                        className={styles.stampText}
+                        fontSize="15.5"
+                        fontWeight="850"
+                        letterSpacing="2.2"
+                      >
+                        <textPath href={`#${ids.ring}`} textLength={STAMP_RING_LENGTH}>
+                          {stamp.ring}
+                        </textPath>
+                      </text>
+                      {stampLines.map((line) => (
                         <text
+                          key={line.y}
                           className={styles.stampText}
-                          fontSize="15.5"
-                          fontWeight="850"
-                          letterSpacing="2.2"
+                          x="100"
+                          y={line.y}
+                          textAnchor="middle"
+                          fontSize={line.size}
+                          fontWeight={line.weight}
+                          letterSpacing={line.spacing}
+                          data-stamp-line=""
                         >
-                          <textPath href={`#${ids.ring}`} textLength={STAMP_RING_LENGTH}>
-                            {stamp.ring}
-                          </textPath>
+                          {line.text}
                         </text>
-                        {stampLines.map((line) => (
-                          <text
-                            key={line.y}
-                            className={styles.stampText}
-                            x="100"
-                            y={line.y}
-                            textAnchor="middle"
-                            fontSize={line.size}
-                            fontWeight={line.weight}
-                            letterSpacing={line.spacing}
-                            data-stamp-line=""
-                          >
-                            {line.text}
-                          </text>
-                        ))}
-                      </g>
-                    </svg>
-                  </div>
+                      ))}
+                    </g>
+                  </svg>
                 </div>
                 {bike && (
                   <div className={styles.bike} style={bikeStyle} aria-hidden="true" data-bike="">

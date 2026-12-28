@@ -30,6 +30,8 @@ export interface LivingPhotoProps {
    * next one takes the page's one canvas). A cut-out photo stays cut out, or stays a card.
    */
   still?: boolean | undefined;
+  /** Hears whether the bike moves now: true once the canvas shows it, false when that ends. */
+  onLivingChange?: ((living: boolean) => void) | undefined;
 }
 
 /**
@@ -49,6 +51,7 @@ export function LivingPhoto({
   inScroller = false,
   cutout = false,
   still = false,
+  onLivingChange,
 }: LivingPhotoProps) {
   const {
     frameRef,
@@ -60,7 +63,7 @@ export function LivingPhoto({
     living,
     cutoutState,
     frameStyle,
-  } = useLivingPhoto(src, depthSrc, cutout, still);
+  } = useLivingPhoto(src, depthSrc, cutout, still, onLivingChange);
   return (
     <div
       ref={frameRef}

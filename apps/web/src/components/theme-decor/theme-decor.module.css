@@ -16,8 +16,8 @@
 
 .art {
   position: absolute;
-  inset-block-start: 0;
-  /* The hero sets this where the photo stands beside the text; 0 elsewhere. */
+  /* The hero sets both where the photo stands beside the text; 0 elsewhere. */
+  inset-block-start: var(--decor-art-inset-start, 0);
   inset-inline-end: var(--decor-art-inset-end, 0);
 }
 

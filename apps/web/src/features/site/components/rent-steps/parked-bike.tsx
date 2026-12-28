@@ -4,8 +4,8 @@ import Image from 'next/image';
 import { useLivingPhoto } from '~/components/bikes/living-photo/use-living-photo';
 import styles from './rent-steps.module.css';
 
-/** The photo's widths (rent-steps.module.css): 280 board pixels wide, 190 px on a phone. */
-const BIKE_SIZES = '(min-width: 64rem) 18rem, 12rem';
+/** The photo's widths (rent-steps.module.css): 330 board pixels wide, 224 px on a phone. */
+const BIKE_SIZES = '(min-width: 64rem) 21rem, 14rem';
 
 /**
  * The hero model's photo parked at the hotel (ruling P-1): a still cut-out, the bike without its

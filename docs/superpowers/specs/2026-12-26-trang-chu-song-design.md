@@ -26,13 +26,12 @@ Ba mục đích, theo lời anh:
 
 - Ảnh sống cho mọi dòng xe có ảnh, cả Honda, Yamaha và VinFast. Chủ tiệm tự tạo trong A2, không cần lập trình viên.
 - Trang chủ đủ storyboard 9 khung (§6.6.3), lấy nội dung từ dữ liệu đã có: dòng xe, giá, bài CMS, đánh giá Google.
-- Hiệu ứng khi vào trang, khi dùng chuột, khi kéo ngón tay, khi nghiêng máy (Android) và khi cuộn.
+- Hiệu ứng khi vào trang, khi dùng chuột, khi kéo ngón tay, khi nghiêng máy và khi cuộn.
 
 **Không làm trong kế hoạch này**
 
 - Model 3D xoay 360°. Việc này là kế hoạch 5d, chỉ làm khi bản thử miễn phí đạt (mục 7).
 - Điểm nhấn gắn vào từng bộ phận trên ảnh (pin, cốp, đèn).
-- Con quay hồi chuyển trên iPhone, vì iPhone bắt hỏi quyền riêng. Trên iPhone, khách kéo ngón tay để nghiêng xe.
 - Âm thanh, con trỏ chuột tùy biến.
 
 **Thất bại nếu** (kể cả khi mọi thứ chạy đúng)
@@ -149,12 +148,13 @@ Ba cách bị loại:
 
 **Đầu vào:**
 
-| Loại máy hoặc trạng thái   | Cách khách điều khiển                                          |
-| -------------------------- | -------------------------------------------------------------- |
-| Có chuột (`pointer: fine`) | Rê chuột                                                       |
-| Màn hình cảm ứng           | Kéo ngang. Dùng `touch-action: pan-y`, nên không chặn cuộn dọc |
-| Android                    | Nghiêng máy (`deviceorientation`)                              |
-| Không có thao tác nào      | Xe "thở" chậm, biên độ nhỏ, chu kỳ khoảng 6 giây               |
+| Loại máy hoặc trạng thái   | Cách khách điều khiển                                                                                               |
+| -------------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| Có chuột (`pointer: fine`) | Rê chuột                                                                                                            |
+| Màn hình cảm ứng           | Kéo ngang. Dùng `touch-action: pan-y`, nên không chặn cuộn dọc                                                      |
+| Android                    | Nghiêng máy (`deviceorientation`)                                                                                   |
+| iPhone (iOS 13 trở lên)    | Nghiêng máy, sau khi khách chạm vào xe và cho phép (hỏi một lần mỗi lượt xem trang). Từ chối thì vẫn kéo ngang được |
+| Không có thao tác nào      | Xe "thở" chậm, biên độ nhỏ, chu kỳ khoảng 6 giây                                                                    |
 
 Mọi đầu vào đi qua một lò xo làm mượt chuyển động.
 
@@ -173,7 +173,7 @@ Mọi đầu vào đi qua một lò xo làm mượt chuyển động.
 
 Các tiêu đề kể chuyện viết trong code, không nằm trong CMS (quyết định số 7 ở §8 của thiết kế tổng), dịch đủ 6 thứ tiếng.
 
-Bảng dưới đây theo thiết kế vòng 5 đã duyệt (§5.8). Mỗi khung là một đồ vật thật của chuyến đi: không dùng bộ icon, không dùng lưới thẻ, không đặt nhãn chữ hoa nhỏ trên tiêu đề.
+Bảng dưới đây theo thiết kế vòng 5 đã duyệt (§5.8). Mỗi khung là một đồ vật thật của chuyến đi: không dùng bộ icon, không dùng lưới thẻ, không đặt nhãn chữ hoa nhỏ trên tiêu đề, trừ hai chỗ thiết kế đã duyệt 28/12 vẽ rõ: hero ("DA NANG · MOTORBIKE RENTAL") và section đảo ("OUR BIKES TODAY").
 
 | Khung             | Nội dung và nguồn                                                                                                                                                                                                                                                                                                                                                         | Chuyển động                                                                                                                                        |
 | ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -184,7 +184,7 @@ Bảng dưới đây theo thiết kế vòng 5 đã duyệt (§5.8). Mỗi khung
 | 6. Giá và giao xe | Bảng giá in như hóa đơn nhiệt của tiệm, cùng nguồn với trang giá, kèm phí giao (miễn phí trong quãng đường cài đặt, mỗi km thêm theo cài đặt) và quy tắc trả trễ. Google Maps nhúng (tải khi cuộn tới) trong khung giấy gấp nếp, kèm câu giao miễn phí trong bao nhiêu km; bỏ vòng tròn (đổi ngày 28/12/2026)                                                             | Hóa đơn "in" ra từ trên xuống                                                                                                                      |
 | 7. Bằng lái       | Cuốn IDP 1968 kẹp bằng lái (ô hạng bằng khoanh đỏ), đóng dấu xanh "Accepted in Vietnam". Cuốn IDP 1949 đóng dấu đỏ "Not accepted in Vietnam". Câu chữ dựng từ dữ liệu theo §5.7.5                                                                                                                                                                                         | Hai con dấu "đóng" xuống lần lượt                                                                                                                  |
 | 8. Đánh giá       | Điểm Google (`GoogleRating` hiện có) là decal tròn dán trên cửa kính tiệm, dưới mái hiên sọc đỏ trắng; qua kính thấy mờ một chiếc xe của tiệm; biển "OPEN · MỞ CỬA". Không có điểm thì ẩn khung này                                                                                                                                                                       | Số điểm đếm lên một lần, sao tô dần                                                                                                                |
-| 9. Hỏi đáp        | Tối đa 5 câu đầu của bài hỏi đáp trong CMS (`faq-sections`), mỗi câu là một cuống vé, mở ngay tại chỗ (`details`), kèm link tới trang hỏi đáp. Chân trang giữ như hiện có                                                                                                                                                                                                 | Câu trả lời mở tại chỗ                                                                                                                             |
+| 9. Hỏi đáp        | Tối đa 5 câu đầu của bài hỏi đáp trong CMS (`faq-sections`), mỗi câu là một cuống vé, mở ngay tại chỗ (`details`), kèm link tới trang hỏi đáp. Chân trang là thẻ tối bo góc theo bảng StoryC (28/12): tên tiệm, trang chính, nút chat, Privacy, ngôn ngữ                                                                                                                  | Câu trả lời mở tại chỗ                                                                                                                             |
 
 **Hiệu ứng dùng chung:**
 
@@ -242,7 +242,7 @@ Bảng dưới đây theo thiết kế vòng 5 đã duyệt (§5.8). Mỗi khung
 
 ### 5.8 Bàn giao thiết kế vòng 5 (cho FE)
 
-**Nguồn UI:** canvas Claude Design "Motorent trang chủ sống — Màn hình", https://claude.ai/artifact/AA9YfWziaAqvYsDiUmRJB1, bản `1798291592-53e0`.
+**Nguồn UI:** canvas Claude Design "Motorent trang chủ sống — Màn hình", https://claude.ai/artifact/AA9YfWziaAqvYsDiUmRJB1, bản `1798484091-2dec`. Bản vẽ là gốc: đổi giao diện thì sửa bản vẽ trước, rồi web theo.
 
 - Hero và section đảo: trang "Vòng 5 · Hero người lái + section đảo".
 - Khung 4–9, chân trang, thanh tiến độ: trang "Vòng 5 · Khung 4–9 (bản nháp)", tên trang giữ từ lúc vẽ.
@@ -261,7 +261,7 @@ Bảng dưới đây theo thiết kế vòng 5 đã duyệt (§5.8). Mỗi khung
 **Thành phần mới ở A1** (tách `*.tsx`, `use-*.ts`, `*.module.css`):
 
 - `HomeHero`: sân khấu bo tròn có hốc, ảnh `<picture>` hai nguồn (ngang, dọc) có `width` và `height`, thẻ giá, trạng thái, nút chính, nút chat vòng. Ảnh hero trang trí (`alt=""`), vì H1 đã nói nội dung.
-- `RingChatButton`: chữ "CHAT ON {app} ·" chạy vòng quanh nút, mở ứng dụng chat đầu tiên của ngôn ngữ đó (cùng nguồn với dock chat). Trên trang chủ, dock chat chỉ hiện khi hero đã ra khỏi màn hình, để hai nút không chồng nhau.
+- `RingChatButton`: chữ "CHAT ON {app} ·" chạy vòng quanh nút, mở ứng dụng chat đầu tiên của ngôn ngữ đó (cùng nguồn với dock chat). Từ 48rem trở lên, dock chat trên trang chủ chỉ hiện khi hero đã ra khỏi màn hình, để hai nút không chồng nhau. Trên điện thoại không có nút vòng: nút đầu tiên của dock (hình bong bóng, 56 px) hiện ngay từ đầu, các nút còn lại hiện khi hero đã ra khỏi màn hình (thiết kế đã duyệt 28/12).
 - `IslandSection`: danh sách xe (máy tính), dải chọn xe (điện thoại), nút trước và sau kèm "01 / 03", sân khấu trời có mây, ảnh đảo, xe là `LivingPhoto` cắt nền.
 - `LivingPhoto` thêm chế độ cắt nền: mặt nạ áp ở cả hai chế độ, nền canvas trong suốt, bóng đổ ngồi trên mặt đảo.
 - Khung 4–9 (kế hoạch 5c): `RentSteps` (con đường, cột cây số, đoạn chat, hợp đồng, con dấu, chìa khóa), `GuidePostcards`, `PriceReceipt` và khung giấy cho `DeliveryMap`, `LicenceDesk`, `ShopDoorRating`, `FaqTickets`, `ScrollRoad`. Đồ vật vẽ bằng SVG và CSS riêng, không chép tài sản ngoài.
