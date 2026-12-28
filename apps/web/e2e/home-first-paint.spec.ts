@@ -108,6 +108,25 @@ test("the story waits below Lighthouse's viewports", async ({ page, request }) =
   }
 });
 
+test('the Vietnamese face loads ahead on Vietnamese pages alone', async ({ page, request }) => {
+  const FACE = /google-sans-flex-vietnamese[^"'>\s]*\.woff2/;
+  const vi = await request.get('/vi');
+  const hints = `${vi.headers().link ?? ''} ${(await vi.text()).split('</head>')[0] ?? ''}`;
+  expect(hints).toMatch(FACE);
+  // The English first screen has none of its letters, and the dong sign is not in the file: the
+  // page never asks for it, on a device without the fonts that draw the sign either.
+  const asked: string[] = [];
+  page.on('request', (sent) => {
+    if (FACE.test(sent.url())) asked.push(sent.url());
+  });
+  for (const path of ['/en', '/en/prices']) {
+    await page.goto(path, { waitUntil: 'load' });
+    await page.evaluate(() => document.fonts.ready);
+    await page.waitForTimeout(SETTLE_MS);
+  }
+  expect(asked).toEqual([]);
+});
+
 test('the animations of the load never reach React', async ({ page }) => {
   await watchMotionEvents(page);
   await page.goto('/en', { waitUntil: 'load' });

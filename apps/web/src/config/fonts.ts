@@ -1,4 +1,7 @@
+import vietnameseFaceUrl from '@motorent/brand/fonts/google-sans-flex-vietnamese.woff2';
 import localFont from 'next/font/local';
+import { preload } from 'react-dom';
+import type { Locale } from './i18n';
 
 /**
  * Google Sans Flex from @motorent/brand (ROND 100, weights 400–900, §6.6.5), self-hosted. The
@@ -17,27 +20,18 @@ export const brandLatin = localFont({
 });
 
 /**
- * Vietnamese letters and ₫ (Google Fonts' vietnamese range, as in google-sans-flex.css).
- * Preloaded too: the home page's price card and every price draw ₫ with it, /vi pages and the
- * shop's name their letters. Found only by the first layout, it came in while the page hydrated,
- * and its swap laid the whole page out again in a task that also ran script, which Lighthouse's
- * simulation put after the framework's download: the speed index rose above the first paint
- * (fonts.test.ts). No fallback face of its own, or that face would draw Latin text before the
- * Latin face.
+ * The languages whose pages draw Vietnamese letters (styles/fonts.css) from the first layout. They
+ * preload that face: found only by the layout, it came in while the page hydrated, and its swap laid
+ * the whole page out again in a task that also ran script, which Lighthouse's simulation put after
+ * the framework's download: the speed index rose above the first paint. Elsewhere no letter on the
+ * first screen is its own ("₫" is not in it: tokens.css, "Price signs"), so a preload would only
+ * take bandwidth from the hero photo; the page downloads it where a Vietnamese word shows. A shop
+ * name with such letters, which every page draws at its top, would change that.
  */
-export const brandVietnamese = localFont({
-  src: '../../../../packages/brand/fonts/google-sans-flex-vietnamese.woff2',
-  weight: '400 900',
-  style: 'normal',
-  display: 'swap',
-  preload: true,
-  adjustFontFallback: false,
-  variable: '--font-gsf-vi',
-  declarations: [
-    {
-      prop: 'unicode-range',
-      value:
-        'U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+0300-0301, U+0303-0304, U+0308-0309, U+0323, U+0329, U+1EA0-1EF9, U+20AB',
-    },
-  ],
-});
+const VIETNAMESE_FACE_LOCALES: readonly Locale[] = ['vi'];
+
+/** Asks the browser for the faces this language needs at once, besides the Latin one. */
+export function preloadFaces(locale: Locale): void {
+  if (!VIETNAMESE_FACE_LOCALES.includes(locale)) return;
+  preload(vietnameseFaceUrl, { as: 'font', type: 'font/woff2', crossOrigin: 'anonymous' });
+}

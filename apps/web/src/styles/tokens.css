@@ -278,6 +278,7 @@
     /* Type: Google Sans Flex for Latin and Vietnamese; Korean, Japanese and Chinese use the device's
        fonts (base.css). The Vietnamese face comes first: it covers only Vietnamese letters, so the
        Latin face and its metric-matched fallback never draw them. */
+    --font-gsf-vi: 'Google Sans Flex Vietnamese';
     --font-sans:
       'Price signs', var(--font-gsf-vi), var(--font-gsf-latin), system-ui, -apple-system,
       'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;

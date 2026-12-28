@@ -1,5 +1,6 @@
 import type * as ServerEnv from '~/config/env/server-env';
 import type * as SiteData from '~/lib/api/site-data';
+import type * as ReactDom from 'react-dom';
 import { getSite } from '~/lib/api/site-data';
 import { SiteFooter } from '~/components/layout/site-footer/site-footer';
 import { ContactTrackingProvider } from '~/lib/measurement/contact-tracking-provider';
@@ -7,6 +8,7 @@ import { Measurement } from '~/features/measurement/components/measurement';
 import { siteFixture } from '~/testing/msw/public-api';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { draftMode } from 'next/headers';
+import { preload } from 'react-dom';
 import { isValidElement, type ReactElement, type ReactNode } from 'react';
 import LocaleLayout, { generateMetadata } from './layout';
 
@@ -20,6 +22,10 @@ vi.mock('~/config/env/server-env', async (importOriginal) => {
   };
 });
 vi.mock('next/font/local', () => ({ default: () => ({ variable: 'font-local' }) }));
+vi.mock('react-dom', async (importOriginal) => ({
+  ...(await importOriginal<typeof ReactDom>()),
+  preload: vi.fn(),
+}));
 vi.mock('next/headers', () => ({ draftMode: vi.fn() }));
 vi.mock('~/i18n/navigation', async () =>
   (await import('~/testing/navigation-mock')).navigationMock(),
@@ -42,10 +48,10 @@ const MEASUREMENT = {
 };
 
 /** The <html> element the layout renders, without rendering what is inside it. */
-async function htmlElement(): Promise<ReactElement<Record<string, unknown>>> {
+async function htmlElement(locale = 'en'): Promise<ReactElement<Record<string, unknown>>> {
   const element = (await LocaleLayout({
     children: null,
-    params: Promise.resolve({ locale: 'en' }),
+    params: Promise.resolve({ locale }),
   })) as ReactElement<Record<string, unknown>>;
   return element;
 }
@@ -91,6 +97,15 @@ describe('LocaleLayout', () => {
     vi.mocked(getSite).mockResolvedValue(siteFixture({ activeTheme: null }));
     const html = await htmlElement();
     expect(html.props).not.toHaveProperty('data-theme');
+  });
+
+  it('preloads the Vietnamese face on a Vietnamese page only', async () => {
+    vi.mocked(getSite).mockResolvedValue(siteFixture());
+    vi.mocked(preload).mockClear();
+    await htmlElement('en');
+    expect(preload).not.toHaveBeenCalled();
+    await htmlElement('vi');
+    expect(preload).toHaveBeenCalledTimes(1);
   });
 
   describe('measurement', () => {
