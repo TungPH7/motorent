@@ -8,8 +8,7 @@
    home-story/story-tokens.module.css. */
 .frame {
   container-type: inline-size;
-  content-visibility: auto;
-  contain-intrinsic-block-size: auto var(--story-size-guides-placeholder);
+  /* No content-visibility: Chromium would straighten the ring text (ring-text-frames.test.ts). */
   padding: var(--story-space-guides-top) var(--story-space-guides-edge)
     var(--story-space-guides-end);
   color: var(--story-color-ink);
@@ -245,7 +244,6 @@
    left over two rows and the small ones on the right, each tilted. */
 @media (min-width: 64rem) {
   .frame {
-    contain-intrinsic-block-size: auto var(--story-size-guides-placeholder-wide);
     padding: 0;
   }
 

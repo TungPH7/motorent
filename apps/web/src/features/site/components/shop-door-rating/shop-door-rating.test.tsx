@@ -320,7 +320,7 @@ describe('the shop door styles', () => {
     expect(rulesOf(still, '.score')).toMatch(/font-variant-numeric:\s*tabular-nums;/);
   });
 
-  it('keeps its room before it renders, as every frame does', () => {
+  it('keeps its room before it renders, as a frame without ring text does', () => {
     expect(rulesOf(still, '.frame')).toMatch(/content-visibility:\s*auto/);
     expect(rulesOf(still, '.frame')).toMatch(
       /contain-intrinsic-block-size:\s*auto var\(--story-size-rating-placeholder\)/,

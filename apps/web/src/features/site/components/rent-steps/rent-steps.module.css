@@ -9,8 +9,7 @@
   --u: var(--story-size-steps-unit);
 
   container-type: inline-size;
-  content-visibility: auto;
-  contain-intrinsic-block-size: auto var(--story-size-steps-placeholder);
+  /* No content-visibility: Chromium would straighten the ring text (ring-text-frames.test.ts). */
   overflow-x: clip;
   padding: var(--story-space-steps-top) var(--story-space-steps-edge) var(--story-space-steps-end);
   color: var(--story-color-ink);
@@ -493,9 +492,8 @@
    there. */
 @media (min-width: 64rem) {
   /* The stage holds the board's own margins; the end padding keeps objects at their smallest
-     sizes (a 64rem frame) inside the frame, which clips its paint. */
+     sizes (a 64rem frame) inside the frame, off the next one. */
   .frame {
-    contain-intrinsic-block-size: auto var(--story-size-steps-placeholder-wide);
     padding: 0 0 var(--story-space-steps-end);
   }
 

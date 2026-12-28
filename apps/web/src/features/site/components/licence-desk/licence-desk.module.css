@@ -6,8 +6,7 @@
    query at the end. Tokens: home-story/story-tokens.module.css. */
 .frame {
   container-type: inline-size;
-  content-visibility: auto;
-  contain-intrinsic-block-size: auto var(--story-size-licence-placeholder);
+  /* No content-visibility: Chromium would straighten the ring text (ring-text-frames.test.ts). */
   overflow-x: clip;
   padding: var(--story-space-licence);
   color: var(--story-color-ink);
@@ -309,7 +308,6 @@
 /* The wide board (from 64rem): the words at the start, the desk at the end, on one panel. */
 @media (min-width: 64rem) {
   .frame {
-    contain-intrinsic-block-size: auto var(--story-size-licence-placeholder-wide);
     padding: var(--story-space-licence-wide);
   }
 

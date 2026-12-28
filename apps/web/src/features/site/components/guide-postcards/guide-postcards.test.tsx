@@ -316,11 +316,4 @@ describe('the guide postcards styles', () => {
     }
     expect(token('story-scale-front-drift')).toBe(String(FRONT_DRIFT_SCALE));
   });
-
-  it('keeps its room before it renders, as every frame does', () => {
-    expect(rulesOf(css, '.frame')).toMatch(/content-visibility:\s*auto/);
-    expect(rulesOf(css, '.frame')).toMatch(
-      /contain-intrinsic-block-size:\s*auto var\(--story-size-guides-placeholder\)/,
-    );
-  });
 });

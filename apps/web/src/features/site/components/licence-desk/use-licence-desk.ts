@@ -10,7 +10,7 @@ import type { LicenceDeskProps, NeededClass } from './use-licence-desk-view';
 const NEEDED_CLASSES = LICENSE_CLASSES.filter(
   (licenceClass): licenceClass is NeededClass => licenceClass !== 'NONE',
 );
-/** What the caption's message calls a fleet without a class. */
+/** What the caption's message calls a fleet with no class to name: it needs none, or two. */
 const NO_CLASS = 'none';
 
 /**

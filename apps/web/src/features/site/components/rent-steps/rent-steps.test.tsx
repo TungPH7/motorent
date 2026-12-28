@@ -419,11 +419,4 @@ describe('the rent steps styles', () => {
     expect(tokens).toMatch(new RegExp(`--story-distance-steps-road-run:\\s*${length}px;`));
     expect(Math.abs(pathLength(ROAD_SIDE_PATH) - length)).toBeLessThan(2);
   });
-
-  it('keeps its room before it renders, as every frame does', () => {
-    expect(rulesFor(css, '.frame')).toMatch(/content-visibility:\s*auto/);
-    expect(rulesFor(css, '.frame')).toMatch(
-      /contain-intrinsic-block-size:\s*auto var\(--story-size-steps-placeholder\)/,
-    );
-  });
 });

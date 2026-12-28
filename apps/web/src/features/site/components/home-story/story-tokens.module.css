@@ -111,9 +111,6 @@
   --story-text-chat-wide: max(var(--story-text-chat), calc(14.5 * var(--story-size-steps-unit)));
   --story-text-slip-wide: max(var(--story-text-slip), calc(15 * var(--story-size-steps-unit)));
   --story-text-tag-wide: max(var(--story-text-tag), calc(11 * var(--story-size-steps-unit)));
-  /* Room the frame keeps before it renders (content-visibility): the phone's and the wide one. */
-  --story-size-steps-placeholder: 92rem;
-  --story-size-steps-placeholder-wide: 61.25rem;
   /* The phone board: the page's edge, the rail the road and posts run down, its gaps. */
   --story-space-steps-edge: 1.25rem;
   --story-space-steps-top: 2.125rem;
@@ -324,9 +321,6 @@
   --story-shape-front-open: inset(0);
   --story-scale-front-drift: 1.08;
   --story-distance-front-drift: 3%;
-  /* Room the frame keeps before it renders (content-visibility): the phone's and the wide one. */
-  --story-size-guides-placeholder: 47rem;
-  --story-size-guides-placeholder-wide: 53.5rem;
   /* The wide board: StoryA's, as frame 4's (its pixels times one unit, at most a pixel). */
   --story-size-guides-unit: var(--story-size-steps-unit);
   --story-size-journal-wide: calc(1408 * var(--story-size-guides-unit));
@@ -598,9 +592,6 @@
   --story-text-licence-caption: 0.875rem;
   --story-leading-licence: 1.5;
   --story-leading-licence-caption: 1.35;
-  /* Room the frame keeps before it renders (content-visibility): the phone's and the wide one. */
-  --story-size-licence-placeholder: 48rem;
-  --story-size-licence-placeholder-wide: 43.75rem;
 
   /* A permit's booklet, in em of its title. */
   --story-size-booklet: 13.16em;

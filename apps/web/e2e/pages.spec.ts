@@ -94,6 +94,28 @@ test("the home page's receipt lists the prices, its map the free delivery, and l
   await expect(page).toHaveURL(/\/en\/prices$/);
 });
 
+test('a ring text of the story stays round when the page is searched before it shows', async ({
+  page,
+}) => {
+  await page.goto('/en');
+  await openStory(page);
+  // Reading `offsetParent` lays a frame out while it is still off screen, as find in page does.
+  await page.locator('[data-story] textPath').evaluateAll((paths) => {
+    for (const path of paths) void path.closest<HTMLElement>('div, span')?.offsetParent;
+  });
+  const stamp = page.getByRole('img', { name: 'The 1968 permit is accepted in Vietnam' });
+  await stamp.evaluate((svg) => svg.scrollIntoView({ block: 'center' }));
+  const ring = stamp.locator('text:has(textPath)');
+  /** The text's width over its height: 1 on a ring, over 20 on a straight line. */
+  const flatness = () =>
+    ring.evaluate((text: SVGTextElement) => {
+      const { width, height } = text.getBBox();
+      return width / height;
+    });
+  await expect.poll(flatness).toBeLessThan(1.1);
+  expect(await flatness()).toBeGreaterThan(0.9);
+});
+
 test("a model's page shows its prices, specs and summary", async ({ page }) => {
   await page.goto(`/en/bikes/${evo.slug}`);
   await expect(page.getByRole('heading', { level: 1, name: evo.name })).toBeVisible();
@@ -226,7 +248,8 @@ test('shows the Google rating', async ({ page }) => {
   await openStory(page);
   const rating = page.getByRole('region', { name: 'Ask the riders who came before.' });
   const decal = rating.getByRole('img', { name: 'Rated 4.8 out of 5 on Google from 120 reviews' });
-  await decal.scrollIntoViewIfNeeded();
+  // Not Playwright's own scrolling: in WebKit it does nothing inside a `content-visibility` frame.
+  await decal.evaluate((box) => box.scrollIntoView({ block: 'center' }));
   // The score counts up once seen, then rests.
   await expect(decal.getByText('4.8', { exact: true })).toBeVisible();
   await expect(decal).toContainText('120 reviews');

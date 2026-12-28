@@ -55,6 +55,18 @@ const FORBIDDEN: Record<Locale, string> = {
 /** A licence class named anywhere in a text, whatever comes after it. */
 const CLASS_NAME = /\bA1?\b/;
 
+/**
+ * An element's texts, node by node: joined, "DRIVING LICENCE" and a class after it would touch,
+ * and CLASS_NAME would miss the class.
+ */
+function textNodes(root: Node): string[] {
+  const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+  const found: string[] = [];
+  while (walker.nextNode()) found.push(walker.currentNode.textContent ?? '');
+  return found;
+}
+const classesNamed = (root: Node) => textNodes(root).filter((text) => CLASS_NAME.test(text));
+
 /** Every text of a message tree. */
 const texts = (tree: object): string[] =>
   Object.values(tree).flatMap((value: unknown) =>
@@ -111,11 +123,12 @@ describe('LicenceDesk', () => {
 
   it('every model NONE: no class sentence, the IDP sentences stay', () => {
     const one = show([LEAD]);
-    expect(one.container).toHaveTextContent(CLASS_NAME);
+    // The card's own class is among them, right after its title's text.
+    expect(classesNamed(one.container)).toContain('A1');
     one.unmount();
     for (const locale of locales) {
       const { container, unmount } = show([EVO], locale);
-      expect(container, locale).not.toHaveTextContent(CLASS_NAME);
+      expect(classesNamed(container), locale).toEqual([]);
       unmount();
     }
     const { container } = show([EVO]);
@@ -280,12 +293,5 @@ describe('the licence desk styles', () => {
     const [frames = ''] = blocks(css, '@keyframes');
     const animated = [...frames.matchAll(/([\w-]+)\s*:[^;{}]*;/g)].map(([, name]) => name);
     expect([...new Set(animated)].sort()).toEqual(['opacity', 'transform']);
-  });
-
-  it('keeps its room before it renders, as every frame does', () => {
-    expect(rulesOf(still, '.frame')).toMatch(/content-visibility:\s*auto/);
-    expect(rulesOf(still, '.frame')).toMatch(
-      /contain-intrinsic-block-size:\s*auto var\(--story-size-licence-placeholder\)/,
-    );
   });
 });

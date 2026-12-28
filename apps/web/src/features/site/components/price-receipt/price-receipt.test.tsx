@@ -271,7 +271,7 @@ describe('the price receipt styles', () => {
     expect(css.match(/stroke-dasharray/g)).toHaveLength(1);
   });
 
-  it('keeps its room before it renders, as every frame does', () => {
+  it('keeps its room before it renders, as a frame without ring text does', () => {
     expect(rulesOf(css, '.frame')).toMatch(/content-visibility:\s*auto/);
     expect(rulesOf(css, '.frame')).toMatch(
       /contain-intrinsic-block-size:\s*auto var\(--story-size-prices-placeholder\)/,
