@@ -266,8 +266,8 @@
       "postLabel": "步骤",
       "one": {
         "title": "给我们发消息",
-        "text": "在{app}上发送您的日期、酒店和喜欢的车型。",
-        "textNoApp": "把您的日期、酒店和喜欢的车型发给我们。"
+        "text": "在{app}上发送您的日期、酒店和喜欢的车型。我们用英语回复。",
+        "textNoApp": "把您的日期、酒店和喜欢的车型发给我们。我们用英语回复。"
       },
       "two": {
         "title": "我们把车送来",
@@ -282,7 +282,8 @@
         "status": "在线",
         "ask": "你好！明天开始租两辆车，租3天可以吗？我们的酒店在美溪海滩附近。",
         "answer": "你好！两辆车都有空。我们{time}把车送到您的酒店。",
-        "thanks": "太好了，到时见！"
+        "thanks": "太好了，到时见！",
+        "answerModels": "你好！{first} 和 {second} 都有空。我们{time}把车送到您的酒店。"
       },
       "contract": {
         "title": "租车合同",
@@ -309,7 +310,7 @@
       "title": "按天付费，送车上门。",
       "lead": "每位骑手同一价格，以越南盾计价。",
       "heading": "岘港 · 价目表",
-      "perDay": "{price} / 天",
+      "perDay": "/ 天",
       "days": "{n, number} 天",
       "deliveryWithin": "{freeKm, number} 公里内送车",
       "deliveryFarther": "超出后每公里",
@@ -329,8 +330,8 @@
       "carry": "每次骑行都请带上这两份证件，以及我们提供的车辆文件。",
       "card": "驾驶证",
       "booklet": {
-        "convention1968": "CONVENTION ON ROAD TRAFFIC OF 8 NOVEMBER 1968",
-        "convention1949": "CONVENTION ON ROAD TRAFFIC OF 19 SEPTEMBER 1949",
+        "convention1968": "CONVENTION ON ROAD TRAFFIC\u00a0OF 8 NOVEMBER 1968",
+        "convention1949": "CONVENTION ON ROAD TRAFFIC\u00a0OF 19 SEPTEMBER 1949",
         "title": "INTERNATIONAL DRIVING PERMIT",
         "titleFr": "PERMIS DE CONDUIRE INTERNATIONAL",
         "year1968": "1968",
@@ -339,11 +340,13 @@
       "captions": {
         "ok": {
           "permit": "IDP · 1968 年公约",
-          "note": "{licenceClass, select, none {须连同您本人的驾照} other {须连同您本人的 {licenceClass} 驾照}}"
+          "note": "{licenceClass, select, none {须连同您本人的驾照} other {须连同您本人的 {licenceClass} 驾照}}",
+          "short": "IDP\u00a0·\u00a01968"
         },
         "no": {
           "permit": "IDP · 1949 年公约",
-          "note": "在这里无效"
+          "note": "在这里无效",
+          "short": "IDP\u00a0·\u00a01949"
         }
       },
       "stamps": {
@@ -357,7 +360,9 @@
           "bottom": "在越南",
           "label": "1949 年公约的国际驾驶许可证在越南不受认可"
         }
-      }
+      },
+      "needsAll": "{count, plural, =2 {两} =3 {三} =4 {四} =5 {五} =6 {六} other {# }}辆车都需要 {licenceClass} 类摩托车驾照。",
+      "join": "{before}{after}"
     },
     "rating": {
       "title": "问问骑过的人。",

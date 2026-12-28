@@ -266,8 +266,8 @@
       "postLabel": "Step",
       "one": {
         "title": "Message us",
-        "text": "Send your dates, your hotel and the bike you like on {app}.",
-        "textNoApp": "Send us your dates, your hotel and the bike you like."
+        "text": "Send your dates, your hotel and the bike you like on {app}. We answer in English.",
+        "textNoApp": "Send us your dates, your hotel and the bike you like. We answer in English."
       },
       "two": {
         "title": "We bring the bike",
@@ -282,7 +282,8 @@
         "status": "online",
         "ask": "Hi! Two bikes for 3 days, from tomorrow? Our hotel is near My Khe.",
         "answer": "Hi! Two bikes are free. We bring them to your hotel at {time}.",
-        "thanks": "Perfect, see you then!"
+        "thanks": "Perfect, see you then!",
+        "answerModels": "Hi! {first} and {second} are free. We bring them to your hotel at {time}."
       },
       "contract": {
         "title": "Rental contract",
@@ -309,7 +310,7 @@
       "title": "Pay by the day. We bring it to you.",
       "lead": "Same price for every rider, in Vietnamese dong.",
       "heading": "Da Nang · Price list",
-      "perDay": "{price} / day",
+      "perDay": "/ day",
       "days": "{n, number} days",
       "deliveryWithin": "Delivery within {freeKm, number} km",
       "deliveryFarther": "Each km farther",
@@ -329,8 +330,8 @@
       "carry": "Carry both on every ride, with the bike papers we give you.",
       "card": "Driving licence",
       "booklet": {
-        "convention1968": "CONVENTION ON ROAD TRAFFIC OF 8 NOVEMBER 1968",
-        "convention1949": "CONVENTION ON ROAD TRAFFIC OF 19 SEPTEMBER 1949",
+        "convention1968": "CONVENTION ON ROAD TRAFFIC\u00a0OF 8 NOVEMBER 1968",
+        "convention1949": "CONVENTION ON ROAD TRAFFIC\u00a0OF 19 SEPTEMBER 1949",
         "title": "INTERNATIONAL DRIVING PERMIT",
         "titleFr": "PERMIS DE CONDUIRE INTERNATIONAL",
         "year1968": "1968",
@@ -339,11 +340,13 @@
       "captions": {
         "ok": {
           "permit": "IDP · 1968 Convention",
-          "note": "{licenceClass, select, none {with your own licence} other {with your own {licenceClass} licence}}"
+          "note": "{licenceClass, select, none {with your own licence} other {with your own {licenceClass} licence}}",
+          "short": "IDP\u00a0·\u00a01968"
         },
         "no": {
           "permit": "IDP · 1949 Convention",
-          "note": "not valid here"
+          "note": "not valid here",
+          "short": "IDP\u00a0·\u00a01949"
         }
       },
       "stamps": {
@@ -357,7 +360,9 @@
           "bottom": "in Vietnam",
           "label": "The 1949 permit is not accepted in Vietnam"
         }
-      }
+      },
+      "needsAll": "{count, plural, =2 {Both bikes} =3 {All three bikes} =4 {All four bikes} =5 {All five bikes} =6 {All six bikes} other {All # bikes}} need an {licenceClass} motorbike licence.",
+      "join": "{before} {after}"
     },
     "rating": {
       "title": "Ask the riders who came before.",

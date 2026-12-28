@@ -266,8 +266,8 @@
       "postLabel": "Bước",
       "one": {
         "title": "Nhắn cho chúng tôi",
-        "text": "Gửi ngày thuê, khách sạn và chiếc xe bạn thích qua {app}.",
-        "textNoApp": "Gửi cho chúng tôi ngày thuê, khách sạn và chiếc xe bạn thích."
+        "text": "Gửi ngày thuê, khách sạn và chiếc xe bạn thích qua {app}. Tiệm trả lời bằng tiếng Việt và tiếng Anh.",
+        "textNoApp": "Gửi cho chúng tôi ngày thuê, khách sạn và chiếc xe bạn thích. Tiệm trả lời bằng tiếng Việt và tiếng Anh."
       },
       "two": {
         "title": "Chúng tôi mang xe tới",
@@ -282,7 +282,8 @@
         "status": "đang trực tuyến",
         "ask": "Chào bạn! Thuê hai xe trong 3 ngày, từ mai được không? Khách sạn của mình gần biển Mỹ Khê.",
         "answer": "Chào bạn! Còn hai xe trống. Chúng tôi mang xe tới khách sạn lúc {time}.",
-        "thanks": "Tuyệt, hẹn gặp bạn!"
+        "thanks": "Tuyệt, hẹn gặp bạn!",
+        "answerModels": "Chào bạn! {first} và {second} đang trống. Chúng tôi mang xe tới khách sạn lúc {time}."
       },
       "contract": {
         "title": "Hợp đồng thuê xe",
@@ -309,7 +310,7 @@
       "title": "Thuê theo ngày. Xe giao tận nơi.",
       "lead": "Khách nào cũng một giá, tính bằng đồng Việt Nam.",
       "heading": "Đà Nẵng · Bảng giá",
-      "perDay": "{price} / ngày",
+      "perDay": "/ ngày",
       "days": "{n, number} ngày",
       "deliveryWithin": "Giao xe trong {freeKm, number} km",
       "deliveryFarther": "Mỗi km xa hơn",
@@ -329,8 +330,8 @@
       "carry": "Mỗi lần đi xe, hãy mang theo cả hai, cùng giấy tờ xe chúng tôi đưa.",
       "card": "Bằng lái xe",
       "booklet": {
-        "convention1968": "CONVENTION ON ROAD TRAFFIC OF 8 NOVEMBER 1968",
-        "convention1949": "CONVENTION ON ROAD TRAFFIC OF 19 SEPTEMBER 1949",
+        "convention1968": "CONVENTION ON ROAD TRAFFIC\u00a0OF 8 NOVEMBER 1968",
+        "convention1949": "CONVENTION ON ROAD TRAFFIC\u00a0OF 19 SEPTEMBER 1949",
         "title": "INTERNATIONAL DRIVING PERMIT",
         "titleFr": "PERMIS DE CONDUIRE INTERNATIONAL",
         "year1968": "1968",
@@ -339,11 +340,13 @@
       "captions": {
         "ok": {
           "permit": "IDP · Công\u00a0ước 1968",
-          "note": "{licenceClass, select, none {kèm bằng\u00a0lái của\u00a0bạn} other {kèm bằng\u00a0lái {licenceClass} của\u00a0bạn}}"
+          "note": "{licenceClass, select, none {kèm bằng\u00a0lái của\u00a0bạn} other {kèm bằng\u00a0lái {licenceClass} của\u00a0bạn}}",
+          "short": "IDP\u00a0·\u00a01968"
         },
         "no": {
           "permit": "IDP · Công\u00a0ước 1949",
-          "note": "không\u00a0có giá\u00a0trị ở\u00a0đây"
+          "note": "không\u00a0có giá\u00a0trị ở\u00a0đây",
+          "short": "IDP\u00a0·\u00a01949"
         }
       },
       "stamps": {
@@ -357,7 +360,9 @@
           "bottom": "ở Việt Nam",
           "label": "Giấy phép lái xe quốc tế theo Công ước 1949 không được chấp nhận ở Việt Nam"
         }
-      }
+      },
+      "needsAll": "Cả {count, plural, =2 {hai} =3 {ba} =4 {bốn} =5 {năm} =6 {sáu} other {#}} xe đều cần bằng lái xe máy hạng {licenceClass}.",
+      "join": "{before} {after}"
     },
     "rating": {
       "title": "Hỏi những người đã thuê trước bạn.",

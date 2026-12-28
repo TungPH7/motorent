@@ -266,8 +266,8 @@
       "postLabel": "Étape",
       "one": {
         "title": "Écrivez-nous",
-        "text": "Envoyez vos dates, votre hôtel et la moto qui vous plaît sur {app}.",
-        "textNoApp": "Envoyez-nous vos dates, votre hôtel et la moto qui vous plaît."
+        "text": "Envoyez vos dates, votre hôtel et la moto qui vous plaît sur {app}. Nous répondons en anglais.",
+        "textNoApp": "Envoyez-nous vos dates, votre hôtel et la moto qui vous plaît. Nous répondons en anglais."
       },
       "two": {
         "title": "Nous apportons la moto",
@@ -282,7 +282,8 @@
         "status": "en ligne",
         "ask": "Bonjour ! Deux motos pour 3 jours, à partir de demain ? Notre hôtel est près de My Khe.",
         "answer": "Bonjour ! Deux motos sont libres. Nous les apportons à votre hôtel à {time}.",
-        "thanks": "Parfait, à demain !"
+        "thanks": "Parfait, à demain !",
+        "answerModels": "Bonjour ! {first} et {second} sont libres. Nous les apportons à votre hôtel à {time}."
       },
       "contract": {
         "title": "Contrat de location",
@@ -309,7 +310,7 @@
       "title": "Payez à la journée. On vous livre la moto.",
       "lead": "Le même prix pour tous, en dongs vietnamiens.",
       "heading": "Da Nang · Tarifs",
-      "perDay": "{price} / jour",
+      "perDay": "/ jour",
       "days": "{n, number} jours",
       "deliveryWithin": "Livraison jusqu’à {freeKm, number} km",
       "deliveryFarther": "Chaque km en plus",
@@ -329,8 +330,8 @@
       "carry": "Gardez les deux sur vous à chaque trajet, avec les papiers de la moto que nous vous remettons.",
       "card": "Permis de conduire",
       "booklet": {
-        "convention1968": "CONVENTION ON ROAD TRAFFIC OF 8 NOVEMBER 1968",
-        "convention1949": "CONVENTION ON ROAD TRAFFIC OF 19 SEPTEMBER 1949",
+        "convention1968": "CONVENTION ON ROAD TRAFFIC\u00a0OF 8 NOVEMBER 1968",
+        "convention1949": "CONVENTION ON ROAD TRAFFIC\u00a0OF 19 SEPTEMBER 1949",
         "title": "INTERNATIONAL DRIVING PERMIT",
         "titleFr": "PERMIS DE CONDUIRE INTERNATIONAL",
         "year1968": "1968",
@@ -339,11 +340,13 @@
       "captions": {
         "ok": {
           "permit": "IDP · Convention de 1968",
-          "note": "{licenceClass, select, none {avec votre propre permis} other {avec votre propre permis {licenceClass}}}"
+          "note": "{licenceClass, select, none {avec votre propre permis} other {avec votre propre permis {licenceClass}}}",
+          "short": "IDP\u00a0·\u00a01968"
         },
         "no": {
           "permit": "IDP · Convention de 1949",
-          "note": "non valable ici"
+          "note": "non valable ici",
+          "short": "IDP\u00a0·\u00a01949"
         }
       },
       "stamps": {
@@ -357,7 +360,9 @@
           "bottom": "au Vietnam",
           "label": "Le permis international de la Convention de 1949 n’est pas accepté au Vietnam"
         }
-      }
+      },
+      "needsAll": "Les {count, plural, =2 {deux} =3 {trois} =4 {quatre} =5 {cinq} =6 {six} other {#}} motos demandent un permis moto de catégorie {licenceClass}.",
+      "join": "{before} {after}"
     },
     "rating": {
       "title": "Demandez à ceux qui ont roulé avant vous.",

@@ -82,11 +82,12 @@ export function usePriceReceipt(
     heading: upper(t('heading')),
     models: listed.map((model) => ({
       name: model.name,
-      day: t('perDay', { price: vnd(model.dayVnd) }),
+      day: vnd(model.dayVnd),
       rows: LONGER_PLANS.map(({ plan, days }) => ({ days, price: planPrice(model, plan) }))
         .filter(({ price }) => price > 0)
         .map(({ days, price }) => ({ label: t('days', { n: days }), price: vnd(price) })),
     })),
+    perDay: t('perDay'),
     delivery: deliveryRows(),
     late: { label: t('late', { n: LATE_FREE_HOURS }), value: free },
     currency: upper(t('currency')),

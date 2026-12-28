@@ -90,6 +90,13 @@ describe('PriceReceipt', () => {
     ]);
   });
 
+  it('says what the day price is for in small, muted print', () => {
+    const { container } = show();
+    const unit = container.querySelector('[data-unit]');
+    expect(unit).toHaveTextContent('/ day');
+    expect(unit?.parentElement).toHaveTextContent('150.000 ₫ / day');
+  });
+
   it('skips a plan the shop does not offer', () => {
     show({
       models: [
@@ -239,6 +246,19 @@ describe('the price receipt styles', () => {
     );
     expect(rulesOf(still, '.term')).toMatch(/overflow-wrap:\s*anywhere;/);
     expect(rulesOf(still, '.price')).toMatch(/white-space:\s*nowrap;/);
+  });
+
+  it('is torn along its teeth at both ends on a phone, at the top only on the wide board', () => {
+    const teeth = (rules: string) => rules.match(/conic-gradient\(/g)?.length ?? 0;
+    const wide = blocks(css, '@media (min-width: 64rem)')
+      .map((block) => blockAt(block, 0))
+      .join('\n');
+    expect(teeth(rulesOf(without(still, '@media'), '.roll'))).toBe(2);
+    expect(teeth(rulesOf(wide, '.roll'))).toBe(1);
+  });
+
+  it('has no arrow by the note on a phone, where the map is above it', () => {
+    expect(rulesOf(without(still, '@media'), '.pointer')).toMatch(/display:\s*none;/);
   });
 
   it("the receipt's printing sits inside the motion queries", () => {

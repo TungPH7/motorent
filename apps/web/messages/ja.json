@@ -266,8 +266,8 @@
       "postLabel": "ステップ",
       "one": {
         "title": "メッセージを送る",
-        "text": "{app}で日程、ホテル、気になるバイクを送ってください。",
-        "textNoApp": "日程、ホテル、気になるバイクを送ってください。"
+        "text": "{app}で日程、ホテル、気になるバイクを送ってください。お返事は英語になります。",
+        "textNoApp": "日程、ホテル、気になるバイクを送ってください。お返事は英語になります。"
       },
       "two": {
         "title": "バイクをお届け",
@@ -282,7 +282,8 @@
         "status": "オンライン",
         "ask": "こんにちは！明日から3日間、バイクを2台借りられますか？ホテルはミーケービーチの近くです。",
         "answer": "こんにちは！2台ご用意できます。{time}にホテルまでお届けします。",
-        "thanks": "完璧です、ではその時に！"
+        "thanks": "完璧です、ではその時に！",
+        "answerModels": "こんにちは！{first}と{second}をご用意できます。{time}にホテルまでお届けします。"
       },
       "contract": {
         "title": "レンタル契約書",
@@ -309,7 +310,7 @@
       "title": "1日単位で借りて、バイクはお届け。",
       "lead": "料金はどなたも同じ、ベトナムドン建てです。",
       "heading": "ダナン · 料金表",
-      "perDay": "{price} / 日",
+      "perDay": "/ 日",
       "days": "{n, number}日間",
       "deliveryWithin": "{freeKm, number}km以内の配達",
       "deliveryFarther": "超えた1kmごとに",
@@ -329,8 +330,8 @@
       "carry": "走るときは毎回、その両方を、当店がお渡しするバイクの書類と一緒に携帯してください。",
       "card": "運転免許証",
       "booklet": {
-        "convention1968": "CONVENTION ON ROAD TRAFFIC OF 8 NOVEMBER 1968",
-        "convention1949": "CONVENTION ON ROAD TRAFFIC OF 19 SEPTEMBER 1949",
+        "convention1968": "CONVENTION ON ROAD TRAFFIC\u00a0OF 8 NOVEMBER 1968",
+        "convention1949": "CONVENTION ON ROAD TRAFFIC\u00a0OF 19 SEPTEMBER 1949",
         "title": "INTERNATIONAL DRIVING PERMIT",
         "titleFr": "PERMIS DE CONDUIRE INTERNATIONAL",
         "year1968": "1968",
@@ -339,11 +340,13 @@
       "captions": {
         "ok": {
           "permit": "IDP · 1968年条約",
-          "note": "{licenceClass, select, none {ご自身の免許証と一緒に} other {ご自身の{licenceClass}免許証と一緒に}}"
+          "note": "{licenceClass, select, none {ご自身の免許証と一緒に} other {ご自身の{licenceClass}免許証と一緒に}}",
+          "short": "IDP\u00a0·\u00a01968"
         },
         "no": {
           "permit": "IDP · 1949年条約",
-          "note": "ここでは無効です"
+          "note": "ここでは無効です",
+          "short": "IDP\u00a0·\u00a01949"
         }
       },
       "stamps": {
@@ -357,7 +360,9 @@
           "bottom": "ベトナム国内",
           "label": "1949年条約の国際運転免許証はベトナムで認められていません"
         }
-      }
+      },
+      "needsAll": "{count, plural, =2 {二} =3 {三} =4 {四} =5 {五} =6 {六} other {#}}台とも、{licenceClass}クラスのバイク免許が必要です。",
+      "join": "{before}{after}"
     },
     "rating": {
       "title": "先に乗った人に聞いてください。",

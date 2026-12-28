@@ -26,15 +26,15 @@ const english = new Map(leaves(readMessages(defaultLocale)));
 
 /**
  * Text that may stay as in English: the chat apps' names (brands), "Email" and "Cookies" (loanwords), the
- * island section's two patterns of
- * punctuation only ("{kind} · {landmark}", "01 / 03"), the city on the story's key tag and
+ * patterns of punctuation only (the
+ * island section's "{kind} · {landmark}" and "01 / 03", the space between the licence's sentences), the city on the story's key tag and
  * postmarks ("Da Nang", which French writes as English does), the words printed on the story's two
- * international permits (they depict a real document), "Convention" on its stamp, which French
+ * international permits (they depict a real document) and the short names of the two ("IDP · 1968"), "Convention" on its stamp, which French
  * writes as English does, Google's name on the story's rating, and "Mở cửa" on the shop's own sign,
  * which is Vietnamese whatever the page's language.
  */
 const SAME_IN_EVERY_LANGUAGE =
-  /^chat\.apps\.|^footer\.(email|rights)$|^consent\.title$|^bikes\.summary\.(sentence|bare)$|^bikes\.types\.SCOOTER$|^bikes\.specValues\.|^guides\.(hoursGroup|distanceKm)$|^islands\.(kindAt|counter)$|^nav\.short\.faq$|^language\.menu$|^story\.(steps\.keyPlace|guides\.place|licence\.(booklet\.\w+|stamps\.ok\.word)|rating\.(decal\.brand|sign\.openVi))$/;
+  /^chat\.apps\.|^footer\.(email|rights)$|^consent\.title$|^bikes\.summary\.(sentence|bare)$|^bikes\.types\.SCOOTER$|^bikes\.specValues\.|^guides\.(hoursGroup|distanceKm)$|^islands\.(kindAt|counter)$|^nav\.short\.faq$|^language\.menu$|^story\.(steps\.keyPlace|guides\.place|licence\.(join|booklet\.\w+|stamps\.ok\.word|captions\.(ok|no)\.short)|rating\.(decal\.brand|sign\.openVi))$/;
 
 /** A value for every argument the messages use. */
 const SAMPLE_VALUES = {
@@ -76,8 +76,13 @@ const SAMPLE_VALUES = {
   // The licence the story's models need: their names already joined as the language joins a list.
   names: 'Honda Lead and Yamaha Sirius',
   licenceClass: 'A1',
+  // Two of its sentences, set one after the other.
+  before: 'All three bikes need an A1 motorbike licence.',
+  after: 'Visitors need a permit.',
   // The story's sample chat: a time already written in the language's way.
   time: '9:00 AM',
+  first: 'VinFast Evo',
+  second: 'Honda Lead',
   // Rich-text tags (t.rich): the price set apart inside its sentence, the island on show.
   amount: (chunks: string[]) => chunks.join(''),
   mark: (chunks: string[]) => chunks.join(''),

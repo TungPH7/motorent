@@ -18,17 +18,16 @@
 .stage {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: var(--story-space-prices-gap);
 }
 
 .head {
   display: grid;
-  gap: var(--space-16);
+  gap: var(--story-space-prices-head);
 }
 
 .title {
   margin: 0;
-  font-size: var(--text-island-title);
+  font-size: var(--story-text-title);
   font-weight: var(--weight-hero);
   line-height: var(--leading-hero);
   letter-spacing: var(--tracking-hero);
@@ -36,11 +35,13 @@
 }
 
 /* Japanese alone: elsewhere it would undo the page's own rule (Korean breaks between words). */
-.title:lang(ja) {
+.title:lang(ja),
+.lead:lang(ja) {
   word-break: auto-phrase;
 }
 
 .lead {
+  max-inline-size: var(--story-size-lead);
   margin: 0;
   color: var(--story-color-muted);
   font-size: var(--story-text-prices-lead);
@@ -54,7 +55,9 @@
   justify-self: center;
   inline-size: var(--story-size-receipt);
   max-inline-size: 100%;
+  margin-block: var(--story-space-receipt-out);
   font-size: var(--story-text-receipt);
+  line-height: normal;
   filter: var(--story-filter-receipt);
   rotate: var(--story-angle-receipt);
 }
@@ -62,6 +65,8 @@
 /* The paper, torn along its teeth at both ends: a mask of a row of teeth at the top, one at the
    bottom, and the sheet between them, which overlaps both a little so no seam shows. */
 .roll {
+  --rule: var(--story-size-receipt-rule);
+
   padding: var(--story-space-receipt);
   background: var(--story-color-receipt);
   color: var(--story-color-receipt-ink);
@@ -72,7 +77,7 @@
         var(--color-mask-solid) var(--story-angle-tooth),
         transparent 0
       )
-      top / var(--story-size-tooth) var(--story-size-tooth-depth) round no-repeat,
+      var(--story-place-teeth) 0 / var(--story-size-tooth) var(--story-size-tooth-depth) repeat-x,
     linear-gradient(var(--color-mask-solid) 0 0) center / 100% var(--story-size-receipt-sheet)
       no-repeat,
     conic-gradient(
@@ -80,11 +85,11 @@
         var(--color-mask-solid) var(--story-angle-tooth),
         transparent 0
       )
-      bottom / var(--story-size-tooth) var(--story-size-tooth-depth) round no-repeat;
+      var(--story-place-teeth) 100% / var(--story-size-tooth) var(--story-size-tooth-depth) repeat-x;
 }
 
 :global(:root[data-mode='dark']) .roll {
-  filter: var(--story-filter-paper);
+  filter: var(--story-filter-paper-dim);
 }
 
 .shop,
@@ -96,7 +101,7 @@
 
 .shop {
   font-size: var(--story-text-receipt-shop);
-  font-weight: var(--weight-hero);
+  font-weight: var(--weight-wordmark);
   letter-spacing: var(--story-tracking-receipt-shop);
 }
 
@@ -107,11 +112,16 @@
   letter-spacing: var(--story-tracking-receipt-small);
 }
 
+.heading {
+  margin-block-start: var(--story-space-receipt-heading);
+  letter-spacing: var(--story-tracking-receipt-heading);
+}
+
 /* The prices between two dashed rules, a third above the fees. */
 .list {
-  margin: var(--story-space-receipt-rule) 0;
-  padding-block: var(--story-space-receipt-group);
-  border-block: var(--story-size-receipt-rule) dashed var(--story-color-receipt-rule);
+  margin-block: var(--story-space-receipt-rule) var(--story-space-receipt-group);
+  padding-block: var(--story-space-receipt-group) var(--story-space-receipt-rule);
+  border-block: var(--rule) dashed var(--story-color-receipt-rule);
   text-align: start;
 }
 
@@ -120,7 +130,6 @@
 .entry {
   display: grid;
   grid-template-columns: minmax(min-content, max-content) minmax(max-content, 1fr);
-  row-gap: var(--story-space-receipt-row);
   align-items: last baseline;
 }
 
@@ -129,13 +138,17 @@
 }
 
 .fee + .fee {
+  margin-block-start: var(--story-space-receipt-row-first);
+}
+
+.fee + .fee + .fee {
   margin-block-start: var(--story-space-receipt-row);
 }
 
 .entry:not(.fee) + .fee {
-  margin-block-start: var(--story-space-receipt-rule);
-  padding-block-start: var(--story-space-receipt-group);
-  border-block-start: var(--story-size-receipt-rule) dashed var(--story-color-receipt-rule);
+  margin-block-start: var(--story-space-receipt-fees);
+  padding-block-start: var(--story-space-receipt-fees-in);
+  border-block-start: var(--rule) dashed var(--story-color-receipt-rule);
 }
 
 .term {
@@ -154,7 +167,8 @@
   flex: 1;
   min-inline-size: var(--story-size-receipt-leader);
   margin-inline: var(--story-space-receipt-leader);
-  border-block-end: var(--story-size-receipt-rule) dotted var(--story-color-receipt-rule);
+  border-block-end: var(--rule) dotted var(--story-color-receipt-rule);
+  translate: 0 var(--story-space-receipt-leader-up);
 }
 
 .price {
@@ -162,24 +176,58 @@
   font-variant-numeric: tabular-nums;
 }
 
+/* What a day price is for. */
+.unit {
+  color: var(--story-color-receipt-muted);
+  font-size: var(--story-text-receipt-small);
+  font-weight: var(--weight-semibold);
+}
+
 /* The longer plans under the day price, and the fees after the first, are quieter. */
 .row {
   grid-column: 1 / -1;
+  margin-block-start: var(--story-space-receipt-row-first);
   color: var(--story-color-receipt-muted);
   font-size: var(--story-text-receipt-row);
+  font-weight: var(--weight-semibold);
+}
+
+.row + .row {
+  margin-block-start: var(--story-space-receipt-row);
+}
+
+.row .price {
   font-weight: var(--weight-bold);
 }
 
 .fee {
-  font-size: var(--story-text-receipt-row);
+  font-size: var(--story-text-receipt-fee);
 }
 
 .fee .term {
   font-weight: var(--weight-bold);
 }
 
+.fee .value {
+  font-weight: var(--weight-wordmark);
+}
+
 .fee + .fee {
   color: var(--story-color-receipt-muted);
+  font-size: var(--story-text-receipt-row);
+}
+
+.fee + .fee .term {
+  font-weight: var(--weight-semibold);
+}
+
+.fee + .fee .value {
+  font-weight: var(--weight-bold);
+}
+
+/* The late return, free as the delivery above. */
+.fee + .fee:last-child .value {
+  font-weight: var(--weight-heavy);
 }
 
 .barcode {
@@ -200,10 +248,12 @@
   justify-items: start;
 }
 
-/* The paper map: the figure in its white margin, the creases of its folds over both. */
+/* The paper map: the figure in its white margin, the creases of its folds over both; on a phone it
+   reaches a little nearer the screen's edges than the words. */
 .paper {
   position: relative;
-  inline-size: 100%;
+  justify-self: stretch;
+  margin-inline: var(--story-space-map-out);
   padding: var(--story-space-map-paper);
   background: var(--story-color-map-paper);
   box-shadow: var(--story-shadow-object);
@@ -219,8 +269,8 @@
 }
 
 /* The map's figure (MapFigure) in styles of its own: map-view.module.css, which other pages load,
-   would split the home page's render-blocking stylesheets (check:stylesheets). Its box keeps its
-   ratio, so the map never moves the page; until it comes the box shows the paper's land. */
+   would split the home page's render-blocking stylesheets (check:stylesheets). Its box has a
+   size of its own, so the map never moves the page; until it comes the box shows the paper's land. */
 .map {
   display: grid;
   gap: var(--space-8);
@@ -229,7 +279,7 @@
 
 .picture {
   position: relative;
-  aspect-ratio: var(--ratio-map);
+  block-size: var(--story-size-map-block);
   overflow: hidden;
   background: var(--story-color-map-land);
 }
@@ -253,6 +303,7 @@
   padding-inline: var(--space-4);
   color: var(--story-color-muted);
   font-size: var(--text-sm);
+  line-height: var(--story-leading-map-caption);
 }
 
 .caption a {
@@ -262,24 +313,28 @@
 .note {
   display: flex;
   align-items: center;
-  gap: var(--space-8);
+  gap: var(--story-space-map-pointer);
   margin: var(--story-space-map-note) 0 0;
   color: var(--story-color-accent-text);
   font-size: var(--story-text-map-note);
   font-weight: var(--weight-hero);
+  line-height: normal;
 }
 
+/* The arrow points at the map beside it, on the wide board only. */
 .pointer {
+  display: none;
   flex: none;
   inline-size: var(--story-size-marker-arrow);
   aspect-ratio: var(--story-ratio-marker-arrow);
 }
 
 .farther {
-  margin: var(--space-4) 0 0 var(--story-space-map-words);
+  margin: var(--story-space-map-farther) 0 0;
   color: var(--story-color-muted);
   font-size: var(--story-text-map-farther);
   font-weight: var(--weight-semibold);
+  line-height: normal;
 }
 
 .all {
@@ -288,12 +343,13 @@
   gap: var(--space-8);
   color: inherit;
   font-size: var(--story-text-prices-all);
-  font-weight: var(--weight-bold);
+  font-weight: var(--weight-button);
+  line-height: normal;
   text-decoration: none;
 }
 
 .farther + .all {
-  margin: var(--story-space-prices-all) 0 0 var(--story-space-map-words);
+  margin-block-start: var(--story-space-prices-all);
 }
 
 .all:hover {
@@ -319,7 +375,6 @@
   .stage {
     grid-template-columns: var(--story-size-prices-start-wide) var(--story-size-prices-map-wide);
     grid-template-rows: auto 1fr;
-    gap: 0;
     align-items: start;
     inline-size: var(--story-size-prices-board-wide);
     margin-inline: auto;
@@ -336,6 +391,7 @@
 
   .lead {
     max-inline-size: var(--story-size-prices-lead-wide);
+    margin-inline-start: var(--story-space-prices-lead-in-wide);
     font-size: var(--story-text-prices-lead-wide);
   }
 
@@ -343,8 +399,24 @@
     grid-area: 2 / 1;
     justify-self: start;
     margin: var(--story-space-receipt-wide);
+    inline-size: var(--story-size-receipt-wide);
     font-size: var(--story-text-receipt-wide);
     rotate: var(--story-angle-receipt-wide);
+  }
+
+  /* Cut straight at its foot. */
+  .roll {
+    --rule: var(--story-size-receipt-rule-wide);
+
+    mask:
+      conic-gradient(
+          from var(--story-angle-tooth-top) at 50% 0,
+          var(--color-mask-solid) var(--story-angle-tooth),
+          transparent 0
+        )
+        var(--story-place-teeth) 0 / var(--story-size-tooth) var(--story-size-tooth-depth) repeat-x,
+      linear-gradient(var(--color-mask-solid) 0 0) center / 100% var(--story-size-receipt-sheet)
+        no-repeat;
   }
 
   .aside {
@@ -353,8 +425,14 @@
   }
 
   .paper {
+    margin: 0;
     padding: var(--story-space-map-paper-wide);
     rotate: var(--story-angle-map-wide);
+  }
+
+  .picture {
+    block-size: auto;
+    aspect-ratio: var(--ratio-map);
   }
 
   .note {
@@ -362,9 +440,14 @@
     font-size: var(--story-text-map-note-wide);
   }
 
+  .pointer {
+    display: block;
+  }
+
   .farther {
-    margin-inline-start: var(--story-space-map-words-wide);
+    margin: var(--story-space-map-farther-wide);
     font-size: var(--story-text-map-farther-wide);
+    font-weight: var(--weight-strong);
   }
 
   .all {

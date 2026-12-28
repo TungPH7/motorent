@@ -1,24 +1,20 @@
 'use client';
 
-import Image from 'next/image';
 import { GOOGLE_RATING_MAX_STARS } from '~/lib/format/google-rating';
 import { storyObjectHref, type StoryObjectId } from '~/lib/story/story-object-ids';
+import { BikeBehind } from './bike-behind';
 import styles from './shop-door-rating.module.css';
 import { useRatingCount, type RatingCount } from './use-rating-count';
 import { useShopDoorRatingView, type ShopDoorRatingProps } from './use-shop-door-rating-view';
 
 /** The drawing boxes of the sprite's objects. */
 const CORD_BOX = '0 0 92 26';
-const HANDLE_BOX = '0 0 12 150';
 const ARROW_BOX = '0 0 24 24';
 /** The row of stars: each in its 24-unit box, this far from the next. */
 const STAR_SIZE = 24;
 const STAR_PITCH = 26;
 const STARS_BOX = `0 0 ${STAR_PITCH * GOOGLE_RATING_MAX_STARS - (STAR_PITCH - STAR_SIZE)} ${STAR_SIZE}`;
 const STAR_SLOTS = Array.from({ length: GOOGLE_RATING_MAX_STARS }, (_, index) => index);
-
-/** The bike's box, 64 % of the glass (shop-door-rating.module.css): 255 px wide, 150 on a phone. */
-const BIKE_SIZES = '(min-width: 64rem) 16rem, 10rem';
 
 /** The score, counting up: a component of its own, so only it renders while it counts. */
 function Score(props: RatingCount) {
@@ -75,18 +71,7 @@ export function ShopDoorRating({
           <div className={styles.door}>
             <div className={styles.glass}>
               <div className={styles.inside} aria-hidden="true">
-                {bike && (
-                  <span className={styles.bike} data-bike-behind="">
-                    <Image
-                      src={bike.src}
-                      alt=""
-                      fill
-                      loading="lazy"
-                      sizes={BIKE_SIZES}
-                      className={styles.bikePhoto}
-                    />
-                  </span>
-                )}
+                {bike && <BikeBehind {...bike} />}
                 <span className={styles.shade} />
                 <span className={`${styles.reflection} ${styles.reflectionWide}`} />
                 <span className={`${styles.reflection} ${styles.reflectionNarrow}`} />
@@ -137,14 +122,7 @@ export function ShopDoorRating({
                 </span>
               </span>
             </div>
-            <svg
-              className={styles.handle}
-              viewBox={HANDLE_BOX}
-              aria-hidden="true"
-              focusable="false"
-            >
-              <use href={object('door-handle')} />
-            </svg>
+            <span className={styles.handle} aria-hidden="true" />
           </div>
         </div>
         {reviews && (

@@ -13,7 +13,7 @@ export interface RentStep {
   text: string;
 }
 
-/** A message of the sample chat, with its time as the page's language writes it. */
+/** A message of the sample chat, with its time on the 24-hour clock. */
 export interface ChatMessage {
   from: 'guest' | 'shop';
   text: string;

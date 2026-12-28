@@ -22,13 +22,13 @@
 
 .head {
   display: grid;
-  gap: var(--space-16);
+  gap: var(--story-space-licence-head);
   max-inline-size: var(--story-size-licence-words);
 }
 
 .title {
   margin: 0;
-  font-size: var(--text-island-title);
+  font-size: var(--story-text-title);
   font-weight: var(--weight-hero);
   line-height: var(--leading-hero);
   letter-spacing: var(--tracking-hero);
@@ -36,25 +36,24 @@
 }
 
 /* Japanese alone: elsewhere it would undo the page's own rule (Korean breaks between words). */
-.title:lang(ja) {
+.title:lang(ja),
+.lead:lang(ja) {
   word-break: auto-phrase;
 }
 
 .lead {
-  display: grid;
-  gap: var(--story-space-licence-sentences);
+  max-inline-size: var(--story-size-licence-lead);
+  margin: 0;
   color: var(--story-color-muted);
   font-size: var(--story-text-licence-lead);
   font-weight: var(--weight-medium);
   line-height: var(--story-leading-licence);
-}
-
-.sentence {
-  margin: 0;
   overflow-wrap: anywhere;
 }
 
+/* On the wide board only. */
 .carry {
+  display: none;
   margin: 0;
   color: var(--story-color-muted);
   font-size: var(--story-text-licence-carry);
@@ -66,7 +65,7 @@
   position: relative;
   inline-size: var(--story-size-desk);
   block-size: var(--story-size-desk-block);
-  margin-inline: auto;
+  margin-inline-start: var(--story-space-desk-start);
 }
 
 /* A permit, its stamp and its caption, each placed on the desk itself. */
@@ -88,7 +87,12 @@
   padding: var(--story-space-booklet);
   border-radius: var(--story-size-booklet-radius);
   box-shadow: var(--story-shadow-object);
+  line-height: normal;
   text-align: center;
+}
+
+:global(:root[data-mode='dark']) .booklet {
+  filter: var(--story-filter-paper-dim);
 }
 
 .current {
@@ -111,12 +115,11 @@
   display: block;
   font-size: var(--story-text-booklet-print);
   font-weight: var(--weight-bold);
-  line-height: var(--story-leading-booklet-print);
   letter-spacing: var(--story-tracking-booklet-print);
 }
 
 .convention {
-  text-wrap: balance;
+  letter-spacing: var(--story-tracking-booklet-convention);
 }
 
 .emblem {
@@ -131,7 +134,7 @@
 .bookletTitle {
   display: block;
   margin-block-end: var(--story-space-booklet-title);
-  font-weight: var(--weight-hero);
+  font-weight: var(--weight-wordmark);
   line-height: var(--story-leading-booklet-title);
   letter-spacing: var(--story-tracking-booklet-title);
   text-wrap: balance;
@@ -141,8 +144,7 @@
   position: absolute;
   inset: var(--story-place-booklet-year);
   font-size: var(--story-text-booklet-year);
-  font-weight: var(--weight-hero);
-  line-height: var(--story-leading-booklet-title);
+  font-weight: var(--weight-wordmark);
   letter-spacing: var(--story-tracking-booklet-year);
 }
 
@@ -158,19 +160,19 @@
   border-radius: var(--story-size-licence-card-radius);
   background: var(--story-image-licence-card);
   box-shadow: var(--story-shadow-object), var(--story-shadow-licence-card-edge);
-  color: var(--story-color-card-ink);
+  color: var(--story-color-licence-card-ink);
   font-size: var(--story-text-licence-card);
+  line-height: normal;
   rotate: var(--story-angle-licence-card);
 }
 
 :global(:root[data-mode='dark']) .card {
-  filter: var(--story-filter-paper);
+  filter: var(--story-filter-paper-dim);
 }
 
 .cardTitle {
   grid-column: 1 / -1;
-  font-weight: var(--weight-hero);
-  line-height: var(--story-leading-booklet-title);
+  font-weight: var(--weight-wordmark);
   letter-spacing: var(--story-tracking-licence-card);
   white-space: nowrap;
 }
@@ -228,27 +230,24 @@
   aspect-ratio: var(--story-ratio-card-bike);
 }
 
-/* The class, circled by hand; its margins leave the loop its room. */
+/* The class, circled by hand: the loop runs over the bike's front wheel. */
 .cardClass {
   position: relative;
-  margin-inline: var(--story-space-card-class);
   font-size: var(--story-text-card-class);
-  font-weight: var(--weight-hero);
-  line-height: var(--story-leading-booklet-title);
+  font-weight: var(--weight-wordmark);
 }
 
 .loop {
   position: absolute;
-  inset-block-start: 50%;
-  inset-inline-start: 50%;
+  inset: var(--story-place-loop);
   inline-size: var(--story-size-loop);
   max-inline-size: none;
   aspect-ratio: var(--story-ratio-loop);
   overflow: visible;
-  translate: -50% -50%;
 }
 
-/* The rubber stamps, in ink that reads on the booklets and on the panel (story-tokens.test.ts). */
+/* The rubber stamps, partly on their booklet, partly on the panel, where their ink reads
+   (story-tokens.test.ts); on the booklets it cannot, so the captions say it again in words. */
 .accepted {
   inset: var(--story-place-stamp-ok);
   inline-size: var(--story-size-stamp-ok);
@@ -270,6 +269,11 @@
   overflow: visible;
 }
 
+/* The box stamp has a narrower frame on a phone. */
+.stampWide {
+  display: none;
+}
+
 .ink {
   fill: none;
   stroke: currentColor;
@@ -282,6 +286,7 @@
 
 .caption {
   font-size: var(--story-text-licence-caption);
+  font-weight: var(--weight-button);
   line-height: var(--story-leading-licence-caption);
 }
 
@@ -291,22 +296,25 @@
 
 .captionNo {
   inset: var(--story-place-caption-no);
+  font-size: var(--story-text-licence-caption-no);
 }
 
-.permit,
-.note {
+/* On a phone the permits have their short names, and the accepted one's caption is one line. */
+.permit {
+  display: none;
+}
+
+.permitShort {
+  white-space: nowrap;
+}
+
+.captionNo .note {
   display: block;
 }
 
-.permit {
-  font-weight: var(--weight-heavy);
-  text-wrap: balance;
-}
-
-.note {
+.captionNo .note {
   color: var(--story-color-muted);
-  font-weight: var(--weight-medium);
-  text-wrap: balance;
+  font-weight: var(--weight-island-detail);
 }
 
 /* The wide board (from 64rem): the words at the start, the desk at the end, on one panel. */
@@ -332,19 +340,24 @@
   }
 
   .title {
+    margin-inline-start: var(--story-space-licence-title-wide);
     font-size: var(--story-text-licence-title-wide);
   }
 
   .lead {
+    max-inline-size: none;
     font-size: var(--story-text-licence-lead-wide);
   }
 
   .carry {
+    display: block;
+    margin-block-start: var(--story-space-licence-carry-wide);
     font-size: var(--story-text-licence-carry-wide);
   }
 
   .desk {
     inline-size: var(--story-size-desk-wide);
+    margin-inline-start: 0;
     block-size: var(--story-size-desk-block-wide);
   }
 
@@ -383,6 +396,33 @@
 
   .captionNo {
     inset: var(--story-place-caption-no-wide);
+    font-size: var(--story-text-licence-caption-wide);
+  }
+
+  /* A hair of room, so each convention keeps its two lines. */
+  .convention {
+    margin-inline: var(--story-space-booklet-convention-wide);
+  }
+
+  .stampPhone,
+  .permitShort {
+    display: none;
+  }
+
+  .stampWide,
+  .permit,
+  .note {
+    display: block;
+  }
+
+  .permit,
+  .note {
+    text-wrap: balance;
+  }
+
+  .note {
+    color: var(--story-color-muted);
+    font-weight: var(--weight-island-detail);
   }
 }
 

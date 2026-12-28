@@ -10,7 +10,7 @@ import { blockAt, blocks, readCss, without } from '~/testing/css-blocks';
 import { bikeModelFixture, siteFixture } from '~/testing/msw/public-api';
 import { MESSAGES, renderWithIntl } from '~/testing/render';
 import { RentSteps, ROAD_SIDE_PATH } from './rent-steps';
-import { SAMPLE_TIMES, useRentSteps } from './use-rent-steps';
+import { useRentSteps } from './use-rent-steps';
 
 // The depth map never loads here: the photo stays as the server drew it.
 vi.mock('~/lib/browser/preload-image', () => ({
@@ -110,14 +110,6 @@ function show({
   );
 }
 
-/** A sample time as the page's language writes it. */
-const clock = (locale: Locale, [hour, minute]: readonly [number, number]) =>
-  new Intl.DateTimeFormat(localeSettings[locale].languageTag, {
-    hour: 'numeric',
-    minute: '2-digit',
-    timeZone: 'UTC',
-  }).format(Date.UTC(2000, 0, 1, hour, minute));
-
 afterEach(() => {
   vi.restoreAllMocks();
 });
@@ -168,7 +160,9 @@ describe('RentSteps', () => {
   it('step 1 names the first chat app of the language', () => {
     show();
     expect(
-      screen.getByText('Send your dates, your hotel and the bike you like on WhatsApp.'),
+      screen.getByText(
+        'Send your dates, your hotel and the bike you like on WhatsApp. We answer in English.',
+      ),
     ).toBeInTheDocument();
   });
 
@@ -181,14 +175,16 @@ describe('RentSteps', () => {
   it('has a sentence without an app when none is on', () => {
     show({ site: { chatChannels: [] } });
     expect(
-      screen.getByText('Send us your dates, your hotel and the bike you like.'),
+      screen.getByText(
+        'Send us your dates, your hotel and the bike you like. We answer in English.',
+      ),
     ).toBeInTheDocument();
     expect(screen.queryByText(/WhatsApp/)).not.toBeInTheDocument();
   });
 
-  it('never says the shop answers in English', () => {
-    const { container } = show();
-    expect(container).not.toHaveTextContent(/answer in English/i);
+  it('says in Vietnamese that the shop answers in Vietnamese and in English', () => {
+    show({ locale: 'vi' });
+    expect(screen.getByText(/Tiệm trả lời bằng tiếng Việt và tiếng Anh\.$/)).toBeInTheDocument();
   });
 
   it('the stamp says the passport stays with you, to screen readers too', () => {
@@ -202,8 +198,9 @@ describe('RentSteps', () => {
     expect(
       [...stamp.querySelectorAll('[data-stamp-line]')].map((line) => line.textContent),
     ).toEqual(['YOUR', 'PASSPORT', 'STAYS WITH YOU']);
-    // It lies on the contract slip, whose paper its ink is measured on (story-tokens.test.ts).
-    expect(stamp.closest('[data-slip]')).toHaveTextContent('Vietnamese and English');
+    // It hangs over the contract slip's edge: beside the slip, whose night filter would dim it.
+    expect(stamp.closest('[data-slip]')).toBeNull();
+    expect(stamp.closest('[data-desk]')).toHaveTextContent('Vietnamese and English');
     // The ring runs on its own circle, and the stamp's ink filter is its own too.
     const ringId = stamp.querySelector('textPath')?.getAttribute('href')?.slice(1) ?? '';
     expect(container.querySelector(`[id="${ringId}"]`)?.tagName).toBe('path');
@@ -240,28 +237,28 @@ describe('RentSteps', () => {
     expect(bubbles[1]?.querySelector('use')).toBeNull();
   });
 
-  it('formats the sample times in the language', () => {
-    for (const locale of ['en', 'vi'] as const) {
-      const view = show({ locale });
-      const chat = screen.getByRole('figure');
-      const [asked, answered, thanked, delivery] = [
-        SAMPLE_TIMES.asked,
-        SAMPLE_TIMES.answered,
-        SAMPLE_TIMES.thanked,
-        SAMPLE_TIMES.delivery,
-      ].map((time) => clock(locale, time));
-      const times = [...chat.querySelectorAll('[data-time]')].map((time) => time.textContent);
-      expect(times).toEqual([asked, answered, thanked]);
-      expect(chat).toHaveTextContent(delivery ?? '');
-      expect(view.container.querySelector('[data-hotel-tag]')).toHaveTextContent(delivery ?? '');
-      view.unmount();
-    }
-    expect(clock('en', SAMPLE_TIMES.asked)).not.toBe(clock('vi', SAMPLE_TIMES.asked));
+  it.each(locales)('writes the sample times on the 24-hour clock (%s)', (locale) => {
+    const { container } = show({ locale });
+    const chat = screen.getByRole('figure');
+    const times = [...chat.querySelectorAll('[data-time]')].map((time) => time.textContent);
+    expect(times).toEqual(['21:04', '21:06', '21:07']);
+    expect(chat.querySelector('[data-from="shop"]')).toHaveTextContent(/(?<!\d)9:00/);
+    expect(container.querySelector('[data-hotel-tag]')).toHaveTextContent(/(?<!\d)9:00$/);
   });
 
-  it('names no bike model', () => {
-    const { container } = show({ models: [EVO, LEAD] });
-    for (const name of [EVO.name, LEAD.name]) expect(container.innerHTML).not.toContain(name);
+  it('the shop answers with the first two listed models', () => {
+    const { container } = show({ models: [EVO, LEAD, model('sirius', 'Yamaha Sirius', 'MANUAL')] });
+    expect(container.querySelector('[data-from="shop"]')).toHaveTextContent(
+      'Hi! VinFast Evo and Honda Lead are free. We bring them to your hotel at 9:00.',
+    );
+  });
+
+  it('names no model with fewer than two on the list', () => {
+    const { container } = show({ models: [EVO] });
+    expect(container.querySelector('[data-from="shop"]')).toHaveTextContent(
+      'Hi! Two bikes are free. We bring them to your hotel at 9:00.',
+    );
+    expect(container.innerHTML).not.toContain(EVO.name);
   });
 
   it("parks the hero model's photo, cut out and still, with the hotel tag on it", () => {
@@ -418,5 +415,21 @@ describe('the rent steps styles', () => {
     const length = Number(/--story-size-steps-road-length:\s*(\d+);/.exec(tokens)?.[1]);
     expect(tokens).toMatch(new RegExp(`--story-distance-steps-road-run:\\s*${length}px;`));
     expect(Math.abs(pathLength(ROAD_SIDE_PATH) - length)).toBeLessThan(2);
+  });
+
+  it("shades and dims the bike's photo alone, never the hotel's tag beside it", () => {
+    const filtered = [...still.matchAll(/([^{}]+)\{([^{}]*)\}/g)]
+      .filter(([, , body = '']) => /filter:[^;]*--story-filter-bike/.test(body))
+      .map(([, selector = '']) => selector.trim().split(/\s+/).at(-1));
+    expect(filtered).toEqual(['.photoFrame', '.photoFrame']);
+    expect(rulesFor(still, '.bike')).not.toMatch(/filter/);
+  });
+
+  it("runs the phone's road past the frame's end, under the next frame's journal", () => {
+    expect(rulesFor(phone, '.road')).toMatch(
+      /inset-block:\s*0 var\(--story-space-steps-road-end\)/,
+    );
+    // The room under the last step belongs to the box the road runs down.
+    expect(rulesFor(phone, '.route')).toMatch(/padding-block:[^;]*var\(--story-space-steps-end\)/);
   });
 });

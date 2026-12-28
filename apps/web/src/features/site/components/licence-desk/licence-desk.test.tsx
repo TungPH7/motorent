@@ -4,7 +4,7 @@ import type { PublicBikeModel } from '@motorent/contracts/public-site';
 import { screen, within } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { localeSettings, locales, type Locale } from '~/config/i18n';
-import { blocks, readCss, rulesOf, without } from '~/testing/css-blocks';
+import { blockAt, blocks, readCss, rulesOf, without } from '~/testing/css-blocks';
 import { bikeModelFixture } from '~/testing/msw/public-api';
 import { MESSAGES, renderWithIntl } from '~/testing/render';
 import { LicenceDesk } from './licence-desk';
@@ -30,6 +30,8 @@ const REBEL = model('Honda Rebel', 'A');
 
 const IDP =
   'Visitors need an International Driving Permit under the 1968 Convention, carried with their own licence.';
+/** The one paragraph under the title: what the bikes need, then the visitor's permit. */
+const lead = (sentence = '') => [sentence, IDP].filter(Boolean).join(' ');
 const CARRY = 'Carry both on every ride, with the bike papers we give you.';
 
 /** Every way to say that a licence is not needed, by language. */
@@ -78,26 +80,59 @@ describe('LicenceDesk', () => {
     show([LEAD]);
     const section = screen.getByRole('region', { name: 'Bring the right licence.' });
     expect(within(section).getByRole('heading', { level: 2 })).toBeInTheDocument();
-    expect(within(section).getByText(IDP)).toBeInTheDocument();
+    expect(
+      within(section).getByText(lead('Honda Lead needs a class A1 motorbike licence.')),
+    ).toBeInTheDocument();
     expect(within(section).getByText(CARRY)).toBeInTheDocument();
+  });
+
+  it('counts the bikes when every one on the list needs the same class', () => {
+    const third = model('VinFast Feliz', 'A1');
+    const three = show([LEAD, SIRIUS, third]);
+    expect(
+      screen.getByText(lead('All three bikes need an A1 motorbike licence.')),
+    ).toBeInTheDocument();
+    three.unmount();
+
+    const two = show([LEAD, SIRIUS]);
+    expect(screen.getByText(lead('Both bikes need an A1 motorbike licence.'))).toBeInTheDocument();
+    two.unmount();
+
+    const many = show(
+      Array.from({ length: 7 }, (_, index) => model(`Bike ${index + 1}`, 'A')),
+      'vi',
+    );
+    expect(many.container).toHaveTextContent('Cả 7 xe đều cần bằng lái xe máy hạng A.');
+    many.unmount();
+
+    // In no language does it name the bikes, or leave a placeholder.
+    for (const locale of locales) {
+      const view = show([LEAD, SIRIUS, third], locale);
+      expect(view.container, locale).not.toHaveTextContent(LEAD.name);
+      expect(view.container, locale).not.toHaveTextContent(/[{}]/);
+      expect(view.container, locale).toHaveTextContent('A1');
+      view.unmount();
+    }
   });
 
   it('names the models that need A1, joined as the language joins a list', () => {
     const { unmount } = show([LEAD, EVO, SIRIUS]);
     expect(
-      screen.getByText('Honda Lead and Yamaha Sirius need a class A1 motorbike licence.'),
+      screen.getByText(lead('Honda Lead and Yamaha Sirius need a class A1 motorbike licence.')),
     ).toBeInTheDocument();
     unmount();
 
     const alone = show([LEAD]);
-    expect(screen.getByText('Honda Lead needs a class A1 motorbike licence.')).toBeInTheDocument();
+    expect(
+      screen.getByText(lead('Honda Lead needs a class A1 motorbike licence.')),
+    ).toBeInTheDocument();
     alone.unmount();
 
     for (const locale of locales) {
       const names = new Intl.ListFormat(localeSettings[locale].languageTag, {
         type: 'conjunction',
       }).format([LEAD.name, SIRIUS.name]);
-      const view = show([LEAD, SIRIUS], locale);
+      const view = show([LEAD, EVO, SIRIUS], locale);
       expect(view.container, locale).toHaveTextContent(names);
       view.unmount();
     }
@@ -105,11 +140,13 @@ describe('LicenceDesk', () => {
 
   it('A1 and A each get their sentence', () => {
     show([REBEL, LEAD]);
-    const sentences = screen.getAllByText(/motorbike licence\.$/).map((p) => p.textContent);
-    expect(sentences).toEqual([
-      'Honda Lead needs a class A1 motorbike licence.',
-      'Honda Rebel needs a class A motorbike licence.',
-    ]);
+    expect(
+      screen.getByText(
+        lead(
+          'Honda Lead needs a class A1 motorbike licence. Honda Rebel needs a class A motorbike licence.',
+        ),
+      ),
+    ).toBeInTheDocument();
   });
 
   it('never names a model of class NONE', () => {
@@ -180,22 +217,35 @@ describe('LicenceDesk', () => {
     expect(container.querySelector(`use[href="${SPRITE}#marker-loop"]`)).toBeNull();
     expect(screen.getByText('with your own licence')).toBeInTheDocument();
     // The two sentences still say which model needs which.
-    expect(screen.getAllByText(/needs a class A1? motorbike licence\.$/)).toHaveLength(2);
+    expect(container.textContent.match(/needs a class A1? motorbike licence\./g)).toHaveLength(2);
   });
 
   it("the Vietnamese captions' word pairs never part at a line's end", () => {
     const { container } = show([LEAD], 'vi');
-    const captions = [...container.querySelectorAll('figcaption')].map((one) => one.textContent);
+    const captions = [...container.querySelectorAll('figcaption')].map((one) =>
+      [...one.querySelectorAll('span')].map((part) => part.textContent),
+    );
     expect(captions).toEqual([
-      'IDP\u00a0·\u00a0Công\u00a0ước 1968 kèm bằng\u00a0lái A1 của\u00a0bạn',
-      'IDP\u00a0·\u00a0Công\u00a0ước 1949 không\u00a0có giá\u00a0trị ở\u00a0đây',
+      [
+        'IDP\u00a0·\u00a0Công\u00a0ước 1968',
+        'IDP\u00a0·\u00a01968',
+        'kèm bằng\u00a0lái A1 của\u00a0bạn',
+      ],
+      [
+        'IDP\u00a0·\u00a0Công\u00a0ước 1949',
+        'IDP\u00a0·\u00a01949',
+        'không\u00a0có giá\u00a0trị ở\u00a0đây',
+      ],
     ]);
   });
 
   it("a caption's line never ends at the dot after IDP", () => {
     for (const locale of locales) {
       const { ok, no } = MESSAGES[locale].story.licence.captions;
-      for (const { permit } of [ok, no]) expect(permit, locale).toMatch(/^IDP\u00a0·\u00a0\S/);
+      for (const { permit, short } of [ok, no]) {
+        expect(permit, locale).toMatch(/^IDP\u00a0·\u00a0\S/);
+        expect(short, locale).toMatch(/^IDP\u00a0·\u00a0\d{4}$/);
+      }
     }
   });
 
@@ -208,10 +258,15 @@ describe('LicenceDesk', () => {
     );
     expect(accepted).toHaveTextContent('1968CONVENTION');
     expect(refused).toHaveAccessibleName('The 1949 permit is not accepted in Vietnam');
-    expect([...(refused?.querySelectorAll('text') ?? [])].map((line) => line.textContent)).toEqual([
-      'NOT ACCEPTED',
-      'IN VIETNAM',
-    ]);
+    // Drawn for the wide board and, narrower, for a phone; the stamp's name is said once.
+    for (const width of [280, 150]) {
+      const drawing = refused?.querySelector(`[data-box-stamp="${width}"]`);
+      expect(drawing).toHaveAttribute('aria-hidden', 'true');
+      expect([...(drawing?.querySelectorAll('text') ?? [])].map((one) => one.textContent)).toEqual([
+        'NOT ACCEPTED',
+        'IN VIETNAM',
+      ]);
+    }
     // Each stamp stands with the permit it is about.
     const [first, second] = screen.getAllByRole('figure');
     expect(first).toContainElement(accepted ?? null);
@@ -226,8 +281,8 @@ describe('LicenceDesk', () => {
       const { container, unmount } = show([LEAD], locale);
       const booklets = [...container.querySelectorAll('[data-booklet]')];
       expect(booklets.map((booklet) => booklet.textContent)).toEqual([
-        'CONVENTION ON ROAD TRAFFIC OF 8 NOVEMBER 1968INTERNATIONAL DRIVING PERMITPERMIS DE CONDUIRE INTERNATIONAL1968',
-        'CONVENTION ON ROAD TRAFFIC OF 19 SEPTEMBER 1949INTERNATIONAL DRIVING PERMITPERMIS DE CONDUIRE INTERNATIONAL1949',
+        'CONVENTION ON ROAD TRAFFIC\u00a0OF 8 NOVEMBER 1968INTERNATIONAL DRIVING PERMITPERMIS DE CONDUIRE INTERNATIONAL1968',
+        'CONVENTION ON ROAD TRAFFIC\u00a0OF 19 SEPTEMBER 1949INTERNATIONAL DRIVING PERMITPERMIS DE CONDUIRE INTERNATIONAL1949',
       ]);
       for (const booklet of booklets) {
         expect(booklet).toHaveAttribute('aria-hidden', 'true');
@@ -272,9 +327,34 @@ describe('the licence desk styles', () => {
     );
   });
 
-  it('balances the lines of a caption', () => {
-    expect(rulesOf(still, '.permit')).toMatch(/text-wrap:\s*balance;/);
-    expect(rulesOf(still, '.note')).toMatch(/text-wrap:\s*balance;/);
+  it("shows one of each pair: a permit's name and the box stamp have a phone's shorter form", () => {
+    const phone = without(still, '@media');
+    const wide = blocks(still, '@media (min-width: 64rem)')
+      .map((block) => blockAt(block, 0))
+      .join('\n');
+    const hidden = (rules: string) => /display:\s*none;/.test(rules);
+    for (const [onPhone, onWide] of [
+      ['.permitShort', '.permit'],
+      ['.stampPhone', '.stampWide'],
+    ] as const) {
+      expect(hidden(rulesOf(phone, onWide)), onWide).toBe(true);
+      expect(hidden(rulesOf(phone, onPhone)), onPhone).toBe(false);
+      expect(hidden(rulesOf(wide, onPhone)), onPhone).toBe(true);
+      expect(rulesOf(wide, onWide), onWide).toMatch(/display:\s*block;/);
+    }
+    // Nothing more specific shows the short name again on the wide board.
+    expect(phone).not.toMatch(/\.captionNo \.permitShort/);
+    // "Carry both on every ride…" stands on the wide board only.
+    expect(hidden(rulesOf(phone, '.carry'))).toBe(true);
+    expect(rulesOf(wide, '.carry')).toMatch(/display:\s*block;/);
+  });
+
+  it('balances the lines of a caption on the wide board', () => {
+    const wide = blocks(still, '@media (min-width: 64rem)')
+      .map((block) => blockAt(block, 0))
+      .join('\n');
+    expect(rulesOf(wide, '.permit')).toMatch(/text-wrap:\s*balance;/);
+    expect(rulesOf(wide, '.note')).toMatch(/text-wrap:\s*balance;/);
   });
 
   it("from 64rem the red stamp leaves the 1949 booklet's year free", () => {

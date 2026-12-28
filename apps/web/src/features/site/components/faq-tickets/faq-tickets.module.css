@@ -18,7 +18,7 @@
 
 .title {
   margin: 0 var(--story-space-faq-title);
-  font-size: var(--text-island-title);
+  font-size: var(--story-text-title);
   font-weight: var(--weight-hero);
   line-height: var(--leading-hero);
   letter-spacing: var(--tracking-hero);
@@ -42,6 +42,11 @@
 .holder {
   min-inline-size: 0;
   filter: var(--story-filter-ticket);
+}
+
+/* On a phone the second ticket stands closer to the first, the open one, as on the board. */
+.holder:first-child + .holder {
+  margin-block-start: var(--story-space-tickets-second);
 }
 
 .ticket {
@@ -82,6 +87,7 @@
   line-height: var(--story-leading-ticket);
   letter-spacing: normal;
   overflow-wrap: anywhere;
+  text-wrap: wrap;
 }
 
 /* The perforation, down the whole ticket, open or not. */
@@ -165,7 +171,7 @@
   margin-block-start: var(--story-space-faq-all);
   color: inherit;
   font-size: var(--story-text-faq-all);
-  font-weight: var(--weight-bold);
+  font-weight: var(--weight-button);
   text-decoration: none;
 }
 
@@ -202,8 +208,13 @@
 
   .tickets {
     grid-area: 1 / 2 / span 2;
+    gap: var(--story-space-tickets-wide);
     align-content: start;
     margin: 0;
+  }
+
+  .holder:first-child + .holder {
+    margin-block-start: 0;
   }
 
   .ticket {
@@ -213,6 +224,7 @@
   .all {
     align-self: start;
     justify-self: start;
+    margin-inline-start: var(--story-space-faq-all-start-wide);
     margin-block-start: var(--story-space-faq-all-wide);
     font-size: var(--story-text-faq-all-wide);
   }

@@ -93,9 +93,8 @@ export function GuidePostcards({
                     <text
                       className={styles.postmarkText}
                       x="50"
-                      y="50"
+                      y="56"
                       textAnchor="middle"
-                      dominantBaseline="central"
                       fontSize={card.dateSize}
                       fontWeight="850"
                       data-postmark-date=""

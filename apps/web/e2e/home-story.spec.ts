@@ -55,7 +55,9 @@ test('frame 4 tells the three steps, and that the shop never keeps a passport', 
     'Ride, then hand it back',
   ]);
   // The first chat app of the English page.
-  await expect(steps.getByRole('listitem').first()).toContainText('the bike you like on WhatsApp.');
+  await expect(steps.getByRole('listitem').first()).toContainText(
+    'the bike you like on WhatsApp. We answer in English.',
+  );
   await expectStamped(steps.getByRole('img', { name: /^We never keep your passport\./ }));
 });
 
@@ -124,8 +126,10 @@ test('frame 7 names the bike that needs a licence, never the one that needs none
   page,
 }) => {
   const licence = await openFrame(page, 'licence');
-  // Other class A1 models may stand in the same sentence.
-  await expect(licence.getByText(lead.name)).toHaveText(/ class A1 motorbike licence\.$/);
+  // Other class A1 models may stand in the same sentence; the permit's follows in one paragraph.
+  await expect(licence.getByText(lead.name)).toHaveText(
+    / class A1 motorbike licence\. Visitors need an International Driving Permit/,
+  );
   await expect(licence).not.toContainText(evo.name);
   await expect(licence).toContainText(
     'Visitors need an International Driving Permit under the 1968 Convention',

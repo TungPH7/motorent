@@ -266,8 +266,8 @@
       "postLabel": "단계",
       "one": {
         "title": "메시지 보내기",
-        "text": "{app}에서 날짜, 호텔, 원하는 바이크를 보내 주세요.",
-        "textNoApp": "날짜, 호텔, 원하는 바이크를 보내 주세요."
+        "text": "{app}에서 날짜, 호텔, 원하는 바이크를 보내 주세요. 답변은 영어로 드려요.",
+        "textNoApp": "날짜, 호텔, 원하는 바이크를 보내 주세요. 답변은 영어로 드려요."
       },
       "two": {
         "title": "바이크를 가져다드려요",
@@ -282,7 +282,8 @@
         "status": "온라인",
         "ask": "안녕하세요! 내일부터 3일 동안 바이크 두 대 될까요? 호텔은 미케 해변 근처예요.",
         "answer": "안녕하세요! 두 대 가능해요. {time}에 호텔로 가져다드릴게요.",
-        "thanks": "좋아요, 그때 봬요!"
+        "thanks": "좋아요, 그때 봬요!",
+        "answerModels": "안녕하세요! {first}, {second} 두 대 모두 가능해요. {time}에 호텔로 가져다드릴게요."
       },
       "contract": {
         "title": "임대 계약서",
@@ -309,7 +310,7 @@
       "title": "하루 단위로 빌리세요. 가져다드려요.",
       "lead": "누구에게나 같은 가격, 베트남 동으로 받습니다.",
       "heading": "다낭 · 요금표",
-      "perDay": "{price} / 1일",
+      "perDay": "/ 1일",
       "days": "{n, number}일",
       "deliveryWithin": "{freeKm, number}km 이내 배달",
       "deliveryFarther": "초과 1km마다",
@@ -329,8 +330,8 @@
       "carry": "탈 때마다 두 가지 모두, 저희가 드리는 오토바이 서류와 함께 지참하세요.",
       "card": "운전면허증",
       "booklet": {
-        "convention1968": "CONVENTION ON ROAD TRAFFIC OF 8 NOVEMBER 1968",
-        "convention1949": "CONVENTION ON ROAD TRAFFIC OF 19 SEPTEMBER 1949",
+        "convention1968": "CONVENTION ON ROAD TRAFFIC\u00a0OF 8 NOVEMBER 1968",
+        "convention1949": "CONVENTION ON ROAD TRAFFIC\u00a0OF 19 SEPTEMBER 1949",
         "title": "INTERNATIONAL DRIVING PERMIT",
         "titleFr": "PERMIS DE CONDUIRE INTERNATIONAL",
         "year1968": "1968",
@@ -339,11 +340,13 @@
       "captions": {
         "ok": {
           "permit": "IDP · 1968년 협약",
-          "note": "{licenceClass, select, none {본인의 면허증과 함께} other {본인의 {licenceClass} 면허증과 함께}}"
+          "note": "{licenceClass, select, none {본인의 면허증과 함께} other {본인의 {licenceClass} 면허증과 함께}}",
+          "short": "IDP\u00a0·\u00a01968"
         },
         "no": {
           "permit": "IDP · 1949년 협약",
-          "note": "여기서는 유효하지 않아요"
+          "note": "여기서는 유효하지 않아요",
+          "short": "IDP\u00a0·\u00a01949"
         }
       },
       "stamps": {
@@ -357,7 +360,9 @@
           "bottom": "베트남에서",
           "label": "1949년 협약 국제운전면허증은 베트남에서 인정되지 않아요"
         }
-      }
+      },
+      "needsAll": "{count, plural, =2 {두} =3 {세} =4 {네} =5 {다섯} =6 {여섯} other {#}} 대 모두 {licenceClass}급 오토바이 면허가 필요해요.",
+      "join": "{before} {after}"
     },
     "rating": {
       "title": "먼저 타 본 분들에게 물어보세요.",

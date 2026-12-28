@@ -1,6 +1,6 @@
 import type { PublicBikeModel, PublicSite } from '@motorent/contracts/public-site';
 import { useTranslations } from 'next-intl';
-import { localeSettings, type Locale } from '~/config/i18n';
+import { localeSettings, SHOP_LOCALE, type Locale } from '~/config/i18n';
 import { heroModel } from '~/lib/bikes/hero-model';
 import { chatButtons } from '~/lib/chat/chat-buttons';
 import { ringText } from '~/lib/format/ring-text';
@@ -26,8 +26,9 @@ export const SAMPLE_TIMES = {
 /**
  * Frame 4's words and data (spec §5.4 row 4), worked out on the server: the three steps numbered
  * in the page's digits; step 1 names the first chat app of the language (the ring chat button's),
- * or none when no app is on; the sample chat names no bike model and gives its times in the
- * language's own way; the contract is the printed Vietnamese–English one; the passport stamp; the
+ * or none when no app is on; in the sample chat the shop offers the first two listed models (two
+ * bikes, unnamed, with fewer on the list); its times are the shop's, on the 24-hour clock in every
+ * language; the contract is the printed Vietnamese–English one; the passport stamp; the
  * key's tag with the shop's name. The parked bike is the hero model's photo (lib/bikes/hero-model,
  * as the hero chooses it), or none without a photo.
  */
@@ -41,9 +42,11 @@ export function useRentSteps(
   const tSite = useTranslations('site');
   const tag = localeSettings[locale].languageTag;
   const digits = new Intl.NumberFormat(tag);
-  const clock = new Intl.DateTimeFormat(tag, {
+  // Written the shop's way (21:04, 9:00), as its prices are.
+  const clock = new Intl.DateTimeFormat(localeSettings[SHOP_LOCALE].languageTag, {
     hour: 'numeric',
     minute: '2-digit',
+    hourCycle: 'h23',
     timeZone: 'UTC',
   });
   const time = ([hour, minute]: ClockTime) => clock.format(Date.UTC(2000, 0, 1, hour, minute));
@@ -59,6 +62,7 @@ export function useRentSteps(
     text,
   });
   const delivery = time(SAMPLE_TIMES.delivery);
+  const [first, second] = models;
   const hero = heroModel(models);
   const photo = hero === null ? undefined : modelPhotos(hero)[0];
 
@@ -82,7 +86,14 @@ export function useRentSteps(
         { from: 'guest', text: t('chat.ask'), time: time(SAMPLE_TIMES.asked) },
         {
           from: 'shop',
-          text: t('chat.answer', { time: delivery }),
+          text:
+            first && second
+              ? t('chat.answerModels', {
+                  first: first.name,
+                  second: second.name,
+                  time: delivery,
+                })
+              : t('chat.answer', { time: delivery }),
           time: time(SAMPLE_TIMES.answered),
         },
         { from: 'guest', text: t('chat.thanks'), time: time(SAMPLE_TIMES.thanked) },
