@@ -297,7 +297,7 @@ Kết quả đúng: trong A2, form đơn giữ → bật "Giao tận nơi" → g
 Ảnh nằm ở hai bucket tại Singapore (`ap-southeast-1`), spec §6.8:
 
 - **bucket riêng tư:** ảnh giấy tờ, hợp đồng và tình trạng xe; ảnh bằng lái;
-- **bucket công khai:** ảnh dòng xe cho trang web (A1).
+- **bucket công khai:** ảnh dòng xe và ảnh cẩm nang cho trang web (A1).
 
 Api nhận ảnh qua chính nó rồi ghi lên S3. Ảnh riêng tư chỉ mở được qua link ký có hạn 5 phút, sau khi api đã kiểm quyền và ghi nhật ký người xem. Không bucket nào cần CORS.
 
@@ -308,7 +308,7 @@ Api nhận ảnh qua chính nó rồi ghi lên S3. Ảnh riêng tư chỉ mở �
 2. **Bucket công khai**, ví dụ `motorent-photos-public-<hậu tố>`:
    - Block Public Access: tắt hai ô về bucket policy (giữ hai ô về ACL);
    - Default encryption: SSE-S3;
-   - bucket policy cho mọi người đọc prefix `bike-models/` (ảnh dòng xe) và `shop/` (mã QR WeChat của tiệm):
+   - bucket policy cho mọi người đọc prefix `bike-models/` (ảnh dòng xe), `shop/` (mã QR WeChat của tiệm) và `articles/` (ảnh trong bài cẩm nang; thiếu dòng này thì mọi ảnh bìa trả 403):
 
      ```json
      {
@@ -320,7 +320,8 @@ Api nhận ảnh qua chính nó rồi ghi lên S3. Ảnh riêng tư chỉ mở �
            "Action": "s3:GetObject",
            "Resource": [
              "arn:aws:s3:::<bucket công khai>/bike-models/*",
-             "arn:aws:s3:::<bucket công khai>/shop/*"
+             "arn:aws:s3:::<bucket công khai>/shop/*",
+             "arn:aws:s3:::<bucket công khai>/articles/*"
            ]
          }
        ]
