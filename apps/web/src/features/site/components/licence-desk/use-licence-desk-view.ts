@@ -20,7 +20,7 @@ export interface LicenceDeskProps {
   carry: string;
   /** What the licence card is, in capitals. */
   card: string;
-  /** The class circled on the licence card; null when no model needs one. */
+  /** The class circled on the licence card; null unless the models need exactly one. */
   cardClass: NeededClass | null;
   /** The words printed on the two permits, the same in every language. */
   booklet: {

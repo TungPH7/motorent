@@ -17,8 +17,9 @@ const NO_CLASS = 'none';
  * Frame 7's words (spec §5.4 row 7), worked out on the server: a sentence for each licence class a
  * listed model needs, naming those models; the permit a visitor needs beside it, and the one
  * Vietnam does not accept. The frame says nothing about a model whose class is NONE, not even its
- * name: what such a bike asks of its rider is the shop's to explain. Without a class, the licence
- * card has none to circle and the caption names none.
+ * name: what such a bike asks of its rider is the shop's to explain. The licence card circles a
+ * class, and the caption under the accepted permit names it, only when it is the only one needed:
+ * beside an A, "your own A1 licence" could read as enough for the class A bike.
  */
 export function useLicenceDesk(
   models: readonly PublicBikeModel[],
@@ -33,7 +34,7 @@ export function useLicenceDesk(
     licenceClass,
     names: models.filter((model) => model.licenseClass === licenceClass).map(({ name }) => name),
   })).filter(({ names }) => names.length > 0);
-  const cardClass = needed[0]?.licenceClass ?? null;
+  const cardClass = needed.length === 1 ? (needed[0]?.licenceClass ?? null) : null;
   const year1968 = t('booklet.year1968');
 
   return {

@@ -707,7 +707,7 @@
   --story-place-permit-1949-wide: calc(36 * var(--story-size-licence-unit)) auto auto
     calc(510 * var(--story-size-licence-unit));
   --story-text-permit-1949-wide: calc(16.7 * var(--story-size-licence-unit));
-  --story-place-stamp-no-wide: calc(212 * var(--story-size-licence-unit)) auto auto
+  --story-place-stamp-no-wide: calc(186 * var(--story-size-licence-unit)) auto auto
     calc(480 * var(--story-size-licence-unit));
   --story-size-stamp-no-wide: calc(280 * var(--story-size-licence-unit));
   --story-place-caption-no-wide: calc(384 * var(--story-size-licence-unit)) 0 auto

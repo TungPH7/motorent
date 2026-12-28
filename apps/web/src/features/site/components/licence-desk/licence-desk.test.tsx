@@ -52,6 +52,9 @@ const FORBIDDEN: Record<Locale, string> = {
   fr: 'Le VinFast Evo se conduit sans permis.',
 };
 
+/** A licence class named anywhere in a text, whatever comes after it. */
+const CLASS_NAME = /\bA1?\b/;
+
 /** Every text of a message tree. */
 const texts = (tree: object): string[] =>
   Object.values(tree).flatMap((value: unknown) =>
@@ -107,9 +110,16 @@ describe('LicenceDesk', () => {
   });
 
   it('every model NONE: no class sentence, the IDP sentences stay', () => {
+    const one = show([LEAD]);
+    expect(one.container).toHaveTextContent(CLASS_NAME);
+    one.unmount();
+    for (const locale of locales) {
+      const { container, unmount } = show([EVO], locale);
+      expect(container, locale).not.toHaveTextContent(CLASS_NAME);
+      unmount();
+    }
     const { container } = show([EVO]);
     expect(container).not.toHaveTextContent(/motorbike licence/);
-    expect(container).not.toHaveTextContent(/\bA1?\b(?! licence)/);
     expect(screen.getByText(IDP)).toBeInTheDocument();
     expect(screen.getByText(CARRY)).toBeInTheDocument();
     expect(screen.getByText('with your own licence')).toBeInTheDocument();
@@ -128,9 +138,9 @@ describe('LicenceDesk', () => {
     }
   });
 
-  it('circles A1 on the card when a model needs it, no circle without a class', () => {
+  it('circles the class on the card when the models need only one, no circle without a class', () => {
     const loop = `use[href="${SPRITE}#marker-loop"]`;
-    const { container, unmount } = show([REBEL, LEAD, EVO]);
+    const { container, unmount } = show([LEAD, SIRIUS, EVO]);
     const card = container.querySelector('[data-licence-card]');
     expect(card).toHaveAttribute('aria-hidden', 'true');
     expect(card).toHaveTextContent('DRIVING LICENCE');
@@ -148,6 +158,25 @@ describe('LicenceDesk', () => {
     expect(none.querySelector('[data-licence-card]')).toBeInTheDocument();
     expect(none.querySelector('[data-licence-class]')).toBeNull();
     expect(none.querySelector(loop)).toBeNull();
+  });
+
+  it('names no class on the card or in the caption when the models need both', () => {
+    const { container } = show([REBEL, LEAD, EVO]);
+    expect(container.querySelector('[data-licence-card]')).toBeInTheDocument();
+    expect(container.querySelector('[data-licence-class]')).toBeNull();
+    expect(container.querySelector(`use[href="${SPRITE}#marker-loop"]`)).toBeNull();
+    expect(screen.getByText('with your own licence')).toBeInTheDocument();
+    // The two sentences still say which model needs which.
+    expect(screen.getAllByText(/needs a class A1? motorbike licence\.$/)).toHaveLength(2);
+  });
+
+  it("the Vietnamese captions' word pairs never part at a line's end", () => {
+    const { container } = show([LEAD], 'vi');
+    const captions = [...container.querySelectorAll('figcaption')].map((one) => one.textContent);
+    expect(captions).toEqual([
+      'IDP · Công\u00a0ước 1968 kèm bằng\u00a0lái A1 của\u00a0bạn',
+      'IDP · Công\u00a0ước 1949 không\u00a0có giá\u00a0trị ở\u00a0đây',
+    ]);
   });
 
   it('the stamps say accepted and not accepted to screen readers', () => {
@@ -221,6 +250,30 @@ describe('the licence desk styles', () => {
     expect(rulesOf(motion, ".refused[data-reveal='seen'] .stamp")).toMatch(
       /animation-delay:\s*var\(--story-delay-second-stamp\);/,
     );
+  });
+
+  it('balances the lines of a caption', () => {
+    expect(rulesOf(still, '.permit')).toMatch(/text-wrap:\s*balance;/);
+    expect(rulesOf(still, '.note')).toMatch(/text-wrap:\s*balance;/);
+  });
+
+  it("from 64rem the red stamp leaves the 1949 booklet's year free", () => {
+    const tokens = readCss(join(import.meta.dirname, '../home-story/story-tokens.module.css'));
+    /** The first number after `start`, the beginning of a token's declaration. */
+    const numberAfter = (start: string) =>
+      Number(new RegExp(`--story-${start}[^;\\d-]*(-?[\\d.]+)`).exec(tokens)?.[1]);
+    // In board pixels, from the booklet's top: the year's line, and the stamp's lower edge at its
+    // middle, which stands over the year (its box is 280 × 94, turned about its centre).
+    const em = numberAfter('text-permit-1949-wide:');
+    const yearLines =
+      numberAfter('place-booklet-year: auto 0 ') + numberAfter('leading-booklet-title:');
+    const yearTop =
+      (numberAfter('size-booklet-block:') - yearLines * numberAfter('text-booklet-year:')) * em;
+    const stampTop = numberAfter('place-stamp-no-wide:') - numberAfter('place-permit-1949-wide:');
+    const half = (numberAfter('size-stamp-no-wide:') * 94) / 280 / 2;
+    const turn = (numberAfter('angle-stamp-no:') * Math.PI) / 180;
+    const stampEdge = stampTop + half + half / Math.cos(turn);
+    expect(stampEdge).toBeLessThan(yearTop);
   });
 
   it('animates opacity and transform only', () => {

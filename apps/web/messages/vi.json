@@ -316,12 +316,12 @@
       },
       "captions": {
         "ok": {
-          "permit": "IDP · Công ước 1968",
-          "note": "{licenceClass, select, none {kèm bằng lái của bạn} other {kèm bằng lái {licenceClass} của bạn}}"
+          "permit": "IDP · Công\u00a0ước 1968",
+          "note": "{licenceClass, select, none {kèm bằng\u00a0lái của\u00a0bạn} other {kèm bằng\u00a0lái {licenceClass} của\u00a0bạn}}"
         },
         "no": {
-          "permit": "IDP · Công ước 1949",
-          "note": "không có giá trị ở đây"
+          "permit": "IDP · Công\u00a0ước 1949",
+          "note": "không\u00a0có giá\u00a0trị ở\u00a0đây"
         }
       },
       "stamps": {

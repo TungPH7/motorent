@@ -297,6 +297,7 @@
 
 .permit {
   font-weight: var(--weight-heavy);
+  text-wrap: balance;
 }
 
 .note {
