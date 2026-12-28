@@ -14,7 +14,7 @@ const heading = (level: 2 | 3, ...content: ArticleInline[]): ArticleBlock => ({
   content,
 });
 const body = (...content: ArticleBlock[]): ArticleBody => ({ type: 'doc', content });
-const values = () => '₫150,000';
+const values = () => '150.000 ₫';
 
 describe('faqSections', () => {
   it('splits questions and keeps the rest', () => {
@@ -57,7 +57,7 @@ describe('faqSections', () => {
       ),
       values,
     );
-    expect(result.items[0]?.question).toBe('How much is it from ₫150,000?');
+    expect(result.items[0]?.question).toBe('How much is it from 150.000 ₫?');
   });
 
   it('has no intro when the body starts with a question, and no items without one', () => {

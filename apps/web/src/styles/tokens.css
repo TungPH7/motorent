@@ -4,6 +4,31 @@
 @layer reset, tokens, base, components, utilities;
 
 @layer tokens {
+  /* The brand font has no "₫" and no "≈". The device's own interface font draws them, in the weight
+     of the digits beside them; without this, the brand font's fallback (Arial) draws a small raised
+     dong sign.
+     Nothing is downloaded, and a device without these fonts goes on to the next of the stack. */
+  @font-face {
+    font-family: 'Price signs';
+    font-weight: 400 599;
+    src: local('Segoe UI'), local('Roboto');
+    unicode-range: U+2248, U+20AB;
+  }
+
+  @font-face {
+    font-family: 'Price signs';
+    font-weight: 600 749;
+    src: local('Segoe UI Bold'), local('Roboto Bold');
+    unicode-range: U+2248, U+20AB;
+  }
+
+  @font-face {
+    font-family: 'Price signs';
+    font-weight: 750 900;
+    src: local('Segoe UI Black'), local('Roboto Black');
+    unicode-range: U+2248, U+20AB;
+  }
+
   :root {
     /* Brand red: logo and buttons. As text it is a shade darker, to reach 4.5:1 on the grey surface
        too (tokens-contrast.test.ts). */
@@ -156,6 +181,12 @@
     --color-hero-on-photo: #ffffff;
     --color-hero-scrim: rgba(8, 18, 22, 0.62);
     --color-hero-scrim-mid: rgba(8, 18, 22, 0.32);
+    --color-hero-scrim-tall: rgba(8, 18, 22, 0.66);
+    --color-hero-scrim-tall-mid: rgba(8, 18, 22, 0.3);
+    --size-hero-scrim: 51.25rem;
+    --size-hero-scrim-tall: 15.625rem;
+    /* The price card's small words: a step darker than the page's muted text. */
+    --color-hero-muted: #4b4b55;
     --hero-photo-filter: none;
     /* What of the rider photo stays in view when the stage crops it: the riders stand at the end
        side of the wide photo (the text takes the start side), a little low in the tall one. */
@@ -168,35 +199,53 @@
     --size-hero-stage: clamp(34rem, min(100svh - var(--space-32), 62vw), 54.25rem);
     /* On a phone: a tall frame (3:2 of the width), and short enough that the lead, the price and the
        actions still fit the first screen under it. */
-    --size-hero-stage-tall: min(150vw, 62svh);
-    --size-hero-copy: 34rem;
+    --size-hero-stage-tall: min(150vw, 64svh);
+    --size-hero-copy: 30rem;
+    --size-hero-lead: 26.875rem;
+    /* Where the text starts on the stage: clear of the header over it, higher on a low screen. */
+    --space-hero-copy-top: clamp(4.5rem, 100svh * 0.1333, 7.5rem);
+    --space-hero-copy-top-tall: 4.125rem;
+    /* Where the holiday drawings end on a wide stage: past the text column. */
+    --size-hero-decor-end: 34rem;
     --radius-hero-stage: 2.25rem;
     --radius-hero-stage-tall: 1.625rem;
     /* The notches: the card's inner corner, the ring's, and the photo's rounded edge beside each. */
     --radius-hero-notch: 2.25rem;
     --radius-hero-ring-notch: 2.75rem;
-    --radius-hero-ring-notch-tall: 2rem;
     --radius-hero-fillet: 2rem;
-    --radius-hero-fillet-tall: 1.5rem;
     --size-hero-card-inline: 28.75rem;
     --size-hero-card-block: 13.375rem;
     --size-hero-ring-notch: 11.25rem;
-    --size-hero-ring-notch-tall: 8.75rem;
     --size-hero-ring: 9.75rem;
-    --size-hero-ring-tall: 7.5rem;
     --size-hero-ring-arrow: 2.125rem;
-    --size-hero-swoosh: clamp(10.625rem, 6rem + 13vw, 18.75rem);
-    --stroke-hero-swoosh: 7;
-    --size-hero-action: 3.125rem;
+    --size-hero-swoosh: 10.625rem;
+    --size-hero-swoosh-block: 0.875rem;
+    --stroke-hero-swoosh: 5;
+    --size-hero-action: 3.25rem;
+    --size-hero-action-inline: 15.625rem;
+    --text-hero-action: 1rem;
+    --text-hero-lead: 0.9375rem;
+    --leading-hero-lead: 1.4;
+    --text-hero-price-note: 0.8125rem;
+    --leading-hero-price: 1.234;
+    --text-hero-status: 0.8125rem;
+    --size-hero-status-dot: 0.5rem;
+    /* The pill above a home title: the hero's red one, the islands' white one. */
+    --space-eyebrow: 0.3125rem 0.625rem;
+    --text-eyebrow: 0.625rem;
+    --leading-eyebrow: 1.25;
+    --tracking-eyebrow: 0.14em;
     --size-status-dot: 0.5625rem;
     /* A hard mask edge is jagged; this soft band smooths the notches' curves. */
     --size-mask-feather: 1px;
     --text-hero: clamp(2.25rem, 1rem + 4.5vw, 5rem);
     /* Korean, Japanese and Chinese letters fill their square: the same title is drawn a size down. */
     --text-hero-cjk: clamp(2rem, 0.9rem + 3.6vw, 4rem);
-    --text-hero-price: clamp(1.3125rem, 0.95rem + 1vw, 1.875rem);
+    --text-hero-price: 1.3125rem;
     --weight-hero: 850;
     --leading-hero: 1;
+    --leading-hero-title: 1;
+    --weight-button: 750;
     --tracking-hero: -0.03em;
     /* The price card, then the status, each fades and rises in after the other; the title never
        moves. The ring's letters turn once in 20 s. Both stand still with reduced motion. */
@@ -208,16 +257,17 @@
        fonts (base.css). The Vietnamese face comes first: it covers only Vietnamese letters, so the
        Latin face and its metric-matched fallback never draw them. */
     --font-sans:
-      var(--font-gsf-vi), var(--font-gsf-latin), system-ui, -apple-system, 'Segoe UI', Roboto,
-      'Helvetica Neue', Arial, sans-serif;
+      'Price signs', var(--font-gsf-vi), var(--font-gsf-latin), system-ui, -apple-system,
+      'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
     --font-sans-ko:
-      var(--font-gsf-vi), var(--font-gsf-latin), 'Apple SD Gothic Neo', 'Malgun Gothic',
-      'Noto Sans CJK KR', 'Noto Sans KR', sans-serif;
+      'Price signs', var(--font-gsf-vi), var(--font-gsf-latin), 'Apple SD Gothic Neo',
+      'Malgun Gothic', 'Noto Sans CJK KR', 'Noto Sans KR', sans-serif;
     --font-sans-ja:
-      var(--font-gsf-vi), var(--font-gsf-latin), 'Hiragino Sans', 'Hiragino Kaku Gothic ProN',
-      'Yu Gothic', Meiryo, 'Noto Sans CJK JP', 'Noto Sans JP', sans-serif;
+      'Price signs', var(--font-gsf-vi), var(--font-gsf-latin), 'Hiragino Sans',
+      'Hiragino Kaku Gothic ProN', 'Yu Gothic', Meiryo, 'Noto Sans CJK JP', 'Noto Sans JP',
+      sans-serif;
     --font-sans-zh:
-      var(--font-gsf-vi), var(--font-gsf-latin), 'PingFang SC', 'Hiragino Sans GB',
+      'Price signs', var(--font-gsf-vi), var(--font-gsf-latin), 'PingFang SC', 'Hiragino Sans GB',
       'Microsoft YaHei', 'Noto Sans CJK SC', 'Noto Sans SC', sans-serif;
     --weight-regular: 400;
     --weight-medium: 500;
@@ -249,7 +299,10 @@
     --space-16: 1rem;
     --space-18: 1.125rem;
     --space-20: 1.25rem;
+    --space-22: 1.375rem;
     --space-24: 1.5rem;
+    --space-26: 1.625rem;
+    --space-30: 1.875rem;
     --space-32: 2rem;
     --space-40: 2.5rem;
     --space-48: 3rem;
@@ -300,12 +353,16 @@
     /* The shop's mark on the home page's key tag. */
     --size-logo: 2.25rem;
     --size-chat: 3rem;
+    /* The one button a phone shows over the home hero. */
+    --size-chat-hero: 3.5rem;
+    --size-chat-hero-mark: 1.625rem;
     --size-chat-more: 2.25rem;
     --size-chat-mark: 1.5rem;
     --size-qr: 12rem;
     --size-dialog: 22rem;
     --size-banner: 26rem;
     --icon-stroke: 2;
+    --icon-stroke-bold: 2.2;
     --border-width: 1px;
     --border-strong: 1.5px;
     /* The bar down the side of a callout. */
@@ -401,13 +458,29 @@
       --radius-header-fillet: 2rem;
       --text-wordmark: 1.375rem;
       --space-stage: 1rem;
+      --size-hero-swoosh: 18.75rem;
+      --size-hero-swoosh-block: 1.375rem;
+      --stroke-hero-swoosh: 7;
+      --size-hero-action: 3.125rem;
+      --size-hero-action-inline: auto;
+      --text-hero-action: 0.9375rem;
+      --text-hero-lead: 1.1875rem;
+      --leading-hero-lead: 1.5;
+      --text-hero-price: 1.875rem;
+      --text-hero-price-note: 0.9375rem;
+      --text-hero-status: 0.875rem;
+      --size-hero-status-dot: 0.5625rem;
+      --leading-hero-title: 0.96;
+      --space-eyebrow: 0.4375rem 0.875rem;
+      --text-eyebrow: 0.75rem;
+      --tracking-eyebrow: 0.16em;
     }
   }
 
   /* Beside the pill of page links the notch gives way first. */
   @media (min-width: 64rem) {
     :root {
-      --size-header-notch: clamp(13rem, 100vw - 45rem, 22.5rem);
+      --size-header-notch: clamp(13rem, 100vw - 50rem, 22.5rem);
     }
   }
 
@@ -467,6 +540,7 @@
     /* The rider photo is dimmed a little so it does not glare on a dark page; its stage is a step
        darker too. */
     --hero-photo-filter: brightness(0.82);
+    --color-hero-muted: #a1a1aa;
     --color-hero-stage-photo: #161e22;
     --color-status-available: #4ade80;
     --color-status-busy: #fb923c;

@@ -44,7 +44,7 @@ export function ModelCard({ model, locale, rates, now, headingLevel }: ModelCard
             {t(`status.${status.key}`, status.values)}
           </p>
           <p className={styles.price}>
-            <span>{t('fromPerDay', { price: formatVnd(model.dayVnd, locale) })}</span>
+            <span>{t('fromPerDay', { price: formatVnd(model.dayVnd) })}</span>
             {estimate && <span className={styles.estimate}>{estimate}</span>}
           </p>
         </div>

@@ -42,8 +42,8 @@ describe('ModelCard', () => {
 
   it('shows the day price with the estimate', () => {
     card();
-    expect(screen.getByText('From ₫150,000 a day')).toBeInTheDocument();
-    expect(screen.getByText('≈ $6')).toBeInTheDocument();
+    expect(screen.getByText('From 150.000 ₫ a day')).toBeInTheDocument();
+    expect(screen.getByText('≈ US$6')).toBeInTheDocument();
   });
 
   it('keeps the 4:3 frame without a photo', () => {

@@ -58,7 +58,7 @@ export function shopValueText(
   if (!value) return NO_VALUE;
   switch (value.type) {
     case 'VND':
-      return formatVnd(value.amount, locale);
+      return formatVnd(value.amount);
     case 'DISTANCE':
       return labels.distance(value.meters / METERS_PER_KM);
     case 'OPENING_HOURS':

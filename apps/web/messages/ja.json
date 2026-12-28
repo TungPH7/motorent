@@ -89,6 +89,8 @@
   },
   "home": {
     "title": "ダナンのバイクレンタル",
+    "eyebrow": "ダナン · バイクレンタル",
+    "heroTitle": "ダナンのバイクレンタル。",
     "lead": "スクーターと電動バイクをホテルまでお届けします。",
     "seeBikes": "バイクを見る",
     "heroPrice": "1日 <amount>{price}</amount> から",

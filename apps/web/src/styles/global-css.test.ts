@@ -16,7 +16,22 @@ describe('global CSS', () => {
     ]);
     // The Latin face's metric fallback is Arial with no range: it must come after the Vietnamese face.
     for (const [, name, stack] of stacks) {
-      expect(stack?.trim(), name).toMatch(/^var\(--font-gsf-vi\),\s*var\(--font-gsf-latin\)/);
+      expect(stack?.trim(), name).toMatch(
+        /^'Price signs',\s*var\(--font-gsf-vi\),\s*var\(--font-gsf-latin\)/,
+      );
+    }
+  });
+
+  it('draws the dong and the "about" sign, and only them, with a font of the device', () => {
+    // First in the stack, so it must never reach another letter, nor download anything.
+    const faces = [...read('tokens.css').matchAll(/@font-face \{([^}]*)\}/g)].map(
+      ([, face]) => face,
+    );
+    expect(faces).toHaveLength(3);
+    for (const face of faces) {
+      expect(face).toContain("font-family: 'Price signs';");
+      expect(face).toContain('unicode-range: U+2248, U+20AB;');
+      expect(face).not.toContain('url(');
     }
   });
 

@@ -173,7 +173,7 @@ Mọi đầu vào đi qua một lò xo làm mượt chuyển động.
 
 Các tiêu đề kể chuyện viết trong code, không nằm trong CMS (quyết định số 7 ở §8 của thiết kế tổng), dịch đủ 6 thứ tiếng.
 
-Bảng dưới đây theo thiết kế vòng 5 đã duyệt (§5.8). Mỗi khung là một đồ vật thật của chuyến đi: không dùng bộ icon, không dùng lưới thẻ, không đặt nhãn chữ hoa nhỏ trên tiêu đề.
+Bảng dưới đây theo thiết kế vòng 5 đã duyệt (§5.8). Mỗi khung là một đồ vật thật của chuyến đi: không dùng bộ icon, không dùng lưới thẻ, không đặt nhãn chữ hoa nhỏ trên tiêu đề, trừ hai chỗ thiết kế đã duyệt 28/12 vẽ rõ: hero ("DA NANG · MOTORBIKE RENTAL") và section đảo ("OUR BIKES TODAY").
 
 | Khung             | Nội dung và nguồn                                                                                                                                                                                                                                                                                                                                                         | Chuyển động                                                                                                                                        |
 | ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -261,7 +261,7 @@ Bảng dưới đây theo thiết kế vòng 5 đã duyệt (§5.8). Mỗi khung
 **Thành phần mới ở A1** (tách `*.tsx`, `use-*.ts`, `*.module.css`):
 
 - `HomeHero`: sân khấu bo tròn có hốc, ảnh `<picture>` hai nguồn (ngang, dọc) có `width` và `height`, thẻ giá, trạng thái, nút chính, nút chat vòng. Ảnh hero trang trí (`alt=""`), vì H1 đã nói nội dung.
-- `RingChatButton`: chữ "CHAT ON {app} ·" chạy vòng quanh nút, mở ứng dụng chat đầu tiên của ngôn ngữ đó (cùng nguồn với dock chat). Trên trang chủ, dock chat chỉ hiện khi hero đã ra khỏi màn hình, để hai nút không chồng nhau.
+- `RingChatButton`: chữ "CHAT ON {app} ·" chạy vòng quanh nút, mở ứng dụng chat đầu tiên của ngôn ngữ đó (cùng nguồn với dock chat). Từ 48rem trở lên, dock chat trên trang chủ chỉ hiện khi hero đã ra khỏi màn hình, để hai nút không chồng nhau. Trên điện thoại không có nút vòng: nút đầu tiên của dock (hình bong bóng, 56 px) hiện ngay từ đầu, các nút còn lại hiện khi hero đã ra khỏi màn hình (thiết kế đã duyệt 28/12).
 - `IslandSection`: danh sách xe (máy tính), dải chọn xe (điện thoại), nút trước và sau kèm "01 / 03", sân khấu trời có mây, ảnh đảo, xe là `LivingPhoto` cắt nền.
 - `LivingPhoto` thêm chế độ cắt nền: mặt nạ áp ở cả hai chế độ, nền canvas trong suốt, bóng đổ ngồi trên mặt đảo.
 - Khung 4–9 (kế hoạch 5c): `RentSteps` (con đường, cột cây số, đoạn chat, hợp đồng, con dấu, chìa khóa), `GuidePostcards`, `PriceReceipt` và khung giấy cho `DeliveryMap`, `LicenceDesk`, `ShopDoorRating`, `FaqTickets`, `ScrollRoad`. Đồ vật vẽ bằng SVG và CSS riêng, không chép tài sản ngoài.

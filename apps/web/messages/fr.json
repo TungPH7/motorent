@@ -89,6 +89,8 @@
   },
   "home": {
     "title": "Location de scooters à Da Nang",
+    "eyebrow": "Da Nang · Location de scooters",
+    "heroTitle": "Location de scooters à Da Nang.",
     "lead": "Scooters et motos électriques, livrés à votre hôtel.",
     "seeBikes": "Voir les motos",
     "heroPrice": "à partir de <amount>{price}</amount> /jour",

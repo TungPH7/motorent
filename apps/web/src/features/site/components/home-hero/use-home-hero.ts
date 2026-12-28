@@ -56,7 +56,7 @@ export interface HomeHeroView {
   bike: { src: string; alt: string } | null;
   /** The lowest day price, written for the page's language; null when no model has one. */
   price: string | null;
-  /** That price in the language's currency ("≈ $6"); null in Vietnamese or without fresh rates. */
+  /** That price in the language's currency ("≈ US$6"); null in Vietnamese or without fresh rates. */
   estimate: string | null;
   /** "Available today" shows only when a listed model has a bike today. */
   availableToday: boolean;
@@ -124,7 +124,7 @@ export function useHomeHero({
         ? { ...pictureOf(wide, tall), only: onlyShape(wideImage !== null, tallImage !== null) }
         : null,
     bike: hero && heroPhoto ? { src: heroPhoto.src, alt: hero.name } : null,
-    price: cheapest === null ? null : formatVnd(cheapest, locale),
+    price: cheapest === null ? null : formatVnd(cheapest),
     estimate: cheapest === null ? null : formatEstimate(cheapest, locale, site.rates, now),
     availableToday: shopAvailableToday(models),
   };

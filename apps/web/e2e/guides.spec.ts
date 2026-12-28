@@ -20,7 +20,7 @@ test('the guide page shows its title, photo and the shop price in the reader lan
   await expect(page.getByRole('heading', { level: 1, name: SEED_GUIDE.en.title })).toBeVisible();
 
   // The price is the shop's day price of the seed model, written the English way.
-  await expect(page.getByText(`${SEED_GUIDE.en.intro}₫90,000.`)).toBeVisible();
+  await expect(page.getByText(`${SEED_GUIDE.en.intro}90.000 ₫.`)).toBeVisible();
 
   const photo = page.getByRole('img', { name: SEED_GUIDE.en.alt, exact: true });
   await expect(photo).toBeVisible();

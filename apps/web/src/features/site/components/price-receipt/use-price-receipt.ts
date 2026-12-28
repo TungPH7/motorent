@@ -41,7 +41,7 @@ export function usePriceReceipt(
   if (listed.length === 0) return null;
 
   const upper = (text: string) => text.toLocaleUpperCase(localeSettings[locale].languageTag);
-  const vnd = (amount: number) => formatVnd(amount, locale);
+  const vnd = (amount: number) => formatVnd(amount);
   const free = upper(t('free'));
   const rule = deliveryRuleView(site.delivery);
   const shopName = shopDisplayName(site) || tSite('fallbackName');

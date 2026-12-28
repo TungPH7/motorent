@@ -9,7 +9,7 @@ export interface ReceiptLine {
   value: string;
 }
 
-/** A model on the receipt: its day price ("₫150,000 / day"), then its longer plans' prices. */
+/** A model on the receipt: its day price ("150.000 ₫ / day"), then its longer plans' prices. */
 export interface ReceiptModel {
   name: string;
   day: string;

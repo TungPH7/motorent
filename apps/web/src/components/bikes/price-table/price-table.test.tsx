@@ -15,9 +15,9 @@ const MODELS = [
 
 describe('PriceTable', () => {
   it("lists every model's plans and deposit", () => {
-    renderWithIntl(<PriceTable models={MODELS} locale="en" />);
+    renderWithIntl(<PriceTable models={MODELS} />);
     const lead = screen.getByRole('row', { name: /Honda Lead/ });
-    for (const price of ['₫30,000', '₫150,000', '₫900,000', '₫2,500,000', '₫2,000,000']) {
+    for (const price of ['30.000 ₫', '150.000 ₫', '900.000 ₫', '2.500.000 ₫', '2.000.000 ₫']) {
       expect(within(lead).getByText(price)).toBeInTheDocument();
     }
     expect(screen.getByRole('rowheader', { name: 'VinFast Evo' })).toBeInTheDocument();
@@ -25,21 +25,21 @@ describe('PriceTable', () => {
   });
 
   it('marks a plan the shop does not offer, in words for screen readers', () => {
-    renderWithIntl(<PriceTable models={MODELS} locale="en" />);
+    renderWithIntl(<PriceTable models={MODELS} />);
     const evo = screen.getByRole('row', { name: /VinFast Evo/ });
     expect(within(evo).getAllByText('Not offered')).toHaveLength(2);
-    expect(evo).not.toHaveTextContent('₫0');
+    expect(evo).not.toHaveTextContent(/(?<![\d.])0 ₫/);
   });
 
-  it('says in words that a model needs no deposit, instead of ₫0', () => {
-    renderWithIntl(<PriceTable models={[bikeModelFixture({ depositVnd: 0 })]} locale="en" />);
+  it('says in words that a model needs no deposit, instead of 0 ₫', () => {
+    renderWithIntl(<PriceTable models={[bikeModelFixture({ depositVnd: 0 })]} />);
     const lead = screen.getByRole('row', { name: /Honda Lead/ });
     expect(within(lead).getByText('None')).toBeInTheDocument();
-    expect(lead).not.toHaveTextContent(/₫0\b/);
+    expect(lead).not.toHaveTextContent(/(?<![\d.])0 ₫/);
   });
 
   it('scrolls inside its own frame, reachable by keyboard', () => {
-    renderWithIntl(<PriceTable models={MODELS} locale="en" />);
+    renderWithIntl(<PriceTable models={MODELS} />);
     const frame = screen.getByRole('region', { name: 'Price table' });
     expect(frame).toHaveAttribute('tabindex', '0');
     expect(within(frame).getByRole('table')).toHaveAccessibleName(

@@ -322,6 +322,28 @@ describe('ChatDock giving way to the home hero', () => {
     expect(dock).toHaveAttribute('data-hidden', 'false');
   });
 
+  it('keeps its first button on a phone while the element is on screen, unless scrolled away', async () => {
+    await renderHomeDock();
+    const dock = screen.getByRole('complementary', { hidden: true });
+    // The stylesheet shows the last child alone, on a phone, while this is set.
+    expect(dock).toHaveAttribute('data-giving-way', 'true');
+    expect(dock.lastElementChild).toHaveAccessibleName('WhatsApp');
+    expect(dock.querySelectorAll('use[href$="#BUBBLE"]')).toHaveLength(1);
+    expect(dock.lastElementChild?.querySelector('use[href$="#BUBBLE"]')).not.toBeNull();
+    act(() => {
+      Object.defineProperty(window, 'scrollY', { value: 200, configurable: true });
+      window.dispatchEvent(new Event('scroll'));
+    });
+    expect(dock).not.toHaveAttribute('data-giving-way');
+    act(() => {
+      Object.defineProperty(window, 'scrollY', { value: 0, configurable: true });
+      window.dispatchEvent(new Event('scroll'));
+    });
+    expect(dock).toHaveAttribute('data-giving-way', 'true');
+    heroOnScreen(false);
+    expect(dock).not.toHaveAttribute('data-giving-way');
+  });
+
   it('hides again when the element returns', async () => {
     await renderHomeDock();
     const dock = screen.getByRole('complementary', { hidden: true });
@@ -362,6 +384,9 @@ describe('ChatDock giving way to the home hero', () => {
   it('does not watch anything without giveWayTo', async () => {
     await renderDock(site());
     expect(observers).toHaveLength(0);
-    expect(screen.getByRole('complementary')).toHaveAttribute('data-hidden', 'false');
+    const dock = screen.getByRole('complementary');
+    expect(dock).toHaveAttribute('data-hidden', 'false');
+    expect(dock).not.toHaveAttribute('data-giving-way');
+    expect(dock.querySelector('use[href$="#BUBBLE"]')).toBeNull();
   });
 });

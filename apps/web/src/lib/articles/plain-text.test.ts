@@ -10,7 +10,7 @@ const para = (...content: ReturnType<typeof text>[]): ArticleParagraph => ({
 const item = (value: string) => ({ type: 'listItem' as const, content: [para(text(value))] });
 
 describe('plainText', () => {
-  const values = () => '₫150,000';
+  const values = () => '150.000 ₫';
 
   it('gives each top-level block one line and drops images', () => {
     const blocks: ArticleBlock[] = [
@@ -38,7 +38,7 @@ describe('plainText', () => {
         ],
       },
     ];
-    expect(plainText(blocks, values)).toBe('From ₫150,000 a day');
+    expect(plainText(blocks, values)).toBe('From 150.000 ₫ a day');
   });
 
   it('is empty for no text, with no blank lines between the blocks that have some', () => {

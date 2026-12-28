@@ -250,7 +250,7 @@ describe('ArticleBody', () => {
     const paragraph = screen.getByText(/A day costs/);
     const written = (paragraph.textContent ?? '').replace(/[\u00a0\u202f\u2009]/g, ' ');
     expect(written).toBe(
-      'A day costs ₫150,000, delivery is free within 2 km, the deposit is —, we open ' +
+      'A day costs 150.000 ₫, delivery is free within 2 km, the deposit is —, we open ' +
         'Monday–Saturday 7:30 AM – 9:00 PM and Sunday Closed',
     );
   });

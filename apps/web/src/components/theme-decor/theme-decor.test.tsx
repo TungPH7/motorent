@@ -130,7 +130,7 @@ describe('theme-decor.module.css', () => {
   });
 
   it('keeps the art in the top-end corner, small enough to stay above the lead', () => {
-    expect(css).toMatch(/\.art\s*\{[^}]*inset-block-start:\s*0/);
+    expect(css).toMatch(/\.art\s*\{[^}]*inset-block-start:\s*var\(--decor-art-inset-start, 0\)/);
     expect(css).toMatch(/\.art\s*\{[^}]*inset-inline-end:\s*var\(--decor-art-inset-end, 0\)/);
     const maxBlock = Number(/--size-decor-art-max-block:\s*([\d.]+)rem/.exec(tokens)?.[1]);
     expect(maxBlock).toBeGreaterThan(0);

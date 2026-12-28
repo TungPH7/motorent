@@ -13,9 +13,9 @@ import en from '../messages/en.json' with { type: 'json' };
 /**
  * The home page's hero (spec §5.4 row 1, §5.8) with the seed's two rider pictures: the wide one
  * from 48rem, the tall one below; the title over them; the ring chat button, with the dock giving
- * way while the hero is on screen.
+ * way while the hero is on screen; on a phone no ring, and the dock's first button instead.
  */
-const TITLE = en.home.title;
+const TITLE = en.home.heroTitle;
 /** The phone layout's source (use-home-hero.ts), and the desktop's. */
 const TALL_MEDIA = '(max-width: 47.99rem)';
 const WIDE_MEDIA = '(min-width: 48rem)';
@@ -67,7 +67,7 @@ test('the rider photo is in the first screen, from the wide source, with its siz
 test('the title is in the server HTML and shows at once', async ({ page }) => {
   const response = await page.goto('/en');
   // The LCP: written by the server, not added by the client.
-  expect(await response?.text()).toMatch(new RegExp(`<h1[^>]*>${TITLE}</h1>`));
+  expect(await response?.text()).toMatch(new RegExp(`<h1[^>]*>${TITLE.replace('.', '\\.')}</h1>`));
   const title = page.getByRole('heading', { level: 1, name: TITLE });
   await expect(title).toBeVisible();
   await expect(title).toHaveCSS('opacity', '1');
@@ -104,6 +104,32 @@ test.describe('on a 390 px phone', () => {
     expect(await photo.evaluate(currentSrc)).not.toContain(files.wide);
     await expect(photo).toBeInViewport();
     await expect.poll(() => photo.evaluate(loaded)).toBe(true);
+  });
+
+  test('one chat button stands there from the start, the others once the hero has gone', async ({
+    page,
+  }) => {
+    await page.goto('/en');
+    const first = dock(page).getByRole('link', { name: 'WhatsApp' });
+    const plus = dock(page).getByRole('button', { name: en.chat.more });
+    await expect(first).toBeInViewport();
+    await expect(dock(page)).toHaveCSS('opacity', '1');
+    await expect(plus).toBeHidden();
+    await expect(hero(page).getByRole('link', { name: 'Chat on WhatsApp' })).toBeHidden();
+    // A tap reaches it: nothing lies over it, and the dock lets it through.
+    await first.click({ trial: true });
+    // The islands wait below the first screen, so the page opens on the hero alone.
+    const box = await hero(page).boundingBox();
+    expect(box?.height).toBeGreaterThanOrEqual(844);
+
+    await page.evaluate((past) => {
+      const foot = document.getElementById('home-hero')?.getBoundingClientRect().bottom ?? 0;
+      window.scrollTo(0, window.scrollY + foot + past);
+    }, PAST_HERO_PX);
+    await expect(dock(page)).toHaveAttribute('data-hidden', 'true');
+    await page.evaluate((step) => window.scrollBy(0, -step), BACK_UP_PX);
+    await expect(dock(page)).toHaveAttribute('data-hidden', 'false');
+    await expect(plus).toBeVisible();
   });
 });
 

@@ -69,10 +69,10 @@ test("a model's page shows its prices, specs and summary", async ({ page }) => {
   await page.goto(`/en/bikes/${evo.slug}`);
   await expect(page.getByRole('heading', { level: 1, name: evo.name })).toBeVisible();
   const prices = page.getByRole('region', { name: 'Prices' });
-  for (const text of ['Per hour', '₫25,000', 'Per day', '₫90,000', 'Per month', '₫1,800,000']) {
+  for (const text of ['Per hour', '25.000 ₫', 'Per day', '90.000 ₫', 'Per month', '1.800.000 ₫']) {
     await expect(prices).toContainText(text);
   }
-  await expect(prices).toContainText('₫1,000,000');
+  await expect(prices).toContainText('1.000.000 ₫');
   const specs = page.getByRole('region', { name: 'Specs' });
   await expect(specs).toContainText('1,500 W');
   await expect(specs).toContainText('80 km');
@@ -97,8 +97,8 @@ test('the prices page has the table and the delivery rule', async ({ page }) => 
   const table = page.getByRole('table', {
     name: 'Rental prices by bike and plan, in Vietnamese dong',
   });
-  await expect(table.getByRole('row', { name: new RegExp(evo.name) })).toContainText('₫90,000');
-  await expect(page.getByText(/free within 2 km.*₫15,000 per km/)).toBeVisible();
+  await expect(table.getByRole('row', { name: new RegExp(evo.name) })).toContainText('90.000 ₫');
+  await expect(page.getByText(/free within 2 km.*15\.000\s₫ per km/)).toBeVisible();
 });
 
 test('the privacy page names the shop', async ({ page, request }) => {

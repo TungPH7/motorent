@@ -166,6 +166,50 @@
   pointer-events: none;
 }
 
+.bubble {
+  display: none;
+}
+
+/* On a phone the home hero has no chat button of its own: the dock's first one stands over it from
+   the start, larger and with a speech bubble; the others come once the hero has gone. */
+@media (max-width: 47.99rem) {
+  .dock[data-giving-way]:not(:has(:focus-visible)) {
+    transform: none;
+    opacity: 1;
+  }
+
+  .dock[data-giving-way] {
+    inset-block-end: calc(var(--space-18) + env(safe-area-inset-bottom));
+  }
+
+  .dock[data-giving-way] > :not(:last-child) {
+    display: none;
+  }
+
+  .dock[data-giving-way]:not(:has(:focus-visible)) > .row {
+    pointer-events: auto;
+  }
+
+  .dock[data-giving-way] .mark {
+    inline-size: var(--size-chat-hero);
+    block-size: var(--size-chat-hero);
+    box-shadow: none;
+  }
+
+  .dock[data-giving-way] .mark svg {
+    inline-size: var(--size-chat-hero-mark);
+    block-size: var(--size-chat-hero-mark);
+  }
+
+  .dock[data-giving-way] .mark:has(.bubble) > :not(.bubble) {
+    display: none;
+  }
+
+  .dock[data-giving-way] .bubble {
+    display: block;
+  }
+}
+
 /* Reduced motion: the dock and the list only fade. */
 @media (prefers-reduced-motion: reduce) {
   .dock,

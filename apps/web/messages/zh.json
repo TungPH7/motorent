@@ -89,6 +89,8 @@
   },
   "home": {
     "title": "岘港摩托车租赁",
+    "eyebrow": "岘港 · 摩托车租赁",
+    "heroTitle": "岘港摩托车租赁。",
     "lead": "踏板车和电动摩托车，送车到酒店。",
     "seeBikes": "查看车辆",
     "heroPrice": "每天 <amount>{price}</amount> 起",

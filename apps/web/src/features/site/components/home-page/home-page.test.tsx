@@ -36,7 +36,7 @@ describe('HomePage', () => {
         now={NOW}
       />,
     );
-    const title = screen.getByRole('heading', { level: 1, name: 'Motorbike rental in Da Nang' });
+    const title = screen.getByRole('heading', { level: 1, name: 'Motorbike rental in Da Nang.' });
     expect(hero()).toContainElement(title);
     // Without a rider photo, the hero shows the electric bike's photo, as before plan 5b.
     expect(within(hero()).getByRole('img', { name: 'VinFast Evo' })).toBeInTheDocument();
@@ -214,12 +214,14 @@ describe('HomePage', () => {
       ).toBeTruthy();
     });
 
-    it('is not there without a theme, and leaves no empty wrapper behind', () => {
+    it('is not there without a theme: only the pill stands above the title', () => {
       renderWithIntl(
         <HomePage site={siteFixture({ activeTheme: null })} models={[]} locale="en" now={NOW} />,
       );
       expect(screen.queryByText('Happy Lunar New Year!')).not.toBeInTheDocument();
-      expect(screen.getByRole('heading', { level: 1 }).previousElementSibling).toBeNull();
+      const pill = screen.getByRole('heading', { level: 1 }).previousElementSibling;
+      expect(pill).toHaveTextContent('Da Nang · Motorbike rental');
+      expect(pill?.previousElementSibling).toBeNull();
     });
   });
 });

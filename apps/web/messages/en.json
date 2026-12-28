@@ -89,6 +89,8 @@
   },
   "home": {
     "title": "Motorbike rental in Da Nang",
+    "eyebrow": "Da Nang · Motorbike rental",
+    "heroTitle": "Motorbike rental in Da Nang.",
     "lead": "Scooters and electric bikes, delivered to your hotel.",
     "seeBikes": "See the bikes",
     "heroPrice": "from <amount>{price}</amount> /day",

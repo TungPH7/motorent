@@ -15,7 +15,7 @@ const VALUES: Record<string, ShopValue | null> = {
 describe('shopValueWriter', () => {
   it('writes the shop numbers in the language of the page', async () => {
     const write = await shopValueWriter(VALUES, 'en');
-    expect(write({ key: 'MODEL_DAY', modelId: 'm1' })).toBe('₫150,000');
+    expect(write({ key: 'MODEL_DAY', modelId: 'm1' })).toBe('150.000\u00a0₫');
     expect(write({ key: 'DELIVERY_FREE_DISTANCE', modelId: null })).toBe('2 km');
   });
 

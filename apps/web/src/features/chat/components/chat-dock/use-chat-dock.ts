@@ -53,6 +53,8 @@ export function useChatDock(
     callAlone,
     showPlus,
     hidden,
+    /** On the home hero, and not scrolled away: a phone still shows the first button (CSS). */
+    givingWay: givingWay && !scrolledAway,
     open,
     listId,
     toggle: () => setOpen((value) => !value),

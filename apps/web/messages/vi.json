@@ -89,6 +89,8 @@
   },
   "home": {
     "title": "Cho thuê xe máy ở Đà Nẵng",
+    "eyebrow": "Đà Nẵng · Cho thuê xe máy",
+    "heroTitle": "Cho thuê xe máy ở Đà Nẵng.",
     "lead": "Xe tay ga và xe điện, giao tận khách sạn.",
     "seeBikes": "Xem các xe",
     "heroPrice": "từ <amount>{price}</amount> /ngày",

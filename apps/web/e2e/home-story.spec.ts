@@ -99,11 +99,11 @@ test('frame 6 lists the prices on the receipt, the shop on the map, and leads to
   const prices = await openFrame(page, 'prices');
   // One group a model or a fee: its name, its day price, the longer plans'.
   const receipt = prices.locator('dl > div');
-  await expect(receipt.filter({ hasText: evo.name })).toContainText('₫90,000 / day');
-  await expect(receipt.filter({ hasText: evo.name })).toContainText('₫1,800,000');
-  await expect(receipt.filter({ hasText: lead.name })).toContainText('₫120,000 / day');
+  await expect(receipt.filter({ hasText: evo.name })).toContainText('90.000 ₫ / day');
+  await expect(receipt.filter({ hasText: evo.name })).toContainText('1.800.000 ₫');
+  await expect(receipt.filter({ hasText: lead.name })).toContainText('120.000 ₫ / day');
   await expect(receipt.filter({ hasText: 'Delivery within 2 km' })).toContainText('FREE');
-  await expect(receipt.filter({ hasText: 'Each km farther' })).toContainText('₫15,000');
+  await expect(receipt.filter({ hasText: 'Each km farther' })).toContainText('15.000 ₫');
   // The scroll is the guest's first act: the map loads once it is near.
   const map = prices.getByRole('figure');
   await center(map);

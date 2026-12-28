@@ -91,7 +91,7 @@ export function BikeDetailPage({
               <div key={plan.key} className={styles.fact}>
                 <dt>{t(`plans.${plan.key}`)}</dt>
                 <dd>
-                  {formatVnd(plan.vnd, locale)}
+                  {formatVnd(plan.vnd)}
                   {estimate && <span className={styles.estimate}> {estimate}</span>}
                 </dd>
               </div>
@@ -99,7 +99,7 @@ export function BikeDetailPage({
           })}
           <div className={styles.fact}>
             <dt>{t('deposit')}</dt>
-            <dd>{model.depositVnd > 0 ? formatVnd(model.depositVnd, locale) : t('depositNone')}</dd>
+            <dd>{model.depositVnd > 0 ? formatVnd(model.depositVnd) : t('depositNone')}</dd>
           </div>
         </dl>
       </section>

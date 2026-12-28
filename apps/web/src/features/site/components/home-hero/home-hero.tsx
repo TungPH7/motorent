@@ -12,9 +12,19 @@ import { HERO_BIKE_SIZES, HERO_TALL_MEDIA, HERO_WIDE_MEDIA, useHomeHero } from '
 
 const TITLE_ID = 'home-hero-title';
 
-/** The red stroke under the title, drawn by hand (round 5). */
-const SWOOSH_VIEW_BOX = '0 0 330 22';
-const SWOOSH_PATH = 'M4 14 C 60 4, 120 20, 180 10 S 290 6, 326 12';
+/** The red stroke under the title, drawn by hand (round 5): one for the phone, one for wider screens. */
+const SWOOSHES = [
+  {
+    layout: 'tall',
+    viewBox: '0 0 170 14',
+    path: 'M3 9 C 40 3, 80 13, 120 7 S 160 5, 167 8',
+  },
+  {
+    layout: 'wide',
+    viewBox: '0 0 330 22',
+    path: 'M4 14 C 60 4, 120 20, 180 10 S 290 6, 326 12',
+  },
+] as const;
 
 export interface HomeHeroProps {
   site: PublicSite;
@@ -27,7 +37,8 @@ export interface HomeHeroProps {
  * The home page's hero (spec §5.8, round 5): the owner's rider photo on a rounded stage, the title
  * and the lead over it (the title is in the server's HTML, never hidden or moved; the LCP
  * candidate is the rider photo when there is one, the title otherwise); the price card in a
- * notch at the bottom start, the ring chat button in one at the bottom end. Without a rider photo
+ * notch at the bottom start, the ring chat button in one at the bottom end. A phone has no ring:
+ * the chat buttons stand at the bottom of its screen from the start. Without a rider photo
  * the stage shows the hero model's photo beside the text, as before; it is never a living photo
  * (the island section has the page's one canvas, §5.7.1).
  */
@@ -62,18 +73,27 @@ export function HomeHero({ site, models, locale, now }: HomeHeroProps) {
       </div>
       <div className={styles.copy}>
         <div className={styles.headline}>
-          {site.activeTheme && <p className={styles.greeting}>{tGreeting(site.activeTheme)}</p>}
+          {/* A holiday's greeting takes the place of the pill, so the text stays as tall. */}
+          {site.activeTheme ? (
+            <p className={styles.greeting}>{tGreeting(site.activeTheme)}</p>
+          ) : (
+            <p className={styles.eyebrow}>{t('eyebrow')}</p>
+          )}
           <h1 id={TITLE_ID} className={styles.title}>
-            {t('title')}
+            {t('heroTitle')}
           </h1>
-          <svg
-            className={styles.swoosh}
-            viewBox={SWOOSH_VIEW_BOX}
-            aria-hidden="true"
-            focusable="false"
-          >
-            <path d={SWOOSH_PATH} />
-          </svg>
+          {SWOOSHES.map(({ layout, viewBox, path }) => (
+            <svg
+              key={layout}
+              className={styles.swoosh}
+              data-layout={layout}
+              viewBox={viewBox}
+              aria-hidden="true"
+              focusable="false"
+            >
+              <path d={path} />
+            </svg>
+          ))}
         </div>
         <p className={styles.lead}>{t('lead')}</p>
       </div>
@@ -100,7 +120,7 @@ export function HomeHero({ site, models, locale, now }: HomeHeroProps) {
             {view.estimate && (
               <>
                 {' '}
-                <span>{view.estimate}</span>
+                <span className={styles.estimate}>{view.estimate}</span>
               </>
             )}
           </p>
