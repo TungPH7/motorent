@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useReducer, useRef, type CSSProperties, type ReactNode } from 'react';
+import { useEffect, useReducer, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import type { AvailabilityTone } from '~/lib/format/availability';
 
 /**
@@ -117,6 +117,8 @@ function reducer(state: State, action: Action): State {
  */
 export function useIslandSection(bikes: IslandBikes) {
   const [state, dispatch] = useReducer(reducer, INITIAL);
+  /** The bike on show is alive: only then can the guest look around it, as the hint says. */
+  const [moving, setMoving] = useState(false);
   const lastId = useRef(0);
   const timers = useRef(new Set<ReturnType<typeof setTimeout>>());
 
@@ -136,6 +138,7 @@ export function useIslandSection(bikes: IslandBikes) {
     lastId.current += 1;
     const id = lastId.current;
     dispatch({ type: 'show', index, id });
+    setMoving(false);
     const timer = setTimeout(() => {
       timers.current.delete(timer);
       dispatch({ type: 'landed', id });
@@ -159,6 +162,8 @@ export function useIslandSection(bikes: IslandBikes) {
     current: state.current,
     bike,
     islands,
+    moving,
+    setMoving,
     select,
     previous: () => select((state.current - 1 + count) % count),
     next: () => select((state.current + 1) % count),

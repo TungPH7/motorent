@@ -162,6 +162,7 @@ export function IslandSectionView({ bikes, labels }: IslandSectionViewProps) {
                     priority={false}
                     cutout
                     still={place !== 'shown'}
+                    onLivingChange={place === 'shown' ? view.setMoving : undefined}
                   />
                 </div>
               </div>
@@ -169,7 +170,7 @@ export function IslandSectionView({ bikes, labels }: IslandSectionViewProps) {
           ))}
         </div>
         <div className={styles.under}>
-          <p className={styles.hint} data-hint={view.bike.photo.depthSrc === null ? 'off' : 'on'}>
+          <p className={styles.hint} data-hint={view.moving ? 'on' : 'off'}>
             <span data-pointer="fine">
               <svg
                 className={styles.pointer}

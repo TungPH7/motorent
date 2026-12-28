@@ -28,6 +28,8 @@ const frame = (page: Page) => shownIsland(page).locator('[data-cutout]');
 /** The bike on the island on show, by its name. */
 const bike = (page: Page, name: string) =>
   shownIsland(page).getByRole('img', { name, exact: true });
+/** "Move over the bike to look around", under the stage. */
+const hint = (page: Page) => islands(page).locator('[data-hint]');
 /** The canvas of a living photo on the island on show. */
 const livingCanvas = (page: Page) => shownIsland(page).locator('[data-living="on"] canvas');
 
@@ -45,9 +47,13 @@ test("the first island's bike comes alive on the first move, the page's one canv
   await expect(shownIsland(page)).toHaveAttribute('data-island', 'image');
   await expect(frame(page)).toHaveAttribute('data-cutout', 'on');
   await scrollToIsland(page);
+  // A still bike does not follow the mouse: nothing says it does, though the hint has its room.
+  await expect(hint(page)).toBeHidden();
+  expect((await hint(page).boundingBox())?.height).toBeGreaterThan(0);
   await moveMouse(page);
 
   await expect(livingCanvas(page)).toBeVisible({ timeout: LIVING_TIMEOUT_MS });
+  await expect(hint(page)).toBeVisible();
   // The canvas took over: the still image hides, and stays in the layout.
   await expect(bike(page, evo.name)).toHaveCSS('opacity', '0');
   // Spec §5.7.1: one WebGL canvas on the page; the hero has none.
@@ -72,6 +78,7 @@ test('the canvas goes with the island on show: never two, none for a card', asyn
   // Lead has no depth map, so no canvas; the Evo's falling island lets go of its own.
   await expect(bike(page, lead.name)).toBeAttached();
   await expect(livingCanvases(page)).toHaveCount(0);
+  await expect(hint(page)).toBeHidden();
 
   await section.getByRole('button', { name: 'Previous bike' }).click();
   await expect(bike(page, evo.name)).toBeAttached();

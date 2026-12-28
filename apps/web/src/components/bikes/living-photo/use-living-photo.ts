@@ -59,6 +59,7 @@ export function useLivingPhoto(
   depthSrc: string | null,
   cutout: boolean,
   still = false,
+  onLivingChange?: (living: boolean) => void,
 ) {
   const frameRef = useRef<HTMLDivElement>(null);
   const imageRef = useRef<HTMLImageElement>(null);
@@ -192,6 +193,10 @@ export function useLivingPhoto(
     current.halo = halo;
     current.photo.setHalo(halo);
   }, [living, darkPage, cutout]);
+
+  useEffect(() => {
+    onLivingChange?.(living);
+  }, [living, onLivingChange]);
 
   return {
     frameRef,

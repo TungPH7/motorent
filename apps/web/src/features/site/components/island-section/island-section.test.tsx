@@ -176,9 +176,36 @@ describe('IslandSection', () => {
       'data-pointer',
       'coarse',
     );
+    const hint = container.querySelector('[data-hint]');
+    // A map alone moves nothing: the hint waits for the living photo.
+    expect(hint).toHaveAttribute('data-hint', 'off');
+    interact();
+    await waitFor(() => expect(hint).toHaveAttribute('data-hint', 'on'));
     // Lead has no depth map: it stands still, and nothing says otherwise.
     await user.click(screen.getByRole('button', { name: 'Next bike' }));
+    expect(hint).toHaveAttribute('data-hint', 'off');
+    await user.click(screen.getByRole('button', { name: 'Previous bike' }));
+    await waitFor(() => expect(hint).toHaveAttribute('data-hint', 'on'));
+  });
+
+  it('never hints under a bike that cannot come alive, though it has a depth map', async () => {
+    vi.mocked(mountLivingPhoto).mockResolvedValue(null);
+    const { container } = renderSection([EVO, LEAD]);
+    interact();
+    await waitFor(() => expect(mountLivingPhoto).toHaveBeenCalled());
+    await act(flushObservers);
     expect(container.querySelector('[data-hint]')).toHaveAttribute('data-hint', 'off');
+  });
+
+  it('takes the hint back when the living photo loses its canvas', async () => {
+    const { container } = renderSection([EVO, LEAD]);
+    const hint = container.querySelector('[data-hint]');
+    interact();
+    await waitFor(() => expect(hint).toHaveAttribute('data-hint', 'on'));
+    act(() => {
+      container.querySelector('canvas')?.dispatchEvent(new Event('webglcontextlost'));
+    });
+    expect(hint).toHaveAttribute('data-hint', 'off');
   });
 
   it('names each kind as the list does, in every type', () => {

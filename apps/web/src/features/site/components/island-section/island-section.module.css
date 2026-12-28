@@ -102,7 +102,8 @@
   text-align: center;
 }
 
-/* A bike without a depth map stands still: its hint keeps its room, unseen. */
+/* Only a living bike can be looked around (use-island-section.ts): until it is, and for good where
+   it cannot be, the hint keeps its room, unseen. */
 .hint[data-hint='off'] {
   visibility: hidden;
 }
