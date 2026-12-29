@@ -22,6 +22,11 @@ export const ROUTES = {
   privacy: '/privacy',
   guides: '/guides',
   guide: (slug: string) => `/guides/${slug}`,
+  /** A page of all the guides; the first is the front page, at `guides`. */
+  guidesPage: (page: number) => (page === 1 ? '/guides' : `/guides/page/${page}`),
+  /** A page of one topic's guides, by the topic's slug; the first has no page segment. */
+  guideTopic: (slug: string, page = 1) =>
+    page === 1 ? `/guides/topics/${slug}` : `/guides/topics/${slug}/page/${page}`,
 } as const;
 
 /** The path of each site page, which a CMS article of the same page fills. */
