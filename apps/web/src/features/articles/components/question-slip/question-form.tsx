@@ -16,6 +16,8 @@ export interface QuestionWords {
   greeting: string;
   /** The button's words, which name the app. */
   send: string;
+  /** The shop's WeChat ID in words, where the question goes to WeChat. */
+  wechatId: string | null;
 }
 
 export interface QuestionFormProps {
@@ -44,7 +46,17 @@ export function QuestionForm({ contact, shopName, mark, words }: QuestionFormPro
     </>
   );
   if (href === null) {
-    return wechat && <WechatButton look={look} label={label} wechat={wechat} shopName={shopName} />;
+    return (
+      wechat && (
+        <WechatButton
+          look={look}
+          label={label}
+          wechat={wechat}
+          wechatId={words.wechatId}
+          shopName={shopName}
+        />
+      )
+    );
   }
   if (textHref === null) {
     return (
@@ -76,27 +88,30 @@ interface WrittenQuestionProps extends ButtonProps {
 }
 
 /**
- * Without JavaScript the form itself opens WhatsApp with the words, as its field `text`; another app
- * reads them from elsewhere in its address, so its button is a plain link to the chat.
+ * Without JavaScript the form itself opens WhatsApp with the words, as its field `text`. Another app
+ * reads them from elsewhere in its address: its button is then a plain link to the chat, and there is
+ * no box whose words would be lost.
  */
 function WrittenQuestion({ chat, formAction, words, look, label }: WrittenQuestionProps) {
   const id = useId();
-  const { box, send } = useQuestionForm(chat, words.greeting);
+  const { box, send } = useQuestionForm(chat, words.greeting, id);
   const form =
     formAction === null ? {} : { action: formAction, method: 'get', ...NEW_TAB, onSubmit: send };
   return (
     <form {...form}>
-      <label htmlFor={id} className={styles.label}>
-        {words.label}
-      </label>
-      <textarea
-        ref={box}
-        id={id}
-        name="text"
-        rows={3}
-        defaultValue={words.greeting}
-        className={styles.box}
-      />
+      <div data-needs-script={formAction === null ? '' : undefined}>
+        <label htmlFor={id} className={styles.label}>
+          {words.label}
+        </label>
+        <textarea
+          ref={box}
+          id={id}
+          name="text"
+          rows={3}
+          defaultValue={words.greeting}
+          className={styles.box}
+        />
+      </div>
       {formAction === null ? (
         <a href={chat.href} {...NEW_TAB} {...look} onClick={send}>
           {label}
@@ -112,16 +127,19 @@ function WrittenQuestion({ chat, formAction, words, look, label }: WrittenQuesti
 
 interface WechatButtonProps extends ButtonProps {
   wechat: NonNullable<QuestionContact['wechat']>;
+  wechatId: string | null;
   shopName: string;
 }
 
-function WechatButton({ look, label, wechat, shopName }: WechatButtonProps) {
+/** The button opens a sheet, which takes a script: without one the shop's ID stands there as text. */
+function WechatButton({ look, label, wechat, wechatId, shopName }: WechatButtonProps) {
   const sheet = useWechatContact('WECHAT');
   return (
     <div>
-      <button type="button" {...look} onClick={sheet.openWechat}>
+      <button type="button" {...look} onClick={sheet.openWechat} data-needs-script="">
         {label}
       </button>
+      <p data-without-script="">{wechatId}</p>
       <WechatDialog
         open={sheet.wechatOpen}
         onClose={sheet.closeWechat}

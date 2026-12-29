@@ -37,6 +37,7 @@ export function QuestionSlip({ contact, shopName, locale }: QuestionSlipProps) {
         words={{
           label: t('label'),
           greeting: t('greeting', { shop: shopName }),
+          wechatId: contact.wechat && chat('wechatId', { id: contact.wechat.id }),
           send: contact.textHref === null ? chat('ring', { app }) : t('send', { app }),
         }}
       />

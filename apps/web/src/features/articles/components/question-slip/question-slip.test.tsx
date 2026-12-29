@@ -1,5 +1,8 @@
 import type { ChatApp } from '@motorent/contracts/chat';
-import { screen } from '@testing-library/react';
+import { act, screen } from '@testing-library/react';
+import { join } from 'node:path';
+import { hydrateRoot } from 'react-dom/client';
+import { renderToString } from 'react-dom/server';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Locale } from '~/config/i18n';
 import { questionContact } from '~/lib/chat/question-contact';
@@ -7,8 +10,10 @@ import { ContactTrackingProvider } from '~/lib/measurement/contact-tracking-prov
 import { gtagHost } from '~/lib/measurement/gtag';
 import { ensureGtagStub } from '~/lib/measurement/gtag-stub';
 import { channelsOn } from '~/testing/chat-fixtures';
+import { blocks, readCss, rulesOf } from '~/testing/css-blocks';
 import { siteFixture } from '~/testing/msw/public-api';
-import { renderWithIntl } from '~/testing/render';
+import { MESSAGES, renderWithIntl } from '~/testing/render';
+import { NextIntlClientProvider } from 'next-intl';
 import { QuestionSlip } from './question-slip';
 
 const opened = vi.fn<typeof window.open>(() => null);
@@ -18,6 +23,7 @@ beforeEach(() => {
   vi.stubGlobal('open', opened);
 });
 afterEach(() => {
+  document.body.replaceChildren();
   vi.unstubAllGlobals();
   delete gtagHost(window).dataLayer;
   delete gtagHost(window).gtag;
@@ -91,6 +97,55 @@ describe('QuestionSlip', () => {
     await user.click(send);
     expect(openedText()).toBe('Hi Tiệm Thử, hello');
     expect(send).toHaveAttribute('href', 'https://m.me/tiemthu.danang');
+  });
+
+  it('hides the box without JavaScript when no form can send it, and only then', () => {
+    const { unmount } = show(['MESSENGER']);
+    const written = box().closest('[data-needs-script]');
+    expect(written).toContainElement(screen.getByText('Your question'));
+    expect(written).not.toContainElement(screen.getByRole('link'));
+    unmount();
+    show(['WHATSAPP']);
+    expect(box().closest('[data-needs-script]')).toBeNull();
+  });
+
+  it('shows the ID of WeChat without JavaScript, where its button could do nothing', () => {
+    const { container } = show(['WECHAT']);
+    expect(screen.getByRole('button', { name: 'Chat on WeChat' })).toHaveAttribute(
+      'data-needs-script',
+    );
+    expect(container.querySelector('[data-without-script]')).toHaveTextContent(
+      'WeChat ID: tiemthu_dn',
+    );
+  });
+
+  it('has the styles that tell the two apart', () => {
+    const css = readCss(join(import.meta.dirname, 'question-slip.module.css'));
+    const [none = ''] = blocks(css, '@media (scripting: none)');
+    const rules = none.slice(none.indexOf('{') + 1);
+    expect(rulesOf(rules, '.slip [data-needs-script]')).toContain('display: none');
+    expect(rulesOf(rules, '.slip [data-without-script]')).toContain('display: block');
+    expect(rulesOf(css.replace(none, ''), '.slip [data-without-script]')).toContain(
+      'display: none',
+    );
+  });
+
+  it('keeps what the guest wrote before the page’s scripts were there', async () => {
+    const contact = questionContact(siteFixture({ chatChannels: channelsOn('WHATSAPP') }), 'en');
+    if (!contact) throw new Error('no contact');
+    const page = (
+      <NextIntlClientProvider locale="en" messages={MESSAGES.en}>
+        <QuestionSlip contact={contact} shopName="Tiệm Thử" locale="en" />
+      </NextIntlClientProvider>
+    );
+    const host = document.body.appendChild(document.createElement('div'));
+    host.innerHTML = renderToString(page);
+    box().value = 'Hi Tiệm Thử, is it open today?';
+    const root = await act(() => hydrateRoot(host, page));
+    expect(box().value).toBe('Hi Tiệm Thử, is it open today?');
+    act(() => {
+      root.unmount();
+    });
   });
 
   it('has no box for an app that takes no words, only its button', () => {
