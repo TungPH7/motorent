@@ -1,0 +1,309 @@
+/* The bikes page's tokens (approved drawing, 29/12: canvas "Trang Bikes · Hướng B hoàn thiện"). They
+   sit on the page's main, not in styles/tokens.css, which is in every page's render-blocking
+   stylesheet. Raw values are allowed here only (styles/css-values.test.ts); the text colours reach
+   4.5:1 on the paper and on the giant word (poster-tokens.test.ts). Never --color-accent: a holiday
+   theme does not recolour the posters. */
+.tokens {
+  /* Each colour's paper, giant word, ink and softer ink; "gone" when the bike cannot be rented. */
+  --poster-color-yellow-paper: #ffc530;
+  --poster-color-yellow-word: #ffe08c;
+  --poster-color-yellow-ink: #2b1a00;
+  --poster-color-yellow-soft: #4a3000;
+  --poster-color-yellow-gone-paper: #efe3c2;
+  --poster-color-yellow-gone-word: #f7efd8;
+  --poster-color-yellow-gone-ink: #3a2c0a;
+  --poster-color-yellow-gone-soft: #54431a;
+  --poster-color-teal-paper: #177585;
+  --poster-color-teal-word: #237f8f;
+  --poster-color-teal-ink: #ffffff;
+  --poster-color-teal-soft: #ffffff;
+  --poster-color-teal-gone-paper: #cbd9db;
+  --poster-color-teal-gone-word: #dbe5e7;
+  --poster-color-teal-gone-ink: #17343a;
+  --poster-color-teal-gone-soft: #2f4b51;
+  --poster-color-orange-paper: #f26d42;
+  --poster-color-orange-word: #fb9169;
+  --poster-color-orange-ink: #2b0d02;
+  --poster-color-orange-soft: #481a08;
+  --poster-color-orange-gone-paper: #efd8ce;
+  --poster-color-orange-gone-word: #f7e6df;
+  --poster-color-orange-gone-ink: #3d1d12;
+  --poster-color-orange-gone-soft: #5a3526;
+
+  /* The button that leads to the bike. */
+  --poster-color-button: #17171a;
+  --poster-color-button-ink: #ffffff;
+
+  /* A bike that cannot be rented: grey, and printed faintly into the paper. */
+  --poster-gone-filter: grayscale(1);
+  --poster-gone-opacity: 0.42;
+  --poster-gone-blend: multiply;
+  /* A photo that is not cut out: its studio white melts into the paper, or stays paper at night. */
+  --poster-photo-blend: multiply;
+  --poster-color-photo-paper: transparent;
+  --poster-ground: radial-gradient(
+    closest-side,
+    rgba(20, 10, 0, 0.55),
+    rgba(20, 10, 0, 0.28) 55%,
+    rgba(20, 10, 0, 0)
+  );
+
+  /* The wall calendar and the workshop's sign: things, the same by day and by night. */
+  --poster-color-mark-shadow: rgba(20, 12, 4, 0.24);
+  --poster-color-nail: #4a4f55;
+  --poster-color-glint: #c9ced2;
+  --poster-color-leaf: #fffdf7;
+  --poster-color-next-leaf: #ece4d2;
+  --poster-color-last-leaf: #d9cfba;
+  --poster-color-calendar: #d41b2b;
+  --poster-color-binding: #a81523;
+  --poster-color-calendar-title: #ffffff;
+  --poster-color-month: #17171a;
+  --poster-color-string: #6b5a45;
+  --poster-color-sign: #17171a;
+  --poster-color-sign-ink: #ffffff;
+  --poster-color-spanner: #ffc530;
+  --poster-size-string: 3px;
+  --poster-size-sign-border: 2px;
+  --poster-origin-nail: 50% 6%;
+  --poster-angle-calendar: -4deg;
+  --poster-angle-sign: 3deg;
+  --poster-angle-swing: 6deg;
+  --poster-duration-swing: 1.1s;
+  --poster-swings: 2;
+
+  /* Type. */
+  --poster-weight-title: 900;
+  --poster-weight-strong: 750;
+  --poster-weight-text: 650;
+  --poster-weight-facts: 650;
+  --poster-weight-latin: 900;
+  --poster-weight-mark: 850;
+  --poster-weight-month: 800;
+  --poster-tracking-title: -0.02em;
+  --poster-tracking-amount: -0.035em;
+  --poster-tracking-word: -0.02em;
+  --poster-text-title: 2.125rem;
+  --poster-text-name: 1.375rem;
+  --poster-leading-name: 1.2;
+  --poster-text-body: 1rem;
+  --poster-leading-status: 1.3;
+  /* The day price fits beside "a day" on a card of any width. */
+  --poster-text-amount: min(2.75rem, 11.8cqi);
+  --poster-leading-facts: 1.4;
+  --poster-text-button: 1.0625rem;
+  --poster-text-empty: 2rem;
+  --poster-leading-empty: 1.12;
+
+  /* The page and the cards. */
+  --poster-space-main: 0 0 var(--space-32);
+  --poster-space-title: 1.5rem 0.75rem 0.875rem;
+  --poster-gap: 0.5rem;
+  --poster-size-column: 20rem;
+  --poster-size-card: 35rem;
+  --poster-radius: 1.75rem;
+  /* The room above a card's words: the word and the bike stand in it. */
+  --poster-space-card: 21.5rem 1.25rem 1.25rem;
+  --poster-space-facts: 0.625rem 0 0.875rem;
+  --poster-size-facts: 2.8125rem;
+  --poster-size-button: 3.25rem;
+  --poster-size-arrow: 1.25rem;
+  --poster-stroke-arrow: 2.4;
+
+  /* The giant word: how large it is set, the room it has, how far it may be squeezed (a share of
+     its own width) and stretched; its capitals are 0.716 of its size. */
+  --poster-word-size: 13.125rem;
+  --poster-word-room: calc(100cqi - 1.75rem);
+  --poster-word-baseline: 12.25rem;
+  --poster-word-squeeze: 0.48;
+  --poster-word-stretch: 1.3;
+  --poster-word-capital: 0.716;
+
+  /* The bike: its width (times the bike's own scale), and the line its wheels stand on. */
+  --poster-bike-size: 18.5rem;
+  --poster-bike-line: 21rem;
+  --poster-bike-line-gone: 21.625rem;
+  --poster-bike-side-gone: 0.5rem;
+  /* Its shadow, in shares of the bike's width; it falls with the front wheel. */
+  --poster-ground-inline: 95%;
+  --poster-ground-start: 3%;
+  --poster-ground-ratio: 95 / 15;
+  --poster-ground-turn: 7deg;
+
+  /* The calendar and the sign: top and start corner, and width. */
+  --poster-calendar-place: 1.25rem auto auto 1.375rem;
+  --poster-calendar-size: 9.875rem;
+  --poster-sign-place: 1.25rem auto auto 1.25rem;
+  --poster-sign-size: 11.9375rem;
+
+  /* A narrow poster opens into a wide one. */
+  --poster-duration-open: 520ms;
+  --poster-duration-words: 260ms;
+  --poster-delay-words: 240ms;
+  --poster-shift-hover: -0.5rem;
+}
+
+/* On a wide screen the posters share one tall panel, drawn at 1408 × 816: what stands on a poster
+   scales with the panel's height (100cqb is 816 units of the drawing). */
+@media (min-width: 80rem) {
+  .tokens {
+    --poster-unit: calc(100cqb / 816);
+    --poster-space-main: 1.25rem 0 var(--space-32);
+    --poster-gap: 1rem;
+    --poster-radius: 2.25rem;
+    /* The first screen under the header, never flatter or taller than the words and bikes allow. */
+    --poster-size-panel: clamp(40rem, min(100svh - 7.75rem, 56.67vw), 64rem);
+    --poster-place-title: 1.75rem auto auto 2rem;
+    --poster-text-title: 2.5rem;
+    /* On a narrow first poster the heading keeps to it, and is small over a calendar or a sign. */
+    --poster-size-title-narrow: calc((100% - var(--poster-size-open)) / 2 - 3rem);
+    --poster-text-title-small: 1.5rem;
+    /* The open poster's share of the panel: 780 of 1408, and never too narrow for its words. */
+    --poster-size-open: max(55.4%, 48.75rem);
+    --poster-size-open-pair: 64%;
+
+    --poster-place-words: auto 2.25rem 2rem;
+    --poster-gap-words: 1.5rem;
+    /* The last poster of a row leaves the chat buttons at the screen's edge their room. */
+    --poster-place-words-last: auto 3.25rem 2rem 2.25rem;
+    --poster-gap-words-last: 1.25rem;
+    --poster-text-amount: 4.25rem;
+    --poster-tracking-amount-open: -0.055em;
+    --poster-space-amount: 0.25rem;
+    --poster-text-per: 1.0625rem;
+    --poster-space-per: 0.5rem;
+    --poster-weight-facts: 700;
+    --poster-text-facts: 1.0625rem;
+    --poster-size-facts-open: 11rem;
+    --poster-leading-facts-open: 1.5;
+    --poster-size-button: 3.5rem;
+    --poster-space-button: 0 1.625rem;
+    --poster-text-empty: 3.5rem;
+    --poster-measure-empty: 18em;
+    --poster-space-empty: 2.25rem;
+
+    --poster-word-size: calc(var(--poster-unit) * 400);
+    --poster-word-room: calc(100cqi - 3.5rem);
+    --poster-word-baseline: calc(var(--poster-unit) * 400);
+    --poster-bike-size: calc(var(--poster-unit) * 530);
+    --poster-bike-line: calc(var(--poster-unit) * 604);
+    --poster-bike-line-gone: calc(var(--poster-unit) * 604);
+    --poster-bike-shift-gone: calc(var(--poster-unit) * 88);
+    --poster-calendar-place: calc(var(--poster-unit) * 48) calc(var(--poster-unit) * 51) auto auto;
+    --poster-calendar-size: calc(var(--poster-unit) * 211);
+    --poster-sign-place: calc(var(--poster-unit) * 48) calc(var(--poster-unit) * 24) auto auto;
+    --poster-sign-size: calc(var(--poster-unit) * 239);
+
+    /* The narrow poster: its word runs up the side, its bike is cropped by the poster's edge. */
+    --poster-narrow-place-words: auto 1rem 2rem 1.75rem;
+    --poster-narrow-text-name: min(1.5rem, 9.2cqi);
+    --poster-narrow-leading-name: 1.1;
+    --poster-narrow-text-amount: 2.125rem;
+    --poster-narrow-space-amount: 0.625rem;
+    --poster-narrow-text-per: 1rem;
+    --poster-narrow-space-per: 0.375rem;
+    --poster-narrow-word-size: calc(var(--poster-unit) * 330);
+    --poster-narrow-word-room: calc(100cqb - 3.75rem);
+    --poster-narrow-word-side: 2.25rem;
+    --poster-narrow-word-end: 1.875rem;
+    --poster-narrow-bike-size: calc(var(--poster-unit) * 420);
+    --poster-narrow-bike-line: calc(var(--poster-unit) * 560);
+    --poster-narrow-bike-line-gone: calc(var(--poster-unit) * 612);
+    --poster-narrow-bike-side: 0.5rem;
+    --poster-narrow-mark-side: 1.75rem;
+    --poster-narrow-mark-start: calc(var(--poster-unit) * 40);
+    /* Under the page's heading, which stands on the first poster. */
+    --poster-narrow-mark-start-first: calc(var(--poster-unit) * 24 + 3.75rem);
+    --poster-narrow-calendar-size: calc(var(--poster-unit) * 163);
+    --poster-narrow-sign-size: calc(var(--poster-unit) * 185);
+  }
+}
+
+:global(:root[data-mode='dark']) .tokens {
+  --poster-color-yellow-paper: #6d4a00;
+  --poster-color-yellow-word: #865e08;
+  --poster-color-yellow-ink: #ffffff;
+  --poster-color-yellow-soft: #f3e9e2;
+  --poster-color-yellow-gone-paper: #2f2a1d;
+  --poster-color-yellow-gone-word: #3b3525;
+  --poster-color-yellow-gone-ink: #ffffff;
+  --poster-color-yellow-gone-soft: #d9d3c4;
+  --poster-color-teal-paper: #0d4753;
+  --poster-color-teal-word: #175c6a;
+  --poster-color-teal-ink: #ffffff;
+  --poster-color-teal-soft: #f3e9e2;
+  --poster-color-teal-gone-paper: #1d2b2f;
+  --poster-color-teal-gone-word: #28393e;
+  --poster-color-teal-gone-ink: #ffffff;
+  --poster-color-teal-gone-soft: #cbd6d9;
+  --poster-color-orange-paper: #7c2f16;
+  --poster-color-orange-word: #94401f;
+  --poster-color-orange-ink: #ffffff;
+  --poster-color-orange-soft: #f3e9e2;
+  --poster-color-orange-gone-paper: #32241f;
+  --poster-color-orange-gone-word: #3f2f29;
+  --poster-color-orange-gone-ink: #ffffff;
+  --poster-color-orange-gone-soft: #dccfca;
+  --poster-color-button: #ffffff;
+  --poster-color-button-ink: #17171a;
+  --poster-gone-opacity: 0.3;
+  --poster-gone-blend: luminosity;
+  --poster-photo-blend: normal;
+  --poster-color-photo-paper: #f4f4f5;
+}
+
+/* No tight letters, and 700 at most, in these languages; Latin names and prices stay as they are. */
+.tokens:lang(ko),
+.tokens:lang(ja),
+.tokens:lang(zh) {
+  --poster-weight-title: 700;
+  --poster-weight-strong: 700;
+  --poster-weight-text: 500;
+  --poster-weight-facts: 500;
+  --poster-weight-mark: 700;
+  --poster-weight-month: 700;
+  --poster-tracking-title: 0;
+}
+
+/* The four colours of the poster an element is, or stands on. */
+.palette[data-palette='yellow'] {
+  --poster-color-paper: var(--poster-color-yellow-paper);
+  --poster-color-word: var(--poster-color-yellow-word);
+  --poster-color-ink: var(--poster-color-yellow-ink);
+  --poster-color-soft: var(--poster-color-yellow-soft);
+}
+
+.palette[data-palette='yellow'][data-gone='true'] {
+  --poster-color-paper: var(--poster-color-yellow-gone-paper);
+  --poster-color-word: var(--poster-color-yellow-gone-word);
+  --poster-color-ink: var(--poster-color-yellow-gone-ink);
+  --poster-color-soft: var(--poster-color-yellow-gone-soft);
+}
+
+.palette[data-palette='teal'] {
+  --poster-color-paper: var(--poster-color-teal-paper);
+  --poster-color-word: var(--poster-color-teal-word);
+  --poster-color-ink: var(--poster-color-teal-ink);
+  --poster-color-soft: var(--poster-color-teal-soft);
+}
+
+.palette[data-palette='teal'][data-gone='true'] {
+  --poster-color-paper: var(--poster-color-teal-gone-paper);
+  --poster-color-word: var(--poster-color-teal-gone-word);
+  --poster-color-ink: var(--poster-color-teal-gone-ink);
+  --poster-color-soft: var(--poster-color-teal-gone-soft);
+}
+
+.palette[data-palette='orange'] {
+  --poster-color-paper: var(--poster-color-orange-paper);
+  --poster-color-word: var(--poster-color-orange-word);
+  --poster-color-ink: var(--poster-color-orange-ink);
+  --poster-color-soft: var(--poster-color-orange-soft);
+}
+
+.palette[data-palette='orange'][data-gone='true'] {
+  --poster-color-paper: var(--poster-color-orange-gone-paper);
+  --poster-color-word: var(--poster-color-orange-gone-word);
+  --poster-color-ink: var(--poster-color-orange-gone-ink);
+  --poster-color-soft: var(--poster-color-orange-gone-soft);
+}

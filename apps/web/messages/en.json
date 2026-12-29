@@ -171,7 +171,28 @@
       "backOn": "Rented out, back on {date}",
       "maintenance": "In maintenance"
     },
-    "fromPerDay": "From {price} a day",
+    "facts": {
+      "twistAndGo": "Twist and go",
+      "footGearsNoClutch": "Foot gears, no clutch",
+      "footGears": "Foot gears",
+      "electric": "Electric",
+      "electricPower": "Electric, {watts, number} W",
+      "petrol": "Petrol",
+      "petrolPower": "Petrol, {cc, number} cc",
+      "topSpeed": "Up to {kmh, number} km/h",
+      "storage": "{liters, number} L under the seat"
+    },
+    "poster": {
+      "rentedOut": "Rented out",
+      "backOnTitle": "Back on",
+      "backOn": "Back on {date}",
+      "perDay": "a day",
+      "perDayEstimate": "a day, {estimate}",
+      "perWeek": ". {price} a week.",
+      "see": "See the {model}",
+      "open": "Show the {model}",
+      "message": "Message us"
+    },
     "summary": {
       "sentence": "{name} — {kind}: {details}.",
       "bare": "{name} — {kind}.",

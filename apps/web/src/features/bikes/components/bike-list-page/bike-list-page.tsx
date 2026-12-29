@@ -1,30 +1,31 @@
-import type { PublicBikeModel, Rates } from '@motorent/contracts/public-site';
+import type { PublicBikeModel, PublicSite } from '@motorent/contracts/public-site';
 import { useTranslations } from 'next-intl';
-import { ModelGrid } from '~/components/bikes/model-grid/model-grid';
 import type { Locale } from '~/config/i18n';
-import page from '~/styles/page.module.css';
+import type { MaskBox } from '~/lib/photos/mask-box';
+import { NoBikesPoster } from '../no-bikes-poster/no-bikes-poster';
+import { PosterBoard } from '../poster-board/poster-board';
+import { posterViews } from './poster-views';
 
 export interface BikeListPageProps {
   models: readonly PublicBikeModel[];
   locale: Locale;
-  rates: Rates | null;
+  site: PublicSite;
   now: Date;
+  /** Where each model's bike stands in its cover photo, by slug (lib/photos/bike-box). */
+  boxes: Readonly<Record<string, MaskBox | null>>;
 }
 
-/** Every model with today's status and its day price; a friendly line when there are none. */
-export function BikeListPage({ models, locale, rates, now }: BikeListPageProps) {
+/**
+ * Every model as a poster of its own colour (approved drawing, 29/12): equal cards on a phone and a
+ * tablet, posters side by side on a wide screen. One poster with a way to write when there are none.
+ */
+export function BikeListPage({ models, locale, site, now, boxes }: BikeListPageProps) {
   const t = useTranslations('bikes');
+  if (models.length === 0) return <NoBikesPoster site={site} locale={locale} />;
   return (
-    <main id="main" className={`${page.container} ${page.main} ${page.stack}`}>
-      <div>
-        <h1 className={page.title}>{t('title')}</h1>
-        <p className={page.lead}>{t('lead')}</p>
-      </div>
-      {models.length > 0 ? (
-        <ModelGrid models={models} locale={locale} rates={rates} now={now} headingLevel={2} />
-      ) : (
-        <p>{t('empty')}</p>
-      )}
-    </main>
+    <PosterBoard
+      title={t('title')}
+      posters={posterViews(models, { locale, rates: site.rates, now, boxes, t })}
+    />
   );
 }

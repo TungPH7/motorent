@@ -9,8 +9,12 @@ const SRC = join(import.meta.dirname, '..');
  * Modules that hold token values themselves, each with its reason. The home story's tokens
  * (`--story-*`, light and dark) live in their own module, loaded with the story's lazy stylesheet
  * after the first paint: in tokens.css they would weigh on every page's render-blocking stylesheet.
+ * The posters' tokens (`--poster-*`) are the bikes page's alone, for the same reason.
  */
-const TOKEN_MODULES = ['features/site/components/home-story/story-tokens.module.css'];
+const TOKEN_MODULES = [
+  'features/site/components/home-story/story-tokens.module.css',
+  'features/bikes/components/poster-board/poster-tokens.module.css',
+];
 
 const sheets = globSync('**/*.module.css', { cwd: SRC })
   .map((path) => path.replaceAll('\\', '/'))

@@ -1,0 +1,97 @@
+.bike {
+  --width: calc(var(--poster-bike-size) * var(--poster-bike-scale));
+  position: absolute;
+  inset-block-start: var(--poster-bike-line);
+  inset-inline-end: calc((100% - var(--width)) / 2);
+  inline-size: var(--width);
+  aspect-ratio: var(--poster-bike-ratio);
+  transform: translateY(-100%);
+}
+
+/* The shadow on the ground, under the photo. */
+.bike[data-cutout]::before {
+  position: absolute;
+  inset-block-end: 0;
+  inset-inline-start: var(--poster-ground-start);
+  inline-size: var(--poster-ground-inline);
+  aspect-ratio: var(--poster-ground-ratio);
+  background: var(--poster-ground);
+  transform: rotate(var(--poster-ground-turn));
+  content: '';
+}
+
+/* The whole photo, laid so that the bike in it fills the box above. */
+.frame {
+  position: absolute;
+  inset-block-start: var(--poster-photo-top, 0%);
+  inset-inline-start: var(--poster-photo-left, 0%);
+  inline-size: var(--poster-photo-width, 100%);
+  aspect-ratio: var(--poster-photo-ratio);
+}
+
+.photo {
+  object-fit: contain;
+}
+
+/* Laid twice, the map keeps the bike's solid parts and thins the soft edge, where the studio's
+   white still shows. */
+.bike[data-cutout] .photo {
+  mask-image: var(--poster-mask), var(--poster-mask);
+  mask-size: 100% 100%;
+  mask-composite: intersect;
+}
+
+.bike:not([data-cutout]) {
+  background: var(--poster-color-photo-paper);
+  border-radius: var(--radius-md);
+  mix-blend-mode: var(--poster-photo-blend);
+  overflow: hidden;
+}
+
+[data-gone='true'] > .bike {
+  inset-block-start: var(--poster-bike-line-gone);
+  inset-inline-end: var(--poster-bike-side-gone);
+  filter: var(--poster-gone-filter);
+  opacity: var(--poster-gone-opacity);
+  mix-blend-mode: var(--poster-gone-blend);
+}
+
+[data-gone='true'] > .bike::before {
+  content: none;
+}
+
+@media (min-width: 80rem) {
+  .bike {
+    transition:
+      inline-size var(--poster-duration-open) var(--ease-out),
+      inset var(--poster-duration-open) var(--ease-out),
+      translate var(--duration-list) var(--ease-out);
+  }
+
+  [data-gone='true'] > .bike {
+    inset-inline-end: calc((100% - var(--width)) / 2 + var(--poster-bike-shift-gone));
+  }
+
+  :not([data-open]) > .bike {
+    --width: var(--poster-narrow-bike-size);
+    inset-block-start: var(--poster-narrow-bike-line);
+    inset-inline-end: var(--poster-narrow-bike-side);
+  }
+
+  [data-gone='true']:not([data-open]) > .bike {
+    inset-block-start: var(--poster-narrow-bike-line-gone);
+  }
+
+  /* A narrow poster under the pointer: the bike rolls a little way out. */
+  @media (hover: hover) {
+    :not([data-open]):hover > .bike {
+      translate: var(--poster-shift-hover) 0;
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bike {
+    transition: none;
+  }
+}

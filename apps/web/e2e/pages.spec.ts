@@ -7,7 +7,7 @@ import { ADMIN_URL } from './support/shop-api';
 const { evo, lead } = SEED_MODELS;
 /** How long the page stands still before the test counts the map requests. */
 const QUIET_MS = 1_000;
-/** A model's card on the bikes page. */
+/** A model's poster on the bikes page. */
 const card = (page: Page, name: string) =>
   page.getByRole('article').filter({ has: page.getByRole('heading', { name, exact: true }) });
 /** Today's status of each seed model, in words. */
@@ -64,8 +64,47 @@ test('the home page puts each bike on its island with its status, then leads to 
   await expect(page).toHaveURL(/\/en\/bikes$/);
   await expect(card(page, evo.name)).toContainText('Available today');
   await expect(card(page, lead.name)).toContainText('In maintenance');
-  await card(page, lead.name).getByRole('link').click();
+  // On this wide screen a poster stands narrow until it is opened, unless it is its row's first.
+  const open = card(page, lead.name).getByRole('button');
+  if (await open.isVisible()) await open.click();
+  await card(page, lead.name).getByRole('link', { name: 'See the Lead' }).click();
   await expect(page).toHaveURL(/\/en\/bikes\/e2e-lead$/);
+});
+
+test('a narrow poster opens at a click, and hands the keyboard to its link', async ({ page }) => {
+  await page.goto('/en/bikes');
+  const narrow = page.locator('article:not([data-open])').first();
+  const name = await narrow.getByRole('heading', { level: 2 }).innerText();
+  const poster = card(page, name);
+  // Until the page is hydrated a click does nothing.
+  await expect(async () => {
+    await poster.getByRole('button').click({ timeout: QUIET_MS });
+    await expect(poster).toHaveAttribute('data-open', 'true', { timeout: QUIET_MS });
+  }).toPass();
+  await expect(poster.getByRole('link')).toBeFocused();
+  await expect(poster.getByRole('button')).toBeHidden();
+});
+
+test('on a phone every poster is a card of the same size, and the page scrolls down only', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/en/bikes');
+  const cards = page.getByRole('article');
+  await expect(cards.first()).toBeVisible();
+  const sizes = await cards.evaluateAll((all) =>
+    all.map((element) => {
+      const { width, height } = element.getBoundingClientRect();
+      return `${Math.round(width)} × ${Math.round(height)}`;
+    }),
+  );
+  expect(sizes.length).toBeGreaterThan(1);
+  expect(new Set(sizes).size).toBe(1);
+  await expect(cards.first().getByRole('link')).toBeVisible();
+  await expect(cards.first().getByRole('button')).toBeHidden();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(
+    true,
+  );
 });
 
 test("a model's page shows its prices, specs and summary", async ({ page }) => {

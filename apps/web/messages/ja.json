@@ -171,7 +171,28 @@
       "backOn": "貸出中、{date}から利用可能",
       "maintenance": "整備中"
     },
-    "fromPerDay": "1日 {price} から",
+    "facts": {
+      "twistAndGo": "変速なしで簡単",
+      "footGearsNoClutch": "足で変速、クラッチなし",
+      "footGears": "足で変速",
+      "electric": "電動",
+      "electricPower": "電動、{watts, number}W",
+      "petrol": "ガソリン",
+      "petrolPower": "ガソリン、{cc, number}cc",
+      "topSpeed": "最高 {kmh, number}km/h",
+      "storage": "シート下収納 {liters, number}L"
+    },
+    "poster": {
+      "rentedOut": "貸出中",
+      "backOnTitle": "次の利用日",
+      "backOn": "{date}から利用可能",
+      "perDay": "1日",
+      "perDayEstimate": "1日、{estimate}",
+      "perWeek": "。1週間 {price}。",
+      "see": "{model} を見る",
+      "open": "{model} を大きく見る",
+      "message": "メッセージを送る"
+    },
     "summary": {
       "sentence": "{name}：{kind}（{details}）",
       "bare": "{name}：{kind}",

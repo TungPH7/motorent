@@ -46,6 +46,7 @@ const SAMPLE_VALUES = {
   title: 'Hai Van Pass',
   date: 'Friday, December 11',
   price: '150.000 ₫',
+  estimate: '≈ US$6',
   name: 'Honda Lead',
   kind: 'scooter',
   details: '125 cc engine',

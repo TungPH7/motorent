@@ -171,7 +171,28 @@
       "backOn": "Loué, de nouveau libre le {date}",
       "maintenance": "En entretien"
     },
-    "fromPerDay": "À partir de {price} par jour",
+    "facts": {
+      "twistAndGo": "Sans vitesses",
+      "footGearsNoClutch": "Vitesses au pied, sans embrayage",
+      "footGears": "Vitesses au pied",
+      "electric": "Électrique",
+      "electricPower": "Électrique, {watts, number} W",
+      "petrol": "Essence",
+      "petrolPower": "Essence, {cc, number} cm³",
+      "topSpeed": "Jusqu’à {kmh, number} km/h",
+      "storage": "{liters, number} L sous la selle"
+    },
+    "poster": {
+      "rentedOut": "Louée",
+      "backOnTitle": "De retour le",
+      "backOn": "De retour le {date}",
+      "perDay": "par jour",
+      "perDayEstimate": "par jour, {estimate}",
+      "perWeek": ". {price} par semaine.",
+      "see": "Voir la {model}",
+      "open": "Afficher la {model}",
+      "message": "Écrivez-nous"
+    },
     "summary": {
       "sentence": "{name} — {kind} : {details}.",
       "bare": "{name} — {kind}.",

@@ -171,7 +171,28 @@
       "backOn": "대여 중, {date}부터 이용 가능",
       "maintenance": "정비 중"
     },
-    "fromPerDay": "하루 {price}부터",
+    "facts": {
+      "twistAndGo": "변속 없이 출발",
+      "footGearsNoClutch": "발로 변속, 클러치 없음",
+      "footGears": "발로 변속",
+      "electric": "전기",
+      "electricPower": "전기, {watts, number}W",
+      "petrol": "휘발유",
+      "petrolPower": "휘발유, {cc, number}cc",
+      "topSpeed": "최고 {kmh, number}km/h",
+      "storage": "시트 아래 수납 {liters, number}L"
+    },
+    "poster": {
+      "rentedOut": "대여 중",
+      "backOnTitle": "다음 이용일",
+      "backOn": "{date}부터 이용 가능",
+      "perDay": "하루",
+      "perDayEstimate": "하루, {estimate}",
+      "perWeek": ". 일주일 {price}.",
+      "see": "{model} 보기",
+      "open": "{model} 펼쳐 보기",
+      "message": "메시지 보내기"
+    },
     "summary": {
       "sentence": "{name} — {kind}: {details}.",
       "bare": "{name} — {kind}.",

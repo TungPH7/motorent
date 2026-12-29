@@ -1,0 +1,27 @@
+/* The cards of a small screen stand in the board's own grid. */
+.row {
+  display: contents;
+}
+
+@media (min-width: 80rem) {
+  .row {
+    display: flex;
+    block-size: var(--poster-size-panel);
+    border-radius: var(--poster-radius);
+    overflow: hidden;
+    /* The rows below the first screen are laid out when they come near it. */
+    content-visibility: auto;
+    contain-intrinsic-block-size: auto var(--poster-size-panel);
+    --poster-open: var(--poster-size-open);
+    --poster-narrow: calc((100% - var(--poster-open)) / 2);
+  }
+
+  .row[data-count='2'] {
+    --poster-open: var(--poster-size-open-pair);
+    --poster-narrow: calc(100% - var(--poster-open));
+  }
+
+  .row[data-count='1'] {
+    --poster-open: 100%;
+  }
+}
