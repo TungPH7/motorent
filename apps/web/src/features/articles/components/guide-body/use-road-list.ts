@@ -14,13 +14,34 @@ export interface RoadStop {
   more: ArticleBlock[];
 }
 
-/** The mark that ends a name in running text: on a line of its own it needs none. */
-const NAME_END = /\s*(?<![.。])[.。:：]?\s*$/;
+/** The marks that end a name in running text: on a line of its own it needs none. */
+const FULL_STOPS = ['.', '。'];
+const COLONS = [':', '：'];
+/** Shortened words of an address in the shop's languages, whose dot is theirs, in small letters. */
+const SHORTENED = new Set('st rd ave blvd dr mt hwy etc av bd bld rte tp tx p q đ'.split(' '));
 /** What joins the words to the name before them. */
 const JOINT = /^\s*(?:[.:,。：，、]|[–—-](?=\s))?\s*/;
 
 const isBold = (node: ArticleInline | undefined) =>
   node?.type === 'text' && (node.marks ?? []).some(({ type }) => type === 'bold');
+
+/** The dot at the end of a text belongs to its last word: "St.", "a.m.". */
+function endsShortened(text: string): boolean {
+  const last = text.slice(0, -1).split(/\s/).at(-1) ?? '';
+  const letters = last.replace(/^[^\p{L}]+/u, '').toLowerCase();
+  const parts = letters.split('.');
+  return SHORTENED.has(letters) || (parts.length > 1 && parts.every((part) => part.length === 1));
+}
+
+/** A name without the mark that ended it; an ellipsis stays. */
+function withoutEndMark(name: string): string {
+  const text = name.trimEnd();
+  const [mark = '', before = ''] = [text.at(-1), text.at(-2)];
+  const ends =
+    COLONS.includes(mark) ||
+    (FULL_STOPS.includes(mark) && !FULL_STOPS.includes(before) && !endsShortened(text));
+  return ends ? text.slice(0, -1).trimEnd() : text;
+}
 
 /** The name in its own weight, without the mark that ended it. */
 function nameOf(nodes: readonly ArticleInline[]): ArticleInline[] {
@@ -28,7 +49,7 @@ function nameOf(nodes: readonly ArticleInline[]): ArticleInline[] {
     if (node.type !== 'text') return node;
     return {
       ...node,
-      text: index === nodes.length - 1 ? node.text.replace(NAME_END, '') : node.text,
+      text: index === nodes.length - 1 ? withoutEndMark(node.text) : node.text,
       marks: (node.marks ?? []).filter(({ type }) => type !== 'bold'),
     };
   });

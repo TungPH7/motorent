@@ -75,6 +75,29 @@ describe('a numbered list of a guide', () => {
     expect(document.querySelector('li br')).toBeNull();
   });
 
+  it('keeps the dot that belongs to the name: of an abbreviation, or an ellipsis', () => {
+    stops(
+      item(line(bold('Nguyen Tat Thanh St.'), words(' Turn left.'))),
+      item(line(bold('Leave at 6 a.m.:'), words(' it is cool.'))),
+      item(line(bold('And then...'), words(' the sea.'))),
+      item(line(bold('Nam O. '), words('Cross the bridge.'))),
+    );
+    expect(read().map(([name]) => name)).toEqual([
+      'Nguyen Tat Thanh St.',
+      'Leave at 6 a.m.',
+      'And then...',
+      'Nam O',
+    ]);
+  });
+
+  it('reads a name with thousands of spaces in it at once', () => {
+    const name = `A${' '.repeat(5000)}B`;
+    const started = performance.now();
+    stops(item(line(bold(name), words(' Go on.'))));
+    expect(performance.now() - started).toBeLessThan(1000);
+    expect(read()).toEqual([[name, 'Go on.']]);
+  });
+
   it('has a stop without a name where nothing is bold at its start', () => {
     stops(item(line(words('Turn '), bold('left'), words('.'))), item(line(bold('Only a name'))));
     expect(read()).toEqual([
