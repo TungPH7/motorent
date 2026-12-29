@@ -1,4 +1,4 @@
-import { chatLink } from '@motorent/contracts/chat';
+import { chatLink, normalizeHandle } from '@motorent/contracts/chat';
 import type { Locator, Page } from '@playwright/test';
 import { expect, test } from './support/csp-test';
 import { TEST_HANDLES } from './support/global-setup';
@@ -201,7 +201,7 @@ test('a guest picks the very bike: the picture, the button and the chat name it'
   const chat = (color: string, plate: string) =>
     chatLink(
       'WHATSAPP',
-      TEST_HANDLES.WHATSAPP,
+      normalizeHandle('WHATSAPP', TEST_HANDLES.WHATSAPP),
       `Hello! When can I rent the ${color} ${lead.name}, plate ${plate}?`,
     ) ?? '';
   const names = async (color: string, plate: string) => {
