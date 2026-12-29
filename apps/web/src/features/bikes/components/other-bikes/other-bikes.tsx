@@ -2,6 +2,7 @@ import { Link } from '~/i18n/navigation';
 import posterTokens from '../poster-board/poster-tokens.module.css';
 import { PosterBike } from '../poster-bike/poster-bike';
 import { PosterWord } from '../poster-word/poster-word';
+import { BikeOutline } from '../bike-outline/bike-outline';
 import styles from './other-bikes.module.css';
 import { useOtherBikes, type OtherBikesProps } from './use-other-bikes';
 
@@ -31,9 +32,14 @@ export function OtherBikes(props: OtherBikesProps) {
           {bike.photo && (
             <PosterBike photo={bike.photo} box={bike.box} sizes={PHOTO_SIZES} priority={false} />
           )}
+          <BikeOutline outlines={bike.outlines} unit={bike.unit} />
           <span className={styles.words}>
-            <span className={styles.name}>{bike.name}</span>{' '}
-            {bike.away !== null && <span className={styles.line}>{bike.away}</span>}{' '}
+            <span className={styles.name}>{bike.name}</span> <br />
+            {bike.away !== null && (
+              <>
+                <span className={styles.line}>{bike.away}</span> <br />
+              </>
+            )}
             <span className={styles.line}>{bike.price}</span>
           </span>
         </Link>

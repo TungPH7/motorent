@@ -4,6 +4,7 @@ import { JsonLd } from '~/components/seo/json-ld';
 import { serverEnv } from '~/config/env/server-env';
 import { BIKE_QUERY, ROUTES } from '~/config/routes';
 import { modelSummary } from '~/lib/bikes/model-summary';
+import { unitMessages } from '~/lib/bikes/unit-view';
 import { breadcrumbs } from '~/lib/seo/structured-data';
 import { localizedUrl } from '~/lib/seo/urls';
 import { metadataLocale } from '~/lib/i18n/metadata-locale';
@@ -66,6 +67,7 @@ export default async function Page({ params, searchParams }: PageProps) {
   if (!model) notFound();
   const boxes = await bikeBoxes([model, ...otherModels(models, model.slug)]);
   const t = await getTranslations({ locale, namespace: 'bikes' });
+  const now = new Date();
   const siteUrl = serverEnv().SITE_URL;
   const trail = breadcrumbs([
     { name: t('title'), url: localizedUrl(siteUrl, locale, ROUTES.bikes) },
@@ -80,7 +82,7 @@ export default async function Page({ params, searchParams }: PageProps) {
         models={models}
         locale={locale}
         site={site}
-        now={new Date()}
+        now={now}
         boxes={boxes}
         bike={typeof bike === 'string' ? bike : null}
         description={description}
@@ -98,7 +100,11 @@ export default async function Page({ params, searchParams }: PageProps) {
           )
         }
       />
-      <SiteChatDock locale={locale} bikeName={model.name} />
+      <SiteChatDock
+        locale={locale}
+        bikeName={model.name}
+        bikeMessages={unitMessages(model, { locale, rates: site.rates, now, boxes, t })}
+      />
     </>
   );
 }

@@ -39,6 +39,7 @@ describe('the posters’ colours', () => {
       }
     }
     expect(contrast(tokens['button-ink'], tokens.button)).toBeGreaterThanOrEqual(BODY_TEXT);
+    expect(contrast(tokens['tag-ink'], tokens.tag)).toBeGreaterThanOrEqual(BODY_TEXT);
   });
 
   it.each([

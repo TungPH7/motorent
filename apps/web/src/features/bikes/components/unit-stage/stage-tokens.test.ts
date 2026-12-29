@@ -28,7 +28,6 @@ describe('the paint card’s colours', () => {
       }
     }
     expect(contrast(tokens['plate-ink'], tokens.plate)).toBeGreaterThanOrEqual(BODY_TEXT);
-    expect(contrast(tokens['tag-ink'], tokens.tag)).toBeGreaterThanOrEqual(BODY_TEXT);
   });
 
   it('are set again at night: the lamp is low, the paper stays paper', () => {

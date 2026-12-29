@@ -2,6 +2,7 @@ import type { PublicBikeModel } from '@motorent/contracts/public-site';
 import { screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import type { Locale } from '~/config/i18n';
+import type { MaskBox } from '~/lib/photos/mask-box';
 import { bikeModelFixture, bikeUnitFixture, modelPhotoFixture } from '~/testing/msw/public-api';
 import { renderWithIntl } from '~/testing/render';
 import { OtherBikes } from './other-bikes';
@@ -25,9 +26,14 @@ const LEAD = model('lead', 'Honda Lead');
 const SIRIUS = model('sirius', 'Yamaha Sirius', { dayVnd: 120_000 });
 const VISION = model('vision', 'Honda Vision');
 
-const show = (models: PublicBikeModel[], slug = 'evo', locale: Locale = 'en') =>
+const show = (
+  models: PublicBikeModel[],
+  slug = 'evo',
+  locale: Locale = 'en',
+  boxes: Record<string, MaskBox> = {},
+) =>
   renderWithIntl(
-    <OtherBikes models={models} slug={slug} locale={locale} rates={null} now={NOW} boxes={{}} />,
+    <OtherBikes models={models} slug={slug} locale={locale} rates={null} now={NOW} boxes={boxes} />,
     { locale },
   );
 const links = () => screen.queryAllByRole('link');
@@ -73,6 +79,26 @@ describe('the shop’s other bikes', () => {
     const shown = [...container.querySelectorAll('img')].map((image) => image.getAttribute('src'));
     expect(shown).toHaveLength(1);
     expect(shown[0]).toContain('BLACK.jpg');
+  });
+
+  it('draw the outline of a bike whose colour has no photo, in its paint', () => {
+    const photos = [
+      {
+        ...modelPhotoFixture(`${BASE}/lead/RED.jpg`),
+        depthUrl: `${BASE}/lead/RED.depth.png`,
+        color: 'RED' as const,
+      },
+    ];
+    const units = [bikeUnitFixture({ plate: '43T1-000.02', color: 'BLACK' })];
+    const box = { width: 984, height: 900, left: 56, top: 27, boxWidth: 781, boxHeight: 810 };
+    const { container } = show([EVO, { ...LEAD, photos, units }], 'evo', 'en', {
+      '/photos/bike-models/lead/RED.jpg': box,
+    });
+    expect(
+      screen.getByRole('img', { name: 'The shape of a Honda Lead in black paint' }),
+    ).toBeInTheDocument();
+    expect(links()[0]).toHaveTextContent('No photo yet');
+    expect(container.querySelector('img')).toBeNull();
   });
 
   it('fade when rented out, with the day they are back', () => {

@@ -159,6 +159,13 @@ export function modelAsk(
   });
 }
 
+/** The chat text of each bike's button, by its plate. */
+export const unitMessages = (
+  model: ModelWithUnits,
+  context: PosterContext,
+): Record<string, string> =>
+  Object.fromEntries(unitViews(model, context).map(({ plate, message }) => [plate, message]));
+
 /** Each bike of a model in the order the site shows them; empty when the api lists none. */
 export function unitViews(model: ModelWithUnits, context: PosterContext): UnitView[] {
   const photos = modelPhotos(model);

@@ -239,11 +239,16 @@ test("a model's page shows its prices, its numbers and other bikes", async ({ pa
   await expect(ride).toContainText('750 mm');
   await expect(ride).not.toContainText('engine');
 
-  const others = page.getByRole('region', { name: 'Other bikes' }).getByRole('link');
-  await expect(others.first()).toBeVisible();
-  for (const href of await others.evaluateAll((links) =>
-    links.map((link) => link.getAttribute('href')),
-  )) {
+  const others = page.getByRole('region', { name: 'Other bikes' });
+  await expect(others.getByRole('link').first()).toBeVisible();
+  // Read through the region, not with evaluateAll on the links: that looks the names up again from
+  // the page's own world, and Playwright's Firefox 159 crashes when both worlds have read an
+  // element's ariaLabelledByElements.
+  const hrefs = await others.evaluate((region) =>
+    [...region.querySelectorAll('a')].map((link) => link.getAttribute('href')),
+  );
+  expect(hrefs.length).toBeGreaterThan(0);
+  for (const href of hrefs) {
     expect(href).toMatch(/^\/en\/bikes\/[\w-]+$/);
     expect(href).not.toBe(`/en/bikes/${evo.slug}`);
   }

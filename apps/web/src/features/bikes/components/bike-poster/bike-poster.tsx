@@ -5,6 +5,7 @@ import type { PosterView } from '../bike-list-page/poster-views';
 import tokens from '../poster-board/poster-tokens.module.css';
 import { PosterBike } from '../poster-bike/poster-bike';
 import { PosterWord } from '../poster-word/poster-word';
+import { BikeOutline } from '../bike-outline/bike-outline';
 import { WallCalendar } from '../wall-calendar/wall-calendar';
 import { WorkshopSign } from '../workshop-sign/workshop-sign';
 import { PaintChips } from '../paint-chips/paint-chips';
@@ -51,6 +52,7 @@ export function BikePoster({ poster, open, priority, onOpen }: BikePosterProps) 
           priority={priority && !called}
         />
       ))}
+      <BikeOutline outlines={poster.outlines} unit={unit} />
       {mark?.kind === 'calendar' && <WallCalendar {...mark} />}
       {mark?.kind === 'sign' && <WorkshopSign label={mark.label} />}
       <div className={styles.info}>

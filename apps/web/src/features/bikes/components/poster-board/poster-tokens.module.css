@@ -49,6 +49,28 @@
     rgba(20, 10, 0, 0)
   );
 
+  /* A bike nobody has a photo of: its light side, its shadow, and the paper tag that says so. The
+     tag is a share of the bike, larger on a phone, to be read; its text is a share of the tag. */
+  --poster-outline-angle: 113deg;
+  --poster-outline-light: 38.4%;
+  --poster-outline-ground: radial-gradient(
+    closest-side,
+    rgba(20, 10, 0, 0.45),
+    rgba(20, 10, 0, 0.2) 55%,
+    rgba(20, 10, 0, 0)
+  );
+  --poster-color-tag: #fffaf0;
+  --poster-color-tag-ink: #17171a;
+  --poster-color-tag-ring: #d9cfba;
+  --poster-color-tag-hole: #4a3000;
+  --poster-tag-size: 40%;
+  --poster-tag-place: 15% auto auto 20%;
+  --poster-tag-place-marked: 15% auto auto 36%;
+  --poster-tag-text: 14.2cqi;
+  --poster-tag-leading: 1.11;
+  --poster-tag-place-text: 41% 6% 12% 10%;
+  --poster-tag-angle: -4deg;
+
   /* The wall calendar and the workshop's sign: things, the same by day and by night. */
   --poster-color-mark-shadow: rgba(20, 12, 4, 0.24);
   --poster-color-nail: #4a4f55;
@@ -168,6 +190,12 @@
     --poster-sign-place: calc(var(--poster-unit) * 48) calc(var(--poster-unit) * 24) auto auto;
     --poster-sign-size: calc(var(--poster-unit) * 239);
 
+    --poster-tag-size: 32.76%;
+    --poster-tag-place: 19.6% auto auto 25%;
+    --poster-tag-place-marked: var(--poster-tag-place);
+    --poster-narrow-tag-size: 40%;
+    --poster-narrow-tag-place: 19.6% 8% auto auto;
+
     /* The narrow poster: its word runs up the side, its bike is cropped by the poster's edge. */
     --poster-narrow-word-size: calc(var(--poster-unit) * 330);
     --poster-narrow-word-room: calc(100cqb - 3.75rem);
@@ -217,8 +245,14 @@
   --poster-color-button-ink: #17171a;
   --poster-gone-opacity: 0.3;
   --poster-gone-blend: luminosity;
+  /* A flat shape has no highlights to be seen by, as a photo has: any paint is made lighter. */
+  --poster-gone-filter-outline: grayscale(1) contrast(0.5) brightness(1.6);
   --poster-photo-blend: normal;
   --poster-color-photo-paper: #f4f4f5;
+}
+
+.tokens:lang(fr) {
+  --poster-tag-text: 11cqi;
 }
 
 /* No tight letters, and 700 at most, in these languages; Latin names and prices stay as they are. */
@@ -296,7 +330,7 @@
   --poster-small-space-start: 1.25rem;
   --poster-small-space-end: 1.125rem;
   --poster-small-text: 1.1875rem;
-  --poster-small-leading: calc(var(--poster-small-text) * 1.25);
+  --poster-small-leading: 1.25;
   --poster-small-size-words: calc(100% - var(--poster-bike-size) - 1.75rem);
   /* Inside the card's edge, which cuts off what is out of it. */
   --poster-small-focus-offset: -0.375rem;
@@ -309,6 +343,9 @@
   --poster-bike-length: 0;
   --poster-bike-line: 12.5rem;
   --poster-bike-end: 0.375rem;
+  /* No smaller than its words can be read at. */
+  --poster-tag-size: max(6.75rem, 40%);
+  --poster-tag-place: 18% auto auto 10%;
 }
 
 @media (min-width: 80rem) {

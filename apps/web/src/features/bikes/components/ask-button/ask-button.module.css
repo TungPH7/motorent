@@ -1,9 +1,7 @@
 .button {
-  box-sizing: border-box;
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: var(--stage-gap-button);
   inline-size: 100%;
   min-block-size: var(--stage-size-button);
   padding: var(--stage-space-button);
@@ -11,11 +9,11 @@
   border-radius: var(--radius-pill);
   background: var(--poster-color-button);
   color: var(--poster-color-button-ink);
-  font: inherit;
   font-size: var(--stage-text-button);
   font-weight: var(--poster-weight-strong);
   line-height: var(--stage-leading-button);
-  text-align: start;
+  text-align: center;
+  text-wrap: balance;
   text-decoration: none;
   cursor: pointer;
 }
@@ -24,12 +22,11 @@
   outline-color: var(--poster-color-ink);
 }
 
-.label {
-  text-wrap: balance;
-}
-
+/* In the text, so that a label of two lines stays in the middle with its mark. */
 .mark {
-  flex: none;
+  margin-inline-end: var(--stage-gap-button);
+  display: inline;
+  vertical-align: middle;
   inline-size: var(--stage-size-mark);
   block-size: var(--stage-size-mark);
   fill: currentColor;
