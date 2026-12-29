@@ -17,6 +17,7 @@ import {
   seedModels,
   seedPages,
 } from './seed';
+import { SEED_PICK_BIKES, seedPickModel } from './seed-units';
 import { ownerApi, readSettings, writeChatSettings, writeShopSettings } from './shop-api';
 
 /** Made-up handles, one per app, in the shape each app's check accepts. */
@@ -66,6 +67,7 @@ export default async function globalSetup(config: FullConfig): Promise<() => Pro
     await seedModels(api);
     await seedModelPhotos(api);
     await seedGreenLead(api);
+    await seedPickModel(api);
     await seedDepthMap(api);
     await seedHomeHero(api);
     await seedIslands(api);
@@ -107,6 +109,7 @@ export default async function globalSetup(config: FullConfig): Promise<() => Pro
         bikes.includes(SEED_MODELS.evo.name) &&
         bikes.includes(SEED_MODELS.lead.name) &&
         bikes.includes(SEED_PLATES.leadGreen) &&
+        bikes.includes(SEED_PICK_BIKES.red.plate) &&
         guideHtml.includes(SEED_GUIDE.en.mapLabel) &&
         media.status === 200 &&
         prices.includes('Open in Google Maps') &&

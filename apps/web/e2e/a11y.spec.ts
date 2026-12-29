@@ -1,11 +1,7 @@
-import AxeBuilder from '@axe-core/playwright';
-import type { Page } from '@playwright/test';
-import { finiteAnimationsDone } from './support/animations';
+import { violations } from './support/axe';
 import { expect, test } from './support/csp-test';
 import { readToFoot } from './support/home-page';
 import { SEED_MEDIA_GUIDE, SEED_MODELS } from './support/seed';
-
-const TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
 
 /** The home page in two languages: its story mounts only for a reader who scrolls. */
 const HOME_PAGES: readonly string[] = ['/en', '/vi'];
@@ -19,25 +15,6 @@ const MENUS = [
   { name: "the footer's language menu", landmark: 'contentinfo', phone: false },
   { name: "the footer's language menu on a phone", landmark: 'contentinfo', phone: true },
 ] as const;
-
-interface AxeScope {
-  /** Rules left out. */
-  withoutRules?: string[];
-  /** The one part of the page to check; the whole page when left out. */
-  within?: string;
-}
-
-/** Axe's findings on the page as it stands, but for the rules left out. */
-async function violations(page: Page, { withoutRules = [], within }: AxeScope = {}) {
-  // Text still fading in (the home hero's price card and status) would be measured at part of its
-  // contrast.
-  await finiteAnimationsDone(page);
-  const axe = new AxeBuilder({ page }).withTags(TAGS).disableRules(withoutRules);
-  const { violations } = await (within === undefined ? axe : axe.include(within)).analyze();
-  return violations.map(
-    (violation) => `${violation.id}: ${violation.nodes.map((n) => n.target).join(' | ')}`,
-  );
-}
 
 for (const colorScheme of ['light', 'dark'] as const) {
   test.describe(`${colorScheme} mode`, () => {
