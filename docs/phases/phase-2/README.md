@@ -114,6 +114,8 @@ Việc còn lại sau kế hoạch 5b và 5c:
 | Hỏi quyền cảm biến nghiêng: thử trên iPhone thật                                                                                                                                                                                                                                                                     | Chưa làm   |
 | Web tự gửi `page_view` cho GA4 mỗi lần khách chuyển trang, địa chỉ đã bỏ biển số. Hôm nay web chỉ gửi cho trang đầu tiên, nên tắt đo trang theo lịch sử trình duyệt thì mất số của các trang sau ([F2.09](F2.09-do-luong-naver.md#trước-khi-nhập-mã-ga4-thật)); làm trước khi nhập mã GA4 thật                       | Chưa làm   |
 | A2 nhận chữ Đ trong biển số (`PLATE_PATTERN` và `plateKey` ở `packages/contracts/src/fleet.ts`); hôm nay 43MĐ1 phải gõ là 43MD1                                                                                                                                                                                      | Chưa làm   |
+| `packages/living-photo/src/renderer.ts`, hàm `destroy`: trả context WebGL ngay khi canvas bị gỡ (`WEBGL_lose_context`), thay vì đợi trình duyệt thu hồi. Trước đó phải kiểm tra không nơi nào dùng lại canvas ấy                                                                                                     | Chưa làm   |
+| `poster-board.tsx`, dòng 25: tiêu đề trang Bikes chỉ biết áp phích đầu có lịch hay biển hiệu lúc mới mở trang. Áp phích đầu đang hẹp, khách chọn chiếc làm hiện biển "Đang bảo dưỡng" thì tiêu đề không thu nhỏ theo                                                                                                 | Chưa làm   |
 
 ## Điều kiện phát hành
 

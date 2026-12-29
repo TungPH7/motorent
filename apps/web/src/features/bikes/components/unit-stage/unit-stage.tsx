@@ -45,7 +45,8 @@ export function UnitStage({ view }: { view: StageView }) {
     >
       <PosterWord word={view.word} />
       {bikes.map(({ bike, photo, shown }) => (
-        // One living photo a page (one WebGL context): the bike on show.
+        // One canvas on the page at a time: the bike on show. The browser frees the WebGL context
+        // of the one before in its own time.
         <LivingPosterBike
           key={photo.src}
           photo={photo}
