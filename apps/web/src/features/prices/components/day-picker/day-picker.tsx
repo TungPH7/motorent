@@ -1,11 +1,12 @@
 'use client';
 
 import { useId } from 'react';
+import hidden from '~/components/visually-hidden/visually-hidden.module.css';
 import { PRICE_DAYS_MAX, PRICE_DAYS_MIN } from '~/lib/prices/price-days';
 import { leaves } from '~/lib/prices/price-leaves';
 import { writeDays, type DayText } from '~/lib/prices/day-text';
 import { FlipNumber } from '../flip-number/flip-number';
-import type { PriceDays } from '../price-sign/use-price-days';
+import type { PriceDays } from '../price-days/use-price-days';
 import styles from './day-picker.module.css';
 import { useHoldRepeat } from './use-hold-repeat';
 
@@ -35,7 +36,7 @@ export function DayPicker({ value, presets, words }: DayPickerProps) {
   const { days, from, turn, choose, step } = value;
   return (
     <div role="group" aria-labelledby={questionId} className={styles.picker}>
-      <h2 id={questionId} className={styles.question}>
+      <h2 id={questionId} className={`${hidden.hidden} ${styles.question}`}>
         {words.question}
       </h2>
       <div className={styles.count}>
@@ -46,7 +47,7 @@ export function DayPicker({ value, presets, words }: DayPickerProps) {
           onStep={() => step(-1)}
         />
         <div className={styles.shown}>
-          <span className={styles.srOnly}>{writeDays(words.days, days)}</span>
+          <span className={hidden.hidden}>{writeDays(words.days, days)}</span>
           <span className={styles.word} aria-hidden="true">
             {words.before}
           </span>

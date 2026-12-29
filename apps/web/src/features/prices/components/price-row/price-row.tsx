@@ -1,4 +1,5 @@
 import type { CSSProperties } from 'react';
+import hidden from '~/components/visually-hidden/visually-hidden.module.css';
 import { FlipNumber } from '../flip-number/flip-number';
 import type { PriceRowView } from '../price-page/price-view';
 import tokens from '../price-page/price-tokens.module.css';
@@ -27,7 +28,7 @@ export function PriceRow({ row, digits, from, turn, line, sentence }: PriceRowPr
       data-palette={row.palette}
       style={{ '--price-name-units': row.nameUnits } as CSSProperties}
     >
-      <span className={styles.srOnly} data-sentence="">
+      <span className={hidden.hidden} data-sentence="">
         {sentence}
       </span>
       <span className={styles.name} aria-hidden="true">

@@ -7,17 +7,6 @@
   color: var(--price-color-face-ink);
 }
 
-/* On a phone the sentence round the leaves asks it: only screen readers get the question. */
-.question,
-.srOnly {
-  position: absolute;
-  inline-size: var(--border-width);
-  block-size: var(--border-width);
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
-}
-
 .count {
   display: flex;
   align-items: center;
@@ -113,7 +102,9 @@
     gap: 0;
   }
 
-  .question {
+  /* On a phone the sentence round the leaves asks it, and only screen readers get the question
+     (components/visually-hidden). Two classes, to win over that one in any order. */
+  .picker .question {
     position: static;
     inline-size: auto;
     block-size: auto;

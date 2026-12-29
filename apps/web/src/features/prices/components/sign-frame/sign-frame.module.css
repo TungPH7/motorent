@@ -113,6 +113,16 @@
   font-stretch: 125%;
 }
 
+/* Small letters: a darker middle at night, and no light round them, which would thin their edges. */
+.cap[data-small] {
+  background: radial-gradient(
+    var(--price-cap-light),
+    var(--price-color-cap-small),
+    var(--price-color-cap-edge)
+  );
+  text-shadow: none;
+}
+
 .cap[data-lines='2'] {
   font-size: min(var(--price-text-cap), var(--price-text-cap-pair));
   /* Room for the marks over Vietnamese capitals. */

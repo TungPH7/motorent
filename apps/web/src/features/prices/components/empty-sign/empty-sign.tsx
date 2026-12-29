@@ -11,7 +11,7 @@ export interface EmptySignProps extends Omit<PriceSignProps, 'view' | 'bike'> {
 }
 
 /** The sign with no bike to price: it says so, and the guest writes to the shop. */
-export function EmptySign({ title, text, contact, marks, shopName, capLines }: EmptySignProps) {
+export function EmptySign({ title, text, contact, marks, shopName, cap }: EmptySignProps) {
   return (
     <section id={PRICE_SIGN_ID} className={frame.panel}>
       <div className={frame.scene}>
@@ -30,7 +30,7 @@ export function EmptySign({ title, text, contact, marks, shopName, capLines }: E
         <div className={frame.sign}>
           <div className={frame.body}>
             <SignBox />
-            <SignCap shopName={shopName} lines={capLines} />
+            <SignCap shopName={shopName} {...cap} />
             <p className={styles.text}>{text}</p>
           </div>
           <SignFoot />

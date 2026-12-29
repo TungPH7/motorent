@@ -24,7 +24,6 @@
   border-radius: calc(var(--flip-inline) * var(--flip-corner));
   box-shadow: 0 calc(var(--flip-block) * var(--flip-drop)) 0 var(--flip-shade);
   overflow: hidden;
-  perspective: calc(var(--flip-block) * var(--flip-depth));
 }
 
 /* A whole leaf, both halves: what covers one half only is cut at the hinge. */
@@ -38,6 +37,11 @@
 .flap {
   position: absolute;
   inset: 0;
+}
+
+/* The eye stands in front of each leaf. On the flap's own parent: it reaches no further down. */
+.turn {
+  perspective: calc(var(--flip-block) * var(--flip-depth));
 }
 
 .flap {

@@ -79,6 +79,13 @@ describe('the price sign’s colours', () => {
     }
   });
 
+  it.each(MODES)('have a name too small to be large text at 4.5:1 by %s', (_, tokens) => {
+    for (const under of ['cap-small', 'cap-edge']) {
+      expect(tokens[under], under).toBeDefined();
+      expect(contrast(tokens['cap-ink'], tokens[under]), under).toBeGreaterThanOrEqual(BODY_TEXT);
+    }
+  });
+
   it('hand each row the colours of its bike', () => {
     for (const palette of POSTER_PALETTES) {
       expect(rulesOf(css, `.palette[data-palette='${palette}']`)).toContain(

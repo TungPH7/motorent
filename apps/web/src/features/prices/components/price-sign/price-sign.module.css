@@ -72,7 +72,12 @@
 .note {
   grid-area: 1 / 1;
   align-self: end;
-  text-wrap: pretty;
+  text-wrap: balance;
+}
+
+/* The English ones break as drawn, and leave no short last line. */
+.note:lang(en) {
+  text-wrap: wrap;
 }
 
 .note:not([data-shown]) {

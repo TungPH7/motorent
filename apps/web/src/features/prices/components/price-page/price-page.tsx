@@ -10,6 +10,7 @@ import { PRICE_DAYS_START } from '~/lib/prices/price-days';
 import { shopDisplayName } from '~/lib/site/shop-name';
 import { EmptySign } from '../empty-sign/empty-sign';
 import type { ParkedBikeProps } from '../parked-bike/parked-bike';
+import { PriceDaysProvider } from '../price-days/price-days-provider';
 import { PriceSign } from '../price-sign/price-sign';
 import styles from './price-page.module.css';
 import tokens from './price-tokens.module.css';
@@ -19,6 +20,8 @@ import { priceSignView, signContact } from './price-view';
 const DENSE_FROM = 4;
 /** From this many the sign is taller than the scene around it. */
 const TALL_FROM = 6;
+/** A longer name, or one on two lines, goes under 24 px on a phone's cap. */
+const LARGE_CAP_UNITS = 10;
 
 export interface PricePageProps {
   models: readonly PublicBikeModel[];
@@ -27,7 +30,7 @@ export interface PricePageProps {
   now: Date;
   /** The bike parked by the sign on a wide screen; none without a photo. */
   bike?: ParkedBikeProps | undefined;
-  /** The page under the sign. */
+  /** The page under the sign; its client components can follow the days (`useChosenDays`). */
   children?: ReactNode;
 }
 
@@ -48,12 +51,13 @@ export function PricePage({ models, locale, site, now, bike, children }: PricePa
   });
   const title = tPrices('title');
   const units = wordmarkUnits(shopName);
+  const capLines = letterUnits(shopName) > ONE_LINE_UNITS && units < letterUnits(shopName) ? 2 : 1;
   const frame = {
     title,
     contact,
     marks: CHAT_MARKS_URL,
     shopName,
-    capLines: letterUnits(shopName) > ONE_LINE_UNITS && units < letterUnits(shopName) ? 2 : 1,
+    cap: { lines: capLines, small: capLines === 2 || units > LARGE_CAP_UNITS },
   } as const;
   return (
     <main
@@ -73,12 +77,14 @@ export function PricePage({ models, locale, site, now, bike, children }: PricePa
         } as CSSProperties
       }
     >
-      {empty ? (
-        <EmptySign {...frame} text={tBikes('empty')} />
-      ) : (
-        <PriceSign {...frame} view={view} bike={bike} />
-      )}
-      {children}
+      <PriceDaysProvider>
+        {empty ? (
+          <EmptySign {...frame} text={tBikes('empty')} />
+        ) : (
+          <PriceSign {...frame} view={view} bike={bike} />
+        )}
+        {children}
+      </PriceDaysProvider>
     </main>
   );
 }

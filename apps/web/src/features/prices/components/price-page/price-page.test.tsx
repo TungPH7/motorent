@@ -1,10 +1,13 @@
 import type { PublicBikeModel, Rates } from '@motorent/contracts/public-site';
 import { act, fireEvent, screen, within } from '@testing-library/react';
+import { NextIntlClientProvider } from 'next-intl';
+import { renderToString } from 'react-dom/server';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { locales, type Locale } from '~/config/i18n';
 import { channelsOn } from '~/testing/chat-fixtures';
 import { bikeModelFixture, siteFixture } from '~/testing/msw/public-api';
-import { renderWithIntl } from '~/testing/render';
+import { MESSAGES, renderWithIntl } from '~/testing/render';
+import { useChosenDays } from '../price-days/price-days-provider';
 import { PRICE_SIGN_ID } from '../price-sign/price-sign-id';
 import { PricePage, type PricePageProps } from './price-page';
 
@@ -181,6 +184,34 @@ describe('PricePage', () => {
       expect(heading()).not.toBe(held);
     });
 
+    it('adds nothing when the mouse comes back to let go after a hold', () => {
+      renderPage();
+      fireEvent.pointerDown(more(), { button: 0 });
+      wait(1_000);
+      fireEvent.pointerLeave(more());
+      const held = heading();
+      fireEvent.pointerUp(more());
+      fireEvent.click(more(), { detail: 1 });
+      expect(heading()).toBe(held);
+      fireEvent.pointerDown(more(), { button: 0 });
+      fireEvent.pointerUp(more());
+      fireEvent.click(more(), { detail: 1 });
+      expect(heading()).not.toBe(held);
+    });
+
+    it('stops under a finger that slides off, which the browser keeps on the button', () => {
+      renderPage();
+      vi.spyOn(more(), 'getBoundingClientRect').mockReturnValue(new DOMRect(100, 100, 52, 52));
+      fireEvent.pointerDown(more(), { button: 0, clientX: 120, clientY: 120 });
+      fireEvent.pointerMove(more(), { clientX: 130, clientY: 125 });
+      wait(1_000);
+      const counting = heading();
+      expect(counting).not.toBe('Total for 4 days');
+      fireEvent.pointerMove(more(), { clientX: 130, clientY: 160 });
+      wait(2_000);
+      expect(heading()).toBe(counting);
+    });
+
     it('leaves no timer behind when the page goes away', () => {
       const { unmount } = renderPage();
       press('One day more');
@@ -252,6 +283,37 @@ describe('PricePage', () => {
     };
     expect(cap('Test Rental')).toBe('Test Rental');
     expect(cap('Tiệm Thử')).toBeUndefined();
+  });
+
+  it('marks a name on the cap that a phone writes small', () => {
+    const small = (shopName: string) => {
+      const site = { ...SITE, shopName, shortName: shopName };
+      const { container, unmount } = renderPage(SHOP, { site });
+      const marked = container.querySelector('[data-small]') !== null;
+      unmount();
+      return marked;
+    };
+    expect(small('Motorent')).toBe(false);
+    expect(small('Da Nang Rental')).toBe(true);
+    expect(small('Tiệm Cho Thuê Xe Máy Đà Nẵng 9')).toBe(true);
+  });
+
+  it('lets the page under the sign follow the days, four in the server’s HTML', () => {
+    function Follower() {
+      return <output>{useChosenDays().days}</output>;
+    }
+    const follower = <Follower />;
+    const html = renderToString(
+      <NextIntlClientProvider locale="en" messages={MESSAGES.en}>
+        <PricePage models={SHOP} locale="en" site={SITE} now={NOW}>
+          {follower}
+        </PricePage>
+      </NextIntlClientProvider>,
+    );
+    expect(html).toContain('<output>4</output>');
+    renderPage(SHOP, { children: follower });
+    press('14 days');
+    expect(screen.getByRole('status')).toHaveTextContent('14');
   });
 
   it('names its sign, for the chat dock to give way to', () => {

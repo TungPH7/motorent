@@ -6,7 +6,7 @@ import { DayPicker } from '../day-picker/day-picker';
 import { ParkedBike, type ParkedBikeProps } from '../parked-bike/parked-bike';
 import type { PriceSignView } from '../price-page/price-view';
 import { PriceRow } from '../price-row/price-row';
-import { SignBox, SignCap, SignFoot, SignSky } from '../sign-frame/sign-frame';
+import { SignBox, SignCap, SignFoot, SignSky, type SignCapLook } from '../sign-frame/sign-frame';
 import { SignMessage, type SignContact } from '../sign-message/sign-message';
 import { PRICE_SIGN_ID } from './price-sign-id';
 import styles from './price-sign.module.css';
@@ -20,7 +20,7 @@ export interface PriceSignProps {
   /** The address of the chat apps' marks (lib/chat/chat-marks). */
   marks: string;
   shopName: string;
-  capLines: 1 | 2;
+  cap: SignCapLook;
   /** The bike parked by the sign on a wide screen; none without a photo. */
   bike?: ParkedBikeProps | undefined;
 }
@@ -30,15 +30,7 @@ export interface PriceSignProps {
  * of days and the leaves turn to the total for every bike. On a phone the days are picked on the
  * sign itself; on a wide screen beside it, over the bike.
  */
-export function PriceSign({
-  title,
-  view,
-  contact,
-  marks,
-  shopName,
-  capLines,
-  bike,
-}: PriceSignProps) {
+export function PriceSign({ title, view, contact, marks, shopName, cap, bike }: PriceSignProps) {
   const headingId = useId();
   const { days, note, rows } = usePriceSign(view);
   const { words } = view;
@@ -63,7 +55,7 @@ export function PriceSign({
         <div className={styles.sign}>
           <div className={styles.body}>
             <SignBox />
-            <SignCap shopName={shopName} lines={capLines} />
+            <SignCap shopName={shopName} {...cap} />
             <div className={styles.head}>
               <p id={headingId} className={styles.heading}>
                 {writeDays(words.totalFor, days.days)}
