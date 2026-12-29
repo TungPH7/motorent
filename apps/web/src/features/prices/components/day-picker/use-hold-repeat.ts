@@ -14,7 +14,7 @@ const REPEAT_EVERY_MS = 120;
 
 /**
  * A button's handlers: a tap or a key steps once, a held pointer goes on stepping until it is let
- * go or leaves the button. `step` must work from the newest value itself (a functional update).
+ * go, leaves the button or the window loses the visitor. `step` must work from the newest value itself (a functional update).
  */
 export function useHoldRepeat(step: () => void) {
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -29,13 +29,18 @@ export function useHoldRepeat(step: () => void) {
     timer.current = null;
   };
 
-  useEffect(
-    () => () => {
+  useEffect(() => {
+    const drop = () => {
       if (timer.current !== null) clearTimeout(timer.current);
       timer.current = null;
-    },
-    [],
-  );
+    };
+    // Let go in another window (Alt+Tab during a hold), the button never hears of it.
+    window.addEventListener('blur', drop);
+    return () => {
+      window.removeEventListener('blur', drop);
+      drop();
+    };
+  }, []);
 
   return {
     onPointerDown: ({ button }: PointerEvent) => {
@@ -53,8 +58,9 @@ export function useHoldRepeat(step: () => void) {
     onPointerLeave: stop,
     onPointerCancel: stop,
     // The browser keeps a finger's events on the button it pressed: sliding off never "leaves" it.
+    // A move with no button down means the release was lost.
     onPointerMove: (event: PointerEvent) => {
-      if (timer.current !== null && !isOver(event)) stop();
+      if (event.buttons === 0 || !isOver(event)) stop();
     },
     onClick: ({ detail }: MouseEvent) => {
       // A key or a screen reader clicks without a pointer (detail 0): never the end of a hold.

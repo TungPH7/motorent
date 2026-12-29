@@ -200,13 +200,41 @@ describe('PricePage', () => {
       renderPage();
       vi.spyOn(more(), 'getBoundingClientRect').mockReturnValue(new DOMRect(100, 100, 52, 52));
       fireEvent.pointerDown(more(), { button: 0, clientX: 120, clientY: 120 });
-      fireEvent.pointerMove(more(), { clientX: 130, clientY: 125 });
+      fireEvent.pointerMove(more(), { buttons: 1, clientX: 130, clientY: 125 });
       wait(1_000);
       const counting = heading();
       expect(counting).not.toBe('Total for 4 days');
-      fireEvent.pointerMove(more(), { clientX: 130, clientY: 160 });
+      fireEvent.pointerMove(more(), { buttons: 1, clientX: 130, clientY: 160 });
       wait(2_000);
       expect(heading()).toBe(counting);
+    });
+
+    it('stops when the window loses the visitor, who lets go somewhere else', () => {
+      renderPage();
+      fireEvent.pointerDown(more(), { button: 0 });
+      wait(1_000);
+      const held = heading();
+      expect(held).not.toBe('Total for 4 days');
+      fireEvent.blur(window);
+      wait(2_000);
+      expect(heading()).toBe(held);
+      // The next press is a new one.
+      fireEvent.pointerDown(more(), { button: 0 });
+      fireEvent.pointerUp(more());
+      fireEvent.click(more(), { detail: 1 });
+      expect(heading()).not.toBe(held);
+    });
+
+    it('stops when the pointer comes over it with no button down: the release was lost', () => {
+      renderPage();
+      vi.spyOn(more(), 'getBoundingClientRect').mockReturnValue(new DOMRect(100, 100, 52, 52));
+      fireEvent.pointerDown(more(), { button: 0, clientX: 120, clientY: 120 });
+      wait(1_000);
+      const held = heading();
+      expect(held).not.toBe('Total for 4 days');
+      fireEvent.pointerMove(more(), { buttons: 0, clientX: 121, clientY: 120 });
+      wait(2_000);
+      expect(heading()).toBe(held);
     });
 
     it('leaves no timer behind when the page goes away', () => {
