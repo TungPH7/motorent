@@ -139,7 +139,7 @@ details.letter:not([open]) .marks > svg {
 @media (min-width: 64rem) {
   .letter:is(article, [open]) {
     display: grid;
-    grid-template-columns: var(--faq-columns);
+    grid-template-columns: var(--faq-column) 1fr;
     align-items: center;
     gap: var(--faq-columns-gap);
     margin-inline-start: var(--faq-pull);
@@ -151,14 +151,19 @@ details.letter:not([open]) .marks > svg {
   }
 
   .letter:is([data-place='0'], [data-place='3']) {
-    --faq-columns: var(--faq-columns-wide);
+    --faq-column: var(--faq-column-wide);
     --faq-pull: var(--faq-pull-wide);
   }
 
   /* A browser that has no box for the answer of a <details> sets it under the letter. */
   @supports not selector(::details-content) {
     .letter[open] {
+      --faq-answer-space: var(--faq-answer-space-under);
       display: block;
+    }
+
+    .letter[open] .envelope {
+      max-inline-size: var(--faq-column);
     }
   }
 }

@@ -163,8 +163,8 @@
     --faq-letters-space: 1.625rem;
     --faq-letters-gap: 3.375rem;
 
-    --faq-columns: calc(540 * var(--paper-u)) 1fr;
-    --faq-columns-wide: calc(580 * var(--paper-u)) 1fr;
+    --faq-column: calc(540 * var(--paper-u));
+    --faq-column-wide: calc(580 * var(--paper-u));
     --faq-columns-gap: calc(60 * var(--paper-u));
     --faq-pull: calc(-44 * var(--paper-u));
     --faq-pull-wide: calc(-84 * var(--paper-u));
@@ -193,6 +193,7 @@
     --faq-fold-stamp: 76;
 
     --faq-answer-space: 0;
+    --faq-answer-space-under: 1.75rem;
     --faq-text: 1.1875rem;
     --faq-text-lead: 1.4375rem;
     --faq-text-way: 1.125rem;
