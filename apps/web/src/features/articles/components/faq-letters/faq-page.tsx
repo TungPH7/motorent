@@ -10,6 +10,7 @@ import { Headline } from '../paper/headline';
 import { FaqLetter } from './faq-letter';
 import { FaqAnswer, type FaqAnswerProps } from './faq-answer';
 import { QuestionSlip } from '../question-slip/question-slip';
+import { PostmarkDrawing } from './postmark';
 import { OpenLetter } from './open-letter';
 import { QuestionList } from './question-list';
 import tokens from './faq-tokens.module.css';
@@ -42,6 +43,7 @@ export function FaqPage({ photos, site, contact, shopName, ...input }: FaqPagePr
         {view.about !== '' && <p className={styles.about}>{view.about}</p>}
         <FaqAnswer content={input.sections.intro} isIntro {...answer} />
         <QuestionList label={view.listLabel} parts={view.list} />
+        {view.groups.length > 0 && <PostmarkDrawing {...view.postmark} />}
         {view.groups.map(({ title, intro, letters }) => (
           <section key={letters[0]?.id} className={styles.group}>
             {title && (
@@ -54,7 +56,6 @@ export function FaqPage({ photos, site, contact, shopName, ...input }: FaqPagePr
                   key={letter.id}
                   letter={letter}
                   as={title ? 'h3' : 'h2'}
-                  postmark={view.postmark}
                   startsOpen={view.isLong ? letter.place === 0 : null}
                   {...answer}
                 />

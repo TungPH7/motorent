@@ -5,7 +5,7 @@ import { FaqAnswer, type FaqAnswerProps } from './faq-answer';
 import styles from './faq-letter.module.css';
 import { isTall } from './is-tall';
 import type { LetterStamp } from './letter-stamps';
-import { Postmark, type PostmarkProps } from './postmark';
+import { Postmark } from './postmark';
 
 export interface Letter {
   id: string;
@@ -20,7 +20,6 @@ export interface FaqLetterProps extends Omit<FaqAnswerProps, 'content'> {
   letter: Letter;
   /** One below its group's title, or the group's own level without one. */
   as: 'h2' | 'h3';
-  postmark: Pick<PostmarkProps, 'place' | 'date'>;
   /** Null when every letter of the page lies open; else whether this one starts open. */
   startsOpen: boolean | null;
 }
@@ -33,7 +32,7 @@ const FOLDED_ROUND = 4;
  * A question as an airmail letter, its answer beside it. In a long FAQ it is a <details>: folded, it
  * is a small letter that shows its question alone, the answer still in the page.
  */
-export function FaqLetter({ letter, as, postmark, startsOpen, ...answer }: FaqLetterProps) {
+export function FaqLetter({ letter, as, startsOpen, ...answer }: FaqLetterProps) {
   const { id, question, place } = letter;
   const look = {
     id,
@@ -47,7 +46,7 @@ export function FaqLetter({ letter, as, postmark, startsOpen, ...answer }: FaqLe
       <Headline as={as} title={question} className={styles.question} />
       <span className={styles.marks} aria-hidden="true">
         <Stamp stamp={letter.stamp} />
-        <Postmark arcId={`arc-${id}`} {...postmark} />
+        <Postmark />
       </span>
     </>
   );

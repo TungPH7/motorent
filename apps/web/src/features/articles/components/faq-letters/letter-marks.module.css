@@ -54,6 +54,13 @@
   object-fit: cover;
 }
 
+/* It only holds the drawing the letters show: hidden with `display`, some browsers show nothing. */
+.drawing {
+  position: absolute;
+  inline-size: 0;
+  block-size: 0;
+}
+
 .postmark {
   position: absolute;
   inset-block-start: var(--faq-mark-top);

@@ -169,14 +169,20 @@ describe('FaqPage', () => {
 
   it('postmarks each letter with the day of the last update, for the eye only', () => {
     const { container } = show(SHORT);
+    // It is drawn once, and each letter shows that drawing: a mark of its own on every letter would
+    // be most of the page's elements.
+    const drawings = container.querySelectorAll('symbol');
+    expect(drawings).toHaveLength(1);
+    expect(drawings[0]).toHaveTextContent('DA NANG28 122026');
     const marks = [...container.querySelectorAll('[data-postmark]')];
     expect(marks).toHaveLength(3);
     for (const mark of marks) {
-      expect(mark).toHaveTextContent('DA NANG28 122026');
-      expect(mark.closest('[aria-hidden="true"]')).not.toBeNull();
+      expect(mark.querySelectorAll('*')).toHaveLength(1);
+      expect(mark.querySelector('use')).toHaveAttribute('href', `#${drawings[0]?.id}`);
     }
-    const arcs = marks.map((mark) => mark.querySelector('path[id]')?.id);
-    expect(new Set(arcs).size).toBe(3);
+    for (const drawn of [...marks, ...drawings]) {
+      expect(drawn.closest('[aria-hidden="true"]')).not.toBeNull();
+    }
   });
 
   it('puts the pictures on the stamps in turn, and one colour without a picture', () => {
@@ -237,6 +243,6 @@ describe('FaqPage', () => {
   it('is written in the language of the page', () => {
     const { container } = show(SHORT, { locale: 'ja' as Locale });
     expect(screen.getByRole('heading', { level: 1 })).not.toHaveTextContent('answered');
-    expect(container.querySelector('[data-postmark]')).toHaveTextContent('ダナン202612 28');
+    expect(container.querySelector('symbol')).toHaveTextContent('ダナン202612 28');
   });
 });
