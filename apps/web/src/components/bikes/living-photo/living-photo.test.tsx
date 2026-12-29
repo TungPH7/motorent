@@ -367,6 +367,7 @@ describe('LivingPhoto', () => {
     interact();
     await waitFor(() => expect(mountLivingPhoto).toHaveBeenCalledTimes(1));
     expect(mountOptions().halo).toBe('shadow');
+    expect(mountOptions()).toMatchObject({ cutout: true, thinEdge: false });
   });
 
   it('takes the canvas away and keeps the still image when the living photo cannot run', async () => {

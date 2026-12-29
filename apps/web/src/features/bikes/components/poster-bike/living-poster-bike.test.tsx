@@ -89,6 +89,8 @@ describe('LivingPosterBike', () => {
     await waitFor(() => expect(frame).toHaveAttribute('data-living', 'on'));
     expect(vi.mocked(mountLivingPhoto).mock.calls[0]?.[0]).toMatchObject({
       cutout: true,
+      // As its still photo, which the poster's mask cuts out twice (poster-bike.module.css).
+      thinEdge: true,
       halo: 'shadow',
       depthUrl: PHOTO.depthSrc,
     });

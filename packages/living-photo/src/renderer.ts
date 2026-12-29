@@ -38,6 +38,11 @@ export interface RendererOptions {
    * whatever the halo (an island section, in both colour modes).
    */
   cutout?: boolean | undefined;
+  /**
+   * The bike is cut out with mask × mask: its solid parts stay and its soft edge gets thinner. For a
+   * still image that the page cuts out with the map laid twice, so nothing jumps at the swap.
+   */
+  thinEdge?: boolean | undefined;
 }
 
 export type PhotoSource = TexImageSource & { width: number; height: number };
@@ -94,6 +99,7 @@ const PHOTO_UNIFORMS = [
   'u_groundCentre',
   'u_groundRadius',
   'u_backdrop',
+  'u_thinEdge',
 ] as const;
 type PhotoUniforms = Record<(typeof PHOTO_UNIFORMS)[number], WebGLUniformLocation | null>;
 
@@ -356,7 +362,7 @@ export function createLivingPhoto(
   photo: PhotoSource,
   depthMap: TexImageSource,
   halo: Halo,
-  { cutout = false }: RendererOptions = {},
+  { cutout = false, thinEdge = false }: RendererOptions = {},
 ): LivingPhotoRenderer | null {
   const win = canvas.ownerDocument.defaultView;
   const gl = canvas.getContext('webgl', CONTEXT_ATTRIBUTES);
@@ -364,7 +370,9 @@ export function createLivingPhoto(
     return null;
   }
   const scene = trySetup(gl, photo, depthMap);
-  return scene === null ? null : animate({ canvas, gl, win, photo, depthMap, halo, cutout, scene });
+  return scene === null
+    ? null
+    : animate({ canvas, gl, win, photo, depthMap, halo, cutout, thinEdge, scene });
 }
 
 /** Setup, with a thrown error (a cross-origin image without CORS: SecurityError) as null. */
@@ -388,12 +396,13 @@ interface AnimateOptions {
   depthMap: TexImageSource;
   halo: Halo;
   cutout: boolean;
+  thinEdge: boolean;
   scene: Scene;
 }
 
 /** The frame loop: spring, reveal, drawing on demand, resizing and context loss. */
 function animate(options: AnimateOptions): LivingPhotoRenderer {
-  const { canvas, gl, win, photo, depthMap, halo, cutout } = options;
+  const { canvas, gl, win, photo, depthMap, halo, cutout, thinEdge } = options;
   let scene: Scene | null = options.scene;
   let target: Tilt = { ...LEVEL };
   let springX: SpringState = { value: 0, velocity: 0 };
@@ -452,6 +461,7 @@ function animate(options: AnimateOptions): LivingPhotoRenderer {
       gl.uniform2f(u.u_groundRadius, 1, 1);
     }
     gl.uniform1f(u.u_backdrop, backdrop * (1 - reveal));
+    gl.uniform1f(u.u_thinEdge, thinEdge ? 1 : 0);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
   }
 

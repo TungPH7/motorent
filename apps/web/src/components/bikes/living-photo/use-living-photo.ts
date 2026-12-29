@@ -23,7 +23,7 @@ const haloFor = (dark: boolean, ownGround: boolean): Halo =>
 export interface LivingPhotoOptions {
   /** Cut out here, with this frame's mask or as a card (an island). */
   cutout: boolean;
-  /** Cut out by the page, with a mask of its own (a poster). */
+  /** Cut out by the page, with a mask of its own: the map laid twice (a poster). */
   cutByPage?: boolean;
   /** Never a canvas. */
   still?: boolean;
@@ -168,6 +168,7 @@ export function useLivingPhoto(
         depthUrl: depthSrc,
         halo,
         cutout: ownGround,
+        thinEdge: cutByPage,
         win: window,
       });
       // Gone while it mounted: it still has to let go of its context and listeners.
@@ -197,7 +198,7 @@ export function useLivingPhoto(
       // the still image shows until then.
       setDrawn(null);
     };
-  }, [hasCanvas, photoKey, src, depthSrc, ownGround]);
+  }, [hasCanvas, photoKey, src, depthSrc, ownGround, cutByPage]);
 
   // The halo follows the page's mode, also a change made while it mounted.
   useEffect(() => {

@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { describe, expect, it, vi } from 'vitest';
-import { createLivingPhoto } from './renderer';
+import { createLivingPhoto, type RendererOptions } from './renderer';
 
 /** A GL object the fake hands out, tagged with the renderer that created it. */
 interface FakeObject {
@@ -45,6 +45,8 @@ function fakeGl() {
     draws: [] as DrawState[],
     /** Every value `u_backdrop` was set to. */
     backdrops: [] as number[],
+    /** Every value `u_thinEdge` was set to. */
+    thinEdges: [] as number[],
   };
   const create = (kind: string): FakeObject => ({ kind, owner: state.owner, deleted: false });
   const constant = (name: string): number => {
@@ -67,6 +69,7 @@ function fakeGl() {
     getUniformLocation: (_program: never, name: string) => ({ name }),
     uniform1f: (location: { name: string } | null, value: number) => {
       if (location?.name === 'u_backdrop') state.backdrops.push(value);
+      if (location?.name === 'u_thinEdge') state.thinEdges.push(value);
     },
     getError: () => constant('NO_ERROR'),
     checkFramebufferStatus: () => constant('FRAMEBUFFER_COMPLETE'),
@@ -210,8 +213,8 @@ describe('createLivingPhoto', () => {
     canvas.remove();
   });
 
-  /** The backdrops of the first two frames of a renderer on a light page. */
-  function lightPageBackdrops(cutout: boolean): number[] {
+  /** What the first two frames of a renderer on a light page set. */
+  function lightPageFrames(options: RendererOptions) {
     const { gl, state } = fakeGl();
     vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(gl);
     const frames: FrameRequestCallback[] = [];
@@ -222,23 +225,31 @@ describe('createLivingPhoto', () => {
     vi.spyOn(window, 'cancelAnimationFrame').mockImplementation(() => undefined);
     const canvas = document.createElement('canvas');
     const photo = photoCanvas();
-    const renderer = createLivingPhoto(canvas, photo, photo, 'shadow', { cutout });
+    const renderer = createLivingPhoto(canvas, photo, photo, 'shadow', options);
     renderer?.start();
     frames.splice(0).forEach((callback) => callback(16));
     frames.splice(0).forEach((callback) => callback(400));
     renderer?.destroy();
-    return state.backdrops;
+    return state;
   }
 
   it('fades the backdrop out on a light page without cutout', () => {
-    const backdrops = lightPageBackdrops(false);
+    const { backdrops } = lightPageFrames({ cutout: false });
     expect(backdrops[0]).toBe(1);
     expect(backdrops.at(-1)).toBeLessThan(1);
   });
 
   it('cutout keeps the backdrop at 0 in light mode', () => {
-    const backdrops = lightPageBackdrops(true);
+    const { backdrops } = lightPageFrames({ cutout: true });
     expect(backdrops).not.toHaveLength(0);
     expect(backdrops.every((value) => value === 0)).toBe(true);
+  });
+
+  it.each([
+    ['the mask as it is, on an island', { cutout: true }, 0],
+    ['a thin edge, on a poster', { cutout: true, thinEdge: true }, 1],
+  ])('cuts the bike out with %s', (_name, options, expected) => {
+    const { thinEdges } = lightPageFrames(options);
+    expect(new Set(thinEdges)).toEqual(new Set([expected]));
   });
 });
