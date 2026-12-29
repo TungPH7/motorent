@@ -73,6 +73,7 @@ describe('unitViews', () => {
     expect(red).toEqual({
       key: '43T1-000.01',
       color: 'RED',
+      colorName: 'Red',
       year: '2025',
       title: 'Red, 2025',
       line: 'Red, 2025. Free today',
@@ -80,6 +81,7 @@ describe('unitViews', () => {
       plate: '43T1-000.01',
       plateLines: ['43-T1', '000.01'],
       status: 'Free today',
+      shortStatus: 'Free today',
       gone: false,
       mark: null,
       photo: { src, depthSrc: null, width: null, height: null, color: 'RED' },
@@ -109,6 +111,7 @@ describe('unitViews', () => {
   it('says in the button and the message the day a rented bike is back', () => {
     expect(viewOf({ ...WHITE_2024, availability: JANUARY_3 })).toMatchObject({
       status: 'Rented out',
+      shortStatus: 'Back 3 Jan',
       gone: true,
       mark: { kind: 'calendar', day: '3', month: 'January' },
       ask: 'Ask about the white Evo from 3 January',
@@ -120,6 +123,7 @@ describe('unitViews', () => {
   it('asks for today when the bike is back today, also by an answer from before midnight', () => {
     const today = {
       status: 'Back today',
+      shortStatus: 'Back today',
       gone: true,
       mark: { kind: 'calendar', day: '29', month: 'December' },
       ask: 'Ask about the white Evo from today',

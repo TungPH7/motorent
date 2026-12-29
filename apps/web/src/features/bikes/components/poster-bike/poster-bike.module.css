@@ -6,7 +6,10 @@
   );
   position: absolute;
   inset-block-start: var(--poster-bike-line);
-  inset-inline-end: calc((100% - var(--width)) / 2 + var(--poster-bike-shift));
+  inset-inline-end: var(
+    --poster-bike-end,
+    calc((100% - var(--width)) / 2 + var(--poster-bike-shift))
+  );
   inline-size: var(--width);
   aspect-ratio: var(--poster-bike-ratio);
   transform: translateY(-100%);
@@ -42,6 +45,21 @@
 
 .photo {
   object-fit: contain;
+}
+
+/* The living bike over its photo, which hides at the canvas's first frame. A sideways drag turns
+   it; a vertical one still scrolls the page. */
+.canvas {
+  position: absolute;
+  inset: 0;
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+  touch-action: pan-y;
+}
+
+.frame[data-living] .photo {
+  opacity: 0;
 }
 
 /* Laid twice, the map keeps the bike's solid parts and thins the soft edge, where the studio's
@@ -84,7 +102,10 @@
   }
 
   [data-marked='true'] > .bike {
-    inset-inline-end: calc((100% - var(--width)) / 2 + var(--poster-bike-shift-gone));
+    inset-inline-end: var(
+      --poster-bike-end,
+      calc((100% - var(--width)) / 2 + var(--poster-bike-shift-gone))
+    );
   }
 
   :not([data-open]) > .bike {

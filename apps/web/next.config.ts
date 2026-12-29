@@ -45,8 +45,11 @@ const nextConfig: NextConfig = {
     // of their own instead of the one every page loads. With the default chunking they joined it,
     // the home page loaded four stylesheets of which that one needed a second round trip in
     // Lighthouse's mobile simulation, and the first paint came 150 ms later (CI run 52005726077).
-    // Checked after every build: scripts/check-stylesheets.mjs.
-    cssChunking: 'graph',
+    // Each request costs 12,500 bytes of unused CSS, less than by default: the bikes page and a
+    // model's page then keep their own styles apart from the ones they share, where one stylesheet
+    // for the two would need a second round trip on both. From about 8,000 down, every page
+    // falls apart into small stylesheets. Checked after every build: scripts/check-stylesheets.mjs.
+    cssChunking: { type: 'graph', requestCost: 12_500 },
   },
 };
 

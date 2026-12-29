@@ -56,6 +56,18 @@ describe('trackContact', () => {
     ]);
   });
 
+  it('never says which bike the guest was looking at', () => {
+    window.history.replaceState(null, '', '/en/bikes/evo?utm_source=x&bike=43T1-000.01');
+    ensureGtagStub(window);
+    trackContact('WHATSAPP', CONFIG);
+    window.history.replaceState(null, '', '/');
+    const page_location = `${window.location.origin}/en/bikes/evo?utm_source=x`;
+    expect(entries()).toEqual([
+      ['event', 'generate_lead', { method: 'whatsapp', send_to: 'G-TEST1234', page_location }],
+      ['event', 'conversion', { send_to: 'AW-123456789/chatLabel', page_location }],
+    ]);
+  });
+
   it('sends only the lead without an Ads id or without the matching label', () => {
     ensureGtagStub(window);
     trackContact('ZALO', {

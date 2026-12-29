@@ -252,6 +252,20 @@
         "noDay": "Bonjour ! Quand pourrai-je louer cette moto : {model}{color, select, none {} other { {paint}}}{year, select, none {} other {, {year}}}, immatriculée {plate} ?"
       }
     },
+    "pick": {
+      "title": "Choisissez votre {model}",
+      "photo": "{model}, {paint}",
+      "outline": "La silhouette d’une {model} {paint}",
+      "noPhoto": "Pas encore de photo",
+      "inPicture": "À l’image : {bike}",
+      "notInPicture": "Il n’y a pas encore de photo de cette moto.",
+      "back": "Retour le {date}",
+      "showMore": "{count, plural, one {Voir # autre} other {Voir les # autres}}",
+      "moreFree": "{free, plural, =0 {Aucune disponible aujourd’hui} one {# disponible aujourd’hui} other {# disponibles aujourd’hui}}",
+      "opens": "Ouvre {app}, avec cette moto dans le message.",
+      "opensPlain": "Ouvre {app}. Dites-nous quelle moto vous voulez.",
+      "calls": "Appelle la boutique."
+    },
     "summary": {
       "sentence": "{name} — {kind} : {details}.",
       "bare": "{name} — {kind}.",
@@ -265,7 +279,6 @@
     "title": "Nos motos",
     "lead": "Scooters et motos électriques, avec leur disponibilité du jour.",
     "empty": "Aucune moto à afficher pour le moment. Écrivez-nous, nous vous aiderons à choisir.",
-    "back": "Toutes les motos",
     "photos": "Galerie photos",
     "photoAlt": "{model}, photo {n} sur {count}",
     "plansHeading": "Tarifs",

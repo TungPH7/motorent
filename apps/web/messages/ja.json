@@ -252,6 +252,20 @@
         "noDay": "こんにちは！{color, select, none {} other {{paint}の}}{model}（{year, select, none {} other {{year}年式、}}ナンバー {plate}）はいつから借りられますか？"
       }
     },
+    "pick": {
+      "title": "{model} を選ぶ",
+      "photo": "{model}、{paint}",
+      "outline": "{paint}の{model}のシルエット",
+      "noPhoto": "写真は準備中",
+      "inPicture": "表示中の写真：{bike}",
+      "notInPicture": "このバイクの写真はまだありません。",
+      "back": "{date}から",
+      "showMore": "ほか{count, number}台を見る",
+      "moreFree": "{free, plural, =0 {本日ご利用可能な車両なし} other {#台が本日ご利用可能}}",
+      "opens": "{app} が開きます。メッセージにはこのバイクが入っています。",
+      "opensPlain": "{app} が開きます。ご希望のバイクをお知らせください。",
+      "calls": "お店に電話します。"
+    },
     "summary": {
       "sentence": "{name}：{kind}（{details}）",
       "bare": "{name}：{kind}",
@@ -265,7 +279,6 @@
     "title": "バイク一覧",
     "lead": "スクーターと電動バイク。本日の空き状況つき。",
     "empty": "現在表示できるバイクはありません。メッセージをいただければ、お選びするお手伝いをします。",
-    "back": "すべてのバイク",
     "photos": "写真",
     "photoAlt": "{model}、写真 {n}/{count}",
     "plansHeading": "料金",

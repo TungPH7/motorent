@@ -13,9 +13,9 @@ const CHANNEL_TOLERANCE = 16;
 /** Review Focus 5: the share of pixels that may differ when the canvas replaces the still image. */
 const MAX_DIFFERENT_SHARE = 0.02;
 
-/** The first photo of a model's gallery, the one with the depth map. */
+/** The bike on the poster at the top of its page. */
 const firstPhoto = (page: Page) =>
-  page.getByRole('list', { name: 'Photos' }).getByRole('listitem').first().getByRole('img');
+  page.getByRole('region', { name: evo.name }).getByRole('img', { name: evo.name });
 /** Its frame: the image and, once alive, the canvas over it. */
 const photoFrame = (page: Page) => firstPhoto(page).locator('xpath=..');
 
@@ -68,7 +68,7 @@ async function differentShare(page: Page, before: Buffer, after: Buffer): Promis
   }
 }
 
-test("a model's page has one living photo, over its first gallery photo", async ({
+test("a model's page has one living photo, over the bike on its poster", async ({
   page,
   browserName,
 }) => {
@@ -76,35 +76,28 @@ test("a model's page has one living photo, over its first gallery photo", async 
   await skipWithoutWebgl(page, browserName);
   await moveMouse(page);
 
-  const first = page.getByRole('list', { name: 'Photos' }).getByRole('listitem').first();
-  await expect(first.locator('[data-living="on"] > canvas')).toBeVisible({
+  await expect(photoFrame(page)).toHaveAttribute('data-living', 'on', {
     timeout: LIVING_TIMEOUT_MS,
   });
+  await expect(photoFrame(page).locator('canvas')).toBeVisible();
   await expect(page.locator('canvas')).toHaveCount(1);
 });
 
 test.describe('on a device set to dark', () => {
   test.use({ colorScheme: 'dark' });
 
-  test('the bike has one red halo: the still image’s goes when the canvas brings its own', async ({
+  test('the bike stands cut out on its poster from the first paint, with no halo', async ({
     page,
-    browserName,
   }) => {
     await page.goto(`/en/bikes/${evo.slug}`);
-    await skipWithoutWebgl(page, browserName);
-    const frame = photoFrame(page);
-    const stillHalo = () =>
-      frame.evaluate((element) => {
-        const { content, opacity } = getComputedStyle(element, '::before');
-        // No box at all would also read as "no halo".
-        return content === 'none' ? 'missing' : opacity;
-      });
-    // The mask cuts the bike out, and the page's own halo lies under it.
-    await expect(frame).toHaveAttribute('data-mask', 'ready');
-    await expect.poll(stillHalo).toBe('1');
-    await moveMouse(page);
-    await expect(frame).toHaveAttribute('data-living', 'on', { timeout: LIVING_TIMEOUT_MS });
-    await expect.poll(stillHalo).toBe('0');
+    const photo = firstPhoto(page);
+    // The page's own mask, in its HTML: nothing waits for a script.
+    await expect(photo).toHaveCSS('mask-image', /\.depth-/);
+    // The poster's ground is no dark page: the red halo of a photo on one does not belong here.
+    const halo = await photoFrame(page).evaluate(
+      (element) => getComputedStyle(element, '::before').content,
+    );
+    expect(halo).toBe('none');
   });
 });
 

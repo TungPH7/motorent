@@ -1,0 +1,167 @@
+/* On a phone everything stands in one column under the bike; from 80rem the card has its own. */
+.stage {
+  position: relative;
+  container-type: inline-size;
+  display: grid;
+  align-content: start;
+  border-radius: var(--poster-radius);
+  background: var(--poster-color-paper);
+  color: var(--poster-color-ink);
+  overflow: hidden;
+}
+
+/* The words lie over the bike, and leave it to the finger that turns it. */
+.head,
+.price {
+  position: relative;
+  z-index: 1;
+  pointer-events: none;
+}
+
+.head {
+  min-block-size: var(--stage-size-art);
+  padding: var(--stage-space-head);
+}
+
+.name {
+  font-size: var(--stage-text-name);
+  font-weight: var(--poster-weight-title);
+  letter-spacing: var(--poster-tracking-title);
+}
+
+.name:not(:lang(ko), :lang(ja), :lang(zh)) {
+  line-height: 1;
+}
+
+.line {
+  margin-block-start: var(--stage-space-line);
+  color: var(--poster-color-soft);
+  font-size: var(--stage-text-line);
+  font-weight: var(--stage-weight-soft);
+}
+
+.card,
+.price,
+.ask {
+  inline-size: calc(100% - 2 * var(--stage-space-side));
+  max-inline-size: var(--stage-size-column);
+  margin-inline: auto;
+}
+
+.price,
+.ask {
+  inline-size: calc(100% - 2 * var(--stage-space-foot));
+}
+
+.card {
+  position: relative;
+  z-index: 1;
+}
+
+.price {
+  padding: var(--stage-space-price);
+  line-height: 1;
+}
+
+.amount {
+  font-size: var(--stage-text-price);
+  font-weight: var(--poster-weight-latin);
+  letter-spacing: var(--stage-tracking-price);
+  white-space: nowrap;
+}
+
+.per {
+  margin: var(--stage-space-per);
+  color: var(--poster-color-soft);
+  font-size: var(--stage-text-per);
+  font-weight: var(--poster-weight-text);
+}
+
+.ask {
+  position: relative;
+  z-index: 1;
+  padding: var(--stage-space-ask);
+}
+
+.said {
+  position: absolute;
+  inline-size: var(--border-width);
+  block-size: var(--border-width);
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@media (width < 80rem) {
+  /* Without a card, today's status stands under the bike: a calendar may hang under the name. */
+  .stage[data-bikes='none'] .head {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding-block-end: 0;
+  }
+
+  /* The card under the bike says the same. */
+  .stage:not([data-bikes='none']) .line {
+    position: absolute;
+    inline-size: var(--border-width);
+    block-size: var(--border-width);
+    margin: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+
+@media (min-width: 80rem) {
+  .stage {
+    grid-template-rows: auto 1fr;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-content: stretch;
+    min-block-size: var(--stage-size-block);
+  }
+
+  .head,
+  .price {
+    grid-row: 1 / -1;
+    grid-column: 1;
+  }
+
+  .head {
+    align-self: start;
+  }
+
+  .price {
+    align-self: end;
+    justify-self: start;
+    inline-size: auto;
+    max-inline-size: none;
+    margin-inline: 0;
+  }
+
+  .per {
+    display: block;
+  }
+
+  .card,
+  .ask {
+    grid-column: 2;
+    inline-size: var(--stage-size-column);
+    margin-inline: 0 var(--stage-space-side);
+  }
+
+  .card {
+    grid-row: 1;
+    margin-block-start: var(--stage-place-card);
+  }
+
+  .ask {
+    grid-row: 2;
+    align-self: start;
+  }
+
+  .stage[data-bikes='none'] .ask {
+    grid-row: 1 / -1;
+    align-self: end;
+  }
+}

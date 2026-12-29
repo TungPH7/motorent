@@ -3,6 +3,7 @@ import { letterUnits } from '~/lib/format/ring-text';
 import { posterRows } from '~/lib/bikes/poster-order';
 import type { PosterView } from '../bike-list-page/poster-views';
 import { PosterRow } from '../poster-row/poster-row';
+import board from './board-tokens.module.css';
 import styles from './poster-board.module.css';
 import tokens from './poster-tokens.module.css';
 
@@ -15,7 +16,7 @@ export function PosterBoard({ title, posters }: { title: string; posters: Poster
   return (
     <main
       id="main"
-      className={`${tokens.tokens} ${styles.main}`}
+      className={`${tokens.tokens} ${board.tokens} ${styles.main}`}
       style={{ '--poster-title-units': letterUnits(title) } as CSSProperties}
     >
       <div

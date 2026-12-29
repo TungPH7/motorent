@@ -1,5 +1,7 @@
+import { chatLink, normalizeHandle } from '@motorent/contracts/chat';
 import type { Locator, Page } from '@playwright/test';
 import { expect, test } from './support/csp-test';
+import { TEST_HANDLES } from './support/global-setup';
 import { islands, shownIsland } from './support/home-page';
 import {
   SEED_FAQ,
@@ -183,6 +185,42 @@ test('on a phone every poster is a card of the same size, and the page scrolls d
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(
     true,
   );
+});
+
+test('a guest picks the very bike: the picture, the button and the chat name it', async ({
+  page,
+}) => {
+  await page.goto(`/en/bikes/${lead.slug}`);
+  const stage = page.getByRole('region', { name: lead.name });
+  const card = stage.getByRole('group', { name: 'Pick your Lead' });
+  const red = card.getByRole('radio', { name: `Red, ${SEED_PLATES.lead}, in maintenance` });
+  const green = card.getByRole('radio', {
+    name: `Green, ${SEED_PLATES.leadGreen}, in maintenance`,
+  });
+  // The seed's bikes have no year; Lead's are both in the workshop, so the chat asks for the day.
+  const chat = (color: string, plate: string) =>
+    chatLink(
+      'WHATSAPP',
+      normalizeHandle('WHATSAPP', TEST_HANDLES.WHATSAPP),
+      `Hello! When can I rent the ${color} ${lead.name}, plate ${plate}?`,
+    ) ?? '';
+  const names = async (color: string, plate: string) => {
+    const Color = `${color.charAt(0).toUpperCase()}${color.slice(1)}`;
+    await expect(stage.getByRole('img', { name: `${lead.name}, ${Color}` })).toBeVisible();
+    const button = stage.getByRole('link', { name: `Ask about the ${color} Lead`, exact: true });
+    await expect(button).toHaveAttribute('href', chat(color, plate));
+  };
+
+  await expect(red).toBeChecked();
+  await names('red', SEED_PLATES.lead);
+  await green.check();
+  await names('green', SEED_PLATES.leadGreen);
+  await expect(stage.getByRole('img', { name: `${lead.name}, Red` })).toHaveCount(0);
+
+  // Opened at the green one, as the bikes page links to it.
+  await page.goto(`/en/bikes/${lead.slug}?bike=${SEED_PLATES.leadGreen}`);
+  await expect(green).toBeChecked();
+  await names('green', SEED_PLATES.leadGreen);
 });
 
 test("a model's page shows its prices, specs and summary", async ({ page }) => {

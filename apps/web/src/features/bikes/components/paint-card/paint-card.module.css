@@ -1,0 +1,183 @@
+.card {
+  min-inline-size: 0;
+  margin: 0;
+  padding: var(--stage-space-card);
+  border: 0;
+  border-radius: var(--stage-radius-card);
+  background: var(--stage-color-paper);
+  box-shadow: var(--stage-shadow-card);
+  color: var(--stage-color-ink);
+}
+
+.card[data-folded] {
+  padding: var(--stage-space-card-many);
+}
+
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--stage-gap-title);
+  padding: var(--stage-space-title);
+}
+
+.title {
+  font-size: var(--stage-text-title);
+  font-weight: var(--stage-weight-heavy);
+  letter-spacing: normal;
+  line-height: var(--stage-leading-title);
+}
+
+.count {
+  font-size: var(--stage-text-count);
+  font-weight: var(--stage-weight-soft);
+  line-height: var(--stage-leading-count);
+}
+
+.row {
+  --plate-size: var(--stage-size-plate);
+  --swatch: var(--stage-size-swatch);
+
+  position: relative;
+  box-sizing: border-box;
+  display: grid;
+  grid-template-rows: 1fr auto auto 1fr;
+  grid-template-columns: var(--swatch) minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: var(--stage-gap-plate);
+  min-block-size: var(--stage-size-row);
+  padding-inline-end: var(--stage-space-row-end);
+  border-block-start: var(--border-width) solid var(--stage-color-line);
+  cursor: pointer;
+}
+
+/* Pulled out of the card, over its neighbours. */
+.row[data-chosen] {
+  --swatch: calc(var(--stage-size-swatch) + var(--stage-shift-chosen));
+
+  z-index: 1;
+  inline-size: calc(100% + var(--stage-grow-chosen));
+  margin-inline-start: calc(-1 * var(--stage-shift-chosen));
+  border-block-start-color: transparent;
+  border-radius: var(--stage-radius-chosen);
+  background: var(--stage-color-chosen);
+  box-shadow: var(--stage-shadow-chosen);
+}
+
+/* The radio is the whole row. */
+.input {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  inline-size: 100%;
+  block-size: 100%;
+  margin: 0;
+  appearance: none;
+  border-radius: inherit;
+  cursor: pointer;
+}
+
+.input:focus-visible,
+.fold:focus-visible {
+  outline-color: var(--stage-color-ink);
+  outline-offset: var(--stage-focus-offset);
+}
+
+.fold {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: var(--stage-gap-row);
+  inline-size: 100%;
+  min-block-size: var(--stage-size-row);
+  padding: 0;
+  padding-inline-end: var(--stage-space-fold-end);
+  border: 0;
+  border-block-start: var(--border-width) solid var(--stage-color-line);
+  background: none;
+  color: inherit;
+  font: inherit;
+  line-height: var(--stage-leading-row);
+  text-align: start;
+  cursor: pointer;
+}
+
+.strips {
+  flex: none;
+  align-self: stretch;
+  display: flex;
+  flex-direction: column;
+  inline-size: var(--stage-size-swatch);
+}
+
+.strip {
+  position: relative;
+  flex: 1;
+  background: linear-gradient(
+    var(--stage-angle-paint),
+    var(--paint-color-light, var(--stage-color-paper)) 0 var(--stage-light),
+    var(--paint-color, var(--stage-color-paper)) var(--stage-light)
+  );
+  box-shadow: var(--stage-shadow-strip);
+}
+
+.foldWords {
+  flex: 1;
+}
+
+.more {
+  display: block;
+  font-size: var(--stage-text-bike);
+  font-weight: var(--stage-weight-heavy);
+}
+
+.free {
+  display: block;
+  color: var(--stage-color-free);
+  font-size: var(--stage-text-status);
+  font-weight: var(--stage-weight-free);
+}
+
+.free[data-none] {
+  color: var(--stage-color-soft);
+  font-weight: var(--stage-weight-soft);
+}
+
+.chevron {
+  flex: none;
+  inline-size: var(--stage-size-chevron);
+  fill: none;
+  stroke: currentColor;
+  stroke-width: var(--stage-stroke-chevron);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+@media (width < 80rem) {
+  .card[data-folded] .row[data-rest] {
+    display: none;
+  }
+}
+
+@media (min-width: 80rem) {
+  .row {
+    grid-template-rows: auto;
+    grid-template-columns: var(--swatch) minmax(0, 1fr) auto var(--stage-size-status);
+  }
+
+  .fold {
+    display: none;
+  }
+}
+
+/* Nothing opens the rest without script: every bike is listed. */
+@media (scripting: none) {
+  .card[data-folded] .row[data-rest] {
+    display: grid;
+  }
+
+  .fold {
+    display: none;
+  }
+}

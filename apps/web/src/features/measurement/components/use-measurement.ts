@@ -11,6 +11,7 @@ import {
 import { gtagHost, hasAdClickId, type DataLayer } from '~/lib/measurement/gtag';
 import { ensureGtagStub } from '~/lib/measurement/gtag-stub';
 import { loadGtagWhenIdle } from '~/lib/measurement/load-gtag';
+import { measuredAddress } from '~/lib/measurement/measured-address';
 
 /** How long after the page loaded gtag.js may wait before loading at an idle moment. */
 const GTAG_IDLE_TIMEOUT_MS = 4000;
@@ -24,7 +25,8 @@ const configured = new WeakSet<DataLayer>();
  * view), then the load of gtag.js. The commands are queued once per page, with the landing URL as
  * `page_location` of the first page view and of the Ads tag: gtag.js reads the address
  * only when it runs, by when the guest may have moved on and the utm and ad click parameters
- * would be gone. An ad landing loads gtag.js at once for the same reason.
+ * would be gone. An ad landing loads gtag.js at once for the same reason. The bike a model's page is
+ * opened at (its plate) is left out of the address.
  */
 export function useMeasurement({ ga4Id, adsId }: PublicMeasurement): void {
   useEffect(() => {
@@ -33,7 +35,7 @@ export function useMeasurement({ ga4Id, adsId }: PublicMeasurement): void {
     ensureGtagStub(window);
     const { gtag, dataLayer } = gtagHost(window);
     if (!gtag || !dataLayer) return;
-    const landing = window.location.href;
+    const landing = measuredAddress(window.location.href);
     if (!configured.has(dataLayer)) {
       configured.add(dataLayer);
       for (const command of defaultConsentCommands()) gtag(...command);

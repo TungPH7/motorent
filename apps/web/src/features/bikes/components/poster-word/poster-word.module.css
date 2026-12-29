@@ -11,7 +11,7 @@
     var(--size) * var(--poster-word-em) * var(--poster-word-stretch)
   );
   block-size: calc(var(--size) * var(--poster-word-capital));
-  margin-inline: auto;
+  margin-inline: var(--poster-word-margin, auto);
   transform: translateY(-100%);
   fill: var(--poster-color-word);
   font-weight: var(--poster-weight-latin);

@@ -37,37 +37,40 @@ describe('mountLivingPhoto', () => {
     frame.remove();
   });
 
-  it('cutout is passed to the renderer', async () => {
-    vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(
-      {} as unknown as RenderingContext,
-    );
-    // jsdom loads no image: decoding succeeds at once.
-    Object.defineProperty(HTMLImageElement.prototype, 'decode', {
-      configurable: true,
-      value: () => Promise.resolve(),
-    });
-    vi.mocked(createLivingPhoto).mockReturnValue(null);
-    const canvas = document.createElement('canvas');
+  it.each([{ cutout: true }, { cutout: true, thinEdge: true }])(
+    'passes %o to the renderer',
+    async (options) => {
+      vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(
+        {} as unknown as RenderingContext,
+      );
+      // jsdom loads no image: decoding succeeds at once.
+      Object.defineProperty(HTMLImageElement.prototype, 'decode', {
+        configurable: true,
+        value: () => Promise.resolve(),
+      });
+      vi.mocked(createLivingPhoto).mockReset().mockReturnValue(null);
+      const canvas = document.createElement('canvas');
 
-    await mountLivingPhoto({
-      frame: document.createElement('div'),
-      canvas,
-      photoUrl: '/photos/model.jpg',
-      depthUrl: '/photos/model.depth.png',
-      halo: 'shadow',
-      cutout: true,
-      win: window,
-    });
+      await mountLivingPhoto({
+        frame: document.createElement('div'),
+        canvas,
+        photoUrl: '/photos/model.jpg',
+        depthUrl: '/photos/model.depth.png',
+        halo: 'shadow',
+        ...options,
+        win: window,
+      });
 
-    expect(createLivingPhoto).toHaveBeenCalledExactlyOnceWith(
-      canvas,
-      expect.any(HTMLImageElement),
-      expect.any(HTMLImageElement),
-      'shadow',
-      { cutout: true },
-    );
-    Reflect.deleteProperty(HTMLImageElement.prototype, 'decode');
-  });
+      expect(createLivingPhoto).toHaveBeenCalledExactlyOnceWith(
+        canvas,
+        expect.any(HTMLImageElement),
+        expect.any(HTMLImageElement),
+        'shadow',
+        options,
+      );
+      Reflect.deleteProperty(HTMLImageElement.prototype, 'decode');
+    },
+  );
 });
 
 /**

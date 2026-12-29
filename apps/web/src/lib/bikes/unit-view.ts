@@ -14,6 +14,8 @@ export interface UnitView {
   /** The plate: no two bikes of the shop share one. */
   key: string;
   color: BikeColor | null;
+  /** The colour's name standing alone, "Red"; null for a bike whose colour nobody has set. */
+  colorName: string | null;
   year: string | null;
   /** "Red, 2025", "Red", "2025" or the model's name. */
   title: string;
@@ -27,6 +29,8 @@ export interface UnitView {
   plateLines: [string, string] | null;
   /** "Free today", "Back today", "Rented out", "In maintenance". */
   status: string;
+  /** The same with the day it is back, for a row with no calendar: "Back 3 Jan". */
+  shortStatus: string;
   /** The bike cannot be rented today. */
   gone: boolean;
   /** Null for a bike that is free today, and for an overdue one: nobody knows when it is back. */
@@ -94,18 +98,20 @@ function unitView(
   const { key } = availabilityView(availability, locale, now);
   const photo = unitPhoto(photos, color);
   const year = unit.modelYear === null ? null : String(unit.modelYear);
+  const back = returnDay(availability, locale, now);
+  const colorName = color === null ? null : t(`colors.alone.${color}`);
   const words = {
     color: color ?? UNKNOWN,
     paint: color === null ? '' : t(`colors.withBike.${color}`),
     year: year ?? UNKNOWN,
     plate,
-    date: returnDay(availability, locale, now)?.date ?? '',
+    date: back?.date ?? '',
   };
   // With one bike there is nothing to choose: its button names the model alone (BikePaintOne).
   const only = model.units.length === 1;
   const title = t('units.title', {
     color: words.color,
-    paint: color === null ? '' : t(`colors.alone.${color}`),
+    paint: colorName ?? '',
     year: words.year,
     model: model.name,
   });
@@ -113,6 +119,7 @@ function unitView(
   return {
     key: plate,
     color,
+    colorName,
     year,
     title,
     line: t('units.line', { title, status }),
@@ -120,6 +127,7 @@ function unitView(
     plate,
     plateLines: plateLines(plate),
     status,
+    shortStatus: key === 'backOn' && back ? t('pick.back', { date: back.shortDate }) : status,
     gone,
     mark: posterMark(availability, context),
     photo,
@@ -132,6 +140,23 @@ function unitView(
     }),
     message: t(`units.message.${REQUEST[key]}`, { ...words, model: model.name }),
   };
+}
+
+/** The button of a model whose bikes the api does not list: no colour, no plate. */
+export function modelAsk(
+  { name, availability }: Pick<PublicBikeModel, 'name' | 'availability'>,
+  { locale, now, t }: Pick<PosterContext, 'locale' | 'now' | 't'>,
+): string {
+  const { key } = availabilityView(availability, locale, now);
+  return t(`units.ask.${REQUEST[key]}`, {
+    color: UNKNOWN,
+    paint: '',
+    year: UNKNOWN,
+    plate: '',
+    date: returnDay(availability, locale, now)?.date ?? '',
+    detail: 'none',
+    model: shortName(name),
+  });
 }
 
 /** Each bike of a model in the order the site shows them; empty when the api lists none. */

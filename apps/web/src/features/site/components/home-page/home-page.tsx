@@ -4,6 +4,7 @@ import type { Locale } from '~/config/i18n';
 import { HomeHero } from '../home-hero/home-hero';
 import { IslandSection } from '../island-section/island-section';
 import styles from './home-page.module.css';
+import tokens from './home-tokens.module.css';
 
 export interface HomePageProps {
   site: PublicSite;
@@ -21,7 +22,7 @@ export interface HomePageProps {
  */
 export function HomePage({ site, models, locale, now, story }: HomePageProps) {
   return (
-    <main id="main" className={styles.main} data-stage="">
+    <main id="main" className={`${tokens.tokens} ${styles.main}`} data-stage="">
       <HomeHero site={site} models={models} locale={locale} now={now} />
       <IslandSection models={models} locale={locale} now={now} />
       {story}

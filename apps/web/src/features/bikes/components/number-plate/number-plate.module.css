@@ -1,0 +1,74 @@
+/* As large as its row's token says; what stands on it scales with it. */
+.plate {
+  position: relative;
+  container-type: inline-size;
+  flex: none;
+  display: block;
+  inline-size: var(--plate-size);
+  aspect-ratio: var(--stage-ratio-plate);
+}
+
+.face {
+  position: absolute;
+  inset: 0;
+  border: var(--stage-border-plate) solid var(--stage-color-plate-ink);
+  border-radius: var(--stage-radius-plate);
+  background: var(--stage-color-plate);
+}
+
+.lines {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  fill: var(--stage-color-plate-ink);
+  font-weight: var(--stage-weight-plate);
+  text-anchor: middle;
+}
+
+.bolt {
+  fill: var(--stage-color-bolt);
+}
+
+/* For a screen reader; on a thin row, what everybody sees. */
+.text {
+  position: absolute;
+  inline-size: var(--border-width);
+  block-size: var(--border-width);
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@media (min-width: 80rem) {
+  .plate[data-strip] {
+    container-type: normal;
+    display: grid;
+    place-content: center;
+    box-sizing: border-box;
+    inline-size: var(--stage-size-strip);
+    block-size: var(--stage-size-strip-block);
+    aspect-ratio: auto;
+    border: var(--stage-border-strip) solid var(--stage-color-plate-ink);
+    border-radius: var(--stage-radius-card);
+    background: var(--stage-color-plate);
+    color: var(--stage-color-plate-ink);
+    font-size: var(--stage-text-strip);
+    font-weight: var(--stage-weight-plate);
+    letter-spacing: var(--stage-tracking-strip);
+    line-height: 1;
+  }
+
+  .plate[data-strip] .face,
+  .plate[data-strip] .lines {
+    display: none;
+  }
+
+  .plate[data-strip] .text {
+    position: static;
+    inline-size: auto;
+    block-size: auto;
+    overflow: visible;
+    clip-path: none;
+  }
+}

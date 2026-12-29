@@ -1,0 +1,58 @@
+.button {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--stage-gap-button);
+  inline-size: 100%;
+  min-block-size: var(--stage-size-button);
+  padding: var(--stage-space-button);
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--poster-color-button);
+  color: var(--poster-color-button-ink);
+  font: inherit;
+  font-size: var(--stage-text-button);
+  font-weight: var(--poster-weight-strong);
+  line-height: var(--stage-leading-button);
+  text-align: start;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.button:focus-visible {
+  outline-color: var(--poster-color-ink);
+}
+
+.label {
+  text-wrap: balance;
+}
+
+.mark {
+  flex: none;
+  inline-size: var(--stage-size-mark);
+  block-size: var(--stage-size-mark);
+  fill: currentColor;
+}
+
+.note {
+  margin-block-start: var(--stage-space-note);
+  color: var(--poster-color-soft);
+  font-size: var(--stage-text-note);
+  font-weight: var(--poster-weight-text);
+  text-align: center;
+  text-wrap: balance;
+}
+
+/* A phone has no room to say what the button does anyway; what the guest must do stays. */
+@media (width < 80rem) {
+  .note[data-prefilled] {
+    position: absolute;
+    inline-size: var(--border-width);
+    block-size: var(--border-width);
+    margin: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}

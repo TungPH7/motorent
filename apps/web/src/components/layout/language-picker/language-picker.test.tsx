@@ -7,6 +7,9 @@ import { LanguagePicker } from './language-picker';
 import { LanguageTargetsProvider } from './language-targets';
 
 let pathname = '/xe/honda-lead';
+let search = '';
+
+vi.mock('next/navigation', () => ({ useSearchParams: () => new URLSearchParams(search) }));
 
 vi.mock('~/i18n/navigation', () => ({
   usePathname: () => pathname,
@@ -32,6 +35,16 @@ describe('LanguagePicker', () => {
     expect(within(list).getByRole('link', { name: 'English' })).toHaveAttribute(
       'aria-current',
       'true',
+    );
+  });
+
+  it('keeps the bike a model’s page is opened at, and nothing else of the query', () => {
+    search = 'gclid=abc&bike=43T1-000.02';
+    renderWithIntl(<LanguagePicker placement="header" />, { locale: 'en' });
+    search = '';
+    expect(screen.getByRole('link', { name: 'Français' })).toHaveAttribute(
+      'href',
+      '/fr/xe/honda-lead?bike=43T1-000.02',
     );
   });
 

@@ -15,12 +15,10 @@ const BIKE_SIZES = '(min-width: 64rem) 19rem, 10rem';
  * photo leaves only the bike.
  */
 export function BikeBehind(props: BikeBehindProps) {
-  const { frameRef, imageRef, hasMap, frameStyle } = useLivingPhoto(
-    props.src,
-    props.depthSrc,
-    true,
-    true,
-  );
+  const { frameRef, imageRef, hasMap, frameStyle } = useLivingPhoto(props.src, props.depthSrc, {
+    cutout: true,
+    still: true,
+  });
   const { ratioStyle } = useBikeBehind(props);
   return (
     <div

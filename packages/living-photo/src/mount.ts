@@ -20,6 +20,8 @@ export interface MountOptions {
   halo: Halo;
   /** Never draw the photo's own background (RendererOptions.cutout). */
   cutout?: boolean | undefined;
+  /** Cut the bike out with mask × mask (RendererOptions.thinEdge). */
+  thinEdge?: boolean | undefined;
   win: Window;
 }
 
@@ -64,14 +66,14 @@ function loadImage(win: Window, url: string): Promise<HTMLImageElement> {
  * before wiring anything when WebGL is missing.
  */
 export async function mountLivingPhoto(options: MountOptions): Promise<MountedLivingPhoto | null> {
-  const { frame, canvas, photoUrl, depthUrl, halo, cutout = false, win } = options;
+  const { frame, canvas, photoUrl, depthUrl, halo, cutout = false, thinEdge, win } = options;
   try {
     if (canvas.getContext('webgl', CONTEXT_ATTRIBUTES) === null) return null;
     const [photo, depthMap] = await Promise.all([
       loadImage(win, photoUrl),
       loadImage(win, depthUrl),
     ]);
-    const renderer = createLivingPhoto(canvas, photo, depthMap, halo, { cutout });
+    const renderer = createLivingPhoto(canvas, photo, depthMap, halo, { cutout, thinEdge });
     if (renderer === null) return null;
 
     let target: Tilt = { ...LEVEL };

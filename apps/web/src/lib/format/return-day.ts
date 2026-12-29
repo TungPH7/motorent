@@ -12,6 +12,8 @@ export interface ReturnDay {
   shortMonth: string;
   /** Both, as the language writes a date: "3 January". */
   date: string;
+  /** The same with the month's short name, for a thin row: "3 Jan". */
+  shortDate: string;
 }
 
 /**
@@ -39,5 +41,6 @@ export function returnDay(
     month: format({ month: 'long' }).format(at),
     shortMonth: format({ month: 'short' }).format(at),
     date: format({ day: 'numeric', month: 'long' }).format(at),
+    shortDate: format({ day: 'numeric', month: 'short' }).format(at),
   };
 }

@@ -252,6 +252,20 @@
         "noDay": "안녕하세요! {color, select, none {} other {{paint} }}{model} ({year, select, none {} other {{year}년식, }}번호판 {plate}) 대여는 언제부터 가능한가요?"
       }
     },
+    "pick": {
+      "title": "{model} 고르기",
+      "photo": "{model}, {paint}",
+      "outline": "{paint} {model}의 실루엣",
+      "noPhoto": "사진 준비 중",
+      "inPicture": "지금 보이는 사진: {bike}",
+      "notInPicture": "이 오토바이는 아직 사진이 없습니다.",
+      "back": "{date}부터",
+      "showMore": "{count, number}대 더 보기",
+      "moreFree": "{free, plural, =0 {오늘 이용 가능한 오토바이 없음} other {#대 오늘 이용 가능}}",
+      "opens": "{app}이(가) 열리며, 메시지에 이 오토바이가 적혀 있습니다.",
+      "opensPlain": "{app}이(가) 열립니다. 원하는 오토바이를 알려 주세요.",
+      "calls": "매장으로 전화합니다."
+    },
     "summary": {
       "sentence": "{name} — {kind}: {details}.",
       "bare": "{name} — {kind}.",
@@ -265,7 +279,6 @@
     "title": "오토바이",
     "lead": "스쿠터와 전기 오토바이, 오늘 이용 가능 여부와 함께.",
     "empty": "지금은 보여 드릴 오토바이가 없습니다. 메시지를 보내 주시면 고르는 것을 도와드릴게요.",
-    "back": "전체 오토바이",
     "photos": "사진",
     "photoAlt": "{model}, 사진 {n}/{count}",
     "plansHeading": "요금",
