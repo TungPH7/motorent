@@ -12,6 +12,10 @@ const nextConfig: NextConfig = {
   transpilePackages: ['@motorent/living-photo'],
   // No "X-Powered-By: Next.js".
   poweredByHeader: false,
+  // Every visitor gets the metadata in the head, not only the crawlers Next knows. Streamed, it
+  // lands in the body when it is ready after the page's shell (CI run 52622738747), and search
+  // engines and link previews read a canonical or hreflang link in the head only.
+  htmlLimitedBots: /.*/,
   images: {
     // Photos come from the public bucket through /photos (src/app/photos): resized here, as WebP
     // only (AVIF costs too much CPU on the shop's one-core VPS), kept a year (keys never change).

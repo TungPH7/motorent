@@ -61,6 +61,19 @@ for (const { path, languages: languageCount } of PAGES) {
   });
 }
 
+test('every page sends its canonical link in the head, before any script runs', async ({
+  request,
+}) => {
+  const pages = await Promise.all(
+    PAGES.map(async ({ path }) => ({ path, html: await (await request.get(path)).text() })),
+  );
+  for (const { path, html } of pages) {
+    const [head = '', body = ''] = html.split('</head>');
+    expect(head, path).toContain('<link rel="canonical"');
+    expect(body, path).not.toContain('<link rel="canonical"');
+  }
+});
+
 test('the sitemap lists every language of the seed models', async ({ request }) => {
   const sitemap = await (await request.get('/sitemap.xml')).text();
   expect(sitemap).toMatch(new RegExp(`/vi/bikes/${SEED_MODELS.evo.slug}</loc>`));
