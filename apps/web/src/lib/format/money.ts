@@ -24,6 +24,13 @@ export function formatVnd(vnd: number): string {
   }).format(vnd);
 }
 
+/** The figures of a price in dong alone, "150.000", where the words around them name the currency. */
+export function formatVndNumber(vnd: number): string {
+  return new Intl.NumberFormat(localeSettings[SHOP_LOCALE].languageTag, {
+    maximumFractionDigits: 0,
+  }).format(vnd);
+}
+
 /**
  * What it takes to write estimates on a page: null in Vietnamese, without rates, or when the rates
  * are more than 72 hours old.

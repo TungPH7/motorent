@@ -1,13 +1,10 @@
 import type { PublicBikeModel, Rates } from '@motorent/contracts/public-site';
 import { act, fireEvent, screen, within } from '@testing-library/react';
-import { NextIntlClientProvider } from 'next-intl';
-import { renderToString } from 'react-dom/server';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { locales, type Locale } from '~/config/i18n';
 import { channelsOn } from '~/testing/chat-fixtures';
 import { bikeModelFixture, siteFixture } from '~/testing/msw/public-api';
-import { MESSAGES, renderWithIntl } from '~/testing/render';
-import { useChosenDays } from '../price-days/price-days-provider';
+import { renderWithIntl } from '~/testing/render';
 import { PRICE_SIGN_ID } from '../price-sign/price-sign-id';
 import { PricePage, type PricePageProps } from './price-page';
 
@@ -298,24 +295,6 @@ describe('PricePage', () => {
     expect(small('Tiệm Cho Thuê Xe Máy Đà Nẵng 9')).toBe(true);
   });
 
-  it('lets the page under the sign follow the days, four in the server’s HTML', () => {
-    function Follower() {
-      return <output>{useChosenDays().days}</output>;
-    }
-    const follower = <Follower />;
-    const html = renderToString(
-      <NextIntlClientProvider locale="en" messages={MESSAGES.en}>
-        <PricePage models={SHOP} locale="en" site={SITE} now={NOW}>
-          {follower}
-        </PricePage>
-      </NextIntlClientProvider>,
-    );
-    expect(html).toContain('<output>4</output>');
-    renderPage(SHOP, { children: follower });
-    press('14 days');
-    expect(screen.getByRole('status')).toHaveTextContent('14');
-  });
-
   it('names its sign, for the chat dock to give way to', () => {
     const { container } = renderPage();
     expect(container.querySelector(`#${PRICE_SIGN_ID}`)).toContainElement(rows()[0] ?? null);
@@ -380,7 +359,7 @@ describe('PricePage', () => {
       );
       unmount();
       renderPage(SHOP, { site: { ...SITE, chatChannels: [], phone: '' } });
-      expect(screen.queryByRole('link')).toBeNull();
+      expect(document.querySelector(`#${PRICE_SIGN_ID} a`)).toBeNull();
     });
   });
 
@@ -396,8 +375,17 @@ describe('PricePage', () => {
     expect(screen.queryByRole('list')).toBeNull();
   });
 
-  it('puts the rest of the page under the sign, inside main', () => {
-    renderPage(SHOP, { children: <p>The rest</p> });
-    expect(within(screen.getByRole('main')).getByText('The rest')).toBeInTheDocument();
+  it('has the price list, delivery and late returns under the sign, in that order', () => {
+    renderPage();
+    const main = within(screen.getByRole('main'));
+    expect(
+      main.getAllByRole('heading', { level: 2 }).map((heading) => heading.textContent),
+    ).toEqual(['How many days?', 'Full price list', 'Delivery', 'Late return']);
+  });
+
+  it('keeps delivery and late returns, without a price list, when there is no bike', () => {
+    renderPage([]);
+    expect(screen.queryByRole('table')).toBeNull();
+    expect(screen.getAllByRole('heading', { level: 2 })).toHaveLength(2);
   });
 });

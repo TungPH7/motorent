@@ -3,15 +3,16 @@
   aspect-ratio: var(--poster-bike-ratio);
 }
 
-/* The shadow on the ground, under the photo; it falls with the front wheel. */
+/* The shadow on the ground, under the photo; it falls with the front wheel. In
+   shares of the bike's width. */
 .bike[data-cutout]::before {
   position: absolute;
   inset-block-end: 0;
-  inset-inline-start: var(--price-bike-shadow-start);
-  inline-size: var(--price-bike-shadow-inline);
-  aspect-ratio: var(--price-bike-shadow-ratio);
-  background: var(--price-bike-shadow);
-  transform: rotate(var(--price-bike-shadow-turn));
+  inset-inline-start: 3%;
+  inline-size: 95%;
+  aspect-ratio: 95 / 15;
+  background: var(--p-bike-shadow);
+  transform: rotate(7deg);
   content: '';
 }
 

@@ -13,7 +13,7 @@ const LARGE_OR_CONTROL = 3;
 
 function colours(selector: string): Record<string, string> {
   return Object.fromEntries(
-    [...rulesOf(css, selector).matchAll(/--price-color-([\w-]+):\s*(#[0-9a-f]{6})\b/g)].map(
+    [...rulesOf(css, selector).matchAll(/--pc-([\w-]+):\s*(#[0-9a-f]{6})\b/g)].map(
       ([, name, hex]) => [name ?? '', hex ?? ''],
     ),
   );
@@ -51,6 +51,21 @@ describe('the price sign’s colours', () => {
       ['button-ink', 'button'],
       ['digit', 'leaf'],
       ['digit', 'leaf-top'],
+      // The sections under the sign.
+      ['head', 'lawn'],
+      ['head', 'strip'],
+      ['head', 'cream'],
+      ['copy', 'lawn'],
+      ['copy', 'strip'],
+      ['copy', 'cream'],
+      ['letter', 'board'],
+      ['letter', 'board-foot'],
+      ['column', 'board'],
+      ['column', 'board-foot'],
+      ['cap-ink', 'road'],
+      ['late-free', 'cream'],
+      ['late-hourly', 'cream'],
+      ['late-day', 'cream'],
       ...POSTER_PALETTES.flatMap((palette) => [
         [`${palette}-ink`, palette],
         [`${palette}-ink`, `${palette}-glow`],
@@ -88,15 +103,13 @@ describe('the price sign’s colours', () => {
 
   it('hand each row the colours of its bike', () => {
     for (const palette of POSTER_PALETTES) {
-      expect(rulesOf(css, `.palette[data-palette='${palette}']`)).toContain(
-        `var(--price-color-${palette})`,
-      );
+      expect(rulesOf(css, `.palette[data-palette='${palette}']`)).toContain(`var(--pc-${palette})`);
     }
   });
 
   it('turn a leaf in 320 ms, 35 ms after the one on its right', () => {
     const tokens = rulesOf(css, '.tokens');
-    expect(tokens).toContain('--price-duration-flip: 320ms;');
-    expect(tokens).toContain('--price-delay-flip: 35ms;');
+    expect(tokens).toContain('--p-duration-flip: 320ms;');
+    expect(tokens).toContain('--p-delay-flip: 35ms;');
   });
 });

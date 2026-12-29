@@ -3,7 +3,8 @@ import { expect, test } from './support/csp-test';
 import { openStory } from './support/home-page';
 
 /**
- * The drawings kept out of the pages' HTML (the chat apps' marks, the home story's objects) are
+ * The drawings kept out of the pages' HTML (the chat apps' marks, the home story's objects,
+ * the prices page's petrol pump) are
  * sprites served by routes of the site: a wrong address or a failed route would leave empty boxes
  * that no other test sees.
  */
@@ -19,6 +20,7 @@ async function spriteUrls(page: Page): Promise<string[]> {
 
 const PAGES = [
   { path: '/en/bikes', story: false, sprites: ['/chat-marks.svg'] },
+  { path: '/en/prices', story: false, sprites: ['/chat-marks.svg', '/price-pump.svg'] },
   { path: '/en', story: true, sprites: ['/chat-marks.svg', '/story-objects.svg'] },
 ];
 

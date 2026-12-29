@@ -1,4 +1,6 @@
+/* The container of the drawing's pixel (--u), for every section of the page. */
 .main {
-  padding: var(--price-space-main);
+  container-type: inline-size;
+  padding: var(--p-space-main);
   padding-inline: var(--space-stage);
 }

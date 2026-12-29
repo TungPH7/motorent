@@ -301,17 +301,58 @@
   "prices": {
     "title": "Bảng giá",
     "lead": "Giá thuê từng xe theo giờ, ngày, tuần hoặc tháng, kèm tiền cọc.",
-    "tableLabel": "Bảng giá thuê",
     "caption": "Giá thuê theo xe và gói, tính bằng đồng",
     "bike": "Xe",
     "notOffered": "Không có",
-    "deliveryHeading": "Giao xe",
-    "delivery": "Giao xe tới khách sạn miễn phí trong {freeKm, number} km. Xa hơn thì tính {perKm} cho mỗi km vượt, làm tròn tới km gần nhất.",
-    "deliveryAlwaysFree": "Giao xe tới khách sạn miễn phí.",
-    "deliveryPaid": "Phí giao xe là {perKm} mỗi km, làm tròn tới km gần nhất.",
-    "lateHeading": "Trả xe trễ",
-    "late": "Trễ dưới 1 giờ thì miễn phí. Sau đó, mỗi giờ bắt đầu tính theo giá giờ của xe, và mỗi ngày trễ không quá giá một ngày của gói bạn đang thuê.",
-    "deliveryMap": "Giao xe miễn phí trong {freeKm, number} km quanh tiệm, tính theo đường đi thực tế."
+    "list": {
+      "title": "Bảng giá đầy đủ",
+      "lead": "Tính bằng đồng Việt Nam, khách nào cũng một giá.",
+      "hour": "Giờ",
+      "day": "Ngày",
+      "week": "Tuần",
+      "month": "Tháng"
+    },
+    "delivery": {
+      "title": "Giao xe",
+      "rule": "Tiệm mang xe tới khách sạn của bạn. Miễn phí trong {freeKm, number} km tính từ tiệm theo đường đi. Xa hơn, mỗi km vượt là {perKm}, làm tròn tới km gần nhất.",
+      "alwaysFree": "Tiệm mang xe tới khách sạn của bạn, luôn miễn phí.",
+      "paid": "Tiệm mang xe tới khách sạn của bạn. Mỗi km đường đi tính từ tiệm là {perKm}, làm tròn tới km gần nhất.",
+      "upTo": "Đến {freeKm, number} km",
+      "toHotel": "Tới khách sạn",
+      "free": "Miễn phí",
+      "pin": "Ghim đỏ là tiệm của chúng tôi.",
+      "pinShort": "Ghim đỏ là tiệm.",
+      "askHotel": "Không rõ bao xa? Nhắn cho tiệm tên khách sạn",
+      "askHotelPrefill": "Xin chào! Tiệm giao xe máy tới khách sạn của tôi được không? Tên khách sạn là:"
+    },
+    "late": {
+      "title": "Trả xe trễ",
+      "free": {
+        "title": "Dưới một giờ: miễn phí",
+        "text": "Không phải trả thêm."
+      },
+      "hourly": {
+        "title": "Sau đó tính giá giờ",
+        "text": "Mỗi giờ bắt đầu tính: {prices}.",
+        "range": "Mỗi giờ bắt đầu tính: từ {low} đến {high}, xem cột Giờ trong bảng giá.",
+        "unknown": "Mỗi giờ bắt đầu tính theo giá giờ của xe.",
+        "on": "{price} với {bikes}",
+        "both": "{first}, {second}",
+        "bike": "{bike}"
+      },
+      "day": {
+        "title": "Không bao giờ quá một ngày",
+        "text": "Một ngày trễ tính nhiều nhất bằng một ngày của gói bạn thuê."
+      },
+      "intro": "Đồng hồ đếm số giờ sau giờ hẹn trả. Ở đây là xe {bike} thuê {n, number} ngày.",
+      "time": "{h, number} giờ {m, number} phút",
+      "hand": "Kim đang chỉ {time}. {sum}",
+      "example": "Xe {bike} thuê {n, number} ngày, trả trễ {time}. {sum}",
+      "hours": "Vậy là {count, number} giờ đã bắt đầu:",
+      "capped": "{count, number} giờ đã bắt đầu là {price}, nên bạn chỉ trả giá một ngày:",
+      "oneDay": "một ngày, không hơn",
+      "place": "Đà Nẵng"
+    }
   },
   "priceSign": {
     "question": "Bạn thuê mấy ngày?",
@@ -432,8 +473,8 @@
       "carry": "Mỗi lần đi xe, hãy mang theo cả hai, cùng giấy tờ xe chúng tôi đưa.",
       "card": "Bằng lái xe",
       "booklet": {
-        "convention1968": "CONVENTION ON ROAD TRAFFIC\u00a0OF 8 NOVEMBER 1968",
-        "convention1949": "CONVENTION ON ROAD TRAFFIC\u00a0OF 19 SEPTEMBER 1949",
+        "convention1968": "CONVENTION ON ROAD TRAFFIC OF 8 NOVEMBER 1968",
+        "convention1949": "CONVENTION ON ROAD TRAFFIC OF 19 SEPTEMBER 1949",
         "title": "INTERNATIONAL DRIVING PERMIT",
         "titleFr": "PERMIS DE CONDUIRE INTERNATIONAL",
         "year1968": "1968",
@@ -441,14 +482,14 @@
       },
       "captions": {
         "ok": {
-          "permit": "IDP · Công\u00a0ước 1968",
-          "note": "{licenceClass, select, none {kèm bằng\u00a0lái của\u00a0bạn} other {kèm bằng\u00a0lái {licenceClass} của\u00a0bạn}}",
-          "short": "IDP\u00a0·\u00a01968"
+          "permit": "IDP · Công ước 1968",
+          "note": "{licenceClass, select, none {kèm bằng lái của bạn} other {kèm bằng lái {licenceClass} của bạn}}",
+          "short": "IDP · 1968"
         },
         "no": {
-          "permit": "IDP · Công\u00a0ước 1949",
-          "note": "không\u00a0có giá\u00a0trị ở\u00a0đây",
-          "short": "IDP\u00a0·\u00a01949"
+          "permit": "IDP · Công ước 1949",
+          "note": "không có giá trị ở đây",
+          "short": "IDP · 1949"
         }
       },
       "stamps": {
@@ -482,8 +523,8 @@
       }
     },
     "faq": {
-      "title": "Nên\u00a0biết trước\u00a0khi lên\u00a0xe.",
-      "allQuestions": "Tất\u00a0cả câu\u00a0hỏi"
+      "title": "Nên biết trước khi lên xe.",
+      "allQuestions": "Tất cả câu hỏi"
     }
   }
 }

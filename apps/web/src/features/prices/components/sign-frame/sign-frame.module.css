@@ -2,8 +2,8 @@
 .sky {
   position: relative;
   grid-area: 1 / 1 / 6 / -1;
-  border-radius: var(--price-radius-panel);
-  background: var(--price-color-sky);
+  border-radius: var(--p-radius-panel);
+  background: var(--pc-sky);
   overflow: hidden;
 }
 
@@ -17,24 +17,24 @@
 }
 
 .sky::before {
-  block-size: calc(var(--price-size-curb) + var(--price-size-ground));
-  background: linear-gradient(
-    var(--price-color-curb) 0 var(--price-size-curb),
-    var(--price-color-ground) 0
-  );
+  block-size: calc(var(--p-curb) + var(--p-ground));
+  background: linear-gradient(var(--pc-curb) 0 var(--p-curb), var(--pc-ground) 0);
 }
 
 .sky::after {
-  block-size: calc(var(--price-size-curb) + var(--price-size-ground));
-  background: var(--price-ground-light) 50% 100% / var(--price-ground-light-size) no-repeat;
+  block-size: calc(var(--p-curb) + var(--p-ground));
+  background: var(--p-ground-light) 50% 100% / 100% calc(36 * var(--u)) no-repeat;
 }
 
 /* The light round the box at night, behind its side and its posts. */
 .glow {
   grid-area: 2 / 2 / 5 / 3;
-  border-radius: var(--price-radius-box);
-  box-shadow: var(--price-box-glow);
-  clip-path: var(--price-box-clip);
+  border-radius: var(--p-radius-box);
+  box-shadow: var(--p-box-glow);
+  clip-path: inset(
+    calc(-1 * var(--p-top)) calc(-1 * var(--p-start) - 8 * var(--u)) calc(-1 * var(--p-foot))
+      calc(-1 * var(--p-start))
+  );
 }
 
 .box {
@@ -46,39 +46,35 @@
 .face {
   position: absolute;
   inset: 0;
-  border-radius: var(--price-radius-box);
-  background: radial-gradient(
-    var(--price-face-light),
-    var(--price-color-face),
-    var(--price-color-face-edge)
-  );
-  box-shadow: inset 0 0 0 var(--price-size-face-ring) var(--price-color-face-ring);
+  border-radius: var(--p-radius-box);
+  background: radial-gradient(ellipse 80% 80% at 50% 45%, var(--pc-face), var(--pc-face-edge));
+  box-shadow: inset 0 0 0 var(--p-face-ring) var(--pc-face-ring);
 }
 
 /* The box's side, seen at an angle: red beside the cap, grey below, cut slanting at the foot. */
 .side {
   position: absolute;
-  inset-block: var(--price-size-cap) 0;
-  inset-inline-end: calc(-1 * var(--price-size-depth));
-  inline-size: calc(var(--price-size-depth) + var(--price-side-start));
-  background: var(--price-color-side);
+  inset-block: var(--p-cap) 0;
+  inset-inline-end: calc(-1 * var(--p-depth));
+  inline-size: calc(var(--p-depth) + var(--p-side-start));
+  background: var(--pc-side);
   clip-path: polygon(
     0 0,
-    100% var(--price-side-slope),
-    100% calc(100% - var(--price-side-end)),
-    var(--price-side-start) 100%,
+    100% var(--p-side-slope),
+    100% calc(100% - 12 * var(--u)),
+    var(--p-side-start) 100%,
     0 100%
   );
 }
 
 .capSide {
   position: absolute;
-  inset-block-start: var(--price-cap-side-top);
-  inset-inline-end: calc(-1 * var(--price-size-depth));
-  inline-size: calc(var(--price-size-depth) + var(--price-cap-side-size));
-  block-size: calc(var(--price-size-cap) + var(--price-side-slope) - var(--price-cap-side-top));
-  border-start-end-radius: var(--price-cap-side-radius);
-  background: var(--price-color-cap-side);
+  inset-block-start: var(--p-cap-side-top);
+  inset-inline-end: calc(-1 * var(--p-depth));
+  inline-size: calc(var(--p-depth) + 30 * var(--u));
+  block-size: calc(var(--p-cap) + var(--p-side-slope) - var(--p-cap-side-top));
+  border-start-end-radius: calc(15 * var(--u));
+  background: var(--pc-cap-side);
 }
 
 .cap {
@@ -87,46 +83,38 @@
   display: grid;
   grid-area: 2 / 2;
   place-items: center;
-  block-size: var(--price-size-cap);
-  border-radius: var(--price-radius-box);
+  block-size: var(--p-cap);
+  border-radius: var(--p-radius-box);
   border-end-start-radius: 0;
   border-end-end-radius: 0;
-  background: radial-gradient(
-    var(--price-cap-light),
-    var(--price-color-cap),
-    var(--price-color-cap-edge)
-  );
-  color: var(--price-color-cap-ink);
-  font-size: var(--price-text-cap);
-  font-weight: var(--price-weight-capital);
-  letter-spacing: var(--price-tracking-cap);
+  background: radial-gradient(var(--p-cap-light), var(--pc-cap), var(--pc-cap-edge));
+  color: var(--pc-cap-ink);
+  font-size: var(--p-text-cap);
+  font-weight: 900;
+  letter-spacing: var(--p-tracking-cap);
   line-height: 1;
   text-align: center;
-  text-shadow: var(--price-cap-glow);
+  text-shadow: var(--p-cap-glow);
   text-transform: uppercase;
   text-wrap: balance;
 }
 
 /* A name the wide capitals can write in full. */
 .cap[data-wide] {
-  font-family: var(--price-font-capitals);
+  font-family: 'Sign Capitals', var(--font-sans);
   font-stretch: 125%;
 }
 
 /* Small letters: a darker middle at night, and no light round them, which would thin their edges. */
 .cap[data-small] {
-  background: radial-gradient(
-    var(--price-cap-light),
-    var(--price-color-cap-small),
-    var(--price-color-cap-edge)
-  );
+  background: radial-gradient(var(--p-cap-light), var(--pc-cap-small), var(--pc-cap-edge));
   text-shadow: none;
 }
 
 .cap[data-lines='2'] {
-  font-size: min(var(--price-text-cap), var(--price-text-cap-pair));
+  font-size: min(var(--p-text-cap), calc(20 * var(--u)));
   /* Room for the marks over Vietnamese capitals. */
-  line-height: var(--price-leading-cap-pair);
+  line-height: 1.25;
 }
 
 .foot {
@@ -135,26 +123,19 @@
   grid-area: 5 / 2;
 }
 
-.post {
-  position: absolute;
-  inset-block: calc(-1 * var(--price-post-rise)) var(--price-post-end);
-  inset-inline-start: var(--price-post-inset);
-  inline-size: var(--price-post-size);
-  background: var(--price-steel);
-}
+.posts {
+  --post: calc(40 * var(--u));
 
-.post + .post {
-  inset-inline: auto var(--price-post-inset);
+  inset: calc(-4 * var(--u)) calc(60 * var(--u)) calc(14 * var(--u));
 }
 
 .plinth {
   position: absolute;
-  inset-block-end: var(--price-plinth-end);
-  inset-inline: var(--price-plinth-inset);
-  block-size: var(--price-plinth-size);
-  border-radius: var(--price-plinth-radius);
-  background: var(--price-color-plinth);
-  box-shadow: inset 0 calc(-1 * var(--price-plinth-line)) 0 var(--price-color-plinth-edge);
+  inset-block-end: calc(10 * var(--u));
+  inset-inline: calc(40 * var(--u));
+  block-size: calc(10 * var(--u));
+  background: var(--pc-plinth);
+  box-shadow: inset 0 calc(-4 * var(--u)) 0 var(--pc-plinth-edge);
 }
 
 .shadow {
@@ -168,7 +149,8 @@
 
   /* Under the sign, not in the middle of the scene. */
   .sky::after {
-    background-position: calc(var(--price-size-start) + var(--price-ground-light-at)) 100%;
+    background-position: calc(var(--p-start) + 288 * var(--u)) 100%;
+    background-size: calc(1230 * var(--u)) calc(74 * var(--u));
   }
 
   .glow,
@@ -179,16 +161,53 @@
 
   .foot {
     flex: 1;
-    min-block-size: var(--price-size-foot);
+    min-block-size: var(--p-foot);
   }
 
   .shadow {
     position: absolute;
     display: block;
-    inset-block-end: var(--price-shadow-end);
-    inset-inline: var(--price-shadow-start) var(--price-shadow-over);
-    block-size: var(--price-shadow-size);
+    inset-block-end: calc(4 * var(--u));
+    inset-inline: calc(-20 * var(--u)) calc(-40 * var(--u));
+    block-size: var(--p-shadow-size);
     border-radius: var(--radius-round);
-    background: var(--price-ground-shadow);
+    background: var(--p-ground-shadow);
+  }
+
+  .cap[data-lines='2'] {
+    font-size: min(var(--p-text-cap), calc(40 * var(--u)));
+  }
+
+  .glow {
+    clip-path: none;
+  }
+
+  .side {
+    clip-path: polygon(
+      0 0,
+      100% var(--p-side-slope),
+      100% calc(100% - 26 * var(--u)),
+      var(--p-side-start) 100%,
+      0 100%
+    );
+  }
+
+  .capSide {
+    inline-size: calc(var(--p-depth) + 60 * var(--u));
+    border-start-end-radius: calc(26 * var(--u));
+  }
+
+  .posts {
+    --post: calc(80 * var(--u));
+
+    inset: calc(-10 * var(--u)) calc(150 * var(--u)) calc(22 * var(--u));
+  }
+
+  .plinth {
+    border-radius: calc(4 * var(--u)) calc(4 * var(--u)) 0 0;
+    box-shadow: inset 0 calc(-6 * var(--u)) 0 var(--pc-plinth-edge);
+    block-size: calc(18 * var(--u));
+    inset-block-end: calc(16 * var(--u));
+    inset-inline: calc(100 * var(--u));
   }
 }

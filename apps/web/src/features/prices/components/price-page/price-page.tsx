@@ -1,6 +1,6 @@
 import type { PublicBikeModel, PublicSite } from '@motorent/contracts/public-site';
 import { useTranslations } from 'next-intl';
-import type { CSSProperties, ReactNode } from 'react';
+import type { CSSProperties } from 'react';
 import { ONE_LINE_UNITS, wordmarkUnits } from '~/components/layout/shop-wordmark/wordmark-units';
 import type { Locale } from '~/config/i18n';
 import { CHAT_MARKS_URL } from '~/lib/chat/chat-marks';
@@ -8,8 +8,12 @@ import { letterUnits } from '~/lib/format/ring-text';
 import { writeDays } from '~/lib/prices/day-text';
 import { PRICE_DAYS_START } from '~/lib/prices/price-days';
 import { shopDisplayName } from '~/lib/site/shop-name';
+import { DeliverySign } from '../delivery-sign/delivery-sign';
 import { EmptySign } from '../empty-sign/empty-sign';
+import { LateReturn } from '../late-dial/late-return';
+import { lateView } from '../late-dial/late-view';
 import type { ParkedBikeProps } from '../parked-bike/parked-bike';
+import { PriceBoard } from '../price-board/price-board';
 import { PriceDaysProvider } from '../price-days/price-days-provider';
 import { PriceSign } from '../price-sign/price-sign';
 import styles from './price-page.module.css';
@@ -30,12 +34,15 @@ export interface PricePageProps {
   now: Date;
   /** The bike parked by the sign on a wide screen; none without a photo. */
   bike?: ParkedBikeProps | undefined;
-  /** The page under the sign; its client components can follow the days (`useChosenDays`). */
-  children?: ReactNode;
+  /** Another one, by the delivery sign when there is no map there. */
+  deliveryBike?: ParkedBikeProps | undefined;
 }
 
-/** The prices page: the petrol station's sign, then everything a price depends on. */
-export function PricePage({ models, locale, site, now, bike, children }: PricePageProps) {
+/**
+ * The prices page: the petrol station's sign, then the full price list, delivery and late returns
+ * (approved drawings "PricesPump", 29/12).
+ */
+export function PricePage({ models, locale, site, now, bike, deliveryBike }: PricePageProps) {
   const t = useTranslations('priceSign');
   const tPrices = useTranslations('prices');
   const tBikes = useTranslations('bikes');
@@ -67,11 +74,11 @@ export function PricePage({ models, locale, site, now, bike, children }: PricePa
       data-tall={models.length >= TALL_FROM || undefined}
       style={
         {
-          '--price-leaves': view.leafCount,
-          '--price-dots': Math.floor((view.leafCount - 1) / 3),
-          '--price-title-units': letterUnits(title),
-          '--price-cap-units': units,
-          '--price-count-units': letterUnits(
+          '--p-leaves': view.leafCount,
+          '--p-dots': Math.floor((view.leafCount - 1) / 3),
+          '--p-title-units': letterUnits(title),
+          '--p-cap-units': units,
+          '--p-count-units': letterUnits(
             view.words.before + writeDays(view.words.after, PRICE_DAYS_START),
           ),
         } as CSSProperties
@@ -83,7 +90,9 @@ export function PricePage({ models, locale, site, now, bike, children }: PricePa
         ) : (
           <PriceSign {...frame} view={view} bike={bike} />
         )}
-        {children}
+        {!empty && <PriceBoard models={models} />}
+        <DeliverySign site={site} locale={locale} bike={deliveryBike} />
+        <LateReturn view={lateView(models, { locale, shopName, t: tPrices })} />
       </PriceDaysProvider>
     </main>
   );

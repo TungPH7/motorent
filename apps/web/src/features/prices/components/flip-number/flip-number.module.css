@@ -4,15 +4,15 @@
   flex: none;
   gap: var(--flip-gap);
   block-size: var(--flip-block);
-  color: var(--flip-digit);
-  font-family: var(--flip-font);
+  color: var(--pc-digit);
+  font-family: var(--p-font-digits);
   font-size: var(--flip-text);
   font-stretch: var(--flip-stretch);
-  font-weight: var(--flip-weight);
+  font-weight: var(--p-weight-digit);
   letter-spacing: 0;
   line-height: var(--flip-block);
   text-align: center;
-  text-shadow: var(--flip-glow);
+  text-shadow: var(--p-digit-glow);
   user-select: none;
 }
 
@@ -21,8 +21,8 @@
   flex: none;
   inline-size: var(--flip-inline);
   block-size: var(--flip-block);
-  border-radius: calc(var(--flip-inline) * var(--flip-corner));
-  box-shadow: 0 calc(var(--flip-block) * var(--flip-drop)) 0 var(--flip-shade);
+  border-radius: calc(var(--flip-inline) * 0.1);
+  box-shadow: 0 calc(var(--flip-block) * 0.025) 0 var(--pc-leaf-shade);
   overflow: hidden;
 }
 
@@ -30,7 +30,7 @@
 .face {
   position: absolute;
   inset: 0;
-  background: linear-gradient(var(--flip-leaf-top) 0 50%, var(--flip-leaf) 50% 100%);
+  background: linear-gradient(var(--pc-leaf-top) 0 50%, var(--pc-leaf) 50% 100%);
 }
 
 .turn,
@@ -41,7 +41,7 @@
 
 /* The eye stands in front of each leaf. On the flap's own parent: it reaches no further down. */
 .turn {
-  perspective: calc(var(--flip-block) * var(--flip-depth));
+  perspective: calc(var(--flip-block) * 4);
 }
 
 .flap {
@@ -70,8 +70,8 @@
    leaf under them shows its newest digit. With reduced motion that is at once (base.css). */
 .under,
 .flap {
-  animation-duration: var(--flip-duration);
-  animation-delay: calc(var(--flip-delay) * var(--flip-order));
+  animation-duration: var(--p-duration-flip);
+  animation-delay: calc(var(--p-delay-flip) * var(--flip-order));
   animation-fill-mode: both;
 }
 
@@ -81,7 +81,7 @@
 
 .flap {
   animation-name: fall;
-  animation-timing-function: var(--flip-ease);
+  animation-timing-function: var(--p-ease-flip);
 }
 
 @keyframes wait {
@@ -99,8 +99,8 @@
 
 /* The light on the top edge, the axle's two ends and the hinge, over whatever turns. */
 .leaf::after {
-  --axle: max(var(--flip-axle-least), var(--flip-inline) * var(--flip-axle-inline))
-    calc(var(--flip-block) * var(--flip-axle-block)) no-repeat;
+  --axle: max(var(--flip-axle-least), var(--flip-inline) * 0.06) calc(var(--flip-block) * 0.12)
+    no-repeat;
 
   position: absolute;
   inset: 0;
@@ -108,9 +108,9 @@
   background:
     linear-gradient(var(--flip-axle), var(--flip-axle)) 0 50% / var(--axle),
     linear-gradient(var(--flip-axle), var(--flip-axle)) 100% 50% / var(--axle),
-    linear-gradient(var(--flip-hinge), var(--flip-hinge)) 50% / 100% var(--flip-hinge-size)
+    linear-gradient(var(--flip-hinge), var(--flip-hinge)) 50% / 100% var(--flip-axle-least)
       no-repeat;
-  box-shadow: var(--flip-edge);
+  box-shadow: var(--p-leaf-edge);
   content: '';
 }
 

@@ -1,51 +1,44 @@
 .row {
   --leaf-units: calc(
     (
-        var(--price-total-width) - (var(--price-leaves) - 1) * var(--price-total-gap-units) -
-          var(--price-dots) * var(--price-total-dot-units)
+        var(--p-total-width) - (var(--p-leaves) - 1) * var(--p-total-gap-units) - var(--p-dots) *
+          var(--p-total-dot-units)
       ) /
-      var(--price-leaves)
+      var(--p-leaves)
   );
-  --flip-inline: calc(var(--leaf-units) * var(--price-u));
-  --flip-block: var(--price-total-block);
+  --flip-inline: calc(var(--leaf-units) * var(--u));
+  --flip-block: var(--p-total-block);
   /* As tall as drawn, unless eight leaves or more are too narrow for it. */
-  --flip-text: calc(
-    min(var(--price-total-text-units), var(--leaf-units) * var(--price-digit-fit)) * var(--price-u)
-  );
-  --flip-gap: calc(var(--price-total-gap-units) * var(--price-u));
-  --flip-dot: calc(var(--price-total-dot-units) * var(--price-u));
-  --flip-stretch: var(--price-stretch-digit);
-  --flip-ink: var(--price-row-ink);
+  --flip-text: calc(min(var(--p-total-text-units), var(--leaf-units) * 1.576) * var(--u));
+  --flip-gap: calc(var(--p-total-gap-units) * var(--u));
+  --flip-dot: calc(var(--p-total-dot-units) * var(--u));
+  --flip-ink: var(--p-row-ink);
 
   position: relative;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) var(--price-size-line);
+  grid-template-columns: minmax(0, 1fr) var(--p-line);
   align-content: space-between;
-  gap: var(--price-row-gap);
-  min-block-size: var(--price-row-block);
-  padding: var(--price-row-space);
-  border-radius: var(--price-row-radius);
-  background: radial-gradient(
-    var(--price-row-light),
-    var(--price-row-glow),
-    var(--price-row-color)
-  );
-  color: var(--price-row-ink);
+  gap: var(--p-row-gap);
+  min-block-size: var(--p-row-block);
+  padding: var(--p-row-space);
+  border-radius: calc(8 * var(--u));
+  background: radial-gradient(ellipse 75% 130% at 50% 50%, var(--p-row-glow), var(--p-row-color));
+  color: var(--p-row-ink);
 }
 
 .name {
-  font-size: var(--price-text-name);
-  font-weight: var(--price-weight-name);
-  letter-spacing: var(--price-tracking-name);
-  line-height: var(--price-leading-name);
+  font-size: calc(22 * var(--u));
+  font-weight: var(--p-weight-name);
+  letter-spacing: var(--p-tracking-name);
+  line-height: var(--p-leading-note);
   text-wrap: balance;
 }
 
 .line {
   align-self: center;
-  font-size: var(--price-text-line);
-  font-weight: var(--price-weight-text);
-  line-height: var(--price-leading-name);
+  font-size: var(--p-text-line);
+  font-weight: var(--p-weight-text);
+  line-height: var(--p-leading-note);
   text-align: end;
 }
 
@@ -56,10 +49,10 @@
 
 .dong {
   align-self: flex-end;
-  margin-inline-start: var(--price-space-dong);
-  font-size: var(--price-text-dong);
-  font-weight: var(--price-weight-name);
-  line-height: var(--price-leading-dong);
+  margin-inline-start: calc(4 * var(--u));
+  font-size: var(--p-text-dong);
+  font-weight: var(--p-weight-name);
+  line-height: var(--p-leading-dong);
 }
 
 .dong[data-blank] {
@@ -68,6 +61,7 @@
 
 @media (min-width: 80rem) {
   .row {
+    border-radius: calc(10 * var(--u));
     grid-template-columns: minmax(0, 1fr) auto;
     align-content: center;
   }
@@ -84,26 +78,26 @@
   }
 
   .brand {
-    font-size: var(--price-text-brand);
-    font-weight: var(--price-weight-strong);
+    font-size: var(--p-text-brand);
+    font-weight: var(--p-weight-strong);
     letter-spacing: 0;
-    line-height: var(--price-leading-brand);
+    line-height: 1.1;
   }
 
   .model {
     font-size: min(
-      var(--price-text-model),
-      var(--price-size-model) / (var(--price-name-units) * var(--price-letter)) * var(--price-u)
+      var(--p-text-model),
+      var(--p-model) / (var(--p-name-units) * var(--p-letter)) * var(--u)
     );
-    line-height: var(--price-leading-model);
-    transform: scaleX(var(--price-squeeze-model));
+    line-height: var(--p-leading-model);
+    transform: scaleX(0.945);
     transform-origin: 0 0;
   }
 
   .line {
     align-self: start;
-    min-block-size: var(--price-size-line-block);
-    line-height: var(--price-leading-line);
+    min-block-size: calc(22.5 * var(--u));
+    line-height: 1.25;
     text-align: start;
   }
 
@@ -113,7 +107,7 @@
 
   /* Low rows (price-tokens.module.css, [data-dense]): the estimate stands beside the name. */
   :global([data-dense]) .row {
-    grid-template-columns: minmax(0, 1fr) var(--price-size-line) auto;
+    grid-template-columns: minmax(0, 1fr) var(--p-line) auto;
   }
 
   :global([data-dense]) .name,
@@ -129,6 +123,10 @@
 
   :global([data-dense]) .total {
     grid-area: 1 / 3;
-    margin-inline-start: var(--price-space-line);
+    margin-inline-start: var(--p-space-line);
+  }
+
+  .dong {
+    margin-inline-start: calc(9 * var(--u));
   }
 }

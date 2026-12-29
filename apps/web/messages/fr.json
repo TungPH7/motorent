@@ -301,17 +301,58 @@
   "prices": {
     "title": "Tarifs",
     "lead": "Le prix de chaque moto à l’heure, à la journée, à la semaine ou au mois, et la caution.",
-    "tableLabel": "Tableau des tarifs",
     "caption": "Tarifs de location par moto et par formule, en dongs vietnamiens",
     "bike": "Moto",
     "notOffered": "Non proposé",
-    "deliveryHeading": "Livraison",
-    "delivery": "La livraison à votre hôtel est gratuite jusqu’à {freeKm, number} km. Au-delà, elle coûte {perKm} par km supplémentaire, arrondi au km le plus proche.",
-    "deliveryAlwaysFree": "La livraison à votre hôtel est gratuite.",
-    "deliveryPaid": "La livraison coûte {perKm} par km, arrondi au km le plus proche.",
-    "lateHeading": "Retour en retard",
-    "late": "Moins d’une heure de retard est gratuit. Ensuite, chaque heure commencée coûte le prix horaire de la moto, et un jour de retard ne coûte jamais plus d’une journée de votre formule.",
-    "deliveryMap": "La livraison est gratuite jusqu’à {freeKm, number} km de la boutique, par la route."
+    "list": {
+      "title": "Liste complète des tarifs",
+      "lead": "En dongs vietnamiens, les mêmes prix pour tous les clients.",
+      "hour": "Heure",
+      "day": "Jour",
+      "week": "Semaine",
+      "month": "Mois"
+    },
+    "delivery": {
+      "title": "Livraison",
+      "rule": "Nous apportons la moto à votre hôtel. C’est gratuit jusqu’à {freeKm, number} km de la boutique, par la route. Au-delà, chaque km supplémentaire coûte {perKm}, arrondi au km le plus proche.",
+      "alwaysFree": "Nous apportons la moto à votre hôtel, et c’est toujours gratuit.",
+      "paid": "Nous apportons la moto à votre hôtel. Chaque km depuis la boutique, par la route, coûte {perKm}, arrondi au km le plus proche.",
+      "upTo": "Jusqu’à {freeKm, number} km",
+      "toHotel": "À votre hôtel",
+      "free": "Gratuit",
+      "pin": "L’épingle rouge, c’est notre boutique.",
+      "pinShort": "L’épingle rouge, c’est notre boutique.",
+      "askHotel": "Vous ne savez pas à quelle distance ? Envoyez-nous le nom de votre hôtel",
+      "askHotelPrefill": "Bonjour ! Pouvez-vous livrer une moto à mon hôtel ? Il s’appelle :"
+    },
+    "late": {
+      "title": "Retour en retard",
+      "free": {
+        "title": "Moins d’une heure : gratuit",
+        "text": "Rien à payer."
+      },
+      "hourly": {
+        "title": "Ensuite, le prix horaire",
+        "text": "Pour chaque heure commencée : {prices}.",
+        "range": "Pour chaque heure commencée : de {low} à {high}, voir la colonne Heure des tarifs.",
+        "unknown": "Pour chaque heure commencée, le prix horaire de votre moto.",
+        "on": "{price} ({bikes})",
+        "both": "{first} ou {second}",
+        "bike": "{bike}"
+      },
+      "day": {
+        "title": "Jamais plus d’une journée",
+        "text": "Un jour de retard coûte au maximum une journée de votre formule."
+      },
+      "intro": "Le cadran compte les heures après l’heure de retour prévue. Ici, une {bike} louée {n, plural, one {# jour} other {# jours}}.",
+      "time": "{h, number} h {m, number}",
+      "hand": "L’aiguille est sur {time}. {sum}",
+      "example": "Une {bike} louée {n, plural, one {# jour} other {# jours}} et rendue avec {time} de retard. {sum}",
+      "hours": "Cela fait {count, number} heures commencées :",
+      "capped": "{count, number} heures commencées coûteraient {price}, vous payez donc le prix d’une journée :",
+      "oneDay": "une journée, pas plus",
+      "place": "Da Nang"
+    }
   },
   "priceSign": {
     "question": "Combien de jours ?",
@@ -432,8 +473,8 @@
       "carry": "Gardez les deux sur vous à chaque trajet, avec les papiers de la moto que nous vous remettons.",
       "card": "Permis de conduire",
       "booklet": {
-        "convention1968": "CONVENTION ON ROAD TRAFFIC\u00a0OF 8 NOVEMBER 1968",
-        "convention1949": "CONVENTION ON ROAD TRAFFIC\u00a0OF 19 SEPTEMBER 1949",
+        "convention1968": "CONVENTION ON ROAD TRAFFIC OF 8 NOVEMBER 1968",
+        "convention1949": "CONVENTION ON ROAD TRAFFIC OF 19 SEPTEMBER 1949",
         "title": "INTERNATIONAL DRIVING PERMIT",
         "titleFr": "PERMIS DE CONDUIRE INTERNATIONAL",
         "year1968": "1968",
@@ -443,12 +484,12 @@
         "ok": {
           "permit": "IDP · Convention de 1968",
           "note": "{licenceClass, select, none {avec votre propre permis} other {avec votre propre permis {licenceClass}}}",
-          "short": "IDP\u00a0·\u00a01968"
+          "short": "IDP · 1968"
         },
         "no": {
           "permit": "IDP · Convention de 1949",
           "note": "non valable ici",
-          "short": "IDP\u00a0·\u00a01949"
+          "short": "IDP · 1949"
         }
       },
       "stamps": {

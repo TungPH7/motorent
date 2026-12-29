@@ -1,3 +1,4 @@
+import { SignPosts } from '../sign-posts/sign-posts';
 import styles from './sign-frame.module.css';
 
 /** The sky over the forecourt, its curb and its ground. */
@@ -51,8 +52,7 @@ export function SignFoot() {
   return (
     <div className={styles.foot} aria-hidden="true">
       <span className={styles.shadow} />
-      <span className={styles.post} />
-      <span className={styles.post} />
+      <SignPosts className={styles.posts} />
       <span className={styles.plinth} />
     </div>
   );

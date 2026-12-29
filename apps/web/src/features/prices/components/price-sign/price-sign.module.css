@@ -1,16 +1,12 @@
 /* On a phone one column: the title on the sky, the sign's box over the rows of its cap, the days and
    the bikes, its foot, and the message button under the sky. The parts of the sign stand in the
    scene's own grid there, so that the days, read before the button, can be picked on the sign. */
-.panel {
-  container-type: inline-size;
-}
-
 .scene {
   display: grid;
   grid-template-rows:
-    minmax(var(--price-size-top), auto) var(--price-size-cap) auto auto var(--price-size-foot)
+    minmax(var(--p-top), auto) var(--p-cap) auto auto var(--p-foot)
     auto;
-  grid-template-columns: var(--price-size-start) var(--price-size-sign) minmax(0, 1fr);
+  grid-template-columns: var(--p-start) var(--p-sign) minmax(0, 1fr);
 }
 
 .title,
@@ -20,12 +16,12 @@
 
 .title {
   z-index: 2;
-  max-inline-size: calc(100% - var(--price-size-note));
-  padding: var(--price-space-title);
-  color: var(--price-color-head);
-  font-size: var(--price-text-title);
-  font-weight: var(--price-weight-title);
-  letter-spacing: var(--price-tracking-title);
+  max-inline-size: calc(100% - var(--p-note));
+  padding: var(--p-space-title);
+  color: var(--pc-head);
+  font-size: min(52 * var(--u), 194 / (var(--p-title-units) * var(--p-letter)) * var(--u));
+  font-weight: var(--p-weight-title);
+  letter-spacing: var(--p-tracking-title);
   /* One line in every language. */
   line-height: 1;
   white-space: nowrap;
@@ -40,7 +36,7 @@
   z-index: 2;
   grid-area: 6 / 1 / auto / -1;
   justify-self: center;
-  margin-block-start: var(--price-space-message);
+  margin-block-start: var(--p-space-message);
 }
 
 .bike,
@@ -59,12 +55,12 @@
   display: grid;
   align-content: end;
   justify-self: end;
-  inline-size: var(--price-size-note);
-  padding-block-end: var(--price-space-note);
-  color: var(--price-color-head);
-  font-size: var(--price-text-note);
-  font-weight: var(--price-weight-text);
-  line-height: var(--price-leading-note);
+  inline-size: var(--p-note);
+  padding-block-end: calc(10 * var(--u));
+  color: var(--pc-head);
+  font-size: var(--p-text-note);
+  font-weight: var(--p-weight-text);
+  line-height: var(--p-leading-note);
   text-align: end;
 }
 
@@ -89,28 +85,29 @@
   display: grid;
   grid-area: 4 / 2;
   align-content: start;
-  gap: var(--price-gap-rows);
-  padding: var(--price-space-rows);
+  gap: var(--p-gap-rows);
+  padding: 0 calc(7 * var(--u)) calc(11 * var(--u));
 }
 
 @media (min-width: 80rem) {
   .panel {
-    border-radius: var(--price-radius-panel);
+    border-radius: var(--p-radius-panel);
     overflow: clip;
   }
 
   .scene {
-    grid-template-rows: var(--price-size-top) auto auto 1fr;
+    grid-template-rows: var(--p-top) auto auto 1fr;
     grid-template-columns:
-      var(--price-size-start) var(--price-size-days) var(--price-size-sign)
+      var(--p-start) calc(458 * var(--u)) var(--p-sign)
       minmax(0, 1fr);
-    min-block-size: var(--price-size-panel);
+    min-block-size: calc(816 * var(--u));
   }
 
   .title {
+    font-size: min(116 * var(--u), 400 / (var(--p-title-units) * var(--p-letter)) * var(--u));
     max-inline-size: none;
-    padding: var(--price-space-title);
-    transform: scaleX(var(--price-squeeze-title));
+    padding: var(--p-space-title);
+    transform: scaleX(0.98);
     transform-origin: 0 0;
   }
 
@@ -122,7 +119,7 @@
     grid-area: 3 / 2;
     justify-self: start;
     margin: 0;
-    padding: var(--price-space-message);
+    padding: var(--p-space-message);
   }
 
   .bike {
@@ -131,10 +128,10 @@
     display: block;
     grid-area: 1 / 2 / -1;
     align-self: end;
-    inline-size: var(--price-bike-size);
-    margin-block-end: var(--price-bike-end);
-    margin-inline-start: var(--price-bike-start);
-    filter: var(--price-bike-filter);
+    inline-size: var(--p-bike-size);
+    margin-block-end: var(--p-bike-end);
+    margin-inline-start: var(--p-bike-start);
+    filter: var(--p-bike-filter);
     pointer-events: none;
   }
 
@@ -142,7 +139,7 @@
     display: flex;
     flex-direction: column;
     grid-area: 1 / 3 / -1;
-    padding-block-start: var(--price-space-sign);
+    padding-block-start: calc(20 * var(--u));
   }
 
   .body {
@@ -157,17 +154,17 @@
     align-items: center;
     justify-content: space-between;
     gap: var(--space-24);
-    min-block-size: var(--price-size-head);
-    padding: var(--price-space-head);
-    color: var(--price-color-face-ink);
+    min-block-size: calc(70 * var(--u));
+    padding: 0 calc(30 * var(--u));
+    color: var(--pc-face-ink);
   }
 
   .heading {
     display: block;
-    font-size: var(--price-text-heading);
-    font-weight: var(--price-weight-title);
-    letter-spacing: var(--price-tracking-heading);
-    line-height: var(--price-leading-note);
+    font-size: calc(32 * var(--u));
+    font-weight: var(--p-weight-title);
+    letter-spacing: var(--p-tracking-heading);
+    line-height: var(--p-leading-note);
   }
 
   .notes {
@@ -175,10 +172,11 @@
     align-content: center;
     inline-size: auto;
     padding: 0;
-    color: var(--price-color-face-soft);
+    color: var(--pc-face-soft);
   }
 
   .rows {
+    padding: 0 calc(14 * var(--u)) calc(23 * var(--u));
     position: relative;
   }
 }

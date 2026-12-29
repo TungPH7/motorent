@@ -301,17 +301,58 @@
   "prices": {
     "title": "Prices",
     "lead": "What each bike costs by the hour, day, week or month, and the deposit.",
-    "tableLabel": "Price table",
     "caption": "Rental prices by bike and plan, in Vietnamese dong",
     "bike": "Bike",
     "notOffered": "Not offered",
-    "deliveryHeading": "Delivery",
-    "delivery": "Delivery to your hotel is free within {freeKm, number} km. Farther away, it costs {perKm} per km beyond that, rounded to the nearest km.",
-    "deliveryAlwaysFree": "Delivery to your hotel is free.",
-    "deliveryPaid": "Delivery costs {perKm} per km, rounded to the nearest km.",
-    "lateHeading": "Returning late",
-    "late": "Less than an hour late is free. After that, each started hour costs the bike’s hourly price, and a late day never costs more than one day of your plan.",
-    "deliveryMap": "Delivery is free within {freeKm, number} km of the shop, measured by road."
+    "list": {
+      "title": "Full price list",
+      "lead": "In Vietnamese dong, the same for every rider.",
+      "hour": "Hour",
+      "day": "Day",
+      "week": "Week",
+      "month": "Month"
+    },
+    "delivery": {
+      "title": "Delivery",
+      "rule": "We bring the bike to your hotel. It is free within {freeKm, number} km of the shop by road. Farther away, each extra km costs {perKm}, rounded to the nearest km.",
+      "alwaysFree": "We bring the bike to your hotel, and it is always free.",
+      "paid": "We bring the bike to your hotel. Each km from the shop by road costs {perKm}, rounded to the nearest km.",
+      "upTo": "Up to {freeKm, number} km",
+      "toHotel": "To your hotel",
+      "free": "Free",
+      "pin": "The red pin is our shop.",
+      "pinShort": "The red pin is us.",
+      "askHotel": "Not sure how far it is? Send us your hotel’s name",
+      "askHotelPrefill": "Hello! Can you bring a motorbike to my hotel? Its name is:"
+    },
+    "late": {
+      "title": "Late return",
+      "free": {
+        "title": "Less than an hour: free",
+        "text": "Nothing to pay."
+      },
+      "hourly": {
+        "title": "Then the hourly price",
+        "text": "For each hour you start: {prices}.",
+        "range": "For each hour you start: {low} to {high}, see the Hour column of the price list.",
+        "unknown": "For each hour you start, the hourly price of your bike.",
+        "on": "{price} on {bikes}",
+        "both": "{first}, {second}",
+        "bike": "the {bike}"
+      },
+      "day": {
+        "title": "Never more than a day",
+        "text": "A late day costs at most one day of your plan."
+      },
+      "intro": "The dial counts the hours after your return time. This one shows {vowel, select, yes {an} other {a}} {bike} rented for {n, plural, one {# day} other {# days}}.",
+      "time": "{h, number} h {m, number} min",
+      "hand": "The hand is at {time}. {sum}",
+      "example": "{vowel, select, yes {An} other {A}} {bike} rented for {n, plural, one {# day} other {# days}}, back {time} late. {sum}",
+      "hours": "That is {count, number} started hours:",
+      "capped": "{count, number} started hours would cost {price}, so you pay the price of one day:",
+      "oneDay": "one day, no more",
+      "place": "Da Nang"
+    }
   },
   "priceSign": {
     "question": "How many days?",
@@ -432,8 +473,8 @@
       "carry": "Carry both on every ride, with the bike papers we give you.",
       "card": "Driving licence",
       "booklet": {
-        "convention1968": "CONVENTION ON ROAD TRAFFIC\u00a0OF 8 NOVEMBER 1968",
-        "convention1949": "CONVENTION ON ROAD TRAFFIC\u00a0OF 19 SEPTEMBER 1949",
+        "convention1968": "CONVENTION ON ROAD TRAFFIC OF 8 NOVEMBER 1968",
+        "convention1949": "CONVENTION ON ROAD TRAFFIC OF 19 SEPTEMBER 1949",
         "title": "INTERNATIONAL DRIVING PERMIT",
         "titleFr": "PERMIS DE CONDUIRE INTERNATIONAL",
         "year1968": "1968",
@@ -443,12 +484,12 @@
         "ok": {
           "permit": "IDP · 1968 Convention",
           "note": "{licenceClass, select, none {with your own licence} other {with your own {licenceClass} licence}}",
-          "short": "IDP\u00a0·\u00a01968"
+          "short": "IDP · 1968"
         },
         "no": {
           "permit": "IDP · 1949 Convention",
           "note": "not valid here",
-          "short": "IDP\u00a0·\u00a01949"
+          "short": "IDP · 1949"
         }
       },
       "stamps": {

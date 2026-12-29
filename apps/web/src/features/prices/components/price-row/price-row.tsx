@@ -26,7 +26,7 @@ export function PriceRow({ row, digits, from, turn, line, sentence }: PriceRowPr
     <li
       className={`${tokens.palette} ${styles.row}`}
       data-palette={row.palette}
-      style={{ '--price-name-units': row.nameUnits } as CSSProperties}
+      style={{ '--p-name-units': row.nameUnits } as CSSProperties}
     >
       <span className={hidden.hidden} data-sentence="">
         {sentence}

@@ -1,0 +1,247 @@
+/* The numbers here are pixels of the drawing (--u): 374 wide on a phone, 1408 on a wide
+   screen. */
+.panel {
+  position: relative;
+  display: grid;
+  justify-content: center;
+  margin-block-start: calc(8 * var(--u));
+  padding-block-start: calc(32 * var(--u));
+  border-radius: var(--p-radius-panel);
+  background: var(--pc-cream);
+  overflow: clip;
+}
+
+.intro,
+.rules {
+  inline-size: calc(342 * var(--u));
+}
+
+.rules {
+  --p-leading-copy: 1.45;
+
+  padding-block-end: calc(40 * var(--u));
+}
+
+.rule {
+  display: grid;
+  align-content: start;
+  gap: calc(5 * var(--u));
+  margin-block-start: calc(22 * var(--u));
+}
+
+.tone {
+  color: var(--pc-late-day);
+}
+
+.tone[data-tone='free'] {
+  color: var(--pc-late-free);
+}
+
+.tone[data-tone='hourly'] {
+  color: var(--pc-late-hourly);
+}
+
+.title {
+  font-size: calc(25 * var(--u));
+  font-weight: var(--p-weight-title);
+  letter-spacing: var(--p-tracking-section);
+  line-height: var(--p-leading-tight);
+}
+
+.long,
+.leaders {
+  display: none;
+}
+
+.example {
+  margin-block-start: calc(26 * var(--u));
+}
+
+.fee {
+  --flip-inline: calc(46 * var(--u));
+  --flip-block: calc(66 * var(--u));
+  --flip-text: calc(60 * var(--u));
+  --flip-gap: calc(4 * var(--u));
+  --flip-dot: calc(10 * var(--u));
+  --flip-ink: var(--pc-key-ink);
+
+  position: relative;
+  display: flex;
+  margin-block-start: calc(12 * var(--u));
+  color: var(--pc-key-ink);
+}
+
+.dong {
+  align-self: flex-end;
+  margin-inline-start: calc(10 * var(--u));
+  font-size: calc(36 * var(--u));
+  font-weight: var(--p-weight-name);
+  line-height: var(--p-leading-dong);
+}
+
+/* Its picture is drawn 560 wide: --d is a pixel of that drawing. The pump's foot goes on under the
+   panel's edge. */
+.dial {
+  --d: calc(0.7 * var(--u));
+
+  position: relative;
+  block-size: calc(462 * var(--u));
+  margin: calc(32 * var(--u)) calc(-4 * var(--u)) 0;
+}
+
+.pump {
+  position: absolute;
+  inset: 0 auto auto 0;
+  inline-size: calc(560 * var(--d));
+  max-inline-size: none;
+  color: var(--dial-ink);
+  fill: currentColor;
+}
+
+:global(:root[data-mode='dark']) .byDay,
+:global(:root:not([data-mode='dark'])) .byNight {
+  display: none;
+}
+
+.plate {
+  transform: translateY(var(--dial-plate-drop));
+}
+
+.shop {
+  fill: var(--dial-plate-ink);
+}
+
+.dot {
+  fill: var(--pc-cap-ink);
+}
+
+/* The light of the dial at night. */
+.dial::before {
+  position: absolute;
+  inset: calc(-68 * var(--d)) auto auto calc(-70 * var(--d));
+  inline-size: calc(660 * var(--d));
+  aspect-ratio: 1;
+  background: var(--dial-halo, none);
+  content: '';
+}
+
+/* On the dark part of the dial, which it brings along: the paid hours can run far round. */
+.cover {
+  position: absolute;
+  inset: calc(288 * var(--d)) auto auto calc(125 * var(--d));
+  display: grid;
+  justify-items: center;
+  inline-size: calc(240 * var(--d));
+  color: var(--pc-cap-ink);
+  text-align: center;
+}
+
+.cover > span {
+  background: var(--dial-cover);
+}
+
+.amount {
+  font-size: calc(28 * var(--u));
+  font-weight: var(--p-weight-name);
+  letter-spacing: var(--p-tracking-section);
+  line-height: var(--p-leading-tight);
+}
+
+.oneDay {
+  font-size: calc(16 * var(--u));
+  font-weight: var(--p-weight-text);
+}
+
+@media (min-width: 80rem) {
+  .panel {
+    grid-template-columns: calc(276 * var(--u)) calc(594 * var(--u)) calc(440 * var(--u));
+    justify-content: start;
+    min-block-size: calc(780 * var(--u));
+    margin-block-start: calc(16 * var(--u));
+    padding: 0 0 0 calc(var(--p-edge) + 60 * var(--u));
+  }
+
+  .panel:not([data-dial]) {
+    grid-template-columns: calc(500 * var(--u)) calc(640 * var(--u));
+    min-block-size: 0;
+  }
+
+  .intro {
+    --p-text-section: min(
+      64 * var(--u),
+      270 / (var(--late-title-units) * var(--p-letter)) * var(--u)
+    );
+
+    display: grid;
+    align-content: start;
+    gap: calc(20 * var(--u));
+    inline-size: calc(270 * var(--u));
+    padding-block-start: calc(60 * var(--u));
+  }
+
+  .rules {
+    display: grid;
+    align-content: start;
+    grid-area: 1 / -2;
+    grid-template-rows:
+      minmax(calc(142 * var(--u)), auto) minmax(calc(224 * var(--u)), auto)
+      minmax(calc(160 * var(--u)), auto) auto;
+    inline-size: auto;
+    padding-block: calc(54 * var(--u)) calc(60 * var(--u));
+  }
+
+  .panel:not([data-dial]) .rules {
+    grid-template-rows: none;
+    gap: calc(36 * var(--u));
+  }
+
+  .rule,
+  .example {
+    gap: calc(8 * var(--u));
+    margin: 0;
+  }
+
+  .title {
+    font-size: calc(36 * var(--u));
+  }
+
+  .long {
+    display: block;
+  }
+
+  .short {
+    display: none;
+  }
+
+  .fee {
+    --flip-inline: calc(54 * var(--u));
+    --flip-block: calc(78 * var(--u));
+    --flip-text: calc(72 * var(--u));
+
+    margin-block-start: calc(14 * var(--u));
+  }
+
+  .dial {
+    --d: var(--u);
+
+    grid-area: 1 / 2;
+    block-size: auto;
+    margin: calc(104 * var(--u)) 0 0;
+  }
+
+  .amount {
+    font-size: calc(38 * var(--u));
+  }
+
+  .oneDay {
+    font-size: calc(19 * var(--u));
+  }
+
+  .leaders {
+    position: absolute;
+    display: block;
+    inset: 0 auto auto var(--p-edge);
+    inline-size: calc(1408 * var(--u));
+    pointer-events: none;
+  }
+}

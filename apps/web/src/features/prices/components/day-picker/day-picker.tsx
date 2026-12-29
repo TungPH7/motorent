@@ -103,7 +103,16 @@ function StepButton({ label, sign, atEnd, onStep }: StepButtonProps) {
       aria-disabled={atEnd || undefined}
       {...handlers}
     >
-      <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" className={styles.sign}>
+      <svg
+        viewBox="0 0 24 24"
+        aria-hidden="true"
+        focusable="false"
+        className={styles.sign}
+        fill="none"
+        stroke="currentColor"
+        strokeLinecap="round"
+        strokeWidth="3.6"
+      >
         <path d={sign} />
       </svg>
     </button>

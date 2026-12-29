@@ -1,7 +1,7 @@
 import type { Rates } from '@motorent/contracts/public-site';
 import { describe, expect, it } from 'vitest';
 import { writeEstimate } from './estimate-text';
-import { estimateFormat, formatEstimate, formatVnd } from './money';
+import { estimateFormat, formatEstimate, formatVnd, formatVndNumber } from './money';
 
 /** Intl writes no-break spaces; the tests read them as plain spaces. */
 const plain = (text: string | null) => text?.replace(/[\u00a0\u202f]/g, ' ') ?? null;
@@ -17,6 +17,10 @@ describe('formatVnd', () => {
   it('writes VND the Vietnamese way, whatever the language of the page', () => {
     expect(plain(formatVnd(150_000))).toBe('150.000 ₫');
     expect(plain(formatVnd(1_800_000))).toBe('1.800.000 ₫');
+  });
+
+  it('writes the figures alone the same way', () => {
+    expect(formatVndNumber(2_500_000)).toBe('2.500.000');
   });
 });
 

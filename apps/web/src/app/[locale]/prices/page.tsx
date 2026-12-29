@@ -7,7 +7,6 @@ import { sitePageMetadata } from '~/lib/seo/site-page-metadata';
 import { SiteChatDock } from '~/features/chat/components/chat-dock/site-chat-dock';
 import { posterBikeStyle } from '~/features/bikes/components/poster-bike/poster-bike-style';
 import { PRICE_SIGN_ID } from '~/features/prices/components/price-sign/price-sign-id';
-import { PricesPage } from '~/features/site/components/prices-page/prices-page';
 import { getBikeModels, getSite } from '~/lib/api/site-data';
 import { heroModel } from '~/lib/bikes/hero-model';
 import { pageLocale } from '~/lib/i18n/page-locale';
@@ -32,9 +31,8 @@ export async function generateMetadata({
   });
 }
 
-/** The bike parked by the sign, cut out as on its poster: the one the home page falls back to. */
-async function parkedBike(models: readonly PublicBikeModel[]) {
-  const model = heroModel(models);
+/** A bike cut out as on its poster, to park by a sign; none without a photo. */
+async function parkedBike(model: PublicBikeModel | null | undefined) {
   const [photo] = model ? modelPhotos(model) : [];
   if (!model || !photo) return undefined;
   const boxes = await bikeBoxes([{ photos: model.photos, units: [] }]);
@@ -49,6 +47,9 @@ async function parkedBike(models: readonly PublicBikeModel[]) {
 export default async function Page({ params }: { params: Promise<{ locale: string }> }) {
   const locale = await pageLocale(params);
   const [site, models] = await Promise.all([getSite(), getBikeModels()]);
+  // By the price sign the bike the home page falls back to; by the delivery sign the next one.
+  const signBike = heroModel(models);
+  const nextBike = models.find((model) => model !== signBike && modelPhotos(model).length > 0);
   return (
     <>
       <PricePage
@@ -56,10 +57,9 @@ export default async function Page({ params }: { params: Promise<{ locale: strin
         locale={locale}
         site={site}
         now={new Date()}
-        bike={await parkedBike(models)}
-      >
-        <PricesPage site={site} models={models} />
-      </PricePage>
+        bike={await parkedBike(signBike)}
+        deliveryBike={site.mapPoint === null ? await parkedBike(nextBike) : undefined}
+      />
       <SiteChatDock locale={locale} giveWayTo={PRICE_SIGN_ID} leaveNone />
     </>
   );

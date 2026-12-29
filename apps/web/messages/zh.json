@@ -301,17 +301,58 @@
   "prices": {
     "title": "价格",
     "lead": "每辆车按小时、天、周或月的租金，以及押金。",
-    "tableLabel": "价格表",
     "caption": "按车辆和套餐的租金（越南盾）",
     "bike": "车辆",
     "notOffered": "不提供",
-    "deliveryHeading": "送车",
-    "delivery": "{freeKm, number} 公里内免费送车到酒店。超出部分每公里 {perKm}，按四舍五入计到整公里。",
-    "deliveryAlwaysFree": "免费送车到酒店。",
-    "deliveryPaid": "送车费每公里 {perKm}，按四舍五入计到整公里。",
-    "lateHeading": "逾期还车",
-    "late": "逾期不到一小时免费。之后每开始一小时按该车的小时价收费，每逾期一天最多收取您所选套餐一天的费用。",
-    "deliveryMap": "从店铺起，道路距离 {freeKm, number} 公里以内免费送车。"
+    "list": {
+      "title": "完整价目表",
+      "lead": "以越南盾计价，每位骑手同价。",
+      "hour": "小时",
+      "day": "天",
+      "week": "周",
+      "month": "月"
+    },
+    "delivery": {
+      "title": "送车",
+      "rule": "我们把车送到您的酒店。从店铺起，道路距离 {freeKm, number} 公里以内免费。更远时，每多一公里收 {perKm}，按四舍五入计到整公里。",
+      "alwaysFree": "我们把车送到您的酒店，一律免费。",
+      "paid": "我们把车送到您的酒店。从店铺起，道路距离每公里收 {perKm}，按四舍五入计到整公里。",
+      "upTo": "{freeKm, number} 公里以内",
+      "toHotel": "送到酒店",
+      "free": "免费",
+      "pin": "红色图钉就是我们的店。",
+      "pinShort": "红色图钉就是本店。",
+      "askHotel": "不清楚有多远？把酒店名称发给我们",
+      "askHotelPrefill": "你好！可以把摩托车送到我的酒店吗？酒店名称是："
+    },
+    "late": {
+      "title": "逾期还车",
+      "free": {
+        "title": "不到一小时：免费",
+        "text": "无需付费。"
+      },
+      "hourly": {
+        "title": "之后按小时价",
+        "text": "每开始一小时：{prices}。",
+        "range": "每开始一小时：{low} 至 {high}，见价目表的“小时”一栏。",
+        "unknown": "每开始一小时，按该车的小时价收费。",
+        "on": "{bikes} {price}",
+        "both": "{first}，{second}",
+        "bike": "{bike}"
+      },
+      "day": {
+        "title": "最多一天的价钱",
+        "text": "逾期一天，最多收您所选套餐一天的费用。"
+      },
+      "intro": "表盘从还车时间开始计时。这里以 {bike} 租 {n, number} 天为例。",
+      "time": "{h, number} 小时 {m, number} 分钟",
+      "hand": "指针指向 {time}。{sum}",
+      "example": "{bike} 租 {n, number} 天，晚还 {time}。{sum}",
+      "hours": "也就是开始了 {count, number} 个小时：",
+      "capped": "开始的 {count, number} 个小时要 {price}，所以只收一天的价钱：",
+      "oneDay": "最多一天",
+      "place": "岘港"
+    }
   },
   "priceSign": {
     "question": "租几天？",
@@ -432,8 +473,8 @@
       "carry": "每次骑行都请带上这两份证件，以及我们提供的车辆文件。",
       "card": "驾驶证",
       "booklet": {
-        "convention1968": "CONVENTION ON ROAD TRAFFIC\u00a0OF 8 NOVEMBER 1968",
-        "convention1949": "CONVENTION ON ROAD TRAFFIC\u00a0OF 19 SEPTEMBER 1949",
+        "convention1968": "CONVENTION ON ROAD TRAFFIC OF 8 NOVEMBER 1968",
+        "convention1949": "CONVENTION ON ROAD TRAFFIC OF 19 SEPTEMBER 1949",
         "title": "INTERNATIONAL DRIVING PERMIT",
         "titleFr": "PERMIS DE CONDUIRE INTERNATIONAL",
         "year1968": "1968",
@@ -443,12 +484,12 @@
         "ok": {
           "permit": "IDP · 1968 年公约",
           "note": "{licenceClass, select, none {须连同您本人的驾照} other {须连同您本人的 {licenceClass} 驾照}}",
-          "short": "IDP\u00a0·\u00a01968"
+          "short": "IDP · 1968"
         },
         "no": {
           "permit": "IDP · 1949 年公约",
           "note": "在这里无效",
-          "short": "IDP\u00a0·\u00a01949"
+          "short": "IDP · 1949"
         }
       },
       "stamps": {

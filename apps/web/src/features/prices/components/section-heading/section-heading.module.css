@@ -1,0 +1,14 @@
+/* The headings and the words of the sections under the sign. */
+.heading {
+  color: var(--pc-head);
+  font-size: var(--p-text-section);
+  font-weight: var(--p-weight-title);
+  letter-spacing: var(--p-tracking-section);
+  line-height: 1.02;
+}
+
+.text {
+  color: var(--pc-copy);
+  font-size: var(--p-text-copy);
+  line-height: var(--p-leading-copy);
+}
