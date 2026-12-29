@@ -9,11 +9,10 @@
 
 /* The teeth: holes along the four edges, cut out of the paper. */
 .paper {
+  position: relative;
   display: block;
-  box-sizing: border-box;
   inline-size: calc(var(--letter-stamp) * var(--paper-u));
   aspect-ratio: var(--faq-stamp-ratio);
-  padding: calc(var(--letter-stamp) * var(--faq-stamp-rim) * var(--paper-u));
   background: var(--faq-color-stamp);
   mask:
     linear-gradient(var(--faq-color-stamp) 0 0) center / calc(100% - var(--faq-tooth))
@@ -23,11 +22,11 @@
       round;
 }
 
+/* Laid out of the flow: Safari adds the rim to the paper's height when a child asks for all of it. */
 .window {
-  position: relative;
-  display: block;
+  position: absolute;
+  inset: calc(var(--letter-stamp) * var(--faq-stamp-rim) * var(--paper-u));
   isolation: isolate;
-  block-size: 100%;
   overflow: hidden;
   background: var(--faq-color-yellow);
 }
