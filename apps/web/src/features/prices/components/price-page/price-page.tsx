@@ -17,6 +17,7 @@ import { PriceBoard } from '../price-board/price-board';
 import { PriceDaysProvider } from '../price-days/price-days-provider';
 import { PriceSign } from '../price-sign/price-sign';
 import styles from './price-page.module.css';
+import { preloadDigits } from './preload-digits';
 import tokens from './price-tokens.module.css';
 import { priceSignView, signContact } from './price-view';
 
@@ -49,6 +50,7 @@ export function PricePage({ models, locale, site, now, bike, deliveryBike }: Pri
   const chat = useTranslations('chat');
   const tSite = useTranslations('site');
   const empty = models.length === 0;
+  if (!empty) preloadDigits();
   const shopName = shopDisplayName(site) || tSite('fallbackName');
   const view = priceSignView(models, { locale, site, now, t });
   const contact = signContact(site, locale, {
