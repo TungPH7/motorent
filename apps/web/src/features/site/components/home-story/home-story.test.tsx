@@ -41,6 +41,7 @@ vi.mock('./home-story-view', async (importOriginal) => {
 
 const props = () => ({ site: siteFixture(), models: [bikeModelFixture()], locale: 'en' as const });
 const gateRef = vi.fn();
+const shown = vi.fn();
 /** The published FAQ, with one question. */
 const faqArticle = () =>
   articleFixture({
@@ -62,7 +63,8 @@ const faqArticle = () =>
 
 beforeEach(() => {
   view.fails = false;
-  vi.mocked(useStoryGate).mockReturnValue({ ref: gateRef, open: false });
+  shown.mockClear();
+  vi.mocked(useStoryGate).mockReturnValue({ ref: gateRef, open: false, shown });
   vi.mocked(getGuideEntries).mockResolvedValue([]);
   vi.mocked(loadPage).mockResolvedValue(null);
 });
@@ -81,9 +83,11 @@ describe('HomeStory', () => {
   });
 
   it('renders the story root with the road once the gate opens', async () => {
-    vi.mocked(useStoryGate).mockReturnValue({ ref: gateRef, open: true });
+    vi.mocked(useStoryGate).mockReturnValue({ ref: gateRef, open: true, shown });
     const { container } = renderWithIntl(await HomeStory(props()));
     await waitFor(() => expect(container.querySelector('[data-story]')).toBeInTheDocument());
+    // The gate hears that the story is there, and lets the browser anchor the scroll again.
+    expect(shown).toHaveBeenCalled();
     const root = container.querySelector('[data-story]');
     // The story comes right after its sentinel, which stays.
     expect(container.querySelector('[data-story-gate]')?.nextElementSibling).toBe(root);
@@ -105,7 +109,7 @@ describe('HomeStory', () => {
       articleEntryFixture({ title: 'The Son Tra loop' }),
       articleEntryFixture({ id: 'art2', locale: 'vi', title: 'Vòng Sơn Trà' }),
     ]);
-    vi.mocked(useStoryGate).mockReturnValue({ ref: gateRef, open: true });
+    vi.mocked(useStoryGate).mockReturnValue({ ref: gateRef, open: true, shown });
     const { container } = renderWithIntl(await HomeStory(props()));
     await waitFor(() => expect(container.querySelector('[data-story]')).toBeInTheDocument());
     const frames = container.querySelectorAll('[data-story] > section');
@@ -119,7 +123,7 @@ describe('HomeStory', () => {
   it('renders the story without frame 5 when the guide list rejects', async () => {
     vi.mocked(getGuideEntries).mockRejectedValue(new Error('Public articles unavailable'));
     const warned = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
-    vi.mocked(useStoryGate).mockReturnValue({ ref: gateRef, open: true });
+    vi.mocked(useStoryGate).mockReturnValue({ ref: gateRef, open: true, shown });
     const { container } = renderWithIntl(await HomeStory(props()));
     expect(warned).toHaveBeenCalledWith('Home story: the guide list could not be read');
     await waitFor(() => expect(container.querySelector('[data-story]')).toBeInTheDocument());
@@ -131,7 +135,7 @@ describe('HomeStory', () => {
 
   it('frame 6 follows the guides with the prices, and goes when no model has a day price', async () => {
     vi.mocked(getGuideEntries).mockResolvedValue([articleEntryFixture()]);
-    vi.mocked(useStoryGate).mockReturnValue({ ref: gateRef, open: true });
+    vi.mocked(useStoryGate).mockReturnValue({ ref: gateRef, open: true, shown });
     const { container, unmount } = renderWithIntl(await HomeStory(props()));
     await waitFor(() => expect(container.querySelector('[data-story]')).toBeInTheDocument());
     const prices = screen.getByRole('region', { name: MESSAGES.en.story.prices.title });
@@ -149,7 +153,7 @@ describe('HomeStory', () => {
 
   it('frame 7 follows the prices with the licence the models need, and is always there', async () => {
     vi.mocked(getGuideEntries).mockResolvedValue([articleEntryFixture()]);
-    vi.mocked(useStoryGate).mockReturnValue({ ref: gateRef, open: true });
+    vi.mocked(useStoryGate).mockReturnValue({ ref: gateRef, open: true, shown });
     const { container, unmount } = renderWithIntl(await HomeStory(props()));
     await waitFor(() => expect(container.querySelector('[data-story]')).toBeInTheDocument());
     const licence = screen.getByRole('region', { name: MESSAGES.en.story.licence.title });
@@ -165,7 +169,7 @@ describe('HomeStory', () => {
 
   it('frame 8 follows the licence with the Google rating, and goes without one', async () => {
     vi.mocked(getGuideEntries).mockResolvedValue([articleEntryFixture()]);
-    vi.mocked(useStoryGate).mockReturnValue({ ref: gateRef, open: true });
+    vi.mocked(useStoryGate).mockReturnValue({ ref: gateRef, open: true, shown });
     const site = siteFixture({ googleRating: { stars: 4.8, reviewCount: 120 } });
     const { container, unmount } = renderWithIntl(await HomeStory({ ...props(), site }));
     await waitFor(() => expect(container.querySelector('[data-story]')).toBeInTheDocument());
@@ -183,7 +187,7 @@ describe('HomeStory', () => {
 
   it('frame 9 closes the story with the first questions of the FAQ, before the road', async () => {
     vi.mocked(loadPage).mockResolvedValue(faqArticle());
-    vi.mocked(useStoryGate).mockReturnValue({ ref: gateRef, open: true });
+    vi.mocked(useStoryGate).mockReturnValue({ ref: gateRef, open: true, shown });
     const site = siteFixture({ googleRating: { stars: 4.8, reviewCount: 120 } });
     const { container } = renderWithIntl(await HomeStory({ ...props(), site }));
     expect(loadPage).toHaveBeenCalledWith('FAQ', 'en');
@@ -200,7 +204,7 @@ describe('HomeStory', () => {
   it('renders without frame 9 when the FAQ read fails', async () => {
     vi.mocked(loadPage).mockRejectedValue(new Error('Public articles unavailable'));
     const warned = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
-    vi.mocked(useStoryGate).mockReturnValue({ ref: gateRef, open: true });
+    vi.mocked(useStoryGate).mockReturnValue({ ref: gateRef, open: true, shown });
     const { container } = renderWithIntl(await HomeStory(props()));
     expect(warned).toHaveBeenCalledWith('Home story: the FAQ could not be read');
     await waitFor(() => expect(container.querySelector('[data-story]')).toBeInTheDocument());
@@ -212,7 +216,7 @@ describe('HomeStory', () => {
   it('a view that fails to load leaves the sentinel alone, not the error page', async () => {
     view.fails = true;
     const reported = vi.spyOn(console, 'error').mockImplementation(() => undefined);
-    vi.mocked(useStoryGate).mockReturnValue({ ref: gateRef, open: true });
+    vi.mocked(useStoryGate).mockReturnValue({ ref: gateRef, open: true, shown });
     const { container } = renderWithIntl(await HomeStory(props()));
     await waitFor(() => expect(reported).toHaveBeenCalled());
     expect(container.querySelector('[data-story]')).toBeNull();

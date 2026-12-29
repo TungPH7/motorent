@@ -1,5 +1,6 @@
 'use client';
 
+import { useEffect } from 'react';
 import { FaqTickets } from '../faq-tickets/faq-tickets';
 import type { FaqTicketsProps } from '../faq-tickets/use-faq-tickets';
 import { GuidePostcards } from '../guide-postcards/guide-postcards';
@@ -31,6 +32,8 @@ export interface HomeStoryViewProps {
   rating: ShopDoorRatingProps | null;
   /** Frame 9, the first questions of the FAQ; null without one in the language. */
   faq: FaqTicketsProps | null;
+  /** Told once the story is on the page (useStoryGate). */
+  onShown: () => void;
 }
 
 /**
@@ -48,7 +51,9 @@ export function HomeStoryView({
   licence,
   rating,
   faq,
+  onShown,
 }: HomeStoryViewProps) {
+  useEffect(onShown, [onShown]);
   return (
     <div className={`${tokens.tokens} ${styles.story}`} data-story="">
       <RentSteps {...steps} spriteUrl={spriteUrl} />
