@@ -1,3 +1,4 @@
+import { modelAvailability } from '@motorent/contracts/availability';
 import type { PublicBikeUnit } from '@motorent/contracts/public-site';
 import type { ScheduledRental } from '../../common/schedule/find-conflicts';
 import { rentalIntervals, sortUnits } from './public-site.rules';
@@ -108,12 +109,31 @@ describe('rentalIntervals', () => {
     ]);
   });
 
-  it('has the bike with the guest from the handover, a few minutes ahead by the staff’s clock', () => {
-    const minutes = (count: number) => new Date(now.getTime() + count * 60_000);
-    const withGuest = (from: Date) =>
-      rentalIntervals(rental({ pickupAt: from }), now).map((interval) => interval.withGuest);
-    expect(withGuest(minutes(5))).toEqual([true]);
-    // Entered ahead of the day: the bike is still at the shop.
-    expect(withGuest(minutes(6))).toEqual([false]);
+  describe('for a contract saved before its pickup time', () => {
+    const hours = (count: number) => new Date(now.getTime() + count * 3_600_000);
+    const saved = (from: Date, returnAt: Date) =>
+      rentalIntervals(rental({ pickupAt: from, returnAt }), now);
+    const statusOf = (busy: ReturnType<typeof rentalIntervals>) =>
+      modelAvailability({ vehicles: [{ technicalStatus: 'AVAILABLE', busy }], now });
+
+    it('has the bike with the guest at once', () => {
+      expect(saved(hours(0.5), hours(5))).toEqual([
+        { vehicleId: 'vehicle-1', from: hours(0.5), until: hours(5), withGuest: true },
+      ]);
+    });
+
+    it('is back today for a pickup in half an hour and a return today', () => {
+      expect(statusOf(saved(hours(0.5), hours(5)))).toEqual({
+        status: 'BACK_ON',
+        availableFrom: '2026-12-21',
+      });
+    });
+
+    it('is not free today for a pickup more than a rental day ahead', () => {
+      expect(statusOf(saved(hours(30), hours(54)))).toEqual({
+        status: 'BACK_ON',
+        availableFrom: '2026-12-23',
+      });
+    });
   });
 });

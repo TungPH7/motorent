@@ -1,5 +1,5 @@
 import type { ModelAvailability } from '@motorent/contracts/availability';
-import { SHOP_TIME_ZONE } from '@motorent/contracts/shop-time';
+import { SHOP_TIME_ZONE, shopDateOf } from '@motorent/contracts/shop-time';
 import { localeSettings, type Locale } from '~/config/i18n';
 
 /** The day a rented bike is back, as a leaf of a wall calendar shows it. */
@@ -12,10 +12,20 @@ export interface ReturnDay {
   date: string;
 }
 
-/** The day a rented model is back, in the shop's time zone; null when it is not rented out, or overdue. */
-export function returnDay(availability: ModelAvailability, locale: Locale): ReturnDay | null {
+/**
+ * The day a rented model is back, in the shop's time zone; null when it is not rented out, or
+ * overdue. A day that has passed is an answer cached before midnight: today, as the words say
+ * (availabilityView).
+ */
+export function returnDay(
+  availability: ModelAvailability,
+  locale: Locale,
+  now: Date,
+): ReturnDay | null {
   if (availability.status !== 'BACK_ON' || availability.availableFrom === null) return null;
-  const at = new Date(availability.availableFrom);
+  const today = shopDateOf(now);
+  // Shop dates sort as text.
+  const at = new Date(availability.availableFrom < today ? today : availability.availableFrom);
   const { languageTag } = localeSettings[locale];
   const format = (options: Intl.DateTimeFormatOptions) =>
     new Intl.DateTimeFormat(languageTag, { ...options, timeZone: SHOP_TIME_ZONE });

@@ -1,9 +1,6 @@
 import type { BusyInterval, ModelAvailability } from '@motorent/contracts/availability';
-import { CLOCK_SKEW_MINUTES } from '@motorent/contracts/contracts';
 import type { PublicBikeUnit } from '@motorent/contracts/public-site';
 import { rentalSegments, type ScheduledRental } from '../../common/schedule/find-conflicts';
-
-const MS_PER_MINUTE = 60_000;
 
 /** A bike's place in the list: an overdue one, back on no known day, comes after those with a day. */
 function statusRank({ status, availableFrom }: ModelAvailability): number {
@@ -31,13 +28,13 @@ export function sortUnits(units: readonly PublicBikeUnit[]): PublicBikeUnit[] {
 /**
  * The time a rental not yet back keeps each of its bikes. The last one is with the guest until the
  * agreed return time, kept also when it has passed (the schedule of A2 moves it to now); a bike
- * handed back at a swap is not. The staff's clock may run a few minutes ahead of the handover.
+ * handed back at a swap is not. A contract is saved at handover (spec §6.3.3), so the guest has the
+ * bike even when the pickup time, often taken from the hold, is still ahead.
  */
 export function rentalIntervals(
   rental: ScheduledRental,
   now: Date,
 ): (BusyInterval & { vehicleId: string })[] {
-  const handedOverBy = now.getTime() + CLOCK_SKEW_MINUTES * MS_PER_MINUTE;
   const segments = rentalSegments(rental, now);
   return segments.map(({ vehicleId, from, until }, index) => {
     const isLast = index === segments.length - 1;
@@ -45,7 +42,7 @@ export function rentalIntervals(
       vehicleId,
       from: new Date(from),
       until: isLast ? rental.returnAt : new Date(until),
-      withGuest: isLast && Date.parse(from) <= handedOverBy,
+      withGuest: isLast,
     };
   });
 }

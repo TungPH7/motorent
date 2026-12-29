@@ -455,10 +455,13 @@ describe('Public site (e2e)', () => {
   describe("today's theme", () => {
     const activeTheme = async (at: string) => {
       pinned = new Date(at);
-      const body = (await site().get('/api/v1/public/site').expect(200)).body as PublicSite;
-      // Back to real time at once: the owner's session is checked against the clock too.
-      pinned = null;
-      return body.activeTheme;
+      try {
+        const body = (await site().get('/api/v1/public/site').expect(200)).body as PublicSite;
+        return body.activeTheme;
+      } finally {
+        // Back to real time at once: the owner's session is checked against the clock too.
+        pinned = null;
+      }
     };
 
     it('is the one whose days hold the shop date, and null when it is switched off', async () => {
@@ -568,10 +571,13 @@ describe('Public site (e2e)', () => {
     const { contractId, backAt } = await rentOut(swapped.id, 'P-0103', 3);
     const read = async (at: Date) => {
       pinned = at;
-      const res = await site().get('/api/v1/public/bike-models/public-late').expect(200);
-      pinned = null;
-      const { availability, units } = res.body as PublicBikeModel;
-      return { availability, units: units.map((unit) => [unit.plate, unit.availability]) };
+      try {
+        const res = await site().get('/api/v1/public/bike-models/public-late').expect(200);
+        const { availability, units } = res.body as PublicBikeModel;
+        return { availability, units: units.map((unit) => [unit.plate, unit.availability]) };
+      } finally {
+        pinned = null;
+      }
     };
     const free = { status: 'AVAILABLE_TODAY', availableFrom: null };
     const backToday = { status: 'BACK_ON', availableFrom: shopDateOf(backAt) };

@@ -35,6 +35,12 @@ describe('modelAvailability', () => {
     expect(statusOf(bike(out(at('2026-12-14T16:30:00Z'))))).toEqual(backOn('2026-12-14'));
   });
 
+  it('is not free today when the guest took the bike before the pickup time', () => {
+    const early = (from: Date, until: Date): BusyInterval => ({ from, until, withGuest: true });
+    expect(statusOf(bike(early(hours(0.5), hours(5))))).toEqual(backOn('2026-12-14'));
+    expect(statusOf(bike(early(hours(30), hours(54))))).toEqual(backOn('2026-12-16'));
+  });
+
   it('is free today when a hold no guest came for ends at 23:30 tonight', () => {
     expect(statusOf(bike(held(hours(-24), at('2026-12-14T16:30:00Z'))))).toEqual(FREE);
   });

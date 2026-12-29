@@ -22,7 +22,7 @@ export interface BusyInterval {
   from: Date;
   /** For a rental, the agreed return time, also when it has passed. */
   until: Date;
-  /** The guest has the bike now. */
+  /** The guest has the bike now, also when `from` (the agreed pickup time) is still ahead. */
   withGuest: boolean;
 }
 

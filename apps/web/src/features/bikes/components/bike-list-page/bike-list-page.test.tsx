@@ -136,6 +136,13 @@ describe('BikeListPage', () => {
     expect(within(article).getByRole('img', { name: 'Back on December 13' })).toBeInTheDocument();
   });
 
+  it('hangs today’s leaf by "Back today" when the answer is from before midnight', () => {
+    renderPage([evo, leadBackToday], { now: new Date('2026-12-13T17:00:20Z') });
+    const article = poster('Honda Lead');
+    expect(within(article).getByText('Back today')).toBeInTheDocument();
+    expect(within(article).getByRole('img', { name: 'Back on December 14' })).toBeInTheDocument();
+  });
+
   it('fades the poster of an overdue bike, with no calendar and no workshop sign', () => {
     renderPage([evo, overdueLead]);
     const article = poster('Honda Lead');

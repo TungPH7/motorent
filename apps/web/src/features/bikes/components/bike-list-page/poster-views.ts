@@ -53,11 +53,11 @@ export interface PosterContext {
   t: ReturnType<typeof useTranslations<'bikes'>>;
 }
 
-function posterMark(model: PublicBikeModel, { locale, t }: PosterContext): PosterMark | null {
+function posterMark(model: PublicBikeModel, { locale, now, t }: PosterContext): PosterMark | null {
   if (model.availability.status === 'MAINTENANCE') {
     return { kind: 'sign', label: t('status.maintenance') };
   }
-  const back = returnDay(model.availability, locale);
+  const back = returnDay(model.availability, locale, now);
   if (back === null) return null;
   return {
     kind: 'calendar',
