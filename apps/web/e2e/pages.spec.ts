@@ -278,7 +278,7 @@ test('the prices page has the table and the delivery rule', async ({ page }) => 
     name: 'Rental prices by bike and plan, in Vietnamese dong',
   });
   await expect(table.getByRole('row', { name: new RegExp(evo.name) })).toContainText('90.000 ₫');
-  await expect(page.getByText(/free within 2 km.*15\.000\s₫ per km/)).toBeVisible();
+  await expect(page.getByText(/free within 2 km.*each extra km costs 15\.000\s₫/)).toBeVisible();
 });
 
 test('the privacy page names the shop', async ({ page, request }) => {
@@ -365,7 +365,7 @@ test('loads the delivery map only once the guest scrolls', async ({ page, outsid
   expect(mapRequests[0]).toBe(
     'https://www.google.com/maps?q=16.0544,108.2022&z=13&hl=en&output=embed',
   );
-  await expect(map).toContainText('Delivery is free within 2 km of the shop, measured by road.');
+  await expect(map).toContainText('The red pin is our shop.');
 
   await expect(map.getByRole('link', { name: 'Open in Google Maps' })).toHaveAttribute(
     'href',

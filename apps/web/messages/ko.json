@@ -380,17 +380,80 @@
   "prices": {
     "title": "요금",
     "lead": "오토바이별 시간·일·주·월 요금과 보증금입니다.",
-    "tableLabel": "요금표",
     "caption": "오토바이와 요금제별 대여 요금 (베트남 동)",
+    "boardCaption": "요금제별 대여 요금 (베트남 동): {bikes}",
     "bike": "오토바이",
     "notOffered": "제공하지 않음",
-    "deliveryHeading": "배달",
-    "delivery": "호텔까지 {freeKm, number}km 이내 배달은 무료입니다. 그보다 멀면 초과 거리 1km당 {perKm}이며, km 단위로 반올림합니다.",
-    "deliveryAlwaysFree": "호텔까지 배달은 무료입니다.",
-    "deliveryPaid": "배달비는 1km당 {perKm}이며, km 단위로 반올림합니다.",
-    "lateHeading": "늦은 반납",
-    "late": "1시간 미만의 지연은 무료입니다. 그 이후에는 시작된 시간마다 시간당 요금이 붙고, 하루 지연 요금은 이용 중인 요금제의 하루 요금을 넘지 않습니다.",
-    "deliveryMap": "매장에서 도로 거리 {freeKm, number}km 이내는 배달이 무료입니다."
+    "list": {
+      "title": "전체 요금표",
+      "lead": "베트남 동 기준이며, 누구에게나 같은 요금입니다.",
+      "hour": "1시간",
+      "day": "1일",
+      "week": "1주",
+      "month": "1개월"
+    },
+    "delivery": {
+      "title": "배달",
+      "rule": "오토바이를 호텔까지 가져다드립니다. 매장에서 도로 거리 {freeKm, number}km까지는 무료입니다. 더 멀면 초과 1km당 {perKm}이며, km 단위로 반올림합니다.",
+      "alwaysFree": "오토바이를 호텔까지 언제나 무료로 가져다드립니다.",
+      "paid": "오토바이를 호텔까지 가져다드립니다. 매장에서 도로 거리 1km당 {perKm}이며, km 단위로 반올림합니다.",
+      "upTo": "{freeKm, number}km까지",
+      "toHotel": "호텔까지",
+      "free": "무료",
+      "pin": "빨간 핀이 저희 매장입니다.",
+      "pinShort": "빨간 핀이 매장입니다.",
+      "askHotel": "거리를 모르시나요? 호텔 이름을 보내 주세요",
+      "askHotelPrefill": "안녕하세요! 제 호텔까지 오토바이를 가져다주실 수 있나요? 호텔 이름:"
+    },
+    "late": {
+      "title": "늦은 반납",
+      "free": {
+        "title": "1시간 미만: 무료",
+        "text": "추가 요금이 없습니다."
+      },
+      "hourly": {
+        "title": "그다음은 시간당 요금",
+        "text": "시작된 1시간마다: {prices}.",
+        "range": "시작된 1시간마다 {low}~{high}입니다. 요금표의 1시간 칸을 확인하세요.",
+        "some": "시작된 1시간마다 {price}입니다. 요금표의 1시간 칸에 요금이 있는 오토바이에 해당합니다.",
+        "unknown": "시작된 1시간마다 오토바이의 시간당 요금이 붙습니다.",
+        "on": "{bikes} {price}",
+        "both": "{first}, {second}",
+        "bike": "{bike}"
+      },
+      "day": {
+        "title": "하루 요금을 넘지 않습니다",
+        "text": "하루 늦어도 이용 중인 요금제의 하루 요금까지만 냅니다."
+      },
+      "intro": "반납 시간이 지난 뒤의 시간을 세는 다이얼입니다. {bike} {n, number}일 대여 기준입니다.",
+      "time": "{h, number}시간 {m, number}분",
+      "hand": "바늘은 {time}을 가리킵니다. {sum}",
+      "example": "{bike} {n, number}일 대여, {time} 늦게 반납. {sum}",
+      "hours": "{count, number}시간이 시작된 셈입니다:",
+      "capped": "시작된 {count, number}시간은 {price}이므로 하루 요금만 냅니다:",
+      "oneDay": "최대 하루 요금",
+      "place": "다낭"
+    }
+  },
+  "priceSign": {
+    "question": "며칠 동안 빌리세요?",
+    "less": "하루 줄이기",
+    "more": "하루 늘리기",
+    "days": "{n, number}일",
+    "totalFor": "{n, number}일 총액",
+    "before": "총",
+    "after": "일 요금",
+    "total": "{bike}: {n, number}일 {price}",
+    "totalEstimate": "{bike}: {n, number}일 {price}, {estimate}",
+    "askTotal": "{bike}: {n, number}일 요금은 문의해 주세요",
+    "ask": "문의해 주세요",
+    "note": {
+      "cap": "{n, number}일 요금은 {count, number}일 요금과 같습니다",
+      "monthRate": "한 달 요금으로 계산합니다",
+      "ask": "{n, number}일보다 길면 문의해 주세요."
+    },
+    "message": "{n, number}일 대여 문의하기",
+    "prefill": "안녕하세요! 오토바이를 {n, number}일 동안 빌리고 싶습니다."
   },
   "privacy": {
     "title": "개인정보 처리방침",

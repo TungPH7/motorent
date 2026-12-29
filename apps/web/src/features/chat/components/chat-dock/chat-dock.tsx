@@ -19,6 +19,7 @@ export async function ChatDock({
   bikeName,
   bikeMessages,
   giveWayTo,
+  leaveNone,
 }: {
   site: PublicSite;
   shopName: string;
@@ -29,13 +30,21 @@ export async function ChatDock({
   bikeMessages?: Readonly<Record<string, string>>;
   /** An element's id: the dock stays hidden while it is on screen (the home hero). */
   giveWayTo?: string;
+  /** That element has a chat button of its own on a phone too: no button stays over it. */
+  leaveNone?: true;
 }) {
   const t = await getTranslations({ locale, namespace: 'chat' });
   const prefill = bikeName ? t('prefillBike', { bike: bikeName }) : t('prefill');
   const buttons = siteChatButtons(site, locale, prefill);
   if (buttons.main.length === 0 && buttons.call === null) return null;
   // Without an element to give way to, no prop at all: an undefined one is still written out.
-  const view = { buttons, marks: CHAT_MARKS_URL, shopName, ...(giveWayTo ? { giveWayTo } : {}) };
+  const view = {
+    buttons,
+    marks: CHAT_MARKS_URL,
+    shopName,
+    ...(giveWayTo ? { giveWayTo } : {}),
+    ...(leaveNone ? { leaveNone } : {}),
+  };
   return bikeMessages ? (
     <BikeChatDock {...view} prefill={prefill} bikeMessages={bikeMessages} />
   ) : (

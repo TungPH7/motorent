@@ -10,10 +10,11 @@ const SRC = join(import.meta.dirname, '..');
  * (`--story-*`, light and dark) live in their own module, loaded with the story's lazy stylesheet
  * after the first paint; the home page's hero and islands have theirs on that page. In tokens.css
  * they would weigh on every page's render-blocking stylesheet. The posters' tokens (`--poster-*`)
- * are the bikes pages' alone, and those of a model's page (`--stage-*` for its top, `--detail-*` for
- * the rest) are that page's, for the same reason. The paints (`--paint-*`) are the real colours of
- * the bikes, which only the pages with bikes need. The newspaper's (`--paper-*`) are the guides'
- * alone, those of its front page (`--front-*`), of a topic's (`--topic-*`) and of a guide (`--guide-*`) theirs.
+ * are the bikes pages' alone, those of a model's page (`--stage-*` for its top, `--detail-*` for the
+ * rest) are that page's and the price sign's (`--p-*`, `--pc-*` for its colours) are the prices
+ * page's, for the same reason. The paints (`--paint-*`) are the real colours of the bikes, which only
+ * the pages with bikes need. The newspaper's (`--paper-*`) are the guides' alone, those of its front
+ * page (`--front-*`), of a topic's (`--topic-*`) and of a guide (`--guide-*`) theirs.
  */
 const TOKEN_MODULES = [
   'features/articles/components/front-page/front-tokens.module.css',
@@ -26,6 +27,7 @@ const TOKEN_MODULES = [
   'features/bikes/components/poster-board/board-tokens.module.css',
   'features/bikes/components/poster-board/poster-tokens.module.css',
   'features/bikes/components/unit-stage/stage-tokens.module.css',
+  'features/prices/components/price-page/price-tokens.module.css',
   'lib/bikes/paint-tokens.module.css',
 ];
 

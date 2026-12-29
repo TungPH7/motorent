@@ -393,6 +393,28 @@ describe('ChatDock giving way to the home hero', () => {
     expect(dock).not.toHaveAttribute('data-giving-way');
   });
 
+  it('leaves no button over an element with a chat button of its own', async () => {
+    const element = await ChatDock({
+      site: site(),
+      shopName: 'Tiệm Thử',
+      locale: 'en',
+      giveWayTo: HERO_ID,
+      leaveNone: true,
+    });
+    renderWithIntl(
+      <>
+        <section id={HERO_ID} />
+        {element}
+      </>,
+    );
+    const dock = screen.getByRole('complementary', { hidden: true });
+    expect(dock).toHaveAttribute('data-hidden', 'true');
+    expect(dock).not.toHaveAttribute('data-giving-way');
+    expect(dock.querySelector('use[href$="#BUBBLE"]')).toBeNull();
+    heroOnScreen(false);
+    expect(dock).toHaveAttribute('data-hidden', 'false');
+  });
+
   it('hides again when the element returns', async () => {
     await renderHomeDock();
     const dock = screen.getByRole('complementary', { hidden: true });

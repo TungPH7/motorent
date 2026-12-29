@@ -16,18 +16,28 @@ export interface ChatDockViewProps {
   shopName: string;
   /** The id of an element the dock gives way to while it is on screen (the home hero). */
   giveWayTo?: string | undefined;
+  /** No button stays over that element on a phone: it has its own (the price sign). */
+  leaveNone?: true;
 }
 
 /**
  * The round chat buttons at the bottom right (§6.6.4): WhatsApp and the page language's app, a
  * plus that lists the others and the call button, hidden while the guest scrolls down. On the home
  * page it gives way to the hero while that is on screen: hidden on a wide screen, where the hero
- * has its own chat button; on a phone only its first button stands there, larger.
+ * has its own chat button; on a phone only its first button stands there, larger, unless
+ * `leaveNone`.
  */
-export function ChatDockView({ buttons, marks, shopName, giveWayTo }: ChatDockViewProps) {
+export function ChatDockView({
+  buttons,
+  marks,
+  shopName,
+  giveWayTo,
+  leaveNone,
+}: ChatDockViewProps) {
   const plusRef = useRef<HTMLButtonElement>(null);
   const dock = useChatDock(buttons, plusRef, giveWayTo);
   const { t } = dock;
+  const leavesFirst = giveWayTo !== undefined && !leaveNone;
   const appName = (app: (typeof buttons.main)[number]['app']) => t(`apps.${app}`);
   return (
     <>
@@ -37,7 +47,7 @@ export function ChatDockView({ buttons, marks, shopName, giveWayTo }: ChatDockVi
         aria-label={t('dockLabel')}
         data-hidden={dock.hidden}
         data-open={dock.open}
-        data-giving-way={dock.givingWay || undefined}
+        data-giving-way={(leavesFirst && dock.givingWay) || undefined}
       >
         {dock.showPlus && (
           <>
@@ -94,7 +104,7 @@ export function ChatDockView({ buttons, marks, shopName, giveWayTo }: ChatDockVi
             showLabel={false}
             marks={marks}
             onWechat={dock.openWechat}
-            bubble={giveWayTo !== undefined && button === buttons.main[0]}
+            bubble={leavesFirst && button === buttons.main[0]}
           />
         ))}
         {dock.callAlone && (

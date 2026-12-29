@@ -1,0 +1,9 @@
+/* Both posts in one box: its two ends are steel. Where it stands, and how wide a post is (--post),
+   come from the sign. */
+.posts {
+  position: absolute;
+  background:
+    var(--p-steel) 0 0 / var(--post) 100%,
+    var(--p-steel) 100% 0 / var(--post) 100%;
+  background-repeat: no-repeat;
+}

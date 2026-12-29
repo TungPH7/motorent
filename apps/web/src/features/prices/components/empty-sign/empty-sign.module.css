@@ -1,0 +1,18 @@
+.text {
+  position: relative;
+  z-index: 3;
+  grid-area: 3 / 2;
+  padding: calc(28 * var(--u)) calc(20 * var(--u)) calc(36 * var(--u));
+  color: var(--pc-face-ink);
+  font-size: calc(28 * var(--u));
+  font-weight: var(--p-weight-word);
+  letter-spacing: var(--p-tracking-heading);
+  line-height: 1.2;
+  text-wrap: balance;
+}
+@media (min-width: 80rem) {
+  .text {
+    padding: calc(60 * var(--u)) calc(60 * var(--u)) calc(80 * var(--u));
+    font-size: calc(48 * var(--u));
+  }
+}

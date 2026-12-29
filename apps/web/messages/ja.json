@@ -380,17 +380,80 @@
   "prices": {
     "title": "料金",
     "lead": "各バイクの1時間・1日・1週間・1か月の料金とデポジットです。",
-    "tableLabel": "料金表",
     "caption": "バイクとプラン別のレンタル料金（ベトナムドン）",
+    "boardCaption": "プラン別のレンタル料金（ベトナムドン）：{bikes}",
     "bike": "バイク",
     "notOffered": "提供なし",
-    "deliveryHeading": "配達",
-    "delivery": "ホテルへの配達は{freeKm, number}km以内なら無料です。それを超える距離は1kmごとに{perKm}で、km単位で四捨五入します。",
-    "deliveryAlwaysFree": "ホテルへの配達は無料です。",
-    "deliveryPaid": "配達料は1kmごとに{perKm}で、km単位で四捨五入します。",
-    "lateHeading": "返却の遅れ",
-    "late": "1時間未満の遅れは無料です。それ以降は、始まった1時間ごとにバイクの時間料金がかかり、1日の遅れはご利用プランの1日分を超えません。",
-    "deliveryMap": "店舗から道のりで{freeKm, number}km以内なら配達は無料です。"
+    "list": {
+      "title": "料金表",
+      "lead": "ベトナムドン建て、どなたも同じ料金です。",
+      "hour": "1時間",
+      "day": "1日",
+      "week": "1週間",
+      "month": "1か月"
+    },
+    "delivery": {
+      "title": "配達",
+      "rule": "バイクをホテルまでお届けします。店舗から道のりで{freeKm, number}km以内は無料です。それより遠い場合は、超えた1kmごとに{perKm}で、km単位で四捨五入します。",
+      "alwaysFree": "バイクをホテルまで、いつでも無料でお届けします。",
+      "paid": "バイクをホテルまでお届けします。店舗からの道のり1kmごとに{perKm}で、km単位で四捨五入します。",
+      "upTo": "{freeKm, number}kmまで",
+      "toHotel": "ホテルまで",
+      "free": "無料",
+      "pin": "赤いピンが当店です。",
+      "pinShort": "赤いピンが当店。",
+      "askHotel": "距離がわからないときは、ホテル名を送ってください",
+      "askHotelPrefill": "こんにちは！ホテルまでバイクを届けてもらえますか？ホテル名は："
+    },
+    "late": {
+      "title": "返却の遅れ",
+      "free": {
+        "title": "1時間未満は無料",
+        "text": "お支払いはありません。"
+      },
+      "hourly": {
+        "title": "その後は時間料金",
+        "text": "始まった1時間ごとに、{prices}。",
+        "range": "始まった1時間ごとに{low}〜{high}です。料金表の「1時間」をご覧ください。",
+        "some": "始まった1時間ごとに{price}です。料金表の「1時間」に料金があるバイクが対象です。",
+        "unknown": "始まった1時間ごとに、バイクの時間料金がかかります。",
+        "on": "{bikes}は{price}",
+        "both": "{first}、{second}",
+        "bike": "{bike}"
+      },
+      "day": {
+        "title": "1日分を超えません",
+        "text": "1日の遅れは、ご利用プランの1日分が上限です。"
+      },
+      "intro": "返却時刻からの時間を数える文字盤です。{bike}を{n, number}日間借りた場合を示しています。",
+      "time": "{h, number}時間{m, number}分",
+      "hand": "針は{time}を指しています。{sum}",
+      "example": "{bike}を{n, number}日間借りて、{time}遅れた場合。{sum}",
+      "hours": "{count, number}時間が始まったことになります：",
+      "capped": "始まった{count, number}時間分は{price}なので、お支払いは1日分です：",
+      "oneDay": "1日分が上限",
+      "place": "ダナン"
+    }
+  },
+  "priceSign": {
+    "question": "何日間借りますか？",
+    "less": "1日減らす",
+    "more": "1日増やす",
+    "days": "{n, number}日間",
+    "totalFor": "{n, number}日間の合計",
+    "before": "合計",
+    "after": "日間",
+    "total": "{bike}：{n, number}日間で{price}",
+    "totalEstimate": "{bike}：{n, number}日間で{price}、{estimate}",
+    "askTotal": "{bike}：{n, number}日間の料金はお問い合わせください",
+    "ask": "お問い合わせください",
+    "note": {
+      "cap": "{n, number}日間は{count, number}日間と同じ料金です",
+      "monthRate": "月料金で計算します",
+      "ask": "{n, number}日を超える場合はご相談ください。"
+    },
+    "message": "{n, number}日間のレンタルを相談する",
+    "prefill": "こんにちは！バイクを{n, number}日間借りたいです。"
   },
   "privacy": {
     "title": "プライバシー",

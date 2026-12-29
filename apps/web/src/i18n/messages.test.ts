@@ -27,15 +27,15 @@ const english = new Map(leaves(readMessages(defaultLocale)));
 /**
  * Text that may stay as in English: the chat apps' names (brands), "Email" and "Cookies" (loanwords), the
  * patterns of punctuation only (the
- * island section's "{kind} · {landmark}" and "01 / 03", the space between the licence's sentences), the city on the story's key tag and
- * postmarks ("Da Nang", which French writes as English does), the words printed on the story's two
+ * island section's "{kind} · {landmark}" and "01 / 03", the space between the licence's sentences, the comma between two hour prices), the city on the story's key tag and
+ * postmarks and on the late dial ("Da Nang", which French writes as English does), the words printed on the story's two
  * international permits (they depict a real document) and the short names of the two ("IDP · 1968"), "Convention" on its stamp, which French
  * writes as English does, "Orange" as a bike's colour, "{paint}, {year}" as a bike's title and
  * "{title}. {status}" as its line on a poster and "{model}, {paint}" as its picture's name, which French writes so too, "{title}, page {page}" and "Page {page}" on the guides' further pages, which French writes so too, Google's name on the story's rating, and "Mở cửa" on the shop's own sign,
  * which is Vietnamese whatever the page's language.
  */
 const SAME_IN_EVERY_LANGUAGE =
-  /^chat\.apps\.|^footer\.(email|rights)$|^consent\.title$|^bikes\.summary\.(sentence|bare)$|^bikes\.types\.SCOOTER$|^bikes\.specValues\.|^bikes\.(colors\.\w+\.ORANGE|units\.(title|line)|pick\.photo)$|^guides\.(hoursGroup|distanceKm|pagedTitle|pager\.page)$|^islands\.(kindAt|counter)$|^nav\.short\.faq$|^language\.menu$|^story\.(steps\.keyPlace|guides\.place|licence\.(join|booklet\.\w+|stamps\.ok\.word|captions\.(ok|no)\.short)|rating\.(decal\.brand|sign\.openVi))$/;
+  /^chat\.apps\.|^footer\.(email|rights)$|^consent\.title$|^bikes\.summary\.(sentence|bare)$|^bikes\.types\.SCOOTER$|^bikes\.specValues\.|^bikes\.(colors\.\w+\.ORANGE|units\.(title|line)|pick\.photo)$|^guides\.(hoursGroup|distanceKm|pagedTitle|pager\.page)$|^islands\.(kindAt|counter)$|^nav\.short\.faq$|^language\.menu$|^prices\.late\.(place|hourly\.both)$|^story\.(steps\.keyPlace|guides\.place|licence\.(join|booklet\.\w+|stamps\.ok\.word|captions\.(ok|no)\.short)|rating\.(decal\.brand|sign\.openVi))$/;
 
 /** A value for every argument the messages use. */
 const SAMPLE_VALUES = {
@@ -97,6 +97,16 @@ const SAMPLE_VALUES = {
   pages: 3,
   description: 'Rides from Da Nang.',
   minutes: 3,
+  // The late dial: a time after the return time, the hour prices already joined into a sentence.
+  h: 2,
+  m: 20,
+  sum: 'That is 3 started hours:',
+  prices: '30.000 ₫ on the Evo and the Lead, 25.000 ₫ on the Sirius',
+  bikes: 'the Evo and the Lead',
+  low: '25.000 ₫',
+  high: '30.000 ₫',
+  // Whether an English "a" before the bike is an "an".
+  vowel: 'yes',
   // The deposit and an extra hour: `some` or `none` choose the words.
   deposit: 'some',
   depositPrice: '2.000.000 ₫',
