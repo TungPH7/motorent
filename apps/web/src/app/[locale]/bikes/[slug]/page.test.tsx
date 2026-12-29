@@ -1,4 +1,4 @@
-import { screen } from '@testing-library/react';
+import { screen, within } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { loadModelDescription } from '~/lib/api/articles-data';
 import { getBikeModels, getSite } from '~/lib/api/site-data';
@@ -88,6 +88,20 @@ describe('bike page', () => {
         path: `/bikes/${model.slug}`,
       });
     });
+  });
+
+  it('shows the shop’s other models, not itself', async () => {
+    vi.mocked(getBikeModels).mockResolvedValue([
+      model,
+      bikeModelFixture({ slug: 'yamaha-sirius', name: 'Yamaha Sirius' }),
+    ]);
+    renderWithIntl(await Page(params));
+    const others = screen.getByRole('region', { name: 'Other bikes' });
+    expect(
+      within(others)
+        .getAllByRole('link')
+        .map((link) => link.getAttribute('href')),
+    ).toEqual(['/bikes/yamaha-sirius']);
   });
 
   it('shows a draft under a banner and keeps it out of search engines', async () => {

@@ -290,17 +290,7 @@
     },
     "deposit": "Deposit",
     "depositNone": "None",
-    "specsHeading": "Specs",
     "aboutHeading": "About this bike",
-    "specs": {
-      "engine": "Engine",
-      "motor": "Motor",
-      "topSpeed": "Top speed",
-      "range": "Range",
-      "storage": "Storage",
-      "seat": "Seat height",
-      "weight": "Weight"
-    },
     "specValues": {
       "engine": "{value, number} cc",
       "motor": "{value, number} W",
@@ -309,7 +299,34 @@
       "storage": "{value, number} L",
       "seat": "{value, number} mm",
       "weight": "{value, number} kg"
-    }
+    },
+    "rates": {
+      "longer": "Keep it longer, pay less a day.",
+      "day": "A day",
+      "week": "A week",
+      "month": "A month",
+      "perDay": "{price} a\u00a0day",
+      "notes": "{deposit, select, none {No deposit.} other {Deposit <amount>{depositPrice}</amount>.}}{hour, select, none {} other { An extra hour costs <amount>{hourPrice}</amount>.}}"
+    },
+    "ride": {
+      "heading": {
+        "twist": "Twist and go.",
+        "noClutch": "Foot gears, no clutch.",
+        "foot": "Change gear with your foot."
+      },
+      "about": "{kind, select, electric {An electric scooter with no gears to change.} scooter {A petrol scooter with no gears to change.} noClutch {A petrol motorbike. You change gear with your foot, and there is no clutch lever.} other {A petrol motorbike. You change gear with your foot.}}{licenceClass, select, NONE {} other { You need an {licenceClass} motorbike licence to ride it.}}",
+      "numbers": {
+        "topSpeed": "at most",
+        "range": "on one charge",
+        "rangePetrol": "on one tank",
+        "storage": "under the seat",
+        "motor": "electric motor",
+        "engine": "petrol engine",
+        "seat": "seat height",
+        "weight": "weight"
+      }
+    },
+    "others": "Other bikes"
   },
   "prices": {
     "title": "Prices",

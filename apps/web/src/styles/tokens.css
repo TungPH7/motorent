@@ -210,7 +210,6 @@
     --leading-footer: 1.25;
     /* How tall the footer is before it is first laid out (content-visibility). */
     --size-footer-placeholder: 28.5rem;
-    --size-facts: 32rem;
     --size-prose: 44rem;
     /* A guide's reading column: about 68 characters a line. */
     --size-article: 68ch;

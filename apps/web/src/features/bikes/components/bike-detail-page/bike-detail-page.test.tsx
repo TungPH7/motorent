@@ -96,16 +96,25 @@ interface PageOptions {
   locale?: Locale;
   description?: PublicArticle | null;
   boxes?: Record<string, MaskBox | null>;
+  /** The shop's models; the page's alone when not given. */
+  models?: PublicBikeModel[];
 }
 
 function pageOf(
   model: PublicBikeModel,
-  { bike = null, site = {}, locale = 'en', description = null, boxes = BOXES }: PageOptions = {},
+  {
+    bike = null,
+    site = {},
+    locale = 'en',
+    description = null,
+    boxes = BOXES,
+    models = [model],
+  }: PageOptions = {},
 ): ReactElement {
   return (
     <BikeDetailPage
       model={model}
-      palette="yellow"
+      models={models}
       locale={locale}
       site={siteFixture({ chatChannels: channelsOn('WHATSAPP'), ...site })}
       now={NOW}
@@ -419,35 +428,6 @@ describe('the top of a model’s page', () => {
 });
 
 describe('BikeDetailPage', () => {
-  it('shows only the plans the shop offers', () => {
-    detail({ weekVnd: 0, hourVnd: 0 });
-    expect(screen.getByRole('heading', { level: 1, name: 'Honda Lead' })).toBeInTheDocument();
-    const plans = screen.getByRole('region', { name: 'Prices' });
-    expect(within(plans).getByText('Per day')).toBeInTheDocument();
-    expect(within(plans).getByText('Per month')).toBeInTheDocument();
-    expect(within(plans).queryByText('Per week')).not.toBeInTheDocument();
-    expect(within(plans).queryByText('Per hour')).not.toBeInTheDocument();
-    expect(within(plans).getByText('2.000.000 ₫')).toBeInTheDocument();
-    expect(plans).not.toHaveTextContent(/(?<![\d.])0 ₫/);
-  });
-
-  it('says in words that the model needs no deposit, instead of 0 ₫', () => {
-    detail({ depositVnd: 0 });
-    const plans = screen.getByRole('region', { name: 'Prices' });
-    expect(within(plans).getByText('Deposit').nextElementSibling).toHaveTextContent('None');
-    expect(plans).not.toHaveTextContent(/(?<![\d.])0 ₫/);
-  });
-
-  it('lists only the specs that are known', () => {
-    detail({ motorWatts: null, rangeKm: null });
-    const specs = screen.getByRole('region', { name: 'Specs' });
-    expect(within(specs).getByText('125 cc')).toBeInTheDocument();
-    expect(within(specs).getByText('760 mm')).toBeInTheDocument();
-    expect(within(specs).queryByText('Motor')).not.toBeInTheDocument();
-    expect(within(specs).queryByText('Range')).not.toBeInTheDocument();
-    expect(document.body).not.toHaveTextContent(/null|NaN|undefined/);
-  });
-
   it.each([
     [FREE, 'Available today'],
     [FIXING, 'In maintenance'],
@@ -459,17 +439,87 @@ describe('BikeDetailPage', () => {
     expect(document.querySelector('[data-line]')).toHaveTextContent(words);
   });
 
+  const headings = () =>
+    screen.getAllByRole('heading').map((heading) => [heading.tagName, heading.textContent]);
+
+  it('goes from the poster to the prices, the ride, the description and the other bikes', () => {
+    show(evoOf(FOUR), {
+      description: DESCRIPTION,
+      models: [evoOf(FOUR), bikeModelFixture()],
+    });
+    expect(headings()).toEqual([
+      ['H1', 'VinFast Evo'],
+      ['H2', 'Pick your Evo'],
+      ['H2', 'Keep it longer, pay less a day.'],
+      ['H2', 'Twist and go.'],
+      ['H2', 'About this bike'],
+    ]);
+    const others = screen.getByRole('region', { name: 'Other bikes' });
+    const about = screen.getByRole('region', { name: 'About this bike' });
+    expect(about.compareDocumentPosition(others)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+  });
+
+  it('gives the poster the colour the model has on the bikes page', () => {
+    show(evoOf(FOUR), { models: [bikeModelFixture(), evoOf(FOUR)] });
+    expect(stage()).toHaveAttribute('data-palette', 'teal');
+  });
+
+  it('shows no other bikes when the shop has one model', () => {
+    show(evoOf(FOUR));
+    expect(screen.queryByRole('region', { name: 'Other bikes' })).not.toBeInTheDocument();
+  });
+
   it('shows the CMS description when there is one', () => {
     detail({}, DESCRIPTION);
-    expect(screen.getByText('A light scooter for the coast road.')).toBeInTheDocument();
-    expect(screen.queryByText(/125 cc engine/)).not.toBeInTheDocument();
     const about = screen.getByRole('region', { name: 'About this bike' });
+    expect(within(about).getByText('A light scooter for the coast road.')).toBeInTheDocument();
     expect(within(about).getByText('Easy to ride all day.')).toBeInTheDocument();
   });
 
-  it('keeps the spec sentence without one', () => {
+  it('has no part about the bike without one', () => {
     detail();
     expect(screen.queryByRole('heading', { name: 'About this bike' })).not.toBeInTheDocument();
-    expect(screen.getByText(/125 cc engine/)).toBeInTheDocument();
+    expect(screen.queryByRole('region', { name: 'Photos' })).not.toBeInTheDocument();
+  });
+
+  describe('the model’s other photos', () => {
+    const more = [photoOf('red-2', 'RED'), photoOf('seat', null), photoOf('blue', 'BLUE')];
+    const all = [...PHOTOS, ...more];
+    const names = (region: HTMLElement) =>
+      within(region)
+        .getAllByRole('img')
+        .map((image) => [
+          image.getAttribute('alt'),
+          /[\w-]+(?=\.jpg)/.exec(decodeURIComponent(image.getAttribute('src') ?? ''))?.[0],
+        ]);
+
+    it('stand with the description, without a colour the shop does not have', () => {
+      show(evoOf(FOUR, { photos: all }), { description: DESCRIPTION });
+      expect(names(screen.getByRole('region', { name: 'About this bike' }))).toEqual([
+        ['VinFast Evo, photo 1 of 2', 'red-2'],
+        ['VinFast Evo, photo 2 of 2', 'seat'],
+      ]);
+    });
+
+    it('have a heading of their own without one', () => {
+      show(evoOf(FOUR, { photos: all }));
+      expect(names(screen.getByRole('region', { name: 'Photos' }))).toHaveLength(2);
+    });
+
+    it('are all but the cover while the api lists no bikes', () => {
+      show(evoOf([], { photos: [photoOf('red', null), photoOf('seat', null)] }));
+      expect(names(screen.getByRole('region', { name: 'Photos' }))).toEqual([
+        ['VinFast Evo, photo 1 of 1', 'seat'],
+      ]);
+    });
+  });
+
+  it.each(['vi', 'en', 'ko', 'zh', 'ja', 'fr'] as const)('has every word in %s', (locale) => {
+    show(evoOf(FOUR), {
+      locale,
+      description: DESCRIPTION,
+      models: [evoOf(FOUR), bikeModelFixture({ availability: FIXING })],
+    });
+    expect(document.body).not.toHaveTextContent(/null|undefined|bikes\.|\{|<|NaN/);
   });
 });

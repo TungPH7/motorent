@@ -93,6 +93,11 @@ const SAMPLE_VALUES = {
   first: 'VinFast Evo',
   second: 'Honda Lead',
   // Rich-text tags (t.rich): the price set apart inside its sentence, the island on show.
+  // The deposit and an extra hour: `some` or `none` choose the words.
+  deposit: 'some',
+  depositPrice: '2.000.000 ₫',
+  hour: 'some',
+  hourPrice: '30.000 ₫',
   amount: (chunks: string[]) => chunks.join(''),
   mark: (chunks: string[]) => chunks.join(''),
 };

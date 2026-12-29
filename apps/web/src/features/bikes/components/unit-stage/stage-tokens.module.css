@@ -35,10 +35,8 @@
 
   /* A bike that is away keeps its own colour, as the guest chose it by colour, but faint. */
   --stage-gone-paint: saturate(0.7);
-  --stage-gone-filter: saturate(0.75);
-  --stage-gone-opacity: 0.5;
-  --poster-gone-filter: var(--stage-gone-filter);
-  --poster-gone-opacity: var(--stage-gone-opacity);
+  --poster-gone-filter: saturate(0.75);
+  --poster-gone-opacity: 0.5;
   --poster-gone-blend: normal;
   /* The photo has lost its shadow: the poster draws the one on the ground, not the canvas. */
   --color-living-photo-shadow: transparent;
@@ -82,10 +80,7 @@
   --stage-leading-title: 1.1;
   --stage-text-count: 1rem;
   --stage-leading-count: 1;
-  --stage-weight-heavy: 900;
-  --stage-weight-free: 800;
   --stage-weight-soft: 700;
-  --stage-weight-year: 650;
 
   /* A row: its paint, the bike's name, its plate and today's status. */
   --stage-size-row: 4.75rem;
@@ -185,9 +180,7 @@
   }
 
   /* A colour and its year on one line. */
-  .stage[data-bikes]:lang(ko),
-  .stage[data-bikes]:lang(ja),
-  .stage[data-bikes]:lang(zh) {
+  .stage[data-bikes]:is(:lang(ko), :lang(ja), :lang(zh)) {
     --stage-size-swatch: clamp(3.5rem, 100cqi - 17.75rem, 5.625rem);
     --stage-text-bike: 1.0625rem;
   }
@@ -272,10 +265,7 @@
   }
 
   /* French and Vietnamese colours and statuses are longer: a wider card, and smaller names. */
-  .stage[data-bikes='few']:lang(fr),
-  .stage[data-bikes='five']:lang(fr),
-  .stage[data-bikes='few']:lang(vi),
-  .stage[data-bikes='five']:lang(vi) {
+  .stage:is([data-bikes='few'], [data-bikes='five']):is(:lang(fr), :lang(vi)) {
     --stage-size-column: 29.5rem;
     --stage-space-side: 2.5rem;
     --stage-text-bike: 1.3125rem;
@@ -331,16 +321,11 @@
   --stage-color-free: #0a4f2b;
   --stage-color-plate: #f1efe8;
   --stage-shadow-card: 0 26px 50px rgba(43, 26, 0, 0.5), 0 3px 8px rgba(43, 26, 0, 0.2);
-  --stage-gone-filter: saturate(0.7);
-  --stage-gone-opacity: 0.42;
+  --poster-gone-filter: saturate(0.7);
+  --poster-gone-opacity: 0.42;
 }
 
 /* 700 at most in these languages; Latin names, plates and prices stay as they are. */
-.stage[data-bikes]:lang(ko),
-.stage[data-bikes]:lang(ja),
-.stage[data-bikes]:lang(zh) {
-  --stage-weight-heavy: 700;
-  --stage-weight-free: 700;
+.stage[data-bikes]:is(:lang(ko), :lang(ja), :lang(zh)) {
   --stage-weight-soft: 500;
-  --stage-weight-year: 500;
 }

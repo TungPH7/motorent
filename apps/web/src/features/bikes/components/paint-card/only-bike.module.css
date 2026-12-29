@@ -33,14 +33,14 @@
 
 .title {
   font-size: var(--stage-text-one);
-  font-weight: var(--stage-weight-heavy);
+  font-weight: var(--poster-weight-title);
   line-height: var(--stage-leading-row);
 }
 
 .status {
   color: var(--stage-color-free);
   font-size: var(--stage-text-one-status);
-  font-weight: var(--stage-weight-free);
+  font-weight: var(--poster-weight-month);
 }
 
 .status[data-gone] {

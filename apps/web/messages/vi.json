@@ -290,26 +290,43 @@
     },
     "deposit": "Tiền cọc",
     "depositNone": "Không cần",
-    "specsHeading": "Thông số",
     "aboutHeading": "Giới thiệu xe",
-    "specs": {
-      "engine": "Động cơ",
-      "motor": "Động cơ điện",
-      "topSpeed": "Tốc độ tối đa",
-      "range": "Quãng đường mỗi lần sạc",
-      "storage": "Cốp",
-      "seat": "Chiều cao yên",
-      "weight": "Khối lượng"
-    },
     "specValues": {
       "engine": "{value, number} cc",
       "motor": "{value, number} W",
       "topSpeed": "{value, number} km/h",
       "range": "{value, number} km",
-      "storage": "{value, number} lít",
+      "storage": "{value, number} L",
       "seat": "{value, number} mm",
       "weight": "{value, number} kg"
-    }
+    },
+    "rates": {
+      "longer": "Thuê càng lâu, mỗi ngày càng rẻ.",
+      "day": "Một ngày",
+      "week": "Một tuần",
+      "month": "Một tháng",
+      "perDay": "{price} một\u00a0ngày",
+      "notes": "{deposit, select, none {Không cần cọc.} other {Tiền cọc <amount>{depositPrice}</amount>.}}{hour, select, none {} other { Mỗi giờ thêm là <amount>{hourPrice}</amount>.}}"
+    },
+    "ride": {
+      "heading": {
+        "twist": "Vặn ga là chạy.",
+        "noClutch": "Số chân, không bóp côn.",
+        "foot": "Sang số bằng chân."
+      },
+      "about": "{kind, select, electric {Xe tay ga chạy điện, không phải sang số.} scooter {Xe tay ga chạy xăng, không phải sang số.} noClutch {Xe số chạy xăng. Bạn sang số bằng chân, không phải bóp côn.} other {Xe số chạy xăng. Bạn sang số bằng chân.}}{licenceClass, select, NONE {} other { Bạn cần bằng lái xe máy hạng {licenceClass} để chạy xe này.}}",
+      "numbers": {
+        "topSpeed": "tốc độ tối đa",
+        "range": "mỗi lần sạc đầy",
+        "rangePetrol": "mỗi bình xăng đầy",
+        "storage": "cốp dưới yên",
+        "motor": "động cơ điện",
+        "engine": "động cơ xăng",
+        "seat": "chiều cao yên",
+        "weight": "khối lượng"
+      }
+    },
+    "others": "Xe khác của tiệm"
   },
   "prices": {
     "title": "Bảng giá",

@@ -22,8 +22,8 @@
 }
 
 .shape[data-gone] {
-  filter: var(--stage-gone-filter);
-  opacity: var(--stage-gone-opacity);
+  filter: var(--poster-gone-filter);
+  opacity: var(--poster-gone-opacity);
 }
 
 .tag {
@@ -72,7 +72,7 @@
   place-content: center;
   color: var(--stage-color-tag-ink);
   font-size: var(--stage-text-tag);
-  font-weight: var(--stage-weight-heavy);
+  font-weight: var(--poster-weight-title);
   line-height: var(--stage-leading-tag);
   text-align: center;
   text-wrap: balance;

@@ -1,0 +1,62 @@
+.others {
+  display: grid;
+  gap: var(--space-stage);
+  margin: 0 var(--space-stage) var(--space-stage);
+}
+
+.other {
+  position: relative;
+  container-type: inline-size;
+  isolation: isolate;
+  display: block;
+  block-size: var(--poster-small-size);
+  border-radius: var(--poster-radius);
+  background: var(--poster-color-paper);
+  color: var(--poster-color-ink);
+  text-decoration: none;
+  overflow: hidden;
+}
+
+.other:focus-visible {
+  outline-color: var(--poster-color-ink);
+  outline-offset: var(--poster-small-focus-offset);
+}
+
+.words {
+  position: absolute;
+  inset: auto auto var(--poster-small-space-end) var(--poster-small-space-start);
+  max-inline-size: var(--poster-small-size-words);
+}
+
+.name {
+  display: block;
+  font-size: var(--poster-small-text);
+  font-weight: var(--poster-weight-latin);
+  line-height: var(--poster-small-leading);
+}
+
+.line {
+  display: block;
+  font-size: var(--text-md);
+  font-weight: var(--weight-bold);
+  line-height: var(--poster-small-leading);
+}
+
+.other:hover .name {
+  text-decoration: underline;
+}
+
+/* Two stand side by side as one card. */
+@media (min-width: 48rem) {
+  .others {
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+    gap: 0;
+    border-radius: var(--poster-radius);
+    overflow: hidden;
+  }
+
+  .other {
+    border-radius: 0;
+  }
+}

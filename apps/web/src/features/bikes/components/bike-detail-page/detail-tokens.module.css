@@ -1,0 +1,121 @@
+/* The tokens of a model's page under its poster (approved drawings "BikePaint", 29/12): the price
+   bars, the giant numbers and the description. They stand on the posters'
+   own tokens (poster-board/poster-tokens.module.css), on the same element. Raw values are allowed
+   here only (styles/css-values.test.ts); the text colours reach 4.5:1 (detail-tokens.test.ts). */
+.tokens {
+  --detail-color-head: #10293b;
+  --detail-color-soft: #4a5560;
+  --detail-color-bar-day: #ffc530;
+  --detail-color-bar-week: #ffd568;
+  --detail-color-bar-month: #ffe4a0;
+  --detail-color-bar-side: #3a2c0c;
+  --detail-color-ride: #bfe0e6;
+  --detail-color-ride-ink: #10293b;
+
+  --detail-weight-about: 550;
+
+  /* The page: its sides, headings and running text. */
+  --detail-space-side: 1.25rem;
+  --detail-space-title: 1.5rem;
+  --detail-text-heading: 2.125rem;
+  --detail-leading-heading: 1.02;
+  --detail-text-body: 1.0625rem;
+  --detail-leading-body: 1.5;
+
+  /* The bars. */
+  --detail-space-prices: 3.5rem 3rem;
+  --detail-gap-bars: 0.5rem;
+  --detail-size-bar: 5.5rem;
+  --detail-radius-bar: 0.875rem;
+  --detail-space-bar-end: 0.625rem;
+  --detail-text-plan: 1.0625rem;
+  --detail-leading-plan: 1.2;
+  /* Smaller on the narrowest phones, where the words after a short bar need the room. */
+  --detail-text-price: min(2.125rem, 8.72cqi);
+  --detail-leading-price: 1.05;
+  --detail-tracking-price: -0.048em;
+  --detail-gap-side: 0.875rem;
+  --detail-space-side-end: 0.25rem;
+  --detail-text-side: 0.9375rem;
+  --detail-leading-side: 1.3;
+  --detail-space-notes: 1.375rem;
+
+  /* The numbers; a giant line's size is a share of the panel's width. */
+  --detail-space-panel: 2.5rem 1.25rem 1.75rem;
+  --detail-size-about: 38.75rem;
+  --detail-space-about: 0.75rem 0 1.375rem;
+  --detail-space-line: 0.625rem 0 0.75rem;
+  --detail-border-line: 3px;
+  --detail-text-spec: 1.0625rem;
+  --detail-leading-spec: 1.25;
+  --detail-space-giant: 0.21875rem 0.25rem 0.25rem 0;
+  --detail-ratio-giant: 330 / 74.5;
+
+  --detail-size-photo: 20rem;
+}
+
+@media (min-width: 48rem) {
+  .tokens {
+    --detail-space-panel: 4.5rem 3.5rem 3rem;
+    --detail-space-about: 1.125rem 0 2.5rem;
+    --detail-space-line: 0.875rem 0 1rem;
+    --detail-space-line-last: 1.625rem;
+    --detail-border-line: 4px;
+    /* Shares of the drawing's 1296: the numbers on 876, their names on 360. */
+    --detail-size-value: 67.6%;
+    --detail-size-spec: 27.8%;
+    --detail-tracking-spec: -0.01em;
+    --detail-text-spec: min(2.5rem, 3.09cqi);
+    --detail-leading-spec: 1.05;
+    --detail-space-giant: 0.21875rem 0 0.375rem;
+    --detail-shift-giant: -0.7%;
+    --detail-ratio-giant: 876 / 140.3;
+  }
+}
+
+@media (min-width: 64rem) {
+  .tokens {
+    --detail-space-side: 4.5rem;
+    --detail-space-title: 2.5rem;
+    --detail-text-heading: 3.75rem;
+    --detail-text-body: 1.25rem;
+    --detail-space-prices: 6rem 5.5rem;
+    --detail-gap-bars: 0.75rem;
+    --detail-size-bar: 7.75rem;
+    --detail-radius-bar: 1.375rem;
+    --detail-space-bar-end: 2.25rem;
+    --detail-size-plan: 8.75rem;
+    --detail-text-plan: 1.625rem;
+    --detail-text-price: 4.75rem;
+    --detail-tracking-price: -0.051em;
+    --detail-gap-side: 2.25rem;
+    --detail-space-side-end: 0;
+    --detail-text-side: 1.375rem;
+    --detail-space-notes: 2rem;
+  }
+
+  .tokens:lang(vi) {
+    --detail-size-plan: 10.5rem;
+  }
+
+  .tokens:lang(fr) {
+    --detail-size-plan: 11.75rem;
+  }
+}
+
+:global(:root[data-mode='dark']) .tokens {
+  --detail-color-head: #f4f4f5;
+  --detail-color-soft: #b9bec6;
+  --detail-color-bar-day: #865e08;
+  --detail-color-bar-week: #6d4a00;
+  --detail-color-bar-month: #523800;
+  --detail-color-bar-side: #f3e9e2;
+  --detail-color-ride: #12333d;
+  --detail-color-ride-ink: #cfeaf0;
+}
+
+/* 700 at most in these languages, and taller lines. */
+.tokens:is(:lang(ko), :lang(ja), :lang(zh)) {
+  --detail-weight-about: 500;
+  --detail-leading-heading: 1.3;
+}

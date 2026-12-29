@@ -10,13 +10,14 @@ const SRC = join(import.meta.dirname, '..');
  * (`--story-*`, light and dark) live in their own module, loaded with the story's lazy stylesheet
  * after the first paint; the home page's hero and islands have theirs on that page. In tokens.css
  * they would weigh on every page's render-blocking stylesheet. The posters' tokens (`--poster-*`)
- * are the bikes pages' alone, and those of the top of a model's page (`--stage-*`) are that page's,
- * for the same reason. The paints (`--paint-*`) are the real colours of the bikes, which only the
- * pages with bikes need.
+ * are the bikes pages' alone, and those of a model's page (`--stage-*` for its top, `--detail-*` for
+ * the rest) are that page's, for the same reason. The paints (`--paint-*`) are the real colours of
+ * the bikes, which only the pages with bikes need.
  */
 const TOKEN_MODULES = [
   'features/site/components/home-page/home-tokens.module.css',
   'features/site/components/home-story/story-tokens.module.css',
+  'features/bikes/components/bike-detail-page/detail-tokens.module.css',
   'features/bikes/components/poster-board/board-tokens.module.css',
   'features/bikes/components/poster-board/poster-tokens.module.css',
   'features/bikes/components/unit-stage/stage-tokens.module.css',
