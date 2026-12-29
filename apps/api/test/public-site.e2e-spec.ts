@@ -8,6 +8,7 @@ import type {
 import { DEFAULT_THEME_SETTINGS } from '@motorent/contracts/themes';
 import { shopDateOf } from '@motorent/contracts/shop-time';
 import { randomUUID } from 'node:crypto';
+import { Client } from 'pg';
 import request from 'supertest';
 import { Clock } from '../src/common/clock/clock';
 import { PrismaService } from '../src/database/prisma.service';
@@ -69,7 +70,7 @@ describe('Public site (e2e)', () => {
         technicalStatus: options.maintenance ? 'IN_MAINTENANCE' : 'AVAILABLE',
         bikeModelId: model.id,
         locationId: fleet.locationId,
-        color: 'Đỏ',
+        color: 'RED',
         purchasedOn: new Date('2026-11-02T00:00:00.000Z'),
         purchaseCondition: 'NEW',
         odometerKm: 10,
@@ -232,11 +233,18 @@ describe('Public site (e2e)', () => {
         depthUrl: null,
         width: null,
         height: null,
+        color: null,
       },
     ]);
     const text = res.text;
-    for (const secret of ['43C1', '500.01', 'Jane', 'P-0101', 'hidden.jpg', 'contracts/']) {
+    const secrets = ['Jane', 'P-0101', 'hidden.jpg', 'contracts/'];
+    for (const secret of secrets) {
       expect(text).not.toContain(secret);
+    }
+    // Field names, as keys of the JSON: a word of a public text may well hold "note" or "purchase".
+    const privateKeys = ['odometerKm', 'purchasedOn', 'purchaseCondition', 'warrantyUntil', 'note'];
+    for (const key of privateKeys) {
+      expect(text).not.toContain(`"${key}":`);
     }
     for (const id of [...fleet.vehicleIds, fleet.bikeModelId, fleet.customerId]) {
       expect(text).not.toContain(id);
@@ -298,6 +306,7 @@ describe('Public site (e2e)', () => {
         depthUrl: `${process.env.S3_PUBLIC_BASE_URL}/bike-models/x/shown.depth-n1.png`,
         width: 1600,
         height: 1200,
+        color: null,
       },
     ]);
 
@@ -361,7 +370,7 @@ describe('Public site (e2e)', () => {
 
     const one = (await site().get('/api/v1/public/bike-models/public-vision').expect(200))
       .body as PublicBikeModel;
-    expect(one.photos).toEqual([{ ...image('vision'), depthUrl: null }]);
+    expect(one.photos).toEqual([{ ...image('vision'), depthUrl: null, color: null }]);
     expect(one.island).toEqual(image('island-new'));
     expect(one.islandLandmark).toBe('DRAGON_BRIDGE');
 
@@ -461,6 +470,114 @@ describe('Public site (e2e)', () => {
       expect(await activeTheme('2027-01-01T16:59:00Z')).toBe('CHRISTMAS');
       expect(await activeTheme('2027-01-01T17:00:00Z')).toBeNull();
     });
+  });
+
+  it('lists each bike in use of a model, the free one first, without a query per bike', async () => {
+    const { model, vehicle: free } = await modelWithVehicle('public-air');
+    const addBike = (plate: string, data: { isActive?: boolean; maintenance?: boolean }) => {
+      const key = plate.replace(/[^A-Z0-9]/gi, '');
+      return prisma.vehicle.create({
+        data: {
+          plate,
+          plateKey: key,
+          activePlateKey: data.isActive === false ? null : key,
+          isActive: data.isActive ?? true,
+          technicalStatus: data.maintenance ? 'IN_MAINTENANCE' : 'AVAILABLE',
+          bikeModelId: model.id,
+          locationId: fleet.locationId,
+          color: 'WHITE',
+          purchasedOn: new Date('2026-11-02T00:00:00.000Z'),
+          purchaseCondition: 'NEW',
+          odometerKm: 10,
+        },
+      });
+    };
+    // Queries are counted at the driver, so one behind a Prisma relation counts too.
+    const queries = jest.spyOn(Client.prototype, 'query');
+    const read = async () => {
+      queries.mockClear();
+      const res = await site().get('/api/v1/public/bike-models/public-air').expect(200);
+      return { model: res.body as PublicBikeModel, queries: queries.mock.calls.length };
+    };
+
+    try {
+      const oneBike = await read();
+      // Plates run against the order by status, so the status has to count first.
+      await prisma.vehicle.update({
+        where: { id: free.id },
+        data: { plate: '43T1-000.03', color: 'RED', modelYear: 2025 },
+      });
+      const rented = await addBike('43T1-000.02', {});
+      await addBike('43T1-000.01', { maintenance: true });
+      await addBike('43T1-000.00', { isActive: false });
+      const staff = await loginAgent(app, 'hoa', 'staff-password-1');
+      const { id: driverId } = await prisma.driver.findFirstOrThrow({
+        where: { customerId: fleet.customerId },
+      });
+      const pickupAt = new Date(Date.now() + 60_000);
+      const backAt = new Date(pickupAt.getTime() + 3 * DAY_MS);
+      await staff
+        .post('/api/v1/contracts')
+        .set(csrf)
+        .send({
+          requestId: randomUUID(),
+          holdId: null,
+          paperNumber: 'P-0102',
+          customerId: fleet.customerId,
+          driverIds: [driverId],
+          vehicleId: rented.id,
+          pickupAt: pickupAt.toISOString(),
+          returnAt: backAt.toISOString(),
+          delivery: null,
+          paperRentVnd: 360_000,
+          paperDeliveryFeeVnd: 0,
+          adjustmentReason: '',
+          deposit: { amountVnd: 0, method: 'CASH' },
+          payment: { rentVnd: 360_000, method: 'CASH', foreignCash: null },
+          itemsGiven: { helmets: 1, raincoats: 0, registrationCopy: false },
+          pickupOdometerKm: 10,
+          fuelPercent: 100,
+          unlicensedAcknowledged: true,
+          note: '',
+          acknowledgeConflicts: false,
+        })
+        .expect(201);
+
+      const fourBikes = await read();
+      expect(fourBikes.model.units).toStrictEqual([
+        {
+          plate: '43T1-000.03',
+          color: 'RED',
+          modelYear: 2025,
+          availability: { status: 'AVAILABLE_TODAY', availableFrom: null },
+        },
+        {
+          plate: '43T1-000.02',
+          color: 'WHITE',
+          modelYear: null,
+          availability: { status: 'BACK_ON', availableFrom: shopDateOf(backAt) },
+        },
+        {
+          plate: '43T1-000.01',
+          color: 'WHITE',
+          modelYear: null,
+          availability: { status: 'MAINTENANCE', availableFrom: null },
+        },
+      ]);
+      expect(oneBike.queries).toBeGreaterThan(0);
+      expect(fourBikes.queries).toBe(oneBike.queries);
+    } finally {
+      queries.mockRestore();
+    }
+  });
+
+  it('lists a photo with the colour it shows', async () => {
+    const { model } = await modelWithVehicle('public-colour');
+    const photo = await addPhoto('BIKE_MODEL', model.id, 'air-blue', new Date());
+    await prisma.photo.update({ where: { id: photo.id }, data: { color: 'BLUE' } });
+    const one = (await site().get('/api/v1/public/bike-models/public-colour').expect(200))
+      .body as PublicBikeModel;
+    expect(one.photos).toEqual([{ ...image('air-blue'), depthUrl: null, color: 'BLUE' }]);
   });
 
   it('sends a short public cache header', async () => {

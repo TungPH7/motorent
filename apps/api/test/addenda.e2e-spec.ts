@@ -169,7 +169,7 @@ describe('Contract addenda (e2e)', () => {
           plateKey: '43B160001',
           bikeModelId: bigModel.id,
           locationId: fleet.locationId,
-          color: 'Đen',
+          color: 'BLACK',
           purchasedOn: new Date('2026-11-02T00:00:00.000Z'),
           purchaseCondition: 'NEW',
           odometerKm: 50,

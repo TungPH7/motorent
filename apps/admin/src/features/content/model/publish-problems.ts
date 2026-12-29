@@ -32,3 +32,11 @@ export function fieldProblemsOf(error: unknown, t: DynamicTranslate): FieldProbl
   }
   return problems;
 }
+
+/** The missing topic of a guide, in words: it sits beside the tabs, so no tab field can show it. */
+export function topicProblemOf(error: unknown, t: DynamicTranslate): string | null {
+  if (!(error instanceof ApiError)) return null;
+  return error.fieldErrors.some(({ field }) => field === 'topic')
+    ? t(`content.problems.topic.${PUBLISH_PROBLEM_CODES.TOPIC_REQUIRED}`)
+    : null;
+}

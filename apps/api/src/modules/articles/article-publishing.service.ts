@@ -28,17 +28,18 @@ import { isSlugViolation, notFound } from '../../common/errors/http-errors';
 import { PrismaService } from '../../database/prisma.service';
 import { Prisma } from '../../generated/prisma/client';
 import { AuditService } from '../audit/audit.service';
-import { articleChanged, articleSlugTaken, toTarget } from './articles.rules';
+import {
+  articleChanged,
+  articleSlugTaken,
+  notPublishable,
+  toGuide,
+  toTarget,
+  type Problem,
+} from './articles.rules';
 import { ArticlesService, lockArticle } from './articles.service';
 import { parseStoredBody } from './stored-body';
 import { signPreviewToken } from './preview-token';
 import { ShopValuesService } from './shop-values.service';
-
-/** What stops a tab going on the web: a field and a stable code the screen translates. */
-interface Problem {
-  field: string;
-  message: string;
-}
 
 /** Publishing a tab as a version, taking it down, restoring a version, and the preview link. */
 @Injectable()
@@ -79,6 +80,7 @@ export class ArticlePublishingService {
         const problems: Problem[] = publishProblems(
           { title: tab.title, slug, description: tab.description, body },
           target,
+          toGuide(article),
         ).map((problem) => ({ field: problem.field, message: problem.code }));
         problems.push(...(await this.bodyProblems(tx, articleId, body)));
         if (
@@ -296,14 +298,6 @@ function restorableBody(raw: unknown): ArticleBody {
     });
   }
   return body;
-}
-
-function notPublishable(problems: Problem[]): UnprocessableEntityException {
-  return new UnprocessableEntityException({
-    code: ERROR_CODES.ARTICLE_NOT_PUBLISHABLE,
-    message: 'This tab cannot go on the web yet.',
-    errors: problems,
-  });
 }
 
 /** Another article has this slug on the web (or as its draft) in the same kind and language. */

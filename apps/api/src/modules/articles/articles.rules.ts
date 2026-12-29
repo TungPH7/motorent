@@ -1,4 +1,9 @@
-import { BadRequestException, ConflictException, Logger } from '@nestjs/common';
+import {
+  BadRequestException,
+  ConflictException,
+  Logger,
+  UnprocessableEntityException,
+} from '@nestjs/common';
 import {
   type Article,
   type ArticleListItem,
@@ -6,6 +11,8 @@ import {
   type ArticleTarget,
   type ArticleTranslation,
   ARTICLE_TAB_ORDER,
+  type GuideDetails,
+  type GuideTopic,
   SITE_PAGES,
   type SitePage,
 } from '@motorent/contracts/articles';
@@ -140,11 +147,21 @@ function sitePage(value: string): SitePage {
   return known;
 }
 
+/** The topic and author of a guide; null for the other kinds, which have neither. */
+export function toGuide(row: {
+  kind: string;
+  topic: GuideTopic | null;
+  authorName: string;
+}): GuideDetails | null {
+  return row.kind === 'GUIDE' ? { topic: row.topic, authorName: row.authorName } : null;
+}
+
 export function toArticle(row: ArticleRow, viRevision: number): Article {
   return {
     id: row.id,
     target: toTarget(row),
     modelName: row.bikeModel?.name ?? null,
+    guide: toGuide(row),
     viRevision,
     translations: [...row.translations]
       .sort(byTabOrder)
@@ -233,6 +250,29 @@ export function slugNotAllowed(): BadRequestException {
   return new BadRequestException({
     code: ERROR_CODES.VALIDATION_FAILED,
     errors: [{ field: 'slug', message: 'articleSlugNotAllowed' }],
+  });
+}
+
+/** What stops a tab going on the web: a field and a stable code the screen translates. */
+export interface Problem {
+  field: string;
+  message: string;
+}
+
+/** The refusal of a publish, and of a change that would leave the web with what cannot be published. */
+export function notPublishable(problems: Problem[]): UnprocessableEntityException {
+  return new UnprocessableEntityException({
+    code: ERROR_CODES.ARTICLE_NOT_PUBLISHABLE,
+    message: 'This tab cannot go on the web yet.',
+    errors: problems,
+  });
+}
+
+/** A topic and an author were sent for an article that is not a travel guide. */
+export function guideOnly(): UnprocessableEntityException {
+  return new UnprocessableEntityException({
+    code: ERROR_CODES.VALIDATION_FAILED,
+    errors: [{ field: 'topic', message: 'articleGuideOnly' }],
   });
 }
 

@@ -4,6 +4,7 @@ import {
   articleKindSchema,
   articleLocaleSchema,
   createArticleRequestSchema,
+  guideDetailsSchema,
   publishRequestSchema,
   restoreRequestSchema,
   saveTranslationRequestSchema,
@@ -13,6 +14,7 @@ import {
   type ArticleTargets,
   type ArticleVersion,
   type CreateArticleRequest,
+  type GuideDetails,
   type PreviewResponse,
   type PublishRequest,
   type RestoreRequest,
@@ -105,6 +107,17 @@ export class ArticlesController {
     body: SaveTranslationRequest,
   ): Promise<Article> {
     return this.articles.saveDraft(actor.userId, id, locale, body);
+  }
+
+  @Put(':id/guide')
+  @CheckPolicies((ability) => ability.can(Action.Update, 'ArticlePublication'))
+  @ApiOperation({ summary: 'Set the topic and author of a guide; the web shows them at once.' })
+  setGuide(
+    @CurrentUser() actor: AuthUser,
+    @Param('id') id: string,
+    @Body(new ZodValidationPipe(guideDetailsSchema)) body: GuideDetails,
+  ): Promise<Article> {
+    return this.articles.setGuide(actor.userId, id, body);
   }
 
   @Post(':id/translations/:locale/dismiss-stale')

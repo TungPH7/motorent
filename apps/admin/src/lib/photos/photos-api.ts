@@ -3,6 +3,7 @@ import {
   photoSchema,
   photoViewSchema,
   type Photo,
+  type PhotoColorRequest,
   type PhotoFilePart,
   type PhotoListResponse,
   type PhotoOwnerType,
@@ -42,6 +43,13 @@ export const photosApi = {
     apiFetch(`/photos/${encodeURIComponent(id)}/view`, { method: 'POST', schema: photoViewSchema }),
   hide: (id: string): Promise<Photo> =>
     apiFetch(`/photos/${encodeURIComponent(id)}/hide`, { method: 'POST', schema: photoSchema }),
+  /** Says which colour a model photo shows; null: it serves every colour. */
+  setColor: (id: string, body: PhotoColorRequest): Promise<Photo> =>
+    apiFetch(`/photos/${encodeURIComponent(id)}/color`, {
+      method: 'PUT',
+      body,
+      schema: photoSchema,
+    }),
   /** Gives a model photo its depth map (a PNG), replacing the last; the photo comes back with it. */
   uploadDepth: (id: string, png: Blob): Promise<Photo> => {
     const form = new FormData();

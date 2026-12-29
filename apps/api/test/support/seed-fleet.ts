@@ -40,7 +40,7 @@ export async function seedFleet(prisma: PrismaService, plates: string[]): Promis
         activePlateKey: plate.replace(/[^A-Z0-9]/gi, '').toUpperCase(),
         bikeModelId: model.id,
         locationId: location.id,
-        color: 'Trắng',
+        color: 'WHITE',
         purchasedOn: new Date('2026-11-02T00:00:00.000Z'),
         purchaseCondition: 'NEW',
         odometerKm: 120,

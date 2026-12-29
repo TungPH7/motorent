@@ -11,6 +11,7 @@ import { entityIdSchema } from '@motorent/contracts/ids';
 import type { SiteLocale } from '@motorent/contracts/locales';
 import type { PublicArticle, PublicArticleEntry } from '@motorent/contracts/public-articles';
 import type { PublicImage } from '@motorent/contracts/public-site';
+import { readingMinutes } from '@motorent/contracts/reading-time';
 import { shopValueId, type ShopValue } from '@motorent/contracts/shop-values';
 import { Clock } from '../../common/clock/clock';
 import { notFound } from '../../common/errors/http-errors';
@@ -23,9 +24,14 @@ import { parseStoredBody } from './stored-body';
 import { verifyPreviewToken } from './preview-token';
 import { ShopValuesService } from './shop-values.service';
 
-/** What an entry reads of its article: the page it fills, and the slug of the model it describes. */
+/**
+ * What an entry reads of its article: the page it fills, the slug of the model it describes, and a
+ * guide's topic and author.
+ */
 const ARTICLE_ENTRY_SELECT = {
   page: true,
+  topic: true,
+  authorName: true,
   bikeModel: { select: { slug: true } },
 } satisfies Prisma.ArticleSelect;
 
@@ -57,6 +63,20 @@ type LiveTab = Prisma.ArticleTranslationGetPayload<{ include: typeof LIVE_TAB_IN
 
 /** The tabs on the web have a version; the type says so once the query has filtered. */
 type LiveRow = LiveTab & { publishedVersion: NonNullable<LiveTab['publishedVersion']> };
+
+/** What the versions of one tab say: every address it had, and when it first went on the web. */
+interface TabHistory {
+  slugs: string[];
+  firstPublishedAt: Date | null;
+}
+
+const NO_HISTORY: TabHistory = { slugs: [], firstPublishedAt: null };
+
+/** What a listed guide takes from the body of its live version. */
+interface GuideExtras {
+  cover: PublicImage | null;
+  readingMinutes: number | null;
+}
 
 const isLive = (tab: LiveTab): tab is LiveRow => tab.publishedVersion !== null;
 
@@ -107,11 +127,11 @@ export class PublicArticlesService {
     });
     const live = rows.filter(isListed);
     const taken = slugSet(live);
-    const [past, covers] = await Promise.all([this.pastSlugs(live), this.guideCovers(live)]);
+    const [history, guides] = await Promise.all([this.histories(live), this.guideExtras(live)]);
     return {
       data: live.map((tab) => ({
-        ...this.entry(tab, live, taken, past),
-        cover: covers.get(tab.publishedVersion.id) ?? null,
+        ...this.entry(tab, live, taken, history),
+        ...guides.get(tab.publishedVersion.id),
       })),
     };
   }
@@ -125,9 +145,9 @@ export class PublicArticlesService {
     const tab = tabs.find((candidate) => candidate.locale === parsedLocale.data);
     if (!tab) throw notFound('No such article.');
     const taken = await this.slugsOnWebLike(tab);
-    const past = await this.pastSlugs([tab]);
+    const history = await this.histories([tab]);
     return this.full(
-      this.entry(tab, tabs, taken, past),
+      this.entry(tab, tabs, taken, history),
       tab.publishedVersion.body,
       tab.articleId,
       false,
@@ -146,12 +166,13 @@ export class PublicArticlesService {
       where: { articleId_locale: { articleId: claims.articleId, locale: claims.locale } },
     });
     if (!draft) throw notFound('No such preview.');
-    const [tabs, article] = await Promise.all([
+    const [tabs, article, history] = await Promise.all([
       this.liveTabsOfArticle(draft.articleId),
       this.prisma.article.findUniqueOrThrow({
         where: { id: draft.articleId },
         select: ARTICLE_ENTRY_SELECT,
       }),
+      this.histories([draft]),
     ]);
     const entry: PublicArticleEntry = {
       id: draft.articleId,
@@ -165,6 +186,8 @@ export class PublicArticlesService {
       formerSlugs: [],
       alternates: alternatesOf(tabs),
       cover: null,
+      firstPublishedAt: history.get(tabKey(draft))?.firstPublishedAt?.toISOString() ?? null,
+      readingMinutes: null,
     };
     return this.full(entry, draft.body, draft.articleId, true);
   }
@@ -179,46 +202,53 @@ export class PublicArticlesService {
   }
 
   /**
-   * Every slug each given tab's article ever published in the tab's language, read in one query.
-   * A slug appears once however many versions carry it, so the answer does not grow with every
-   * republish of an unchanged address.
+   * Every slug each given tab's article ever published in the tab's language, and the day of its
+   * first version there, read in one query. A slug appears once however many versions carry it, so
+   * the answer does not grow with every republish of an unchanged address.
    */
-  private async pastSlugs(tabs: readonly ListedRow[]): Promise<Map<string, string[]>> {
-    const past = new Map<string, string[]>();
-    if (tabs.length === 0) return past;
-    const rows = await this.prisma.articleVersion.findMany({
+  private async histories(
+    tabs: readonly { articleId: string; locale: string }[],
+  ): Promise<Map<string, TabHistory>> {
+    const histories = new Map<string, TabHistory>();
+    if (tabs.length === 0) return histories;
+    const rows = await this.prisma.articleVersion.groupBy({
+      by: ['articleId', 'locale', 'slug'],
       where: { OR: tabs.map((tab) => ({ articleId: tab.articleId, locale: tab.locale })) },
-      select: { articleId: true, locale: true, slug: true },
-      distinct: ['articleId', 'locale', 'slug'],
+      _min: { publishedAt: true },
     });
     for (const row of rows) {
-      const key = `${row.articleId}:${row.locale}`;
-      past.set(key, [...(past.get(key) ?? []), row.slug]);
+      const { slugs, firstPublishedAt } = histories.get(tabKey(row)) ?? NO_HISTORY;
+      histories.set(tabKey(row), {
+        slugs: [...slugs, row.slug],
+        firstPublishedAt: earlier(firstPublishedAt, row._min.publishedAt),
+      });
     }
-    return past;
+    return histories;
   }
 
   /**
-   * The cover of each listed guide that has one, by version id: one read of the guides' bodies,
-   * then one of their photos. A body that no longer parses gives no cover, not a failed list.
+   * The cover and reading time of each listed guide, by version id: one read of the guides' bodies,
+   * then one of their photos. A body that no longer parses gives neither, not a failed list.
    */
-  private async guideCovers(tabs: readonly ListedRow[]): Promise<Map<string, PublicImage>> {
-    const covers = new Map<string, PublicImage>();
+  private async guideExtras(tabs: readonly ListedRow[]): Promise<Map<string, GuideExtras>> {
+    const extras = new Map<string, GuideExtras>();
     const guides = tabs.filter((tab) => tab.kind === 'GUIDE');
-    if (guides.length === 0) return covers;
+    if (guides.length === 0) return extras;
     const versions = await this.prisma.articleVersion.findMany({
       where: { id: { in: guides.map((tab) => tab.publishedVersion.id) } },
       select: { id: true, articleId: true, body: true },
     });
     const bodies = versions.map(({ id, articleId, body }) => {
       const parsed = parseStoredBody(body);
-      if (!parsed) {
+      if (parsed) {
+        extras.set(id, { cover: null, readingMinutes: readingMinutes(parsed) });
+      } else {
         this.logger.warn(`Stored body of article ${articleId} does not match the body schema.`);
       }
       return { id, articleId, photoIds: parsed ? bodyPhotoIds(parsed) : [] };
     });
     const photoIds = bodies.flatMap((body) => body.photoIds);
-    if (photoIds.length === 0) return covers;
+    if (photoIds.length === 0) return extras;
     const photos = await this.prisma.photo.findMany({
       where: {
         ...PHOTO_ON_THE_WEB,
@@ -231,9 +261,10 @@ export class PublicArticlesService {
       const own = photos.filter((photo) => photo.ownerId === body.articleId);
       const coverId = firstVisiblePhotoId(body.photoIds, new Set(own.map((photo) => photo.id)));
       const cover = coverId === null ? undefined : byId.get(coverId);
-      if (cover) covers.set(body.id, this.image(cover));
+      const extra = extras.get(body.id);
+      if (cover && extra) extra.cover = this.image(cover);
     }
-    return covers;
+    return extras;
   }
 
   private image(photo: {
@@ -261,11 +292,12 @@ export class PublicArticlesService {
     tab: ListedRow,
     siblings: readonly ListedRow[],
     taken: Map<string, Set<string>>,
-    past: Map<string, string[]>,
+    history: Map<string, TabHistory>,
   ): PublicArticleEntry {
     const version = tab.publishedVersion;
     const takenHere = taken.get(groupKey(tab)) ?? new Set<string>();
-    const former = (past.get(`${tab.articleId}:${tab.locale}`) ?? []).filter(
+    const { slugs, firstPublishedAt } = history.get(tabKey(tab)) ?? NO_HISTORY;
+    const former = slugs.filter(
       (slug) => slug !== '' && slug !== version.slug && !takenHere.has(slug),
     );
     return {
@@ -280,10 +312,12 @@ export class PublicArticlesService {
       formerSlugs: [...new Set(former)].sort(),
       alternates: alternatesOf(siblings.filter((other) => other.articleId === tab.articleId)),
       cover: null,
+      firstPublishedAt: firstPublishedAt?.toISOString() ?? null,
+      readingMinutes: null,
     };
   }
 
-  /** Adds the body, its photos, its cover and its numbers (read now) to an entry. */
+  /** Adds the body, its photos, its cover, reading time and numbers (read now) to an entry. */
   private async full(
     entry: PublicArticleEntry,
     rawBody: unknown,
@@ -316,6 +350,7 @@ export class PublicArticlesService {
     return {
       ...entry,
       cover: coverId === null ? null : (photos[coverId] ?? null),
+      readingMinutes: entry.kind === 'GUIDE' ? readingMinutes(body) : null,
       body,
       photos,
       shopValues: Object.fromEntries(
@@ -326,12 +361,19 @@ export class PublicArticlesService {
   }
 }
 
-/** The page and the model slug of an entry; each is null when the kind does not have it. */
+/**
+ * What an entry takes from its article: the page and the model slug, each null when the kind does
+ * not have it, and a guide's topic and author.
+ */
 function entryTarget(article: {
   page: string | null;
   bikeModel: { slug: string } | null;
-}): Pick<PublicArticleEntry, 'page' | 'modelSlug'> {
+  topic: PublicArticleEntry['topic'];
+  authorName: string;
+}): Pick<PublicArticleEntry, 'page' | 'modelSlug' | 'topic' | 'authorName'> {
   return {
+    topic: article.topic,
+    authorName: article.authorName,
     page: article.page === null ? null : sitePageSchema.parse(article.page),
     modelSlug: article.bikeModel?.slug ?? null,
   };
@@ -345,6 +387,15 @@ function alternatesOf(tabs: readonly ListedRow[]): PublicArticleEntry['alternate
     alternates[locale] = tab.publishedVersion.slug;
   }
   return alternates;
+}
+
+const tabKey = (tab: { articleId: string; locale: string }): string =>
+  `${tab.articleId}:${tab.locale}`;
+
+/** The earlier of two days, either of which may be missing. */
+function earlier(a: Date | null, b: Date | null): Date | null {
+  if (a === null) return b;
+  return b === null || a <= b ? a : b;
 }
 
 const groupKey = (tab: { kind: string; locale: string }): string => `${tab.kind}:${tab.locale}`;

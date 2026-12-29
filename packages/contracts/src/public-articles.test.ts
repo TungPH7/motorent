@@ -14,6 +14,10 @@ const entry: PublicArticleEntry = {
   formerSlugs: [],
   alternates: { en: 'riding-in-da-nang' },
   cover: { url: 'https://photos.example.com/a.jpg', width: 1600, height: 1067 },
+  topic: 'ROAD_TRIPS',
+  authorName: 'Test Writer',
+  firstPublishedAt: '2026-12-01T03:00:00.000Z',
+  readingMinutes: 4,
 };
 
 describe('publicArticleEntrySchema', () => {
@@ -27,5 +31,19 @@ describe('publicArticleEntrySchema', () => {
     const older = publicArticleEntrySchema.omit({ cover: true }).parse(entry);
     expect(older).not.toHaveProperty('cover');
     expect(publicArticleEntrySchema.parse(older)).toEqual({ ...entry, cover: null });
+  });
+
+  it('reads an answer without the blog fields, from an api older than the site', () => {
+    const older = publicArticleEntrySchema
+      .omit({ topic: true, authorName: true, firstPublishedAt: true, readingMinutes: true })
+      .parse(entry);
+    expect(older).not.toHaveProperty('topic');
+    expect(publicArticleEntrySchema.parse(older)).toEqual({
+      ...entry,
+      topic: null,
+      authorName: '',
+      firstPublishedAt: null,
+      readingMinutes: null,
+    });
   });
 });

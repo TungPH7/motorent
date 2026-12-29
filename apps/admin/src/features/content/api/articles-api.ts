@@ -9,6 +9,7 @@ import {
   type ArticleTargets,
   type ArticleVersion,
   type CreateArticleRequest,
+  type GuideDetails,
   type PreviewResponse,
   type SaveTranslationRequest,
 } from '@motorent/contracts/articles';
@@ -43,6 +44,9 @@ export const articlesApi = {
     body: SaveTranslationRequest,
   ): Promise<Article> =>
     apiFetch(translationPath(id, locale), { method: 'PUT', body, schema: articleSchema }),
+  /** The topic and author of a guide; the web shows them at once. */
+  setGuide: (id: string, body: GuideDetails): Promise<Article> =>
+    apiFetch(`${articlePath(id)}/guide`, { method: 'PUT', body, schema: articleSchema }),
   preview: (id: string, locale: SiteLocale): Promise<PreviewResponse> =>
     apiFetch(`${translationPath(id, locale)}/preview`, {
       method: 'POST',

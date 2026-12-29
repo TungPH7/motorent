@@ -1,3 +1,4 @@
+import type { BikeColor } from '@motorent/contracts/bike-colors';
 import {
   createVehicleRequestSchema,
   type BikeModel,
@@ -25,9 +26,13 @@ import { putVehicle } from '~/lib/fleet/fleet-query';
 const vehicleFormSchema = createVehicleRequestSchema.safeExtend({ isActive: z.boolean() });
 type VehicleFormOutput = z.infer<typeof vehicleFormSchema>;
 
-/** A date input left empty is null until it is filled. */
-export type VehicleFormValues = Omit<WithEmptyNumbers<VehicleFormOutput>, 'purchasedOn'> & {
+/** A date input left empty is null until it is filled; a new vehicle has no colour until chosen. */
+export type VehicleFormValues = Omit<
+  WithEmptyNumbers<VehicleFormOutput>,
+  'purchasedOn' | 'color'
+> & {
   purchasedOn: string | null;
+  color: BikeColor | '';
 };
 export type VehicleForm = UseFormReturn<VehicleFormValues, unknown, VehicleFormOutput>;
 
@@ -53,6 +58,7 @@ function newVehicle(choices: VehicleFormChoices): VehicleFormValues {
     // The only location in use is chosen for the owner; with several, the owner picks.
     locationId: choices.locations.length === 1 ? (choices.locations[0]?.id ?? '') : '',
     color: '',
+    modelYear: null,
     purchasedOn: null,
     purchaseCondition: 'NEW',
     warrantyUntil: null,

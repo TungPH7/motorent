@@ -1,5 +1,6 @@
+import { BIKE_COLORS } from '@motorent/contracts/bike-colors';
 import type { Location } from '@motorent/contracts/locations';
-import { fireEvent, screen, waitFor } from '@testing-library/react';
+import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { HttpResponse, http } from 'msw';
 import { Route, Routes } from 'react-router';
@@ -50,7 +51,7 @@ function renderNew() {
 
 async function fill(user: ReturnType<typeof userEvent.setup>) {
   await user.type(await screen.findByLabelText(label('plate')), '43b1 234.56');
-  await user.type(screen.getByLabelText(label('color')), 'Trắng');
+  await user.selectOptions(screen.getByLabelText(label('color')), 'WHITE');
   fireEvent.change(screen.getByLabelText(label('purchasedOn')), {
     target: { value: '2026-11-02' },
   });
@@ -72,7 +73,8 @@ describe('VehicleFormPage', () => {
         plate: '43B1 234.56',
         bikeModelId: 'model-1',
         locationId: 'loc-1',
-        color: 'Trắng',
+        color: 'WHITE',
+        modelYear: null,
         purchasedOn: '2026-11-02',
         purchaseCondition: 'NEW',
         warrantyUntil: null,
@@ -80,6 +82,37 @@ describe('VehicleFormPage', () => {
         technicalStatus: 'AVAILABLE',
       },
     ]);
+  });
+
+  it('starts a new vehicle with no colour, and asks for one', async () => {
+    const sent = serve([locationFixture()]);
+    renderNew();
+    const color = await screen.findByLabelText(label('color'));
+    expect(color).toHaveValue('');
+    expect(screen.getByRole('option', { name: label('chooseColor') })).toBeDisabled();
+    expect(within(color).getAllByRole('option')).toHaveLength(BIKE_COLORS.length + 1);
+    expect(screen.getByRole('option', { name: 'Xanh xám' })).toHaveValue('GREY_BLUE');
+    await userEvent.setup().click(screen.getByRole('button', { name: translateVi('common.save') }));
+    await waitFor(() => expect(color).toHaveAttribute('aria-invalid', 'true'));
+    expect(color).toHaveAccessibleDescription('Hãy chọn màu xe.');
+    expect(sent).toEqual([]);
+  });
+
+  it('takes a model year written without a thousands mark, and refuses one out of range', async () => {
+    const sent = serve([locationFixture()]);
+    renderNew();
+    const user = userEvent.setup();
+    const year = await screen.findByLabelText(label('modelYear'));
+    expect(screen.getByText(label('modelYearHint'))).toBeInTheDocument();
+    await user.type(year, '1989');
+    await fill(user);
+    expect(await screen.findByText(translateVi('validation.modelYearRange'))).toBeInTheDocument();
+    expect(sent).toEqual([]);
+    await user.clear(year);
+    await user.type(year, '2024');
+    expect(year).toHaveValue('2024');
+    await user.click(screen.getByRole('button', { name: translateVi('common.save') }));
+    await waitFor(() => expect(sent).toMatchObject([{ modelYear: 2024 }]));
   });
 
   it('asks for the location when there are two', async () => {
@@ -131,16 +164,15 @@ describe('VehicleFormPage', () => {
       { route: '/fleet/vehicles/vehicle-1' },
     );
     const color = await screen.findByLabelText(label('color'));
-    await userEvent.setup().clear(color);
-    await userEvent.setup().type(color, 'Đỏ');
+    await userEvent.setup().selectOptions(color, 'RED');
     expect(screen.queryByLabelText(label('technicalStatus'))).toBeNull();
     fireEvent.click(screen.getByRole('switch', { name: label('inMaintenance') }));
     await waitFor(() => expect(statuses).toEqual([{ technicalStatus: 'IN_MAINTENANCE' }]));
     // The saved status reaches the form without wiping what the owner was typing.
-    expect(screen.getByLabelText(label('color'))).toHaveValue('Đỏ');
+    expect(screen.getByLabelText(label('color'))).toHaveValue('RED');
     await userEvent.setup().click(screen.getByRole('button', { name: translateVi('common.save') }));
     await waitFor(() => expect(saves).toHaveLength(1));
-    expect(saves[0]).toMatchObject({ color: 'Đỏ', isActive: true });
+    expect(saves[0]).toMatchObject({ color: 'RED', isActive: true });
     expect(saves[0]).not.toHaveProperty('technicalStatus');
   });
 

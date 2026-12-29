@@ -20,9 +20,19 @@ import type { Prisma } from '../../generated/prisma/client';
 import { ExchangeRatesService } from '../exchange-rates/exchange-rates.service';
 import { SettingsService } from '../settings/settings.service';
 import { StorageService } from '../storage/storage.service';
+import { sortUnits } from './public-site.rules';
+
+/** All the site reads of a bike: the id finds its calendar and never leaves the api. */
+const LISTED_VEHICLE = {
+  id: true,
+  technicalStatus: true,
+  plate: true,
+  color: true,
+  modelYear: true,
+} as const;
 
 type ModelRow = Prisma.BikeModelGetPayload<{
-  include: { vehicles: { select: { id: true; technicalStatus: true } } };
+  include: { vehicles: { select: typeof LISTED_VEHICLE } };
 }>;
 
 /** The site measures only when there is a GA4 id or an Ads id to send to. */
@@ -131,7 +141,7 @@ export class PublicSiteService {
     const models: ModelRow[] = await this.prisma.bikeModel.findMany({
       where,
       include: {
-        vehicles: { where: { isActive: true }, select: { id: true, technicalStatus: true } },
+        vehicles: { where: { isActive: true }, select: LISTED_VEHICLE },
       },
       // The electric bikes first, then the scooters (the enum's order in schema.prisma).
       orderBy: [{ type: 'asc' }, { dayVnd: 'asc' }, { name: 'asc' }],
@@ -154,6 +164,10 @@ export class PublicSiteService {
       const newest = photosOf(modelId, 'BIKE_ISLAND').at(-1);
       return newest ? this.toImage(newest) : null;
     };
+    const calendarOf = (vehicle: ModelRow['vehicles'][number]) => ({
+      technicalStatus: vehicle.technicalStatus,
+      busy: busy.get(vehicle.id) ?? [],
+    });
     return models.map((model) => ({
       slug: model.slug,
       name: model.name,
@@ -175,16 +189,20 @@ export class PublicSiteService {
         ...this.toImage(photo),
         depthUrl:
           photo.depthStorageKey === null ? null : this.storage.publicUrl(photo.depthStorageKey),
+        color: photo.color,
       })),
       island: islandOf(model.id),
       islandLandmark: model.islandLandmark,
-      availability: modelAvailability({
-        vehicles: model.vehicles.map((vehicle) => ({
-          technicalStatus: vehicle.technicalStatus,
-          busy: busy.get(vehicle.id) ?? [],
+      availability: modelAvailability({ vehicles: model.vehicles.map(calendarOf), now }),
+      units: sortUnits(
+        model.vehicles.map((vehicle) => ({
+          plate: vehicle.plate,
+          color: vehicle.color,
+          modelYear: vehicle.modelYear,
+          // A bike's status is the model's rule applied to that bike alone.
+          availability: modelAvailability({ vehicles: [calendarOf(vehicle)], now }),
         })),
-        now,
-      }),
+      ),
     }));
   }
 

@@ -103,10 +103,13 @@ describe('photo rules', () => {
       hidden: false,
       width: 1600,
       height: 1200,
+      color: null,
     };
     const url = (key: string) => `http://s3.test/${key}`;
     expect(toPhoto(row, url).depthUrl).toBe('http://s3.test/bike-models/m1/c1.depth-n1.png');
     expect(toPhoto({ ...row, depthStorageKey: null }, url).depthUrl).toBeNull();
     expect(toPhoto({ ...row, ownerType: 'ARTICLE' }, url).depthUrl).toBeNull();
+    expect(toPhoto(row, url).color).toBeNull();
+    expect(toPhoto({ ...row, color: 'RED' }, url).color).toBe('RED');
   });
 });

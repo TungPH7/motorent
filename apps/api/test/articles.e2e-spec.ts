@@ -95,9 +95,14 @@ describe('Articles (e2e)', () => {
       .set(csrf)
       .send({ revision });
 
+  /** Files a guide under a topic, which publishing asks for. */
+  const file = async (id: string): Promise<void> => {
+    await prisma.article.update({ where: { id }, data: { topic: 'ROAD_TRIPS' } });
+  };
+
   /** A vi tab that is ready to publish. */
-  const ready = async (over: Record<string, unknown> = {}): Promise<Article> =>
-    (
+  const ready = async (over: Record<string, unknown> = {}): Promise<Article> => {
+    const created = (
       await create(owner, 'vi', {
         title: 'Ready',
         slug: `ready-${randomUUID().slice(0, 8)}`,
@@ -105,6 +110,9 @@ describe('Articles (e2e)', () => {
         ...over,
       }).expect(201)
     ).body as Article;
+    await file(created.id);
+    return created;
+  };
 
   const problems = (res: { body: unknown }): string[] =>
     ((res.body as Problem).errors ?? []).map((e) => `${e.field ?? ''}:${e.message}`).sort();
@@ -962,6 +970,7 @@ describe('Articles (e2e)', () => {
         body: blocks(''),
       }).expect(201)
     ).body as Article;
+    await file(created.id);
 
     const blank = await publish(owner, created.id, 'en', 1).expect(422);
     expect(problems(blank)).toEqual(['body:VIDEO_TITLE_REQUIRED']);
@@ -1026,6 +1035,135 @@ describe('Articles (e2e)', () => {
     expect((clash.body as Problem).code).toBe('CONFLICT_SLUG_TAKEN');
   });
 
+  const setGuide = (agent: Agent, id: string, details: Record<string, unknown>) =>
+    agent.put(`/api/v1/articles/${id}/guide`).set(csrf).send(details);
+
+  const guideAudits = (id: string) =>
+    prisma.auditLog.findMany({
+      where: { action: 'ARTICLE_GUIDE_SET', entityId: id },
+      orderBy: { createdAt: 'asc' },
+    });
+
+  it('files a guide under a topic with its author, on the article itself', async () => {
+    const created = (await create(writer, 'vi').expect(201)).body as Article;
+    expect(created.guide).toEqual({ topic: null, authorName: '' });
+
+    const set = await setGuide(owner, created.id, {
+      topic: 'FOOD_OUT',
+      authorName: '  Test Writer ',
+    }).expect(200);
+    expect((set.body as Article).guide).toEqual({ topic: 'FOOD_OUT', authorName: 'Test Writer' });
+    expect((set.body as Article).translations).toEqual(created.translations);
+    const read = await writer.get(`/api/v1/articles/${created.id}`).expect(200);
+    expect((read.body as Article).guide).toEqual({ topic: 'FOOD_OUT', authorName: 'Test Writer' });
+
+    await setGuide(owner, created.id, { topic: 'FOOD_OUT', authorName: 'Test Writer' }).expect(200);
+    const audits = await guideAudits(created.id);
+    expect(audits).toHaveLength(1);
+    expect(audits[0]).toMatchObject({
+      actorId: ownerId,
+      entityType: 'Article',
+      before: { topic: null, authorName: '' },
+      after: { topic: 'FOOD_OUT', authorName: 'Test Writer' },
+    });
+
+    await setGuide(owner, created.id, { topic: null, authorName: '' }).expect(200);
+    expect(await guideAudits(created.id)).toHaveLength(2);
+  });
+
+  it('lets only who may publish set the topic and author', async () => {
+    const created = (await create(writer, 'vi').expect(201)).body as Article;
+    const details = { topic: 'ROAD_TRIPS', authorName: 'Test Writer' };
+    await setGuide(writer, created.id, details).expect(403);
+    await setGuide(staff, created.id, details).expect(403);
+    expect(await guideAudits(created.id)).toEqual([]);
+  });
+
+  it('refuses a topic that does not exist, a long name, and an article that is no guide', async () => {
+    const created = (await create(owner, 'vi').expect(201)).body as Article;
+    await setGuide(owner, created.id, { topic: 'NEWS', authorName: '' }).expect(400);
+    await setGuide(owner, created.id, { topic: null, authorName: 'a'.repeat(61) }).expect(400);
+    await setGuide(owner, 'nope', { topic: null, authorName: '' }).expect(404);
+
+    const page = (
+      await owner
+        .post('/api/v1/articles')
+        .set(csrf)
+        .send({ target: { kind: 'PAGE', page: 'TERMS' }, locale: 'vi', draft: draft() })
+        .expect(201)
+    ).body as Article;
+    expect(page.guide).toBeNull();
+    const res = await setGuide(owner, page.id, { topic: 'ROAD_TRIPS', authorName: '' }).expect(422);
+    expect(res.body).toMatchObject({
+      code: 'VALIDATION_FAILED',
+      errors: [{ field: 'topic', message: 'articleGuideOnly' }],
+    });
+    expect(await guideAudits(page.id)).toEqual([]);
+  });
+
+  it('does not publish a guide without a topic', async () => {
+    const created = (
+      await create(owner, 'vi', {
+        title: 'No topic',
+        slug: `no-topic-${randomUUID().slice(0, 8)}`,
+        description: 'About it',
+      }).expect(201)
+    ).body as Article;
+    const res = await publish(owner, created.id, 'vi', 1).expect(422);
+    expect((res.body as Problem).code).toBe('ARTICLE_NOT_PUBLISHABLE');
+    expect(problems(res)).toEqual(['topic:TOPIC_REQUIRED']);
+    await setGuide(owner, created.id, { topic: 'LICENCE_LAW', authorName: '' }).expect(200);
+    await publish(owner, created.id, 'vi', 1).expect(200);
+  });
+
+  it('keeps the topic of a guide while any language of it is on the web', async () => {
+    const created = await ready();
+    const both = (await save(owner, created.id, 'en', null, {
+      title: 'Ready',
+      slug: `ready-en-${randomUUID().slice(0, 8)}`,
+      description: 'About it',
+    }).expect(200)) as { body: Article };
+    await publish(owner, created.id, 'vi', 1).expect(200);
+    await publish(owner, created.id, 'en', tab(both.body, 'en')?.revision ?? 0).expect(200);
+    const unpublish = (locale: string) =>
+      owner
+        .post(`/api/v1/articles/${created.id}/translations/${locale}/unpublish`)
+        .set(csrf)
+        .expect(200);
+    const clear = { topic: null, authorName: 'Test Writer' };
+
+    for (const down of ['vi', 'en']) {
+      const res = await setGuide(owner, created.id, clear).expect(422);
+      expect((res.body as Problem).code).toBe('ARTICLE_NOT_PUBLISHABLE');
+      expect(problems(res)).toEqual(['topic:TOPIC_REQUIRED']);
+      // One language is still on the web after the first of these.
+      await unpublish(down);
+    }
+    expect(await guideAudits(created.id)).toEqual([]);
+    const kept = await owner.get(`/api/v1/articles/${created.id}`).expect(200);
+    expect((kept.body as Article).guide).toEqual({ topic: 'ROAD_TRIPS', authorName: '' });
+
+    // Every language is taken down: the topic may go.
+    const cleared = await setGuide(owner, created.id, clear).expect(200);
+    expect((cleared.body as Article).guide).toEqual(clear);
+  });
+
+  it('lets the author of a live guide change, and its topic for another', async () => {
+    const created = await ready();
+    await publish(owner, created.id, 'vi', 1).expect(200);
+    const named = { topic: 'ROAD_TRIPS', authorName: 'Test Writer' };
+    const renamed = await setGuide(owner, created.id, named).expect(200);
+    expect((renamed.body as Article).guide).toEqual(named);
+    await setGuide(owner, created.id, { ...named, topic: 'FOOD_OUT' }).expect(200);
+    expect(await guideAudits(created.id)).toHaveLength(2);
+  });
+
+  it('lets a guide that was never published lose its topic', async () => {
+    const created = await ready();
+    const res = await setGuide(owner, created.id, { topic: null, authorName: '' }).expect(200);
+    expect((res.body as Article).guide).toEqual({ topic: null, authorName: '' });
+  });
+
   it('lets only the owner publish', async () => {
     const created = await ready();
     const id = created.id;
@@ -1088,6 +1226,7 @@ describe('Articles (e2e)', () => {
   it('lets a published slug block a draft elsewhere', async () => {
     const a = (await create(owner, 'en', { title: 'A', slug: 'x', description: 'd' }).expect(201))
       .body as Article;
+    await file(a.id);
     await publish(owner, a.id, 'en', 1).expect(200);
     await save(owner, a.id, 'en', 1, { ...draftOf(a, 'en'), slug: 'y' }).expect(200);
     const b = (await create(owner, 'vi', { title: 'B' }).expect(201)).body as Article;

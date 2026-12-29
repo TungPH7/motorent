@@ -1,0 +1,23 @@
+.form {
+  display: grid;
+  gap: var(--space-14);
+}
+
+.fields {
+  display: grid;
+  /* Side by side where there is room, one under the other on a phone. */
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--size-field-min)), 1fr));
+  gap: var(--space-14);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-12);
+}
+
+.note {
+  color: var(--color-muted);
+  font-size: var(--font-size-sm);
+}

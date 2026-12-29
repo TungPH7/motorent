@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { bikeColorSchema } from './bike-colors.js';
 import { timestampSchema } from './dates.js';
 import { entityIdSchema } from './ids.js';
 
@@ -153,11 +154,17 @@ export const photoSchema = z.object({
   height: z.number().int().nullable(),
   /** Public address of the depth map of a model photo; null when it has none. */
   depthUrl: z.url().nullable(),
+  /** The colour of the bike in a model photo; null when the photo serves every colour. */
+  color: bikeColorSchema.nullable(),
   uploadedBy: z.object({ id: entityIdSchema, displayName: z.string() }),
   /** Only model photos can be hidden; evidence photos are never changed or removed. */
   hidden: z.boolean(),
 });
 export type Photo = z.infer<typeof photoSchema>;
+
+/** Says which colour a model photo shows; null: it serves every colour. */
+export const photoColorRequestSchema = z.strictObject({ color: bikeColorSchema.nullable() });
+export type PhotoColorRequest = z.infer<typeof photoColorRequestSchema>;
 
 export const photoListQuerySchema = z.object({
   ownerType: photoOwnerTypeSchema,

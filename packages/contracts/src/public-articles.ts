@@ -1,6 +1,11 @@
 import { z } from 'zod';
 import { articleBodySchema } from './article-body.js';
-import { articleKindSchema, articleLocaleSchema, sitePageSchema } from './articles.js';
+import {
+  articleKindSchema,
+  articleLocaleSchema,
+  guideTopicSchema,
+  sitePageSchema,
+} from './articles.js';
 import { timestampSchema } from './dates.js';
 import { entityIdSchema } from './ids.js';
 import { SITE_LOCALES } from './locales.js';
@@ -31,6 +36,15 @@ export const publicArticleEntrySchema = z.object({
    * after the api alone is rolled back, the site must not lose every article for want of a picture.
    */
   cover: publicImageSchema.nullable().default(null),
+  // The blog fields default like the cover does, for an answer from an api older than the site.
+  /** A guide's topic; null for the other kinds. */
+  topic: guideTopicSchema.nullable().default(null),
+  /** A guide's author; '' when none is named, and for the other kinds. */
+  authorName: z.string().default(''),
+  /** When this tab first went on the web; null for a draft that never did. */
+  firstPublishedAt: timestampSchema.nullable().default(null),
+  /** How long a guide takes to read; null for the other kinds. */
+  readingMinutes: z.int().min(1).nullable().default(null),
 });
 export type PublicArticleEntry = z.infer<typeof publicArticleEntrySchema>;
 

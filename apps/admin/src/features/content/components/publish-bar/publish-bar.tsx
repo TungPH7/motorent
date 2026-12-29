@@ -15,13 +15,22 @@ export interface PublishBarProps {
   /** The tab has typing the server has not seen. */
   dirty: boolean;
   publication: ReturnType<typeof usePublication>;
+  /** Why publishing was refused for the guide's topic, which no tab holds; null otherwise. */
+  topicProblem: string | null;
 }
 
 /**
  * What can be done with a tab on the web. The owner publishes, takes it down, restores a version
  * and dismisses the "Vietnamese changed" label; a writer only sees who will publish, and the versions.
  */
-export function PublishBar({ articleId, locale, tab, dirty, publication }: PublishBarProps) {
+export function PublishBar({
+  articleId,
+  locale,
+  tab,
+  dirty,
+  publication,
+  topicProblem,
+}: PublishBarProps) {
   const t = useTranslations('content.publish');
   const bar = usePublishBar();
   const busy = publication.pending !== null;
@@ -60,6 +69,11 @@ export function PublishBar({ articleId, locale, tab, dirty, publication }: Publi
           </Button>
         )}
       </div>
+      {topicProblem !== null && (
+        <p role="alert" className={styles.problem}>
+          {topicProblem}
+        </p>
+      )}
       <Dialog
         open={bar.asking === 'unpublish'}
         onClose={bar.close}

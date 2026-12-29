@@ -56,6 +56,7 @@ function islandModel(
         url: `${BASE}/${slug}/p1.jpg`,
         depthUrl: depth ? `${BASE}/${slug}/p1.depth-a1.png` : null,
         ...size,
+        color: null,
       },
     ],
     island: island === null ? null : { url: island, width: 1600, height: 1200 },

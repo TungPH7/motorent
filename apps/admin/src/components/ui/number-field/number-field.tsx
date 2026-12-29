@@ -14,6 +14,8 @@ export interface NumberFieldProps extends Omit<
   unit?: string | undefined;
   /** Decimals allowed; 0 (default) takes whole numbers only. */
   fractionDigits?: number | undefined;
+  /** Thousands marks in whole numbers; off for a number that names something, such as a year. */
+  grouping?: boolean | undefined;
   error?: string | undefined;
   hint?: string | undefined;
   ref?: Ref<HTMLInputElement> | undefined;
@@ -26,6 +28,7 @@ export function NumberField({
   onChange,
   unit,
   fractionDigits = 0,
+  grouping = true,
   error,
   hint,
   id,
@@ -36,7 +39,12 @@ export function NumberField({
   const description = error ?? hint;
   const { inputId, descriptionId } = useFieldIds(id, description !== undefined);
   const unitId = unit === undefined ? undefined : `${inputId}-unit`;
-  const { text, handleChange, inputMode } = useNumberField({ value, onChange, fractionDigits });
+  const { text, handleChange, inputMode } = useNumberField({
+    value,
+    onChange,
+    fractionDigits,
+    grouping,
+  });
   const describedBy = [unitId, descriptionId].filter(Boolean).join(' ') || undefined;
   return (
     <div className={[styles.field, className].filter(Boolean).join(' ')}>

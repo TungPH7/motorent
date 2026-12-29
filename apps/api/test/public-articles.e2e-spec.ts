@@ -38,8 +38,9 @@ describe('Public articles (e2e)', () => {
 
   const site = () => request(app.getHttpServer());
 
-  const create = async (locale: string, over: Record<string, unknown> = {}): Promise<Article> =>
-    (
+  /** A guide, filed under a topic so that it can be published. */
+  const create = async (locale: string, over: Record<string, unknown> = {}): Promise<Article> => {
+    const created = (
       await owner
         .post('/api/v1/articles')
         .set(csrf)
@@ -56,6 +57,9 @@ describe('Public articles (e2e)', () => {
         })
         .expect(201)
     ).body as Article;
+    await prisma.article.update({ where: { id: created.id }, data: { topic: 'ROAD_TRIPS' } });
+    return created;
+  };
 
   const revisionOf = (article: Article, locale: string): number =>
     article.translations.find((t) => t.locale === locale)?.revision ?? 0;
@@ -410,6 +414,85 @@ describe('Public articles (e2e)', () => {
     expect(third.shopValues[id]).toBeNull();
   });
 
+  const setGuide = async (article: Article, details: Record<string, unknown>): Promise<void> => {
+    await owner.put(`/api/v1/articles/${article.id}/guide`).set(csrf).send(details).expect(200);
+  };
+
+  const fullOf = async (article: Article, locale: string) =>
+    publicArticleSchema.parse(
+      (await site().get(`/api/v1/public/articles/${article.id}/${locale}`).expect(200)).body,
+    );
+
+  it('gives a guide its topic, author, first day on the web and reading time', async () => {
+    const long = Array.from({ length: 401 }, () => 'ride').join(' ');
+    const article = await create('en', { body: doc(long) });
+    await setGuide(article, { topic: 'RENTING_RIDING', authorName: 'Test Writer' });
+    const first = await publish(article, 'en');
+    const listed = publicArticleEntrySchema.parse(mine(await list(), article)[0]);
+    expect(listed).toMatchObject({
+      topic: 'RENTING_RIDING',
+      authorName: 'Test Writer',
+      firstPublishedAt: listed.publishedAt,
+      readingMinutes: 3,
+    });
+
+    // Moving the address too: the first day still counts the version under the old one.
+    const moved = await save(first, 'en', { slug: unique('moved'), body: doc('Short now') });
+    await publish(moved, 'en');
+    const again = publicArticleEntrySchema.parse(mine(await list(), article)[0]);
+    expect(again.firstPublishedAt).toBe(listed.firstPublishedAt);
+    expect(Date.parse(again.publishedAt)).toBeGreaterThan(Date.parse(listed.publishedAt));
+    expect(again.readingMinutes).toBe(1);
+    expect(await fullOf(article, 'en')).toMatchObject({
+      topic: 'RENTING_RIDING',
+      authorName: 'Test Writer',
+      firstPublishedAt: listed.firstPublishedAt,
+      readingMinutes: 1,
+    });
+
+    // The topic and author show at once, without publishing again.
+    await setGuide(article, { topic: 'ROAD_TRIPS', authorName: '' });
+    expect(mine(await list(), article)[0]).toMatchObject({ topic: 'ROAD_TRIPS', authorName: '' });
+  });
+
+  it('keeps the first day of each language apart', async () => {
+    const article = await create('en');
+    await setGuide(article, { topic: 'ROAD_TRIPS', authorName: '' });
+    await publish(article, 'en');
+    const second = await save(article, 'ko', {});
+    await publish(second, 'ko');
+    const entries = mine(await list(), article).map((entry) =>
+      publicArticleEntrySchema.parse(entry),
+    );
+    expect(entries).toHaveLength(2);
+    for (const entry of entries) expect(entry.firstPublishedAt).toBe(entry.publishedAt);
+  });
+
+  it('gives a page no topic, author or reading time', async () => {
+    const page = await createFor({ kind: 'PAGE', page: 'CONTACT' }, { title: 'Contact' });
+    await publish(page, 'en');
+    const listed = publicArticleEntrySchema.parse(mine(await list(), page)[0]);
+    const none = { topic: null, authorName: '', readingMinutes: null };
+    expect(listed).toMatchObject({ ...none, firstPublishedAt: listed.publishedAt });
+    expect(await fullOf(page, 'en')).toMatchObject(none);
+  });
+
+  it('previews the topic and author of a guide, and its first day once it has one', async () => {
+    const article = await create('en');
+    await setGuide(article, { topic: 'FOOD_OUT', authorName: 'Test Writer' });
+    expect(await previewOf(article, 'en')).toMatchObject({
+      topic: 'FOOD_OUT',
+      authorName: 'Test Writer',
+      firstPublishedAt: null,
+      readingMinutes: 1,
+    });
+    await publish(article, 'en');
+    const live = await fullOf(article, 'en');
+    expect(await previewOf(article, 'en')).toMatchObject({
+      firstPublishedAt: live.publishedAt,
+    });
+  });
+
   it('keeps former slugs for redirects', async () => {
     const x = unique('x');
     const y = unique('y');
@@ -559,19 +642,24 @@ describe('Public articles (e2e)', () => {
     }
     const photos = jest.spyOn(prisma.photo, 'findMany');
     const versions = jest.spyOn(prisma.articleVersion, 'findMany');
+    const histories = jest.spyOn(prisma.articleVersion, 'groupBy');
     try {
       await site().get('/api/v1/public/articles').expect(200);
       expect(photos).toHaveBeenCalledTimes(1);
-      // One read for the former slugs, one for the guides' bodies.
-      expect(versions).toHaveBeenCalledTimes(2);
+      // One read for the former slugs and first days, one for the guides' bodies.
+      expect(histories).toHaveBeenCalledTimes(1);
+      expect(versions).toHaveBeenCalledTimes(1);
+      histories.mockClear();
       photos.mockClear();
       versions.mockClear();
       await site().get('/api/v1/public/articles?kind=PAGE').expect(200);
       expect(photos).not.toHaveBeenCalled();
-      expect(versions).toHaveBeenCalledTimes(1);
+      expect(histories).toHaveBeenCalledTimes(1);
+      expect(versions).not.toHaveBeenCalled();
     } finally {
       photos.mockRestore();
       versions.mockRestore();
+      histories.mockRestore();
     }
   });
 

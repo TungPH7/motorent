@@ -79,7 +79,7 @@ test('owner sets up the shop and its fleet; staff flag maintenance and stay out 
   // The shared database holds the locations of earlier runs; alone, ours is chosen without asking.
   const location = page.getByLabel('Cơ sở', { exact: true });
   if ((await location.count()) > 0) await location.selectOption({ label: locationName });
-  await page.getByLabel('Màu', { exact: true }).fill('Trắng');
+  await page.getByLabel('Màu', { exact: true }).selectOption({ label: 'Trắng' });
   await page.getByLabel('Ngày mua', { exact: true }).fill('2026-11-02');
   await page.getByLabel('Số km hiện tại', { exact: true }).fill('1200');
   await page.getByRole('button', { name: 'Lưu' }).click();

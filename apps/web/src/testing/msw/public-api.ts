@@ -39,7 +39,7 @@ export function siteFixture(overrides: Partial<PublicSite> = {}): PublicSite {
 
 /** A model photo as the api lists it, without a depth map. */
 export function modelPhotoFixture(url: string): PublicBikeModel['photos'][number] {
-  return { url, depthUrl: null, width: null, height: null };
+  return { url, depthUrl: null, width: null, height: null, color: null };
 }
 
 export function bikeModelFixture(overrides: Partial<PublicBikeModel> = {}): PublicBikeModel {
@@ -64,6 +64,7 @@ export function bikeModelFixture(overrides: Partial<PublicBikeModel> = {}): Publ
     islandLandmark: null,
     photos: [],
     availability: { status: 'AVAILABLE_TODAY', availableFrom: null },
+    units: [],
     ...overrides,
   };
 }
@@ -85,6 +86,10 @@ export function articleEntryFixture(
     formerSlugs: [],
     alternates: { en: 'riding-in-da-nang' },
     cover: null,
+    topic: null,
+    authorName: '',
+    firstPublishedAt: null,
+    readingMinutes: null,
     ...overrides,
   };
 }

@@ -16,4 +16,26 @@ describe('public site', () => {
     expect(shape.parse(none)).toEqual(none);
     expect(shape.safeParse({}).success).toBe(false);
   });
+
+  it('a model from an older api parses with no units and photos of no colour', () => {
+    const shape = publicBikeModelSchema.pick({ units: true, photos: true });
+    const photo = { url: 'http://s3.test/lead.jpg', depthUrl: null, width: 1600, height: 1200 };
+    expect(shape.parse({ photos: [photo] })).toEqual({
+      units: [],
+      photos: [{ ...photo, color: null }],
+    });
+    expect(shape.parse({ photos: [{ ...photo, color: 'RED' }] }).photos[0]?.color).toBe('RED');
+  });
+
+  it('a unit gives its plate, colour, model year and status', () => {
+    const unit = {
+      plate: '43T1-000.01',
+      color: 'BLUE',
+      modelYear: null,
+      availability: { status: 'BACK_ON', availableFrom: '2027-01-02' },
+    };
+    const { units } = publicBikeModelSchema.shape;
+    expect(units.parse([{ ...unit, odometerKm: 10, id: 'v1' }])).toEqual([unit]);
+    expect(units.safeParse([{ ...unit, color: 'PURPLE' }]).success).toBe(false);
+  });
 });

@@ -312,7 +312,18 @@
         "confirm": "Gỡ khỏi web"
       }
     },
+    "guide": {
+      "title": "Chủ đề và tác giả",
+      "chooseTopic": "Chọn chủ đề",
+      "authorHint": "Tên thật của người viết, hiện dưới tiêu đề bài",
+      "liveNote": "Thay đổi hiện trên web ngay",
+      "saved": "Đã lưu chủ đề và tác giả.",
+      "topicOnWeb": "Cẩm nang đang trên web phải có chủ đề."
+    },
     "problems": {
+      "topic": {
+        "TOPIC_REQUIRED": "Cẩm nang chưa có chủ đề. Chọn ở khối Chủ đề và tác giả, bấm Lưu rồi đăng lại."
+      },
       "title": {
         "REQUIRED": "Cần tiêu đề"
       },
@@ -447,6 +458,7 @@
     "CONFLICT_ARTICLE_EXISTS": "Trang hay dòng xe này đã có bài. Hãy mở bài đó để sửa.",
     "articleSlugNotAllowed": "Trang và mô tả dòng xe không có địa chỉ riêng.",
     "articleBackTranslationNotAllowed": "Chỉ bản nháp tiếng Hàn, Trung, Nhật và Pháp có bản dịch ngược.",
+    "articleGuideOnly": "Chỉ cẩm nang mới có chủ đề và tác giả.",
     "articlePhotoForeign": "Ảnh này thuộc bài khác. Hãy tải ảnh lên bài này rồi chèn lại.",
     "ARTICLE_NOT_PUBLISHABLE": "Bài chưa đăng được. Xem các ô được đánh dấu.",
     "PREVIEW_UNAVAILABLE": "Chưa xem thử được: địa chỉ trang web chưa được cài.",
@@ -469,6 +481,7 @@
     "PAPER_NUMBER_VOIDED": "Tờ hợp đồng mang số này đã bị hủy."
   },
   "validation": {
+    "modelYearRange": "Năm sản xuất không hợp lệ, hãy kiểm tra lại.",
     "tooShort": "Cần ít nhất {minimum} ký tự.",
     "tooLong": "Tối đa {maximum} ký tự.",
     "tooSmall": "Cần ít nhất {minimum, number}.",
@@ -514,6 +527,7 @@
     "paymentTooHigh": "Không thu nhiều hơn tiền thuê ghi trên giấy.",
     "currencyCode": "Ghi mã 3 chữ cái, ví dụ USD.",
     "onlyModelPhotosHide": "Chỉ ẩn được ảnh dòng xe.",
+    "onlyModelPhotosColor": "Chỉ ảnh dòng xe mới chọn được màu.",
     "feeItemsRepeated": "Mỗi mục bảng phí chỉ chọn một lần.",
     "reasonRequired": "Hãy ghi lý do.",
     "notZero": "Số tiền phải khác 0.",
@@ -790,6 +804,25 @@
     "location": "Cơ sở",
     "chooseLocation": "Chọn cơ sở",
     "color": "Màu",
+    "chooseColor": "Chọn màu",
+    "colorRequired": "Hãy chọn màu xe.",
+    "colors": {
+      "RED": "Đỏ",
+      "WHITE": "Trắng",
+      "BLACK": "Đen",
+      "GREY": "Xám",
+      "SILVER": "Bạc",
+      "BLUE": "Xanh dương",
+      "GREY_BLUE": "Xanh xám",
+      "GREEN": "Xanh lá",
+      "YELLOW": "Vàng",
+      "ORANGE": "Cam",
+      "BROWN": "Nâu",
+      "PINK": "Hồng",
+      "CREAM": "Kem"
+    },
+    "modelYear": "Năm sản xuất",
+    "modelYearHint": "Bỏ trống nếu chưa rõ; web sẽ không ghi năm.",
     "purchasedOn": "Ngày mua",
     "purchaseCondition": "Lúc mua",
     "warrantyUntil": "Hạn bảo hành",
@@ -813,7 +846,10 @@
       "hidden": "Đã ẩn",
       "cover": "Ảnh bìa",
       "empty": "Chưa có ảnh nào.",
-      "saved": "Đã ẩn ảnh."
+      "saved": "Đã ẩn ảnh.",
+      "color": "Màu xe trong ảnh",
+      "colorOf": "Màu xe trong ảnh: {photo}",
+      "anyColor": "Dùng cho mọi màu"
     },
     "livingPhoto": {
       "none": "Chưa có ảnh sống",
@@ -1524,6 +1560,7 @@
       "PHOTO_VIEWED": "Xem ảnh",
       "PHOTO_HIDDEN": "Ẩn ảnh",
       "PHOTO_DEPTH_SET": "Lưu bản đồ độ sâu",
+      "PHOTO_COLOR_SET": "Đặt màu xe trong ảnh",
       "CONTRACT_EXTENDED": "Gia hạn",
       "VEHICLE_SWAPPED": "Đổi xe",
       "CONTRACT_RETURNED": "Trả xe",
@@ -1538,6 +1575,7 @@
       "ARTICLE_UNPUBLISHED": "Gỡ bài viết khỏi web",
       "ARTICLE_RESTORED": "Khôi phục phiên bản bài viết",
       "ARTICLE_STALE_DISMISSED": "Tắt nhãn bản tiếng Việt đã thay đổi",
+      "ARTICLE_GUIDE_SET": "Đặt chủ đề và tác giả cẩm nang",
       "API_TOKEN_CREATED": "Tạo token cho người viết",
       "API_TOKEN_REVOKED": "Thu hồi token của người viết"
     },
@@ -1640,6 +1678,23 @@
       "HOI_AN_OLD_TOWN": "Phố cổ Hội An",
       "HOME_HERO_WIDE": "Ảnh hero cho máy tính",
       "HOME_HERO_TALL": "Ảnh hero cho điện thoại",
+      "RED": "Đỏ",
+      "WHITE": "Trắng",
+      "BLACK": "Đen",
+      "GREY": "Xám",
+      "SILVER": "Bạc",
+      "BLUE": "Xanh dương",
+      "GREY_BLUE": "Xanh xám",
+      "GREEN": "Xanh lá",
+      "YELLOW": "Vàng",
+      "ORANGE": "Cam",
+      "BROWN": "Nâu",
+      "PINK": "Hồng",
+      "CREAM": "Kem",
+      "ROAD_TRIPS": "Cung đường",
+      "LICENCE_LAW": "Luật và giấy tờ",
+      "RENTING_RIDING": "Kinh nghiệm thuê xe",
+      "FOOD_OUT": "Ăn chơi Đà Nẵng",
       "BIKE_ISLAND": "Ảnh đảo"
     },
     "fields": {
@@ -1695,6 +1750,9 @@
       "engineCc": "Dung tích",
       "type": "Loại xe",
       "color": "Màu",
+      "modelYear": "Năm sản xuất",
+      "topic": "Chủ đề",
+      "authorName": "Tác giả",
       "purchasedOn": "Ngày mua",
       "purchaseCondition": "Tình trạng lúc mua",
       "warrantyUntil": "Bảo hành tới",

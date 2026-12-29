@@ -51,6 +51,7 @@ function article(overrides: Partial<Record<string, unknown>> = {}): Article {
     id: 'a1',
     target: { kind: 'GUIDE' },
     modelName: null,
+    guide: { topic: null, authorName: '' },
     viRevision: 4,
     translations: [translation('vi', 4), translation('ko', 7)],
     createdAt: NOW,

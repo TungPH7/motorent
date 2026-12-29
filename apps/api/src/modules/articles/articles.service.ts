@@ -9,6 +9,9 @@ import {
   type ArticleListItem,
   type ArticleTargets,
   CreateArticleRequest,
+  PUBLISH_PROBLEM_CODES,
+  type GuideDetails,
+  type GuideTopic,
   SaveTranslationRequest,
 } from '@motorent/contracts/articles';
 import type { SiteLocale } from '@motorent/contracts/locales';
@@ -30,6 +33,8 @@ import {
   foreignPhoto,
   seenAfterSave,
   backTranslationNotAllowed,
+  guideOnly,
+  notPublishable,
   slugNotAllowed,
   toArticle,
   toListItem,
@@ -291,6 +296,39 @@ export class ArticlesService {
     return this.load(tx, articleId);
   }
 
+  /**
+   * The topic and author of a guide. They belong to the article, not to a version, so a change shows
+   * on the web at once: only who may publish gets here. A guide with a language on the web keeps a
+   * topic. Nothing is written when nothing changes.
+   */
+  setGuide(actorId: string, articleId: string, details: GuideDetails): Promise<Article> {
+    return this.prisma.$transaction(async (tx) => {
+      const article = await lockArticle(tx, articleId);
+      if (!article) throw notFound('No such article.');
+      if (article.kind !== 'GUIDE') throw guideOnly();
+      if (details.topic === null) {
+        const live = await tx.articleTranslation.count({
+          where: { articleId, publishedVersionId: { not: null } },
+        });
+        if (live > 0) {
+          throw notPublishable([{ field: 'topic', message: PUBLISH_PROBLEM_CODES.TOPIC_REQUIRED }]);
+        }
+      }
+      const before = { topic: article.topic, authorName: article.authorName };
+      if (isDeepStrictEqual(before, details)) return this.load(tx, articleId);
+      await tx.article.update({ where: { id: articleId }, data: details });
+      await this.audit.record(tx, {
+        actorId,
+        action: 'ARTICLE_GUIDE_SET',
+        entityType: 'Article',
+        entityId: articleId,
+        before,
+        after: { topic: details.topic, authorName: details.authorName },
+      });
+      return this.load(tx, articleId);
+    });
+  }
+
   /** Owner only: this tab's label goes away, the Vietnamese text having changed in a small way. */
   dismissStale(actorId: string, articleId: string, locale: SiteLocale): Promise<Article> {
     return this.prisma.$transaction(async (tx) => {
@@ -345,13 +383,31 @@ export async function lockArticle(
   page: string | null;
   modelId: string | null;
   viRevision: number;
+  topic: GuideTopic | null;
+  authorName: string;
 } | null> {
   const rows = await tx.$queryRaw<
-    { kind: ArticleKind; page: string | null; model_id: string | null; vi_revision: number }[]
-  >(Prisma.sql`SELECT kind, page, model_id, vi_revision FROM articles WHERE id = ${id} FOR UPDATE`);
+    {
+      kind: ArticleKind;
+      page: string | null;
+      model_id: string | null;
+      vi_revision: number;
+      topic: GuideTopic | null;
+      author_name: string;
+    }[]
+  >(Prisma.sql`
+    SELECT kind, page, model_id, vi_revision, topic, author_name
+    FROM articles WHERE id = ${id} FOR UPDATE`);
   const row = rows[0];
   return row
-    ? { kind: row.kind, page: row.page, modelId: row.model_id, viRevision: row.vi_revision }
+    ? {
+        kind: row.kind,
+        page: row.page,
+        modelId: row.model_id,
+        viRevision: row.vi_revision,
+        topic: row.topic,
+        authorName: row.author_name,
+      }
     : null;
 }
 

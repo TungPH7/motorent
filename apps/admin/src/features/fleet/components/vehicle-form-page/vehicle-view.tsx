@@ -16,7 +16,7 @@ export function VehicleView({ vehicle, model, location }: VehicleViewProps) {
   const t = useTranslations();
   const details = [
     { term: t('fleet.bikeModel'), value: model?.name ?? '' },
-    { term: t('fleet.color'), value: vehicle.color },
+    { term: t('fleet.color'), value: t(`fleet.colors.${vehicle.color}`) },
     { term: t('fleet.odometerKm'), value: t('fleet.odometer', { km: vehicle.odometerKm }) },
     { term: t('fleet.location'), value: location?.name ?? '' },
   ];

@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { modelAvailabilitySchema } from './availability.js';
+import { bikeColorSchema } from './bike-colors.js';
 import { chatAppSchema, secondAppsSchema } from './chat.js';
 import { timestampSchema } from './dates.js';
 import { geoPointSchema } from './geo.js';
@@ -93,7 +94,19 @@ export type PublicSite = z.infer<typeof publicSiteSchema>;
 
 const specSchema = z.int().nullable();
 
-/** A model as the site lists it: specs, prices, photos and today's status; no plates, no ids. */
+/**
+ * One bike of a model. The site shows the full plate (the shop owner's decision of 29/12); no
+ * internal id, mileage, purchase date or notes.
+ */
+export const publicBikeUnitSchema = z.object({
+  plate: z.string(),
+  color: bikeColorSchema,
+  modelYear: z.int().nullable(),
+  availability: modelAvailabilitySchema,
+});
+export type PublicBikeUnit = z.infer<typeof publicBikeUnitSchema>;
+
+/** A model as the site lists it: specs, prices, photos, today's status and each bike; no ids. */
 export const publicBikeModelSchema = z.object({
   slug: slugSchema,
   name: z.string(),
@@ -118,12 +131,16 @@ export const publicBikeModelSchema = z.object({
       depthUrl: z.url().nullable(),
       width: z.int().nullable(),
       height: z.int().nullable(),
+      /** The colour the photo shows; null when it serves every colour. */
+      color: bikeColorSchema.nullable().default(null),
     }),
   ),
   /** The model's island picture on the home page; null until uploaded. */
   island: publicImageSchema.nullable(),
   islandLandmark: islandLandmarkSchema.nullable(),
   availability: modelAvailabilitySchema,
+  /** The bikes in use: free today first, then by the day each is back, then in maintenance. */
+  units: z.array(publicBikeUnitSchema).default([]),
 });
 export type PublicBikeModel = z.infer<typeof publicBikeModelSchema>;
 

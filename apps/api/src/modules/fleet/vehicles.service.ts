@@ -28,6 +28,7 @@ function toData(input: Omit<CreateVehicleRequest, 'technicalStatus'>) {
     bikeModelId: input.bikeModelId,
     locationId: input.locationId,
     color: input.color,
+    modelYear: input.modelYear,
     purchasedOn: fromCalendarDate(input.purchasedOn),
     purchaseCondition: input.purchaseCondition,
     warrantyUntil: input.warrantyUntil === null ? null : fromCalendarDate(input.warrantyUntil),

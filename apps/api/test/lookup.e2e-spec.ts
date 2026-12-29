@@ -179,7 +179,7 @@ describe('Fine lookup (e2e)', () => {
         activePlateKey: '43F177777',
         bikeModelId: old.bikeModelId,
         locationId: old.locationId,
-        color: 'Đỏ',
+        color: 'RED',
         purchasedOn: new Date('2026-10-05T00:00:00.000Z'),
         purchaseCondition: 'NEW',
         odometerKm: 10,

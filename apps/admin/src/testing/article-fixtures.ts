@@ -43,6 +43,7 @@ export function articleFixture(
     id: 'a1',
     target: { kind: 'GUIDE' },
     modelName: null,
+    guide: { topic: 'ROAD_TRIPS', authorName: '' },
     viRevision: 1,
     translations,
     createdAt: STAMP,

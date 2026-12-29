@@ -61,7 +61,8 @@ export function BikeModelCard({ group, isOwner, locationNames }: BikeModelCardPr
               >
                 <span className={styles.plate}>{vehicle.plate}</span>
                 <span className={styles.meta}>
-                  {vehicle.color} · {t('fleet.odometer', { km: vehicle.odometerKm })}
+                  {t(`fleet.colors.${vehicle.color}`)} ·{' '}
+                  {t('fleet.odometer', { km: vehicle.odometerKm })}
                   {locationNames !== null && ` · ${locationNames.get(vehicle.locationId) ?? ''}`}
                 </span>
                 <span className={styles.badges}>

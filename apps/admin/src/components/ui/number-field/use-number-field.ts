@@ -6,6 +6,7 @@ export interface UseNumberFieldOptions {
   value: number | null;
   onChange: (value: number | null) => void;
   fractionDigits: number;
+  grouping: boolean;
 }
 
 /** How many digits (and decimal marks) come before `end`: what the caret sits after. */
@@ -31,7 +32,12 @@ function positionAfter(text: string, count: number, withMark: boolean, mark: str
  * whole numbers, the local decimal mark otherwise), keeps the caret where it was, and reports the
  * number, or null when the field is empty.
  */
-export function useNumberField({ value, onChange, fractionDigits }: UseNumberFieldOptions) {
+export function useNumberField({
+  value,
+  onChange,
+  fractionDigits,
+  grouping,
+}: UseNumberFieldOptions) {
   const locale = useLocale();
   const withMark = fractionDigits > 0;
   const { formatter, decimalMark } = useMemo(
@@ -39,13 +45,13 @@ export function useNumberField({ value, onChange, fractionDigits }: UseNumberFie
       // Decimal numbers are not grouped, so the last mark in the field is always the decimal one.
       formatter: new Intl.NumberFormat(locale, {
         maximumFractionDigits: fractionDigits,
-        useGrouping: !withMark,
+        useGrouping: grouping && !withMark,
       }),
       decimalMark:
         new Intl.NumberFormat(locale).formatToParts(1.5).find((part) => part.type === 'decimal')
           ?.value ?? '.',
     }),
-    [locale, fractionDigits, withMark],
+    [locale, fractionDigits, withMark, grouping],
   );
   const toText = useCallback(
     (next: number | null) => (next === null ? '' : formatter.format(next)),
