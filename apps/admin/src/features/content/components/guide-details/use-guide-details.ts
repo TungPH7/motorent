@@ -68,7 +68,8 @@ export function useGuideDetails(articleId: string, guide: GuideDetails, onSaved:
         form.reset(formValuesOf(saved.guide), { keepDirtyValues: false });
       }
       toast.show(t('content.guide.saved'), 'info');
-      onSaved();
+      // The publish bar asks for a topic: saving only the author does not answer it.
+      if (saved.guide !== null && saved.guide.topic !== null) onSaved();
     } catch (error) {
       // A guide on the web keeps its topic: the publish wording of that code would not fit here.
       if (error instanceof ApiError && error.fieldErrors.some(({ field }) => field === 'topic')) {

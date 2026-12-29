@@ -4,13 +4,13 @@ import { useTranslations } from 'use-intl';
 import { SelectField } from '~/components/ui/select-field/select-field';
 import { usePhotoColor } from './use-photo-color';
 
-/** Which colour of the bike a model photo shows, so the site can show the right photo. */
 export interface PhotoColorSelectProps {
   photo: Photo;
   /** The photo's alt text: it tells this select from the other photos' ones. */
   alt: string;
 }
 
+/** Which colour of the bike a model photo shows, so the site can show the right photo. */
 export function PhotoColorSelect({ photo, alt }: PhotoColorSelectProps) {
   const t = useTranslations('fleet');
   const { value, choose } = usePhotoColor(photo);

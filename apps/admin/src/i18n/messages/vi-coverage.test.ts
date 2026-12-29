@@ -1,4 +1,4 @@
-import { PUBLISH_PROBLEM_CODES, SITE_PAGES } from '@motorent/contracts/articles';
+import { GUIDE_TOPICS, PUBLISH_PROBLEM_CODES, SITE_PAGES } from '@motorent/contracts/articles';
 import { AUDIT_ACTIONS, AUDIT_ENTITY_TYPES } from '@motorent/contracts/audit';
 import { ERROR_CODES } from '@motorent/contracts/errors';
 import { BIKE_COLORS } from '@motorent/contracts/bike-colors';
@@ -88,6 +88,11 @@ describe('vi.json covers what the contracts name', () => {
     expect(keysOf(vi.fleet.colors)).toEqual([...BIKE_COLORS]);
     expect(keysOf(vi.audit.values)).toEqual(expect.arrayContaining([...BIKE_COLORS]));
     expect(keysOf(vi.audit.fields)).toContain('modelYear');
+  });
+
+  it('names every guide topic in the audit log', () => {
+    expect(keysOf(vi.audit.values)).toEqual(expect.arrayContaining([...GUIDE_TOPICS]));
+    expect(keysOf(vi.audit.fields)).toEqual(expect.arrayContaining(['topic', 'authorName']));
   });
 
   it('names the hero and island photo kinds in the audit log', () => {

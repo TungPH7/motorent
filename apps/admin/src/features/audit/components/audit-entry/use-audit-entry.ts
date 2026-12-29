@@ -35,6 +35,7 @@ const CODE_FIELDS = new Set([
   'depositRefundMethod',
   'ownerType',
   'color',
+  'topic',
 ]);
 /** Numbers that name something rather than count it, written without thousands marks. */
 const PLAIN_NUMBER_FIELDS = new Set(['modelYear']);

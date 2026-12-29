@@ -216,6 +216,34 @@ describe('AuditPage', () => {
     expect(screen.getByText(`${field('modelYear')}: — → 2024`)).toBeInTheDocument();
   });
 
+  it('says the topic of a guide in words', async () => {
+    mswServer.use(
+      signedInAs(ownerUser),
+      http.get(apiUrl('/audit-logs'), () =>
+        HttpResponse.json({
+          data: [
+            {
+              ...ENTRY,
+              action: 'ARTICLE_GUIDE_SET',
+              entityType: 'Article',
+              entityId: 'a1',
+              before: { topic: null, authorName: '' },
+              after: { topic: 'ROAD_TRIPS', authorName: 'Test Writer' },
+            },
+          ],
+          nextCursor: null,
+        }),
+      ),
+      http.get(apiUrl('/users'), () => HttpResponse.json({ data: [] })),
+    );
+    renderWithProviders(<AuditPage />, { route: '/audit' });
+    await userEvent
+      .setup()
+      .click(await screen.findByRole('button', { name: label('showChanges') }));
+    const field = (key: string) => translateVi(`audit.fields.${key}`);
+    expect(screen.getByText(`${field('topic')}: — → Cung đường`)).toBeInTheDocument();
+  });
+
   it('names a row with no label by its kind only', async () => {
     mswServer.use(
       signedInAs(ownerUser),

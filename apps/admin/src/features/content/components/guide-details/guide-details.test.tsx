@@ -86,7 +86,9 @@ describe('GuideDetails', () => {
 
     const title = screen.getByLabelText(text('fields.title'));
     await user.type(title, ' đang gõ');
+    await waitFor(() => expect(topic).toBeEnabled());
     await user.selectOptions(topic, 'FOOD_OUT');
+    expect(topic).toHaveValue('FOOD_OUT');
     await user.clear(author);
     await user.type(author, '  Test Writer ');
     await user.click(within(region).getByRole('button', { name: saveButton() }));
@@ -145,5 +147,56 @@ describe('GuideDetails', () => {
     await waitFor(() =>
       expect(screen.queryByText(text('problems.topic.TOPIC_REQUIRED'))).toBeNull(),
     );
+  });
+
+  it('keeps the publish bar message while the saved topic is still empty', async () => {
+    const sent = serveGuideSave();
+    mswServer.use(http.post(apiUrl('/articles/a1/translations/vi/publish'), refusal));
+    renderEditor(NO_TOPIC);
+    const user = userEvent.setup();
+    const region = await block();
+    await user.click(await screen.findByRole('button', { name: text('publish.publish') }));
+    expect(await screen.findByRole('alert')).toBeInTheDocument();
+
+    await user.type(within(region).getByLabelText(authorLabel()), 'Test Writer');
+    await user.click(within(region).getByRole('button', { name: saveButton() }));
+    expect(await screen.findByText(text('guide.saved'))).toBeInTheDocument();
+    expect(sent).toEqual([{ topic: null, authorName: 'Test Writer' }]);
+    expect(screen.getByRole('alert')).toHaveTextContent(text('problems.topic.TOPIC_REQUIRED'));
+  });
+
+  it('keeps a choice not yet saved when the language tab is saved', async () => {
+    let saves = 0;
+    mswServer.use(
+      http.put(apiUrl('/articles/a1/translations/vi'), () => {
+        saves += 1;
+        return HttpResponse.json(
+          articleFixture(
+            [
+              translationFixture('vi', {
+                title: 'Tiêu đề vi mới',
+                slug: 'tieu-de-vi',
+                revision: 4,
+              }),
+            ],
+            { guide: { topic: null, authorName: '' } },
+          ),
+        );
+      }),
+    );
+    renderEditor(NO_TOPIC);
+    const user = userEvent.setup();
+    const region = await block();
+    const topic = within(region).getByLabelText(topicLabel());
+    await waitFor(() => expect(topic).toBeEnabled());
+    await user.selectOptions(topic, 'FOOD_OUT');
+    expect(topic).toHaveValue('FOOD_OUT');
+    await user.type(screen.getByLabelText(text('fields.title')), ' mới');
+    await user.click(screen.getByRole('button', { name: text('saveDraft') }));
+    await waitFor(() => expect(saves).toBe(1));
+    expect(
+      await screen.findByText(translateVi('content.saved', { language: text('locales.vi') })),
+    ).toBeInTheDocument();
+    expect(topic).toHaveValue('FOOD_OUT');
   });
 });
