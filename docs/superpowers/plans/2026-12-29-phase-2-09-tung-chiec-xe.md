@@ -30,7 +30,37 @@
 
 ---
 
-### Task 1: Dữ liệu của từng chiếc cho giao diện
+### Task 1: Xe còn trong tay khách không phải là "còn hôm nay"
+
+Chủ dự án duyệt ngày 29/12/2026, thay quy tắc cũ "xe trả trễ chỉ bận tới bây giờ".
+
+**Files:** `packages/contracts/src/availability.ts` (+ test), `apps/api/src/modules/public-site/public-site.service.ts` (+ e2e), `apps/web/src/lib/format/availability.ts`, `return-day.ts`, `poster-views.ts`, `messages/*.json`, §6.4 của spec chính.
+
+**Produces:**
+
+```ts
+export interface BusyInterval {
+  from: Date;
+  until: Date; // a rental: the agreed return time, also when it has passed
+  /** The guest has the bike now. */
+  withGuest: boolean;
+}
+// ModelAvailability keeps its shape. BACK_ON now has three cases:
+//   availableFrom = today's shop date: comes back later today
+//   availableFrom = a later date: as before
+//   availableFrom = null: overdue, nobody knows when
+```
+
+- [ ] Một chiếc đang trong tay khách không bao giờ là `AVAILABLE_TODAY`. Hẹn trả lát nữa trong hôm nay: `BACK_ON` với ngày hôm nay, trừ khi đã có người đặt tiếp (khi đó lấy ngày trống sau lượt đó). Quá hẹn: `BACK_ON` với `null`.
+- [ ] Đơn giữ chưa giao xe thì vẫn theo quy tắc cũ.
+- [ ] Dòng xe: có một chiếc rảnh thì `AVAILABLE_TODAY`; không thì ngày sớm nhất trong các chiếc có ngày; không chiếc nào có ngày nhưng có chiếc quá hẹn thì `BACK_ON` với `null`; còn lại `MAINTENANCE`.
+- [ ] Web: "Back today", và "Rented out" không kèm ngày cho xe quá hẹn (áp phích phai màu, không treo lịch, không treo biển xưởng). `sortUnits` xếp chiếc không có ngày sau các chiếc có ngày, trước bảo dưỡng.
+- [ ] Sửa các test đang giữ quy tắc cũ trong `availability.test.ts`, và mọi chỗ khác dùng `BusyInterval`. Lịch và kiểm trùng trong A2 không đổi.
+- [ ] Commit `feat: a bike still with a guest is never free today`.
+
+---
+
+### Task 2: Dữ liệu của từng chiếc cho giao diện
 
 **Files:** Create `apps/web/src/lib/bikes/unit-order.ts`, `unit-photo.ts`, `paint.ts`, `unit-view.ts`, mỗi file một test. Modify `lib/photos/model-photos.ts` (ảnh mang theo `color`), `messages/*.json` (tên 13 màu, ở dạng đứng riêng và dạng đi với xe trong câu).
 
@@ -50,7 +80,7 @@ export interface UnitView {
   color: BikeColor | null;
   title: string; // "Red, 2025", "Red", "2025" or the model's name
   plate: string; // as stored, "43T1-000.01"
-  plateLines: [string, string] | null; // ["43-T1", "000.01"], ["43-MD1", "000.01"]; null for any other shape
+  plateLines: [string, string] | null; // ["43-T1", "000.01"], ["43-TT1", "000.01"]; null for any other shape
   status: string; // "Free today", "Rented out", "In maintenance"
   mark: PosterMark | null;
   photo: ModelPhoto | null;
@@ -68,7 +98,7 @@ export function firstUnit(units: readonly UnitView[]): number;
 - [ ] Dời `posterMark` khỏi `poster-views.ts` để hai trang dùng chung. `bikeBoxes` đo thêm ảnh theo màu.
 - [ ] Commit `feat(web): what the site shows of each bike`.
 
-### Task 2: Thẻ màu trên trang Bikes
+### Task 3: Thẻ màu trên trang Bikes
 
 **Files:** Create `features/bikes/components/paint-chips/` (`paint-chips.tsx`, `paint-chips.module.css`). Modify `bike-poster`, `poster-row`, `poster-views.ts`.
 
@@ -79,7 +109,7 @@ export function firstUnit(units: readonly UnitView[]): number;
 - [ ] Thẻ điện thoại vẫn cao bằng nhau. Ảnh của chiếc khác chỉ tải khi được chọn hoặc khi trỏ vào.
 - [ ] Commit `feat(web): the bikes page shows every bike's colour`.
 
-### Task 3: Phần đầu trang chi tiết
+### Task 4: Phần đầu trang chi tiết
 
 **Files:** Create `features/bikes/components/paint-card/`, `unit-stage/` (`unit-stage.tsx`, `use-unit-stage.ts`), `number-plate/`, `bike-outline/`. Modify `bike-detail-page`, `app/[locale]/bikes/[slug]/page.tsx`.
 
@@ -91,7 +121,7 @@ export function firstUnit(units: readonly UnitView[]): number;
 - [ ] Ảnh sống giữ như hiện tại, chỉ một ảnh mỗi trang. Đổi chiếc báo cho trình đọc màn hình.
 - [ ] Commit `feat(web): pick the very bike you want`.
 
-### Task 4: Phần giá, thông số, xe khác
+### Task 5: Phần giá, thông số, xe khác
 
 **Files:** Create `features/bikes/components/price-bars/`, `spec-numbers/`, `other-bikes/`. Modify `bike-detail-page`, `use-bike-detail.ts`. Xóa CSS cũ không còn dùng.
 
@@ -102,7 +132,7 @@ export function firstUnit(units: readonly UnitView[]): number;
 - [ ] JSON-LD: giữ đường dẫn; không thêm `Product` có biển số.
 - [ ] Commit `feat(web): the bike page's prices, numbers and other bikes`.
 
-### Task 5: Kiểm và tài liệu
+### Task 6: Kiểm và tài liệu
 
 - [ ] Dữ liệu mẫu e2e có dòng xe 4 chiếc (một chiếc đang thuê, một màu chưa có ảnh). `apps/web/e2e/bike-units.spec.ts`: chọn màu ở danh sách rồi sang chi tiết vẫn đúng chiếc; tin nhắn có đúng màu và biển số; bàn phím; không JavaScript; axe sáng và tối.
 - [ ] So với bản vẽ ở 1440 và 390, sáng và tối, tiếng Pháp.
