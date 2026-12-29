@@ -85,13 +85,20 @@
   animation-timing-function: var(--p-ease-flip);
 }
 
+/* Gone a moment before the end: WebKit rounds the end of a delayed animation to just under 100%,
+   where a flap that goes at 100% would stay for good. */
 @keyframes wait {
+  99%,
   to {
     visibility: hidden;
   }
 }
 
 @keyframes fall {
+  99% {
+    visibility: hidden;
+  }
+
   to {
     visibility: hidden;
     transform: rotateX(-180deg);
