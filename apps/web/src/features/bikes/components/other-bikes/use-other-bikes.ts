@@ -3,7 +3,7 @@ import { useTranslations } from 'next-intl';
 import { firstUnit } from '~/lib/bikes/first-unit';
 import type { PosterContext } from '~/lib/bikes/poster-mark';
 import { formatVnd } from '~/lib/format/money';
-import { posterViews, type PosterView } from '../bike-list-page/poster-views';
+import { posterViews, type PosterUnit, type PosterView } from '../bike-list-page/poster-views';
 import { otherModels } from './other-models';
 
 export interface OtherBikesProps extends Omit<PosterContext, 't'> {
@@ -16,8 +16,10 @@ export interface OtherBikesProps extends Omit<PosterContext, 't'> {
 /** The part of a model's poster that its link shows. */
 export interface OtherBike extends Pick<
   PosterView,
-  'slug' | 'href' | 'name' | 'word' | 'palette' | 'gone' | 'photo' | 'box'
+  'slug' | 'href' | 'name' | 'word' | 'palette' | 'gone' | 'photo' | 'box' | 'outlines'
 > {
+  /** The bike the poster starts with; undefined while the api lists none. */
+  unit: PosterUnit | undefined;
   /** "150.000 ₫ a day". */
   price: string;
   /** "Back on 3 January", "In maintenance"; null for a model that is free today. */
@@ -31,7 +33,7 @@ function awayWords({ gone, mark, status }: PosterView): string | null {
 
 /**
  * The bikes to look at next, as their posters on the bikes page show them: the same colour, the
- * same words, and the photo of the bike the poster starts with.
+ * same words, and the photo or the outline of the bike the poster starts with.
  */
 export function useOtherBikes({ models, slug, ...context }: OtherBikesProps) {
   const t = useTranslations('bikes');
@@ -39,8 +41,9 @@ export function useOtherBikes({ models, slug, ...context }: OtherBikesProps) {
   const bikes = otherModels(models, slug).flatMap((model): OtherBike[] => {
     const poster = posters.find((view) => view.slug === model.slug);
     if (!poster) return [];
-    const { href, name, word, palette, gone, units } = poster;
-    const { photo, box } = units[firstUnit(units)] ?? poster;
+    const { href, name, word, palette, gone, units, outlines } = poster;
+    const unit = units[firstUnit(units)];
+    const { photo, box } = unit ?? poster;
     return [
       {
         slug: model.slug,
@@ -51,6 +54,8 @@ export function useOtherBikes({ models, slug, ...context }: OtherBikesProps) {
         gone,
         photo,
         box,
+        unit,
+        outlines,
         price: t('rates.perDay', { price: formatVnd(model.dayVnd) }),
         away: awayWords(poster),
       },

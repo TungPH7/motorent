@@ -1,6 +1,7 @@
 import type { ChatApp } from '@motorent/contracts/chat';
 import type { PublicBikeModel, PublicSite } from '@motorent/contracts/public-site';
 import type { useTranslations } from 'next-intl';
+import { bikeOutlines, type BikeOutlines } from '~/lib/bikes/bike-outlines';
 import { firstUnit } from '~/lib/bikes/first-unit';
 import { modelStatus } from '~/lib/bikes/model-status';
 import { posterMark, type PosterContext } from '~/lib/bikes/poster-mark';
@@ -12,8 +13,7 @@ import type { ChatButtons } from '~/lib/chat/chat-buttons';
 import { siteChatButtons } from '~/lib/chat/site-chat-buttons';
 import { availabilityView } from '~/lib/format/availability';
 import { formatEstimate, formatVnd } from '~/lib/format/money';
-import type { MaskBox } from '~/lib/photos/mask-box';
-import { modelPhotos, type ModelPhoto } from '~/lib/photos/model-photos';
+import { modelPhotos } from '~/lib/photos/model-photos';
 import { FULL_ROWS } from '../paint-card/full-rows';
 
 /** What the poster says and shows of the bike in it. */
@@ -45,10 +45,7 @@ export interface StageUnit
       | 'plateLines'
       | 'status'
       | 'shortStatus'
-    > {
-  /** "The shape of a VinFast Evo in blue paint"; null for a bike with a photo, or with no paint. */
-  outline: string | null;
-}
+    > {}
 
 /** How the button reaches the shop. */
 export interface StageContact {
@@ -92,10 +89,8 @@ export interface StageView {
   fold: StageFold | null;
   /** The model itself, while the api lists no bikes; null when it does. */
   model: StageFace | null;
-  /** The photo whose map gives the shape of a bike without one; null when there is no map. */
-  shape: { photo: ModelPhoto; box: MaskBox } | null;
-  /** "No photo yet". */
-  noPhoto: string;
+  /** How the bikes without a photo are drawn; null when there is none to draw. */
+  outlines: BikeOutlines | null;
   /** Null when the shop has no chat app and no phone: there is no button then. */
   contact: StageContact | null;
 }
@@ -143,11 +138,10 @@ function stageContact(message: string, context: StageContext): StageContact | nu
 function stageUnit(
   { message, ...unit }: UnitView,
   model: PublicBikeModel,
-  hasShape: boolean,
   context: StageContext,
 ): StageUnit {
   const { t } = context;
-  const { photo, color, colorName } = unit;
+  const { photo, colorName } = unit;
   const picture =
     photo?.color && colorName
       ? t('pick.photo', { model: model.name, paint: colorName })
@@ -157,10 +151,6 @@ function stageUnit(
     picture,
     announce: photo === null ? t('pick.notInPicture') : t('pick.inPicture', { bike: picture }),
     href: reach(message, context)?.href ?? null,
-    outline:
-      photo === null && color !== null && hasShape
-        ? t('pick.outline', { model: model.name, paint: t(`colors.withBike.${color}`) })
-        : null,
   };
 }
 
@@ -182,21 +172,8 @@ function modelFace(model: PublicBikeModel, message: string, context: StageContex
   };
 }
 
-/** The photo whose depth map gives the model's shape: the first one that has been read. */
-function modelShape(
-  model: PublicBikeModel,
-  { boxes }: Pick<PosterContext, 'boxes'>,
-): StageView['shape'] {
-  for (const photo of modelPhotos(model)) {
-    const box = boxes[photo.src];
-    if (photo.depthSrc !== null && box) return { photo, box };
-  }
-  return null;
-}
-
 export function stageView(model: PublicBikeModel, context: StageContext): StageView {
   const { locale, rates, now, t, chat, palette, bike } = context;
-  const shape = modelShape(model, context);
   const views = unitViews(model, context);
   const asked = views.findIndex(({ plate }) => plate === bike);
   const rest = views.slice(FULL_ROWS);
@@ -212,7 +189,7 @@ export function stageView(model: PublicBikeModel, context: StageContext): StageV
     perDay: estimate === null ? t('poster.perDay') : t('poster.perDayEstimate', { estimate }),
     title: t('pick.title', { model: short }),
     count: modelStatus(model, context),
-    units: views.map((view) => stageUnit(view, model, shape !== null, context)),
+    units: views.map((view) => stageUnit(view, model, context)),
     start: asked === -1 ? firstUnit(views) : asked,
     fold:
       rest.length === 0
@@ -223,8 +200,7 @@ export function stageView(model: PublicBikeModel, context: StageContext): StageV
             anyFree: free > 0,
           },
     model: views.length === 0 ? modelFace(model, modelMessage, context) : null,
-    shape,
-    noPhoto: t('pick.noPhoto'),
+    outlines: bikeOutlines(model, views, context),
     contact: stageContact(views[0]?.message ?? modelMessage, context),
   };
 }

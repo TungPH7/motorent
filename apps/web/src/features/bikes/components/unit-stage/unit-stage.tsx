@@ -6,12 +6,12 @@ import { useId, type CSSProperties } from 'react';
 import palette from '../poster-board/poster-tokens.module.css';
 import { LivingPosterBike } from '../poster-bike/living-poster-bike';
 import { PosterWord } from '../poster-word/poster-word';
+import { BikeOutline } from '../bike-outline/bike-outline';
 import { WallCalendar } from '../wall-calendar/wall-calendar';
 import { WorkshopSign } from '../workshop-sign/workshop-sign';
 import { PaintCard } from '../paint-card/paint-card';
 import { OnlyBike } from '../paint-card/only-bike';
 import { AskButton } from '../ask-button/ask-button';
-import { BikeOutline } from '../bike-outline/bike-outline';
 import tokens from './stage-tokens.module.css';
 import type { StageView } from './stage-view';
 import styles from './unit-stage.module.css';
@@ -55,15 +55,7 @@ export function UnitStage({ view }: { view: StageView }) {
           hidden={!shown}
         />
       ))}
-      {unit?.outline && view.shape && (
-        <BikeOutline
-          {...view.shape}
-          color={unit.color}
-          label={unit.outline}
-          tag={view.noPhoto}
-          gone={unit.gone}
-        />
-      )}
+      <BikeOutline outlines={view.outlines} unit={unit} />
       {mark?.kind === 'calendar' && <WallCalendar {...mark} />}
       {mark?.kind === 'sign' && <WorkshopSign label={mark.label} />}
       <div className={styles.head}>
