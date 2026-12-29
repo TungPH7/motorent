@@ -39,7 +39,8 @@
   inset: 0;
 }
 
-/* The eye stands in front of each leaf. On the flap's own parent: it reaches no further down. */
+/* The eye stands in front of each leaf, as far from it as four leaves are high. On the flap's own
+   parent: it reaches no further down. */
 .turn {
   perspective: calc(var(--flip-block) * 4);
 }

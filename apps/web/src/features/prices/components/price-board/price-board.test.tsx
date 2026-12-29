@@ -84,6 +84,22 @@ describe('PriceBoard', () => {
     expect(within(wide()).getAllByRole('rowheader')).toHaveLength(8);
   });
 
+  it('tells the boards on a phone apart by the names of their bikes', () => {
+    const { unmount } = renderWithIntl(
+      <PriceBoard models={[1, 2, 3, 4].map((n) => model(n, `Honda N${n}`))} />,
+    );
+    expect(tables().map((table) => table.querySelector('caption')?.textContent)).toEqual([
+      'Rental prices by bike and plan, in Vietnamese dong',
+      'Rental prices by plan, in Vietnamese dong: Honda N1, Honda N2, and Honda N3',
+      'Rental prices by plan, in Vietnamese dong: Honda N4',
+    ]);
+    unmount();
+    renderWithIntl(<PriceBoard models={[1, 2, 3, 4].map((n) => model(n, `Honda N${n}`))} />, {
+      locale: 'fr',
+    });
+    expect(narrow()[0]).toHaveAccessibleName(/Honda N1, Honda N2 et Honda N3$/);
+  });
+
   it('gives each bike the colour and the place it has on the sign', () => {
     const rented = { status: 'BACK_ON' as const, availableFrom: '2027-01-03' };
     renderWithIntl(<PriceBoard models={[{ ...lead, availability: rented }, evo]} />);

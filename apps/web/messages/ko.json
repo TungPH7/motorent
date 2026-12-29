@@ -315,6 +315,7 @@
     "title": "요금",
     "lead": "오토바이별 시간·일·주·월 요금과 보증금입니다.",
     "caption": "오토바이와 요금제별 대여 요금 (베트남 동)",
+    "boardCaption": "요금제별 대여 요금 (베트남 동): {bikes}",
     "bike": "오토바이",
     "notOffered": "제공하지 않음",
     "list": {
@@ -348,6 +349,7 @@
         "title": "그다음은 시간당 요금",
         "text": "시작된 1시간마다: {prices}.",
         "range": "시작된 1시간마다 {low}~{high}입니다. 요금표의 1시간 칸을 확인하세요.",
+        "some": "시작된 1시간마다 {price}입니다. 요금표의 1시간 칸에 요금이 있는 오토바이에 해당합니다.",
         "unknown": "시작된 1시간마다 오토바이의 시간당 요금이 붙습니다.",
         "on": "{bikes} {price}",
         "both": "{first}, {second}",
@@ -486,8 +488,8 @@
       "carry": "탈 때마다 두 가지 모두, 저희가 드리는 오토바이 서류와 함께 지참하세요.",
       "card": "운전면허증",
       "booklet": {
-        "convention1968": "CONVENTION ON ROAD TRAFFIC OF 8 NOVEMBER 1968",
-        "convention1949": "CONVENTION ON ROAD TRAFFIC OF 19 SEPTEMBER 1949",
+        "convention1968": "CONVENTION ON ROAD TRAFFIC\u00a0OF 8 NOVEMBER 1968",
+        "convention1949": "CONVENTION ON ROAD TRAFFIC\u00a0OF 19 SEPTEMBER 1949",
         "title": "INTERNATIONAL DRIVING PERMIT",
         "titleFr": "PERMIS DE CONDUIRE INTERNATIONAL",
         "year1968": "1968",
@@ -497,12 +499,12 @@
         "ok": {
           "permit": "IDP · 1968년 협약",
           "note": "{licenceClass, select, none {본인의 면허증과 함께} other {본인의 {licenceClass} 면허증과 함께}}",
-          "short": "IDP · 1968"
+          "short": "IDP\u00a0·\u00a01968"
         },
         "no": {
           "permit": "IDP · 1949년 협약",
           "note": "여기서는 유효하지 않아요",
-          "short": "IDP · 1949"
+          "short": "IDP\u00a0·\u00a01949"
         }
       },
       "stamps": {

@@ -8,7 +8,7 @@ import tokens from '../price-page/price-tokens.module.css';
 import { SectionHeading } from '../section-heading/section-heading';
 import { SignPosts } from '../sign-posts/sign-posts';
 import { BoardTiles } from './board-tiles';
-import { useBoardView, type BoardBike, type BoardColumn } from './board-view';
+import { useBoardView, type BoardColumn, type BoardPart } from './board-view';
 import styles from './price-board.module.css';
 
 const HEADING_ID = 'prices-list';
@@ -21,7 +21,7 @@ const HEADING_ID = 'prices-list';
  */
 export function PriceBoard({ models }: { models: readonly PublicBikeModel[] }) {
   const t = useTranslations('prices');
-  const { columns, bikes, boards, longestPrice, labelUnits } = useBoardView(models);
+  const { caption, columns, bikes, boards, longestPrice, labelUnits } = useBoardView(models);
   return (
     <section
       aria-labelledby={HEADING_ID}
@@ -33,11 +33,11 @@ export function PriceBoard({ models }: { models: readonly PublicBikeModel[] }) {
         <p className={styles.lead}>{t('list.lead')}</p>
       </div>
       <Board wide>
-        <WideTable columns={columns} bikes={bikes} />
+        <WideTable caption={caption} columns={columns} bikes={bikes} />
       </Board>
-      {boards.map((shown) => (
-        <Board key={shown[0]?.slug}>
-          <NarrowTable columns={columns} bikes={shown} />
+      {boards.map((part) => (
+        <Board key={part.bikes[0]?.slug}>
+          <NarrowTable {...part} columns={columns} />
         </Board>
       ))}
     </section>
@@ -54,16 +54,15 @@ function Board({ wide = false, children }: { wide?: boolean; children: ReactNode
   );
 }
 
-interface TableProps {
+interface TableProps extends Readonly<BoardPart> {
   columns: readonly BoardColumn[];
-  bikes: readonly BoardBike[];
 }
 
-function WideTable({ columns, bikes }: TableProps) {
+function WideTable({ caption, columns, bikes }: TableProps) {
   const t = useTranslations('prices');
   return (
     <table className={styles.table}>
-      <caption className={hidden.hidden}>{t('caption')}</caption>
+      <caption className={hidden.hidden}>{caption}</caption>
       <thead>
         <tr>
           <th scope="col">
@@ -96,11 +95,10 @@ function WideTable({ columns, bikes }: TableProps) {
   );
 }
 
-function NarrowTable({ columns, bikes }: TableProps) {
-  const t = useTranslations('prices');
+function NarrowTable({ caption, columns, bikes }: TableProps) {
   return (
     <table className={styles.table}>
-      <caption className={hidden.hidden}>{t('caption')}</caption>
+      <caption className={hidden.hidden}>{caption}</caption>
       <thead>
         <tr>
           <td />

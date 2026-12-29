@@ -38,6 +38,8 @@ const NIGHT: typeof DAY = {
   hose: '#30343b',
   hoseLight: '#6d727b',
 };
+/** For the test of the words' contrast on them (price-tokens.test.ts). */
+export const PUMP_PAINTS = { day: DAY, night: NIGHT };
 /** The same in either light. */
 const INK = '#17171a';
 const LINE = '#fffdf7';

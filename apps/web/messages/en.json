@@ -315,6 +315,7 @@
     "title": "Prices",
     "lead": "What each bike costs by the hour, day, week or month, and the deposit.",
     "caption": "Rental prices by bike and plan, in Vietnamese dong",
+    "boardCaption": "Rental prices by plan, in Vietnamese dong: {bikes}",
     "bike": "Bike",
     "notOffered": "Not offered",
     "list": {
@@ -348,6 +349,7 @@
         "title": "Then the hourly price",
         "text": "For each hour you start: {prices}.",
         "range": "For each hour you start: {low} to {high}, see the Hour column of the price list.",
+        "some": "For each hour you start: {price}, for the bikes with a price in the Hour column of the price list.",
         "unknown": "For each hour you start, the hourly price of your bike.",
         "on": "{price} on {bikes}",
         "both": "{first}, {second}",
@@ -486,8 +488,8 @@
       "carry": "Carry both on every ride, with the bike papers we give you.",
       "card": "Driving licence",
       "booklet": {
-        "convention1968": "CONVENTION ON ROAD TRAFFIC OF 8 NOVEMBER 1968",
-        "convention1949": "CONVENTION ON ROAD TRAFFIC OF 19 SEPTEMBER 1949",
+        "convention1968": "CONVENTION ON ROAD TRAFFIC\u00a0OF 8 NOVEMBER 1968",
+        "convention1949": "CONVENTION ON ROAD TRAFFIC\u00a0OF 19 SEPTEMBER 1949",
         "title": "INTERNATIONAL DRIVING PERMIT",
         "titleFr": "PERMIS DE CONDUIRE INTERNATIONAL",
         "year1968": "1968",
@@ -497,12 +499,12 @@
         "ok": {
           "permit": "IDP · 1968 Convention",
           "note": "{licenceClass, select, none {with your own licence} other {with your own {licenceClass} licence}}",
-          "short": "IDP · 1968"
+          "short": "IDP\u00a0·\u00a01968"
         },
         "no": {
           "permit": "IDP · 1949 Convention",
           "note": "not valid here",
-          "short": "IDP · 1949"
+          "short": "IDP\u00a0·\u00a01949"
         }
       },
       "stamps": {

@@ -13,6 +13,8 @@ export interface HourPriceGroup {
 
 export type HourPrices =
   | { kind: 'same'; hourVnd: number }
+  /** One price for too many bikes to name, and others that are not rented by the hour. */
+  | { kind: 'some'; hourVnd: number }
   | { kind: 'groups'; groups: HourPriceGroup[] }
   | { kind: 'range'; lowVnd: number; highVnd: number };
 
@@ -32,7 +34,7 @@ export function hourPrices(
   }
   if (prices.length > LISTED_PRICES || offered.length > LISTED_BIKES) {
     return prices.length === 1
-      ? { kind: 'same', hourVnd: first }
+      ? { kind: 'some', hourVnd: first }
       : { kind: 'range', lowVnd: Math.min(...prices), highVnd: Math.max(...prices) };
   }
   return {

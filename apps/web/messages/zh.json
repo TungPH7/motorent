@@ -315,6 +315,7 @@
     "title": "价格",
     "lead": "每辆车按小时、天、周或月的租金，以及押金。",
     "caption": "按车辆和套餐的租金（越南盾）",
+    "boardCaption": "各套餐的租金（越南盾）：{bikes}",
     "bike": "车辆",
     "notOffered": "不提供",
     "list": {
@@ -348,6 +349,7 @@
         "title": "之后按小时价",
         "text": "每开始一小时：{prices}。",
         "range": "每开始一小时：{low} 至 {high}，见价目表的“小时”一栏。",
+        "some": "每开始一小时：{price}，适用于价目表“小时”一栏有价格的车辆。",
         "unknown": "每开始一小时，按该车的小时价收费。",
         "on": "{bikes} {price}",
         "both": "{first}，{second}",
@@ -486,8 +488,8 @@
       "carry": "每次骑行都请带上这两份证件，以及我们提供的车辆文件。",
       "card": "驾驶证",
       "booklet": {
-        "convention1968": "CONVENTION ON ROAD TRAFFIC OF 8 NOVEMBER 1968",
-        "convention1949": "CONVENTION ON ROAD TRAFFIC OF 19 SEPTEMBER 1949",
+        "convention1968": "CONVENTION ON ROAD TRAFFIC\u00a0OF 8 NOVEMBER 1968",
+        "convention1949": "CONVENTION ON ROAD TRAFFIC\u00a0OF 19 SEPTEMBER 1949",
         "title": "INTERNATIONAL DRIVING PERMIT",
         "titleFr": "PERMIS DE CONDUIRE INTERNATIONAL",
         "year1968": "1968",
@@ -497,12 +499,12 @@
         "ok": {
           "permit": "IDP · 1968 年公约",
           "note": "{licenceClass, select, none {须连同您本人的驾照} other {须连同您本人的 {licenceClass} 驾照}}",
-          "short": "IDP · 1968"
+          "short": "IDP\u00a0·\u00a01968"
         },
         "no": {
           "permit": "IDP · 1949 年公约",
           "note": "在这里无效",
-          "short": "IDP · 1949"
+          "short": "IDP\u00a0·\u00a01949"
         }
       },
       "stamps": {

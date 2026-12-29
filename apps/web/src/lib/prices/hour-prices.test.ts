@@ -39,6 +39,12 @@ describe('hourPrices', () => {
     expect(hourPrices(four)).toEqual({ kind: 'range', lowVnd: 25_000, highVnd: 30_000 });
   });
 
+  it('tells one price for all from one price for the bikes rented by the hour', () => {
+    const four = ['A A', 'B B', 'C C', 'D D'].map((name) => bike(name, 30_000));
+    expect(hourPrices(four)).toEqual({ kind: 'same', hourVnd: 30_000 });
+    expect(hourPrices([...four, bike('E E', 0)])).toEqual({ kind: 'some', hourVnd: 30_000 });
+  });
+
   it('leaves out a bike that is not rented by the hour, and is null without any', () => {
     expect(hourPrices([bike('VinFast Evo', 0), bike('Honda Lead', 30_000)])).toEqual({
       kind: 'groups',

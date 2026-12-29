@@ -1,5 +1,5 @@
 import type { PublicBikeModel } from '@motorent/contracts/public-site';
-import { fireEvent, screen } from '@testing-library/react';
+import { cleanup, fireEvent, screen } from '@testing-library/react';
 import { NextIntlClientProvider } from 'next-intl';
 import { renderToString } from 'react-dom/server';
 import { describe, expect, it, vi } from 'vitest';
@@ -119,6 +119,18 @@ describe('LateReturn', () => {
     expect(text()).toContain(
       'For each hour you start: 25.000 to 45.000 ₫, see the Hour column of the price list.',
     );
+  });
+
+  it.each(locales)('does not give an hour price to a bike without one in %s', (locale) => {
+    const five = [1, 2, 3, 4, 5].map((n) => ({ ...evo, slug: `evo-${n}` }));
+    const { hourly } = MESSAGES[locale].prices.late;
+    show(five, locale);
+    expect(text()).toContain(plain(hourly.text.replace('{prices}', '30.000 ₫')));
+    cleanup();
+    show([...five, { ...lead, hourVnd: 0 }], locale);
+    expect(text()).toContain(plain(hourly.some.replace('{price}', '30.000 ₫')));
+    // The words send the reader to the column by the name it has on the board.
+    expect(hourly.some).toContain(MESSAGES[locale].prices.list.hour);
   });
 
   it('writes the shop and its town on the pump', () => {

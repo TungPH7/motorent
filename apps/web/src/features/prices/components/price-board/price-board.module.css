@@ -43,22 +43,6 @@
   position: absolute;
   z-index: -1;
   content: '';
-}
-
-.board::before {
-  --post: calc(40 * var(--u)) 100% no-repeat;
-
-  inset: auto calc(60 * var(--u)) calc(-28 * var(--u));
-  block-size: calc(40 * var(--u));
-  background:
-    var(--p-steel) 0 0 / var(--post),
-    var(--p-steel) 100% 0 / var(--post);
-}
-
-.board::after {
-  position: absolute;
-  z-index: -1;
-  content: '';
   inset: auto calc(20 * var(--u)) calc(-34 * var(--u));
   block-size: calc(16 * var(--u));
   background: var(--p-board-shadow);

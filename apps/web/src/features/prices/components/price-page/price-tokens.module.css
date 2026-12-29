@@ -1,7 +1,11 @@
 /* The prices page's tokens (approved drawings "PricesPump", 29/12). They sit on the page's main, not in
    styles/tokens.css, which is in every page's render-blocking stylesheet. Raw values are allowed here
    only (styles/css-values.test.ts); the colours of words reach 4.5:1 (price-tokens.test.ts). Never
-   --color-accent: a holiday theme does not recolour the sign. */
+   --color-accent: a holiday theme does not recolour the sign.
+   The names are short because the page's stylesheet has only so much room before the first paint
+   (scripts/check-stylesheets.mjs): --u is one pixel of the drawing, --pc-* a colour ("prices, colour")
+   and --p-* any other value of the page; --dial-* and --flip-* belong to the late dial and to the
+   leaves. */
 
 /* The two cuts of the brand font that only the sign needs (packages/brand/README.md): narrow digits
    for its leaves and wide capitals for the shop's name. The leaves stay blank while their digits are
@@ -143,7 +147,6 @@
   --flip-axle: var(--pc-axle);
   --flip-stretch: 62%;
   --flip-axle-least: 3px;
-  /* How far the eye is from a leaf, in leaves. */
 
   /* The keys. */
   --pc-key: #fffdf7;

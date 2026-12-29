@@ -315,6 +315,7 @@
     "title": "料金",
     "lead": "各バイクの1時間・1日・1週間・1か月の料金とデポジットです。",
     "caption": "バイクとプラン別のレンタル料金（ベトナムドン）",
+    "boardCaption": "プラン別のレンタル料金（ベトナムドン）：{bikes}",
     "bike": "バイク",
     "notOffered": "提供なし",
     "list": {
@@ -348,6 +349,7 @@
         "title": "その後は時間料金",
         "text": "始まった1時間ごとに、{prices}。",
         "range": "始まった1時間ごとに{low}〜{high}です。料金表の「1時間」をご覧ください。",
+        "some": "始まった1時間ごとに{price}です。料金表の「1時間」に料金があるバイクが対象です。",
         "unknown": "始まった1時間ごとに、バイクの時間料金がかかります。",
         "on": "{bikes}は{price}",
         "both": "{first}、{second}",
@@ -486,8 +488,8 @@
       "carry": "走るときは毎回、その両方を、当店がお渡しするバイクの書類と一緒に携帯してください。",
       "card": "運転免許証",
       "booklet": {
-        "convention1968": "CONVENTION ON ROAD TRAFFIC OF 8 NOVEMBER 1968",
-        "convention1949": "CONVENTION ON ROAD TRAFFIC OF 19 SEPTEMBER 1949",
+        "convention1968": "CONVENTION ON ROAD TRAFFIC\u00a0OF 8 NOVEMBER 1968",
+        "convention1949": "CONVENTION ON ROAD TRAFFIC\u00a0OF 19 SEPTEMBER 1949",
         "title": "INTERNATIONAL DRIVING PERMIT",
         "titleFr": "PERMIS DE CONDUIRE INTERNATIONAL",
         "year1968": "1968",
@@ -497,12 +499,12 @@
         "ok": {
           "permit": "IDP · 1968年条約",
           "note": "{licenceClass, select, none {ご自身の免許証と一緒に} other {ご自身の{licenceClass}免許証と一緒に}}",
-          "short": "IDP · 1968"
+          "short": "IDP\u00a0·\u00a01968"
         },
         "no": {
           "permit": "IDP · 1949年条約",
           "note": "ここでは無効です",
-          "short": "IDP · 1949"
+          "short": "IDP\u00a0·\u00a01949"
         }
       },
       "stamps": {

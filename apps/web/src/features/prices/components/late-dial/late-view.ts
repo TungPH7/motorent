@@ -100,6 +100,8 @@ function hourlyText(
       return t('late.hourly.unknown');
     case 'same':
       return t('late.hourly.text', { prices: formatVnd(prices.hourVnd) });
+    case 'some':
+      return t('late.hourly.some', { price: formatVnd(prices.hourVnd) });
     case 'range':
       return t('late.hourly.range', {
         low: formatVndNumber(prices.lowVnd),

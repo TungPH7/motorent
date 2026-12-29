@@ -1,6 +1,7 @@
 import type { PublicBikeModel } from '@motorent/contracts/public-site';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import { wordmarkUnits } from '~/components/layout/shop-wordmark/wordmark-units';
+import { defaultLocale, isLocale, localeSettings } from '~/config/i18n';
 import { PLAN_KEYS, planPrice } from '~/lib/bikes/plans';
 import { posterOrder, type PosterPalette } from '~/lib/bikes/poster-order';
 import { shortName } from '~/lib/bikes/short-name';
@@ -35,8 +36,16 @@ export interface BoardBike {
   cells: BoardTilesProps[];
 }
 
+/** A phone's board: some of the bikes, side by side. */
+export interface BoardPart {
+  /** Its name for a screen reader, which says the bikes when they take more than one board. */
+  caption: string;
+  bikes: BoardBike[];
+}
+
 /** The price list's columns and its bikes, in the order and the colours of the sign above. */
 export function useBoardView(models: readonly PublicBikeModel[]) {
+  const locale = useLocale();
   const t = useTranslations('prices');
   const tBikes = useTranslations('bikes');
   const price = (vnd: number, none: BoardTilesProps): BoardTilesProps =>
@@ -64,12 +73,27 @@ export function useBoardView(models: readonly PublicBikeModel[]) {
     };
   });
   const figures = bikes.flatMap(({ cells }) => cells.filter(({ word }) => !word));
+  const list = new Intl.ListFormat(
+    localeSettings[isLocale(locale) ? locale : defaultLocale].languageTag,
+    { type: 'conjunction' },
+  );
+  const caption = t('caption');
+  const boards = Array.from(
+    { length: Math.ceil(bikes.length / BIKES_PER_BOARD) },
+    (_, index): BoardPart => {
+      const shown = bikes.slice(index * BIKES_PER_BOARD, (index + 1) * BIKES_PER_BOARD);
+      const names = list.format(shown.map(({ fullName }) => fullName));
+      return {
+        caption: shown.length < bikes.length ? t('boardCaption', { bikes: names }) : caption,
+        bikes: shown,
+      };
+    },
+  );
   return {
+    caption,
     columns,
     bikes,
-    boards: Array.from({ length: Math.ceil(bikes.length / BIKES_PER_BOARD) }, (_, index) =>
-      bikes.slice(index * BIKES_PER_BOARD, (index + 1) * BIKES_PER_BOARD),
-    ),
+    boards,
     /** The longest price and the longest label, for the type to fit the columns. */
     longestPrice: Math.max(...figures.map(({ text }) => text.length)),
     labelUnits: Math.max(...columns.map(({ label }) => labelUnits(label))),

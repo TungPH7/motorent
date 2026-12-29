@@ -2,7 +2,9 @@
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { POSTER_PALETTES } from '~/lib/bikes/poster-order';
+import { PUMP_PAINTS } from '~/lib/prices/pump-art';
 import { readCss, rulesOf } from '~/testing/css-blocks';
+import { contrast } from '~/testing/css-colours';
 
 const css = readCss(join(import.meta.dirname, 'price-tokens.module.css'));
 
@@ -11,25 +13,13 @@ const BODY_TEXT = 4.5;
 /** WCAG 1.4.3, text from 24 px, and 1.4.11, what shows a control. */
 const LARGE_OR_CONTROL = 3;
 
+/** The colours of a block by name: `--pc-sky` is "sky", `--dial-ink` is "dial-ink". */
 function colours(selector: string): Record<string, string> {
   return Object.fromEntries(
-    [...rulesOf(css, selector).matchAll(/--pc-([\w-]+):\s*(#[0-9a-f]{6})\b/g)].map(
+    [...rulesOf(css, selector).matchAll(/--(?:pc-)?([\w-]+):\s*(#[0-9a-f]{6})\b/g)].map(
       ([, name, hex]) => [name ?? '', hex ?? ''],
     ),
   );
-}
-
-function luminance(hex: string): number {
-  const [r = 0, g = 0, b = 0] = [1, 3, 5].map((index) => {
-    const channel = parseInt(hex.slice(index, index + 2), 16) / 255;
-    return channel <= 0.03928 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4;
-  });
-  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
-}
-
-function contrast(a = '', b = ''): number {
-  const [light = 0, dark = 0] = [luminance(a), luminance(b)].sort((x, y) => y - x);
-  return (light + 0.05) / (dark + 0.05);
 }
 
 const day = colours('.tokens');
@@ -78,6 +68,24 @@ describe('the price sign’s colours', () => {
         BODY_TEXT,
       );
     }
+  });
+
+  // The pump is a picture of its own (lib/prices/pump-art); the page paints the words on it.
+  it.each(MODES)('have the words on the pump at 4.5:1 by %s', (mode, tokens) => {
+    const { plate, ring, cover } = PUMP_PAINTS[mode];
+    for (const [text = '', under] of [
+      ['dial-plate-ink', plate],
+      ['dial-ink', plate],
+      ['dial-ink', ring],
+      ['cap-ink', cover],
+      ['cap-ink', tokens['dial-cover']],
+    ]) {
+      expect(contrast(tokens[text], under), `${text} on ${under}`).toBeGreaterThanOrEqual(
+        BODY_TEXT,
+      );
+    }
+    // The words on the dark part bring its colour along: it must not show.
+    expect(tokens['dial-cover']).toBe(cover);
   });
 
   it.each(MODES)('have the shop’s name and the focus ring at 3:1 by %s', (_, tokens) => {
