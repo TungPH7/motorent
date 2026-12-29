@@ -96,6 +96,17 @@
       "see": "Xem các xe"
     }
   },
+  "faq": {
+    "title": "Hỏi là có đáp",
+    "list": "Tất cả câu hỏi",
+    "slip": {
+      "title": "Chưa thấy câu hỏi của bạn?",
+      "about": "Hãy viết cho tiệm. Người của tiệm sẽ trả lời bạn.",
+      "label": "Câu hỏi của bạn",
+      "greeting": "Chào {shop}, ",
+      "send": "Gửi qua {app}"
+    }
+  },
   "theme": {
     "toDark": "Chuyển sang nền tối",
     "toLight": "Chuyển sang nền sáng"

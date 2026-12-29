@@ -96,6 +96,17 @@
       "see": "Voir nos motos"
     }
   },
+  "faq": {
+    "title": "On vous répond",
+    "list": "Toutes les questions",
+    "slip": {
+      "title": "Votre question n’est pas ici ?",
+      "about": "Écrivez-la-nous. Une personne de l’agence vous répond.",
+      "label": "Votre question",
+      "greeting": "Bonjour {shop}, ",
+      "send": "Envoyer sur {app}"
+    }
+  },
   "theme": {
     "toDark": "Passer en mode sombre",
     "toLight": "Passer en mode clair"

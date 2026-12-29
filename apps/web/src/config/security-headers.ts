@@ -38,6 +38,12 @@ const GOOGLE_TAG_ORIGINS = {
   frame: ['https://td.doubleclick.net', 'https://www.googletagmanager.com'],
 } as const;
 
+/**
+ * Where the question slip of the FAQ sends its form without JavaScript: WhatsApp's short address,
+ * which redirects to the other one. Chromium holds a form's redirects to the policy too.
+ */
+const WHATSAPP_FORM_ORIGINS = ['https://wa.me', 'https://api.whatsapp.com'] as const;
+
 export interface SecurityHeaderOptions {
   /** The site is served over https (SITE_URL): the browser may upgrade and pin it. */
   https: boolean;
@@ -71,7 +77,7 @@ function contentSecurityPolicy({ https, dev }: SecurityHeaderOptions): string {
     `frame-src ${YOUTUBE_EMBED_ORIGIN} ${GOOGLE_MAPS_ORIGIN} ${GOOGLE_TAG_ORIGINS.frame.join(' ')}`,
     `object-src 'none'`,
     `base-uri 'self'`,
-    `form-action 'self'`,
+    `form-action 'self' ${WHATSAPP_FORM_ORIGINS.join(' ')}`,
     `frame-ancestors 'none'`,
     ...(https ? ['upgrade-insecure-requests'] : []),
   ].join('; ');
