@@ -195,6 +195,54 @@
       "open": "{model} 펼쳐 보기",
       "message": "메시지 보내기"
     },
+    "colors": {
+      "alone": {
+        "RED": "빨간색",
+        "WHITE": "흰색",
+        "BLACK": "검은색",
+        "GREY": "회색",
+        "SILVER": "은색",
+        "BLUE": "파란색",
+        "GREY_BLUE": "청회색",
+        "GREEN": "초록색",
+        "YELLOW": "노란색",
+        "ORANGE": "주황색",
+        "BROWN": "갈색",
+        "PINK": "분홍색",
+        "CREAM": "크림색"
+      },
+      "withBike": {
+        "RED": "빨간색",
+        "WHITE": "흰색",
+        "BLACK": "검은색",
+        "GREY": "회색",
+        "SILVER": "은색",
+        "BLUE": "파란색",
+        "GREY_BLUE": "청회색",
+        "GREEN": "초록색",
+        "YELLOW": "노란색",
+        "ORANGE": "주황색",
+        "BROWN": "갈색",
+        "PINK": "분홍색",
+        "CREAM": "크림색"
+      }
+    },
+    "units": {
+      "free": "오늘 이용 가능",
+      "title": "{color, select, none {{year, select, none {{model}} other {{year}년식}}} other {{year, select, none {{paint}} other {{paint}, {year}년식}}}}",
+      "ask": {
+        "free": "{color, select, none {} other {{paint} }}{model}{detail, select, year { ({year}년식)} yearAndPlate { ({year}년식, {plate})} plate { ({plate})} other {}} 대여 문의하기",
+        "backOn": "{date}부터 {color, select, none {} other {{paint} }}{model}{detail, select, year { ({year}년식)} yearAndPlate { ({year}년식, {plate})} plate { ({plate})} other {}} 대여 문의하기",
+        "backToday": "오늘부터 {color, select, none {} other {{paint} }}{model}{detail, select, year { ({year}년식)} yearAndPlate { ({year}년식, {plate})} plate { ({plate})} other {}} 대여 문의하기",
+        "noDay": "{color, select, none {} other {{paint} }}{model}{detail, select, year { ({year}년식)} yearAndPlate { ({year}년식, {plate})} plate { ({plate})} other {}} 문의하기"
+      },
+      "message": {
+        "free": "안녕하세요! {color, select, none {} other {{paint} }}{model} ({year, select, none {} other {{year}년식, }}번호판 {plate}) 대여를 원합니다.",
+        "backOn": "안녕하세요! {date}부터 {color, select, none {} other {{paint} }}{model} ({year, select, none {} other {{year}년식, }}번호판 {plate}) 대여를 원합니다.",
+        "backToday": "안녕하세요! 오늘부터 {color, select, none {} other {{paint} }}{model} ({year, select, none {} other {{year}년식, }}번호판 {plate}) 대여를 원합니다.",
+        "noDay": "안녕하세요! {color, select, none {} other {{paint} }}{model} ({year, select, none {} other {{year}년식, }}번호판 {plate}) 대여는 언제부터 가능한가요?"
+      }
+    },
     "summary": {
       "sentence": "{name} — {kind}: {details}.",
       "bare": "{name} — {kind}.",

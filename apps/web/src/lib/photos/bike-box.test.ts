@@ -2,6 +2,7 @@
 import { HttpResponse, http } from 'msw';
 import sharp from 'sharp';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { bikeUnitFixture, modelPhotoFixture } from '~/testing/msw/public-api';
 import { server } from '~/testing/msw/server';
 
 const BASE = 'https://photos.test/public';
@@ -23,11 +24,13 @@ async function depthMap(): Promise<ArrayBuffer> {
   return new Uint8Array(map).buffer;
 }
 
-async function load(base: string = BASE) {
+async function loadModule(base: string = BASE) {
   vi.resetModules();
   vi.stubEnv('S3_PUBLIC_BASE_URL', base);
-  return (await import('./bike-box')).bikeBox;
+  return import('./bike-box');
 }
+
+const load = async (base?: string) => (await loadModule(base)).bikeBox;
 
 beforeEach(() => {
   vi.spyOn(console, 'warn').mockImplementation(() => undefined);
@@ -57,5 +60,72 @@ describe('bikeBox', () => {
     expect(await bikeBox('https://elsewhere.test/x.png')).toBeNull();
     expect(await bikeBox(MAP)).toBeNull();
     expect(await (await load(''))(MAP)).toBeNull();
+  });
+});
+
+describe('bikeBoxes', () => {
+  const BOX = { width: 40, height: 30, left: 8, top: 15, boxWidth: 20, boxHeight: 10 };
+  const photo = (name: string, color: 'RED' | 'BLUE' | null) => ({
+    ...modelPhotoFixture(`${BASE}/bike-models/evo/${name}.jpg`),
+    depthUrl: `${BASE}/bike-models/evo/${name}.depth.png`,
+    color,
+  });
+
+  it('measures the cover and the photos the bikes show, by photo, and no other map', async () => {
+    const asked: string[] = [];
+    const map = await depthMap();
+    server.use(
+      http.get(`${BASE}/bike-models/evo/:file`, ({ params }) => {
+        asked.push(String(params.file));
+        return HttpResponse.arrayBuffer(map);
+      }),
+    );
+    const { bikeBoxes } = await loadModule();
+    const boxes = await bikeBoxes([
+      {
+        photos: [
+          photo('cover', null),
+          photo('red', 'RED'),
+          photo('red-again', 'RED'),
+          photo('blue', 'BLUE'),
+        ],
+        units: [
+          bikeUnitFixture({ color: 'RED' }),
+          bikeUnitFixture({ plate: '43T1-000.02', color: 'WHITE' }),
+        ],
+      },
+    ]);
+    expect(boxes).toEqual({
+      '/photos/bike-models/evo/cover.jpg': BOX,
+      '/photos/bike-models/evo/red.jpg': BOX,
+    });
+    expect(asked.sort()).toEqual(['cover.depth.png', 'red.depth.png']);
+  });
+
+  it('measures the cover alone when the api lists no bikes, and nothing without a photo', async () => {
+    const map = await depthMap();
+    server.use(http.get(`${BASE}/bike-models/evo/:file`, () => HttpResponse.arrayBuffer(map)));
+    const { bikeBoxes } = await loadModule();
+    expect(
+      await bikeBoxes([
+        { photos: [photo('cover', null), photo('red', 'RED')], units: [] },
+        { photos: [], units: [bikeUnitFixture()] },
+      ]),
+    ).toEqual({ '/photos/bike-models/evo/cover.jpg': BOX });
+  });
+
+  it('takes the first photo the site may serve as the cover, and says when it has no map', async () => {
+    const { bikeBoxes } = await loadModule();
+    expect(
+      await bikeBoxes([
+        {
+          photos: [
+            modelPhotoFixture('https://elsewhere.test/x.jpg'),
+            { ...photo('cover', null), depthUrl: null },
+          ],
+          units: [],
+        },
+      ]),
+    ).toEqual({ '/photos/bike-models/evo/cover.jpg': null });
   });
 });

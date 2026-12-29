@@ -195,6 +195,54 @@
       "open": "{model} を大きく見る",
       "message": "メッセージを送る"
     },
+    "colors": {
+      "alone": {
+        "RED": "赤",
+        "WHITE": "白",
+        "BLACK": "黒",
+        "GREY": "グレー",
+        "SILVER": "シルバー",
+        "BLUE": "青",
+        "GREY_BLUE": "ブルーグレー",
+        "GREEN": "緑",
+        "YELLOW": "黄色",
+        "ORANGE": "オレンジ",
+        "BROWN": "茶色",
+        "PINK": "ピンク",
+        "CREAM": "クリーム色"
+      },
+      "withBike": {
+        "RED": "赤",
+        "WHITE": "白",
+        "BLACK": "黒",
+        "GREY": "グレー",
+        "SILVER": "シルバー",
+        "BLUE": "青",
+        "GREY_BLUE": "ブルーグレー",
+        "GREEN": "緑",
+        "YELLOW": "黄色",
+        "ORANGE": "オレンジ",
+        "BROWN": "茶色",
+        "PINK": "ピンク",
+        "CREAM": "クリーム色"
+      }
+    },
+    "units": {
+      "free": "本日ご利用可能",
+      "title": "{color, select, none {{year, select, none {{model}} other {{year}年式}}} other {{year, select, none {{paint}} other {{paint}、{year}年式}}}}",
+      "ask": {
+        "free": "{color, select, none {} other {{paint}の }}{model}{detail, select, year {（{year}年式）} yearAndPlate {（{year}年式、{plate}）} plate {（{plate}）} other { }}のレンタルを問い合わせる",
+        "backOn": "{date}から{color, select, none {} other {{paint}の }}{model}{detail, select, year {（{year}年式）} yearAndPlate {（{year}年式、{plate}）} plate {（{plate}）} other { }}を借りられるか問い合わせる",
+        "backToday": "本日から{color, select, none {} other {{paint}の }}{model}{detail, select, year {（{year}年式）} yearAndPlate {（{year}年式、{plate}）} plate {（{plate}）} other { }}を借りられるか問い合わせる",
+        "noDay": "{color, select, none {} other {{paint}の }}{model}{detail, select, year {（{year}年式）} yearAndPlate {（{year}年式、{plate}）} plate {（{plate}）} other { }}について問い合わせる"
+      },
+      "message": {
+        "free": "こんにちは！{color, select, none {} other {{paint}の }}{model}（{year, select, none {} other {{year}年式、}}ナンバー {plate}）をレンタルしたいです。",
+        "backOn": "こんにちは！{date}から{color, select, none {} other {{paint}の }}{model}（{year, select, none {} other {{year}年式、}}ナンバー {plate}）をレンタルしたいです。",
+        "backToday": "こんにちは！本日から{color, select, none {} other {{paint}の }}{model}（{year, select, none {} other {{year}年式、}}ナンバー {plate}）をレンタルしたいです。",
+        "noDay": "こんにちは！{color, select, none {} other {{paint}の }}{model}（{year, select, none {} other {{year}年式、}}ナンバー {plate}）はいつから借りられますか？"
+      }
+    },
     "summary": {
       "sentence": "{name}：{kind}（{details}）",
       "bare": "{name}：{kind}",

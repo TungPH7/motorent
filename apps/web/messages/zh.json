@@ -195,6 +195,54 @@
       "open": "展开 {model}",
       "message": "给我们发消息"
     },
+    "colors": {
+      "alone": {
+        "RED": "红色",
+        "WHITE": "白色",
+        "BLACK": "黑色",
+        "GREY": "灰色",
+        "SILVER": "银色",
+        "BLUE": "蓝色",
+        "GREY_BLUE": "灰蓝色",
+        "GREEN": "绿色",
+        "YELLOW": "黄色",
+        "ORANGE": "橙色",
+        "BROWN": "棕色",
+        "PINK": "粉色",
+        "CREAM": "奶油色"
+      },
+      "withBike": {
+        "RED": "红色",
+        "WHITE": "白色",
+        "BLACK": "黑色",
+        "GREY": "灰色",
+        "SILVER": "银色",
+        "BLUE": "蓝色",
+        "GREY_BLUE": "灰蓝色",
+        "GREEN": "绿色",
+        "YELLOW": "黄色",
+        "ORANGE": "橙色",
+        "BROWN": "棕色",
+        "PINK": "粉色",
+        "CREAM": "奶油色"
+      }
+    },
+    "units": {
+      "free": "今天可租",
+      "title": "{color, select, none {{year, select, none {{model}} other {{year} 年款}}} other {{year, select, none {{paint}} other {{paint}，{year} 年款}}}}",
+      "ask": {
+        "free": "咨询租用{color, select, none {} other {{paint}}} {model}{detail, select, year {（{year} 年款）} yearAndPlate {（{year} 年款，{plate}）} plate {（{plate}）} other {}}",
+        "backOn": "咨询{date}起租用{color, select, none {} other {{paint}}} {model}{detail, select, year {（{year} 年款）} yearAndPlate {（{year} 年款，{plate}）} plate {（{plate}）} other {}}",
+        "backToday": "咨询今天起租用{color, select, none {} other {{paint}}} {model}{detail, select, year {（{year} 年款）} yearAndPlate {（{year} 年款，{plate}）} plate {（{plate}）} other {}}",
+        "noDay": "咨询{color, select, none {} other {{paint}}} {model}{detail, select, year {（{year} 年款）} yearAndPlate {（{year} 年款，{plate}）} plate {（{plate}）} other {}}"
+      },
+      "message": {
+        "free": "您好！我想租这辆车：{color, select, none {} other {{paint} }}{model}{year, select, none {} other {，{year} 年款}}，车牌 {plate}。",
+        "backOn": "您好！我想从{date}起租这辆车：{color, select, none {} other {{paint} }}{model}{year, select, none {} other {，{year} 年款}}，车牌 {plate}。",
+        "backToday": "您好！我想从今天起租这辆车：{color, select, none {} other {{paint} }}{model}{year, select, none {} other {，{year} 年款}}，车牌 {plate}。",
+        "noDay": "您好！这辆车什么时候可以租？{color, select, none {} other {{paint} }}{model}{year, select, none {} other {，{year} 年款}}，车牌 {plate}。"
+      }
+    },
     "summary": {
       "sentence": "{name}——{kind}：{details}。",
       "bare": "{name}——{kind}。",

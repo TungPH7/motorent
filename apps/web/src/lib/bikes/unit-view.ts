@@ -1,0 +1,143 @@
+import type { BikeColor } from '@motorent/contracts/bike-colors';
+import type { PublicBikeModel } from '@motorent/contracts/public-site';
+import { availabilityView, type AvailabilityKey } from '~/lib/format/availability';
+import { returnDay } from '~/lib/format/return-day';
+import type { MaskBox } from '~/lib/photos/mask-box';
+import { modelPhotos, type ModelPhoto } from '~/lib/photos/model-photos';
+import { posterMark, posterStatus, type PosterContext, type PosterMark } from './poster-mark';
+import { shortName } from './short-name';
+import { unitOrder, type ListedUnit } from './unit-order';
+import { unitPhoto } from './unit-photo';
+
+/** Everything the site shows of one bike of a model, already in the page's language. */
+export interface UnitView {
+  /** The plate: no two bikes of the shop share one. */
+  key: string;
+  color: BikeColor | null;
+  /** "Red, 2025", "Red", "2025" or the model's name. */
+  title: string;
+  /** As stored, "43T1-000.01". */
+  plate: string;
+  /** The plate as it is on the bike, ["43-T1", "000.01"]; null for a plate of any other shape. */
+  plateLines: [string, string] | null;
+  /** "Free today", "Back today", "Rented out", "In maintenance". */
+  status: string;
+  /** The bike cannot be rented today. */
+  gone: boolean;
+  /** Null for a bike that is free today, and for an overdue one: nobody knows when it is back. */
+  mark: PosterMark | null;
+  /** Of the bike's own colour, or one that serves every colour; null without either. */
+  photo: ModelPhoto | null;
+  /** Where the bike stands in `photo`; null when not known. */
+  box: MaskBox | null;
+  /** The button: "Ask for the red Evo", "Ask about the white Evo from January 3". */
+  ask: string;
+  /** The chat text, with colour, year and plate. */
+  message: string;
+}
+
+/** A model as `unitViews` reads it; every `PublicBikeModel` is one. */
+export type ModelWithUnits = Pick<PublicBikeModel, 'name' | 'photos'> & {
+  units: readonly ListedUnit[];
+};
+
+/**
+ * A two-line motorbike plate: the province's two digits, a series of one or two letters and a
+ * digit, then five digits: "43T1-000.01", "43TT1-000.01".
+ */
+const TWO_LINE_PLATE = /^(\d{2})([A-Z]{1,2}\d)-(\d{3}\.\d{2})$/;
+
+function plateLines(plate: string): [string, string] | null {
+  const [, province, series, number] = TWO_LINE_PLATE.exec(plate) ?? [];
+  return province && series && number ? [`${province}-${series}`, number] : null;
+}
+
+/** What the messages' `select` reads for a colour or a year that is not known. */
+const UNKNOWN = 'none';
+
+/** What the button adds to tell a bike from others of its colour (`detail` in the messages). */
+type AskDetail = 'none' | 'year' | 'yearAndPlate' | 'plate';
+
+/** The year among bikes of one colour, the plate too when the year does not tell them apart. */
+function askDetail(unit: ListedUnit, units: readonly ListedUnit[]): AskDetail {
+  const alike = units.filter(({ color }) => color === unit.color);
+  if (alike.length < 2) return 'none';
+  if (unit.modelYear === null) return 'plate';
+  const sameYear = alike.filter(({ modelYear }) => modelYear === unit.modelYear);
+  return sameYear.length > 1 ? 'yearAndPlate' : 'year';
+}
+
+/** Which sentence asks for a bike: an overdue one and one in maintenance have no day to ask for. */
+const REQUEST = {
+  availableToday: 'free',
+  backOn: 'backOn',
+  backToday: 'backToday',
+  rentedOut: 'noDay',
+  maintenance: 'noDay',
+} as const satisfies Record<AvailabilityKey, string>;
+
+function unitView(
+  unit: ListedUnit,
+  model: ModelWithUnits,
+  photos: readonly ModelPhoto[],
+  context: PosterContext,
+): UnitView {
+  const { locale, now, boxes, t } = context;
+  const { availability, color, plate } = unit;
+  const gone = availability.status !== 'AVAILABLE_TODAY';
+  const request = REQUEST[availabilityView(availability, locale, now).key];
+  const photo = unitPhoto(photos, color);
+  const year = unit.modelYear === null ? UNKNOWN : String(unit.modelYear);
+  const words = {
+    color: color ?? UNKNOWN,
+    paint: color === null ? '' : t(`colors.withBike.${color}`),
+    year,
+    plate,
+    date: returnDay(availability, locale, now)?.date ?? '',
+  };
+  // With one bike there is nothing to choose: its button names the model alone (BikePaintOne).
+  const only = model.units.length === 1;
+  return {
+    key: plate,
+    color,
+    title: t('units.title', {
+      color: words.color,
+      paint: color === null ? '' : t(`colors.alone.${color}`),
+      year,
+      model: model.name,
+    }),
+    plate,
+    plateLines: plateLines(plate),
+    status: gone ? posterStatus(availability, context) : t('units.free'),
+    gone,
+    mark: posterMark(availability, context),
+    photo,
+    box: photo === null ? null : (boxes[photo.src] ?? null),
+    ask: t(`units.ask.${request}`, {
+      ...words,
+      color: only ? UNKNOWN : words.color,
+      detail: askDetail(unit, model.units),
+      model: shortName(model.name),
+    }),
+    message: t(`units.message.${request}`, { ...words, model: model.name }),
+  };
+}
+
+/** Each bike of a model in the order the site shows them; empty when the api lists none. */
+export function unitViews(model: ModelWithUnits, context: PosterContext): UnitView[] {
+  const photos = modelPhotos(model);
+  return unitOrder(model.units).map((unit) => unitView(unit, model, photos, context));
+}
+
+/**
+ * The one shown first: the first free one with a photo, else the first free one, else the first.
+ * 0 for an empty list too: callers check that there are bikes.
+ */
+export function firstUnit(units: readonly UnitView[]): number {
+  const withPhoto = units.findIndex(({ gone, photo }) => !gone && photo !== null);
+  if (withPhoto !== -1) return withPhoto;
+  return Math.max(
+    0,
+    units.findIndex(({ gone }) => !gone),
+  );
+}

@@ -195,6 +195,54 @@
       "open": "Mở áp phích {model}",
       "message": "Nhắn cho tiệm"
     },
+    "colors": {
+      "alone": {
+        "RED": "Đỏ",
+        "WHITE": "Trắng",
+        "BLACK": "Đen",
+        "GREY": "Xám",
+        "SILVER": "Bạc",
+        "BLUE": "Xanh dương",
+        "GREY_BLUE": "Xanh xám",
+        "GREEN": "Xanh lá",
+        "YELLOW": "Vàng",
+        "ORANGE": "Cam",
+        "BROWN": "Nâu",
+        "PINK": "Hồng",
+        "CREAM": "Kem"
+      },
+      "withBike": {
+        "RED": "đỏ",
+        "WHITE": "trắng",
+        "BLACK": "đen",
+        "GREY": "xám",
+        "SILVER": "bạc",
+        "BLUE": "xanh dương",
+        "GREY_BLUE": "xanh xám",
+        "GREEN": "xanh lá",
+        "YELLOW": "vàng",
+        "ORANGE": "cam",
+        "BROWN": "nâu",
+        "PINK": "hồng",
+        "CREAM": "kem"
+      }
+    },
+    "units": {
+      "free": "Còn hôm nay",
+      "title": "{color, select, none {{year, select, none {{model}} other {Đời {year}}}} other {{year, select, none {{paint}} other {{paint}, đời {year}}}}}",
+      "ask": {
+        "free": "Hỏi thuê {model}{color, select, none {} other { màu {paint}}}{detail, select, year {, đời {year}} yearAndPlate {, đời {year}, biển số {plate}} plate {, biển số {plate}} other {}}",
+        "backOn": "Hỏi thuê {model}{color, select, none {} other { màu {paint}}}{detail, select, year {, đời {year},} yearAndPlate {, đời {year}, biển số {plate},} plate {, biển số {plate},} other {}} từ ngày {date}",
+        "backToday": "Hỏi thuê {model}{color, select, none {} other { màu {paint}}}{detail, select, year {, đời {year},} yearAndPlate {, đời {year}, biển số {plate},} plate {, biển số {plate},} other {}} từ hôm nay",
+        "noDay": "Hỏi về {model}{color, select, none {} other { màu {paint}}}{detail, select, year {, đời {year}} yearAndPlate {, đời {year}, biển số {plate}} plate {, biển số {plate}} other {}}"
+      },
+      "message": {
+        "free": "Xin chào! Tôi muốn thuê xe {model}{color, select, none {} other { màu {paint}}}{year, select, none {} other {, đời {year}}}, biển số {plate}.",
+        "backOn": "Xin chào! Tôi muốn thuê xe {model}{color, select, none {} other { màu {paint}}}{year, select, none {} other {, đời {year}}}, biển số {plate}, từ ngày {date}.",
+        "backToday": "Xin chào! Tôi muốn thuê xe {model}{color, select, none {} other { màu {paint}}}{year, select, none {} other {, đời {year}}}, biển số {plate}, từ hôm nay.",
+        "noDay": "Xin chào! Khi nào tôi thuê được xe {model}{color, select, none {} other { màu {paint}}}{year, select, none {} other {, đời {year}}}, biển số {plate}?"
+      }
+    },
     "summary": {
       "sentence": "{name} — {kind}: {details}.",
       "bare": "{name} — {kind}.",

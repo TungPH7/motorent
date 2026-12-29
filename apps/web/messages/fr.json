@@ -195,6 +195,54 @@
       "open": "Afficher la {model}",
       "message": "Écrivez-nous"
     },
+    "colors": {
+      "alone": {
+        "RED": "Rouge",
+        "WHITE": "Blanche",
+        "BLACK": "Noire",
+        "GREY": "Grise",
+        "SILVER": "Argentée",
+        "BLUE": "Bleue",
+        "GREY_BLUE": "Gris-bleu",
+        "GREEN": "Verte",
+        "YELLOW": "Jaune",
+        "ORANGE": "Orange",
+        "BROWN": "Marron",
+        "PINK": "Rose",
+        "CREAM": "Crème"
+      },
+      "withBike": {
+        "RED": "rouge",
+        "WHITE": "blanche",
+        "BLACK": "noire",
+        "GREY": "grise",
+        "SILVER": "argentée",
+        "BLUE": "bleue",
+        "GREY_BLUE": "gris-bleu",
+        "GREEN": "verte",
+        "YELLOW": "jaune",
+        "ORANGE": "orange",
+        "BROWN": "marron",
+        "PINK": "rose",
+        "CREAM": "crème"
+      }
+    },
+    "units": {
+      "free": "Disponible aujourd’hui",
+      "title": "{color, select, none {{year, select, none {{model}} other {{year}}}} other {{year, select, none {{paint}} other {{paint}, {year}}}}}",
+      "ask": {
+        "free": "Se renseigner sur cette {model}{color, select, none {} other { {paint}}}{detail, select, year {, {year}} yearAndPlate {, {year}, {plate}} plate {, {plate}} other {}}",
+        "backOn": "Se renseigner sur cette {model}{color, select, none {} other { {paint}}}{detail, select, year {, {year},} yearAndPlate {, {year}, {plate},} plate {, {plate},} other {}} à partir du {date}",
+        "backToday": "Se renseigner sur cette {model}{color, select, none {} other { {paint}}}{detail, select, year {, {year},} yearAndPlate {, {year}, {plate},} plate {, {plate},} other {}} dès aujourd’hui",
+        "noDay": "Se renseigner sur cette {model}{color, select, none {} other { {paint}}}{detail, select, year {, {year}} yearAndPlate {, {year}, {plate}} plate {, {plate}} other {}}"
+      },
+      "message": {
+        "free": "Bonjour ! Je voudrais louer cette moto : {model}{color, select, none {} other { {paint}}}{year, select, none {} other {, {year}}}, immatriculée {plate}.",
+        "backOn": "Bonjour ! Je voudrais louer cette moto à partir du {date} : {model}{color, select, none {} other { {paint}}}{year, select, none {} other {, {year}}}, immatriculée {plate}.",
+        "backToday": "Bonjour ! Je voudrais louer cette moto dès aujourd’hui : {model}{color, select, none {} other { {paint}}}{year, select, none {} other {, {year}}}, immatriculée {plate}.",
+        "noDay": "Bonjour ! Quand pourrai-je louer cette moto : {model}{color, select, none {} other { {paint}}}{year, select, none {} other {, {year}}}, immatriculée {plate} ?"
+      }
+    },
     "summary": {
       "sentence": "{name} — {kind} : {details}.",
       "bare": "{name} — {kind}.",

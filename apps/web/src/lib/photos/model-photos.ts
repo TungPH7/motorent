@@ -1,3 +1,4 @@
+import type { BikeColor } from '@motorent/contracts/bike-colors';
 import type { PublicBikeModel } from '@motorent/contracts/public-site';
 import { serverEnv } from '~/config/env/server-env';
 import { photoPath } from './photo-path';
@@ -10,6 +11,8 @@ export interface ModelPhoto {
   /** Its size as the api measured it; null when not known. */
   width: number | null;
   height: number | null;
+  /** The colour of the bike it shows; null when it serves every colour. */
+  color: BikeColor | null;
 }
 
 /**
@@ -18,10 +21,11 @@ export interface ModelPhoto {
  */
 export function modelPhotos(model: Pick<PublicBikeModel, 'photos'>): ModelPhoto[] {
   const base = serverEnv().S3_PUBLIC_BASE_URL;
-  return model.photos.flatMap(({ url, depthUrl, width, height }) => {
+  return model.photos.flatMap(({ url, depthUrl, width, height, color }) => {
     const src = photoPath(url, base);
     if (src === null) return [];
-    return [{ src, depthSrc: depthUrl === null ? null : photoPath(depthUrl, base), width, height }];
+    const depthSrc = depthUrl === null ? null : photoPath(depthUrl, base);
+    return [{ src, depthSrc, width, height, color }];
   });
 }
 

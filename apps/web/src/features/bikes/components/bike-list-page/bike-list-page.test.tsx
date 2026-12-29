@@ -24,6 +24,8 @@ const PHOTO = {
   height: 900,
   color: null,
 };
+/** The path the site serves PHOTO at. */
+const PHOTO_SRC = '/photos/bike-models/evo/p1.jpg';
 const BOX = { width: 984, height: 900, left: 56, top: 27, boxWidth: 781, boxHeight: 810 };
 
 const evo = bikeModelFixture({
@@ -61,7 +63,7 @@ function renderPage(
       locale={locale}
       site={siteFixture({ rates: RATES })}
       now={NOW}
-      boxes={{ 'vinfast-evo': BOX }}
+      boxes={{ [PHOTO_SRC]: BOX }}
       {...props}
     />,
     { locale },
@@ -203,7 +205,7 @@ describe('BikeListPage', () => {
   });
 
   it('shows the photo whole when the server could not read its map', () => {
-    renderPage([evo], { boxes: { 'vinfast-evo': null } });
+    renderPage([evo], { boxes: { [PHOTO_SRC]: null } });
     const article = poster('VinFast Evo');
     expect(article.querySelector('img')).not.toBeNull();
     expect(article.querySelector('[data-cutout]')).toBeNull();

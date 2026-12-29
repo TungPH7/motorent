@@ -11,7 +11,7 @@ export interface BikeListPageProps {
   locale: Locale;
   site: PublicSite;
   now: Date;
-  /** Where each model's bike stands in its cover photo, by slug (lib/photos/bike-box). */
+  /** Where the bike stands in each photo on show, by the photo's `src` (lib/photos/bike-box). */
   boxes: Readonly<Record<string, MaskBox | null>>;
 }
 
