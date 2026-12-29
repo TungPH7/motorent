@@ -25,6 +25,11 @@ describe('PrivacyPage', () => {
     expect(screen.getByText(/under that app’s own privacy policy/)).toBeInTheDocument();
     expect(screen.getByText(/Last updated/)).toBeInTheDocument();
   });
+
+  it('writes the day of the last change the day first, as the drawings do', () => {
+    renderWithIntl(<PrivacyPage site={siteFixture()} locale="en" />);
+    expect(screen.getByText(/Last updated/)).toHaveTextContent(/ \d{1,2} [A-Z][a-z]+ \d{4}$/);
+  });
 });
 
 describe('PrivacyPage measurement section', () => {

@@ -26,9 +26,9 @@ export function returnDay(
   const today = shopDateOf(now);
   // Shop dates sort as text.
   const at = new Date(availability.availableFrom < today ? today : availability.availableFrom);
-  const { languageTag } = localeSettings[locale];
+  const { dateTag } = localeSettings[locale];
   const format = (options: Intl.DateTimeFormatOptions) =>
-    new Intl.DateTimeFormat(languageTag, { ...options, timeZone: SHOP_TIME_ZONE });
+    new Intl.DateTimeFormat(dateTag, { ...options, timeZone: SHOP_TIME_ZONE });
   const day = format({ day: 'numeric' })
     .formatToParts(at)
     .find(({ type }) => type === 'day');

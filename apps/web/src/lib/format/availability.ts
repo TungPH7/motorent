@@ -33,7 +33,7 @@ export function availabilityView(
       if (availableFrom === null) return { tone: 'busy', key: 'rentedOut', values: {} };
       // Shop dates sort as text. One that has passed is an answer cached before midnight.
       if (availableFrom <= shopDateOf(now)) return { tone: 'busy', key: 'backToday', values: {} };
-      const date = new Intl.DateTimeFormat(localeSettings[locale].languageTag, {
+      const date = new Intl.DateTimeFormat(localeSettings[locale].dateTag, {
         weekday: 'long',
         day: 'numeric',
         month: 'long',

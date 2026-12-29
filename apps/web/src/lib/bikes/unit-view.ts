@@ -30,7 +30,7 @@ export interface UnitView {
   photo: ModelPhoto | null;
   /** Where the bike stands in `photo`; null when not known. */
   box: MaskBox | null;
-  /** The button: "Ask for the red Evo", "Ask about the white Evo from January 3". */
+  /** The button: "Ask for the red Evo", "Ask about the white Evo from 3 January". */
   ask: string;
   /** The chat text, with colour, year and plate. */
   message: string;
@@ -43,9 +43,10 @@ export type ModelWithUnits = Pick<PublicBikeModel, 'name' | 'photos'> & {
 
 /**
  * A two-line motorbike plate: the province's two digits, a series of one or two letters and a
- * digit, then five digits: "43T1-000.01", "43TT1-000.01".
+ * digit, then five digits: "43T1-000.01", "43TT1-000.01". Đ is a letter of the electric bikes'
+ * series, "43MĐ1-000.01".
  */
-const TWO_LINE_PLATE = /^(\d{2})([A-Z]{1,2}\d)-(\d{3}\.\d{2})$/;
+const TWO_LINE_PLATE = /^(\d{2})([A-ZĐ]{1,2}\d)-(\d{3}\.\d{2})$/;
 
 function plateLines(plate: string): [string, string] | null {
   const [, province, series, number] = TWO_LINE_PLATE.exec(plate) ?? [];
@@ -127,17 +128,4 @@ function unitView(
 export function unitViews(model: ModelWithUnits, context: PosterContext): UnitView[] {
   const photos = modelPhotos(model);
   return unitOrder(model.units).map((unit) => unitView(unit, model, photos, context));
-}
-
-/**
- * The one shown first: the first free one with a photo, else the first free one, else the first.
- * 0 for an empty list too: callers check that there are bikes.
- */
-export function firstUnit(units: readonly UnitView[]): number {
-  const withPhoto = units.findIndex(({ gone, photo }) => !gone && photo !== null);
-  if (withPhoto !== -1) return withPhoto;
-  return Math.max(
-    0,
-    units.findIndex(({ gone }) => !gone),
-  );
 }

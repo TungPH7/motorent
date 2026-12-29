@@ -45,7 +45,7 @@ const SAMPLE_VALUES = {
   code: 'EN',
   app: 'App name',
   title: 'Hai Van Pass',
-  date: 'Friday, December 11',
+  date: 'Friday 11 December',
   price: '150.000 ₫',
   estimate: '≈ US$6',
   name: 'Honda Lead',

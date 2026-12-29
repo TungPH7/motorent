@@ -20,7 +20,7 @@ describe('availabilityView', () => {
   it("says when a rented model is back, as a day and date in the shop's time zone", () => {
     const friday = backOn('2026-12-11');
     expect(availabilityView(friday, 'en', NOW)).toMatchObject({ tone: 'busy', key: 'backOn' });
-    expect(plain(availabilityView(friday, 'en', NOW).values.date)).toBe('Friday, December 11');
+    expect(plain(availabilityView(friday, 'en', NOW).values.date)).toBe('Friday 11 December');
     expect(plain(availabilityView(friday, 'vi', NOW).values.date)).toBe('Thứ Sáu, 11 tháng 12');
     expect(plain(availabilityView(friday, 'ja', NOW).values.date)).toBe('12月11日金曜日');
   });

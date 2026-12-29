@@ -7,7 +7,7 @@ import { bikeModelFixture, bikeUnitFixture, modelPhotoFixture } from '~/testing/
 import { MESSAGES } from '~/testing/render';
 import type { PosterContext } from './poster-mark';
 import type { ListedUnit } from './unit-order';
-import { firstUnit, unitViews, type UnitView } from './unit-view';
+import { unitViews, type UnitView } from './unit-view';
 
 const NOW = new Date('2026-12-29T03:00:00Z');
 const BASE = 'https://photos.test/public';
@@ -108,9 +108,9 @@ describe('unitViews', () => {
       status: 'Rented out',
       gone: true,
       mark: { kind: 'calendar', day: '3', month: 'January' },
-      ask: 'Ask about the white Evo from January 3',
+      ask: 'Ask about the white Evo from 3 January',
       message:
-        "Hello! I'd like to rent the white VinFast Evo, 2024, plate 43T1-000.01, from January 3.",
+        "Hello! I'd like to rent the white VinFast Evo, 2024, plate 43T1-000.01, from 3 January.",
     });
   });
 
@@ -158,8 +158,8 @@ describe('unitViews', () => {
     });
     expect(viewOf({ color: null, modelYear: null, availability: JANUARY_3 })).toMatchObject({
       title: 'VinFast Evo',
-      ask: 'Ask about the Evo from January 3',
-      message: "Hello! I'd like to rent the VinFast Evo, plate 43T1-000.01, from January 3.",
+      ask: 'Ask about the Evo from 3 January',
+      message: "Hello! I'd like to rent the VinFast Evo, plate 43T1-000.01, from 3 January.",
     });
   });
 
@@ -186,7 +186,7 @@ describe('the button of bikes alike', () => {
       ]),
     ).toEqual({
       '43T1-000.01': 'Ask for the red Evo, 2023',
-      '43T1-000.02': 'Ask about the red Evo, 2025, from January 3',
+      '43T1-000.02': 'Ask about the red Evo, 2025, from 3 January',
       '43T1-000.03': 'Ask for the green Evo',
     });
   });
@@ -231,6 +231,9 @@ describe('the plate in two lines', () => {
   it.each([
     ['43T1-000.01', ['43-T1', '000.01']],
     ['43TT1-000.01', ['43-TT1', '000.01']],
+    // An electric bike's series, with the plate's own letter and with a plain D.
+    ['43MĐ1-000.01', ['43-MĐ1', '000.01']],
+    ['43MD1-000.01', ['43-MD1', '000.01']],
   ])('splits %s', (plate, lines) => {
     expect(unitViews(evo([{ plate }]), context())[0]).toMatchObject({ plate, plateLines: lines });
   });
@@ -300,17 +303,17 @@ describe('the words of a bike in every language', () => {
     ja: [
       [
         '赤、2025年式',
-        '赤の Evo のレンタルを問い合わせる',
-        'こんにちは！赤の VinFast Evo（2025年式、ナンバー 43T1-000.01）をレンタルしたいです。',
+        '赤のEvoのレンタルを問い合わせる',
+        'こんにちは！赤のVinFast Evo（2025年式、ナンバー 43T1-000.01）をレンタルしたいです。',
       ],
       [
         '赤、2025年式',
-        '1月3日から赤の Evo を借りられるか問い合わせる',
-        'こんにちは！1月3日から赤の VinFast Evo（2025年式、ナンバー 43T1-000.01）をレンタルしたいです。',
+        '1月3日から赤のEvoを借りられるか問い合わせる',
+        'こんにちは！1月3日から赤のVinFast Evo（2025年式、ナンバー 43T1-000.01）をレンタルしたいです。',
       ],
       [
         'VinFast Evo',
-        'Evo のレンタルを問い合わせる',
+        'Evoのレンタルを問い合わせる',
         'こんにちは！VinFast Evo（ナンバー 43T1-000.01）をレンタルしたいです。',
       ],
     ],
@@ -364,29 +367,5 @@ describe('the words of a bike in every language', () => {
         }
       }
     }
-  });
-});
-
-describe('firstUnit', () => {
-  const view = (gone: boolean, withPhoto: boolean) =>
-    ({
-      ...viewOf({ color: 'RED' }),
-      gone,
-      photo: withPhoto
-        ? { src: '/photos/a.jpg', depthSrc: null, width: null, height: null, color: null }
-        : null,
-    }) satisfies UnitView;
-
-  it('is the first free bike with a photo', () => {
-    expect(firstUnit([view(true, true), view(false, false), view(false, true)])).toBe(2);
-  });
-
-  it('is the first free bike when none that is free has a photo', () => {
-    expect(firstUnit([view(true, true), view(false, false), view(false, false)])).toBe(1);
-  });
-
-  it('is the first bike when none is free, and 0 for no bikes', () => {
-    expect(firstUnit([view(true, false), view(true, true)])).toBe(0);
-    expect(firstUnit([])).toBe(0);
   });
 });

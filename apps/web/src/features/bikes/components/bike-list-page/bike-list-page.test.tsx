@@ -121,7 +121,7 @@ describe('BikeListPage', () => {
     const article = poster('Honda Lead');
     expect(article).toHaveAttribute('data-gone', 'true');
     expect(article).toHaveTextContent('Rented out');
-    const calendar = within(article).getByRole('img', { name: 'Back on January 3' });
+    const calendar = within(article).getByRole('img', { name: 'Back on 3 January' });
     expect([...calendar.querySelectorAll('text')].map((text) => text.textContent)).toEqual([
       'Back on',
       '3',
@@ -135,14 +135,14 @@ describe('BikeListPage', () => {
     const article = poster('Honda Lead');
     expect(article).toHaveAttribute('data-gone', 'true');
     expect(within(article).getByText('Back today')).toBeInTheDocument();
-    expect(within(article).getByRole('img', { name: 'Back on December 13' })).toBeInTheDocument();
+    expect(within(article).getByRole('img', { name: 'Back on 13 December' })).toBeInTheDocument();
   });
 
   it('hangs today’s leaf by "Back today" when the answer is from before midnight', () => {
     renderPage([evo, leadBackToday], { now: new Date('2026-12-13T17:00:20Z') });
     const article = poster('Honda Lead');
     expect(within(article).getByText('Back today')).toBeInTheDocument();
-    expect(within(article).getByRole('img', { name: 'Back on December 14' })).toBeInTheDocument();
+    expect(within(article).getByRole('img', { name: 'Back on 14 December' })).toBeInTheDocument();
   });
 
   it('fades the poster of an overdue bike, with no calendar and no workshop sign', () => {

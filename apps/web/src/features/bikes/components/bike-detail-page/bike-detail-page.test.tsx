@@ -91,7 +91,7 @@ describe('BikeDetailPage', () => {
 
   it.each([
     [{ status: 'MAINTENANCE', availableFrom: null }, 'In maintenance'],
-    [{ status: 'BACK_ON', availableFrom: '2026-12-14' }, 'Rented out, back on Monday, December 14'],
+    [{ status: 'BACK_ON', availableFrom: '2026-12-14' }, 'Rented out, back on Monday 14 December'],
     [{ status: 'BACK_ON', availableFrom: '2026-12-13' }, 'Rented out, back today'],
     [{ status: 'BACK_ON', availableFrom: null }, 'Rented out'],
   ] as const)("says today's status in words: %o", (availability, words) => {
