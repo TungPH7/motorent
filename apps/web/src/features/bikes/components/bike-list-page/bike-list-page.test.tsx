@@ -22,6 +22,7 @@ const PHOTO = {
   depthUrl: `${BUCKET}/bike-models/evo/p1.depth.png`,
   width: 984,
   height: 900,
+  color: null,
 };
 const BOX = { width: 984, height: 900, left: 56, top: 27, boxWidth: 781, boxHeight: 810 };
 

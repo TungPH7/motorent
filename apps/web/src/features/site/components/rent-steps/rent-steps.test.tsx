@@ -77,6 +77,7 @@ function model(slug: string, name: string, type: PublicBikeModel['type'], depth 
         depthUrl: depth ? `${BASE}/${slug}/p1.depth-a1.png` : null,
         width: 1600,
         height: 1067,
+        color: null,
       },
     ],
   });

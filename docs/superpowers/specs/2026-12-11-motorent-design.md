@@ -228,11 +228,12 @@ GitHub Actions ─► VPS (build, triển khai, smoke test)
   - loại xe (điện, tay ga, xe số);
   - thông số dạng số: cc hoặc W, tốc độ tối đa, cốp (lít), chiều cao yên, khối lượng, quãng đường cho xe điện;
   - hạng bằng lái theo luật;
-  - ảnh, và model 3D cho Evo;
+  - ảnh (mỗi ảnh gắn được với một màu; ảnh không gắn màu dùng chung cho mọi màu), và model 3D cho Evo;
   - giá ngày, giá tuần, giá tháng, giá giờ (dùng cho giờ lẻ và trả trễ), mức tiền cọc;
   - mô tả 6 thứ tiếng, quản lý trong CMS.
 - **Xe** (từng chiếc):
-  - biển số, dòng xe, cơ sở, màu;
+  - biển số, dòng xe, cơ sở;
+  - màu (chọn trong danh sách cố định, web dịch tên màu ra 6 thứ tiếng) và năm sản xuất (bỏ trống được);
   - ngày mua, mua mới hay cũ, hạn bảo hành;
   - số km hiện tại;
   - trạng thái kỹ thuật: dùng được, hoặc đang bảo dưỡng.
@@ -364,11 +365,12 @@ Mỗi màn hình có một mã riêng, ví dụ `ADM-RENT01` hay `USR-HOME01`, g
 
 ### 6.4 Trạng thái xe trên A1
 
-- Tính theo dòng xe, từ lịch của các xe trong dòng: đơn giữ, hợp đồng, bảo dưỡng.
+- Tính theo dòng xe, từ lịch của các xe trong dòng: đơn giữ, hợp đồng, bảo dưỡng. Dòng xe chỉ coi là đang cho thuê khi mọi chiếc dùng được đều đang cho thuê.
 - Có ba trạng thái:
   - **"Còn xe hôm nay"**;
   - **"Đang cho thuê, có lại từ thứ Sáu 12/12"**, lấy ngày trống sớm nhất;
   - **"Đang bảo dưỡng"**.
+- Web cũng nói trạng thái của từng chiếc đang dùng (không kể xe đã ngừng dùng), theo đúng quy tắc này áp cho riêng chiếc đó. Mỗi chiếc hiện biển số đầy đủ (chủ dự án quyết ngày 29/12; việc này nằm trong danh sách luật sư duyệt), màu, năm sản xuất và trạng thái. Không hiện mã nội bộ, số km, ngày mua, ghi chú. Thứ tự: xe còn hôm nay, rồi xe có lại sớm nhất, rồi xe đang bảo dưỡng; bằng nhau thì theo biển số.
 - Bạn đã chê câu kiểu "Trống hôm nay · đã đặt từ 8/12" là khó hiểu. Người làm viết câu cho cả 6 thứ tiếng, với quy tắc: luôn nói rõ hôm nay có xe không, và khi nào có lại.
 - Web cập nhật trong vòng 1 phút sau khi nhân viên lưu đơn giữ, hợp đồng, trả xe hoặc bảo dưỡng.
 
