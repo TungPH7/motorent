@@ -30,6 +30,16 @@
 
 @font-face {
   font-family: 'Paper Segoe';
+  font-weight: 600 700;
+  src: local('Segoe UI Bold');
+  size-adjust: 100.3%;
+  ascent-override: 96.3%;
+  descent-override: 28.5%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: 'Paper Segoe';
   font-weight: 400;
   src: local('Segoe UI');
   size-adjust: 100.8%;
@@ -64,6 +74,18 @@
 
 @font-face {
   font-family: 'Paper Arial';
+  font-weight: 600 700;
+  src:
+    local('Arial Bold'), local('Arial-BoldMT'), local('Liberation Sans Bold'),
+    local('LiberationSans-Bold');
+  size-adjust: 99%;
+  ascent-override: 97.6%;
+  descent-override: 28.9%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: 'Paper Arial';
   font-weight: 400;
   src: local('Arial'), local('ArialMT'), local('Liberation Sans'), local('LiberationSans');
   size-adjust: 99.8%;
@@ -89,6 +111,16 @@
   size-adjust: 110%;
   ascent-override: 87.8%;
   descent-override: 26%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: 'Paper Roboto';
+  font-weight: 600 700;
+  src: local('Roboto Bold'), local('Roboto-Bold');
+  size-adjust: 105.3%;
+  ascent-override: 91.7%;
+  descent-override: 27.2%;
   line-gap-override: 0%;
 }
 
@@ -317,6 +349,12 @@
   --paper-tile-flower: #f0c9a0;
 }
 
+.tokens[data-tiles='blue'] {
+  --paper-tile-ground: #2f6f9f;
+  --paper-tile-light: #3f80b1;
+  --paper-tile-flower: #f3d9a4;
+}
+
 @media (min-width: 64rem) {
   .tokens {
     --paper-u: min(0.0625rem, 100cqi / 1200);
@@ -390,6 +428,12 @@
   --paper-tile-ground: #43121a;
   --paper-tile-light: #531a23;
   --paper-tile-flower: #7c6046;
+}
+
+:global(:root[data-mode='dark']) .tokens[data-tiles='blue'] {
+  --paper-tile-ground: #173a55;
+  --paper-tile-light: #1f4763;
+  --paper-tile-flower: #7f6f4c;
 }
 
 /* A topic's colour for whatever is printed in it: its page, its place in the bar, its name. */
