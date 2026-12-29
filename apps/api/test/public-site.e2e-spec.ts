@@ -237,9 +237,14 @@ describe('Public site (e2e)', () => {
       },
     ]);
     const text = res.text;
-    const secrets = ['Jane', 'P-0101', 'hidden.jpg', 'contracts/', 'odometer', 'purchase', 'note'];
+    const secrets = ['Jane', 'P-0101', 'hidden.jpg', 'contracts/'];
     for (const secret of secrets) {
       expect(text).not.toContain(secret);
+    }
+    // Field names, as keys of the JSON: a word of a public text may well hold "note" or "purchase".
+    const privateKeys = ['odometerKm', 'purchasedOn', 'purchaseCondition', 'warrantyUntil', 'note'];
+    for (const key of privateKeys) {
+      expect(text).not.toContain(`"${key}":`);
     }
     for (const id of [...fleet.vehicleIds, fleet.bikeModelId, fleet.customerId]) {
       expect(text).not.toContain(id);
@@ -567,10 +572,10 @@ describe('Public site (e2e)', () => {
   });
 
   it('lists a photo with the colour it shows', async () => {
-    const model = await prisma.bikeModel.findUniqueOrThrow({ where: { slug: 'public-air' } });
+    const { model } = await modelWithVehicle('public-colour');
     const photo = await addPhoto('BIKE_MODEL', model.id, 'air-blue', new Date());
     await prisma.photo.update({ where: { id: photo.id }, data: { color: 'BLUE' } });
-    const one = (await site().get('/api/v1/public/bike-models/public-air').expect(200))
+    const one = (await site().get('/api/v1/public/bike-models/public-colour').expect(200))
       .body as PublicBikeModel;
     expect(one.photos).toEqual([{ ...image('air-blue'), depthUrl: null, color: 'BLUE' }]);
   });

@@ -467,7 +467,8 @@ describe('Photos (e2e, S3Mock)', () => {
         orderBy: { createdAt: 'asc' },
       });
 
-    beforeAll(async () => {
+    // A photo of its own for each test: neither sees the other's log lines.
+    beforeEach(async () => {
       modelPhoto = (
         await upload(owner, { kind: 'BIKE_MODEL', ownerId: fleet.bikeModelId }).expect(201)
       ).body as Photo;
@@ -507,7 +508,7 @@ describe('Photos (e2e, S3Mock)', () => {
       });
       await putColor(owner, 'cnosuchphoto', 'RED').expect(404);
       await putColor(owner, modelPhoto.id, 'PURPLE').expect(400);
-      expect(await colorLines()).toHaveLength(2);
+      expect(await colorLines()).toHaveLength(0);
     });
   });
 

@@ -195,6 +195,7 @@ describe('Fleet (e2e)', () => {
       after: { color: 'GREY_BLUE', modelYear: null },
     });
   });
+
   it('PATCH saves islandLandmark and null clears it', async () => {
     const patch = async (islandLandmark: string | null) =>
       (
