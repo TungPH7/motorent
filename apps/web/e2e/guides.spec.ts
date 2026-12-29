@@ -52,6 +52,13 @@ test('the guide list links to the guide', async ({ page }) => {
   await expect(page).toHaveURL(new RegExp(`${GUIDE_PATH}$`));
 });
 
+test('the page of a topic links to its guides', async ({ page }) => {
+  await page.goto('/en/guides/topics/road-trips');
+  await expect(page.getByRole('heading', { level: 1, name: 'Road trips' })).toBeVisible();
+  await page.getByRole('link', { name: SEED_GUIDE.en.title, exact: true }).click();
+  await expect(page).toHaveURL(new RegExp(`${GUIDE_PATH}$`));
+});
+
 test('the guide names its published languages for search engines, and no other', async ({
   page,
 }) => {

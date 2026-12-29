@@ -1,0 +1,253 @@
+/* The newspaper's tokens (approved drawings, 29/12: PaperList, PaperToday, PaperTopic and their night
+   and phone boards), shared by the pages of the guides. They sit on the page's main, not in
+   styles/tokens.css, which is in every page's render-blocking stylesheet. Raw values are allowed here
+   only (styles/css-values.test.ts); the colours are checked in paper-tokens.test.ts. */
+.tokens {
+  /* A pixel of the drawing: never larger, smaller where the sheet is narrower than the drawn one. */
+  --paper-u: min(0.0625rem, 100cqi / 322);
+
+  --paper-color-sheet: #fffdf7;
+  --paper-color-under: #efe9dc;
+  --paper-color-ink: #10293b;
+  --paper-color-body: #24333d;
+  --paper-color-soft: #41505b;
+  --paper-color-red: #d41b2b;
+  --paper-color-strip: #ffc530;
+  --paper-color-strip-ink: #2b1a00;
+  --paper-color-button: #17171a;
+  --paper-color-button-ink: #ffffff;
+  --paper-color-focus: var(--paper-color-ink);
+
+  /* Each topic's colour and the ink on it; "tag" is its name on the paper. */
+  --paper-color-road: #0f6b63;
+  --paper-color-road-ink: #ffffff;
+  --paper-color-road-tag: #0f6b63;
+  --paper-color-law: #d41b2b;
+  --paper-color-law-ink: #ffffff;
+  --paper-color-law-tag: #d41b2b;
+  --paper-color-rent: #ffc530;
+  --paper-color-rent-ink: #2b1a00;
+  --paper-color-rent-tag: #7a5200;
+  --paper-color-food: #f58a5b;
+  --paper-color-food-ink: #2b0d02;
+  --paper-color-food-tag: #a33c10;
+  --paper-color-none: #f1ecdf;
+  --paper-color-none-ink: #10293b;
+
+  --paper-tile-ground: #1d7a72;
+  --paper-tile-light: #2a8a81;
+  --paper-tile-flower: #e9c46a;
+  --paper-tile-joint: rgba(0, 0, 0, 0.12);
+  --paper-tiles-scale: 0.75;
+  --paper-tiles-room: calc(100% / var(--paper-tiles-scale));
+
+  --paper-space-main: 0 var(--space-stage) var(--space-stage);
+  --paper-space-floor: 1.25rem 0.625rem 2.125rem;
+  --paper-radius-floor: 1.75rem;
+  --paper-size-sheet: 81rem;
+  --paper-space-side: 1rem;
+  --paper-space-end: 1.625rem;
+  --paper-space-page: 1.375rem var(--paper-space-side) var(--paper-space-end);
+  --paper-place-under: 0.625rem -0.25rem -0.5rem 0.3125rem;
+  --paper-shadow-under: 0 0.875rem 2.125rem rgba(10, 20, 25, 0.35);
+  --paper-shadow-page: 0 0.125rem 0.625rem rgba(10, 20, 25, 0.22);
+  --paper-size-teeth: 0.375rem;
+  --paper-size-tooth: 0.5625rem;
+  --paper-place-teeth: -0.3125rem;
+  --paper-focus-width: 0.1875rem;
+  --paper-focus-offset: 0.1875rem;
+
+  /* Lines ruled across the page: under the masthead, between two stories. */
+  --paper-line-heavy: 0.3125rem solid var(--paper-color-ink);
+  --paper-line: 0.1875rem solid var(--paper-color-ink);
+
+  /* Type. The drawings narrow their headlines with the font's width axis, which the site's own file
+     does not have: tighter letters run as wide. */
+  --paper-weight-headline: 900;
+  --paper-weight-topic: 800;
+  --paper-tracking: -0.045em;
+  --paper-tracking-tight: -0.05em;
+  --paper-word-space: 0.03em;
+  --paper-text-body: 1.125rem;
+  --paper-text-meta: 0.9375rem;
+  --paper-leading-body: 1.55;
+  --paper-leading-meta: 1.4;
+  --paper-leading-headline: 1;
+  /* Headlines of 60 letters and more are set smaller, and so are letters that fill their square. */
+  --paper-fit-medium: 0.82;
+  --paper-fit-long: 0.7;
+  --paper-headline-least: 1.125rem;
+  --paper-script: 1;
+  --paper-leading-script: 0;
+  --paper-underline: 0.07em;
+  --paper-underline-offset: 0.12em;
+  --paper-em: 1em;
+
+  /* The way back, over the page's title. */
+  --paper-gap-trail: 0.625rem;
+  --paper-size-trail: 2.25rem;
+  --paper-text-trail: 0.9375rem;
+
+  /* The foot of the page: its numbers, and the corner that turns to the next one. */
+  --paper-size-pager: 5.25rem;
+  --paper-space-pager: 1.125rem;
+  --paper-size-number: 2.875rem;
+  --paper-gap-number: 0.375rem;
+  --paper-place-number: 0.75rem;
+  --paper-text-pager: 1.125rem;
+  --paper-weight-pager: 750;
+  --paper-size-corner: 5.25rem;
+  --paper-gap-corner: 0.25rem;
+  --paper-color-current: var(--paper-color-ink);
+  --paper-color-current-ink: var(--paper-color-sheet);
+
+  /* The shop's own advertisement. */
+  --paper-ad-gap: 1rem;
+  --paper-ad-pad: 1.125rem 1rem 1.25rem;
+  --paper-ad-line: 0.25rem;
+  --paper-ad-size: 33;
+  --paper-ad-text: 1rem;
+  --paper-ad-text-space: 0.625rem;
+  --paper-ad-button: 3.125rem;
+  --paper-ad-button-pad: 0.25rem 1.5rem;
+  --paper-ad-button-gap: 0.625rem;
+  --paper-ad-button-text: 1.0625rem;
+  --paper-ad-bikes-gap: 0.375rem;
+  --paper-ad-stand: 6rem;
+  --paper-ad-name-space: 0.5rem;
+  --paper-ad-name: 1rem;
+  --paper-ad-price: 0.875rem;
+
+  --paper-corner-near: #fffdf7;
+  --paper-corner-bend: #ece4d3;
+  --paper-corner-fold: #c9bfa9;
+  --paper-corner-next: #e7dfcf;
+  --paper-corner-shade: rgba(16, 41, 59, 0.1);
+  --paper-corner-crease: rgba(16, 41, 59, 0.25);
+}
+
+/* Vietnamese capitals carry two accents: the lines need room for them. */
+.tokens:lang(vi) {
+  --paper-leading-script: 1.16;
+}
+
+.tokens:lang(ko),
+.tokens:lang(ja),
+.tokens:lang(zh) {
+  --paper-weight-headline: var(--weight-bold);
+  --paper-weight-topic: var(--weight-bold);
+  --paper-tracking: 0;
+  --paper-tracking-tight: 0;
+  --paper-word-space: 0;
+  --paper-script: 0.8;
+  --paper-leading-script: 1.25;
+}
+
+.tokens[data-tiles='red'] {
+  --paper-tile-ground: #8f2430;
+  --paper-tile-light: #a23340;
+  --paper-tile-flower: #f0c9a0;
+}
+
+@media (min-width: 64rem) {
+  .tokens {
+    --paper-u: min(0.0625rem, 100cqi / 1200);
+    --paper-tiles-scale: 1;
+    --paper-space-main: 1.25rem var(--space-stage) var(--space-stage);
+    --paper-space-floor: 2.75rem 3.5rem 3.75rem;
+    --paper-radius-floor: 2.25rem;
+    --paper-space-side: 3rem;
+    --paper-space-end: 2.75rem;
+    --paper-space-page: 2.5rem var(--paper-space-side) var(--paper-space-end);
+    --paper-place-under: 1rem -0.6875rem -0.8125rem 0.6875rem;
+    --paper-size-trail: 1.5rem;
+    --paper-text-trail: 1rem;
+    --paper-size-pager: 6.5rem;
+    --paper-space-pager: 1.875rem;
+    --paper-place-number: var(--paper-space-side);
+    --paper-size-corner: 7rem;
+    --paper-gap-corner: 0.625rem;
+    --paper-ad-gap: 1.25rem calc(30 * var(--paper-u));
+    --paper-ad-columns: 300fr 794fr;
+    --paper-ad-pad: 1.625rem calc(34 * var(--paper-u)) 1.75rem;
+    --paper-ad-size: 45;
+    --paper-ad-text: 1.125rem;
+    --paper-ad-button: 3.25rem;
+    --paper-ad-bikes-gap: calc(22 * var(--paper-u));
+    --paper-ad-stand: calc(190 * var(--paper-u));
+    --paper-ad-name: 1.3125rem;
+    --paper-ad-price: 1.0625rem;
+  }
+}
+
+/* The same table with the lights down: the paper is dark, the topics keep their colour. */
+:global(:root[data-mode='dark']) .tokens {
+  --paper-color-sheet: #24211c;
+  --paper-color-under: #1a1815;
+  --paper-color-ink: #f6efe2;
+  --paper-color-body: #e6ddcc;
+  --paper-color-soft: #c9c0b0;
+  --paper-color-red: #ff5a66;
+  --paper-color-strip: #e8b02a;
+  --paper-color-button: #ffffff;
+  --paper-color-button-ink: #17171a;
+  --paper-color-road: #0c5a54;
+  --paper-color-road-tag: #6fd0c4;
+  --paper-color-law: #a31522;
+  --paper-color-law-tag: #ff5a66;
+  --paper-color-rent: #6d4a00;
+  --paper-color-rent-ink: #ffffff;
+  --paper-color-rent-tag: #ffcf5c;
+  --paper-color-food: #7c2f16;
+  --paper-color-food-ink: #ffffff;
+  --paper-color-food-tag: #ffab85;
+  --paper-color-none: #34302a;
+  --paper-color-none-ink: #f6efe2;
+  --paper-tile-ground: #0f3f3b;
+  --paper-tile-light: #164c47;
+  --paper-tile-flower: #7d6733;
+  --paper-corner-near: #24211c;
+  --paper-corner-bend: #3a352c;
+  --paper-corner-fold: #4b453b;
+  --paper-corner-next: #1a1815;
+  --paper-shadow-under: 0 0.875rem 2.125rem rgba(0, 0, 0, 0.35);
+  --paper-shadow-page: 0 0.125rem 0.625rem rgba(0, 0, 0, 0.22);
+}
+
+:global(:root[data-mode='dark']) .tokens[data-tiles='red'] {
+  --paper-tile-ground: #43121a;
+  --paper-tile-light: #531a23;
+  --paper-tile-flower: #7c6046;
+}
+
+/* A topic's colour for whatever is printed in it: its page, its place in the bar, its name. */
+.palette {
+  --paper-topic: var(--paper-color-none);
+  --paper-topic-ink: var(--paper-color-none-ink);
+  --paper-topic-tag: var(--paper-color-soft);
+  --paper-topic-line: color-mix(in srgb, currentcolor 42%, transparent);
+}
+
+.palette[data-topic='ROAD_TRIPS'] {
+  --paper-topic: var(--paper-color-road);
+  --paper-topic-ink: var(--paper-color-road-ink);
+  --paper-topic-tag: var(--paper-color-road-tag);
+}
+
+.palette[data-topic='LICENCE_LAW'] {
+  --paper-topic: var(--paper-color-law);
+  --paper-topic-ink: var(--paper-color-law-ink);
+  --paper-topic-tag: var(--paper-color-law-tag);
+}
+
+.palette[data-topic='RENTING_RIDING'] {
+  --paper-topic: var(--paper-color-rent);
+  --paper-topic-ink: var(--paper-color-rent-ink);
+  --paper-topic-tag: var(--paper-color-rent-tag);
+}
+
+.palette[data-topic='FOOD_OUT'] {
+  --paper-topic: var(--paper-color-food);
+  --paper-topic-ink: var(--paper-color-food-ink);
+  --paper-topic-tag: var(--paper-color-food-tag);
+}

@@ -1,0 +1,19 @@
+.story {
+  display: grid;
+  align-content: start;
+  gap: var(--front-story-gap);
+}
+
+.link {
+  display: block;
+  --paper-photo-ratio: var(--front-story-ratio);
+}
+
+.title {
+  --paper-size: var(--front-story-size);
+  --paper-column: var(--front-story-column);
+}
+
+.link > * + .title {
+  margin-block-start: var(--front-story-space);
+}

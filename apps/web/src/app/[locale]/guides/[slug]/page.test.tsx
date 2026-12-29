@@ -127,4 +127,20 @@ describe('guide page in draft mode', () => {
     const { default: Page } = await load();
     await expect(Page(params('never-published'))).rejects.toThrow(/NEXT_HTTP_ERROR_FALLBACK;404/);
   });
+
+  it.each(['page', 'topics'])(
+    'shows the guide whose slug is "%s", the start of other addresses',
+    async (slug) => {
+      draftEnabled = false;
+      useApi();
+      server.use(
+        http.get(apiUrl('/articles'), () =>
+          HttpResponse.json({ data: [articleEntryFixture({ slug })] }),
+        ),
+      );
+      const { default: Page } = await load();
+      renderWithIntl(await Page(params(slug)));
+      expect(screen.getByText('Live title')).toBeInTheDocument();
+    },
+  );
 });

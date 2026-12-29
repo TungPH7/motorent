@@ -1,0 +1,69 @@
+/* The tokens of a topic's page (approved drawings PaperTopicRoad and PaperTopic, 29/12), in the
+   drawing's pixels (`--paper-u`). A phone's first, then the wide sheet's. */
+.tokens {
+  --topic-head-space: 0.625rem calc(var(--paper-space-side) * -1) 0;
+  --topic-head-pad: 1.5rem var(--paper-space-side) 1.625rem;
+  --topic-title-size: 60;
+  --topic-title-leading: 0.98;
+  --topic-title-tracking: -0.05;
+  --topic-title-pull: 0;
+  --topic-about-text: 1.125rem;
+  --topic-about-leading: 1.45;
+  --topic-about-space: 1rem;
+  --topic-about-size: 47.5rem;
+
+  --topic-list-space: 0.375rem;
+  --topic-guide-pad: 1.5rem;
+  --topic-gap: 0;
+  --topic-photo-ratio: 322 / 210;
+  --topic-photo-space: 1rem;
+  --topic-guide-column: 322;
+  --topic-guide-first: 40;
+  --topic-guide-next: 33;
+  --topic-guide-leading: 1.05;
+  --topic-guide-max: 50rem;
+  --topic-text-space: 0.875rem;
+  --topic-text-size: 32.5rem;
+  --topic-meta-space: 0.5rem;
+
+  --topic-foot-pad: 1.375rem;
+  --topic-foot-gap: 1.75rem;
+  --topic-foot-size: 29;
+  --topic-questions-space: 0.625rem;
+  --topic-chips-space: 1rem;
+  --topic-chips-gap: 0.625rem;
+  --topic-chip-size: 3rem;
+  --topic-chip-pad: 0.25rem 1.25rem;
+  --topic-chip-text: 1.0625rem;
+}
+
+@media (min-width: 64rem) {
+  .tokens {
+    --topic-head-space: 1.125rem calc(var(--paper-space-side) * -1) 0;
+    --topic-head-pad: 1.875rem var(--paper-space-side) 2.5rem;
+    --topic-title-size: 184;
+    --topic-title-leading: 0.9;
+    --topic-title-pull: calc(-7 * var(--paper-u));
+    --topic-about-text: 1.4375rem;
+    --topic-about-space: 1.625rem;
+
+    --topic-list-space: 0.875rem;
+    --topic-guide-pad: 2.375rem;
+    --topic-gap: calc(48 * var(--paper-u));
+    --topic-gap-plain: calc(60 * var(--paper-u));
+    --topic-columns-first: 552fr 600fr;
+    --topic-columns-next: 732fr 420fr;
+    --topic-columns-plain: 810fr 330fr;
+    --topic-photo-ratio-first: 600 / 356;
+    --topic-photo-ratio: 420 / 250;
+    --topic-photo-space: 0;
+    --topic-guide-column: 552;
+    --topic-guide-first: 91;
+    --topic-guide-next: 58;
+    --topic-guide-next-photo: 54;
+
+    --topic-foot-pad: 1.875rem;
+    --topic-foot-gap: calc(60 * var(--paper-u));
+    --topic-foot-size: 35;
+  }
+}

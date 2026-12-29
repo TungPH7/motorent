@@ -1,0 +1,44 @@
+/* A phone slides the bar sideways under the finger; the room round the links holds their outline. */
+.bar {
+  display: flex;
+  gap: var(--front-bar-gap);
+  margin: var(--front-bar-space);
+  padding: var(--front-bar-room);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.topic {
+  display: flex;
+  flex: none;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--front-bar-count-gap);
+  min-block-size: var(--front-bar-size);
+  padding: var(--front-bar-pad);
+  background: var(--paper-topic);
+  color: var(--paper-topic-ink);
+  font-size: var(--front-bar-text);
+  font-weight: var(--paper-weight-topic);
+  line-height: var(--paper-leading-meta);
+  text-decoration: none;
+}
+
+.topic:hover > :first-child {
+  text-decoration: underline;
+}
+
+.count {
+  font-size: var(--front-bar-count);
+  font-weight: var(--weight-strong);
+}
+
+@media (min-width: 64rem) {
+  .bar {
+    overflow-x: visible;
+  }
+
+  .topic {
+    flex: 1 1 0;
+  }
+}

@@ -1,0 +1,96 @@
+/* The newspaper's type. A headline says its size and the width of its column in the drawing's pixels
+   (`--paper-size`, `--paper-column`), and its letter spacing and leading where they are not the usual
+   ones. Its widest word comes from the server (headline.tsx): it is set smaller where the column has
+   no room for it. */
+.headline {
+  color: var(--paper-headline-color, var(--paper-color-ink));
+  font-size: max(
+    min(
+        var(--paper-size) * var(--paper-script) * var(--paper-fit, 1),
+        var(--paper-column, 1200) / var(--paper-word-em, 1)
+      ) *
+      var(--paper-u),
+    var(--paper-headline-least)
+  );
+  font-weight: var(--paper-weight-headline);
+  line-height: max(
+    var(--paper-leading, var(--paper-leading-headline)),
+    var(--paper-leading-script)
+  );
+  letter-spacing: var(--paper-headline-tracking, var(--paper-tracking));
+  word-spacing: var(--paper-word-space);
+  overflow-wrap: anywhere;
+}
+
+.headline[data-length='medium'] {
+  --paper-fit: var(--paper-fit-medium);
+}
+
+.headline[data-length='long'] {
+  --paper-fit: var(--paper-fit-long);
+}
+
+.headline:lang(ja) {
+  word-break: auto-phrase;
+}
+
+/* A title as large as the page is wide, up to its drawn size. Its width comes from the server
+   (giant-title-style): the em of its letters, and how many there are, each `--paper-giant-tracking`
+   em nearer to the next. A phone breaks it between words, so there the widest word counts. */
+.giant {
+  --paper-headline-tracking: calc(var(--paper-em) * var(--paper-giant-tracking));
+  --paper-giant-em: var(--paper-word-em);
+  --paper-giant-letters: var(--paper-word-letters);
+  font-size: min(
+    var(--paper-size) * var(--paper-u),
+    100cqi / (var(--paper-giant-em) + var(--paper-giant-letters) * var(--paper-giant-tracking))
+  );
+}
+
+.text {
+  color: var(--paper-text-color, var(--paper-color-body));
+  font-size: var(--paper-text-size, var(--paper-text-body));
+  line-height: var(--paper-leading-body);
+}
+
+.meta {
+  color: var(--paper-color-soft);
+  font-size: var(--paper-text-meta);
+  line-height: var(--paper-leading-meta);
+}
+
+.link {
+  text-decoration: none;
+}
+
+.link:hover,
+.link:hover .headline {
+  text-decoration: underline;
+  text-decoration-thickness: var(--paper-underline);
+  text-underline-offset: var(--paper-underline-offset);
+}
+
+/* A finger needs more than a line of small words: the room round them counts too. */
+.hit {
+  position: relative;
+}
+
+.hit::after {
+  position: absolute;
+  inset-inline: 0;
+  inset-block: min(0%, (100% - var(--size-hit)) / 2);
+  min-inline-size: var(--size-hit);
+  content: '';
+}
+
+.tag {
+  color: var(--paper-topic-tag);
+  font-weight: var(--paper-weight-topic);
+}
+
+@media (min-width: 64rem) {
+  .giant {
+    --paper-giant-em: var(--paper-line-em);
+    --paper-giant-letters: var(--paper-line-letters);
+  }
+}

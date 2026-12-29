@@ -45,6 +45,44 @@
     "tone": {
       "info": "提示",
       "warning": "注意"
+    },
+    "lastUpdate": "最近更新：{date}",
+    "minutesToRead": "阅读约 {minutes, number} 分钟",
+    "pagedTitle": "{title}，第 {page, number} 页",
+    "pageOf": "第 {page, number} 页，共 {pages, number} 页",
+    "topicsLabel": "主题",
+    "breadcrumb": "当前位置",
+    "quickAnswers": "快速解答",
+    "moreTopics": "更多主题",
+    "topics": {
+      "ROAD_TRIPS": {
+        "name": "骑行路线",
+        "intro": "从岘港出发的半日和一日骑行：怎么走、在哪里停、什么时候出发最好。"
+      },
+      "LICENCE_LAW": {
+        "name": "驾照与法规",
+        "intro": "在越南可以骑什么车、要带哪些证件，以及常让游客意外的交通规则。"
+      },
+      "RENTING_RIDING": {
+        "name": "租车与骑行",
+        "intro": "怎么选车、出发前怎么检查，以及各种天气里怎么骑。"
+      },
+      "FOOD_OUT": {
+        "name": "美食与玩乐",
+        "intro": "骑着摩托车在岘港吃喝玩乐，从白天到夜晚。"
+      }
+    },
+    "pager": {
+      "label": "分页",
+      "page": "第 {page, number} 页",
+      "older": "更早的文章",
+      "newer": "更新的文章"
+    },
+    "ad": {
+      "title": "出发需要一辆车？",
+      "delivery": "我们把车送到您的酒店。",
+      "perDay": "价格按一天计算。",
+      "see": "查看车辆"
     }
   },
   "theme": {
@@ -442,8 +480,8 @@
       "carry": "每次骑行都请带上这两份证件，以及我们提供的车辆文件。",
       "card": "驾驶证",
       "booklet": {
-        "convention1968": "CONVENTION ON ROAD TRAFFIC\u00a0OF 8 NOVEMBER 1968",
-        "convention1949": "CONVENTION ON ROAD TRAFFIC\u00a0OF 19 SEPTEMBER 1949",
+        "convention1968": "CONVENTION ON ROAD TRAFFIC OF 8 NOVEMBER 1968",
+        "convention1949": "CONVENTION ON ROAD TRAFFIC OF 19 SEPTEMBER 1949",
         "title": "INTERNATIONAL DRIVING PERMIT",
         "titleFr": "PERMIS DE CONDUIRE INTERNATIONAL",
         "year1968": "1968",
@@ -453,12 +491,12 @@
         "ok": {
           "permit": "IDP · 1968 年公约",
           "note": "{licenceClass, select, none {须连同您本人的驾照} other {须连同您本人的 {licenceClass} 驾照}}",
-          "short": "IDP\u00a0·\u00a01968"
+          "short": "IDP · 1968"
         },
         "no": {
           "permit": "IDP · 1949 年公约",
           "note": "在这里无效",
-          "short": "IDP\u00a0·\u00a01949"
+          "short": "IDP · 1949"
         }
       },
       "stamps": {

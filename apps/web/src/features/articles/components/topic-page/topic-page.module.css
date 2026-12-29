@@ -1,0 +1,78 @@
+.head {
+  --paper-headline-color: var(--paper-topic-ink);
+  margin: var(--topic-head-space);
+  padding: var(--topic-head-pad);
+  background: var(--paper-topic);
+  color: var(--paper-topic-ink);
+}
+
+.title {
+  --paper-size: var(--topic-title-size);
+  --paper-leading: var(--topic-title-leading);
+  --paper-giant-tracking: var(--topic-title-tracking);
+  margin-inline-start: var(--topic-title-pull);
+}
+
+.about {
+  max-inline-size: var(--topic-about-size);
+  margin-block-start: var(--topic-about-space);
+  font-size: var(--topic-about-text);
+  line-height: var(--topic-about-leading);
+}
+
+.guides {
+  margin-block-start: var(--topic-list-space);
+}
+
+.guide {
+  padding-block: var(--topic-guide-pad);
+}
+
+.guide + .guide {
+  border-block-start: var(--paper-line);
+}
+
+.foot {
+  display: grid;
+  gap: var(--topic-foot-gap);
+  padding-block-start: var(--topic-foot-pad);
+  border-block-start: var(--paper-line-heavy);
+}
+
+.heading {
+  --paper-size: var(--topic-foot-size);
+}
+
+.questions {
+  margin-block-start: var(--topic-questions-space);
+}
+
+.question {
+  display: flex;
+  align-items: center;
+  min-block-size: var(--size-hit);
+}
+
+.topics {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--topic-chips-gap);
+  margin-block-start: var(--topic-chips-space);
+}
+
+.topic {
+  display: flex;
+  align-items: center;
+  min-block-size: var(--topic-chip-size);
+  padding: var(--topic-chip-pad);
+  background: var(--paper-topic);
+  color: var(--paper-topic-ink);
+  font-size: var(--topic-chip-text);
+  font-weight: var(--paper-weight-topic);
+}
+
+@media (min-width: 64rem) {
+  .foot {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}

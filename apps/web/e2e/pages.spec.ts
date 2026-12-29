@@ -326,6 +326,7 @@ test.describe('on a 375 px phone', () => {
       '/fr/prices',
       '/vi/privacy',
       '/en/guides',
+      '/en/guides/topics/road-trips',
       `/en/guides/${SEED_GUIDE.en.slug}`,
     ]) {
       await page.goto(path);

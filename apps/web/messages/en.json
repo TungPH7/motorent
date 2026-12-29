@@ -45,6 +45,44 @@
     "tone": {
       "info": "Note",
       "warning": "Warning"
+    },
+    "lastUpdate": "Last update: {date}",
+    "minutesToRead": "{minutes, number} min read",
+    "pagedTitle": "{title}, page {page, number}",
+    "pageOf": "Page {page, number} of {pages, number}",
+    "topicsLabel": "Topics",
+    "breadcrumb": "Breadcrumb",
+    "quickAnswers": "Quick answers",
+    "moreTopics": "More topics",
+    "topics": {
+      "ROAD_TRIPS": {
+        "name": "Road trips",
+        "intro": "Half-day and one-day rides from Da Nang, with the road, the stops and the best time to go."
+      },
+      "LICENCE_LAW": {
+        "name": "Licence and law",
+        "intro": "What you may ride in Vietnam, which papers to carry, and the road rules that surprise visitors."
+      },
+      "RENTING_RIDING": {
+        "name": "Renting and riding",
+        "intro": "How to choose a bike, check it before you ride away, and ride it in any weather."
+      },
+      "FOOD_OUT": {
+        "name": "Food and going out",
+        "intro": "Where to eat and go out in Da Nang by motorbike, by day and by night."
+      }
+    },
+    "pager": {
+      "label": "Pages",
+      "page": "Page {page, number}",
+      "older": "Older guides",
+      "newer": "Newer guides"
+    },
+    "ad": {
+      "title": "Need a bike for the ride?",
+      "delivery": "We bring it to your hotel.",
+      "perDay": "Prices are for one day.",
+      "see": "See our bikes"
     }
   },
   "theme": {
@@ -305,7 +343,7 @@
       "day": "A day",
       "week": "A week",
       "month": "A month",
-      "perDay": "{price} a\u00a0day",
+      "perDay": "{price} a day",
       "notes": "{deposit, select, none {No deposit.} other {Deposit <amount>{depositPrice}</amount>.}}{hour, select, none {} other { An extra hour costs <amount>{hourPrice}</amount>.}}"
     },
     "ride": {
@@ -442,8 +480,8 @@
       "carry": "Carry both on every ride, with the bike papers we give you.",
       "card": "Driving licence",
       "booklet": {
-        "convention1968": "CONVENTION ON ROAD TRAFFIC\u00a0OF 8 NOVEMBER 1968",
-        "convention1949": "CONVENTION ON ROAD TRAFFIC\u00a0OF 19 SEPTEMBER 1949",
+        "convention1968": "CONVENTION ON ROAD TRAFFIC OF 8 NOVEMBER 1968",
+        "convention1949": "CONVENTION ON ROAD TRAFFIC OF 19 SEPTEMBER 1949",
         "title": "INTERNATIONAL DRIVING PERMIT",
         "titleFr": "PERMIS DE CONDUIRE INTERNATIONAL",
         "year1968": "1968",
@@ -453,12 +491,12 @@
         "ok": {
           "permit": "IDP · 1968 Convention",
           "note": "{licenceClass, select, none {with your own licence} other {with your own {licenceClass} licence}}",
-          "short": "IDP\u00a0·\u00a01968"
+          "short": "IDP · 1968"
         },
         "no": {
           "permit": "IDP · 1949 Convention",
           "note": "not valid here",
-          "short": "IDP\u00a0·\u00a01949"
+          "short": "IDP · 1949"
         }
       },
       "stamps": {

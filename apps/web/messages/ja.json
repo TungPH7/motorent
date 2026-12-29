@@ -45,6 +45,44 @@
     "tone": {
       "info": "補足",
       "warning": "注意"
+    },
+    "lastUpdate": "最終更新：{date}",
+    "minutesToRead": "約{minutes, number}分で読めます",
+    "pagedTitle": "{title}（{page, number}ページ目）",
+    "pageOf": "{pages, number}ページ中{page, number}ページ目",
+    "topicsLabel": "テーマ",
+    "breadcrumb": "現在の場所",
+    "quickAnswers": "すぐわかる回答",
+    "moreTopics": "ほかのテーマ",
+    "topics": {
+      "ROAD_TRIPS": {
+        "name": "ツーリング",
+        "intro": "ダナンから半日、または一日で行けるコース。道のり、立ち寄り先、出発にいい時間をご案内します。"
+      },
+      "LICENCE_LAW": {
+        "name": "免許と交通ルール",
+        "intro": "ベトナムで乗れるバイク、持っておく書類、旅行者が驚きやすい交通ルールをまとめました。"
+      },
+      "RENTING_RIDING": {
+        "name": "レンタルと運転",
+        "intro": "バイクの選び方、出発前の点検、天気に合わせた走り方をご案内します。"
+      },
+      "FOOD_OUT": {
+        "name": "グルメとお出かけ",
+        "intro": "バイクで楽しむダナンの食事とお出かけ。昼も夜も。"
+      }
+    },
+    "pager": {
+      "label": "ページ",
+      "page": "{page, number}ページ",
+      "older": "前の記事",
+      "newer": "新しい記事"
+    },
+    "ad": {
+      "title": "お出かけ用のバイクをお探しですか？",
+      "delivery": "ホテルまでお届けします。",
+      "perDay": "料金は1日あたりです。",
+      "see": "バイクを見る"
     }
   },
   "theme": {
@@ -442,8 +480,8 @@
       "carry": "走るときは毎回、その両方を、当店がお渡しするバイクの書類と一緒に携帯してください。",
       "card": "運転免許証",
       "booklet": {
-        "convention1968": "CONVENTION ON ROAD TRAFFIC\u00a0OF 8 NOVEMBER 1968",
-        "convention1949": "CONVENTION ON ROAD TRAFFIC\u00a0OF 19 SEPTEMBER 1949",
+        "convention1968": "CONVENTION ON ROAD TRAFFIC OF 8 NOVEMBER 1968",
+        "convention1949": "CONVENTION ON ROAD TRAFFIC OF 19 SEPTEMBER 1949",
         "title": "INTERNATIONAL DRIVING PERMIT",
         "titleFr": "PERMIS DE CONDUIRE INTERNATIONAL",
         "year1968": "1968",
@@ -453,12 +491,12 @@
         "ok": {
           "permit": "IDP · 1968年条約",
           "note": "{licenceClass, select, none {ご自身の免許証と一緒に} other {ご自身の{licenceClass}免許証と一緒に}}",
-          "short": "IDP\u00a0·\u00a01968"
+          "short": "IDP · 1968"
         },
         "no": {
           "permit": "IDP · 1949年条約",
           "note": "ここでは無効です",
-          "short": "IDP\u00a0·\u00a01949"
+          "short": "IDP · 1949"
         }
       },
       "stamps": {

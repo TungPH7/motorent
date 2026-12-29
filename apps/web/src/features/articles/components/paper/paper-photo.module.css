@@ -1,0 +1,10 @@
+.frame {
+  position: relative;
+  display: block;
+  aspect-ratio: var(--paper-photo-ratio);
+  background: var(--paper-color-under);
+}
+
+.photo {
+  object-fit: cover;
+}

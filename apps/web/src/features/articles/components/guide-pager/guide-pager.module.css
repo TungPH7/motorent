@@ -1,0 +1,52 @@
+/* It stands on the sheet's own foot, over the page's padding. */
+/* The corner lies over the teeth of the sheet's edge. */
+.pager {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: var(--paper-gap-trail);
+  min-block-size: var(--paper-size-pager);
+  margin: var(--paper-space-pager) calc(var(--paper-space-side) * -1)
+    calc(var(--paper-space-end) * -1);
+  padding-inline-start: var(--paper-place-number);
+  color: var(--paper-color-ink);
+  font-size: var(--paper-text-pager);
+  font-weight: var(--paper-weight-pager);
+}
+
+.numbers {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--paper-gap-number);
+}
+
+.number {
+  display: grid;
+  place-items: center;
+  inline-size: var(--paper-size-number);
+  block-size: var(--paper-size-number);
+  border-radius: 50%;
+}
+
+.number[aria-current] {
+  background: var(--paper-color-current);
+  color: var(--paper-color-current-ink);
+}
+
+.turn,
+.back {
+  display: flex;
+  align-items: center;
+  min-block-size: var(--size-hit);
+  margin-inline-start: auto;
+}
+
+.turn {
+  align-self: stretch;
+  padding-inline-end: calc(var(--paper-size-corner) + var(--paper-gap-corner));
+}
+
+.back {
+  padding-inline-end: var(--paper-space-side);
+}

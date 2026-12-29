@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { fittedSize, fittedSpacedSize, heavyCapitalsEm } from './text-fit';
+import { fittedSize, fittedSpacedSize, heavyCapitalsEm, heavyTextEm, widestWord } from './text-fit';
 
 describe('fittedSize', () => {
   const FIT = { size: 12, units: 6 };
@@ -43,5 +43,34 @@ describe('fittedSpacedSize', () => {
     expect(size).toBe(13);
     expect(heavyCapitalsEm('NOT ACCEPTED') * size + 11 * FIT.spacing).toBeLessThanOrEqual(118);
     expect(fittedSpacedSize('NOT ACCEPTED', { ...FIT, spacing: 0 })).toBeGreaterThan(size);
+  });
+});
+
+describe('heavyTextEm', () => {
+  it('is about as wide as the browser draws the line, in small letters too', () => {
+    // Measured in Chromium at weight 900, kerning included.
+    const measured = {
+      'Travel guides': 6.82,
+      'Guides de voyage': 8.95,
+      'Cẩm nang du lịch': 8.83,
+      'Licence and law': 8.11,
+      'Permis et code de la route': 13.27,
+      'Ăn chơi Đà Nẵng': 8.37,
+    };
+    for (const [text, em] of Object.entries(measured)) {
+      expect(heavyTextEm(text) / em, text).toBeGreaterThan(0.99);
+      expect(heavyTextEm(text) / em, text).toBeLessThan(1.04);
+    }
+    expect(heavyTextEm('旅行ガイド')).toBe(5);
+  });
+});
+
+describe('widestWord', () => {
+  it('is the word a narrow line must hold: the widest, not the longest', () => {
+    expect(widestWord('Guides de voyage')).toBe('voyage');
+    expect(widestWord('million mammoth')).toBe('mammoth');
+    expect(widestWord('Twist-and-go')).toBe('Twist-');
+    expect(widestWord('旅行ガイド')).toBe('旅行ガイド');
+    expect(widestWord('')).toBe('');
   });
 });

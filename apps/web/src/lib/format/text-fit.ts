@@ -45,18 +45,68 @@ const CAPITAL_EM: Readonly<Record<string, number>> = {
   Đ: 0.738,
   ' ': 0.216,
 };
+/** The advance of its small letters, digits and marks at the same weight, in em. */
+const SMALL_EM: Readonly<Record<string, number>> = {
+  a: 0.622,
+  b: 0.678,
+  c: 0.591,
+  d: 0.675,
+  e: 0.6,
+  f: 0.384,
+  g: 0.674,
+  h: 0.663,
+  i: 0.324,
+  j: 0.328,
+  k: 0.651,
+  l: 0.322,
+  m: 1.004,
+  n: 0.663,
+  o: 0.638,
+  p: 0.678,
+  q: 0.675,
+  r: 0.478,
+  s: 0.543,
+  t: 0.41,
+  u: 0.663,
+  v: 0.607,
+  w: 0.843,
+  x: 0.588,
+  y: 0.597,
+  z: 0.53,
+  đ: 0.676,
+  '-': 0.378,
+  '’': 0.31,
+  ',': 0.31,
+};
 /** A Chinese, Japanese or Korean letter fills its square; any other mark is taken as wide. */
 const OTHER_EM = 1;
 const MARKS = /\p{M}/gu;
 /** A size in a drawing is written with one decimal. */
 const SIZE_STEPS = 10;
 
+/** The letters of a text without their accents, which add nothing to its width. */
+const plainLetters = (text: string) => [
+  ...text.normalize('NFD').replace(MARKS, '').normalize('NFC'),
+];
+
 /** How wide a line in heavy capitals runs without letter spacing, in em; accents add nothing. */
 export function heavyCapitalsEm(text: string): number {
-  return [...text.normalize('NFD').replace(MARKS, '').normalize('NFC')].reduce(
-    (sum, letter) => sum + (CAPITAL_EM[letter] ?? OTHER_EM),
+  return plainLetters(text).reduce((sum, letter) => sum + (CAPITAL_EM[letter] ?? OTHER_EM), 0);
+}
+
+/** How wide a line of a heavy title runs without letter spacing, in em. */
+export function heavyTextEm(text: string): number {
+  return plainLetters(text).reduce(
+    (sum, letter) => sum + (CAPITAL_EM[letter] ?? SMALL_EM[letter] ?? OTHER_EM),
     0,
   );
+}
+
+/** The widest word of a heavy title: the least a line of it must hold. A hyphen ends a line too. */
+export function widestWord(text: string): string {
+  return text
+    .split(/\s+|(?<=-)/)
+    .reduce((widest, word) => (heavyTextEm(word) > heavyTextEm(widest) ? word : widest), '');
 }
 
 /** A line in heavy capitals set with letter spacing, which must also stay within a width. */

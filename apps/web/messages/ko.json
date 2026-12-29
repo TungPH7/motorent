@@ -45,6 +45,44 @@
     "tone": {
       "info": "참고",
       "warning": "주의"
+    },
+    "lastUpdate": "마지막 업데이트: {date}",
+    "minutesToRead": "읽는 시간 {minutes, number}분",
+    "pagedTitle": "{title}, {page, number}페이지",
+    "pageOf": "{pages, number}페이지 중 {page, number}페이지",
+    "topicsLabel": "주제",
+    "breadcrumb": "현재 위치",
+    "quickAnswers": "빠른 답변",
+    "moreTopics": "다른 주제",
+    "topics": {
+      "ROAD_TRIPS": {
+        "name": "드라이브 코스",
+        "intro": "다낭에서 떠나는 반나절, 하루 코스. 가는 길과 들를 곳, 떠나기 좋은 시간을 알려 드립니다."
+      },
+      "LICENCE_LAW": {
+        "name": "면허와 법규",
+        "intro": "베트남에서 탈 수 있는 오토바이, 챙겨야 할 서류, 여행자가 놀라기 쉬운 교통 법규를 정리했습니다."
+      },
+      "RENTING_RIDING": {
+        "name": "렌트와 운전",
+        "intro": "오토바이 고르는 법, 출발 전 점검, 날씨에 맞춰 운전하는 법을 알려 드립니다."
+      },
+      "FOOD_OUT": {
+        "name": "맛집과 나들이",
+        "intro": "오토바이로 즐기는 다낭의 맛집과 나들이, 낮부터 밤까지."
+      }
+    },
+    "pager": {
+      "label": "페이지",
+      "page": "{page, number}페이지",
+      "older": "이전 글",
+      "newer": "새 글"
+    },
+    "ad": {
+      "title": "타고 나갈 오토바이가 필요하세요?",
+      "delivery": "호텔까지 가져다 드립니다.",
+      "perDay": "하루 요금입니다.",
+      "see": "오토바이 보기"
     }
   },
   "theme": {
@@ -442,8 +480,8 @@
       "carry": "탈 때마다 두 가지 모두, 저희가 드리는 오토바이 서류와 함께 지참하세요.",
       "card": "운전면허증",
       "booklet": {
-        "convention1968": "CONVENTION ON ROAD TRAFFIC\u00a0OF 8 NOVEMBER 1968",
-        "convention1949": "CONVENTION ON ROAD TRAFFIC\u00a0OF 19 SEPTEMBER 1949",
+        "convention1968": "CONVENTION ON ROAD TRAFFIC OF 8 NOVEMBER 1968",
+        "convention1949": "CONVENTION ON ROAD TRAFFIC OF 19 SEPTEMBER 1949",
         "title": "INTERNATIONAL DRIVING PERMIT",
         "titleFr": "PERMIS DE CONDUIRE INTERNATIONAL",
         "year1968": "1968",
@@ -453,12 +491,12 @@
         "ok": {
           "permit": "IDP · 1968년 협약",
           "note": "{licenceClass, select, none {본인의 면허증과 함께} other {본인의 {licenceClass} 면허증과 함께}}",
-          "short": "IDP\u00a0·\u00a01968"
+          "short": "IDP · 1968"
         },
         "no": {
           "permit": "IDP · 1949년 협약",
           "note": "여기서는 유효하지 않아요",
-          "short": "IDP\u00a0·\u00a01949"
+          "short": "IDP · 1949"
         }
       },
       "stamps": {

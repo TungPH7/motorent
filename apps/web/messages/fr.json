@@ -34,7 +34,7 @@
   },
   "guides": {
     "title": "Guides de voyage",
-    "description": "Des conseils pour découvrir Da Nang à moto, de la part de ceux qui les louent.",
+    "description": "Nos conseils pour circuler à moto à Da Nang, par ceux qui vous la louent.",
     "updatedOn": "Mis à jour le {date}",
     "video": {
       "play": "Lire la vidéo : {title}"
@@ -45,6 +45,44 @@
     "tone": {
       "info": "Remarque",
       "warning": "Attention"
+    },
+    "lastUpdate": "Dernière mise à jour : {date}",
+    "minutesToRead": "{minutes, number} min de lecture",
+    "pagedTitle": "{title}, page {page, number}",
+    "pageOf": "Page {page, number} sur {pages, number}",
+    "topicsLabel": "Thèmes",
+    "breadcrumb": "Fil d’Ariane",
+    "quickAnswers": "Réponses rapides",
+    "moreTopics": "Autres thèmes",
+    "topics": {
+      "ROAD_TRIPS": {
+        "name": "Balades à moto",
+        "intro": "Des balades d’une demi-journée ou d’une journée au départ de Da Nang : la route, les arrêts et le meilleur moment pour partir."
+      },
+      "LICENCE_LAW": {
+        "name": "Permis et code de la route",
+        "intro": "Ce que vous pouvez conduire au Vietnam, les papiers à garder sur vous et les règles qui surprennent les visiteurs."
+      },
+      "RENTING_RIDING": {
+        "name": "Louer et conduire",
+        "intro": "Comment choisir une moto, la vérifier avant de partir et rouler par tous les temps."
+      },
+      "FOOD_OUT": {
+        "name": "Manger et sortir",
+        "intro": "Où manger et sortir à moto à Da Nang, de jour comme de nuit."
+      }
+    },
+    "pager": {
+      "label": "Pages du guide",
+      "page": "Page {page, number}",
+      "older": "Plus anciens",
+      "newer": "Plus récents"
+    },
+    "ad": {
+      "title": "Une moto pour la balade ?",
+      "delivery": "Nous la livrons à votre hôtel.",
+      "perDay": "Prix pour une journée.",
+      "see": "Voir nos motos"
     }
   },
   "theme": {
@@ -305,7 +343,7 @@
       "day": "À la journée",
       "week": "À la semaine",
       "month": "Au mois",
-      "perDay": "{price} par\u00a0jour",
+      "perDay": "{price} par jour",
       "notes": "{deposit, select, none {Sans caution.} other {Caution de <amount>{depositPrice}</amount>.}}{hour, select, none {} other { Chaque heure supplémentaire coûte <amount>{hourPrice}</amount>.}}"
     },
     "ride": {
@@ -442,8 +480,8 @@
       "carry": "Gardez les deux sur vous à chaque trajet, avec les papiers de la moto que nous vous remettons.",
       "card": "Permis de conduire",
       "booklet": {
-        "convention1968": "CONVENTION ON ROAD TRAFFIC\u00a0OF 8 NOVEMBER 1968",
-        "convention1949": "CONVENTION ON ROAD TRAFFIC\u00a0OF 19 SEPTEMBER 1949",
+        "convention1968": "CONVENTION ON ROAD TRAFFIC OF 8 NOVEMBER 1968",
+        "convention1949": "CONVENTION ON ROAD TRAFFIC OF 19 SEPTEMBER 1949",
         "title": "INTERNATIONAL DRIVING PERMIT",
         "titleFr": "PERMIS DE CONDUIRE INTERNATIONAL",
         "year1968": "1968",
@@ -453,12 +491,12 @@
         "ok": {
           "permit": "IDP · Convention de 1968",
           "note": "{licenceClass, select, none {avec votre propre permis} other {avec votre propre permis {licenceClass}}}",
-          "short": "IDP\u00a0·\u00a01968"
+          "short": "IDP · 1968"
         },
         "no": {
           "permit": "IDP · Convention de 1949",
           "note": "non valable ici",
-          "short": "IDP\u00a0·\u00a01949"
+          "short": "IDP · 1949"
         }
       },
       "stamps": {

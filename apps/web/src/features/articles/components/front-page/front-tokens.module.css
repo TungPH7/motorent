@@ -1,0 +1,144 @@
+/* The front page's own tokens (approved drawings PaperList and PaperToday, 29/12): sizes and places
+   as drawn, in the drawing's pixels (`--paper-u`). A phone's first, then the wide sheet's. */
+.tokens {
+  --front-title-size: 60;
+  --front-title-leading: 0.92;
+  --front-title-tracking: -0.05;
+  --front-title-end: 0;
+  --front-title-pull: 0;
+  --front-about-line: 0;
+  --front-about-space: 0.625rem 0 0;
+  --front-about-gap: 1.5rem;
+  --front-about-text: 1rem;
+
+  --front-bar-space: 0.75rem calc(var(--paper-space-side) * -1);
+  --front-bar-room: 0.375rem var(--paper-space-side);
+  --front-bar-gap: 0.5rem;
+  --front-bar-count-gap: 0.75rem;
+  --front-bar-size: 2.875rem;
+  --front-bar-pad: 0.5rem 1rem;
+  --front-bar-text: 1rem;
+  --front-bar-count: 1rem;
+
+  --front-gap: 1.875rem;
+  --front-top-gap: 1.75rem;
+  --front-top-space: 0.75rem;
+
+  --front-lead-bleed: calc(var(--paper-space-side) * -1);
+  --front-lead-ratio: 354 / 268;
+  --front-lead-size: 40;
+  --front-lead-column: 290;
+  --front-lead-leading: 1.17;
+  --front-lead-lift: calc(-72 * var(--paper-u));
+  --front-lead-room: calc(10 * var(--paper-u));
+  --front-strip: 0.02em 0.2em 0.06em;
+  --front-lead-text: 1.125rem;
+  --front-lead-text-leading: 1.45;
+  --front-lead-text-size: 40rem;
+  --front-lead-text-space: 1rem;
+  --front-lead-meta-space: 0.75rem;
+
+  --front-story-ratio: 322 / 210;
+  --front-story-size: 32;
+  --front-story-column: 322;
+  --front-story-space: 0.75rem;
+  --front-story-gap: 0.5rem;
+
+  --front-block-pad: 1.375rem 1.125rem 1.5rem;
+  --front-block-topic: 1.1875rem;
+  --front-block-topic-space: 0.875rem;
+  --front-block-size: 40;
+  --front-block-column: 318;
+  --front-block-text: 1.0625rem;
+  --front-block-text-leading: 1.45;
+  --front-block-text-space: 0.875rem;
+  --front-block-text-size: 27.5rem;
+  --front-rest-space: 1.25rem;
+  --front-rest-line: 0.125rem;
+  --front-rest-pad: 0.875rem;
+  --front-rest-size: 24;
+  --front-rest-leading: 1.08;
+  --front-rest-text: 1rem;
+  --front-rest-text-space: 0.375rem;
+  --front-block-title-max: none;
+  --front-rest-max: none;
+}
+
+@media (min-width: 64rem) {
+  .tokens {
+    --front-title-size: 184;
+    --front-title-leading: 0.86;
+    --front-title-tracking: -0.035;
+    --front-title-end: calc(38 * var(--paper-u));
+    --front-title-pull: calc(-8 * var(--paper-u));
+    --front-about-line: 0.3125rem;
+    --front-about-space: 0;
+    --front-about-pad: 0.875rem 0 0;
+    --front-about-text: 1.125rem;
+
+    --front-bar-space: 1.375rem 0 1.75rem;
+    --front-bar-room: 0;
+    --front-bar-gap: calc(12 * var(--paper-u));
+    --front-bar-size: 3.375rem;
+    --front-bar-pad: 0.5rem calc(20 * var(--paper-u));
+    --front-bar-text: 1.125rem;
+
+    --front-gap: calc(44 * var(--paper-u));
+    --front-line-space: calc(30 * var(--paper-u));
+    --front-top-space: 1.625rem;
+    --front-colours-space: 3rem calc(var(--paper-space-side) * -1) 0;
+
+    --front-columns-colour: 744fr 420fr;
+    --front-columns-colour-gap: calc(36 * var(--paper-u));
+    --front-columns-stories: 760fr 396fr;
+    --front-columns-narrow-wide: 496fr 660fr;
+    --front-columns-wide-narrow: 660fr 496fr;
+    --front-columns-pair: 884fr 412fr;
+
+    --front-lead-bleed: 0;
+    --front-lead-ratio: 744 / 500;
+    --front-lead-ratio-stories: 760 / 640;
+    --front-lead-ratio-alone: 1200 / 560;
+    --front-lead-size: 79;
+    --front-lead-column: 640;
+    --front-lead-size-large: 90;
+    --front-lead-lift: calc(-118 * var(--paper-u));
+    --front-lead-room: calc(60 * var(--paper-u));
+    --front-lead-text: 1.4375rem;
+    --front-lead-text-space: 1.375rem;
+
+    --front-story-ratio-beside: 396 / 220;
+    --front-story-ratio-narrow: 496 / 300;
+    --front-story-ratio-wide: 660 / 372;
+    --front-story-ratio-alone: 1200 / 500;
+    --front-story-size: 40;
+    --front-story-column: 396;
+    --front-story-size-beside: 36;
+    --front-story-space: 1rem;
+    --front-story-gap: 0.625rem;
+
+    --front-block-pad: calc(30 * var(--paper-u)) calc(30 * var(--paper-u)) calc(14 * var(--paper-u));
+    --front-block-pad-wide: 2.5rem var(--paper-space-side) 2.625rem;
+    --front-block-pad-narrow: 2.5rem calc(40 * var(--paper-u)) 2.25rem;
+    --front-block-topic: 1.375rem;
+    --front-block-topic-space: 1.375rem;
+    --front-block-size: 50;
+    --front-block-column: 408;
+    --front-block-column-wide: 420;
+    --front-block-column-narrow: 332;
+    --front-block-size-wide: 73;
+    --front-block-size-narrow: 56;
+    --front-block-text: 1.1875rem;
+    --front-rest-size: 27;
+    --front-rest-space: 1.875rem;
+    --front-rest-text: 1.0625rem;
+    --front-block-title-max: calc(580 * var(--paper-u));
+    --front-rest-max: calc(420 * var(--paper-u));
+
+    --front-bike-room: calc(500 * var(--paper-u));
+    --front-bike-width: calc(430 * var(--paper-u));
+    --front-bike-height: calc(460 * var(--paper-u));
+    --front-bike-place: auto calc(-34 * var(--paper-u)) calc(14 * var(--paper-u)) auto;
+    --front-bike-shadow: drop-shadow(0 1rem 0.75rem rgba(60, 35, 0, 0.35));
+  }
+}

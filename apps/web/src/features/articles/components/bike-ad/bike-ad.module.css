@@ -1,0 +1,111 @@
+.ad {
+  display: grid;
+  gap: var(--paper-ad-gap);
+  padding: var(--paper-ad-pad);
+  border: var(--paper-ad-line) solid var(--paper-color-ink);
+}
+
+.title {
+  --paper-size: var(--paper-ad-size);
+  --paper-headline-tracking: var(--paper-tracking-tight);
+}
+
+.text {
+  --paper-text-size: var(--paper-ad-text);
+  margin-block-start: var(--paper-ad-text-space);
+}
+
+/* As drawn, a phone has the list between the words and the button. */
+.button {
+  display: flex;
+  order: 1;
+  justify-content: center;
+  align-items: center;
+  gap: var(--paper-ad-button-gap);
+  min-block-size: var(--paper-ad-button);
+  padding: var(--paper-ad-button-pad);
+  border-radius: var(--radius-pill);
+  background: var(--paper-color-button);
+  color: var(--paper-color-button-ink);
+  font-size: var(--paper-ad-button-text);
+  font-weight: var(--paper-weight-pager);
+  text-decoration: none;
+}
+
+.button:hover {
+  text-decoration: underline;
+}
+
+.arrow {
+  inline-size: var(--size-icon);
+  block-size: var(--size-icon);
+  fill: none;
+  stroke: currentcolor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 2;
+}
+
+.bikes {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--paper-ad-bikes-gap);
+}
+
+.bike {
+  display: grid;
+}
+
+.stand {
+  --bike-height: var(--paper-ad-stand);
+  display: flex;
+  justify-content: center;
+  align-items: flex-end;
+  block-size: var(--paper-ad-stand);
+}
+
+.name {
+  margin-block-start: var(--paper-ad-name-space);
+  color: var(--paper-color-ink);
+  font-size: var(--paper-ad-name);
+  font-weight: var(--paper-weight-topic);
+  line-height: var(--leading-heading);
+  overflow-wrap: anywhere;
+}
+
+.price {
+  color: var(--paper-color-soft);
+  font-size: var(--paper-ad-price);
+}
+
+.wide {
+  display: none;
+}
+
+@media (min-width: 64rem) {
+  .ad {
+    grid-template: 'words bikes' 'button bikes' / var(--paper-ad-columns);
+  }
+
+  .words {
+    grid-area: words;
+    align-self: end;
+  }
+
+  .button {
+    grid-area: button;
+    place-self: start;
+  }
+
+  .bikes {
+    grid-area: bikes;
+  }
+
+  .wide {
+    display: inline;
+  }
+
+  .phone {
+    display: none;
+  }
+}
