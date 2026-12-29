@@ -1,5 +1,7 @@
 import { Link } from '~/i18n/navigation';
 import type { PosterView } from '../bike-list-page/poster-views';
+// The parts a model's page shares come before this page's own: Next cuts the stylesheets by the
+// order of the imports (next.config.ts, scripts/check-stylesheets.mjs).
 import tokens from '../poster-board/poster-tokens.module.css';
 import { PosterBike } from '../poster-bike/poster-bike';
 import { PosterWord } from '../poster-word/poster-word';

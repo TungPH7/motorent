@@ -8,6 +8,7 @@ import { siteFixture } from '~/testing/msw/public-api';
 import { MESSAGES, renderWithIntl } from '~/testing/render';
 import { SiteFooter, type SiteFooterProps } from './site-footer';
 
+vi.mock('next/navigation', () => ({ useSearchParams: () => new URLSearchParams() }));
 vi.mock('~/i18n/navigation', async () =>
   (await import('~/testing/navigation-mock')).navigationMock(),
 );

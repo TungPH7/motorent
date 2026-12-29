@@ -1,5 +1,4 @@
 import Image from 'next/image';
-
 import type { MaskBox } from '~/lib/photos/mask-box';
 import type { ModelPhoto } from '~/lib/photos/model-photos';
 import { BikeStand } from './bike-stand';

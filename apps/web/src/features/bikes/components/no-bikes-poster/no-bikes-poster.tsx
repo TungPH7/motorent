@@ -4,6 +4,8 @@ import { ContactLink } from '~/components/contact-link/contact-link';
 import type { Locale } from '~/config/i18n';
 import { CHAT_MARKS_URL } from '~/lib/chat/chat-marks';
 import { siteChatButtons } from '~/lib/chat/site-chat-buttons';
+// The tokens a model's page shares come before the board's own: Next cuts the stylesheets by the
+// order of the imports (next.config.ts, scripts/check-stylesheets.mjs).
 import tokens from '../poster-board/poster-tokens.module.css';
 import boardTokens from '../poster-board/board-tokens.module.css';
 import board from '../poster-board/poster-board.module.css';

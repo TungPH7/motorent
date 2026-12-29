@@ -29,11 +29,11 @@
     rgba(20, 10, 0, 0)
   );
 
-  /* A bike that is away keeps its own colour, as the guest chose it by colour, but faint. */
   /* The light side of an outline, over the whole bike. */
   --stage-angle-outline: 113deg;
   --stage-light-outline: 38.4%;
 
+  /* A bike that is away keeps its own colour, as the guest chose it by colour, but faint. */
   --stage-gone-paint: saturate(0.7);
   --stage-gone-filter: saturate(0.75);
   --stage-gone-opacity: 0.5;

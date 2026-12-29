@@ -176,6 +176,16 @@ describe('the top of a model’s page', () => {
     expect(screen.getByRole('status')).toHaveTextContent('Now in the picture: VinFast Evo, Green');
   });
 
+  it('says each bike of the card once: the row’s radio does, what the row draws does not', () => {
+    show(evoOf(FOUR));
+    const row = radio(/^White/).closest('label');
+    if (!row) throw new Error('no row');
+    const [input, ...drawn] = row.children;
+    expect(input).toHaveAccessibleName('White, 2024, 43T1-000.04, rented out, back on 3 January');
+    expect(drawn.length).toBeGreaterThan(0);
+    for (const part of drawn) expect(part).toHaveAttribute('aria-hidden', 'true');
+  });
+
   it('goes from bike to bike with the arrow keys', async () => {
     const { user } = show(evoOf(FOUR));
     await user.tab();

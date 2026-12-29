@@ -1,7 +1,8 @@
 'use client';
 
 import { useId, type CSSProperties } from 'react';
-
+// The posters' parts, which the bikes page shares, come before this page's own: Next cuts the
+// stylesheets by the order of the imports (next.config.ts, scripts/check-stylesheets.mjs).
 import palette from '../poster-board/poster-tokens.module.css';
 import { LivingPosterBike } from '../poster-bike/living-poster-bike';
 import { PosterWord } from '../poster-word/poster-word';

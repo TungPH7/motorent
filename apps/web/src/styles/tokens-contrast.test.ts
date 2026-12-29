@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { THEME_KEYS, themeAttributeValue } from '@motorent/contracts/themes';
 import { describe, expect, it } from 'vitest';
+import { contrast } from '~/testing/css-colours';
 
 const css = readFileSync(join(import.meta.dirname, 'tokens.css'), 'utf8');
 /** The home page's own tokens: its hero and its islands. */
@@ -24,19 +25,6 @@ function colours(selector: RegExp, sheet = css): Record<string, string> {
     if (name && hex) entries.push([name, hex]);
   }
   return Object.fromEntries(entries);
-}
-
-function luminance(hex: string): number {
-  const [r, g, b] = [1, 3, 5].map((index) => {
-    const channel = parseInt(hex.slice(index, index + 2), 16) / 255;
-    return channel <= 0.03928 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4;
-  });
-  return 0.2126 * (r ?? 0) + 0.7152 * (g ?? 0) + 0.0722 * (b ?? 0);
-}
-
-function contrast(a: string, b: string): number {
-  const [light, dark] = [luminance(a), luminance(b)].sort((x, y) => y - x);
-  return ((light ?? 0) + 0.05) / ((dark ?? 0) + 0.05);
 }
 
 const light = { ...colours(LIGHT), ...colours(HOME_LIGHT, homeCss) };
