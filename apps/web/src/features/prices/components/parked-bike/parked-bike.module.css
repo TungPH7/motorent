@@ -1,0 +1,44 @@
+.bike {
+  position: relative;
+  aspect-ratio: var(--poster-bike-ratio);
+}
+
+/* The shadow on the ground, under the photo; it falls with the front wheel. In
+   shares of the bike's width. */
+.bike[data-cutout]::before {
+  position: absolute;
+  inset-block-end: 0;
+  inset-inline-start: 3%;
+  inline-size: 95%;
+  aspect-ratio: 95 / 15;
+  background: var(--p-bike-shadow);
+  transform: rotate(7deg);
+  content: '';
+}
+
+/* The whole photo, laid so that the bike in it fills the box above. */
+.frame {
+  position: absolute;
+  inset-block-start: var(--poster-photo-top, 0%);
+  inset-inline-start: var(--poster-photo-left, 0%);
+  inline-size: var(--poster-photo-width, 100%);
+  aspect-ratio: var(--poster-photo-ratio);
+}
+
+.photo {
+  object-fit: contain;
+}
+
+/* Laid twice, as on the posters: the map thins the soft edge, where the studio's white shows. */
+.bike[data-cutout] .photo {
+  mask-image: var(--poster-mask), var(--poster-mask);
+  mask-size: 100% 100%;
+  mask-composite: intersect;
+}
+
+/* A photo that cannot be cut out is a print on white paper. */
+.bike:not([data-cutout]) {
+  border-radius: var(--radius-md);
+  background: var(--color-island-card);
+  overflow: hidden;
+}

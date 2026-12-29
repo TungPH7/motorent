@@ -1,0 +1,38 @@
+.message {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: calc(12 * var(--u));
+  inline-size: calc(374 * var(--u));
+  max-inline-size: 100%;
+  min-block-size: var(--p-message-block);
+  padding: var(--space-8) var(--space-16);
+  border: none;
+  border-radius: var(--radius-pill);
+  background: var(--pc-button);
+  color: var(--pc-button-ink);
+  font-size: var(--p-text-message);
+  font-weight: var(--p-weight-strong);
+  line-height: var(--p-leading-note);
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.message:focus-visible {
+  outline: var(--p-focus-width) solid var(--pc-focus);
+  outline-offset: var(--p-focus-width);
+}
+
+.mark {
+  flex: none;
+  inline-size: var(--p-message-mark);
+  block-size: var(--p-message-mark);
+  fill: currentColor;
+}
+
+@media (min-width: 80rem) {
+  .message {
+    inline-size: calc(360 * var(--u));
+  }
+}

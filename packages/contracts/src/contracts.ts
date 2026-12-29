@@ -11,9 +11,10 @@ import {
 } from './fleet.js';
 import { checkTimes, deliveryInputSchema, deliverySchema, holdDurationMinutes } from './holds.js';
 import { entityIdSchema, personRefSchema } from './ids.js';
-import { MAX_VND, roundToThousand, vndSchema } from './money.js';
+import { MAX_VND, vndSchema } from './money.js';
 import { photoKindSchema } from './photos.js';
 import { MINUTES_PER_DAY, rentalPrice, type RatePlan } from './pricing.js';
+import { roundToThousand } from './rounding.js';
 
 /** A rental under way, or one whose bike is back (its return record saved). */
 export const CONTRACT_STATUSES = ['ACTIVE', 'RETURNED'] as const;

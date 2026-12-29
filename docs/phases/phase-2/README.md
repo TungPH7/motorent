@@ -21,7 +21,7 @@ Mỗi kế hoạch cho ra phần mềm chạy được. Kế hoạch sau chỉ v
 | 7   | [Trang Bikes áp phích](../../superpowers/plans/2026-12-29-phase-2-07-trang-bikes-ap-phich.md)               | Mỗi xe một áp phích; xe đang thuê có tờ lịch ngày có lại, xe bảo dưỡng có bảng treo        | Xong       |
 | 8   | [Dữ liệu từng xe và cẩm nang](../../superpowers/plans/2026-12-29-phase-2-08-du-lieu-tung-xe-va-cam-nang.md) | Màu, năm, ảnh theo màu của từng chiếc; chủ đề và tác giả cẩm nang                          | Xong       |
 | 9   | [Từng chiếc xe trên web](../../superpowers/plans/2026-12-29-phase-2-09-tung-chiec-xe.md)                    | Khách chọn đúng chiếc theo màu, năm, biển số ở trang Bikes và trang chi tiết               | Đang làm   |
-| 10  | [Trang Prices](../../superpowers/plans/2026-12-29-phase-2-10-trang-prices.md)                               | Bảng giá cây xăng: chọn số ngày, số lật ra tổng tiền của mọi xe                            | Chưa làm   |
+| 10  | [Trang Prices](../../superpowers/plans/2026-12-29-phase-2-10-trang-prices.md)                               | Bảng giá cây xăng: chọn số ngày, số lật ra tổng tiền của mọi xe                            | Đang làm   |
 | 11  | [Guides và FAQ](../../superpowers/plans/2026-12-29-phase-2-11-guides-va-faq.md)                             | Cẩm nang là tờ báo, hỏi đáp là hộp thư                                                     | Chưa làm   |
 
 ## Tính năng
@@ -43,6 +43,7 @@ Mỗi kế hoạch cho ra phần mềm chạy được. Kế hoạch sau chỉ v
 | [F2.13](F2.13-trang-bikes.md)                | Trang Bikes áp phích                   | Xong         |
 | [F2.14](F2.14-du-lieu-tung-xe.md)            | Dữ liệu từng chiếc xe và cẩm nang      | Đã phát hành |
 | [F2.15](F2.15-tung-chiec-xe.md)              | Khách chọn đúng chiếc xe               | Đang làm     |
+| [F2.16](F2.16-trang-prices.md)               | Trang Prices bảng giá cây xăng         | Đang làm     |
 
 Kế hoạch 1 xong ngày 22/12/2026: CI của PR #8 qua, Lighthouse đủ 6 trang.
 
@@ -72,6 +73,7 @@ Thiết kế của kế hoạch 5: `docs/superpowers/specs/2026-12-26-trang-chu-
 | Chủ tiệm tải ảnh hero ngang và dọc (A2, Cài đặt, Trang chủ), ảnh đảo và địa danh cho từng dòng xe                                                                                                                                                                                                              | Xong       |
 | Người bản ngữ đọc chữ của khung 4–9 trang chủ ở ko, zh, ja, fr (đang là bản nháp, xem [F2.12](F2.12-khung-4-9.md))                                                                                                                                                                                             | Chưa làm   |
 | Người bản ngữ đọc trang Hỏi đáp, trang Liên hệ và ba cẩm nang ở ko, zh, ja, fr                                                                                                                                                                                                                                 | Chưa làm   |
+| Người bản ngữ đọc chữ của trang Prices ở ko, zh, ja, fr (đang là bản nháp, xem [F2.16](F2.16-trang-prices.md))                                                                                                                                                                                                 | Chưa làm   |
 | Viết và đăng trang Liên hệ ở 6 thứ tiếng (chân trang không còn địa chỉ, email và giờ mở cửa như bản cũ)                                                                                                                                                                                                        | Xong       |
 | Người bản ngữ duyệt bảng thuật ngữ và từ khóa SEO (`docs/cms/bang-thuat-ngu.md`)                                                                                                                                                                                                                               | Chưa làm   |
 | Bỏ basic auth của api (runbook `truoc-khi-dung-that.md` §5) để agent dùng được với production                                                                                                                                                                                                                  | Xong       |

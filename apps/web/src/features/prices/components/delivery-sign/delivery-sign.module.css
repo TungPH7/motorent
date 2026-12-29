@@ -1,0 +1,241 @@
+/* The numbers here are pixels of the drawing (--u): 374 wide on a phone, 1408 on a wide
+   screen. */
+.panel {
+  margin-block-start: calc(8 * var(--u));
+  border-radius: var(--p-radius-panel);
+  background: var(--pc-lawn);
+  overflow: clip;
+}
+
+/* The words and the road sign; the grass it stands on runs along the foot. */
+.side {
+  --sign-line: 52;
+  --sign-text: 25;
+  --sign-pad: 4;
+  --post: calc(14 * var(--u));
+
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: calc(45 * var(--u));
+  padding-block: calc(32 * var(--u)) calc(55 * var(--u));
+  isolation: isolate;
+}
+
+.side::after {
+  position: absolute;
+  z-index: -2;
+  inset: auto 0 0;
+  block-size: calc(24 * var(--u));
+  background: var(--pc-verge);
+  content: '';
+}
+
+.words {
+  display: grid;
+  gap: calc(12 * var(--u));
+  inline-size: calc(342 * var(--u));
+}
+
+.stand {
+  position: relative;
+  inline-size: calc(342 * var(--u));
+}
+
+.posts {
+  z-index: -1;
+  inset: calc(100% - 20 * var(--u)) calc(42 * var(--u)) calc(-45 * var(--u));
+}
+
+.sign {
+  position: relative;
+  padding: calc((var(--sign-pad) + 10) * var(--u)) calc((var(--sign-pad) + 18) * var(--u));
+  border-radius: calc(14 * var(--u));
+  background: var(--pc-road);
+  box-shadow: var(--p-road-shadow);
+  color: var(--pc-cap-ink);
+  font-size: calc(var(--sign-text) * var(--u));
+  font-weight: var(--weight-heavy);
+  letter-spacing: var(--p-tracking-name);
+  line-height: var(--p-leading-note);
+}
+
+/* The white line round a road sign. */
+.sign::before {
+  position: absolute;
+  inset: calc(7 * var(--u));
+  border: calc(3 * var(--u)) solid;
+  border-radius: calc(9 * var(--u));
+  content: '';
+}
+
+.line {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: calc(12 * var(--u));
+  min-block-size: calc(var(--sign-line) * var(--u));
+}
+
+.line dd {
+  white-space: nowrap;
+}
+
+.line + .line {
+  border-block-start: calc(2 * var(--u)) solid var(--p-road-line);
+}
+
+.link,
+.caption a {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: var(--size-hit);
+  color: var(--pc-head);
+  font-weight: var(--p-weight-strong);
+  text-underline-offset: calc(4 * var(--u));
+}
+
+.link {
+  font-size: var(--p-text-copy);
+}
+
+.bike,
+.long {
+  display: none;
+}
+
+.map {
+  display: grid;
+  grid-template-rows: 1fr auto;
+}
+
+.frame {
+  position: relative;
+  min-block-size: calc(312 * var(--u));
+  background: var(--pc-strip);
+  filter: var(--p-map-filter, none);
+}
+
+.caption {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  column-gap: var(--space-8);
+  min-block-size: calc(60 * var(--u));
+  padding: var(--space-8) calc(var(--p-edge) + 16 * var(--u));
+  background: var(--pc-strip);
+  color: var(--pc-copy);
+  font-size: var(--p-text-strip);
+}
+
+@media (min-width: 80rem) {
+  .panel {
+    margin-block-start: calc(16 * var(--u));
+  }
+
+  .panel[data-map] {
+    display: grid;
+    grid-template-columns: calc(var(--p-edge) + 590 * var(--u)) minmax(0, 1fr);
+  }
+
+  .side {
+    --sign-line: 62;
+    --sign-text: 33;
+    --sign-pad: 6;
+    --post: calc(20 * var(--u));
+
+    align-items: flex-start;
+    justify-content: space-between;
+    min-block-size: calc(700 * var(--u));
+    padding-block: calc(60 * var(--u)) calc(117 * var(--u));
+    padding-inline-start: calc(var(--p-edge) + 60 * var(--u));
+  }
+
+  .side::after {
+    block-size: calc(34 * var(--u));
+  }
+
+  .words {
+    gap: calc(20 * var(--u));
+  }
+
+  .words,
+  .stand {
+    inline-size: calc(470 * var(--u));
+  }
+
+  .posts {
+    inset: calc(100% - 20 * var(--u)) calc(78 * var(--u)) calc(-103 * var(--u)) calc(68 * var(--u));
+  }
+
+  .long {
+    display: inline;
+  }
+
+  .short {
+    display: none;
+  }
+
+  .frame {
+    min-block-size: calc(640 * var(--u));
+  }
+
+  .caption {
+    padding-inline: calc(26 * var(--u)) calc(36 * var(--u));
+    font-size: calc(17 * var(--u));
+  }
+
+  /* No map: a larger sign beside the words, and a bike under them. */
+  .panel:not([data-map]) .side {
+    --sign-line: 100;
+    --sign-text: 50;
+    --sign-pad: 12;
+    --post: calc(30 * var(--u));
+
+    display: grid;
+    grid-template-rows: auto 1fr;
+    justify-content: start;
+    grid-template-columns: calc(560 * var(--u)) calc(728 * var(--u));
+    gap: 0;
+    min-block-size: calc(660 * var(--u));
+    padding-block-end: 0;
+  }
+
+  .panel:not([data-map]) .side::after {
+    block-size: calc(60 * var(--u));
+  }
+
+  .panel:not([data-map]) .stand {
+    grid-area: 1 / 2 / 3;
+    inline-size: auto;
+    margin-block-end: calc(156 * var(--u));
+  }
+
+  .panel:not([data-map]) .posts {
+    inset: calc(100% - 20 * var(--u)) calc(108 * var(--u)) calc(-123 * var(--u))
+      calc(120 * var(--u));
+  }
+
+  .panel:not([data-map]) .stand::after {
+    position: absolute;
+    z-index: -1;
+    inset: calc(100% + 114 * var(--u)) calc(4 * var(--u)) auto;
+    block-size: calc(18 * var(--u));
+    background: var(--p-ground-shadow);
+    content: '';
+  }
+
+  .link {
+    margin-block-start: calc(-16 * var(--u));
+  }
+
+  .bike {
+    display: block;
+    align-self: end;
+    inline-size: calc(316 * var(--u));
+    margin: calc(24 * var(--u)) 0 calc(36 * var(--u)) calc(70 * var(--u));
+    filter: var(--p-bike-filter);
+  }
+}

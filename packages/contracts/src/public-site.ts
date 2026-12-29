@@ -5,7 +5,6 @@ import { chatAppSchema, secondAppsSchema } from './chat.js';
 import { timestampSchema } from './dates.js';
 import { geoPointSchema } from './geo.js';
 import { islandLandmarkSchema, licenseClassSchema, vehicleTypeSchema } from './fleet.js';
-import type { SiteLocale } from './locales.js';
 import {
   adsIdSchema,
   adsLabelSchema,
@@ -20,16 +19,6 @@ import { THEME_KEYS } from './themes.js';
 /** Currencies a price is shown in, next to VND, as an estimate (spec §6.6.5). */
 export const RATE_CURRENCIES = ['USD', 'EUR', 'KRW', 'JPY', 'CNY'] as const;
 export type RateCurrency = (typeof RATE_CURRENCIES)[number];
-
-/** Each language's estimate currency; Vietnamese shows VND alone. */
-export const ESTIMATE_CURRENCY: Record<SiteLocale, RateCurrency | null> = {
-  en: 'USD',
-  fr: 'EUR',
-  ko: 'KRW',
-  ja: 'JPY',
-  zh: 'CNY',
-  vi: null,
-};
 
 export const ratesSchema = z.object({
   base: z.literal('VND'),

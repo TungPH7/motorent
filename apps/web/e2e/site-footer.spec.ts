@@ -1,8 +1,7 @@
 import { expect, test } from './support/csp-test';
 
 /**
- * The dark card at the foot of every page (board StoryC). Prices is a short page with no island or
- * story, so the footer is all there is to look at.
+ * The dark card at the foot of every page (board StoryC), on a page with no island or story.
  */
 const PHONE = { width: 390, height: 844 };
 
