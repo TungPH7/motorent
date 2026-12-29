@@ -95,6 +95,7 @@ const SAMPLE_VALUES = {
   // The page of a guide list, and how long a guide takes to read.
   page: 2,
   pages: 3,
+  description: 'Rides from Da Nang.',
   minutes: 3,
   // The deposit and an extra hour: `some` or `none` choose the words.
   deposit: 'some',

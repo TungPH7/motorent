@@ -33,15 +33,19 @@ export function guideListPath({ topic, page }: Omit<GuideListAddress, 'locale'>)
  */
 export async function guideListMetadata(address: GuideListAddress): Promise<Metadata> {
   const { locale, page, topic } = address;
-  if ((await loadGuideList(address)) === null) return {};
+  const list = await loadGuideList(address);
+  if (list === null) return {};
   const t = await getTranslations({ locale, namespace: 'guides' });
   const title = topic === undefined ? t('title') : t(`topics.${topic}.name`);
+  const description = topic === undefined ? t('description') : t(`topics.${topic}.intro`);
   const path = guideListPath(address);
   return sitePageMetadata({
     locale,
     path,
     title: page === 1 ? title : t('pagedTitle', { title, page }),
-    description: topic === undefined ? t('description') : t(`topics.${topic}.intro`),
+    // A search engine takes pages that describe themselves with the same words for copies.
+    description:
+      page === 1 ? description : t('pagedDescription', { page, pages: list.pages, description }),
     languagePaths: guideListLanguagePaths(await getGuideEntriesOrThrow(), path),
   });
 }

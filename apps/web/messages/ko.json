@@ -49,6 +49,7 @@
     "lastUpdate": "마지막 업데이트: {date}",
     "minutesToRead": "읽는 시간 {minutes, number}분",
     "pagedTitle": "{title}, {page, number}페이지",
+    "pagedDescription": "{pages, number}페이지 중 {page, number}페이지. {description}",
     "pageOf": "{pages, number}페이지 중 {page, number}페이지",
     "topicsLabel": "주제",
     "breadcrumb": "현재 위치",
@@ -480,8 +481,8 @@
       "carry": "탈 때마다 두 가지 모두, 저희가 드리는 오토바이 서류와 함께 지참하세요.",
       "card": "운전면허증",
       "booklet": {
-        "convention1968": "CONVENTION ON ROAD TRAFFIC OF 8 NOVEMBER 1968",
-        "convention1949": "CONVENTION ON ROAD TRAFFIC OF 19 SEPTEMBER 1949",
+        "convention1968": "CONVENTION ON ROAD TRAFFIC\u00a0OF 8 NOVEMBER 1968",
+        "convention1949": "CONVENTION ON ROAD TRAFFIC\u00a0OF 19 SEPTEMBER 1949",
         "title": "INTERNATIONAL DRIVING PERMIT",
         "titleFr": "PERMIS DE CONDUIRE INTERNATIONAL",
         "year1968": "1968",
@@ -491,12 +492,12 @@
         "ok": {
           "permit": "IDP · 1968년 협약",
           "note": "{licenceClass, select, none {본인의 면허증과 함께} other {본인의 {licenceClass} 면허증과 함께}}",
-          "short": "IDP · 1968"
+          "short": "IDP\u00a0·\u00a01968"
         },
         "no": {
           "permit": "IDP · 1949년 협약",
           "note": "여기서는 유효하지 않아요",
-          "short": "IDP · 1949"
+          "short": "IDP\u00a0·\u00a01949"
         }
       },
       "stamps": {

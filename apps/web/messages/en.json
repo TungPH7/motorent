@@ -49,6 +49,7 @@
     "lastUpdate": "Last update: {date}",
     "minutesToRead": "{minutes, number} min read",
     "pagedTitle": "{title}, page {page, number}",
+    "pagedDescription": "Page {page, number} of {pages, number}. {description}",
     "pageOf": "Page {page, number} of {pages, number}",
     "topicsLabel": "Topics",
     "breadcrumb": "Breadcrumb",
@@ -343,7 +344,7 @@
       "day": "A day",
       "week": "A week",
       "month": "A month",
-      "perDay": "{price} a day",
+      "perDay": "{price} a\u00a0day",
       "notes": "{deposit, select, none {No deposit.} other {Deposit <amount>{depositPrice}</amount>.}}{hour, select, none {} other { An extra hour costs <amount>{hourPrice}</amount>.}}"
     },
     "ride": {
@@ -480,8 +481,8 @@
       "carry": "Carry both on every ride, with the bike papers we give you.",
       "card": "Driving licence",
       "booklet": {
-        "convention1968": "CONVENTION ON ROAD TRAFFIC OF 8 NOVEMBER 1968",
-        "convention1949": "CONVENTION ON ROAD TRAFFIC OF 19 SEPTEMBER 1949",
+        "convention1968": "CONVENTION ON ROAD TRAFFIC\u00a0OF 8 NOVEMBER 1968",
+        "convention1949": "CONVENTION ON ROAD TRAFFIC\u00a0OF 19 SEPTEMBER 1949",
         "title": "INTERNATIONAL DRIVING PERMIT",
         "titleFr": "PERMIS DE CONDUIRE INTERNATIONAL",
         "year1968": "1968",
@@ -491,12 +492,12 @@
         "ok": {
           "permit": "IDP · 1968 Convention",
           "note": "{licenceClass, select, none {with your own licence} other {with your own {licenceClass} licence}}",
-          "short": "IDP · 1968"
+          "short": "IDP\u00a0·\u00a01968"
         },
         "no": {
           "permit": "IDP · 1949 Convention",
           "note": "not valid here",
-          "short": "IDP · 1949"
+          "short": "IDP\u00a0·\u00a01949"
         }
       },
       "stamps": {

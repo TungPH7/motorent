@@ -49,6 +49,7 @@
     "lastUpdate": "Dernière mise à jour : {date}",
     "minutesToRead": "{minutes, number} min de lecture",
     "pagedTitle": "{title}, page {page, number}",
+    "pagedDescription": "Page {page, number} sur {pages, number}. {description}",
     "pageOf": "Page {page, number} sur {pages, number}",
     "topicsLabel": "Thèmes",
     "breadcrumb": "Fil d’Ariane",
@@ -343,7 +344,7 @@
       "day": "À la journée",
       "week": "À la semaine",
       "month": "Au mois",
-      "perDay": "{price} par jour",
+      "perDay": "{price} par\u00a0jour",
       "notes": "{deposit, select, none {Sans caution.} other {Caution de <amount>{depositPrice}</amount>.}}{hour, select, none {} other { Chaque heure supplémentaire coûte <amount>{hourPrice}</amount>.}}"
     },
     "ride": {
@@ -480,8 +481,8 @@
       "carry": "Gardez les deux sur vous à chaque trajet, avec les papiers de la moto que nous vous remettons.",
       "card": "Permis de conduire",
       "booklet": {
-        "convention1968": "CONVENTION ON ROAD TRAFFIC OF 8 NOVEMBER 1968",
-        "convention1949": "CONVENTION ON ROAD TRAFFIC OF 19 SEPTEMBER 1949",
+        "convention1968": "CONVENTION ON ROAD TRAFFIC\u00a0OF 8 NOVEMBER 1968",
+        "convention1949": "CONVENTION ON ROAD TRAFFIC\u00a0OF 19 SEPTEMBER 1949",
         "title": "INTERNATIONAL DRIVING PERMIT",
         "titleFr": "PERMIS DE CONDUIRE INTERNATIONAL",
         "year1968": "1968",
@@ -491,12 +492,12 @@
         "ok": {
           "permit": "IDP · Convention de 1968",
           "note": "{licenceClass, select, none {avec votre propre permis} other {avec votre propre permis {licenceClass}}}",
-          "short": "IDP · 1968"
+          "short": "IDP\u00a0·\u00a01968"
         },
         "no": {
           "permit": "IDP · Convention de 1949",
           "note": "non valable ici",
-          "short": "IDP · 1949"
+          "short": "IDP\u00a0·\u00a01949"
         }
       },
       "stamps": {

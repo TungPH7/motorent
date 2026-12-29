@@ -49,6 +49,7 @@
     "lastUpdate": "最終更新：{date}",
     "minutesToRead": "約{minutes, number}分で読めます",
     "pagedTitle": "{title}（{page, number}ページ目）",
+    "pagedDescription": "{pages, number}ページ中{page, number}ページ目。{description}",
     "pageOf": "{pages, number}ページ中{page, number}ページ目",
     "topicsLabel": "テーマ",
     "breadcrumb": "現在の場所",
@@ -480,8 +481,8 @@
       "carry": "走るときは毎回、その両方を、当店がお渡しするバイクの書類と一緒に携帯してください。",
       "card": "運転免許証",
       "booklet": {
-        "convention1968": "CONVENTION ON ROAD TRAFFIC OF 8 NOVEMBER 1968",
-        "convention1949": "CONVENTION ON ROAD TRAFFIC OF 19 SEPTEMBER 1949",
+        "convention1968": "CONVENTION ON ROAD TRAFFIC\u00a0OF 8 NOVEMBER 1968",
+        "convention1949": "CONVENTION ON ROAD TRAFFIC\u00a0OF 19 SEPTEMBER 1949",
         "title": "INTERNATIONAL DRIVING PERMIT",
         "titleFr": "PERMIS DE CONDUIRE INTERNATIONAL",
         "year1968": "1968",
@@ -491,12 +492,12 @@
         "ok": {
           "permit": "IDP · 1968年条約",
           "note": "{licenceClass, select, none {ご自身の免許証と一緒に} other {ご自身の{licenceClass}免許証と一緒に}}",
-          "short": "IDP · 1968"
+          "short": "IDP\u00a0·\u00a01968"
         },
         "no": {
           "permit": "IDP · 1949年条約",
           "note": "ここでは無効です",
-          "short": "IDP · 1949"
+          "short": "IDP\u00a0·\u00a01949"
         }
       },
       "stamps": {

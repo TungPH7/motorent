@@ -10,7 +10,7 @@ import { GUIDES_PER_PAGE } from '~/lib/articles/guide-pages';
 import { apiUrl, articleEntryFixture, siteFixture } from '~/testing/msw/public-api';
 import { server } from '~/testing/msw/server';
 import { renderWithIntl } from '~/testing/render';
-import FrontRoute from './page';
+import FrontRoute, { generateMetadata as frontMetadata } from './page';
 import PageRoute, { generateMetadata as pageMetadata } from './page/[page]/page';
 import TopicRoute, { generateMetadata as topicMetadata } from './topics/[topic]/page';
 import TopicPageRoute, {
@@ -96,6 +96,8 @@ describe('/guides and its pages', () => {
   it('name themselves and the languages that have that very page', async () => {
     const metadata = await pageMetadata(params({ page: '2' }));
     expect(metadata.title).toBe('Travel guides, page 2');
+    const first = await frontMetadata(params({}));
+    expect(metadata.description).toBe(`Page 2 of 2. ${first.description}`);
     expect(metadata.alternates).toEqual({
       canonical: 'https://site.test/en/guides/page/2',
       languages: {
@@ -168,6 +170,7 @@ describe('/guides/topics/<topic> and its pages', () => {
     });
     const second = await topicPageMetadata(params({ topic: 'road-trips', page: '2' }));
     expect(second.title).toBe('Road trips, page 2');
+    expect(second.description).toBe(`Page 2 of 2. ${metadata.description}`);
     expect(second.alternates?.canonical).toBe(
       'https://site.test/en/guides/topics/road-trips/page/2',
     );

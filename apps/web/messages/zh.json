@@ -49,6 +49,7 @@
     "lastUpdate": "最近更新：{date}",
     "minutesToRead": "阅读约 {minutes, number} 分钟",
     "pagedTitle": "{title}，第 {page, number} 页",
+    "pagedDescription": "第 {page, number} 页，共 {pages, number} 页。{description}",
     "pageOf": "第 {page, number} 页，共 {pages, number} 页",
     "topicsLabel": "主题",
     "breadcrumb": "当前位置",
@@ -480,8 +481,8 @@
       "carry": "每次骑行都请带上这两份证件，以及我们提供的车辆文件。",
       "card": "驾驶证",
       "booklet": {
-        "convention1968": "CONVENTION ON ROAD TRAFFIC OF 8 NOVEMBER 1968",
-        "convention1949": "CONVENTION ON ROAD TRAFFIC OF 19 SEPTEMBER 1949",
+        "convention1968": "CONVENTION ON ROAD TRAFFIC\u00a0OF 8 NOVEMBER 1968",
+        "convention1949": "CONVENTION ON ROAD TRAFFIC\u00a0OF 19 SEPTEMBER 1949",
         "title": "INTERNATIONAL DRIVING PERMIT",
         "titleFr": "PERMIS DE CONDUIRE INTERNATIONAL",
         "year1968": "1968",
@@ -491,12 +492,12 @@
         "ok": {
           "permit": "IDP · 1968 年公约",
           "note": "{licenceClass, select, none {须连同您本人的驾照} other {须连同您本人的 {licenceClass} 驾照}}",
-          "short": "IDP · 1968"
+          "short": "IDP\u00a0·\u00a01968"
         },
         "no": {
           "permit": "IDP · 1949 年公约",
           "note": "在这里无效",
-          "short": "IDP · 1949"
+          "short": "IDP\u00a0·\u00a01949"
         }
       },
       "stamps": {
