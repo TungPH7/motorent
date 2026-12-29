@@ -14,8 +14,13 @@ export interface UnitView {
   /** The plate: no two bikes of the shop share one. */
   key: string;
   color: BikeColor | null;
+  year: string | null;
   /** "Red, 2025", "Red", "2025" or the model's name. */
   title: string;
+  /** The bike and its status, "Red, 2025. Free today". */
+  line: string;
+  /** All a screen reader says of it in a list: "Red, 2025, 43T1-000.01, free today". */
+  label: string;
   /** As stored, "43T1-000.01". */
   plate: string;
   /** The plate as it is on the bike, ["43-T1", "000.01"]; null for a plate of any other shape. */
@@ -86,41 +91,46 @@ function unitView(
   const { locale, now, boxes, t } = context;
   const { availability, color, plate } = unit;
   const gone = availability.status !== 'AVAILABLE_TODAY';
-  const request = REQUEST[availabilityView(availability, locale, now).key];
+  const { key } = availabilityView(availability, locale, now);
   const photo = unitPhoto(photos, color);
-  const year = unit.modelYear === null ? UNKNOWN : String(unit.modelYear);
+  const year = unit.modelYear === null ? null : String(unit.modelYear);
   const words = {
     color: color ?? UNKNOWN,
     paint: color === null ? '' : t(`colors.withBike.${color}`),
-    year,
+    year: year ?? UNKNOWN,
     plate,
     date: returnDay(availability, locale, now)?.date ?? '',
   };
   // With one bike there is nothing to choose: its button names the model alone (BikePaintOne).
   const only = model.units.length === 1;
+  const title = t('units.title', {
+    color: words.color,
+    paint: color === null ? '' : t(`colors.alone.${color}`),
+    year: words.year,
+    model: model.name,
+  });
+  const status = gone ? posterStatus(availability, context) : t('units.free');
   return {
     key: plate,
     color,
-    title: t('units.title', {
-      color: words.color,
-      paint: color === null ? '' : t(`colors.alone.${color}`),
-      year,
-      model: model.name,
-    }),
+    year,
+    title,
+    line: t('units.line', { title, status }),
+    label: t('units.label', { title, plate, status: key, date: words.date }),
     plate,
     plateLines: plateLines(plate),
-    status: gone ? posterStatus(availability, context) : t('units.free'),
+    status,
     gone,
     mark: posterMark(availability, context),
     photo,
     box: photo === null ? null : (boxes[photo.src] ?? null),
-    ask: t(`units.ask.${request}`, {
+    ask: t(`units.ask.${REQUEST[key]}`, {
       ...words,
       color: only ? UNKNOWN : words.color,
       detail: askDetail(unit, model.units),
       model: shortName(model.name),
     }),
-    message: t(`units.message.${request}`, { ...words, model: model.name }),
+    message: t(`units.message.${REQUEST[key]}`, { ...words, model: model.name }),
   };
 }
 

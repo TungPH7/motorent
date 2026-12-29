@@ -8,6 +8,8 @@ export interface ReturnDay {
   day: string;
   /** The month's name: "January", "1月". */
   month: string;
+  /** The month's short name, for a small leaf: "Jan", "1月", "Tháng 1". */
+  shortMonth: string;
   /** Both, as the language writes a date: "3 January". */
   date: string;
 }
@@ -35,6 +37,7 @@ export function returnDay(
   return {
     day: day?.value ?? '',
     month: format({ month: 'long' }).format(at),
+    shortMonth: format({ month: 'short' }).format(at),
     date: format({ day: 'numeric', month: 'long' }).format(at),
   };
 }

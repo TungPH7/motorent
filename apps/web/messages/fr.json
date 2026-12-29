@@ -228,8 +228,17 @@
       }
     },
     "units": {
+      "group": "Nos {model}",
+      "count": {
+        "some": "{free, plural, one {# sur {count, number} disponible aujourd’hui} other {# sur {count, number} disponibles aujourd’hui}}",
+        "all": "Les {count, number} disponibles aujourd’hui",
+        "rentedOut": "Les {count, number} sont louées"
+      },
       "free": "Disponible aujourd’hui",
       "title": "{color, select, none {{year, select, none {{model}} other {{year}}}} other {{year, select, none {{paint}} other {{paint}, {year}}}}}",
+      "line": "{title}. {status}",
+      "label": "{title}, {plate}, {status, select, availableToday {disponible aujourd’hui} backOn {louée, de retour le {date}} backToday {louée, de retour aujourd’hui} rentedOut {louée} other {en entretien}}",
+      "more": "{count, number} autres motos",
       "ask": {
         "free": "Se renseigner sur cette {model}{color, select, none {} other { {paint}}}{detail, select, year {, {year}} yearAndPlate {, {year}, {plate}} plate {, {plate}} other {}}",
         "backOn": "Se renseigner sur cette {model}{color, select, none {} other { {paint}}}{detail, select, year {, {year},} yearAndPlate {, {year}, {plate},} plate {, {plate},} other {}} à partir du {date}",

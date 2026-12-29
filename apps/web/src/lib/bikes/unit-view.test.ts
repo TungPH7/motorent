@@ -73,7 +73,10 @@ describe('unitViews', () => {
     expect(red).toEqual({
       key: '43T1-000.01',
       color: 'RED',
+      year: '2025',
       title: 'Red, 2025',
+      line: 'Red, 2025. Free today',
+      label: 'Red, 2025, 43T1-000.01, free today',
       plate: '43T1-000.01',
       plateLines: ['43-T1', '000.01'],
       status: 'Free today',
@@ -170,6 +173,38 @@ describe('unitViews', () => {
       ask: 'Ask for the Evo',
       message: "Hello! I'd like to rent the grey-blue VinFast Evo, 2023, plate 43T1-000.01.",
     });
+  });
+});
+
+describe('the words of a bike’s paint chip', () => {
+  it.each([
+    [FREE, 'free today'],
+    [JANUARY_3, 'rented out, back on 3 January'],
+    [TODAY, 'rented out, back today'],
+    [OVERDUE, 'rented out'],
+    [FIXING, 'in maintenance'],
+  ])('name the bike and its status (%j)', (availability, words) => {
+    expect(viewOf({ ...WHITE_2024, availability }).label).toBe(
+      `White, 2024, 43T1-000.01, ${words}`,
+    );
+  });
+
+  it('leave out a missing colour or year', () => {
+    expect(viewOf({ color: 'RED', modelYear: null })).toMatchObject({
+      year: null,
+      label: 'Red, 43T1-000.01, free today',
+      line: 'Red. Free today',
+    });
+    expect(viewOf({ color: null, modelYear: null }).label).toBe(
+      'VinFast Evo, 43T1-000.01, free today',
+    );
+  });
+
+  it('end the poster’s line in the language’s own way', () => {
+    expect(viewOf(WHITE_2024, 'ja').line).toBe('白、2024年式。本日ご利用可能');
+    expect(viewOf({ ...WHITE_2024, availability: JANUARY_3 }, 'fr').line).toBe(
+      'Blanche, 2024. Louée',
+    );
   });
 });
 

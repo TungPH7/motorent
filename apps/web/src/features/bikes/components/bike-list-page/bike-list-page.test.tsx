@@ -1,9 +1,11 @@
 import type { PublicBikeModel } from '@motorent/contracts/public-site';
-import { screen, within } from '@testing-library/react';
+import { render, screen, within } from '@testing-library/react';
+import { renderToString } from 'react-dom/server';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { NextIntlClientProvider } from 'next-intl';
 import type { Locale } from '~/config/i18n';
-import { bikeModelFixture, siteFixture } from '~/testing/msw/public-api';
-import { renderWithIntl } from '~/testing/render';
+import { bikeModelFixture, bikeUnitFixture, siteFixture } from '~/testing/msw/public-api';
+import { MESSAGES, renderWithIntl } from '~/testing/render';
 import { BikeListPage, type BikeListPageProps } from './bike-list-page';
 
 vi.mock('~/i18n/navigation', async () =>
@@ -236,5 +238,266 @@ describe('BikeListPage', () => {
     renderPage([]);
     expect(screen.getByText(/No bikes to show right now/)).toBeInTheDocument();
     expect(screen.queryByRole('link')).toBeNull();
+  });
+});
+
+const back = (availableFrom: string | null) => ({ status: 'BACK_ON', availableFrom }) as const;
+const FIXING = { status: 'MAINTENANCE', availableFrom: null } as const;
+type Unit = PublicBikeModel['units'][number];
+type Color = Unit['color'];
+
+/** The site's path of the made-up photo of one colour. */
+const srcOf = (color: Color) => `/photos/bike-models/evo/${color}.jpg`;
+const photoOf = (color: Color) => ({
+  ...PHOTO,
+  url: `${BUCKET}/bike-models/evo/${color}.jpg`,
+  color,
+});
+/** Bikes with made-up plates, 43T1-000.01 and up, in this order. */
+const bikes = (...units: Partial<Unit>[]): Unit[] =>
+  units.map((unit, index) =>
+    bikeUnitFixture({ plate: `43T1-000.${String(index + 1).padStart(2, '0')}`, ...unit }),
+  );
+
+const RED: Partial<Unit> = { color: 'RED', modelYear: 2025 };
+const GREEN: Partial<Unit> = { color: 'GREEN', modelYear: 2025 };
+const BLACK: Partial<Unit> = { color: 'BLACK', modelYear: 2023 };
+const WHITE: Partial<Unit> = { color: 'WHITE', modelYear: 2024, availability: back('2027-01-03') };
+const PHOTOS = (['RED', 'GREEN', 'BLACK', 'WHITE'] as const).map(photoOf);
+
+const evoOf = (units: Unit[], photos = PHOTOS): PublicBikeModel => ({ ...evo, photos, units });
+const fourEvos = evoOf(bikes(RED, GREEN, BLACK, WHITE));
+const leadOut = bikeModelFixture({
+  availability: back('2026-12-31'),
+  photos: PHOTOS,
+  units: bikes(
+    { ...RED, availability: back('2026-12-31') },
+    { ...GREEN, availability: back('2027-01-02') },
+    { ...WHITE, availability: back(null) },
+    { ...BLACK, availability: FIXING },
+  ),
+});
+
+const chips = (article: HTMLElement) => within(article).getAllByRole<HTMLInputElement>('radio');
+const chip = (article: HTMLElement, name: string | RegExp) =>
+  within(article).getByRole<HTMLInputElement>('radio', { name });
+const pathsOf = (images: NodeListOf<HTMLImageElement>) =>
+  [...images].map(({ src }) => new URL(src, 'https://site.test').searchParams.get('url'));
+/** The photos laid in a poster, by path. */
+const laid = (article: HTMLElement) => pathsOf(article.querySelectorAll('img'));
+/** The one of them on show. */
+const onShow = (article: HTMLElement) => pathsOf(article.querySelectorAll('[data-shown] img'));
+
+describe('the paint chips of a poster', () => {
+  it('are one radio for each bike, in one group named after the model', () => {
+    renderPage([fourEvos, leadOut]);
+    const article = poster('VinFast Evo');
+    const group = within(article).getByRole('group', { name: 'The VinFast Evo bikes in our shop' });
+    for (const [index, name] of [
+      'Red, 2025, 43T1-000.01, free today',
+      'Green, 2025, 43T1-000.02, free today',
+      'Black, 2023, 43T1-000.03, free today',
+      'White, 2024, 43T1-000.04, rented out, back on 3 January',
+    ].entries()) {
+      expect(chips(group)[index]).toHaveAccessibleName(name);
+    }
+    expect(group.closest('a, button')).toBeNull();
+    const names = [article, poster('Honda Lead')].map((each) => [
+      ...new Set(chips(each).map(({ name }) => name)),
+    ]);
+    expect(names.map(({ length }) => length)).toEqual([1, 1]);
+    expect(names[0]).not.toEqual(names[1]);
+  });
+
+  it('start with the first free bike that has a photo, and count the free ones', () => {
+    renderPage([evoOf(bikes(RED, GREEN, BLACK, WHITE), PHOTOS.slice(1))]);
+    const article = poster('VinFast Evo');
+    expect(chip(article, /^Green/)).toBeChecked();
+    expect(onShow(article)).toEqual([srcOf('GREEN')]);
+    expect(laid(article)).toEqual([srcOf('GREEN')]);
+    expect(article).toHaveTextContent('3 of 4 free today');
+    expect(article).toHaveTextContent('Green, 2025. Free today');
+    expect(article).not.toHaveAttribute('data-gone');
+  });
+
+  it('change the bike, its line and the link, and open nothing', async () => {
+    const { user } = renderPage([fourEvos]);
+    const article = poster('VinFast Evo');
+    const link = within(article).getByRole('link', { name: 'See the Evo' });
+    expect(link).toHaveAttribute('href', '/bikes/vinfast-evo?bike=43T1-000.01');
+    await user.click(chip(article, /^White/));
+    expect(chip(article, /^White/)).toBeChecked();
+    expect(onShow(article)).toEqual([srcOf('WHITE')]);
+    expect(article).toHaveTextContent('White, 2024. Rented out');
+    expect(link).toHaveAttribute('href', '/bikes/vinfast-evo?bike=43T1-000.04');
+    // Others are free: the poster does not fade, and hangs no wall calendar.
+    expect(article).not.toHaveAttribute('data-gone');
+    expect(within(article).queryByRole('img')).toBeNull();
+    // The one shown before stays laid, so it is back at once.
+    await user.click(chip(article, /^Red/));
+    expect(onShow(article)).toEqual([srcOf('RED')]);
+    expect(laid(article)).toEqual([srcOf('RED'), srcOf('WHITE')]);
+  });
+
+  it('change the bike with the arrow keys', async () => {
+    const { user } = renderPage([fourEvos]);
+    const article = poster('VinFast Evo');
+    await user.tab();
+    expect(chip(article, /^Red/)).toHaveFocus();
+    await user.keyboard('{ArrowDown}');
+    expect(chip(article, /^Green/)).toBeChecked();
+    expect(onShow(article)).toEqual([srcOf('GREEN')]);
+  });
+
+  it('load another bike’s photo only under the pointer, then show it at once', async () => {
+    const { user } = renderPage([fourEvos]);
+    const article = poster('VinFast Evo');
+    expect(laid(article)).toEqual([srcOf('RED')]);
+    await user.hover(chip(article, /^Black/));
+    expect(laid(article)).toEqual([srcOf('RED'), srcOf('BLACK')]);
+    expect(onShow(article)).toEqual([srcOf('RED')]);
+    const black = article.querySelectorAll('img')[1];
+    expect(black).toHaveAttribute('loading', 'eager');
+    await user.click(chip(article, /^Black/));
+    expect(onShow(article)).toEqual([srcOf('BLACK')]);
+    expect(article.querySelectorAll('img')[1]).toBe(black);
+  });
+
+  it('never show the photo of another colour: without its own there is no bike', async () => {
+    const { user } = renderPage([evoOf(bikes(RED, GREEN), [photoOf('RED')])]);
+    const article = poster('VinFast Evo');
+    await user.click(chip(article, /^Green/));
+    expect(onShow(article)).toEqual([]);
+    expect(article).toHaveTextContent('Green, 2025. Free today');
+  });
+
+  it('follow a choice made before the page’s script came', () => {
+    const page = (
+      <NextIntlClientProvider locale="en" messages={MESSAGES.en}>
+        <BikeListPage
+          models={[fourEvos]}
+          locale="en"
+          site={siteFixture({ rates: RATES })}
+          now={NOW}
+          boxes={{}}
+        />
+      </NextIntlClientProvider>
+    );
+    const container = document.createElement('div');
+    container.innerHTML = renderToString(page);
+    document.body.append(container);
+    // The browser alone checks the radio: nothing listens yet.
+    chip(poster('VinFast Evo'), /^Black/).click();
+    render(page, { container, hydrate: true });
+    const article = poster('VinFast Evo');
+    expect(chip(article, /^Black/)).toBeChecked();
+    expect(onShow(article)).toEqual([srcOf('BLACK')]);
+    expect(article).toHaveTextContent('Black, 2023. Free today');
+  });
+
+  it('keep a narrow poster narrow when one is chosen', async () => {
+    const { user } = renderPage([fourEvos, leadOut]);
+    const narrow = poster('Honda Lead');
+    await user.click(chip(narrow, /^Green/));
+    expect(narrow).not.toHaveAttribute('data-open');
+    expect(poster('VinFast Evo')).toHaveAttribute('data-open', 'true');
+  });
+
+  it('show one chip that cannot be chosen for a model’s only bike', () => {
+    renderPage([evoOf(bikes(RED))]);
+    const article = poster('VinFast Evo');
+    expect(within(article).queryByRole('radio')).toBeNull();
+    expect(
+      within(article).getByRole('img', { name: 'Red, 2025, 43T1-000.01, free today' }),
+    ).toBeInTheDocument();
+    expect(article).toHaveTextContent('Available today');
+    expect(within(article).getByRole('link')).toHaveAttribute('href', '/bikes/vinfast-evo');
+  });
+
+  it('are not there while the api lists no bikes', () => {
+    renderPage([evoOf([])]);
+    const article = poster('VinFast Evo');
+    expect(article).not.toHaveAttribute('data-units');
+    expect(within(article).queryByRole('group')).toBeNull();
+    expect(onShow(article)).toEqual([srcOf('RED')]);
+    expect(article).toHaveTextContent('Available today');
+    expect(within(article).getByRole('link')).toHaveAttribute('href', '/bikes/vinfast-evo');
+  });
+
+  it('give the rest of ten bikes one chip that leads to the bike’s page', () => {
+    const ten = Array.from({ length: 10 }, (_, index) => ({ ...RED, modelYear: 2025 - index }));
+    renderPage([evoOf(bikes(...ten))]);
+    const article = poster('VinFast Evo');
+    expect(chips(article).map((radio) => radio.closest('[data-wide-only]') !== null)).toEqual([
+      false,
+      false,
+      false,
+      true,
+    ]);
+    const open = within(article).getByRole('link', { name: '6 more bikes' });
+    const narrow = within(article).getByRole('link', { name: '7 more bikes' });
+    expect(open).toHaveTextContent('+6');
+    expect(narrow).toHaveTextContent('+7');
+    for (const more of [open, narrow]) expect(more).toHaveAttribute('href', '/bikes/vinfast-evo');
+  });
+
+  it('show five bikes on an open poster, and three with "+2" on a narrow one', () => {
+    renderPage([evoOf(bikes(RED, GREEN, BLACK, { ...RED, modelYear: 2022 }, WHITE))]);
+    const article = poster('VinFast Evo');
+    expect(chips(article)).toHaveLength(5);
+    expect(article.querySelectorAll('[data-wide-only]')).toHaveLength(2);
+    expect(within(article).getByRole('link', { name: '2 more bikes' })).toHaveTextContent('+2');
+  });
+
+  it('hand the keyboard of an opened poster to the link of its bike, not to the rest', async () => {
+    const ten = Array.from({ length: 10 }, (_, index) => ({ ...RED, modelYear: 2025 - index }));
+    const { user } = renderPage([
+      fourEvos,
+      { ...rentedLead, units: bikes(...ten.map((unit) => ({ ...unit, availability: FIXING }))) },
+    ]);
+    await user.click(screen.getByRole('button', { name: 'Show the Honda Lead' }));
+    expect(within(poster('Honda Lead')).getByRole('link', { name: 'See the Lead' })).toHaveFocus();
+  });
+});
+
+describe('a poster with every bike out', () => {
+  it('fades under the calendar of the first one back, with no chip chosen yet', () => {
+    renderPage([fourEvos, leadOut]);
+    const article = poster('Honda Lead');
+    expect(article).toHaveAttribute('data-gone', 'true');
+    expect(chips(article).some(({ checked }) => checked)).toBe(false);
+    expect(onShow(article)).toEqual([srcOf('RED')]);
+    expect(within(article).getByRole('img', { name: 'Back on 31 December' })).toBeInTheDocument();
+    expect(within(article).getByRole('link')).toHaveAttribute('href', '/bikes/honda-lead');
+  });
+
+  it('hangs what the chosen bike says: its day, the workshop’s sign, or nothing', async () => {
+    const { user } = renderPage([fourEvos, leadOut]);
+    const article = poster('Honda Lead');
+    await user.click(chip(article, /^Green/));
+    expect(within(article).getByRole('img', { name: 'Back on 2 January' })).toBeInTheDocument();
+    expect(within(article).getByRole('link')).toHaveAttribute(
+      'href',
+      '/bikes/honda-lead?bike=43T1-000.02',
+    );
+    await user.click(chip(article, /^Black/));
+    expect(within(article).getByRole('img', { name: 'In maintenance' })).toBeInTheDocument();
+    await user.click(chip(article, /^White/));
+    expect(within(article).queryByRole('img')).toBeNull();
+  });
+
+  it('leaves room for a calendar or a sign only when the poster starts with one', () => {
+    renderPage([leadOut, { ...overdueLead, slug: 'late-lead', name: 'Late Lead' }]);
+    expect(poster('Honda Lead')).toHaveAttribute('data-marked', 'true');
+    expect(poster('Late Lead')).not.toHaveAttribute('data-marked');
+  });
+
+  it('makes the heading small only for a calendar or a sign', () => {
+    const board = () => screen.getByRole('heading', { level: 1 }).parentElement;
+    const { unmount } = renderPage([overdueLead]);
+    expect(board()).not.toHaveAttribute('data-marked');
+    unmount();
+    renderPage([rentedLead]);
+    expect(board()).toHaveAttribute('data-marked', 'true');
   });
 });

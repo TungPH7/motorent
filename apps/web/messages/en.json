@@ -228,8 +228,17 @@
       }
     },
     "units": {
+      "group": "The {model} bikes in our shop",
+      "count": {
+        "some": "{free, number} of {count, number} free today",
+        "all": "All {count, number} free today",
+        "rentedOut": "All {count, number} rented out"
+      },
       "free": "Free today",
       "title": "{color, select, none {{year, select, none {{model}} other {{year}}}} other {{year, select, none {{paint}} other {{paint}, {year}}}}}",
+      "line": "{title}. {status}",
+      "label": "{title}, {plate}, {status, select, availableToday {free today} backOn {rented out, back on {date}} backToday {rented out, back today} rentedOut {rented out} other {in maintenance}}",
+      "more": "{count, number} more bikes",
       "ask": {
         "free": "Ask for the {color, select, none {} other {{paint} }}{model}{detail, select, year {, {year}} yearAndPlate {, {year}, {plate}} plate {, {plate}} other {}}",
         "backOn": "Ask about the {color, select, none {} other {{paint} }}{model}{detail, select, year {, {year},} yearAndPlate {, {year}, {plate},} plate {, {plate},} other {}} from {date}",

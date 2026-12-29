@@ -228,8 +228,17 @@
       }
     },
     "units": {
+      "group": "当店の{model}",
+      "count": {
+        "some": "{count, number}台中{free, number}台が本日ご利用可能",
+        "all": "{count, number}台すべて本日ご利用可能",
+        "rentedOut": "{count, number}台すべて貸出中"
+      },
       "free": "本日ご利用可能",
       "title": "{color, select, none {{year, select, none {{model}} other {{year}年式}}} other {{year, select, none {{paint}} other {{paint}、{year}年式}}}}",
+      "line": "{title}。{status}",
+      "label": "{title}、{plate}、{status, select, availableToday {本日ご利用可能} backOn {貸出中、{date}から利用可能} backToday {貸出中、本日返却予定} rentedOut {貸出中} other {整備中}}",
+      "more": "ほかに{count, number}台",
       "ask": {
         "free": "{color, select, none {} other {{paint}の}}{model}{detail, select, year {（{year}年式）} yearAndPlate {（{year}年式、{plate}）} plate {（{plate}）} other {}}のレンタルを問い合わせる",
         "backOn": "{date}から{color, select, none {} other {{paint}の}}{model}{detail, select, year {（{year}年式）} yearAndPlate {（{year}年式、{plate}）} plate {（{plate}）} other {}}を借りられるか問い合わせる",

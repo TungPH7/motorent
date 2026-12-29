@@ -228,8 +228,17 @@
       }
     },
     "units": {
+      "group": "매장에 있는 {model}",
+      "count": {
+        "some": "{count, number}대 중 {free, number}대 오늘 이용 가능",
+        "all": "{count, number}대 모두 오늘 이용 가능",
+        "rentedOut": "{count, number}대 모두 대여 중"
+      },
       "free": "오늘 이용 가능",
       "title": "{color, select, none {{year, select, none {{model}} other {{year}년식}}} other {{year, select, none {{paint}} other {{paint}, {year}년식}}}}",
+      "line": "{title}. {status}",
+      "label": "{title}, {plate}, {status, select, availableToday {오늘 이용 가능} backOn {대여 중, {date}부터 이용 가능} backToday {대여 중, 오늘 반납 예정} rentedOut {대여 중} other {정비 중}}",
+      "more": "{count, number}대 더 보기",
       "ask": {
         "free": "{color, select, none {} other {{paint} }}{model}{detail, select, year { ({year}년식)} yearAndPlate { ({year}년식, {plate})} plate { ({plate})} other {}} 대여 문의하기",
         "backOn": "{date}부터 {color, select, none {} other {{paint} }}{model}{detail, select, year { ({year}년식)} yearAndPlate { ({year}년식, {plate})} plate { ({plate})} other {}} 대여 문의하기",

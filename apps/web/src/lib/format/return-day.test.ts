@@ -8,13 +8,13 @@ const NOW = new Date('2026-12-31T05:00:00.000Z');
 
 describe('returnDay', () => {
   it.each([
-    ['en', '3', 'January'],
-    ['fr', '3', 'janvier'],
-    ['vi', '3', 'Tháng 1'],
-    ['ja', '3', '1月'],
-    ['ko', '3', '1월'],
-  ] as const)('writes the leaf of the calendar in %s', (locale, day, month) => {
-    expect(returnDay(RENTED, locale, NOW)).toMatchObject({ day, month });
+    ['en', '3', 'January', 'Jan'],
+    ['fr', '3', 'janvier', 'janv.'],
+    ['vi', '3', 'Tháng 1', 'Tháng 1'],
+    ['ja', '3', '1月', '1月'],
+    ['ko', '3', '1월', '1월'],
+  ] as const)('writes the leaf of the calendar in %s', (locale, day, month, shortMonth) => {
+    expect(returnDay(RENTED, locale, NOW)).toMatchObject({ day, month, shortMonth });
   });
 
   it("is today's leaf, by the shop's date, for an answer cached before midnight", () => {

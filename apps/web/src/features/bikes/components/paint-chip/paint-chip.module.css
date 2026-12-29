@@ -1,0 +1,27 @@
+/* A bike whose colour nobody has set has no paint: the paper shows. */
+.paint {
+  display: block;
+  block-size: var(--poster-chip-paint);
+  border-radius: var(--poster-chip-paint-radius);
+  background: linear-gradient(
+    var(--poster-chip-light-angle),
+    var(--paint-color-light, transparent) 0 var(--poster-chip-light),
+    var(--paint-color, transparent) var(--poster-chip-light)
+  );
+  box-shadow: var(--poster-chip-paint-edge);
+}
+
+.paint[data-gone='true'] {
+  filter: var(--poster-chip-gone-filter);
+}
+
+/* As tall as its line even without a year: the chips stay alike. */
+.year {
+  display: block;
+  min-block-size: var(--poster-chip-line);
+  margin-block-start: var(--poster-chip-space-year);
+  font-size: var(--poster-chip-text);
+  font-weight: var(--poster-weight-month);
+  line-height: var(--poster-chip-line);
+  text-align: center;
+}

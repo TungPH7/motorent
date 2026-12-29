@@ -8,6 +8,8 @@ const css = readFileSync(join(import.meta.dirname, 'poster-tokens.module.css'), 
 
 /** WCAG 1.4.3, body text. */
 const BODY_TEXT = 4.5;
+/** WCAG 1.4.11, what shows the state of a control. */
+const CONTROL_STATE = 3;
 
 function colours(selector: RegExp): Record<string, string> {
   const block = selector.exec(css)?.[1] ?? '';
@@ -52,6 +54,30 @@ describe('the posters’ colours', () => {
       }
     }
     expect(contrast(tokens['button-ink'], tokens.button)).toBeGreaterThanOrEqual(BODY_TEXT);
+  });
+
+  it.each([
+    ['day', day],
+    ['night', night],
+  ])('have the year and the months on the paint chips at 4.5:1 by %s', (_, tokens) => {
+    expect(contrast(tokens['chip-ink'], tokens.chip)).toBeGreaterThanOrEqual(BODY_TEXT);
+    expect(contrast(tokens.month, tokens.leaf)).toBeGreaterThanOrEqual(BODY_TEXT);
+    expect(contrast(tokens.calendar, tokens.leaf)).toBeGreaterThanOrEqual(BODY_TEXT);
+  });
+
+  it('have the ring of the chosen chip at 3:1 on the paper (WCAG 1.4.11)', () => {
+    for (const poster of POSTERS) {
+      // The light ring is for the teal poster of a free bike, and for every poster at night.
+      const byDay = poster === 'teal' ? 'chip-ring-light' : 'chip-ring';
+      expect(
+        contrast(day[byDay], day[`${poster}-paper`]),
+        `${poster} by day`,
+      ).toBeGreaterThanOrEqual(CONTROL_STATE);
+      expect(
+        contrast(night['chip-ring-light'], night[`${poster}-paper`]),
+        `${poster} at night`,
+      ).toBeGreaterThanOrEqual(CONTROL_STATE);
+    }
   });
 
   it('are all set again at night', () => {

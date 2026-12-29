@@ -8,7 +8,15 @@ import type { MaskBox } from '~/lib/photos/mask-box';
 
 /** What hangs on the poster of a bike that cannot be rented today, when there is a day or a reason. */
 export type PosterMark =
-  | { kind: 'calendar'; label: string; title: string; day: string; month: string }
+  | {
+      kind: 'calendar';
+      label: string;
+      title: string;
+      day: string;
+      month: string;
+      /** For the small leaf on a paint chip. */
+      shortMonth: string;
+    }
   | { kind: 'sign'; label: string };
 
 /** What the views of a model's poster and of its bikes (unit-view.ts) are written with. */
@@ -39,6 +47,7 @@ export function posterMark(
     title: t('poster.backOnTitle'),
     day: back.day,
     month: back.month,
+    shortMonth: back.shortMonth,
   };
 }
 

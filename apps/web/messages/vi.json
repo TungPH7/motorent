@@ -228,8 +228,17 @@
       }
     },
     "units": {
+      "group": "Các xe {model} của tiệm",
+      "count": {
+        "some": "{free, number} trong {count, number} xe còn hôm nay",
+        "all": "Cả {count, number} xe còn hôm nay",
+        "rentedOut": "Cả {count, number} xe đang cho thuê"
+      },
       "free": "Còn hôm nay",
       "title": "{color, select, none {{year, select, none {{model}} other {Đời {year}}}} other {{year, select, none {{paint}} other {{paint}, đời {year}}}}}",
+      "line": "{title}. {status}",
+      "label": "{title}, {plate}, {status, select, availableToday {còn hôm nay} backOn {đang cho thuê, có lại ngày {date}} backToday {đang cho thuê, có lại trong hôm nay} rentedOut {đang cho thuê} other {đang bảo dưỡng}}",
+      "more": "Còn {count, number} xe nữa",
       "ask": {
         "free": "Hỏi thuê {model}{color, select, none {} other { màu {paint}}}{detail, select, year {, đời {year}} yearAndPlate {, đời {year}, biển số {plate}} plate {, biển số {plate}} other {}}",
         "backOn": "Hỏi thuê {model}{color, select, none {} other { màu {paint}}}{detail, select, year {, đời {year},} yearAndPlate {, đời {year}, biển số {plate},} plate {, biển số {plate},} other {}} từ ngày {date}",

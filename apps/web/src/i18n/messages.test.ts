@@ -30,12 +30,12 @@ const english = new Map(leaves(readMessages(defaultLocale)));
  * island section's "{kind} · {landmark}" and "01 / 03", the space between the licence's sentences), the city on the story's key tag and
  * postmarks ("Da Nang", which French writes as English does), the words printed on the story's two
  * international permits (they depict a real document) and the short names of the two ("IDP · 1968"), "Convention" on its stamp, which French
- * writes as English does, "Orange" as a bike's colour and "{paint}, {year}" as a bike's title, which
- * French writes so too, Google's name on the story's rating, and "Mở cửa" on the shop's own sign,
+ * writes as English does, "Orange" as a bike's colour, "{paint}, {year}" as a bike's title and
+ * "{title}. {status}" as its line on a poster, which French writes so too, Google's name on the story's rating, and "Mở cửa" on the shop's own sign,
  * which is Vietnamese whatever the page's language.
  */
 const SAME_IN_EVERY_LANGUAGE =
-  /^chat\.apps\.|^footer\.(email|rights)$|^consent\.title$|^bikes\.summary\.(sentence|bare)$|^bikes\.types\.SCOOTER$|^bikes\.specValues\.|^bikes\.(colors\.\w+\.ORANGE|units\.title)$|^guides\.(hoursGroup|distanceKm)$|^islands\.(kindAt|counter)$|^nav\.short\.faq$|^language\.menu$|^story\.(steps\.keyPlace|guides\.place|licence\.(join|booklet\.\w+|stamps\.ok\.word|captions\.(ok|no)\.short)|rating\.(decal\.brand|sign\.openVi))$/;
+  /^chat\.apps\.|^footer\.(email|rights)$|^consent\.title$|^bikes\.summary\.(sentence|bare)$|^bikes\.types\.SCOOTER$|^bikes\.specValues\.|^bikes\.(colors\.\w+\.ORANGE|units\.(title|line))$|^guides\.(hoursGroup|distanceKm)$|^islands\.(kindAt|counter)$|^nav\.short\.faq$|^language\.menu$|^story\.(steps\.keyPlace|guides\.place|licence\.(join|booklet\.\w+|stamps\.ok\.word|captions\.(ok|no)\.short)|rating\.(decal\.brand|sign\.openVi))$/;
 
 /** A value for every argument the messages use. */
 const SAMPLE_VALUES = {
@@ -67,6 +67,8 @@ const SAMPLE_VALUES = {
   paint: 'red',
   plate: '43T1-000.01',
   detail: 'yearAndPlate',
+  status: 'backOn',
+  free: 2,
   freeKm: 2,
   perKm: '15.000 ₫',
   stars: '4.8',

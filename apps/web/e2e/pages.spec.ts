@@ -85,6 +85,13 @@ test('a narrow poster opens at a click, and hands the keyboard to its link', asy
   await expect(poster.getByRole('button')).toBeHidden();
 });
 
+test('a poster shows the colour of its one bike, as a chip that is no choice', async ({ page }) => {
+  await page.goto('/en/bikes');
+  const poster = card(page, evo.name);
+  await expect(poster.getByRole('img', { name: /^Red, 43E2E-000\.01, free today$/ })).toBeVisible();
+  await expect(poster.getByRole('radio')).toHaveCount(0);
+});
+
 test('on a phone every poster is a card of the same size, and the page scrolls down only', async ({
   page,
 }) => {

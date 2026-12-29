@@ -228,8 +228,17 @@
       }
     },
     "units": {
+      "group": "本店的 {model}",
+      "count": {
+        "some": "{count, number} 辆中有 {free, number} 辆今天可租",
+        "all": "{count, number} 辆今天都可租",
+        "rentedOut": "{count, number} 辆均已租出"
+      },
       "free": "今天可租",
       "title": "{color, select, none {{year, select, none {{model}} other {{year} 年款}}} other {{year, select, none {{paint}} other {{paint}，{year} 年款}}}}",
+      "line": "{title}。{status}",
+      "label": "{title}，{plate}，{status, select, availableToday {今天可租} backOn {已租出，{date}起可租} backToday {已租出，预计今天归还} rentedOut {已租出} other {保养中}}",
+      "more": "另有 {count, number} 辆",
       "ask": {
         "free": "咨询租用{color, select, none {} other {{paint}}} {model}{detail, select, year {（{year} 年款）} yearAndPlate {（{year} 年款，{plate}）} plate {（{plate}）} other {}}",
         "backOn": "咨询{date}起租用{color, select, none {} other {{paint}}} {model}{detail, select, year {（{year} 年款）} yearAndPlate {（{year} 年款，{plate}）} plate {（{plate}）} other {}}",

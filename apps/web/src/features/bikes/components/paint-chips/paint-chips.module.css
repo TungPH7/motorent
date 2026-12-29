@@ -1,0 +1,102 @@
+/* On a card and on a narrow poster the chips stand in a row; down the side of an open one. */
+.group {
+  display: flex;
+  gap: var(--poster-chip-gap);
+  min-inline-size: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.legend {
+  position: absolute;
+  inline-size: var(--border-width);
+  block-size: var(--border-width);
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* A piece of the paint card, as large as a finger needs. */
+.chip {
+  position: relative;
+  flex: none;
+  inline-size: var(--poster-chip-size);
+  padding: var(--poster-chip-space);
+  border-radius: var(--poster-chip-radius);
+  background: var(--poster-color-chip);
+  color: var(--poster-color-chip-ink);
+  box-shadow: var(--poster-chip-shadow);
+  text-decoration: none;
+}
+
+a.chip {
+  padding: var(--poster-chip-space-rest);
+}
+
+label.chip {
+  transition: transform var(--duration-fast) var(--ease-out);
+}
+
+/* The chosen one is pulled out of the card, with a ring that shows on every poster. */
+.chip[data-chosen] {
+  box-shadow: var(--poster-chip-shadow-chosen), var(--poster-chip-ring);
+  transform: translateY(var(--poster-chip-shift));
+}
+
+/* The radio is the whole chip. */
+.input {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  inline-size: 100%;
+  block-size: 100%;
+  margin: 0;
+  appearance: none;
+  border-radius: inherit;
+  cursor: pointer;
+}
+
+/* The outline stands clear of the ring. */
+.input:focus-visible,
+a.chip:focus-visible {
+  outline-color: var(--poster-color-ink);
+  outline-offset: var(--poster-chip-focus-offset);
+}
+
+.narrowOnly {
+  display: none;
+}
+
+@media (min-width: 80rem) {
+  article[data-open] .group {
+    flex-direction: column;
+  }
+
+  article[data-open] .chip[data-chosen] {
+    transform: translateX(var(--poster-chip-shift));
+  }
+
+  article:not([data-open]) .chip[data-wide-only],
+  article:not([data-open]) .wideOnly {
+    display: none;
+  }
+
+  article:not([data-open]) .narrowOnly {
+    display: block;
+  }
+}
+
+/* Without script the poster cannot change its bike: the chips say what there is. */
+@media (scripting: none) {
+  .input {
+    pointer-events: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  label.chip {
+    transition: none;
+  }
+}

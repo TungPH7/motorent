@@ -50,9 +50,10 @@
 
   .board:has(> .title + * > :first-child:not([data-open])) > .title {
     max-inline-size: var(--poster-size-title-narrow);
+    font-size: var(--poster-text-title-narrow);
   }
 
-  .board[data-gone]:has(> .title + * > :first-child:not([data-open])) > .title {
+  .board[data-marked]:has(> .title + * > :first-child:not([data-open])) > .title {
     font-size: var(--poster-text-title-small);
   }
 }
