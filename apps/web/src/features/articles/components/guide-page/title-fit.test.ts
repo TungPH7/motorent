@@ -1,6 +1,9 @@
+// @vitest-environment node
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { ARTICLE_TITLE_MAX } from '@motorent/contracts/articles';
 import { describe, expect, it } from 'vitest';
-import { titleFit } from './title-fit';
+import { PLACES, SPACE_EM, titleFit, TRACKING_EM } from './title-fit';
 
 const QUESTION = 'Which licence do you need to ride in Vietnam?';
 
@@ -31,5 +34,37 @@ describe('titleFit', () => {
     // The same letters, broken otherwise: another line has the hair of room.
     expect(titleFit('Le week-end à moto', true)).toBeUndefined();
     expect(titleFit('Le week\u2011end à moto', true)).toBeLessThan(1);
+  });
+});
+
+describe('the numbers title-fit shares with the stylesheets', () => {
+  const read = (path: string) => readFileSync(join(import.meta.dirname, path), 'utf8');
+  /** A token's values in the file: the phone's, then the wide sheet's. */
+  const values = (css: string, token: string) =>
+    [...css.matchAll(new RegExp(`${token}: (-?[\\d.]+)`, 'g'))].map(([, value]) => Number(value));
+  const guide = read('guide-tokens.module.css');
+  const paper = read('../paper/paper-tokens.module.css');
+
+  it('are the drawn sizes and columns of the tokens', () => {
+    const [phone, wide] = values(guide, '--guide-title-column');
+    const ends = (places: readonly { size: number; column: number }[]) => [
+      places[0],
+      places.at(-1),
+    ];
+    const drawn = (token: string) => {
+      const [small, large] = values(guide, token);
+      return [
+        { size: small, column: phone },
+        { size: large, column: wide },
+      ];
+    };
+    expect(ends(PLACES.cover)).toEqual(drawn('--guide-title-size'));
+    expect(ends(PLACES.plain)).toEqual(drawn('--guide-plain-size'));
+    for (const places of Object.values(PLACES)) expect(places[1]?.size).toBe(places[0]?.size);
+  });
+
+  it('are the letter and word spacing of a headline', () => {
+    expect(values(paper, '--paper-tracking')[0]).toBe(TRACKING_EM);
+    expect(values(paper, '--paper-word-space')[0]).toBe(SPACE_EM);
   });
 });

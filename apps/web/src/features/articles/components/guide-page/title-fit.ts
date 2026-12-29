@@ -8,8 +8,9 @@ const DRAWN_UNITS = 30;
 const DEVICE_LETTERS = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}]/u;
 
 /** The title's drawn sizes (guide-tokens.module.css) in the columns it stands in, in pixels: phones
- * 390 and 412 wide, and the wide sheet, where size and column shrink together. */
-const PLACES = {
+ * 390 and 412 wide, and the wide sheet, where size and column shrink together. The test compares
+ * them with the tokens. */
+export const PLACES = {
   cover: [
     { size: 58, column: 322 },
     { size: 58, column: 344 },
@@ -24,8 +25,8 @@ const PLACES = {
 type Place = (typeof PLACES)['cover'][number];
 
 /** The room between two words and the letters' spacing (paper-tokens.module.css), in em. */
-const SPACE_EM = 0.03;
-const TRACKING_EM = -0.045;
+export const SPACE_EM = 0.03;
+export const TRACKING_EM = -0.045;
 /** How much wider or narrower the face that stands in for the brand one may run. */
 const FACE_SPREAD = 0.025;
 /** How far down a size is looked for, and in what steps. */
