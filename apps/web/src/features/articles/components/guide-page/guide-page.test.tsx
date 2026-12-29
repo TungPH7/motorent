@@ -119,8 +119,13 @@ describe('GuidePage', () => {
     expect(container.querySelector('[data-cover]')).not.toBeNull();
   });
 
-  it('names a photo once when the body shows it again further down', () => {
-    show({ cover: COVER, photos: { p1: COVER }, body: doc(line('Before it'), PHOTO) });
+  it('shows its cover once, with its words, when text comes before it in the body', () => {
+    const { container } = show({
+      cover: COVER,
+      photos: { p1: COVER },
+      body: doc(line('Before it'), PHOTO),
+    });
+    expect(container.querySelectorAll('img[src*="articles"]')).toHaveLength(1);
     expect(screen.getAllByRole('img', { name: 'A winding pass road' })).toHaveLength(1);
     expect(screen.getAllByText('The pass in December')).toHaveLength(1);
   });

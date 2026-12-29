@@ -44,9 +44,20 @@ describe('guideLead', () => {
     expect(lead.cover?.alt).toBe('Alt of one');
   });
 
-  it('leaves a photo that comes later where it is: the cover above is then for the eye only', () => {
-    const lead = guideLead(guide([line, image('one', 'The pass')]));
-    expect(lead.body.content).toEqual([line, image('one', 'The pass')]);
+  it('takes the cover out from wherever it stands in the body', () => {
+    const lead = guideLead(guide([line, image('two'), image('one', 'The pass'), line]));
+    expect(lead.body.content).toEqual([line, image('two'), line]);
+    expect(lead.cover).toMatchObject({ alt: 'Alt of one', caption: 'The pass' });
+  });
+
+  it('is for the eye only where no block of its own shows the cover, as inside a note', () => {
+    const note: ArticleBlock = {
+      type: 'callout',
+      attrs: { tone: 'info' },
+      content: [{ type: 'image', attrs: { photoId: 'one', alt: 'Alt of one', caption: '' } }],
+    };
+    const lead = guideLead(guide([line, note]));
+    expect(lead.body.content).toEqual([line, note]);
     expect(lead.cover).toMatchObject({ alt: '', caption: '' });
   });
 
