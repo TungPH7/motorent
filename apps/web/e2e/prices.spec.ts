@@ -40,8 +40,9 @@ const TURNING = '~';
 
 /**
  * The digits the eye sees on the leaves of `place`, and `TURNING` for a leaf whose flap is there.
- * Read from `place` itself: `place.locator('[data-leaf]').evaluateAll`, asked again and again after
- * a click, crashes the page in Playwright's Firefox (1.65.2).
+ * Read from `place` itself: evaluateAll would look the place's name up again from the page's own
+ * world, and Playwright's Firefox 159 crashes when both worlds have read an element's
+ * ariaLabelledByElements.
  */
 const digitsOn = (place: Locator) =>
   place.evaluate(

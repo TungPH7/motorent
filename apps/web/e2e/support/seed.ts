@@ -24,10 +24,12 @@ import {
   createVehicleRequestSchema,
   fleetResponseSchema,
   updateBikeModelRequestSchema,
+  vehicleSchema,
   type BikeModel,
   type CreateBikeModelRequest,
   type TechnicalStatus,
   type UpdateBikeModelRequest,
+  type Vehicle,
 } from '@motorent/contracts/fleet';
 import { locationListResponseSchema, locationSchema } from '@motorent/contracts/locations';
 import {
@@ -52,7 +54,8 @@ import { z } from 'zod';
  * the home page's first island (a living photo). A scooter whose two bikes, a red and a green one,
  * are in maintenance, each colour with its photo, with no depth map, island picture or landmark: a
  * card on the CSS sky. Cheaper than any model A2's e2e
- * makes (150 000 a day), so both are among the home page's first six; the electric Evo first.
+ * makes (150 000 a day), so both are among the home page's first six; the electric Evo first. A
+ * third, with several bikes to pick from, is in seed-units.ts.
  */
 export const SEED_MODELS = {
   evo: {
@@ -111,25 +114,36 @@ const SEED_STATUS: Record<SeedKey, TechnicalStatus> = {
   lead: 'IN_MAINTENANCE',
 };
 
+/** What a seed bike has on its odometer. */
+export const SEED_ODOMETER_KM = 1_200;
+
 /** Adds one bike to the fleet, as A2's form does. */
-async function postVehicle(
+export async function postVehicle(
   api: APIRequestContext,
-  bike: { plate: string; bikeModelId: string; color: BikeColor; technicalStatus: TechnicalStatus },
+  bike: {
+    plate: string;
+    bikeModelId: string;
+    color: BikeColor;
+    technicalStatus: TechnicalStatus;
+    modelYear?: number;
+  },
   location: string,
-): Promise<void> {
-  await json(
-    await api.post('/api/v1/vehicles', {
-      data: createVehicleRequestSchema.parse({
-        ...bike,
-        locationId: location,
-        modelYear: null,
-        purchasedOn: '2026-01-15',
-        purchaseCondition: 'NEW',
-        warrantyUntil: null,
-        odometerKm: 1_200,
+): Promise<Vehicle> {
+  return vehicleSchema.parse(
+    await json(
+      await api.post('/api/v1/vehicles', {
+        data: createVehicleRequestSchema.parse({
+          modelYear: null,
+          ...bike,
+          locationId: location,
+          purchasedOn: '2026-01-15',
+          purchaseCondition: 'NEW',
+          warrantyUntil: null,
+          odometerKm: SEED_ODOMETER_KM,
+        }),
       }),
-    }),
-    `POST vehicle ${bike.plate}`,
+      `POST vehicle ${bike.plate}`,
+    ),
   );
 }
 
@@ -137,7 +151,8 @@ async function postVehicle(
 const PHOTO_WIDTH = 1600;
 const PHOTO_HEIGHT = 1200;
 
-async function json(
+/** The body of an answer, or an error that says what was asked and what came back. */
+export async function json(
   response: Awaited<ReturnType<APIRequestContext['get']>>,
   what: string,
 ): Promise<unknown> {
@@ -206,7 +221,7 @@ function stripedPhoto(): Promise<Buffer> {
 }
 
 /** A plain JPEG drawn by the browser's canvas (no person or place in it), as A2's e2e makes one. */
-function plainPhoto(paint: string): Promise<Buffer> {
+export function plainPhoto(paint: string): Promise<Buffer> {
   return inBlankPage(async (page) => {
     const base64 = await page.evaluate(
       ({ width, height, paint }) => {
@@ -327,7 +342,7 @@ interface Picture {
 const MIME_TYPES: Record<Picture['format'], string> = { jpg: 'image/jpeg', png: 'image/png' };
 
 /** Uploads a picture as A2's queue does, under a new phone id. */
-async function postPhoto(
+export async function postPhoto(
   api: APIRequestContext,
   owner: { ownerType: PhotoOwnerType; kind: PhotoKind; ownerId: string },
   picture: Picture,
@@ -353,7 +368,7 @@ async function postPhoto(
 }
 
 /** The photos of one owner (a model, the shop), as A2 lists them. */
-async function photosOf(
+export async function photosOf(
   api: APIRequestContext,
   ownerType: PhotoOwnerType,
   ownerId: string,
@@ -372,7 +387,7 @@ const livePhoto = (photos: readonly Photo[], kind: PhotoKind): Photo | undefined
   photos.find((photo) => photo.kind === kind && !photo.hidden);
 
 /** The first location in use, or one made for the tests on a stack that has none. */
-async function locationId(api: APIRequestContext): Promise<string> {
+export async function locationId(api: APIRequestContext): Promise<string> {
   const { data } = locationListResponseSchema.parse(
     await json(await api.get('/api/v1/locations'), 'GET locations'),
   );
@@ -459,7 +474,7 @@ export async function seedModelPhotos(api: APIRequestContext): Promise<void> {
 }
 
 /** Says which colour a model photo shows, as A2's photo screen does. */
-async function setPhotoColor(
+export async function setPhotoColor(
   api: APIRequestContext,
   photoId: string,
   color: BikeColor,
@@ -557,6 +572,11 @@ export async function seedDepthMap(api: APIRequestContext): Promise<void> {
   // The model photo, not the island picture the same model owns.
   const photo = livePhoto(await photosOf(api, 'BIKE_MODEL', evo.id), 'BIKE_MODEL');
   if (!photo) throw new Error('The seed model has no photo.');
+  await putDepthMap(api, photo);
+}
+
+/** Gives a model photo its made-up depth map, unless it has one. */
+export async function putDepthMap(api: APIRequestContext, photo: Photo): Promise<void> {
   if (photo.depthUrl !== null) return;
   if (photo.width === null || photo.height === null) {
     throw new Error("The seed model's photo has no size.");

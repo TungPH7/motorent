@@ -20,29 +20,30 @@ Mỗi kế hoạch cho ra phần mềm chạy được. Kế hoạch sau chỉ v
 | 6   | [Đo lường và Naver](../../superpowers/plans/2026-12-24-phase-2-06-do-luong-naver.md)                        | GA4, Google Ads, banner cookie, Naver Search Advisor; làm gần ngày ra mắt                  | Xong       |
 | 7   | [Trang Bikes áp phích](../../superpowers/plans/2026-12-29-phase-2-07-trang-bikes-ap-phich.md)               | Mỗi xe một áp phích; xe đang thuê có tờ lịch ngày có lại, xe bảo dưỡng có bảng treo        | Xong       |
 | 8   | [Dữ liệu từng xe và cẩm nang](../../superpowers/plans/2026-12-29-phase-2-08-du-lieu-tung-xe-va-cam-nang.md) | Màu, năm, ảnh theo màu của từng chiếc; chủ đề và tác giả cẩm nang                          | Xong       |
-| 9   | [Từng chiếc xe trên web](../../superpowers/plans/2026-12-29-phase-2-09-tung-chiec-xe.md)                    | Khách chọn đúng chiếc theo màu, năm, biển số ở trang Bikes và trang chi tiết               | Chưa làm   |
+| 9   | [Từng chiếc xe trên web](../../superpowers/plans/2026-12-29-phase-2-09-tung-chiec-xe.md)                    | Khách chọn đúng chiếc theo màu, năm, biển số ở trang Bikes và trang chi tiết               | Đang làm   |
 | 10  | [Trang Prices](../../superpowers/plans/2026-12-29-phase-2-10-trang-prices.md)                               | Bảng giá cây xăng: chọn số ngày, số lật ra tổng tiền của mọi xe                            | Đang làm   |
 | 11  | [Guides và FAQ](../../superpowers/plans/2026-12-29-phase-2-11-guides-va-faq.md)                             | Cẩm nang là tờ báo, hỏi đáp là hộp thư                                                     | Chưa làm   |
 
 ## Tính năng
 
-| Mã                                           | Tính năng                              | Trạng thái |
-| -------------------------------------------- | -------------------------------------- | ---------- |
-| [F2.01](F2.01-cms.md)                        | CMS và vai trò Người viết              | Xong       |
-| [F2.02](F2.02-cam-nang.md)                   | Cẩm nang trên A1                       | Xong       |
-| [F2.03](F2.03-trang-noi-dung.md)             | Các trang nội dung                     | Xong       |
-| [F2.04](F2.04-app-chat-theo-ngon-ngu.md)     | App chat thứ hai theo ngôn ngữ         | Xong       |
-| [F2.05](F2.05-khoi-video-ban-do-chat.md)     | Khối video, bản đồ, nút chat trong bài | Xong       |
-| [F2.06](F2.06-ban-do-giao-xe-va-danh-gia.md) | Bản đồ giao xe và điểm đánh giá Google | Xong       |
-| [F2.07](F2.07-agent-viet-bai.md)             | Agent viết bài                         | Xong       |
-| [F2.08](F2.08-theme-dip-le.md)               | Theme dịp lễ                           | Xong       |
-| [F2.09](F2.09-do-luong-naver.md)             | Đo lường và Naver                      | Xong       |
-| [F2.10](F2.10-anh-song.md)                   | Ảnh sống                               | Xong       |
-| [F2.11](F2.11-hero-va-dao.md)                | Hero và section đảo của trang chủ      | Xong       |
-| [F2.12](F2.12-khung-4-9.md)                  | Khung 4–9 của trang chủ                | Xong       |
-| [F2.13](F2.13-trang-bikes.md)                | Trang Bikes áp phích                   | Xong       |
-| [F2.14](F2.14-du-lieu-tung-xe.md)            | Dữ liệu từng chiếc xe và cẩm nang      | Xong       |
-| [F2.16](F2.16-trang-prices.md)               | Trang Prices bảng giá cây xăng         | Đang làm   |
+| Mã                                           | Tính năng                              | Trạng thái   |
+| -------------------------------------------- | -------------------------------------- | ------------ |
+| [F2.01](F2.01-cms.md)                        | CMS và vai trò Người viết              | Xong         |
+| [F2.02](F2.02-cam-nang.md)                   | Cẩm nang trên A1                       | Xong         |
+| [F2.03](F2.03-trang-noi-dung.md)             | Các trang nội dung                     | Xong         |
+| [F2.04](F2.04-app-chat-theo-ngon-ngu.md)     | App chat thứ hai theo ngôn ngữ         | Xong         |
+| [F2.05](F2.05-khoi-video-ban-do-chat.md)     | Khối video, bản đồ, nút chat trong bài | Xong         |
+| [F2.06](F2.06-ban-do-giao-xe-va-danh-gia.md) | Bản đồ giao xe và điểm đánh giá Google | Xong         |
+| [F2.07](F2.07-agent-viet-bai.md)             | Agent viết bài                         | Xong         |
+| [F2.08](F2.08-theme-dip-le.md)               | Theme dịp lễ                           | Xong         |
+| [F2.09](F2.09-do-luong-naver.md)             | Đo lường và Naver                      | Xong         |
+| [F2.10](F2.10-anh-song.md)                   | Ảnh sống                               | Xong         |
+| [F2.11](F2.11-hero-va-dao.md)                | Hero và section đảo của trang chủ      | Xong         |
+| [F2.12](F2.12-khung-4-9.md)                  | Khung 4–9 của trang chủ                | Xong         |
+| [F2.13](F2.13-trang-bikes.md)                | Trang Bikes áp phích                   | Xong         |
+| [F2.14](F2.14-du-lieu-tung-xe.md)            | Dữ liệu từng chiếc xe và cẩm nang      | Đã phát hành |
+| [F2.15](F2.15-tung-chiec-xe.md)              | Khách chọn đúng chiếc xe               | Đang làm     |
+| [F2.16](F2.16-trang-prices.md)               | Trang Prices bảng giá cây xăng         | Đang làm     |
 
 Kế hoạch 1 xong ngày 22/12/2026: CI của PR #8 qua, Lighthouse đủ 6 trang.
 
@@ -78,6 +79,7 @@ Thiết kế của kế hoạch 5: `docs/superpowers/specs/2026-12-26-trang-chu-
 | Bỏ basic auth của api (runbook `truoc-khi-dung-that.md` §5) để agent dùng được với production                                                                                                                                                                                                                  | Xong       |
 | Trang chính sách bảo mật nói rõ bản đồ Google Maps nhúng và video YouTube (29/12/2026, mục "Bản đồ và video" ở 6 thứ tiếng; ko, zh, ja, fr là bản nháp, chờ luật sư và người bản ngữ duyệt cùng mục đo lường)                                                                                                  | Xong       |
 | Chủ tiệm tạo tài khoản GA4, Google Ads, Naver Search Advisor và nhập mã trong A2 (Cài đặt, Đo lường và tìm kiếm)                                                                                                                                                                                               | Chưa làm   |
+| Trước khi nhập mã GA4 thật: che tham số `bike` và `text` trong GA4, và tắt đo trang theo lịch sử trình duyệt, vì biển số nằm trong địa chỉ trang và trong link chat (xem [F2.09](F2.09-do-luong-naver.md#trước-khi-nhập-mã-ga4-thật))                                                                          | Chưa làm   |
 | Chủ tiệm gửi sitemap lên Naver Search Advisor                                                                                                                                                                                                                                                                  | Chưa làm   |
 | Luật sư và người bản ngữ duyệt câu chữ banner cookie và mục đo lường của trang chính sách (ko, zh, ja, fr là bản nháp)                                                                                                                                                                                         | Chưa làm   |
 | Luật sư duyệt việc web hiện đầy đủ biển số từng xe (Nghị định 356/2025 coi biển số là dữ liệu cá nhân, xem [F2.14](F2.14-du-lieu-tung-xe.md))                                                                                                                                                                  | Chưa làm   |
@@ -112,6 +114,10 @@ Việc còn lại sau kế hoạch 5b và 5c:
 | Phím End trên WebKit của Linux: khách dừng ở khung 6 thay vì khung 4 (hỏng hai lần trên CI). Nguyên nhân: trình duyệt tự bù vị trí cuộn (scroll anchoring) lúc phần truyện chèn vào, hay gặp khi ảnh về chậm. Tái hiện trên Linux: 16 trong 110 lượt; tắt anchoring trong lúc chèn thì 0 trong 112 lượt (29/12/2026) | Xong       |
 | Thẻ giá của hero dời 21 px ở `/en` 390 px khi font về rất chậm (2,5 giây)                                                                                                                                                                                                                                            | Chưa làm   |
 | Hỏi quyền cảm biến nghiêng: thử trên iPhone thật                                                                                                                                                                                                                                                                     | Chưa làm   |
+| Web tự gửi `page_view` cho GA4 mỗi lần khách chuyển trang, địa chỉ đã bỏ biển số. Hôm nay web chỉ gửi cho trang đầu tiên, nên tắt đo trang theo lịch sử trình duyệt thì mất số của các trang sau ([F2.09](F2.09-do-luong-naver.md#trước-khi-nhập-mã-ga4-thật)); làm trước khi nhập mã GA4 thật                       | Chưa làm   |
+| A2 nhận chữ Đ trong biển số (`PLATE_PATTERN` và `plateKey` ở `packages/contracts/src/fleet.ts`); hôm nay 43MĐ1 phải gõ là 43MD1                                                                                                                                                                                      | Chưa làm   |
+| `packages/living-photo/src/renderer.ts`, hàm `destroy`: trả context WebGL ngay khi canvas bị gỡ (`WEBGL_lose_context`), thay vì đợi trình duyệt thu hồi. Trước đó phải kiểm tra không nơi nào dùng lại canvas ấy                                                                                                     | Chưa làm   |
+| `poster-board.tsx`, dòng 25: tiêu đề trang Bikes chỉ biết áp phích đầu có lịch hay biển hiệu lúc mới mở trang. Áp phích đầu đang hẹp, khách chọn chiếc làm hiện biển "Đang bảo dưỡng" thì tiêu đề không thu nhỏ theo                                                                                                 | Chưa làm   |
 
 ## Điều kiện phát hành
 

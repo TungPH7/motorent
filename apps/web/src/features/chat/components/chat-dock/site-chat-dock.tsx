@@ -12,11 +12,13 @@ import { ChatDock } from './chat-dock';
 export async function SiteChatDock({
   locale,
   bikeName,
+  bikeMessages,
   giveWayTo,
   leaveNone,
 }: {
   locale: Locale;
   bikeName?: string;
+  bikeMessages?: Readonly<Record<string, string>>;
   giveWayTo?: string;
   leaveNone?: true;
 }) {
@@ -28,6 +30,7 @@ export async function SiteChatDock({
       shopName={shopDisplayName(site) || t('fallbackName')}
       locale={locale}
       {...(bikeName ? { bikeName } : {})}
+      {...(bikeMessages ? { bikeMessages } : {})}
       {...(giveWayTo ? { giveWayTo } : {})}
       {...(leaveNone ? { leaveNone } : {})}
     />

@@ -4,7 +4,7 @@ import { JsonLd } from '~/components/seo/json-ld';
 import { serverEnv } from '~/config/env/server-env';
 import { BIKE_QUERY, ROUTES } from '~/config/routes';
 import { modelSummary } from '~/lib/bikes/model-summary';
-import { posterPalette } from '~/lib/bikes/poster-order';
+import { unitMessages } from '~/lib/bikes/unit-view';
 import { breadcrumbs } from '~/lib/seo/structured-data';
 import { localizedUrl } from '~/lib/seo/urls';
 import { metadataLocale } from '~/lib/i18n/metadata-locale';
@@ -17,6 +17,7 @@ import { loadModelDescription } from '~/lib/api/articles-data';
 import { getBikeModels, getSite } from '~/lib/api/site-data';
 import { articlePhotos } from '~/lib/photos/article-photos';
 import { bikeBoxes } from '~/lib/photos/bike-box';
+import { otherModels } from '~/features/bikes/components/other-bikes/other-models';
 import { pageLocale } from '~/lib/i18n/page-locale';
 // Last, on purpose, as on the bikes page (scripts/check-stylesheets.mjs).
 import { BikeDetailPage } from '~/features/bikes/components/bike-detail-page/bike-detail-page';
@@ -64,8 +65,9 @@ export default async function Page({ params, searchParams }: PageProps) {
   ]);
   const model = models.find((candidate) => candidate.slug === slug);
   if (!model) notFound();
-  const boxes = await bikeBoxes([model]);
+  const boxes = await bikeBoxes([model, ...otherModels(models, model.slug)]);
   const t = await getTranslations({ locale, namespace: 'bikes' });
+  const now = new Date();
   const siteUrl = serverEnv().SITE_URL;
   const trail = breadcrumbs([
     { name: t('title'), url: localizedUrl(siteUrl, locale, ROUTES.bikes) },
@@ -77,10 +79,10 @@ export default async function Page({ params, searchParams }: PageProps) {
       {description?.preview && <PreviewBanner path={`/${locale}${ROUTES.bike(model.slug)}`} />}
       <BikeDetailPage
         model={model}
-        palette={posterPalette(models, model.slug)}
+        models={models}
         locale={locale}
         site={site}
-        now={new Date()}
+        now={now}
         boxes={boxes}
         bike={typeof bike === 'string' ? bike : null}
         description={description}
@@ -98,7 +100,11 @@ export default async function Page({ params, searchParams }: PageProps) {
           )
         }
       />
-      <SiteChatDock locale={locale} bikeName={model.name} />
+      <SiteChatDock
+        locale={locale}
+        bikeName={model.name}
+        bikeMessages={unitMessages(model, { locale, rates: site.rates, now, boxes, t })}
+      />
     </>
   );
 }

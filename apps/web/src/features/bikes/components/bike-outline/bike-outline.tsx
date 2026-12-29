@@ -1,6 +1,5 @@
+import type { BikeOutlines } from '~/lib/bikes/bike-outlines';
 import type { UnitView } from '~/lib/bikes/unit-view';
-import type { MaskBox } from '~/lib/photos/mask-box';
-import type { ModelPhoto } from '~/lib/photos/model-photos';
 import { paintClass } from '../paint-chip/paint-chip';
 import { BikeStand } from '../poster-bike/bike-stand';
 import { bikeOutlineStyle } from './bike-outline-style';
@@ -10,30 +9,28 @@ import styles from './bike-outline.module.css';
 const PAPER = 'M26 74L52 48h92l26 26v88q0 6-6 6H32q-6 0-6-6z';
 
 export interface BikeOutlineProps {
-  /** Another photo of the model and where its bike stands: only the shape in its map is used. */
-  photo: ModelPhoto;
-  box: MaskBox;
-  color: UnitView['color'];
-  /** "The shape of a VinFast Evo in blue paint". */
-  label: string;
-  /** "No photo yet". */
-  tag: string;
-  gone: boolean;
+  /** Of the poster's model; null when it has none. */
+  outlines: BikeOutlines | null;
+  /** The bike in the poster. */
+  unit: Pick<UnitView, 'key' | 'color'> | undefined;
 }
 
 /**
  * A bike nobody has taken a photo of in its colour: the model's shape in the bike's own paint, with
- * a shop's paper tag that says so. Another colour's photo would promise the wrong bike.
+ * a shop's paper tag that says so. Another colour's photo would promise the wrong bike. Nothing for
+ * a bike that has its photo.
  */
-export function BikeOutline({ photo, box, color, label, tag, gone }: BikeOutlineProps) {
+export function BikeOutline({ outlines, unit }: BikeOutlineProps) {
+  const label = unit && outlines?.labels[unit.key];
+  if (!label) return null;
+  const { photo, box, tag } = outlines;
   return (
     <BikeStand photo={photo} box={box} className={styles.stand}>
       <div
         role="img"
         aria-label={label}
-        className={`${paintClass(color)} ${styles.shape}`}
+        className={`${paintClass(unit.color)} ${styles.shape}`}
         style={bikeOutlineStyle(box)}
-        data-gone={gone ? 'true' : undefined}
       />
       <div className={styles.tag}>
         <svg viewBox="0 0 190 190" className={styles.paper} aria-hidden="true" focusable="false">

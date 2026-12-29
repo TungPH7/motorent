@@ -33,7 +33,7 @@
 .title,
 .color {
   font-size: var(--stage-text-bike);
-  font-weight: var(--stage-weight-heavy);
+  font-weight: var(--poster-weight-title);
 }
 
 .color,
@@ -46,7 +46,7 @@
   grid-row: 3;
   color: var(--stage-color-free);
   font-size: var(--stage-text-status);
-  font-weight: var(--stage-weight-free);
+  font-weight: var(--poster-weight-month);
 }
 
 .status[data-gone] {
@@ -96,7 +96,7 @@
     display: block;
     color: var(--stage-color-soft);
     font-size: var(--stage-text-year);
-    font-weight: var(--stage-weight-year);
+    font-weight: var(--poster-weight-text);
   }
 
   .name,

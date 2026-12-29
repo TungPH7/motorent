@@ -1,41 +1,30 @@
 .main {
   padding: var(--poster-space-main);
+  padding-block-end: 0;
 }
 
-/* The poster keeps the page's margin; what follows has the content's own. */
+/* The poster keeps the page's margin; the prices run from edge to edge. */
 .main > :first-child {
   margin-inline: var(--space-stage);
 }
 
-.section {
-  display: grid;
-  gap: var(--space-12);
+/* The headings of the parts under the poster. */
+.heading {
+  font-size: var(--detail-text-heading);
+  font-weight: var(--poster-weight-title);
+  line-height: var(--detail-leading-heading);
+  letter-spacing: var(--poster-tracking-title);
+  text-wrap: pretty;
 }
 
-.facts {
-  display: grid;
-  gap: var(--space-8);
-  max-inline-size: var(--size-facts);
+.heading:lang(ja) {
+  word-break: auto-phrase;
 }
 
-.fact {
-  display: flex;
-  justify-content: space-between;
-  gap: var(--space-16);
-  padding-block-end: var(--space-8);
-  border-block-end: var(--border-width) solid var(--color-line);
-}
-
-.fact dt {
-  color: var(--color-muted);
-}
-
-.fact dd {
-  font-weight: var(--weight-semibold);
-  text-align: end;
-}
-
-.estimate {
-  color: var(--color-muted);
-  font-weight: var(--weight-regular);
+/* The sentences under a heading. */
+.lead {
+  max-inline-size: var(--detail-size-about);
+  font-size: var(--detail-text-body);
+  font-weight: var(--detail-weight-about);
+  line-height: var(--detail-leading-body);
 }

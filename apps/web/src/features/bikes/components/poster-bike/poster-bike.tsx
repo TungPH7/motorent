@@ -10,6 +10,8 @@ const PHOTO_SIZES = '(min-width: 80rem) 42rem, 24rem';
 export interface PosterBikeProps {
   photo: ModelPhoto;
   box: MaskBox | null;
+  /** The photo's width, where it is not a poster's of the bikes page. */
+  sizes?: string;
   /** Not on show: laid ready under the poster, for the bike a guest may choose next. */
   hidden?: boolean;
   /** Fetched at once, wherever it stands on the page. */
@@ -28,6 +30,7 @@ export interface PosterBikeProps {
 export function PosterBike({
   photo,
   box,
+  sizes = PHOTO_SIZES,
   hidden = false,
   eager = false,
   priority,
@@ -39,7 +42,7 @@ export function PosterBike({
           src={photo.src}
           alt=""
           fill
-          sizes={PHOTO_SIZES}
+          sizes={sizes}
           className={styles.photo}
           loading={priority || eager ? 'eager' : 'lazy'}
           {...(priority && { fetchPriority: 'high' as const })}

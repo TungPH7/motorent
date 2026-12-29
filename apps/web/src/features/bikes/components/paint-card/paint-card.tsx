@@ -64,6 +64,8 @@ export function PaintCard({
             name={name}
             value={unit.key}
             aria-label={unit.label}
+            // Firefox brings a choice back by its place on a reload; the address has the bike.
+            autoComplete="off"
             className={styles.input}
             checked={unit.key === chosen}
             onChange={() => onChoose(unit.key)}

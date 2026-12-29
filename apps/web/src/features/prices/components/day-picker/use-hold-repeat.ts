@@ -14,7 +14,8 @@ const REPEAT_EVERY_MS = 120;
 
 /**
  * A button's handlers: a tap or a key steps once, a held pointer goes on stepping until it is let
- * go, leaves the button or the window loses the visitor. `step` must work from the newest value itself (a functional update).
+ * go, leaves the button or the window loses the visitor. `step` must work from the newest value
+ * itself (a functional update).
  */
 export function useHoldRepeat(step: () => void) {
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);

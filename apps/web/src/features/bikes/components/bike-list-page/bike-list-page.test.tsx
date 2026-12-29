@@ -478,6 +478,63 @@ describe('the paint chips of a poster', () => {
   });
 });
 
+describe('a colour with no photo on a poster', () => {
+  const BLUE: Partial<Unit> = { color: 'BLUE', modelYear: 2024 };
+  const boxes = { [srcOf('RED')]: BOX };
+  const OUTLINE = 'The shape of a VinFast Evo in blue paint';
+  const only = [photoOf('RED')];
+
+  it('is drawn as an outline in its paint when chosen, and gives way to the photo again', async () => {
+    const { user } = renderPage([evoOf(bikes(RED, BLUE), only)], { boxes });
+    const article = poster('VinFast Evo');
+    expect(within(article).queryByRole('img')).toBeNull();
+    expect(within(article).queryByText('No photo yet')).toBeNull();
+    await user.click(chip(article, /^Blue/));
+    expect(within(article).getByRole('img', { name: OUTLINE })).toBeInTheDocument();
+    expect(within(article).getByText('No photo yet')).toBeInTheDocument();
+    expect(onShow(article)).toEqual([]);
+    // The photo stays laid, and the outline takes only its map: nothing new is fetched.
+    expect(laid(article)).toEqual([srcOf('RED')]);
+    await user.click(chip(article, /^Red/));
+    expect(within(article).queryByRole('img')).toBeNull();
+    expect(onShow(article)).toEqual([srcOf('RED')]);
+  });
+
+  it('is drawn from the first HTML when the poster starts with it', () => {
+    const units = bikes({ ...RED, availability: back('2027-01-03') }, BLUE);
+    const html = renderToString(
+      <NextIntlClientProvider locale="en" messages={MESSAGES.en}>
+        <BikeListPage
+          models={[evoOf(units, only)]}
+          locale="en"
+          site={siteFixture({ rates: RATES })}
+          now={NOW}
+          boxes={boxes}
+        />
+      </NextIntlClientProvider>,
+    );
+    expect(html).toContain(OUTLINE);
+    expect(html).toContain('No photo yet');
+    expect(html).not.toContain('<img');
+  });
+
+  it('fades with the poster of a model that is rented out, under its calendar', () => {
+    const units = bikes({ ...BLUE, availability: back('2027-01-03') });
+    renderPage([{ ...evoOf(units, only), availability: back('2027-01-03') }], { boxes });
+    const article = poster('VinFast Evo');
+    expect(article).toHaveAttribute('data-gone', 'true');
+    expect(within(article).getByRole('img', { name: OUTLINE })).toBeInTheDocument();
+    expect(within(article).getByRole('img', { name: 'Back on 3 January' })).toBeInTheDocument();
+  });
+
+  it('leaves the giant word alone for a model with no photo at all', () => {
+    renderPage([evoOf(bikes(BLUE), [])], { boxes });
+    const article = poster('VinFast Evo');
+    expect(within(article).queryByRole('img', { name: OUTLINE })).toBeNull();
+    expect(within(article).queryByText('No photo yet')).toBeNull();
+  });
+});
+
 describe('a poster with every bike out', () => {
   it('fades under the calendar of the first one back, with no chip chosen yet', () => {
     renderPage([fourEvos, leadOut]);

@@ -2,6 +2,7 @@ import type { PublicBikeModel } from '@motorent/contracts/public-site';
 import { localeSettings } from '~/config/i18n';
 import { ROUTES } from '~/config/routes';
 import { bikeFacts } from '~/lib/bikes/bike-facts';
+import { bikeOutlines, type BikeOutlines } from '~/lib/bikes/bike-outlines';
 import { modelStatus } from '~/lib/bikes/model-status';
 import { posterMark, type PosterContext, type PosterMark } from '~/lib/bikes/poster-mark';
 import { posterOrder, type PosterPalette } from '~/lib/bikes/poster-order';
@@ -58,6 +59,8 @@ export interface PosterView {
   unitsLabel: string;
   /** For the bikes that have no room on an open poster or a card, and on a narrow poster. */
   more: { wide: MoreChip | null; narrow: MoreChip | null };
+  /** How the bikes without a photo are drawn; null when there is none to draw. */
+  outlines: BikeOutlines | null;
   /** The model's cover, for a poster without `units`: each bike has its own photo. */
   photo: ModelPhoto | null;
   /** Where the bike stands in the photo; null when not known. */
@@ -123,6 +126,7 @@ export function posterViews(
         wide: moreChip(units.length, WIDE_CHIPS, context),
         narrow: moreChip(units.length, NARROW_CHIPS, context),
       },
+      outlines: bikeOutlines(model, units, context),
       photo,
       box: photo === null ? null : (boxes[photo.src] ?? null),
     };

@@ -23,6 +23,11 @@ vi.mock('next-intl/server', async () => {
   };
 });
 
+// The query as Next gives it to the client: what the address says.
+vi.mock('next/navigation', () => ({
+  useSearchParams: () => new URLSearchParams(window.location.search),
+}));
+
 /** Renders the dock as the layout does: the server part first, then its client view. */
 async function renderDock(
   site: ReturnType<typeof siteFixture>,
@@ -153,6 +158,50 @@ describe('ChatDock', () => {
     expect(screen.getByRole('link', { name: 'WhatsApp' })).toHaveAttribute(
       'href',
       chatLink('WHATSAPP', HANDLES.WHATSAPP, "Hello! I'd like to rent the Honda Lead."),
+    );
+  });
+
+  describe('on the page of a model whose bikes the api lists', () => {
+    const BLACK = 'Hi! I’d like to rent the black Honda Lead (2023), plate 43T1-000.03.';
+    const dockAt = async (query: string) => {
+      window.history.replaceState(null, '', `/${query}`);
+      const element = await ChatDock({
+        site: site(),
+        shopName: 'x',
+        locale: 'en',
+        bikeName: 'Honda Lead',
+        bikeMessages: { '43T1-000.03': BLACK },
+      });
+      return <>{element}</>;
+    };
+    const model = "Hello! I'd like to rent the Honda Lead.";
+    afterEach(() => window.history.replaceState(null, '', '/'));
+
+    it('asks for the bike in the address, in every app that takes a message', async () => {
+      const { user } = renderWithIntl(await dockAt('?bike=43T1-000.03'));
+      const link = (name: string) => screen.getByRole('link', { name });
+      expect(link('WhatsApp')).toHaveAttribute(
+        'href',
+        chatLink('WHATSAPP', HANDLES.WHATSAPP, BLACK),
+      );
+      expect(link('Messenger')).toHaveAttribute(
+        'href',
+        chatLink('MESSENGER', HANDLES.MESSENGER, BLACK),
+      );
+      await user.click(screen.getByRole('button', { name: 'More ways to contact us' }));
+      expect(link('LINE')).toHaveAttribute('href', chatLink('LINE', HANDLES.LINE, BLACK));
+      expect(link('Zalo')).toHaveAttribute('href', chatLink('ZALO', HANDLES.ZALO));
+    });
+
+    it.each(['', '?bike=43T1-999.99', '?bike=constructor'])(
+      'names the model alone at "%s", which is none of its bikes',
+      async (query) => {
+        renderWithIntl(await dockAt(query));
+        expect(screen.getByRole('link', { name: 'WhatsApp' })).toHaveAttribute(
+          'href',
+          chatLink('WHATSAPP', HANDLES.WHATSAPP, model),
+        );
+      },
     );
   });
 

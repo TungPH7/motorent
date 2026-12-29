@@ -223,26 +223,48 @@ test('a guest picks the very bike: the picture, the button and the chat name it'
   await names('green', SEED_PLATES.leadGreen);
 });
 
-test("a model's page shows its prices, specs and summary", async ({ page }) => {
+test("a model's page shows its prices, its numbers and other bikes", async ({ page }) => {
   await page.goto(`/en/bikes/${evo.slug}`);
   await expect(page.getByRole('heading', { level: 1, name: evo.name })).toBeVisible();
-  const prices = page.getByRole('region', { name: 'Prices' });
-  for (const text of ['Per hour', '25.000 ₫', 'Per day', '90.000 ₫', 'Per month', '1.800.000 ₫']) {
+  // The seed's week and month cost less a day than its day.
+  const prices = page.getByRole('region', { name: 'Keep it longer, pay less a day.' });
+  for (const text of ['A day', '90.000 ₫', 'A month', '1.800.000 ₫', '60.000 ₫ a day']) {
     await expect(prices).toContainText(text);
   }
-  await expect(prices).toContainText('1.000.000 ₫');
-  const specs = page.getByRole('region', { name: 'Specs' });
-  await expect(specs).toContainText('1,500 W');
-  await expect(specs).toContainText('80 km');
-  await expect(specs).not.toContainText('Engine');
+  await expect(prices).toContainText('Deposit 1.000.000 ₫. An extra hour costs 25.000 ₫.');
+  const ride = page.getByRole('region', { name: 'Twist and go.' });
+  await expect(ride.getByRole('img', { name: '1,500 W' })).toBeVisible();
+  await expect(ride.getByRole('img', { name: '80 km' })).toBeVisible();
+  // The fifth number and those after it stand on plain lines; an electric bike has no engine.
+  await expect(ride).toContainText('750 mm');
+  await expect(ride).not.toContainText('engine');
+
+  const others = page.getByRole('region', { name: 'Other bikes' });
+  await expect(others.getByRole('link').first()).toBeVisible();
+  // Read through the region, not with evaluateAll on the links: that looks the names up again from
+  // the page's own world, and Playwright's Firefox 159 crashes when both worlds have read an
+  // element's ariaLabelledByElements.
+  const hrefs = await others.evaluate((region) =>
+    [...region.querySelectorAll('a')].map((link) => link.getAttribute('href')),
+  );
+  expect(hrefs.length).toBeGreaterThan(0);
+  for (const href of hrefs) {
+    expect(href).toMatch(/^\/en\/bikes\/[\w-]+$/);
+    expect(href).not.toBe(`/en/bikes/${evo.slug}`);
+  }
 });
 
-test('a model with no description in the language leads with its spec sentence', async ({
+test('a model with no description in the language says how it rides, and nothing about it', async ({
   page,
 }) => {
-  // The seed gives the Evo an English description only, so Vietnamese falls back to the specs.
+  // The seed gives the Evo an English description only.
   await page.goto(`/vi/bikes/${evo.slug}`);
-  await expect(page.getByText(`${evo.name} — xe điện: `)).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Vặn ga là chạy.' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Giới thiệu xe' })).toHaveCount(0);
+  await expect(page.locator('meta[name="description"]')).toHaveAttribute(
+    'content',
+    new RegExp(`^${evo.name} — xe điện: `),
+  );
 });
 
 test('an unknown model answers 404', async ({ page }) => {

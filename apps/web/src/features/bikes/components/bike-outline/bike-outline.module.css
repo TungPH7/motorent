@@ -1,17 +1,14 @@
-/* The shape alone fades for a bike that is away: its tag must still be read. */
 .stand {
-  --poster-ground: var(--stage-ground-outline);
-  --poster-gone-filter: none;
-  --poster-gone-opacity: 1;
+  --poster-ground: var(--poster-outline-ground);
 }
 
 .shape {
   position: absolute;
   inset: 0;
   background: linear-gradient(
-    var(--stage-angle-outline),
-    var(--paint-color-light) 0 var(--stage-light-outline),
-    var(--paint-color) var(--stage-light-outline)
+    var(--poster-outline-angle),
+    var(--paint-color-light) 0 var(--poster-outline-light),
+    var(--paint-color) var(--poster-outline-light)
   );
   /* Twice, as the photos are cut out: the soft edge thins. */
   mask-image: var(--poster-mask), var(--poster-mask);
@@ -21,17 +18,29 @@
   mask-composite: intersect;
 }
 
-.shape[data-gone] {
-  filter: var(--stage-gone-filter);
-  opacity: var(--stage-gone-opacity);
+/* The shape alone fades for a bike that is away: its tag must still be read. */
+[data-gone='true'] > .stand[data-shown] {
+  filter: none;
+  opacity: 1;
+  mix-blend-mode: normal;
+}
+
+[data-gone='true'] > .stand > .shape {
+  filter: var(--poster-gone-filter-outline, var(--poster-gone-filter));
+  opacity: var(--poster-gone-opacity);
 }
 
 .tag {
   position: absolute;
-  inset: var(--stage-place-tag);
+  inset: var(--poster-tag-place);
   container-type: inline-size;
-  inline-size: var(--stage-size-tag);
+  inline-size: var(--poster-tag-size);
   aspect-ratio: 1;
+}
+
+/* Clear of what hangs on the wall. */
+[data-marked='true'] > .stand > .tag {
+  inset: var(--poster-tag-place-marked);
 }
 
 .paper {
@@ -54,27 +63,35 @@
 }
 
 .face {
-  fill: var(--stage-color-tag);
+  fill: var(--poster-color-tag);
 }
 
 .ring {
-  fill: var(--stage-color-tag-ring);
+  fill: var(--poster-color-tag-ring);
 }
 
 .hole {
-  fill: var(--stage-color-tag-hole);
+  fill: var(--poster-color-tag-hole);
 }
 
 .text {
   position: absolute;
-  inset: var(--stage-place-tag-text);
+  inset: var(--poster-tag-place-text);
   display: grid;
   place-content: center;
-  color: var(--stage-color-tag-ink);
-  font-size: var(--stage-text-tag);
-  font-weight: var(--stage-weight-heavy);
-  line-height: var(--stage-leading-tag);
+  color: var(--poster-color-tag-ink);
+  font-size: var(--poster-tag-text);
+  font-weight: var(--poster-weight-title);
+  line-height: var(--poster-tag-leading);
   text-align: center;
   text-wrap: balance;
-  transform: rotate(var(--stage-angle-tag));
+  transform: rotate(var(--poster-tag-angle));
+}
+
+/* On the part of the bike that a narrow poster does not cut off. */
+@media (min-width: 80rem) {
+  :not([data-open]) > .stand > .tag {
+    inset: var(--poster-narrow-tag-place);
+    inline-size: var(--poster-narrow-tag-size);
+  }
 }

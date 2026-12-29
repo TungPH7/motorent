@@ -130,7 +130,6 @@
     --font-sans-zh:
       'Price signs', var(--font-gsf-vi), var(--font-gsf-latin), 'PingFang SC', 'Hiragino Sans GB',
       'Microsoft YaHei', 'Noto Sans CJK SC', 'Noto Sans SC', sans-serif;
-    --weight-regular: 400;
     --weight-medium: 500;
     --weight-semibold: 600;
     --weight-strong: 650;
@@ -210,7 +209,6 @@
     --leading-footer: 1.25;
     /* How tall the footer is before it is first laid out (content-visibility). */
     --size-footer-placeholder: 28.5rem;
-    --size-facts: 32rem;
     --size-prose: 44rem;
     /* A guide's reading column: about 68 characters a line. */
     --size-article: 68ch;

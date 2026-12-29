@@ -24,7 +24,7 @@
 
 .title {
   font-size: var(--stage-text-title);
-  font-weight: var(--stage-weight-heavy);
+  font-weight: var(--poster-weight-title);
   letter-spacing: normal;
   line-height: var(--stage-leading-title);
 }
@@ -40,7 +40,6 @@
   --swatch: var(--stage-size-swatch);
 
   position: relative;
-  box-sizing: border-box;
   display: grid;
   grid-template-rows: 1fr auto auto 1fr;
   grid-template-columns: var(--swatch) minmax(0, 1fr) auto;
@@ -85,7 +84,6 @@
 }
 
 .fold {
-  box-sizing: border-box;
   display: flex;
   align-items: center;
   gap: var(--stage-gap-row);
@@ -129,14 +127,14 @@
 .more {
   display: block;
   font-size: var(--stage-text-bike);
-  font-weight: var(--stage-weight-heavy);
+  font-weight: var(--poster-weight-title);
 }
 
 .free {
   display: block;
   color: var(--stage-color-free);
   font-size: var(--stage-text-status);
-  font-weight: var(--stage-weight-free);
+  font-weight: var(--poster-weight-month);
 }
 
 .free[data-none] {
@@ -171,8 +169,13 @@
   }
 }
 
-/* Nothing opens the rest without script: every bike is listed. */
+/* Without script nothing opens the rest, so every bike is listed, and the button cannot follow a
+   choice, so there is none to make: not by a row's label either. */
 @media (scripting: none) {
+  .row {
+    pointer-events: none;
+  }
+
   .card[data-folded] .row[data-rest] {
     display: grid;
   }

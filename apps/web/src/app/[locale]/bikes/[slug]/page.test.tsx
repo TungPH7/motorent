@@ -1,5 +1,5 @@
-import { screen } from '@testing-library/react';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { screen, within } from '@testing-library/react';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { loadModelDescription } from '~/lib/api/articles-data';
 import { getBikeModels, getSite } from '~/lib/api/site-data';
 import {
@@ -17,13 +17,19 @@ vi.mock('next-intl/server', async () =>
 vi.mock('~/i18n/navigation', async () =>
   (await import('~/testing/navigation-mock')).navigationMock('/bikes/honda-lead'),
 );
+// The query as Next gives it to the client: what the address says.
+vi.mock('next/navigation', () => ({
+  useSearchParams: () => new URLSearchParams(window.location.search),
+}));
 vi.mock('~/lib/api/articles-data', () => ({ loadModelDescription: vi.fn() }));
 vi.mock('~/lib/api/site-data', () => ({ getBikeModels: vi.fn(), getSite: vi.fn() }));
 vi.mock('~/config/env/server-env', () => ({
   serverEnv: () => ({ SITE_URL: 'https://motorent.test' }),
 }));
 vi.mock('~/features/chat/components/chat-dock/site-chat-dock', () => ({
-  SiteChatDock: () => null,
+  SiteChatDock: ({ bikeMessages }: { bikeMessages: Record<string, string> }) => (
+    <output data-testid="dock">{JSON.stringify(bikeMessages)}</output>
+  ),
 }));
 vi.mock('~/components/seo/json-ld', () => ({ JsonLd: () => null }));
 vi.mock('~/lib/seo/site-page-metadata', () => ({
@@ -39,6 +45,14 @@ const at = (query: Record<string, string | string[]>) => ({
   searchParams: Promise.resolve(query),
 });
 const params = at({});
+/** Puts the browser at the address of the same query, as a visit does. */
+const visit = (query: Record<string, string | string[]>) => {
+  const pairs = Object.entries(query).flatMap(([name, value]) =>
+    [value].flat().map((one) => [name, one]),
+  );
+  window.history.replaceState(null, '', `/?${new URLSearchParams(pairs).toString()}`);
+};
+afterEach(() => window.history.replaceState(null, '', '/'));
 const description = (preview: boolean) =>
   articleFixture({ kind: 'MODEL', description: 'From the CMS.', preview });
 
@@ -76,11 +90,20 @@ describe('bike page', () => {
     it.each([
       [{ bike: '43T1-000.02' }, 1],
       [{ bike: '43T1-999.99' }, 0],
-      [{ bike: ['43T1-000.02', '43T1-000.01'] }, 0],
+      // Twice in the address: the first counts, on the server as in the browser.
+      [{ bike: ['43T1-000.02', '43T1-000.01'] }, 1],
       [{}, 0],
     ])('has the bike of %o picked', async (query, place) => {
+      visit(query);
       renderWithIntl(await Page(at(query)));
       expect(checked()).toBe(place);
+    });
+
+    it('hands the chat dock the message of each bike’s button', async () => {
+      renderWithIntl(await Page(params));
+      const messages = JSON.parse(screen.getByTestId('dock').textContent) as Record<string, string>;
+      expect(Object.keys(messages)).toEqual(plates);
+      for (const [plate, message] of Object.entries(messages)) expect(message).toContain(plate);
     });
 
     it('keeps the page’s own address, without the bike', async () => {
@@ -88,6 +111,20 @@ describe('bike page', () => {
         path: `/bikes/${model.slug}`,
       });
     });
+  });
+
+  it('shows the shop’s other models, not itself', async () => {
+    vi.mocked(getBikeModels).mockResolvedValue([
+      model,
+      bikeModelFixture({ slug: 'yamaha-sirius', name: 'Yamaha Sirius' }),
+    ]);
+    renderWithIntl(await Page(params));
+    const others = screen.getByRole('region', { name: 'Other bikes' });
+    expect(
+      within(others)
+        .getAllByRole('link')
+        .map((link) => link.getAttribute('href')),
+    ).toEqual(['/bikes/yamaha-sirius']);
   });
 
   it('shows a draft under a banner and keeps it out of search engines', async () => {

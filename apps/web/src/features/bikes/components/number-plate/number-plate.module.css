@@ -6,6 +6,7 @@
   display: block;
   inline-size: var(--plate-size);
   aspect-ratio: var(--stage-ratio-plate);
+  font-weight: var(--stage-weight-plate);
 }
 
 .face {
@@ -22,7 +23,6 @@
   inline-size: 100%;
   block-size: 100%;
   fill: var(--stage-color-plate-ink);
-  font-weight: var(--stage-weight-plate);
   text-anchor: middle;
 }
 
@@ -54,7 +54,6 @@
     background: var(--stage-color-plate);
     color: var(--stage-color-plate-ink);
     font-size: var(--stage-text-strip);
-    font-weight: var(--stage-weight-plate);
     letter-spacing: var(--stage-tracking-strip);
     line-height: 1;
   }

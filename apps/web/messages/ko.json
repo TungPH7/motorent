@@ -290,17 +290,7 @@
     },
     "deposit": "보증금",
     "depositNone": "없음",
-    "specsHeading": "사양",
     "aboutHeading": "이 차량 소개",
-    "specs": {
-      "engine": "엔진",
-      "motor": "모터",
-      "topSpeed": "최고 속도",
-      "range": "주행 거리",
-      "storage": "수납공간",
-      "seat": "시트 높이",
-      "weight": "무게"
-    },
     "specValues": {
       "engine": "{value, number}cc",
       "motor": "{value, number}W",
@@ -309,7 +299,34 @@
       "storage": "{value, number}L",
       "seat": "{value, number}mm",
       "weight": "{value, number}kg"
-    }
+    },
+    "rates": {
+      "longer": "오래 빌릴수록 하루 요금이 내려갑니다.",
+      "day": "하루",
+      "week": "일주일",
+      "month": "한 달",
+      "perDay": "하루 {price}",
+      "notes": "{deposit, select, none {보증금은 없습니다.} other {보증금은 <amount>{depositPrice}</amount>입니다.}}{hour, select, none {} other { 1시간 추가할 때마다 <amount>{hourPrice}</amount>입니다.}}"
+    },
+    "ride": {
+      "heading": {
+        "twist": "돌리면 바로 출발합니다.",
+        "noClutch": "발로 변속, 클러치 없이.",
+        "foot": "발로 변속합니다."
+      },
+      "about": "{kind, select, electric {변속이 필요 없는 전기 스쿠터입니다.} scooter {변속이 필요 없는 휘발유 스쿠터입니다.} noClutch {휘발유 오토바이입니다. 발로 변속하며, 클러치 레버는 없습니다.} other {휘발유 오토바이입니다. 발로 변속합니다.}}{licenceClass, select, NONE {} other { 운전하려면 {licenceClass}급 오토바이 면허가 필요합니다.}}",
+      "numbers": {
+        "topSpeed": "최고 속도",
+        "range": "1회 충전 주행 거리",
+        "rangePetrol": "1회 주유 주행 거리",
+        "storage": "시트 아래 수납공간",
+        "motor": "전기 모터",
+        "engine": "휘발유 엔진",
+        "seat": "시트 높이",
+        "weight": "무게"
+      }
+    },
+    "others": "다른 오토바이"
   },
   "prices": {
     "title": "요금",

@@ -6,6 +6,8 @@ build
 .next/
 .lighthouseci/
 next-env.d.ts
+# `next dev` writes it when a coding agent runs it.
+apps/web/AGENTS.md
 # copied from @motorent/brand at dev and build time
 apps/web/public/brand/
 

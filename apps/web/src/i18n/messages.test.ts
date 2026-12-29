@@ -102,6 +102,11 @@ const SAMPLE_VALUES = {
   high: '30.000 ₫',
   // Whether an English "a" before the bike is an "an".
   vowel: 'yes',
+  // The deposit and an extra hour: `some` or `none` choose the words.
+  deposit: 'some',
+  depositPrice: '2.000.000 ₫',
+  hour: 'some',
+  hourPrice: '30.000 ₫',
   // Rich-text tags (t.rich): the price set apart inside its sentence, the island on show.
   amount: (chunks: string[]) => chunks.join(''),
   mark: (chunks: string[]) => chunks.join(''),

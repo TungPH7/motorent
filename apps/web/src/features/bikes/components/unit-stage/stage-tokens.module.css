@@ -14,31 +14,16 @@
   --stage-color-plate: #fdfdfb;
   --stage-color-plate-ink: #17171a;
   --stage-color-bolt: #8b8e93;
-  --stage-color-tag: #fffaf0;
-  --stage-color-tag-ink: #17171a;
-  --stage-color-tag-ring: #d9cfba;
-  --stage-color-tag-hole: #4a3000;
   --stage-shadow-card: 0 26px 50px rgba(43, 26, 0, 0.3), 0 3px 8px rgba(43, 26, 0, 0.2);
   --stage-shadow-chosen: 0 14px 26px rgba(43, 26, 0, 0.28), 0 2px 4px rgba(43, 26, 0, 0.2);
   --stage-shadow-strip: 0 -1px 0 var(--stage-color-paper), 0 -3px 4px rgba(43, 26, 0, 0.28);
   --stage-edge-paint: inset 0 0 0 1px rgba(23, 23, 26, 0.14);
-  --stage-ground-outline: radial-gradient(
-    closest-side,
-    rgba(20, 10, 0, 0.45),
-    rgba(20, 10, 0, 0.2) 55%,
-    rgba(20, 10, 0, 0)
-  );
-
-  /* The light side of an outline, over the whole bike. */
-  --stage-angle-outline: 113deg;
-  --stage-light-outline: 38.4%;
 
   /* A bike that is away keeps its own colour, as the guest chose it by colour, but faint. */
   --stage-gone-paint: saturate(0.7);
-  --stage-gone-filter: saturate(0.75);
-  --stage-gone-opacity: 0.5;
-  --poster-gone-filter: var(--stage-gone-filter);
-  --poster-gone-opacity: var(--stage-gone-opacity);
+  --poster-gone-filter: saturate(0.75);
+  --poster-gone-filter-outline: initial;
+  --poster-gone-opacity: 0.5;
   --poster-gone-blend: normal;
   /* The photo has lost its shadow: the poster draws the one on the ground, not the canvas. */
   --color-living-photo-shadow: transparent;
@@ -53,7 +38,7 @@
   --stage-space-end: 1.25rem;
   --stage-text-name: 1.875rem;
   --stage-text-line: 1.125rem;
-  --stage-space-line: 0.75rem;
+  --stage-space-line: 0.5625rem;
 
   --poster-radius: 1.75rem;
   --poster-word-size: calc(var(--stage-unit) * 212);
@@ -82,10 +67,7 @@
   --stage-leading-title: 1.1;
   --stage-text-count: 1rem;
   --stage-leading-count: 1;
-  --stage-weight-heavy: 900;
-  --stage-weight-free: 800;
   --stage-weight-soft: 700;
-  --stage-weight-year: 650;
 
   /* A row: its paint, the bike's name, its plate and today's status. */
   --stage-size-row: 4.75rem;
@@ -135,14 +117,6 @@
   --stage-tracking-strip: -0.02em;
   --stage-weight-plate: 750;
 
-  /* The paper tag on a bike nobody has a photo of; larger on a phone, to be read. */
-  --stage-place-tag: 15% auto auto 20%;
-  --stage-size-tag: 40%;
-  --stage-text-tag: 14.2cqi;
-  --stage-leading-tag: 1.11;
-  --stage-place-tag-text: 41% 6% 12% 10%;
-  --stage-angle-tag: -4deg;
-
   /* The price and the button. */
   --stage-space-price: 1.75rem 0 0.875rem;
   --stage-text-price: min(2.875rem, 12.2cqi);
@@ -156,23 +130,14 @@
   --stage-leading-button: 1.25;
   --stage-gap-button: 0.625rem;
   --stage-size-mark: 1.375rem;
-  --stage-space-note: 0.75rem;
+  --stage-space-note: 0.625rem;
   --stage-text-note: 1rem;
-}
-
-.stage[data-bikes]:lang(fr) {
-  --stage-text-tag: 11cqi;
 }
 
 @media (width < 80rem) {
   .stage[data-bikes='none'] {
     --stage-size-art: calc(var(--stage-unit) * 414 + 1.5rem);
     --stage-space-price: 1rem 0 0.875rem;
-  }
-
-  /* Clear of the calendar or the sign. */
-  .stage[data-bikes][data-marked] {
-    --stage-place-tag: 15% auto auto 36%;
   }
 
   /* French says a status on two lines. */
@@ -185,9 +150,7 @@
   }
 
   /* A colour and its year on one line. */
-  .stage[data-bikes]:lang(ko),
-  .stage[data-bikes]:lang(ja),
-  .stage[data-bikes]:lang(zh) {
+  .stage[data-bikes]:is(:lang(ko), :lang(ja), :lang(zh)) {
     --stage-size-swatch: clamp(3.5rem, 100cqi - 17.75rem, 5.625rem);
     --stage-text-bike: 1.0625rem;
   }
@@ -258,9 +221,6 @@
     --stage-text-one-status: 1.0625rem;
     --stage-size-plate-one: 4.8125rem;
 
-    --stage-place-tag: 19.6% auto auto 25%;
-    --stage-size-tag: 32.76%;
-
     --stage-space-price: 0 0 var(--stage-space-end) 2.5rem;
     --stage-text-price: 4.75rem;
     --stage-tracking-price: -0.063em;
@@ -272,10 +232,7 @@
   }
 
   /* French and Vietnamese colours and statuses are longer: a wider card, and smaller names. */
-  .stage[data-bikes='few']:lang(fr),
-  .stage[data-bikes='five']:lang(fr),
-  .stage[data-bikes='few']:lang(vi),
-  .stage[data-bikes='five']:lang(vi) {
+  .stage:is([data-bikes='few'], [data-bikes='five']):is(:lang(fr), :lang(vi)) {
     --stage-size-column: 29.5rem;
     --stage-space-side: 2.5rem;
     --stage-text-bike: 1.3125rem;
@@ -331,16 +288,11 @@
   --stage-color-free: #0a4f2b;
   --stage-color-plate: #f1efe8;
   --stage-shadow-card: 0 26px 50px rgba(43, 26, 0, 0.5), 0 3px 8px rgba(43, 26, 0, 0.2);
-  --stage-gone-filter: saturate(0.7);
-  --stage-gone-opacity: 0.42;
+  --poster-gone-filter: saturate(0.7);
+  --poster-gone-opacity: 0.42;
 }
 
 /* 700 at most in these languages; Latin names, plates and prices stay as they are. */
-.stage[data-bikes]:lang(ko),
-.stage[data-bikes]:lang(ja),
-.stage[data-bikes]:lang(zh) {
-  --stage-weight-heavy: 700;
-  --stage-weight-free: 700;
+.stage[data-bikes]:is(:lang(ko), :lang(ja), :lang(zh)) {
   --stage-weight-soft: 500;
-  --stage-weight-year: 500;
 }

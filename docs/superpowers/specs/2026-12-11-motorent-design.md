@@ -375,6 +375,10 @@ Mỗi màn hình có một mã riêng, ví dụ `ADM-RENT01` hay `USR-HOME01`, g
     - mọi chiếc dùng được đều quá hẹn trả: "Đang cho thuê", không kèm ngày, vì chưa biết khi nào xe về. Còn chiếc nào có ngày về thì lấy ngày sớm nhất;
   - **"Đang bảo dưỡng"**.
 - Web cũng nói trạng thái của từng chiếc đang dùng (không kể xe đã ngừng dùng), theo đúng quy tắc này áp cho riêng chiếc đó. Mỗi chiếc hiện biển số đầy đủ (chủ dự án quyết ngày 29/12; việc này nằm trong danh sách luật sư duyệt), màu, năm sản xuất và trạng thái. Không hiện mã nội bộ, số km, ngày mua, ghi chú. Thứ tự: xe còn hôm nay, rồi xe có lại sớm nhất, rồi xe quá hẹn chưa có ngày về, rồi xe đang bảo dưỡng; bằng nhau thì theo biển số.
+- Khách chọn một chiếc ở danh sách xe hay ở trang dòng xe (thiết kế 29/12):
+  - tin nhắn chat ghi sẵn dòng xe, màu, năm và biển số; xe đang cho thuê có ngày về thì ghi thêm "từ ngày…", xe quá hẹn thì hỏi khi nào thuê được;
+  - địa chỉ trang giữ chiếc đã chọn (`?bike=<biển số>`), nên đổi thứ tiếng hay tải lại trang không mất. Sự kiện web tự gửi cho GA4 và Ads không mang tham số này;
+  - màu chưa có ảnh thì hiện hình dáng xe tô màu đó, không lấy ảnh màu khác thay vào.
 - Bạn đã chê câu kiểu "Trống hôm nay · đã đặt từ 8/12" là khó hiểu. Người làm viết câu cho cả 6 thứ tiếng, với quy tắc: luôn nói rõ hôm nay có xe không, và khi nào có lại.
 - Web cập nhật trong vòng 1 phút sau khi nhân viên lưu đơn giữ, hợp đồng, trả xe hoặc bảo dưỡng.
 
@@ -404,13 +408,13 @@ Mỗi màn hình có một mã riêng, ví dụ `ADM-RENT01` hay `USR-HOME01`, g
 
 #### 6.6.1 Các trang
 
-| Trang                                                      | Phase 1b (bản gọn)                              | Phase 2 (đầy đủ)                                           |
-| ---------------------------------------------------------- | ----------------------------------------------- | ---------------------------------------------------------- |
-| Trang chủ                                                  | Ảnh tĩnh của Evo thay cho 3D, danh sách xe, giá | Storyboard 9 khung, ảnh sống (thiết kế 26/12)              |
-| Danh sách xe, chi tiết dòng xe                             | Có, kèm trạng thái thật                         | Thêm mô tả từ CMS                                          |
-| Bảng giá và giao xe                                        | Bảng giá theo gói                               | Thêm bản đồ vùng 2 km miễn phí, chỉ tải khi khách cuộn tới |
-| Điều khoản thuê xe                                         | —                                               | 6 thứ tiếng                                                |
-| Hỏi đáp, cẩm nang, giới thiệu, liên hệ, chính sách bảo mật | —                                               | Từ CMS                                                     |
+| Trang                                                      | Phase 1b (bản gọn)                              | Phase 2 (đầy đủ)                                                                 |
+| ---------------------------------------------------------- | ----------------------------------------------- | -------------------------------------------------------------------------------- |
+| Trang chủ                                                  | Ảnh tĩnh của Evo thay cho 3D, danh sách xe, giá | Storyboard 9 khung, ảnh sống (thiết kế 26/12)                                    |
+| Danh sách xe, chi tiết dòng xe                             | Có, kèm trạng thái thật                         | Thêm mô tả từ CMS; khách chọn đúng chiếc theo màu, năm, biển số (thiết kế 29/12) |
+| Bảng giá và giao xe                                        | Bảng giá theo gói                               | Thêm bản đồ vùng 2 km miễn phí, chỉ tải khi khách cuộn tới                       |
+| Điều khoản thuê xe                                         | —                                               | 6 thứ tiếng                                                                      |
+| Hỏi đáp, cẩm nang, giới thiệu, liên hệ, chính sách bảo mật | —                                               | Từ CMS                                                                           |
 
 **Đề xuất của Claude:** Phase 1b cần thêm một trang chính sách bảo mật tối thiểu, vì nút chat có thể đưa khách sang app bên thứ ba.
 

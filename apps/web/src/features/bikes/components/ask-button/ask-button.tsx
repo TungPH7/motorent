@@ -24,12 +24,12 @@ export function AskButton({ label, href, contact, className }: AskButtonProps) {
   const noteId = useId();
   const button = { className: styles.button, 'aria-describedby': noteId };
   const face = (
-    <>
+    <span>
       <svg viewBox="0 0 24 24" className={styles.mark} aria-hidden="true" focusable="false">
         <use href={mark} />
       </svg>
-      <span className={styles.label}>{label}</span>
-    </>
+      {label}
+    </span>
   );
   return (
     <div className={className}>

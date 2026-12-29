@@ -290,17 +290,7 @@
     },
     "deposit": "デポジット",
     "depositNone": "不要",
-    "specsHeading": "仕様",
     "aboutHeading": "このバイクについて",
-    "specs": {
-      "engine": "エンジン",
-      "motor": "モーター",
-      "topSpeed": "最高速度",
-      "range": "航続距離",
-      "storage": "収納",
-      "seat": "シート高",
-      "weight": "重量"
-    },
     "specValues": {
       "engine": "{value, number}cc",
       "motor": "{value, number}W",
@@ -309,7 +299,34 @@
       "storage": "{value, number}L",
       "seat": "{value, number}mm",
       "weight": "{value, number}kg"
-    }
+    },
+    "rates": {
+      "longer": "長く借りるほど、1日あたりがお得。",
+      "day": "1日",
+      "week": "1週間",
+      "month": "1か月",
+      "perDay": "1日あたり {price}",
+      "notes": "{deposit, select, none {デポジットは不要です。} other {デポジットは<amount>{depositPrice}</amount>です。}}{hour, select, none {} other {1時間の延長ごとに<amount>{hourPrice}</amount>かかります。}}"
+    },
+    "ride": {
+      "heading": {
+        "twist": "ひねるだけで走る。",
+        "noClutch": "足で変速、クラッチなし。",
+        "foot": "足で変速。"
+      },
+      "about": "{kind, select, electric {変速のいらない電動スクーターです。} scooter {変速のいらないガソリンのスクーターです。} noClutch {ガソリンのバイクです。足で変速し、クラッチレバーはありません。} other {ガソリンのバイクです。足で変速します。}}{licenceClass, select, NONE {} other {運転には{licenceClass}クラスのバイク免許が必要です。}}",
+      "numbers": {
+        "topSpeed": "最高速度",
+        "range": "満充電で走れる距離",
+        "rangePetrol": "満タンで走れる距離",
+        "storage": "シート下収納",
+        "motor": "電動モーター",
+        "engine": "ガソリンエンジン",
+        "seat": "シート高",
+        "weight": "車両重量"
+      }
+    },
+    "others": "ほかのバイク"
   },
   "prices": {
     "title": "料金",
