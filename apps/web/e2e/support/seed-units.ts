@@ -74,12 +74,19 @@ const PHOTO_PAINTS = [
 
 /** Shop days from today: when the rented bikes were picked up, and are due back. */
 const PICKED_UP_DAY = -3;
-const RENTED_UNTIL_DAY = 5;
+export const RENTED_UNTIL_DAY = 5;
 const OVERDUE_SINCE_DAY = -1;
 
-/** The start of a shop day, `days` from today, as the api takes a time. */
-const shopDay = (days: number): string =>
-  shopDayStart(addCalendarDays(shopDateOf(new Date()), days)).toISOString();
+/** A shop date, `days` from today: "2027-01-03". */
+export const shopDateIn = (days: number): string => addCalendarDays(shopDateOf(new Date()), days);
+/** The start of that day, as the api takes a time. */
+const shopDay = (days: number): string => shopDayStart(shopDateIn(days)).toISOString();
+
+/** A shop date as the English site writes it: "3 January", "3 Jan". */
+export const writtenDate = (date: string, month: 'long' | 'short' = 'long'): string =>
+  new Intl.DateTimeFormat('en-GB', { day: 'numeric', month, timeZone: 'UTC' }).format(
+    new Date(date),
+  );
 
 async function pickModelId(
   api: APIRequestContext,
@@ -206,9 +213,10 @@ async function rentOut(api: APIRequestContext, bike: Vehicle, returnAt: string):
 /**
  * Makes the model to pick from through the api as the owner would, leaving out what an earlier run
  * made. The red bike comes last: a page that names it has the photos, the other bikes and their
- * rentals too.
+ * rentals too. Gives the shop date the rented bike is due back.
  */
-export async function seedPickModel(api: APIRequestContext): Promise<void> {
+export async function seedPickModel(api: APIRequestContext): Promise<string> {
+  const dueBack = shopDateIn(RENTED_UNTIL_DAY);
   const fleet = fleetResponseSchema.parse(await json(await api.get('/api/v1/fleet'), 'GET fleet'));
   const bikeModelId = await pickModelId(api, fleet.bikeModels);
   await seedPickPhotos(api, bikeModelId);
@@ -221,8 +229,9 @@ export async function seedPickModel(api: APIRequestContext): Promise<void> {
       (await postVehicle(api, { ...bike, bikeModelId, technicalStatus: 'AVAILABLE' }, location))
     );
   };
-  await rentOut(api, await bikeOf('rented'), shopDay(RENTED_UNTIL_DAY));
+  await rentOut(api, await bikeOf('rented'), shopDayStart(dueBack).toISOString());
   await rentOut(api, await bikeOf('overdue'), shopDay(OVERDUE_SINCE_DAY));
   await bikeOf('blue');
   await bikeOf('red');
+  return dueBack;
 }

@@ -1,5 +1,6 @@
 import { chatLink, normalizeHandle } from '@motorent/contracts/chat';
 import { publicBikeModelListSchema } from '@motorent/contracts/public-site';
+import { daysBetween } from '@motorent/contracts/shop-time';
 import type { APIRequestContext, Locator, Page } from '@playwright/test';
 import { createTranslator } from 'next-intl';
 import en from '../messages/en.json' with { type: 'json' };
@@ -9,7 +10,13 @@ import { shortName } from '../src/lib/bikes/short-name';
 import { violations } from './support/axe';
 import { expect, test } from './support/csp-test';
 import { TEST_HANDLES } from './support/global-setup';
-import { SEED_PICK_BIKES, SEED_PICK_MODEL } from './support/seed-units';
+import {
+  RENTED_UNTIL_DAY,
+  SEED_PICK_BIKES,
+  SEED_PICK_MODEL,
+  shopDateIn,
+  writtenDate,
+} from './support/seed-units';
 import { ADMIN_URL } from './support/shop-api';
 
 /**
@@ -26,20 +33,35 @@ const at = (bike: Bike, locale = 'en') =>
   `/${locale}${ROUTES.bikeUnit(SEED_PICK_MODEL.slug, bike.plate)}`;
 
 const t = createTranslator({ locale: 'en', messages: en, namespace: 'bikes' });
+const chat = createTranslator({ locale: 'en', messages: en, namespace: 'chat' });
 const tFr = createTranslator({ locale: 'fr', messages: fr, namespace: 'bikes' });
 
-/** The day the rented bike is back, as the api has it, in the site's two English writings. */
-async function returnDay(request: APIRequestContext) {
+/** The model as the api has it. */
+async function listedModel(request: APIRequestContext) {
   const response = await request.get(`${ADMIN_URL}/api/v1/public/bike-models`);
   const { data } = publicBikeModelListSchema.parse(await response.json());
-  const unit = data
-    .find(({ slug }) => slug === SEED_PICK_MODEL.slug)
-    ?.units.find(({ plate }) => plate === rented.plate);
-  if (!unit?.availability.availableFrom) throw new Error('The seed has no bike back on a day.');
-  const day = new Date(unit.availability.availableFrom);
-  const write = (month: 'long' | 'short') =>
-    new Intl.DateTimeFormat('en-GB', { day: 'numeric', month, timeZone: 'UTC' }).format(day);
-  return { date: write('long'), shortDate: write('short') };
+  const model = data.find(({ slug }) => slug === SEED_PICK_MODEL.slug);
+  if (!model) throw new Error('The api does not list the model to pick from.');
+  return model;
+}
+
+/** The day the rented bike is back, in the site's two English writings: the day the seed asked for. */
+async function returnDay(request: APIRequestContext) {
+  const { units } = await listedModel(request);
+  const day = units.find(({ plate }) => plate === rented.plate)?.availability.availableFrom;
+  if (!day) throw new Error('The seed has no bike back on a day.');
+  // A day apart when midnight has passed since the seed.
+  expect(Math.abs(daysBetween(shopDateIn(RENTED_UNTIL_DAY), day))).toBeLessThanOrEqual(1);
+  return { date: writtenDate(day), shortDate: writtenDate(day, 'short') };
+}
+
+/** What the address of a bike's own photo holds on the site, which serves it through next/image. */
+async function photoAddress(request: APIRequestContext, { color }: Bike): Promise<RegExp> {
+  const { photos } = await listedModel(request);
+  const photo = photos.find((each) => each.color === color);
+  if (!photo) throw new Error(`The seed has no photo in ${color}.`);
+  const file = new URL(photo.url).pathname.split('/').slice(-2).join('/');
+  return new RegExp(encodeURIComponent(file).replaceAll('.', '\\.'));
 }
 
 type Status = 'availableToday' | 'backOn' | 'rentedOut';
@@ -81,6 +103,26 @@ const pictureOf = (stage: Locator, { color }: Bike) =>
     exact: true,
   });
 
+const outlineOf = (within: Locator, { color }: Bike) =>
+  within.getByRole('img', {
+    name: t('pick.outline', { model: MODEL, paint: t(`colors.withBike.${color}`) }),
+    exact: true,
+  });
+const tagOf = (within: Locator) => within.getByText(t('pick.noPhoto'), { exact: true });
+/** The photo on show in a poster of the bikes page; others may be laid ready. */
+const shownPhoto = (poster: Locator) => poster.locator('[data-shown] img');
+
+/** The poster open: on a wide screen a click on a narrow one does it, once the page is hydrated. */
+async function openPoster(page: Page): Promise<Locator> {
+  const poster = posterOf(page);
+  await expect(async () => {
+    const open = poster.getByRole('button');
+    if (await open.isVisible()) await open.click({ timeout: 1_000 });
+    await expect(poster).toHaveAttribute('data-open', 'true', { timeout: 1_000 });
+  }).toPass();
+  return poster;
+}
+
 async function expectAsks(stage: Locator, { name, href }: ReturnType<typeof ask>) {
   await expect(stage.getByRole('link', { name, exact: true })).toHaveAttribute('href', href);
 }
@@ -91,17 +133,13 @@ test('a bike picked on the bikes page is the one its own page shows and asks for
 }) => {
   const { date } = await returnDay(request);
   await page.goto(`/en${ROUTES.bikes}`);
-  const poster = posterOf(page);
+  const poster = await openPoster(page);
   await expect(poster).toContainText(t('units.count.some', { free: 2, count: 4 }));
-  // Until the page is hydrated a click does nothing.
-  await expect(async () => {
-    const open = poster.getByRole('button');
-    if (await open.isVisible()) await open.click({ timeout: 1_000 });
-    await expect(poster).toHaveAttribute('data-open', 'true', { timeout: 1_000 });
-  }).toPass();
+  await expect(shownPhoto(poster)).toHaveAttribute('src', await photoAddress(request, red));
 
   await poster.getByRole('radio', { name: label(rented, 'backOn', date), exact: true }).check();
   await expect(poster).toContainText(line(rented, t('status.rentedOut')));
+  await expect(shownPhoto(poster)).toHaveAttribute('src', await photoAddress(request, rented));
   await poster.getByRole('link', { name: t('poster.see', { model: SHORT }) }).click();
 
   await expect(page).toHaveURL(at(rented));
@@ -109,6 +147,38 @@ test('a bike picked on the bikes page is the one its own page shows and asks for
   await expect(radioOf(stage, rented)).toBeChecked();
   await expect(pictureOf(stage, rented)).toBeVisible();
   await expectAsks(stage, ask(rented, 'backOn', date));
+  // The floating button asks for the same bike.
+  const dock = page.getByRole('complementary', { name: chat('dockLabel') });
+  await expect(dock.getByRole('link', { name: chat('apps.WHATSAPP') })).toHaveAttribute(
+    'href',
+    ask(rented, 'backOn', date).href,
+  );
+});
+
+test('each colour shows its own photo', async ({ page, request }) => {
+  await page.goto(`/en${DETAIL}`);
+  const stage = stageOf(page);
+  for (const bike of [red, rented, overdue]) {
+    await radioOf(stage, bike).check();
+    await expect(pictureOf(stage, bike)).toBeVisible();
+    await expect(pictureOf(stage, bike)).toHaveAttribute('src', await photoAddress(request, bike));
+  }
+});
+
+test('a colour with no photo is drawn on the bikes page too, and gives way to a photo', async ({
+  page,
+}) => {
+  await page.goto(`/en${ROUTES.bikes}`);
+  const poster = await openPoster(page);
+  await expect(tagOf(poster)).toHaveCount(0);
+  await radioOf(poster, blue).check();
+  await expect(outlineOf(poster, blue)).toBeVisible();
+  await expect(tagOf(poster)).toBeVisible();
+  await expect(shownPhoto(poster)).toHaveCount(0);
+  await radioOf(poster, red).check();
+  await expect(shownPhoto(poster)).toBeVisible();
+  await expect(outlineOf(poster, blue)).toHaveCount(0);
+  await expect(tagOf(poster)).toHaveCount(0);
 });
 
 test('a rented bike says the day it is back, an overdue one no day at all', async ({
@@ -140,9 +210,8 @@ test('a colour with no photo is drawn in its own paint, never shown as another b
   const stage = stageOf(page);
   await expect(pictureOf(stage, red)).toBeVisible();
   await stage.getByRole('radio', { name: label(blue, 'availableToday'), exact: true }).check();
-  const outline = t('pick.outline', { model: MODEL, paint: t(`colors.withBike.${blue.color}`) });
-  await expect(stage.getByRole('img', { name: outline, exact: true })).toBeVisible();
-  await expect(stage.getByText(t('pick.noPhoto'), { exact: true })).toBeVisible();
+  await expect(outlineOf(stage, blue)).toBeVisible();
+  await expect(tagOf(stage)).toBeVisible();
   for (const other of [red, rented, overdue]) {
     await expect(pictureOf(stage, other)).toHaveCount(0);
   }
@@ -157,6 +226,8 @@ test('the keyboard goes from bike to bike and on to the button, and the pick loa
   const stage = stageOf(page);
   const [first, second] = [radioOf(stage, red), radioOf(stage, blue)];
   await expect(first).toBeChecked();
+  // What the page fetches ahead by itself is over before a pick is watched.
+  await page.waitForLoadState('networkidle');
   const pages: string[] = [];
   page.on('request', (request) => {
     // A page, or Next's data for one.
@@ -183,6 +254,26 @@ test('the keyboard goes from bike to bike and on to the button, and the pick loa
     const { name } = ask(red, 'free');
     await expect(stage.getByRole('link', { name, exact: true })).toBeFocused();
   }
+});
+
+test('Back leaves the page after a pick, and Forward comes back to the bike picked', async ({
+  page,
+}) => {
+  await page.goto(`/en${ROUTES.bikes}`);
+  const poster = await openPoster(page);
+  await poster.getByRole('link', { name: t('poster.see', { model: SHORT }) }).click();
+  await expect(page).toHaveURL(at(red));
+  const stage = stageOf(page);
+  await radioOf(stage, overdue).check();
+  await expect(page).toHaveURL(at(overdue));
+  await page.goBack();
+  await expect(page).toHaveURL(`/en${ROUTES.bikes}`);
+  await expect(posterOf(page)).toBeVisible();
+  await page.goForward();
+  await expect(page).toHaveURL(at(overdue));
+  await expect(radioOf(stage, overdue)).toBeChecked();
+  await expect(pictureOf(stage, overdue)).toBeVisible();
+  await expectAsks(stage, ask(overdue, 'noDay'));
 });
 
 test('the picked bike stays when the page is loaded again and in another language', async ({
@@ -224,6 +315,12 @@ test.describe('without script', () => {
     await expect(radioOf(stage, overdue)).toBeChecked();
     await expect(pictureOf(stage, overdue)).toBeVisible();
     await expectAsks(stage, ask(overdue, 'noDay'));
+
+    // The button cannot follow a pick, so a click on another bike makes none.
+    const row = await radioOf(stage, blue).boundingBox();
+    if (!row) throw new Error('The row of the blue bike is not on the page.');
+    await page.mouse.click(row.x + row.width / 2, row.y + row.height / 2);
+    await expect(radioOf(stage, overdue)).toBeChecked();
   });
 });
 
@@ -239,6 +336,14 @@ for (const colorScheme of ['light', 'dark'] as const) {
         expect(await violations(page)).toEqual([]);
       });
     }
+
+    test('a bike drawn on the bikes page has no WCAG 2.2 AA violation', async ({ page }) => {
+      await page.goto(`/en${ROUTES.bikes}`);
+      const poster = await openPoster(page);
+      await radioOf(poster, blue).check();
+      await expect(tagOf(poster)).toBeVisible();
+      expect(await violations(page)).toEqual([]);
+    });
   });
 }
 
