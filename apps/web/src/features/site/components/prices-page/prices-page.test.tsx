@@ -16,7 +16,6 @@ describe('PricesPage', () => {
         models={[bikeModelFixture()]}
       />,
     );
-    expect(screen.getByRole('heading', { level: 1, name: 'Prices' })).toBeInTheDocument();
     expect(screen.getByText(/free within 2 km/)).toHaveTextContent(/15\.000 ₫ per km/);
   });
 

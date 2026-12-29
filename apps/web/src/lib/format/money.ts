@@ -1,5 +1,7 @@
-import { ESTIMATE_CURRENCY, type Rates } from '@motorent/contracts/public-site';
+import { ESTIMATE_CURRENCY } from '@motorent/contracts/estimate-currency';
+import type { Rates } from '@motorent/contracts/public-site';
 import { localeSettings, SHOP_LOCALE, type Locale } from '~/config/i18n';
+import { writeEstimate, type EstimateFormat } from './estimate-text';
 
 /** Older rates are not shown: an estimate should not drift far from today's price. */
 export const RATES_MAX_DISPLAY_AGE_MS = 72 * 60 * 60 * 1000;
@@ -23,8 +25,27 @@ export function formatVnd(vnd: number): string {
 }
 
 /**
- * "≈ US$6": the price in the currency of the page's language (§6.6.5), in whole units; null in
- * Vietnamese, without rates, or when the rates are more than 72 hours old.
+ * What it takes to write estimates on a page: null in Vietnamese, without rates, or when the rates
+ * are more than 72 hours old.
+ */
+export function estimateFormat(
+  locale: Locale,
+  rates: Rates | null,
+  now: Date,
+): EstimateFormat | null {
+  const currency = ESTIMATE_CURRENCY[locale];
+  if (!currency || !rates) return null;
+  if (now.getTime() - new Date(rates.fetchedAt).getTime() > RATES_MAX_DISPLAY_AGE_MS) return null;
+  return {
+    languageTag: ESTIMATE_TAG[locale] ?? localeSettings[locale].languageTag,
+    currency,
+    perVnd: rates.perVnd[currency],
+  };
+}
+
+/**
+ * "≈ US$6": the price in the currency of the page's language (§6.6.5), in whole units; null when
+ * the page shows no estimates (`estimateFormat`).
  */
 export function formatEstimate(
   vnd: number,
@@ -32,13 +53,6 @@ export function formatEstimate(
   rates: Rates | null,
   now: Date,
 ): string | null {
-  const currency = ESTIMATE_CURRENCY[locale];
-  if (!currency || !rates) return null;
-  if (now.getTime() - new Date(rates.fetchedAt).getTime() > RATES_MAX_DISPLAY_AGE_MS) return null;
-  const amount = new Intl.NumberFormat(ESTIMATE_TAG[locale] ?? localeSettings[locale].languageTag, {
-    style: 'currency',
-    currency,
-    maximumFractionDigits: 0,
-  }).format(vnd * rates.perVnd[currency]);
-  return `≈ ${amount}`;
+  const format = estimateFormat(locale, rates, now);
+  return format && writeEstimate(vnd, format);
 }

@@ -6,16 +6,19 @@ import { ChatDock } from './chat-dock';
 
 /**
  * The chat buttons a page puts at its end, with the shop's channels read on the server. With
- * `giveWayTo` (an element's id), the dock stays hidden while that element is on screen.
+ * `giveWayTo` (an element's id), the dock stays hidden while that element is on screen; with
+ * `leaveNone`, a phone keeps no button over it either.
  */
 export async function SiteChatDock({
   locale,
   bikeName,
   giveWayTo,
+  leaveNone,
 }: {
   locale: Locale;
   bikeName?: string;
   giveWayTo?: string;
+  leaveNone?: true;
 }) {
   const site = await getSite();
   const t = await getTranslations({ locale, namespace: 'site' });
@@ -26,6 +29,7 @@ export async function SiteChatDock({
       locale={locale}
       {...(bikeName ? { bikeName } : {})}
       {...(giveWayTo ? { giveWayTo } : {})}
+      {...(leaveNone ? { leaveNone } : {})}
     />
   );
 }

@@ -1,0 +1,32 @@
+.message {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--price-message-gap);
+  inline-size: var(--price-message-inline);
+  max-inline-size: 100%;
+  min-block-size: var(--price-message-block);
+  padding: var(--space-8) var(--space-16);
+  border: none;
+  border-radius: var(--radius-pill);
+  background: var(--price-color-button);
+  color: var(--price-color-button-ink);
+  font-size: var(--price-text-message);
+  font-weight: var(--price-weight-strong);
+  line-height: var(--price-leading-note);
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.message:focus-visible {
+  outline: var(--price-focus-width) solid var(--price-color-focus);
+  outline-offset: var(--price-focus-offset);
+}
+
+.mark {
+  flex: none;
+  inline-size: var(--price-message-mark);
+  block-size: var(--price-message-mark);
+  fill: currentColor;
+}

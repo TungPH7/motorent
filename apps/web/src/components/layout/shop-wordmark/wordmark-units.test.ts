@@ -19,4 +19,9 @@ describe('wordmarkUnits', () => {
   it('keeps a long name without a space on one line', () => {
     expect(wordmarkUnits('MotorbikeRentalDaNang')).toBe(21);
   });
+
+  it('breaks sooner where a line is shorter', () => {
+    expect(wordmarkUnits('Air Blade 125', 7)).toBe(9);
+    expect(wordmarkUnits('Sirius', 7)).toBe(6);
+  });
 });

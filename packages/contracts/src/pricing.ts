@@ -1,5 +1,5 @@
-import { roundToThousand } from './money.js';
 import { assertWholeNumber } from './numbers.js';
+import { roundToThousand } from './rounding.js';
 
 /** The four prices of a bike model, in whole VND (spec §6.3.2). */
 export interface RatePlan {

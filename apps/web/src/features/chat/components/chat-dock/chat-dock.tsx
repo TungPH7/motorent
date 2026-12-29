@@ -17,6 +17,7 @@ export async function ChatDock({
   locale,
   bikeName,
   giveWayTo,
+  leaveNone,
 }: {
   site: PublicSite;
   shopName: string;
@@ -25,6 +26,8 @@ export async function ChatDock({
   bikeName?: string;
   /** An element's id: the dock stays hidden while it is on screen (the home hero). */
   giveWayTo?: string;
+  /** That element has a chat button of its own on a phone too: no button stays over it. */
+  leaveNone?: true;
 }) {
   const t = await getTranslations({ locale, namespace: 'chat' });
   const buttons = siteChatButtons(
@@ -40,6 +43,7 @@ export async function ChatDock({
       marks={CHAT_MARKS_URL}
       shopName={shopName}
       {...(giveWayTo ? { giveWayTo } : {})}
+      {...(leaveNone ? { leaveNone } : {})}
     />
   );
 }

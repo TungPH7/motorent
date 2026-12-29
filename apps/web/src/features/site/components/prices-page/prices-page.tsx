@@ -11,18 +11,16 @@ export interface PricesPageProps {
   models: readonly PublicBikeModel[];
 }
 
-/** The price of every bike by plan (§6.6.1, "Bảng giá theo gói"), delivery, and late returns. */
+/**
+ * Under the price sign: the price of every bike by plan (§6.6.1, "Bảng giá theo gói"), delivery, and
+ * late returns.
+ */
 export function PricesPage({ site, models }: PricesPageProps) {
   const t = useTranslations('prices');
-  const tBikes = useTranslations('bikes');
   const delivery = deliveryRuleView(site.delivery);
   return (
-    <main id="main" className={`${page.container} ${page.main} ${page.stack}`}>
-      <div>
-        <h1 className={page.title}>{t('title')}</h1>
-        <p className={page.lead}>{t('lead')}</p>
-      </div>
-      {models.length > 0 ? <PriceTable models={models} /> : <p>{tBikes('empty')}</p>}
+    <div className={`${page.container} ${page.main} ${page.stack}`}>
+      {models.length > 0 && <PriceTable models={models} />}
       {delivery && (
         <section aria-labelledby="prices-delivery" className={page.stackTight}>
           <h2 id="prices-delivery" className={page.heading}>
@@ -49,6 +47,6 @@ export function PricesPage({ site, models }: PricesPageProps) {
         </h2>
         <p>{t('late')}</p>
       </section>
-    </main>
+    </div>
   );
 }

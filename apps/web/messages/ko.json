@@ -313,6 +313,26 @@
     "late": "1시간 미만의 지연은 무료입니다. 그 이후에는 시작된 시간마다 시간당 요금이 붙고, 하루 지연 요금은 이용 중인 요금제의 하루 요금을 넘지 않습니다.",
     "deliveryMap": "매장에서 도로 거리 {freeKm, number}km 이내는 배달이 무료입니다."
   },
+  "priceSign": {
+    "question": "며칠 동안 빌리세요?",
+    "less": "하루 줄이기",
+    "more": "하루 늘리기",
+    "days": "{n, number}일",
+    "totalFor": "{n, number}일 총액",
+    "before": "총",
+    "after": "일 요금",
+    "total": "{bike}: {n, number}일 {price}",
+    "totalEstimate": "{bike}: {n, number}일 {price}, {estimate}",
+    "askTotal": "{bike}: {n, number}일 요금은 문의해 주세요",
+    "ask": "문의해 주세요",
+    "note": {
+      "cap": "{n, number}일 요금은 {count, number}일 요금과 같습니다",
+      "monthRate": "한 달 요금으로 계산합니다",
+      "ask": "{n, number}일보다 길면 문의해 주세요."
+    },
+    "message": "{n, number}일 대여 문의하기",
+    "prefill": "안녕하세요! 오토바이를 {n, number}일 동안 빌리고 싶습니다."
+  },
   "privacy": {
     "title": "개인정보 처리방침",
     "lead": "{shop}이(가) 이 사이트를 운영합니다. 이 페이지는 사이트가 여러분의 정보를 어떻게 다루는지 설명합니다.",

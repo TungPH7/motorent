@@ -313,6 +313,26 @@
     "late": "Moins d’une heure de retard est gratuit. Ensuite, chaque heure commencée coûte le prix horaire de la moto, et un jour de retard ne coûte jamais plus d’une journée de votre formule.",
     "deliveryMap": "La livraison est gratuite jusqu’à {freeKm, number} km de la boutique, par la route."
   },
+  "priceSign": {
+    "question": "Combien de jours ?",
+    "less": "Un jour de moins",
+    "more": "Un jour de plus",
+    "days": "{n, plural, one {# jour} other {# jours}}",
+    "totalFor": "Total pour {n, plural, one {# jour} other {# jours}}",
+    "before": "Total pour",
+    "after": "{n, plural, one {jour} other {jours}}",
+    "total": "{bike} : {price} pour {n, plural, one {# jour} other {# jours}}",
+    "totalEstimate": "{bike} : {price}, {estimate}, pour {n, plural, one {# jour} other {# jours}}",
+    "askTotal": "{bike} : écrivez-nous pour {n, plural, one {# jour} other {# jours}}",
+    "ask": "Écrivez-nous",
+    "note": {
+      "cap": "{n, number} jours coûtent autant que {count, number}",
+      "monthRate": "Calculé au prix du mois",
+      "ask": "Plus de {n, number} jours ? Écrivez-nous."
+    },
+    "message": "Écrivez-nous pour {n, plural, one {# jour} other {# jours}}",
+    "prefill": "Bonjour ! Je voudrais louer une moto pour {n, plural, one {# jour} other {# jours}}."
+  },
   "privacy": {
     "title": "Confidentialité",
     "lead": "{shop} gère ce site. Cette page explique ce que le site fait des informations vous concernant.",

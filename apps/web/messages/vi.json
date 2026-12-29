@@ -313,6 +313,26 @@
     "late": "Trễ dưới 1 giờ thì miễn phí. Sau đó, mỗi giờ bắt đầu tính theo giá giờ của xe, và mỗi ngày trễ không quá giá một ngày của gói bạn đang thuê.",
     "deliveryMap": "Giao xe miễn phí trong {freeKm, number} km quanh tiệm, tính theo đường đi thực tế."
   },
+  "priceSign": {
+    "question": "Bạn thuê mấy ngày?",
+    "less": "Bớt một ngày",
+    "more": "Thêm một ngày",
+    "days": "{n, number} ngày",
+    "totalFor": "Tổng tiền {n, number} ngày",
+    "before": "Tổng tiền",
+    "after": "ngày",
+    "total": "{bike}: {price} cho {n, number} ngày",
+    "totalEstimate": "{bike}: {price}, {estimate}, cho {n, number} ngày",
+    "askTotal": "{bike}: hỏi tiệm giá {n, number} ngày",
+    "ask": "Hỏi tiệm",
+    "note": {
+      "cap": "{n, number} ngày bằng giá {count, number} ngày",
+      "monthRate": "Tính theo giá tháng",
+      "ask": "Hơn {n, number} ngày? Hỏi tiệm nhé."
+    },
+    "message": "Nhắn tiệm thuê {n, number} ngày",
+    "prefill": "Xin chào! Tôi muốn thuê xe máy {n, number} ngày."
+  },
   "privacy": {
     "title": "Chính sách bảo mật",
     "lead": "{shop} vận hành trang web này. Trang này nói rõ trang web làm gì với thông tin về bạn.",

@@ -313,6 +313,26 @@
     "late": "逾期不到一小时免费。之后每开始一小时按该车的小时价收费，每逾期一天最多收取您所选套餐一天的费用。",
     "deliveryMap": "从店铺起，道路距离 {freeKm, number} 公里以内免费送车。"
   },
+  "priceSign": {
+    "question": "租几天？",
+    "less": "少一天",
+    "more": "多一天",
+    "days": "{n, number} 天",
+    "totalFor": "{n, number} 天总价",
+    "before": "合计",
+    "after": "天",
+    "total": "{bike}：{n, number} 天 {price}",
+    "totalEstimate": "{bike}：{n, number} 天 {price}，{estimate}",
+    "askTotal": "{bike}：{n, number} 天的价格请咨询我们",
+    "ask": "请咨询我们",
+    "note": {
+      "cap": "{n, number} 天与 {count, number} 天同价",
+      "monthRate": "按月租价计算",
+      "ask": "超过 {n, number} 天？请咨询我们。"
+    },
+    "message": "咨询租车 {n, number} 天",
+    "prefill": "你好！我想租 {n, number} 天摩托车。"
+  },
   "privacy": {
     "title": "隐私政策",
     "lead": "本网站由 {shop} 运营。本页说明网站如何处理与您有关的信息。",

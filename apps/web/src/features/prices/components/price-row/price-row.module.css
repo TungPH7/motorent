@@ -1,0 +1,143 @@
+.row {
+  --leaf-units: calc(
+    (
+        var(--price-total-width) - (var(--price-leaves) - 1) * var(--price-total-gap-units) -
+          var(--price-dots) * var(--price-total-dot-units)
+      ) /
+      var(--price-leaves)
+  );
+  --flip-inline: calc(var(--leaf-units) * var(--price-u));
+  --flip-block: var(--price-total-block);
+  /* As tall as drawn, unless eight leaves or more are too narrow for it. */
+  --flip-text: calc(
+    min(var(--price-total-text-units), var(--leaf-units) * var(--price-digit-fit)) * var(--price-u)
+  );
+  --flip-gap: calc(var(--price-total-gap-units) * var(--price-u));
+  --flip-dot: calc(var(--price-total-dot-units) * var(--price-u));
+  --flip-stretch: var(--price-stretch-digit);
+  --flip-ink: var(--price-row-ink);
+
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--price-size-line);
+  align-content: space-between;
+  gap: var(--price-row-gap);
+  min-block-size: var(--price-row-block);
+  padding: var(--price-row-space);
+  border-radius: var(--price-row-radius);
+  background: radial-gradient(
+    var(--price-row-light),
+    var(--price-row-glow),
+    var(--price-row-color)
+  );
+  color: var(--price-row-ink);
+}
+
+.srOnly {
+  position: absolute;
+  inline-size: var(--border-width);
+  block-size: var(--border-width);
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.name {
+  font-size: var(--price-text-name);
+  font-weight: var(--price-weight-name);
+  letter-spacing: var(--price-tracking-name);
+  line-height: var(--price-leading-name);
+  text-wrap: balance;
+}
+
+.line {
+  align-self: center;
+  font-size: var(--price-text-line);
+  font-weight: var(--price-weight-text);
+  line-height: var(--price-leading-name);
+  text-align: end;
+}
+
+.total {
+  display: flex;
+  grid-column: 1 / -1;
+}
+
+.dong {
+  align-self: flex-end;
+  margin-inline-start: var(--price-space-dong);
+  font-size: var(--price-text-dong);
+  font-weight: var(--price-weight-name);
+  line-height: var(--price-leading-dong);
+}
+
+.dong[data-blank] {
+  visibility: hidden;
+}
+
+@media (min-width: 80rem) {
+  .row {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-content: center;
+  }
+
+  .name {
+    display: flex;
+    flex-direction: column;
+    align-self: end;
+  }
+
+  .name:not(:has(+ .line)) {
+    grid-row: span 2;
+    align-self: center;
+  }
+
+  .brand {
+    font-size: var(--price-text-brand);
+    font-weight: var(--price-weight-strong);
+    letter-spacing: 0;
+    line-height: var(--price-leading-brand);
+  }
+
+  .model {
+    font-size: min(
+      var(--price-text-model),
+      var(--price-size-model) / (var(--price-name-units) * var(--price-letter)) * var(--price-u)
+    );
+    line-height: var(--price-leading-model);
+    transform: scaleX(var(--price-squeeze-model));
+    transform-origin: 0 0;
+  }
+
+  .line {
+    align-self: start;
+    min-block-size: var(--price-size-line-block);
+    line-height: var(--price-leading-line);
+    text-align: start;
+  }
+
+  .total {
+    grid-area: 1 / 2 / span 2;
+  }
+
+  /* Low rows (price-tokens.module.css, [data-dense]): the estimate stands beside the name. */
+  :global([data-dense]) .row {
+    grid-template-columns: minmax(0, 1fr) var(--price-size-line) auto;
+  }
+
+  :global([data-dense]) .name,
+  :global([data-dense]) .line {
+    grid-row: 1;
+    align-self: center;
+    text-align: end;
+  }
+
+  :global([data-dense]) .name {
+    text-align: start;
+  }
+
+  :global([data-dense]) .total {
+    grid-area: 1 / 3;
+    margin-inline-start: var(--price-space-line);
+  }
+}

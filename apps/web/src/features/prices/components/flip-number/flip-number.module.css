@@ -1,0 +1,127 @@
+/* The sizes and colours (--flip-…) come from where the number stands: price-tokens.module.css. */
+.number {
+  display: flex;
+  flex: none;
+  gap: var(--flip-gap);
+  block-size: var(--flip-block);
+  color: var(--flip-digit);
+  font-family: var(--flip-font);
+  font-size: var(--flip-text);
+  font-stretch: var(--flip-stretch);
+  font-weight: var(--flip-weight);
+  letter-spacing: 0;
+  line-height: var(--flip-block);
+  text-align: center;
+  text-shadow: var(--flip-glow);
+  user-select: none;
+}
+
+.leaf {
+  position: relative;
+  flex: none;
+  inline-size: var(--flip-inline);
+  block-size: var(--flip-block);
+  border-radius: calc(var(--flip-inline) * var(--flip-corner));
+  box-shadow: 0 calc(var(--flip-block) * var(--flip-drop)) 0 var(--flip-shade);
+  overflow: hidden;
+  perspective: calc(var(--flip-block) * var(--flip-depth));
+}
+
+/* A whole leaf, both halves: what covers one half only is cut at the hinge. */
+.face {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(var(--flip-leaf-top) 0 50%, var(--flip-leaf) 50% 100%);
+}
+
+.turn,
+.flap {
+  position: absolute;
+  inset: 0;
+}
+
+.flap {
+  transform-style: preserve-3d;
+}
+
+.front,
+.back {
+  backface-visibility: hidden;
+}
+
+.front {
+  clip-path: inset(0 0 50%);
+}
+
+.under,
+.back {
+  clip-path: inset(50% 0 0);
+}
+
+.back {
+  transform: rotateX(180deg);
+}
+
+/* The old lower half, until the flap lies on it, and the flap: both are gone at the end, and the
+   leaf under them shows its newest digit. With reduced motion that is at once (base.css). */
+.under,
+.flap {
+  animation-duration: var(--flip-duration);
+  animation-delay: calc(var(--flip-delay) * var(--flip-order));
+  animation-fill-mode: both;
+}
+
+.under {
+  animation-name: wait;
+}
+
+.flap {
+  animation-name: fall;
+  animation-timing-function: var(--flip-ease);
+}
+
+@keyframes wait {
+  to {
+    visibility: hidden;
+  }
+}
+
+@keyframes fall {
+  to {
+    visibility: hidden;
+    transform: rotateX(-180deg);
+  }
+}
+
+/* The light on the top edge, the axle's two ends and the hinge, over whatever turns. */
+.leaf::after {
+  --axle: max(var(--flip-axle-least), var(--flip-inline) * var(--flip-axle-inline))
+    calc(var(--flip-block) * var(--flip-axle-block)) no-repeat;
+
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background:
+    linear-gradient(var(--flip-axle), var(--flip-axle)) 0 50% / var(--axle),
+    linear-gradient(var(--flip-axle), var(--flip-axle)) 100% 50% / var(--axle),
+    linear-gradient(var(--flip-hinge), var(--flip-hinge)) 50% / 100% var(--flip-hinge-size)
+      no-repeat;
+  box-shadow: var(--flip-edge);
+  content: '';
+}
+
+.dot {
+  flex: none;
+  align-self: flex-end;
+  inline-size: var(--flip-dot);
+  block-size: var(--flip-dot);
+  /* The gap of the leaves comes after a dot, not before it. */
+  margin-inline-start: calc(-1 * var(--flip-gap));
+  border-radius: var(--radius-round);
+  background: currentColor;
+  color: var(--flip-ink);
+}
+
+.dot[data-dot='blank'] {
+  visibility: hidden;
+}

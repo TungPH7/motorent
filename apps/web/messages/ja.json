@@ -313,6 +313,26 @@
     "late": "1時間未満の遅れは無料です。それ以降は、始まった1時間ごとにバイクの時間料金がかかり、1日の遅れはご利用プランの1日分を超えません。",
     "deliveryMap": "店舗から道のりで{freeKm, number}km以内なら配達は無料です。"
   },
+  "priceSign": {
+    "question": "何日間借りますか？",
+    "less": "1日減らす",
+    "more": "1日増やす",
+    "days": "{n, number}日間",
+    "totalFor": "{n, number}日間の合計",
+    "before": "合計",
+    "after": "日間",
+    "total": "{bike}：{n, number}日間で{price}",
+    "totalEstimate": "{bike}：{n, number}日間で{price}、{estimate}",
+    "askTotal": "{bike}：{n, number}日間の料金はお問い合わせください",
+    "ask": "お問い合わせください",
+    "note": {
+      "cap": "{n, number}日間は{count, number}日間と同じ料金です",
+      "monthRate": "月料金で計算します",
+      "ask": "{n, number}日を超える場合はご相談ください。"
+    },
+    "message": "{n, number}日間のレンタルを相談する",
+    "prefill": "こんにちは！バイクを{n, number}日間借りたいです。"
+  },
   "privacy": {
     "title": "プライバシー",
     "lead": "このサイトは{shop}が運営しています。このページでは、サイトがお客様の情報をどう扱うかを説明します。",

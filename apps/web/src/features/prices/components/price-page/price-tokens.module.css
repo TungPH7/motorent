@@ -1,0 +1,546 @@
+/* The prices page's tokens (approved drawings "PricesPump", 29/12). They sit on the page's main, not in
+   styles/tokens.css, which is in every page's render-blocking stylesheet. Raw values are allowed here
+   only (styles/css-values.test.ts); the colours of words reach 4.5:1 (price-tokens.test.ts). Never
+   --color-accent: a holiday theme does not recolour the sign. */
+
+/* The two cuts of the brand font that only the sign needs (packages/brand/README.md): narrow digits
+   for its leaves and wide capitals for the shop's name. The leaves stay blank while their digits are
+   on the way, for at most the font's block period: a wider digit would not fit a leaf. */
+@font-face {
+  font-family: 'Sign Digits';
+  font-weight: 800;
+  font-stretch: 62% 80%;
+  font-display: block;
+  src: url('../../../../../../../packages/brand/fonts/google-sans-flex-sign-digits.woff2')
+    format('woff2');
+  unicode-range: U+002E, U+0030-0039;
+}
+
+@font-face {
+  font-family: 'Sign Capitals';
+  font-weight: 900;
+  font-stretch: 125%;
+  font-display: swap;
+  src: url('../../../../../../../packages/brand/fonts/google-sans-flex-sign-capitals.woff2')
+    format('woff2');
+  unicode-range: U+0020, U+0026-0027, U+002D-002E, U+0030-0039, U+0041-005A;
+}
+
+.tokens {
+  /* One pixel of the drawing. The scene scales with its panel (the container): a phone's is drawn
+     374 wide, a wide screen's 1408. */
+  --price-u: min(0.09375rem, 100cqi / 374);
+
+  /* The forecourt. */
+  --price-color-sky: #bfe3ee;
+  --price-color-head: #10293b;
+  --price-color-ground: #aeb4b8;
+  --price-color-curb: #e9e9e4;
+  --price-ground-light: none;
+  --price-color-plinth: #d8d6cf;
+  --price-color-plinth-edge: #b5b3ab;
+  --price-steel: linear-gradient(90deg, #8b9097, #e3e6e9 32%, #b5bac0 60%, #7d828a);
+  --price-ground-shadow: radial-gradient(closest-side, rgba(16, 30, 40, 0.5), rgba(16, 30, 40, 0));
+
+  /* The sign's box. By night its face and its cap are lit from inside, brightest in the middle. */
+  --price-color-face: #fffdf7;
+  --price-color-face-edge: #fffdf7;
+  --price-color-face-ring: #e4e2da;
+  --price-color-face-ink: #17171a;
+  --price-color-face-soft: #4a5560;
+  --price-color-cap: #e11d2e;
+  --price-color-cap-edge: #e11d2e;
+  --price-color-cap-ink: #ffffff;
+  --price-cap-glow: none;
+  --price-color-cap-side: #9c0f1c;
+  --price-color-side: #b9bec3;
+  --price-face-light: ellipse 80% 80% at 50% 45%;
+  --price-cap-light: ellipse 70% 160% at 50% 50%;
+  --price-box-glow: none;
+
+  /* The bikes' rows, in the colours of their posters (poster-tokens.module.css), and the lighter
+     middle they have at night. */
+  --price-color-yellow: #ffc530;
+  --price-color-yellow-glow: #ffc530;
+  --price-color-yellow-ink: #2b1a00;
+  --price-color-teal: #177585;
+  --price-color-teal-glow: #177585;
+  --price-color-teal-ink: #ffffff;
+  --price-color-orange: #f26d42;
+  --price-color-orange-glow: #f26d42;
+  --price-color-orange-ink: #2b0d02;
+  --price-row-light: ellipse 75% 130% at 50% 50%;
+
+  /* The leaves: black enamel, folded at a hinge on a steel axle. */
+  --price-color-leaf: #1d1d20;
+  --price-color-leaf-top: #27272b;
+  --price-color-digit: #fffdf4;
+  --price-digit-glow: none;
+  --price-color-hinge: rgba(0, 0, 0, 0.72);
+  --price-color-axle: #8d9097;
+  --price-color-leaf-shade: rgba(0, 0, 0, 0.55);
+  --price-leaf-edge: inset 0 1px 0 rgba(255, 255, 255, 0.16);
+  --price-duration-flip: 320ms;
+  --price-delay-flip: 35ms;
+  /* A leaf falls: slow to let go, fast at the end. */
+  --price-ease-flip: cubic-bezier(0.45, 0.05, 0.7, 0.6);
+
+  /* The same, as the leaves take them (flip-number.module.css); their sizes come from where they
+     stand. */
+  --flip-font: var(--price-font-digits);
+  --flip-weight: var(--price-weight-digit);
+  --flip-digit: var(--price-color-digit);
+  --flip-glow: var(--price-digit-glow);
+  --flip-leaf: var(--price-color-leaf);
+  --flip-leaf-top: var(--price-color-leaf-top);
+  --flip-shade: var(--price-color-leaf-shade);
+  --flip-edge: var(--price-leaf-edge);
+  --flip-hinge: var(--price-color-hinge);
+  --flip-hinge-size: 3px;
+  --flip-axle: var(--price-color-axle);
+  --flip-axle-least: 3px;
+  --flip-axle-inline: 0.06;
+  --flip-axle-block: 0.12;
+  --flip-corner: 0.1;
+  --flip-drop: 0.025;
+  /* How far the eye is from a leaf, in leaves. */
+  --flip-depth: 4;
+  --flip-duration: var(--price-duration-flip);
+  --flip-delay: var(--price-delay-flip);
+  --flip-ease: var(--price-ease-flip);
+
+  /* The keys. */
+  --price-color-key: #fffdf7;
+  --price-color-key-ink: #17171a;
+  --price-color-key-edge: #b9bcc1;
+  --price-color-key-line: #cfd2d6;
+  --price-color-key-off: #dfe2e3;
+  --price-color-key-off-ink: #737a82;
+  --price-color-key-off-line: #c3c8cc;
+  --price-key-press: 0.125rem;
+  --price-key-line: 1.5px;
+  --price-color-button: #17171a;
+  --price-color-button-ink: #ffffff;
+  --price-color-focus: #17171a;
+  --price-color-focus-on-face: #17171a;
+  --price-focus-width: 3px;
+  --price-focus-offset: 3px;
+
+  /* Type. A letter's share of its size, to set a long text smaller. */
+  --price-font-digits: 'Sign Digits', var(--font-sans);
+  --price-font-capitals: 'Sign Capitals', var(--font-sans);
+  --price-weight-digit: 800;
+  --price-weight-capital: 900;
+  --price-weight-title: 900;
+  --price-weight-word: 850;
+  --price-weight-strong: 700;
+  --price-weight-text: 650;
+  --price-weight-name: 900;
+  --price-letter: 0.52;
+  --price-digit-fit: 1.576;
+  --price-letter-capital: 1.04;
+  --price-tracking-cap: 0.05em;
+  --price-tracking-title: -0.03em;
+  --price-tracking-heading: -0.01em;
+  --price-tracking-name: -0.015em;
+  --price-stretch-digit: 62%;
+  --price-stretch-days: 62%;
+
+  /* The scene: the sign stands 8 from the start and 16 from the end, where its side shows. */
+  --price-space-main: 1rem 0 var(--space-32);
+  --price-radius-panel: calc(28 * var(--price-u));
+  --price-size-scene: calc(374 * var(--price-u));
+  --price-size-start: calc((100cqi - var(--price-size-scene)) / 2 + 8 * var(--price-u));
+  --price-size-sign: calc(350 * var(--price-u));
+  --price-size-top: calc(74 * var(--price-u));
+  --price-size-foot: calc(58 * var(--price-u));
+  --price-space-title: calc(12 * var(--price-u)) calc(8 * var(--price-u)) calc(10 * var(--price-u));
+  --price-size-ground: calc(30 * var(--price-u));
+  --price-size-curb: calc(8 * var(--price-u));
+  --price-ground-light-size: 100% calc(36 * var(--price-u));
+
+  --price-text-title: min(
+    52 * var(--price-u),
+    194 / (var(--price-title-units) * var(--price-letter)) * var(--price-u)
+  );
+  --price-squeeze-title: 1;
+  --price-size-note: calc(140 * var(--price-u));
+  --price-text-note: max(0.875rem, 16 * var(--price-u));
+  --price-leading-note: 1.2;
+  --price-space-note: calc(10 * var(--price-u));
+
+  --price-size-cap: calc(54 * var(--price-u));
+  --price-text-cap: min(
+    36 * var(--price-u),
+    320 / (var(--price-cap-units) * var(--price-letter-capital)) * var(--price-u)
+  );
+  --price-text-cap-pair: calc(20 * var(--price-u));
+  --price-leading-cap-pair: 1.25;
+  --price-radius-box: calc(18 * var(--price-u)) calc(18 * var(--price-u)) calc(6 * var(--price-u))
+    calc(6 * var(--price-u));
+  --price-size-face-ring: 0rem;
+  /* What the lit box throws stays on the sky. */
+  --price-box-clip: inset(
+    calc(-1 * var(--price-size-top)) calc(-1 * var(--price-size-start) - 8 * var(--price-u))
+      calc(-1 * var(--price-size-foot)) calc(-1 * var(--price-size-start))
+  );
+  --price-size-depth: calc(9 * var(--price-u));
+  --price-side-start: calc(6 * var(--price-u));
+  --price-side-slope: calc(3 * var(--price-u));
+  --price-side-end: calc(12 * var(--price-u));
+  --price-cap-side-top: calc(5 * var(--price-u));
+  --price-cap-side-radius: calc(15 * var(--price-u));
+  --price-cap-side-size: calc(30 * var(--price-u));
+
+  --price-post-size: calc(40 * var(--price-u));
+  --price-post-inset: calc(60 * var(--price-u));
+  --price-post-end: calc(14 * var(--price-u));
+  --price-post-rise: calc(4 * var(--price-u));
+  --price-plinth-inset: calc(40 * var(--price-u));
+  --price-plinth-end: calc(10 * var(--price-u));
+  --price-plinth-size: calc(10 * var(--price-u));
+  --price-plinth-line: calc(4 * var(--price-u));
+  --price-plinth-radius: 0;
+  --price-shadow-size: 0rem;
+
+  /* The days: two keys, two leaves in a sentence, five keys. */
+  --price-space-picker: calc(10 * var(--price-u)) calc(10 * var(--price-u))
+    calc(16 * var(--price-u));
+  --price-gap-presets: calc(14 * var(--price-u));
+  --price-gap-count: calc(7 * var(--price-u));
+  --price-text-word: min(
+    18 * var(--price-u),
+    122 / (var(--price-count-units) * var(--price-letter)) * var(--price-u)
+  );
+  --price-step-inline: max(2.75rem, 52 * var(--price-u));
+  --price-step-block: max(2.75rem, 52 * var(--price-u));
+  --price-step-radius: calc(12 * var(--price-u));
+  --price-step-sign: calc(24 * var(--price-u));
+  --price-stroke-sign: 3.6;
+  --price-preset-inline: max(2.75rem, 58 * var(--price-u));
+  --price-preset-block: max(2.75rem, 44 * var(--price-u));
+  --price-preset-radius: calc(10 * var(--price-u));
+  --price-text-preset: calc(20 * var(--price-u));
+  --price-step-shadow:
+    0 calc(4 * var(--price-u)) 0 var(--price-color-key-edge),
+    0 0 0 var(--price-key-line) var(--price-color-key-line);
+  --price-preset-shadow:
+    0 calc(3 * var(--price-u)) 0 var(--price-color-key-edge),
+    0 0 0 var(--price-key-line) var(--price-color-key-line);
+  --price-days-inline: calc(36 * var(--price-u));
+  --price-days-block: calc(60 * var(--price-u));
+  --price-days-text: calc(52 * var(--price-u));
+  --price-days-gap: calc(2 * var(--price-u));
+
+  /* The rows. Seven leaves or more share the same width, with their gaps and dots. */
+  --price-space-rows: 0 calc(7 * var(--price-u)) calc(11 * var(--price-u));
+  --price-gap-rows: calc(7 * var(--price-u));
+  --price-row-radius: calc(8 * var(--price-u));
+  --price-row-block: calc(115 * var(--price-u));
+  --price-row-space: calc(9 * var(--price-u)) calc(10 * var(--price-u)) calc(9 * var(--price-u))
+    calc(9 * var(--price-u));
+  --price-row-gap: calc(4 * var(--price-u)) calc(8 * var(--price-u));
+  --price-text-name: calc(22 * var(--price-u));
+  --price-leading-name: 1.2;
+  --price-text-line: max(0.8125rem, 16 * var(--price-u));
+  --price-size-line: calc(100 * var(--price-u));
+  --price-total-width: 289;
+  --price-total-gap-units: 1.5;
+  --price-total-dot-units: 7;
+  --price-total-block: calc(66 * var(--price-u));
+  --price-total-text-units: 58;
+  --price-text-dong: calc(27 * var(--price-u));
+  --price-space-dong: calc(4 * var(--price-u));
+  --price-leading-dong: 1.05;
+
+  --price-message-inline: calc(374 * var(--price-u));
+  --price-message-block: max(2.75rem, 56 * var(--price-u));
+  --price-space-message: calc(8 * var(--price-u));
+  --price-text-message: max(1rem, 17 * var(--price-u));
+  --price-message-mark: calc(19 * var(--price-u));
+  --price-message-gap: calc(12 * var(--price-u));
+
+  --price-text-empty: calc(28 * var(--price-u));
+  --price-leading-empty: 1.2;
+  --price-space-empty: calc(28 * var(--price-u)) calc(20 * var(--price-u)) calc(36 * var(--price-u));
+}
+
+/* A wide screen: the days beside the sign, over the bike. Drawn 1408 wide and 816 high. */
+@media (min-width: 80rem) {
+  .tokens {
+    --price-u: min(0.075rem, 100cqi / 1408);
+    --price-tracking-title: -0.035em;
+    --price-tracking-name: -0.02em;
+    --price-stretch-days: 80%;
+
+    --price-space-main: 1.25rem 0 var(--space-32);
+    --price-radius-panel: calc(36 * var(--price-u));
+    --price-size-scene: calc(1408 * var(--price-u));
+    --price-size-panel: calc(816 * var(--price-u));
+    --price-size-start: calc((100cqi - var(--price-size-scene)) / 2);
+    --price-size-days: calc(458 * var(--price-u));
+    --price-box-clip: none;
+    --price-size-sign: calc(890 * var(--price-u));
+    --price-size-top: calc(176 * var(--price-u));
+    --price-size-foot: calc(84 * var(--price-u));
+    --price-space-sign: calc(20 * var(--price-u));
+    --price-space-title: calc(30 * var(--price-u)) 0 0 calc(40 * var(--price-u));
+    --price-size-ground: calc(66 * var(--price-u));
+    --price-size-curb: calc(12 * var(--price-u));
+    --price-ground-light-size: calc(1230 * var(--price-u)) calc(74 * var(--price-u));
+    --price-ground-light-at: calc(288 * var(--price-u));
+
+    --price-text-title: min(
+      116 * var(--price-u),
+      400 / (var(--price-title-units) * var(--price-letter)) * var(--price-u)
+    );
+    --price-squeeze-title: 0.98;
+
+    --price-size-cap: calc(104 * var(--price-u));
+    --price-text-cap: min(
+      74 * var(--price-u),
+      800 / (var(--price-cap-units) * var(--price-letter-capital)) * var(--price-u)
+    );
+    --price-text-cap-pair: calc(40 * var(--price-u));
+    --price-radius-box: calc(30 * var(--price-u)) calc(30 * var(--price-u))
+      calc(10 * var(--price-u)) calc(10 * var(--price-u));
+    --price-size-face-ring: calc(3 * var(--price-u));
+    --price-size-depth: calc(24 * var(--price-u));
+    --price-side-start: calc(10 * var(--price-u));
+    --price-side-slope: calc(6 * var(--price-u));
+    --price-side-end: calc(26 * var(--price-u));
+    --price-cap-side-top: calc(12 * var(--price-u));
+    --price-cap-side-radius: calc(26 * var(--price-u));
+    --price-cap-side-size: calc(60 * var(--price-u));
+
+    --price-size-head: calc(70 * var(--price-u));
+    --price-space-head: 0 calc(30 * var(--price-u));
+    --price-text-heading: calc(32 * var(--price-u));
+    --price-text-note: calc(20 * var(--price-u));
+
+    --price-post-size: calc(80 * var(--price-u));
+    --price-post-inset: calc(150 * var(--price-u));
+    --price-post-end: calc(22 * var(--price-u));
+    --price-post-rise: calc(10 * var(--price-u));
+    --price-plinth-inset: calc(100 * var(--price-u));
+    --price-plinth-end: calc(16 * var(--price-u));
+    --price-plinth-size: calc(18 * var(--price-u));
+    --price-plinth-line: calc(6 * var(--price-u));
+    --price-plinth-radius: calc(4 * var(--price-u)) calc(4 * var(--price-u)) 0 0;
+    --price-shadow-size: calc(30 * var(--price-u));
+    --price-shadow-end: calc(4 * var(--price-u));
+    --price-shadow-start: calc(-20 * var(--price-u));
+    --price-shadow-over: calc(-40 * var(--price-u));
+
+    --price-space-picker: 0 calc(38 * var(--price-u)) 0 calc(44 * var(--price-u));
+    --price-size-picker: calc(360 * var(--price-u));
+    --price-text-question: calc(26 * var(--price-u));
+    --price-leading-question: 1.25;
+    --price-gap-question: calc(16 * var(--price-u));
+    --price-gap-count: calc(14 * var(--price-u));
+    --price-gap-presets: calc(22 * var(--price-u));
+    --price-step-inline: calc(72 * var(--price-u));
+    --price-step-block: calc(92 * var(--price-u));
+    --price-step-radius: calc(14 * var(--price-u));
+    --price-step-sign: calc(30 * var(--price-u));
+    --price-preset-inline: calc(62 * var(--price-u));
+    --price-preset-block: calc(58 * var(--price-u));
+    --price-preset-radius: calc(12 * var(--price-u));
+    --price-text-preset: calc(26 * var(--price-u));
+    --price-step-shadow:
+      0 calc(5 * var(--price-u)) 0 var(--price-color-key-edge),
+      0 calc(9 * var(--price-u)) calc(12 * var(--price-u)) var(--price-color-key-shadow);
+    --price-preset-shadow: var(--price-step-shadow);
+    --price-color-key-shadow: rgba(16, 41, 59, 0.22);
+    --price-days-inline: calc(88 * var(--price-u));
+    --price-days-block: calc(116 * var(--price-u));
+    --price-days-text: calc(104 * var(--price-u));
+    --price-days-gap: calc(4 * var(--price-u));
+
+    --price-space-rows: 0 calc(14 * var(--price-u)) calc(23 * var(--price-u));
+    --price-gap-rows: calc(10 * var(--price-u));
+    --price-row-radius: calc(10 * var(--price-u));
+    --price-row-block: calc(165 * var(--price-u));
+    --price-row-space: calc(14 * var(--price-u)) calc(16 * var(--price-u)) calc(14 * var(--price-u))
+      calc(20 * var(--price-u));
+    --price-row-gap: calc(8 * var(--price-u)) calc(12 * var(--price-u));
+    --price-text-brand: calc(20 * var(--price-u));
+    --price-leading-brand: 1.1;
+    --price-text-model: calc(58 * var(--price-u));
+    --price-size-model: 181;
+    --price-leading-model: 1;
+    --price-squeeze-model: 0.945;
+    --price-text-line: calc(18 * var(--price-u));
+    --price-leading-line: 1.25;
+    --price-size-line-block: calc(22.5 * var(--price-u));
+    --price-size-line: 100%;
+    --price-total-width: 584;
+    --price-total-gap-units: 4;
+    --price-total-dot-units: 14;
+    --price-total-block: calc(134 * var(--price-u));
+    --price-total-text-units: 116;
+    --price-text-dong: calc(46 * var(--price-u));
+    --price-space-dong: calc(9 * var(--price-u));
+
+    --price-message-inline: calc(360 * var(--price-u));
+    --price-message-block: max(2.75rem, 56 * var(--price-u));
+    --price-space-message: calc(28 * var(--price-u)) calc(44 * var(--price-u)) 0;
+    --price-text-message: calc(17 * var(--price-u));
+
+    --price-text-empty: calc(48 * var(--price-u));
+    --price-space-empty: calc(60 * var(--price-u)) calc(60 * var(--price-u))
+      calc(80 * var(--price-u));
+
+    /* The parked bike, and its shadow in shares of its width. */
+    --price-bike-start: calc(104 * var(--price-u));
+    --price-bike-end: calc(9 * var(--price-u));
+    --price-bike-size: calc(262 * var(--price-u));
+    --price-bike-filter: none;
+    --price-bike-shadow: radial-gradient(
+      closest-side,
+      rgba(20, 10, 0, 0.55),
+      rgba(20, 10, 0, 0.28) 55%,
+      rgba(20, 10, 0, 0)
+    );
+    --price-bike-shadow-inline: 95%;
+    --price-bike-shadow-start: 3%;
+    --price-bike-shadow-ratio: 95 / 15;
+    --price-bike-shadow-turn: 7deg;
+  }
+
+  /* From four bikes on the rows are low, each in one line. */
+  .tokens[data-dense] {
+    --price-gap-rows: calc(8 * var(--price-u));
+    --price-row-block: calc(96 * var(--price-u));
+    --price-row-space: calc(9 * var(--price-u)) calc(16 * var(--price-u)) calc(9 * var(--price-u))
+      calc(20 * var(--price-u));
+    --price-row-gap: 0 calc(8 * var(--price-u));
+    --price-text-brand: calc(17 * var(--price-u));
+    --price-text-model: calc(40 * var(--price-u));
+    --price-size-model: 132;
+    --price-leading-model: 1.05;
+    --price-size-line: calc(118 * var(--price-u));
+    --price-space-line: calc(39 * var(--price-u));
+    --price-total-width: 472;
+    --price-total-gap-units: 3;
+    --price-total-dot-units: 10;
+    --price-total-block: calc(78 * var(--price-u));
+    --price-total-text-units: 72;
+    --price-text-dong: calc(34 * var(--price-u));
+  }
+}
+
+/* Six bikes or more make the sign taller than the drawing's scene: a larger bike fills the room. */
+@media (min-width: 80rem) {
+  .tokens[data-tall] {
+    --price-bike-start: calc(54 * var(--price-u));
+    --price-bike-end: calc(23 * var(--price-u));
+    --price-bike-size: calc(340 * var(--price-u));
+  }
+}
+
+:global(:root[data-mode='dark']) .tokens {
+  --price-color-sky: #0d1b28;
+  --price-color-head: #f4f4f5;
+  --price-color-ground: #1c2228;
+  --price-color-curb: #3a424a;
+  /* What the lit sign throws on the ground. */
+  --price-ground-light: radial-gradient(
+    ellipse 55% 100% at 50% 0,
+    rgba(255, 205, 120, 0.45),
+    rgba(255, 205, 120, 0)
+  );
+  --price-color-plinth: #4a4d50;
+  --price-color-plinth-edge: #2c2f32;
+  --price-steel: linear-gradient(90deg, #33383e, #7b828a 32%, #565c64 60%, #2a2e34);
+
+  --price-color-face: #ffe6ad;
+  --price-color-face-edge: #f0cb82;
+  --price-color-face-ring: #c99c4c;
+  --price-color-face-ink: #2a1c04;
+  --price-color-face-soft: #553c0c;
+  --price-color-cap: #ee2c3d;
+  --price-color-cap-edge: #b81426;
+  --price-cap-glow: 0 0 0.28em rgba(255, 225, 190, 0.75);
+  --price-color-cap-side: #5e0912;
+  --price-color-side: #4d4a42;
+  --price-box-glow:
+    0 0 calc(26 * var(--price-u)) calc(5 * var(--price-u)) rgba(255, 205, 120, 0.3),
+    0 0 calc(62 * var(--price-u)) calc(13 * var(--price-u)) rgba(255, 190, 100, 0.13);
+
+  --price-color-yellow: #6d4a00;
+  --price-color-yellow-glow: #865e08;
+  --price-color-yellow-ink: #ffffff;
+  --price-color-teal: #0d4753;
+  --price-color-teal-glow: #175c6a;
+  --price-color-orange: #7c2f16;
+  --price-color-orange-glow: #94401f;
+  --price-color-orange-ink: #ffffff;
+
+  --price-color-leaf: #0d0d0f;
+  --price-color-leaf-top: #17171a;
+  --price-color-digit: #ffeec4;
+  --price-digit-glow: 0 0 0.14em rgba(255, 190, 80, 0.4);
+
+  --price-color-key: #2f343c;
+  --price-color-key-ink: #ffffff;
+  --price-color-key-edge: #0b0e12;
+  --price-color-key-line: #0b0e12;
+  --price-color-key-shadow: rgba(0, 0, 0, 0.4);
+  --price-color-key-off: #22262c;
+  --price-color-key-off-ink: #8b929b;
+  --price-color-key-off-line: #3c424a;
+  --price-color-button: #ffffff;
+  --price-color-button-ink: #17171a;
+  --price-color-focus: #ffffff;
+  --price-color-focus-on-face: #2a1c04;
+}
+
+@media (min-width: 80rem) {
+  :global(:root[data-mode='dark']) .tokens {
+    --price-box-glow:
+      0 0 calc(60 * var(--price-u)) calc(12 * var(--price-u)) rgba(255, 205, 120, 0.3),
+      0 0 calc(144 * var(--price-u)) calc(30 * var(--price-u)) rgba(255, 190, 100, 0.13);
+    --price-ground-light: radial-gradient(
+      ellipse 50% 100% at 50% 0,
+      rgba(255, 205, 120, 0.42),
+      rgba(255, 205, 120, 0)
+    );
+    --price-bike-filter: brightness(0.74) saturate(0.95);
+  }
+}
+
+/* No tight letters, and 700 at most, in these languages; names and digits stay as they are. */
+.tokens:lang(ko),
+.tokens:lang(ja),
+.tokens:lang(zh) {
+  --price-weight-title: 700;
+  --price-weight-word: 700;
+  --price-weight-text: 500;
+  --price-tracking-title: 0;
+  --price-tracking-heading: 0;
+}
+
+/* Wider letters on average than English ones ("Bảng giá", "Tổng tiền"). */
+.tokens:lang(vi) {
+  --price-letter: 0.56;
+}
+
+/* The colours of the bike a row stands for. */
+.palette[data-palette='yellow'] {
+  --price-row-color: var(--price-color-yellow);
+  --price-row-glow: var(--price-color-yellow-glow);
+  --price-row-ink: var(--price-color-yellow-ink);
+}
+
+.palette[data-palette='teal'] {
+  --price-row-color: var(--price-color-teal);
+  --price-row-glow: var(--price-color-teal-glow);
+  --price-row-ink: var(--price-color-teal-ink);
+}
+
+.palette[data-palette='orange'] {
+  --price-row-color: var(--price-color-orange);
+  --price-row-glow: var(--price-color-orange-glow);
+  --price-row-ink: var(--price-color-orange-ink);
+}

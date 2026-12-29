@@ -1,0 +1,4 @@
+.main {
+  padding: var(--price-space-main);
+  padding-inline: var(--space-stage);
+}

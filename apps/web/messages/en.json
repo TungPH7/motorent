@@ -313,6 +313,26 @@
     "late": "Less than an hour late is free. After that, each started hour costs the bike’s hourly price, and a late day never costs more than one day of your plan.",
     "deliveryMap": "Delivery is free within {freeKm, number} km of the shop, measured by road."
   },
+  "priceSign": {
+    "question": "How many days?",
+    "less": "One day less",
+    "more": "One day more",
+    "days": "{n, plural, one {# day} other {# days}}",
+    "totalFor": "Total for {n, plural, one {# day} other {# days}}",
+    "before": "Total for",
+    "after": "{n, plural, one {day} other {days}}",
+    "total": "{bike}: {price} for {n, plural, one {# day} other {# days}}",
+    "totalEstimate": "{bike}: {price}, {estimate}, for {n, plural, one {# day} other {# days}}",
+    "askTotal": "{bike}: ask us about {n, plural, one {# day} other {# days}}",
+    "ask": "Ask us",
+    "note": {
+      "cap": "{n, number} days cost the same as {count, number}",
+      "monthRate": "Charged at the month price",
+      "ask": "Longer than {n, number} days? Ask us."
+    },
+    "message": "Message us about {n, plural, one {# day} other {# days}}",
+    "prefill": "Hello! I'd like to rent a motorbike for {n, plural, one {# day} other {# days}}."
+  },
   "privacy": {
     "title": "Privacy",
     "lead": "{shop} runs this site. This page says what the site does with information about you.",

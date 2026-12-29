@@ -1,0 +1,12 @@
+.text {
+  position: relative;
+  z-index: 3;
+  grid-area: 3 / 2;
+  padding: var(--price-space-empty);
+  color: var(--price-color-face-ink);
+  font-size: var(--price-text-empty);
+  font-weight: var(--price-weight-word);
+  letter-spacing: var(--price-tracking-heading);
+  line-height: var(--price-leading-empty);
+  text-wrap: balance;
+}

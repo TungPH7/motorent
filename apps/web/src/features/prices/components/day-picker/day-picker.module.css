@@ -1,0 +1,143 @@
+.picker {
+  --key-focus: var(--price-color-focus-on-face);
+
+  display: grid;
+  gap: var(--price-gap-presets);
+  padding: var(--price-space-picker);
+  color: var(--price-color-face-ink);
+}
+
+/* On a phone the sentence round the leaves asks it: only screen readers get the question. */
+.question,
+.srOnly {
+  position: absolute;
+  inline-size: var(--border-width);
+  block-size: var(--border-width);
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.count {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.shown {
+  --flip-inline: var(--price-days-inline);
+  --flip-block: var(--price-days-block);
+  --flip-text: var(--price-days-text);
+  --flip-gap: var(--price-days-gap);
+  --flip-stretch: var(--price-stretch-days);
+
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--price-gap-count);
+}
+
+.word {
+  font-size: var(--price-text-word);
+  font-weight: var(--price-weight-word);
+  letter-spacing: var(--price-tracking-heading);
+  white-space: nowrap;
+}
+
+.presets {
+  display: flex;
+  justify-content: space-between;
+}
+
+.key {
+  display: grid;
+  flex: none;
+  place-items: center;
+  padding: 0;
+  border: none;
+  background: var(--price-color-key);
+  color: var(--price-color-key-ink);
+  cursor: pointer;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.key:focus-visible {
+  outline: var(--price-focus-width) solid var(--key-focus);
+  outline-offset: var(--price-focus-offset);
+}
+
+/* A key goes down under the finger. */
+.key:active:not([aria-disabled]) {
+  translate: 0 var(--price-key-press);
+}
+
+.step {
+  inline-size: var(--price-step-inline);
+  block-size: var(--price-step-block);
+  border-radius: var(--price-step-radius);
+  box-shadow: var(--price-step-shadow);
+}
+
+.step[aria-disabled] {
+  background: var(--price-color-key-off);
+  box-shadow: inset 0 0 0 var(--price-key-line) var(--price-color-key-off-line);
+  color: var(--price-color-key-off-ink);
+  cursor: default;
+}
+
+.sign {
+  inline-size: var(--price-step-sign);
+  block-size: var(--price-step-sign);
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-width: var(--price-stroke-sign);
+}
+
+.preset {
+  inline-size: var(--price-preset-inline);
+  block-size: var(--price-preset-block);
+  border-radius: var(--price-preset-radius);
+  box-shadow: var(--price-preset-shadow);
+  font-size: var(--price-text-preset);
+  font-weight: var(--price-weight-digit);
+  line-height: 1;
+}
+
+@media (min-width: 80rem) {
+  .picker {
+    --key-focus: var(--price-color-focus);
+
+    gap: 0;
+  }
+
+  .question {
+    position: static;
+    inline-size: auto;
+    block-size: auto;
+    margin-block-end: var(--price-gap-question);
+    color: var(--price-color-head);
+    font-size: var(--price-text-question);
+    font-weight: var(--price-weight-word);
+    letter-spacing: var(--price-tracking-heading);
+    line-height: var(--price-leading-question);
+    clip-path: none;
+    white-space: normal;
+  }
+
+  .word {
+    display: none;
+  }
+
+  .count {
+    gap: var(--price-gap-count);
+    justify-content: flex-start;
+  }
+
+  .presets {
+    inline-size: var(--price-size-picker);
+    margin-block-start: var(--price-gap-presets);
+  }
+}

@@ -9,12 +9,14 @@ const SRC = join(import.meta.dirname, '..');
  * Modules that hold token values themselves, each with its reason. The home story's tokens
  * (`--story-*`, light and dark) live in their own module, loaded with the story's lazy stylesheet
  * after the first paint: in tokens.css they would weigh on every page's render-blocking stylesheet.
- * The posters' tokens (`--poster-*`) are the bikes page's alone, for the same reason. The paints
+ * The posters' tokens (`--poster-*`) are the bikes page's alone, for the same reason, as the price
+ * sign's (`--price-*`) are the prices page's. The paints
  * (`--paint-*`) are the real colours of the bikes, which only the pages with bikes need.
  */
 const TOKEN_MODULES = [
   'features/site/components/home-story/story-tokens.module.css',
   'features/bikes/components/poster-board/poster-tokens.module.css',
+  'features/prices/components/price-page/price-tokens.module.css',
   'lib/bikes/paint-tokens.module.css',
 ];
 

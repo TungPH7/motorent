@@ -44,6 +44,15 @@ describe('lateDial', () => {
     });
   });
 
+  it('charges no hour by the hour when the first one already costs a day', () => {
+    expect(lateDial({ ...evo, hourVnd: 150_000 }, 4)).toEqual({
+      dayVnd: 150_000,
+      paidUntilHour: 0,
+      exampleVnd: 150_000,
+      capped: true,
+    });
+  });
+
   it('is null without an hour price or a total for those days', () => {
     expect(lateDial({ ...evo, hourVnd: 0 }, 4)).toBeNull();
     expect(lateDial({ ...evo, dayVnd: 0 }, 4)).toBeNull();

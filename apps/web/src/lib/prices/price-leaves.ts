@@ -5,8 +5,9 @@ import { PRICE_DAYS_MAX, PRICE_DAYS_MIN, totalForDays } from './price-days';
 export const LEAVES_MIN = 7;
 
 /**
- * Leaves every row has, for the whole page, so that no sum of any model ever needs one more. Every
- * day is looked at, not only the last: a model without a month price has no total at 90 days.
+ * Leaves every row has, for the whole page, so that no sum of any model ever needs one more. The
+ * total at 90 days would do for every model A2 can save; looking at all 90 days is only defensive,
+ * for a price of 0 or a month cheaper than a week, which A2 refuses.
  */
 export function leafCount(plans: readonly RatePlan[]): number {
   let count = LEAVES_MIN;
