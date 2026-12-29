@@ -86,6 +86,10 @@ export function articleEntryFixture(
     formerSlugs: [],
     alternates: { en: 'riding-in-da-nang' },
     cover: null,
+    topic: null,
+    authorName: '',
+    firstPublishedAt: null,
+    readingMinutes: null,
     ...overrides,
   };
 }

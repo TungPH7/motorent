@@ -13,6 +13,10 @@ import {
   createArticleRequestSchema,
   publishProblems,
   saveTranslationRequestSchema,
+  GUIDE_AUTHOR_MAX,
+  GUIDE_TOPICS,
+  guideDetailsSchema,
+  type GuideDetails,
 } from './articles.js';
 
 const fullBody = articleBodySchema.parse({
@@ -97,11 +101,16 @@ describe('saveTranslationRequestSchema seenViRevision', () => {
 const GUIDE: ArticleTarget = { kind: 'GUIDE' };
 const ABOUT: ArticleTarget = { kind: 'PAGE', page: 'ABOUT' };
 const FAQ: ArticleTarget = { kind: 'PAGE', page: 'FAQ' };
+const FILED: GuideDetails = { topic: 'ROAD_TRIPS', authorName: '' };
 
 describe('publishProblems', () => {
   it('names the four things an empty draft lacks', () => {
     expect(
-      publishProblems({ title: '', slug: '', description: ' ', body: EMPTY_ARTICLE_BODY }, GUIDE),
+      publishProblems(
+        { title: '', slug: '', description: ' ', body: EMPTY_ARTICLE_BODY },
+        GUIDE,
+        FILED,
+      ),
     ).toEqual([
       { field: 'title', code: 'REQUIRED' },
       { field: 'slug', code: 'REQUIRED' },
@@ -112,7 +121,7 @@ describe('publishProblems', () => {
 
   it('finds nothing wrong with a complete draft', () => {
     expect(
-      publishProblems({ title: 'T', slug: 't', description: 'D', body: fullBody }, GUIDE),
+      publishProblems({ title: 'T', slug: 't', description: 'D', body: fullBody }, GUIDE, FILED),
     ).toEqual([]);
   });
 
@@ -121,9 +130,9 @@ describe('publishProblems', () => {
       type: 'doc',
       content: [{ type: 'image', attrs: { photoId: 'p1', alt: '  ', caption: '' } }],
     });
-    expect(publishProblems({ title: 'T', slug: 't', description: 'D', body }, GUIDE)).toEqual([
-      { field: 'body', code: 'ALT_REQUIRED' },
-    ]);
+    expect(
+      publishProblems({ title: 'T', slug: 't', description: 'D', body }, GUIDE, FILED),
+    ).toEqual([{ field: 'body', code: 'ALT_REQUIRED' }]);
   });
 
   it('asks for the title of a video and the label of a map', () => {
@@ -134,7 +143,9 @@ describe('publishProblems', () => {
         { type: 'map', attrs: { lat: 16, lng: 108, zoom: 14, label: '' } },
       ],
     });
-    expect(publishProblems({ title: 'T', slug: 't', description: 'D', body }, GUIDE)).toEqual([
+    expect(
+      publishProblems({ title: 'T', slug: 't', description: 'D', body }, GUIDE, FILED),
+    ).toEqual([
       { field: 'body', code: 'VIDEO_TITLE_REQUIRED' },
       { field: 'body', code: 'MAP_LABEL_REQUIRED' },
     ]);
@@ -142,7 +153,7 @@ describe('publishProblems', () => {
 
   it('asks a page for a title but not a slug', () => {
     expect(
-      publishProblems({ title: '', slug: '', description: 'D', body: fullBody }, ABOUT),
+      publishProblems({ title: '', slug: '', description: 'D', body: fullBody }, ABOUT, null),
     ).toEqual([{ field: 'title', code: 'REQUIRED' }]);
   });
 
@@ -151,13 +162,16 @@ describe('publishProblems', () => {
       publishProblems(
         { title: '', slug: '', description: 'D', body: fullBody },
         { kind: 'MODEL', modelId: 'm1' },
+        null,
       ),
     ).toEqual([]);
   });
 
   it('asks the FAQ for a question, a level 2 heading at the top', () => {
     const draft = { title: 'FAQ', slug: '', description: 'D', body: fullBody };
-    expect(publishProblems(draft, FAQ)).toEqual([{ field: 'body', code: 'QUESTION_REQUIRED' }]);
+    expect(publishProblems(draft, FAQ, null)).toEqual([
+      { field: 'body', code: 'QUESTION_REQUIRED' },
+    ]);
     const asked = articleBodySchema.parse({
       type: 'doc',
       content: [
@@ -165,8 +179,41 @@ describe('publishProblems', () => {
         { type: 'paragraph', content: [{ type: 'text', text: 'Because.' }] },
       ],
     });
-    expect(publishProblems({ ...draft, body: asked }, FAQ)).toEqual([]);
-    expect(publishProblems(draft, ABOUT)).toEqual([]);
+    expect(publishProblems({ ...draft, body: asked }, FAQ, null)).toEqual([]);
+    expect(publishProblems(draft, ABOUT, null)).toEqual([]);
+  });
+
+  it('asks a guide for its topic, and only a guide', () => {
+    const draft = { title: 'T', slug: 't', description: 'D', body: fullBody };
+    const problem = [{ field: 'topic', code: 'TOPIC_REQUIRED' }];
+    expect(publishProblems(draft, GUIDE, { topic: null, authorName: 'Test Writer' })).toEqual(
+      problem,
+    );
+    expect(publishProblems(draft, GUIDE, null)).toEqual(problem);
+    expect(publishProblems(draft, ABOUT, null)).toEqual([]);
+  });
+});
+
+describe('guideDetailsSchema', () => {
+  it('takes one of the four topics, or none yet', () => {
+    expect(GUIDE_TOPICS).toEqual(['ROAD_TRIPS', 'LICENCE_LAW', 'RENTING_RIDING', 'FOOD_OUT']);
+    for (const topic of [...GUIDE_TOPICS, null]) {
+      expect(guideDetailsSchema.parse({ topic, authorName: '' })).toEqual({
+        topic,
+        authorName: '',
+      });
+    }
+    expect(guideDetailsSchema.safeParse({ topic: 'NEWS', authorName: '' }).success).toBe(false);
+  });
+
+  it('trims the author name, holds it to 60 characters and takes no other field', () => {
+    const details = { topic: null, authorName: '  Test Writer  ' };
+    expect(guideDetailsSchema.parse(details).authorName).toBe('Test Writer');
+    expect(GUIDE_AUTHOR_MAX).toBe(60);
+    const long = (length: number) => ({ topic: null, authorName: 'a'.repeat(length) });
+    expect(guideDetailsSchema.safeParse(long(60)).success).toBe(true);
+    expect(guideDetailsSchema.safeParse(long(61)).success).toBe(false);
+    expect(guideDetailsSchema.safeParse({ ...details, extra: 1 }).success).toBe(false);
   });
 });
 
@@ -177,7 +224,7 @@ describe('PREVIEW_TOKEN_TTL_MS', () => {
 });
 
 describe('publish problem codes', () => {
-  it('lists the eight codes A2 translates', () => {
+  it('lists the nine codes A2 translates', () => {
     expect(Object.values(PUBLISH_PROBLEM_CODES).sort()).toEqual([
       'ALT_REQUIRED',
       'INVALID',
@@ -186,6 +233,7 @@ describe('publish problem codes', () => {
       'QUESTION_REQUIRED',
       'REQUIRED',
       'SHOP_VALUE_MISSING',
+      'TOPIC_REQUIRED',
       'VIDEO_TITLE_REQUIRED',
     ]);
   });

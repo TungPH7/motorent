@@ -23,6 +23,24 @@ export const sitePageSchema = z.enum(SITE_PAGES);
 /** The page made of questions and answers. */
 const FAQ_PAGE: SitePage = 'FAQ';
 
+/** The four subjects a travel guide can be filed under. */
+export const GUIDE_TOPICS = ['ROAD_TRIPS', 'LICENCE_LAW', 'RENTING_RIDING', 'FOOD_OUT'] as const;
+export type GuideTopic = (typeof GUIDE_TOPICS)[number];
+export const guideTopicSchema = z.enum(GUIDE_TOPICS);
+export const GUIDE_AUTHOR_MAX = 60;
+
+/**
+ * What a guide carries beside its tabs. It belongs to the article, not to a version: a change shows
+ * on the web at once.
+ */
+export const guideDetailsSchema = z.strictObject({
+  /** Null until someone picks one; a guide cannot be published without it. */
+  topic: guideTopicSchema.nullable(),
+  /** The writer's name as the web shows it; '' while unknown. */
+  authorName: z.string().trim().max(GUIDE_AUTHOR_MAX),
+});
+export type GuideDetails = z.infer<typeof guideDetailsSchema>;
+
 /** What each kind of article needs: its own address, and a title of its own. */
 export const ARTICLE_KIND_RULES: Record<ArticleKind, { slug: boolean; title: boolean }> = {
   GUIDE: { slug: true, title: true },
@@ -129,6 +147,8 @@ export const articleSchema = z.object({
   target: articleTargetSchema,
   /** The model's current name when the target is a model, else null. */
   modelName: z.string().nullable(),
+  /** The topic and author of a guide; null for the other kinds. */
+  guide: guideDetailsSchema.nullable(),
   /** Counts the saves of the Vietnamese tab that changed its words. */
   viRevision: z.number().int().min(0),
   translations: z.array(articleTranslationSchema),
@@ -198,27 +218,32 @@ export const PUBLISH_PROBLEM_CODES = {
   INVALID: 'INVALID',
   /** The FAQ page needs at least one question: a level 2 heading. */
   QUESTION_REQUIRED: 'QUESTION_REQUIRED',
+  /** A guide belongs to one of the topics. */
+  TOPIC_REQUIRED: 'TOPIC_REQUIRED',
 } as const;
 export type PublishProblemCode = (typeof PUBLISH_PROBLEM_CODES)[keyof typeof PUBLISH_PROBLEM_CODES];
 
 export type PublishProblem = {
-  field: 'title' | 'slug' | 'description' | 'body';
+  field: 'title' | 'slug' | 'description' | 'body' | 'topic';
   code:
     | typeof PUBLISH_PROBLEM_CODES.REQUIRED
     | typeof PUBLISH_PROBLEM_CODES.ALT_REQUIRED
     | typeof PUBLISH_PROBLEM_CODES.VIDEO_TITLE_REQUIRED
     | typeof PUBLISH_PROBLEM_CODES.MAP_LABEL_REQUIRED
-    | typeof PUBLISH_PROBLEM_CODES.QUESTION_REQUIRED;
+    | typeof PUBLISH_PROBLEM_CODES.QUESTION_REQUIRED
+    | typeof PUBLISH_PROBLEM_CODES.TOPIC_REQUIRED;
 };
 
 /**
  * What a draft still lacks to go on the web; A3 adds the checks that need the database. The slug
  * and the title are asked for only when the target's kind needs them (`ARTICLE_KIND_RULES`), and
- * the FAQ page also needs a question.
+ * the FAQ page also needs a question. A guide needs a topic, which `guide` holds (null for the
+ * other kinds).
  */
 export function publishProblems(
   draft: { title: string; slug: string; description: string; body: ArticleBody },
   target: ArticleTarget,
+  guide: GuideDetails | null,
 ): PublishProblem[] {
   const rules = ARTICLE_KIND_RULES[target.kind];
   const problems: PublishProblem[] = [];
@@ -238,5 +263,7 @@ export function publishProblems(
     problems.push({ field: 'body', code: PUBLISH_PROBLEM_CODES.MAP_LABEL_REQUIRED });
   if (target.kind === 'PAGE' && target.page === FAQ_PAGE && !bodyHasQuestion(draft.body))
     problems.push({ field: 'body', code: PUBLISH_PROBLEM_CODES.QUESTION_REQUIRED });
+  if (target.kind === 'GUIDE' && (guide?.topic ?? null) === null)
+    problems.push({ field: 'topic', code: PUBLISH_PROBLEM_CODES.TOPIC_REQUIRED });
   return problems;
 }

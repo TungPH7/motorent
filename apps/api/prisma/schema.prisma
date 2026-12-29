@@ -846,6 +846,14 @@ enum SitePage {
 /// A content article (§6.5): one row per article, its text lives in the six translations.
 /// The table also carries the SQL CHECK `articles_target_check` (not expressible here): `page` is set
 /// exactly when `kind` is PAGE, and `modelId` exactly when `kind` is MODEL.
+/// The subject a travel guide is filed under.
+enum GuideTopic {
+  ROAD_TRIPS
+  LICENCE_LAW
+  RENTING_RIDING
+  FOOD_OUT
+}
+
 model Article {
   id           String               @id @default(cuid())
   kind         ArticleKind
@@ -854,6 +862,10 @@ model Article {
   /// The bike model this article describes (kind MODEL); one article per model.
   modelId      String?              @unique @map("model_id")
   bikeModel    BikeModel?           @relation(fields: [modelId], references: [id], onDelete: Restrict)
+  /// A guide's subject; null until someone picks one, and for the other kinds.
+  topic        GuideTopic?
+  /// A guide's writer as the web names them; '' while unknown, and for the other kinds.
+  authorName   String               @default("") @map("author_name")
   /// Goes up each time the Vietnamese draft is saved with different content.
   viRevision   Int                  @default(0) @map("vi_revision")
   createdById  String               @map("created_by_id")

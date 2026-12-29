@@ -1,9 +1,20 @@
+import { CSRF_HEADER, CSRF_HEADER_VALUE } from '@motorent/contracts/http';
 import type { Page } from '@playwright/test';
 import { expect, test } from './support/csp-test';
 import { requiredEnv } from './support/env';
 import { photoFile, runId, signIn } from './support/rental';
 
 const EDITOR = '.ProseMirror';
+
+/** Files the guide whose editor is open under a topic, which publishing asks for. */
+async function fileOpenGuide(page: Page): Promise<void> {
+  const id = new URL(page.url()).pathname.split('/').at(-1);
+  const response = await page.request.put(`/api/v1/articles/${id}/guide`, {
+    headers: { [CSRF_HEADER]: CSRF_HEADER_VALUE },
+    data: { topic: 'ROAD_TRIPS', authorName: '' },
+  });
+  expect(response.ok()).toBe(true);
+}
 
 test('owner makes a writer; the writer drafts a guide with a photo and a price; the owner publishes it', async ({
   page,
@@ -129,6 +140,7 @@ test('owner makes a writer; the writer drafts a guide with a photo and a price; 
   await page.goto('/content');
   await page.getByRole('link', { name: new RegExp(title) }).click();
   await expect(page.getByLabel('Tiêu đề', { exact: true })).toHaveValue(title);
+  await fileOpenGuide(page);
   await page.getByRole('button', { name: 'Đăng', exact: true }).click();
   await expect(
     page.getByRole('status').filter({ hasText: 'Đã đăng Tiếng Việt lên web.' }),
@@ -225,6 +237,7 @@ test('the owner writes a guide with a video, a map and chat buttons', async ({
 
   await page.getByRole('button', { name: 'Lưu nháp' }).click();
   await expect(page.getByRole('status').filter({ hasText: 'Đã lưu nháp' })).toBeVisible();
+  await fileOpenGuide(page);
   await page.getByRole('button', { name: 'Đăng', exact: true }).click();
   await expect(
     page.getByRole('status').filter({ hasText: 'Đã đăng Tiếng Việt lên web.' }),

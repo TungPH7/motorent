@@ -447,6 +447,7 @@
     "CONFLICT_ARTICLE_EXISTS": "Trang hay dòng xe này đã có bài. Hãy mở bài đó để sửa.",
     "articleSlugNotAllowed": "Trang và mô tả dòng xe không có địa chỉ riêng.",
     "articleBackTranslationNotAllowed": "Chỉ bản nháp tiếng Hàn, Trung, Nhật và Pháp có bản dịch ngược.",
+    "articleGuideOnly": "Chỉ cẩm nang mới có chủ đề và tác giả.",
     "articlePhotoForeign": "Ảnh này thuộc bài khác. Hãy tải ảnh lên bài này rồi chèn lại.",
     "ARTICLE_NOT_PUBLISHABLE": "Bài chưa đăng được. Xem các ô được đánh dấu.",
     "PREVIEW_UNAVAILABLE": "Chưa xem thử được: địa chỉ trang web chưa được cài.",
@@ -1561,6 +1562,7 @@
       "ARTICLE_UNPUBLISHED": "Gỡ bài viết khỏi web",
       "ARTICLE_RESTORED": "Khôi phục phiên bản bài viết",
       "ARTICLE_STALE_DISMISSED": "Tắt nhãn bản tiếng Việt đã thay đổi",
+      "ARTICLE_GUIDE_SET": "Đặt chủ đề và tác giả cẩm nang",
       "API_TOKEN_CREATED": "Tạo token cho người viết",
       "API_TOKEN_REVOKED": "Thu hồi token của người viết"
     },
@@ -1676,6 +1678,10 @@
       "BROWN": "Nâu",
       "PINK": "Hồng",
       "CREAM": "Kem",
+      "ROAD_TRIPS": "Cung đường",
+      "LICENCE_LAW": "Luật và giấy tờ",
+      "RENTING_RIDING": "Kinh nghiệm thuê xe",
+      "FOOD_OUT": "Ăn chơi Đà Nẵng",
       "BIKE_ISLAND": "Ảnh đảo"
     },
     "fields": {
@@ -1732,6 +1738,8 @@
       "type": "Loại xe",
       "color": "Màu",
       "modelYear": "Năm sản xuất",
+      "topic": "Chủ đề",
+      "authorName": "Tác giả",
       "purchasedOn": "Ngày mua",
       "purchaseCondition": "Tình trạng lúc mua",
       "warrantyUntil": "Bảo hành tới",

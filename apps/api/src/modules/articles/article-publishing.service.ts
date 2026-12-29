@@ -28,7 +28,7 @@ import { isSlugViolation, notFound } from '../../common/errors/http-errors';
 import { PrismaService } from '../../database/prisma.service';
 import { Prisma } from '../../generated/prisma/client';
 import { AuditService } from '../audit/audit.service';
-import { articleChanged, articleSlugTaken, toTarget } from './articles.rules';
+import { articleChanged, articleSlugTaken, toGuide, toTarget } from './articles.rules';
 import { ArticlesService, lockArticle } from './articles.service';
 import { parseStoredBody } from './stored-body';
 import { signPreviewToken } from './preview-token';
@@ -79,6 +79,7 @@ export class ArticlePublishingService {
         const problems: Problem[] = publishProblems(
           { title: tab.title, slug, description: tab.description, body },
           target,
+          toGuide(article),
         ).map((problem) => ({ field: problem.field, message: problem.code }));
         problems.push(...(await this.bodyProblems(tx, articleId, body)));
         if (

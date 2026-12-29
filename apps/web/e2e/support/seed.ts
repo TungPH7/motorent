@@ -9,6 +9,7 @@ import {
   articleListItemSchema,
   articleSchema,
   createArticleRequestSchema,
+  guideDetailsSchema,
   publishRequestSchema,
   saveTranslationRequestSchema,
   articleTargetsSchema,
@@ -586,6 +587,16 @@ export async function homePictureFiles(api: APIRequestContext): Promise<string[]
   });
 }
 
+/** Files a seed guide under a topic, with no author named. */
+async function setTopic(api: APIRequestContext, articleId: string): Promise<void> {
+  await json(
+    await api.put(`/api/v1/articles/${articleId}/guide`, {
+      data: guideDetailsSchema.parse({ topic: 'ROAD_TRIPS', authorName: '' }),
+    }),
+    'PUT article guide',
+  );
+}
+
 /** The made-up guide the site's e2e reads, in the two languages it is published in. */
 export const SEED_GUIDE = {
   /** Finds the guide again on a stack that already has it (the Vietnamese title). */
@@ -720,6 +731,8 @@ export async function seedGuide(api: APIRequestContext): Promise<void> {
         'POST article',
       );
 
+  // A guide cannot go on the web without a topic.
+  await setTopic(api, article.id);
   const photoId = await guidePhotoId(api, article);
   const modelId = await seedModelId(api);
   for (const locale of GUIDE_LOCALES) {
@@ -791,6 +804,7 @@ export async function seedMediaGuide(api: APIRequestContext): Promise<void> {
           'POST article',
         ),
   );
+  await setTopic(api, article.id);
   const existing = article.translations.find((translation) => translation.locale === 'en');
   article = articleSchema.parse(
     await json(
