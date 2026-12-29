@@ -116,7 +116,8 @@ Cuối cùng agent báo:
    - **Tiếng Việt** là bản gốc. Kiểm từng điều agent nói về giá, giao xe, giấy tờ.
    - Ở tab **Hàn, Trung, Nhật, Pháp**, mở **Bản dịch ngược sang tiếng Việt** để kiểm nghĩa. Nếu A2 báo bản dịch ngược viết cho một lần lưu cũ, thì chính tab đó đã được sửa sau khi viết bản dịch ngược: nhờ agent viết lại bản dịch ngược, hoặc đọc kỹ tab đó trước khi đăng.
 3. Kiểm những chỗ agent nêu trong báo cáo. Bản đồ và ảnh xem rõ nhất trong **Xem thử**.
-4. Bấm **Đăng** ở từng tab đã đạt. Thứ tiếng chưa đăng thì không có trên web.
+4. Ở khối **Chủ đề và tác giả** phía trên các tab, chọn chủ đề, nhập tên thật của người viết rồi bấm **Lưu**. Agent không làm được bước này, và cẩm nang chưa có chủ đề thì A2 không cho đăng.
+5. Bấm **Đăng** ở từng tab đã đạt. Thứ tiếng chưa đăng thì không có trên web.
 
 Khi bạn sửa tab tiếng Việt, các tab khác hiện nhãn "Bản tiếng Việt đã thay đổi". Nhờ agent cập nhật các bản dịch, hoặc tắt nhãn nếu bạn chỉ sửa lỗi chính tả.
 

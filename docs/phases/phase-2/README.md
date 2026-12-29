@@ -19,6 +19,10 @@ Mỗi kế hoạch cho ra phần mềm chạy được. Kế hoạch sau chỉ v
 | 5d  | Evo 3D xoay 360°                                                                                            | Chỉ làm khi bản thử dựng 3D miễn phí đạt                                                   | Chưa làm   |
 | 6   | [Đo lường và Naver](../../superpowers/plans/2026-12-24-phase-2-06-do-luong-naver.md)                        | GA4, Google Ads, banner cookie, Naver Search Advisor; làm gần ngày ra mắt                  | Xong       |
 | 7   | [Trang Bikes áp phích](../../superpowers/plans/2026-12-29-phase-2-07-trang-bikes-ap-phich.md)               | Mỗi xe một áp phích; xe đang thuê có tờ lịch ngày có lại, xe bảo dưỡng có bảng treo        | Xong       |
+| 8   | [Dữ liệu từng xe và cẩm nang](../../superpowers/plans/2026-12-29-phase-2-08-du-lieu-tung-xe-va-cam-nang.md) | Màu, năm, ảnh theo màu của từng chiếc; chủ đề và tác giả cẩm nang                          | Xong       |
+| 9   | [Từng chiếc xe trên web](../../superpowers/plans/2026-12-29-phase-2-09-tung-chiec-xe.md)                    | Khách chọn đúng chiếc theo màu, năm, biển số ở trang Bikes và trang chi tiết               | Chưa làm   |
+| 10  | [Trang Prices](../../superpowers/plans/2026-12-29-phase-2-10-trang-prices.md)                               | Bảng giá cây xăng: chọn số ngày, số lật ra tổng tiền của mọi xe                            | Chưa làm   |
+| 11  | [Guides và FAQ](../../superpowers/plans/2026-12-29-phase-2-11-guides-va-faq.md)                             | Cẩm nang là tờ báo, hỏi đáp là hộp thư                                                     | Chưa làm   |
 
 ## Tính năng
 
@@ -37,6 +41,7 @@ Mỗi kế hoạch cho ra phần mềm chạy được. Kế hoạch sau chỉ v
 | [F2.11](F2.11-hero-va-dao.md)                | Hero và section đảo của trang chủ      | Xong       |
 | [F2.12](F2.12-khung-4-9.md)                  | Khung 4–9 của trang chủ                | Xong       |
 | [F2.13](F2.13-trang-bikes.md)                | Trang Bikes áp phích                   | Xong       |
+| [F2.14](F2.14-du-lieu-tung-xe.md)            | Dữ liệu từng chiếc xe và cẩm nang      | Xong       |
 
 Kế hoạch 1 xong ngày 22/12/2026: CI của PR #8 qua, Lighthouse đủ 6 trang.
 
@@ -73,6 +78,7 @@ Thiết kế của kế hoạch 5: `docs/superpowers/specs/2026-12-26-trang-chu-
 | Chủ tiệm tạo tài khoản GA4, Google Ads, Naver Search Advisor và nhập mã trong A2 (Cài đặt, Đo lường và tìm kiếm)                                                                                                                                                                                               | Chưa làm   |
 | Chủ tiệm gửi sitemap lên Naver Search Advisor                                                                                                                                                                                                                                                                  | Chưa làm   |
 | Luật sư và người bản ngữ duyệt câu chữ banner cookie và mục đo lường của trang chính sách (ko, zh, ja, fr là bản nháp)                                                                                                                                                                                         | Chưa làm   |
+| Luật sư duyệt việc web hiện đầy đủ biển số từng xe (Nghị định 356/2025 coi biển số là dữ liệu cá nhân, xem [F2.14](F2.14-du-lieu-tung-xe.md))                                                                                                                                                                  | Chưa làm   |
 
 ## Việc sau
 
