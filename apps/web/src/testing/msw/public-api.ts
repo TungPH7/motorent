@@ -69,6 +69,19 @@ export function bikeModelFixture(overrides: Partial<PublicBikeModel> = {}): Publ
   };
 }
 
+/** One bike of a model, free today; the plate is made up. */
+export function bikeUnitFixture(
+  overrides: Partial<PublicBikeModel['units'][number]> = {},
+): PublicBikeModel['units'][number] {
+  return {
+    plate: '43T1-000.01',
+    color: 'RED',
+    modelYear: 2025,
+    availability: { status: 'AVAILABLE_TODAY', availableFrom: null },
+    ...overrides,
+  };
+}
+
 /** One published tab of a guide, as the api lists it. */
 export function articleEntryFixture(
   overrides: Partial<PublicArticleEntry> = {},

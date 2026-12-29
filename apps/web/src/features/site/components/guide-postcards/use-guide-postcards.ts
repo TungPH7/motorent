@@ -7,12 +7,6 @@ import { guideEntriesOf } from '~/lib/api/articles-data';
 import { articleCover } from '~/lib/photos/article-photos';
 import type { GuidePostcardsProps } from './use-guide-postcards-view';
 
-/**
- * The language tag a postmark's date is written in, where it is not the page's own: English as
- * Britain writes it, the day before the month ("28 DEC"), as the postmark of the board.
- */
-const POSTMARK_TAGS: Partial<Record<Locale, string>> = { en: 'en-GB' };
-
 /** How many guides frame 5 shows: one large postcard and two small ones on the wide board. */
 export const GUIDE_POSTCARD_LIMIT = 3;
 
@@ -21,7 +15,7 @@ export const GUIDE_POSTCARD_LIMIT = 3;
  * the page's language, the newest first, at most GUIDE_POSTCARD_LIMIT; null without one, and the
  * story goes on without the frame. Each postcard links to its guide; its postmark gives the day
  * and short month it was published, in the shop's time zone and in capitals, as the language
- * writes them (POSTMARK_TAGS); its cover is the guide's first image the site may serve, or none.
+ * writes them (`dateTag`: "28 DEC"); its cover is the guide's first image the site may serve, or none.
  */
 export function useGuidePostcards(
   entries: readonly PublicArticleEntry[],
@@ -31,13 +25,13 @@ export function useGuidePostcards(
   const newest = guideEntriesOf(entries, locale).slice(0, GUIDE_POSTCARD_LIMIT);
   if (newest.length === 0) return null;
 
-  const tag = localeSettings[locale].languageTag;
-  const day = new Intl.DateTimeFormat(POSTMARK_TAGS[locale] ?? tag, {
+  const { languageTag, dateTag } = localeSettings[locale];
+  const day = new Intl.DateTimeFormat(dateTag, {
     day: 'numeric',
     month: 'short',
     timeZone: SHOP_TIME_ZONE,
   });
-  const upper = (text: string) => text.toLocaleUpperCase(tag);
+  const upper = (text: string) => text.toLocaleUpperCase(languageTag);
   return {
     title: t('title'),
     allGuides: t('allGuides'),

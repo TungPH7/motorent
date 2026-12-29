@@ -14,6 +14,11 @@ export function isLocale(value: string): value is Locale {
 export interface LocaleSettings {
   /** BCP 47 tag for `<html lang>` and hreflang: paths say `zh`, the page says `zh-Hans` (§4.2). */
   languageTag: string;
+  /**
+   * The tag a day with its month's name is written by. The drawings are the source: every one
+   * writes English dates the day first ("3 January", "28 December 2026"), as Britain does.
+   */
+  dateTag: string;
   /** Open Graph's `og:locale`. */
   ogLocale: string;
   /** The language's name in itself, for the language picker. */
@@ -21,12 +26,12 @@ export interface LocaleSettings {
 }
 
 export const localeSettings: Record<Locale, LocaleSettings> = {
-  en: { languageTag: 'en', ogLocale: 'en_US', nativeName: 'English' },
-  ko: { languageTag: 'ko', ogLocale: 'ko_KR', nativeName: '한국어' },
-  fr: { languageTag: 'fr', ogLocale: 'fr_FR', nativeName: 'Français' },
-  zh: { languageTag: 'zh-Hans', ogLocale: 'zh_CN', nativeName: '简体中文' },
-  ja: { languageTag: 'ja', ogLocale: 'ja_JP', nativeName: '日本語' },
-  vi: { languageTag: 'vi', ogLocale: 'vi_VN', nativeName: 'Tiếng Việt' },
+  en: { languageTag: 'en', dateTag: 'en-GB', ogLocale: 'en_US', nativeName: 'English' },
+  ko: { languageTag: 'ko', dateTag: 'ko', ogLocale: 'ko_KR', nativeName: '한국어' },
+  fr: { languageTag: 'fr', dateTag: 'fr', ogLocale: 'fr_FR', nativeName: 'Français' },
+  zh: { languageTag: 'zh-Hans', dateTag: 'zh-Hans', ogLocale: 'zh_CN', nativeName: '简体中文' },
+  ja: { languageTag: 'ja', dateTag: 'ja', ogLocale: 'ja_JP', nativeName: '日本語' },
+  vi: { languageTag: 'vi', dateTag: 'vi', ogLocale: 'vi_VN', nativeName: 'Tiếng Việt' },
 };
 
 /** The language of a path ("/ko/x" → "ko"), English for anything else. */

@@ -1,0 +1,69 @@
+/* The paint of each bike colour: the colour itself and its lighter side, where the light falls
+   (approved drawings "BikePaint" and "BikesUnits", 29/12; grey, yellow, brown, pink and cream are
+   not drawn and follow their manner). A paint is a thing, the same by day and by night. Raw values
+   are allowed here (styles/css-values.test.ts); lib/bikes/paint.ts names the class of each colour,
+   and paint.test.ts keeps the two in step and the paints apart. */
+.red {
+  --paint-color: #c4161f;
+  --paint-color-light: #e8404a;
+}
+
+.white {
+  --paint-color: #eceeee;
+  --paint-color-light: #ffffff;
+}
+
+.black {
+  --paint-color: #1b1c1f;
+  --paint-color-light: #4a4d53;
+}
+
+.grey {
+  --paint-color: #807d7a;
+  --paint-color-light: #a5a29f;
+}
+
+.silver {
+  --paint-color: #a7adb3;
+  --paint-color-light: #d3d8dc;
+}
+
+.blue {
+  --paint-color: #1d4a80;
+  --paint-color-light: #4d80bb;
+}
+
+.greyBlue {
+  --paint-color: #54727a;
+  --paint-color-light: #86a4ab;
+}
+
+.green {
+  --paint-color: #1f5a44;
+  --paint-color-light: #4b8f74;
+}
+
+.yellow {
+  --paint-color: #dca51f;
+  --paint-color-light: #f3cb5e;
+}
+
+.orange {
+  --paint-color: #d9601f;
+  --paint-color-light: #f08c55;
+}
+
+.brown {
+  --paint-color: #5e3d2a;
+  --paint-color-light: #8f6a52;
+}
+
+.pink {
+  --paint-color: #d98a9c;
+  --paint-color-light: #f2bcc8;
+}
+
+.cream {
+  --paint-color: #e6d6ae;
+  --paint-color-light: #f6edd3;
+}

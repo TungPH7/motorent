@@ -16,12 +16,10 @@ const BIKE_SIZES = '(min-width: 64rem) 21rem, 14rem';
  * would split the home page's render-blocking stylesheets (check:stylesheets).
  */
 export function ParkedBike({ src, depthSrc }: { src: string; depthSrc: string | null }) {
-  const { frameRef, imageRef, hasMap, cutoutState, frameStyle } = useLivingPhoto(
-    src,
-    depthSrc,
-    true,
-    true,
-  );
+  const { frameRef, imageRef, hasMap, cutoutState, frameStyle } = useLivingPhoto(src, depthSrc, {
+    cutout: true,
+    still: true,
+  });
   return (
     <div
       ref={frameRef}

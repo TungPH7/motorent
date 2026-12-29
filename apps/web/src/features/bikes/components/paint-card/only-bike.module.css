@@ -1,0 +1,49 @@
+.card {
+  padding: var(--stage-space-one);
+  border-radius: var(--stage-radius-card);
+  background: var(--stage-color-paper);
+  box-shadow: var(--stage-shadow-card);
+  color: var(--stage-color-ink);
+}
+
+.paint {
+  display: block;
+  block-size: var(--stage-size-one);
+  background: linear-gradient(
+    var(--stage-angle-paint),
+    var(--paint-color-light, transparent) 0 var(--stage-light),
+    var(--paint-color, transparent) var(--stage-light)
+  );
+  box-shadow: var(--stage-edge-paint);
+}
+
+.paint[data-gone] {
+  filter: var(--stage-gone-paint);
+}
+
+.words {
+  --plate-size: var(--stage-size-plate-one);
+
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--stage-gap-row);
+  padding: var(--stage-space-one-words);
+}
+
+.title {
+  font-size: var(--stage-text-one);
+  font-weight: var(--poster-weight-title);
+  line-height: var(--stage-leading-row);
+}
+
+.status {
+  color: var(--stage-color-free);
+  font-size: var(--stage-text-one-status);
+  font-weight: var(--poster-weight-month);
+}
+
+.status[data-gone] {
+  color: var(--stage-color-soft);
+  font-weight: var(--stage-weight-soft);
+}

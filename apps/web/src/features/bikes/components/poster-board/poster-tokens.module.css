@@ -1,5 +1,6 @@
-/* The bikes page's tokens (approved drawing, 29/12: canvas "Trang Bikes · Hướng B hoàn thiện"). They
-   sit on the page's main, not in styles/tokens.css, which is in every page's render-blocking
+/* The posters' tokens (approved drawing, 29/12: canvas "Trang Bikes · Hướng B hoàn thiện"), shared by
+   the bikes page (its own are in board-tokens.module.css) and the top of a model's page. They sit on
+   the page's main, not in styles/tokens.css, which is in every page's render-blocking
    stylesheet. Raw values are allowed here only (styles/css-values.test.ts); the text colours reach
    4.5:1 on the paper and on the giant word (poster-tokens.test.ts). Never --color-accent: a holiday
    theme does not recolour the posters. */
@@ -48,6 +49,28 @@
     rgba(20, 10, 0, 0)
   );
 
+  /* A bike nobody has a photo of: its light side, its shadow, and the paper tag that says so. The
+     tag is a share of the bike, larger on a phone, to be read; its text is a share of the tag. */
+  --poster-outline-angle: 113deg;
+  --poster-outline-light: 38.4%;
+  --poster-outline-ground: radial-gradient(
+    closest-side,
+    rgba(20, 10, 0, 0.45),
+    rgba(20, 10, 0, 0.2) 55%,
+    rgba(20, 10, 0, 0)
+  );
+  --poster-color-tag: #fffaf0;
+  --poster-color-tag-ink: #17171a;
+  --poster-color-tag-ring: #d9cfba;
+  --poster-color-tag-hole: #4a3000;
+  --poster-tag-size: 40%;
+  --poster-tag-place: 15% auto auto 20%;
+  --poster-tag-place-marked: 15% auto auto 36%;
+  --poster-tag-text: 14.2cqi;
+  --poster-tag-leading: 1.11;
+  --poster-tag-place-text: 41% 6% 12% 10%;
+  --poster-tag-angle: -4deg;
+
   /* The wall calendar and the workshop's sign: things, the same by day and by night. */
   --poster-color-mark-shadow: rgba(20, 12, 4, 0.24);
   --poster-color-nail: #4a4f55;
@@ -72,43 +95,46 @@
   --poster-duration-swing: 1.1s;
   --poster-swings: 2;
 
+  /* The paint chips (approved drawings "BikesUnits", 29/12): a piece of a paint maker's card, its
+     paint lighter where the light falls, the year under it. The chosen one stands out by a ring in
+     the poster's ink, or a light one on a deep paper (.palette, below). */
+  --poster-color-chip-ring: #17171a;
+  --poster-color-chip-ring-light: #ffffff;
+  --poster-color-chip-mark-shadow: rgba(20, 12, 4, 0.28);
+  --poster-color-chip-nail: #3f4449;
+  --poster-chip-paint-radius: 0.125rem;
+  --poster-chip-paint-edge: inset 0 0 0 1px rgba(23, 23, 26, 0.12);
+  --poster-chip-gone-filter: saturate(0.6);
+  --poster-chip-light-angle: 135deg;
+  --poster-chip-light: 34%;
+  --poster-chip-text: 0.9375rem;
+  --poster-chip-line: 1.375rem;
+  --poster-chip-space-year: 0.125rem;
+  --poster-chip-mark-start: -0.5625rem;
+  --poster-chip-leaf-end: -0.4375rem;
+  --poster-chip-leaf-size: 2.25rem;
+  --poster-chip-sign-end: -0.5625rem;
+  --poster-chip-sign-size: 2.5875rem;
+  /* Five stand in a row on a card of any width, each as wide as a finger. */
+  --poster-chip-gap: min(0.75rem, 3.3cqi);
+  --poster-chip-size: max(
+    2.75rem,
+    min(3.25rem, (100cqi - 2.5rem - 4 * var(--poster-chip-gap)) / 5)
+  );
+
   /* Type. */
   --poster-weight-title: 900;
   --poster-weight-strong: 750;
   --poster-weight-text: 650;
-  --poster-weight-facts: 650;
   --poster-weight-latin: 900;
   --poster-weight-mark: 850;
   --poster-weight-month: 800;
   --poster-tracking-title: -0.02em;
-  --poster-tracking-amount: -0.035em;
   --poster-tracking-word: -0.02em;
-  --poster-text-title: 2.125rem;
-  --poster-text-name: 1.375rem;
-  --poster-leading-name: 1.2;
-  --poster-text-body: 1rem;
-  --poster-leading-status: 1.3;
-  /* The day price fits beside "a day" on a card of any width. */
-  --poster-text-amount: min(2.75rem, 11.8cqi);
-  --poster-leading-facts: 1.4;
-  --poster-text-button: 1.0625rem;
-  --poster-text-empty: 2rem;
-  --poster-leading-empty: 1.12;
 
   /* The page and the cards. */
   --poster-space-main: 0 0 var(--space-32);
-  --poster-space-title: 1.5rem 0.75rem 0.875rem;
-  --poster-gap: 0.5rem;
-  --poster-size-column: 20rem;
-  --poster-size-card: 35rem;
   --poster-radius: 1.75rem;
-  /* The room above a card's words: the word and the bike stand in it. */
-  --poster-space-card: 21.5rem 1.25rem 1.25rem;
-  --poster-space-facts: 0.625rem 0 0.875rem;
-  --poster-size-facts: 2.8125rem;
-  --poster-size-button: 3.25rem;
-  --poster-size-arrow: 1.25rem;
-  --poster-stroke-arrow: 2.4;
 
   /* The giant word: how large it is set, the room it has, how far it may be squeezed (a share of
      its own width) and stretched; its capitals are 0.716 of its size. */
@@ -124,6 +150,9 @@
   --poster-bike-line: 21rem;
   --poster-bike-line-gone: 21.625rem;
   --poster-bike-side-gone: 0.5rem;
+  /* How far the bike stands towards the start, and how much of its extra length it is given. */
+  --poster-bike-shift: 0rem;
+  --poster-bike-length: 1;
   /* Its shadow, in shares of the bike's width; it falls with the front wheel. */
   --poster-ground-inline: 95%;
   --poster-ground-start: 3%;
@@ -138,8 +167,6 @@
 
   /* A narrow poster opens into a wide one. */
   --poster-duration-open: 520ms;
-  --poster-duration-words: 260ms;
-  --poster-delay-words: 240ms;
   --poster-shift-hover: -0.5rem;
 }
 
@@ -149,38 +176,7 @@
   .tokens {
     --poster-unit: calc(100cqb / 816);
     --poster-space-main: 1.25rem 0 var(--space-32);
-    --poster-gap: 1rem;
     --poster-radius: 2.25rem;
-    /* The first screen under the header, never flatter or taller than the words and bikes allow. */
-    --poster-size-panel: clamp(40rem, min(100svh - 7.75rem, 56.67vw), 64rem);
-    --poster-place-title: 1.75rem auto auto 2rem;
-    --poster-text-title: 2.5rem;
-    /* On a narrow first poster the heading keeps to it, and is small over a calendar or a sign. */
-    --poster-size-title-narrow: calc((100% - var(--poster-size-open)) / 2 - 3rem);
-    --poster-text-title-small: 1.5rem;
-    /* The open poster's share of the panel: 780 of 1408, and never too narrow for its words. */
-    --poster-size-open: max(55.4%, 48.75rem);
-    --poster-size-open-pair: 64%;
-
-    --poster-place-words: auto 2.25rem 2rem;
-    --poster-gap-words: 1.5rem;
-    /* The last poster of a row leaves the chat buttons at the screen's edge their room. */
-    --poster-place-words-last: auto 3.25rem 2rem 2.25rem;
-    --poster-gap-words-last: 1.25rem;
-    --poster-text-amount: 4.25rem;
-    --poster-tracking-amount-open: -0.055em;
-    --poster-space-amount: 0.25rem;
-    --poster-text-per: 1.0625rem;
-    --poster-space-per: 0.5rem;
-    --poster-weight-facts: 700;
-    --poster-text-facts: 1.0625rem;
-    --poster-size-facts-open: 11rem;
-    --poster-leading-facts-open: 1.5;
-    --poster-size-button: 3.5rem;
-    --poster-space-button: 0 1.625rem;
-    --poster-text-empty: 3.5rem;
-    --poster-measure-empty: 18em;
-    --poster-space-empty: 2.25rem;
 
     --poster-word-size: calc(var(--poster-unit) * 400);
     --poster-word-room: calc(100cqi - 3.5rem);
@@ -194,20 +190,21 @@
     --poster-sign-place: calc(var(--poster-unit) * 48) calc(var(--poster-unit) * 24) auto auto;
     --poster-sign-size: calc(var(--poster-unit) * 239);
 
+    --poster-tag-size: 32.76%;
+    --poster-tag-place: 19.6% auto auto 25%;
+    --poster-tag-place-marked: var(--poster-tag-place);
+    --poster-narrow-tag-size: 40%;
+    --poster-narrow-tag-place: 19.6% 8% auto auto;
+
     /* The narrow poster: its word runs up the side, its bike is cropped by the poster's edge. */
-    --poster-narrow-place-words: auto 1rem 2rem 1.75rem;
-    --poster-narrow-text-name: min(1.5rem, 9.2cqi);
-    --poster-narrow-leading-name: 1.1;
-    --poster-narrow-text-amount: 2.125rem;
-    --poster-narrow-space-amount: 0.625rem;
-    --poster-narrow-text-per: 1rem;
-    --poster-narrow-space-per: 0.375rem;
     --poster-narrow-word-size: calc(var(--poster-unit) * 330);
     --poster-narrow-word-room: calc(100cqb - 3.75rem);
     --poster-narrow-word-side: 2.25rem;
     --poster-narrow-word-end: 1.875rem;
     --poster-narrow-bike-size: calc(var(--poster-unit) * 420);
     --poster-narrow-bike-line: calc(var(--poster-unit) * 560);
+    --poster-narrow-bike-size-first: var(--poster-narrow-bike-size);
+    --poster-narrow-bike-line-first: var(--poster-narrow-bike-line);
     --poster-narrow-bike-line-gone: calc(var(--poster-unit) * 612);
     --poster-narrow-bike-side: 0.5rem;
     --poster-narrow-mark-side: 1.75rem;
@@ -248,8 +245,14 @@
   --poster-color-button-ink: #17171a;
   --poster-gone-opacity: 0.3;
   --poster-gone-blend: luminosity;
+  /* A flat shape has no highlights to be seen by, as a photo has: any paint is made lighter. */
+  --poster-gone-filter-outline: grayscale(1) contrast(0.5) brightness(1.6);
   --poster-photo-blend: normal;
   --poster-color-photo-paper: #f4f4f5;
+}
+
+.tokens:lang(fr) {
+  --poster-tag-text: 11cqi;
 }
 
 /* No tight letters, and 700 at most, in these languages; Latin names and prices stay as they are. */
@@ -259,10 +262,23 @@
   --poster-weight-title: 700;
   --poster-weight-strong: 700;
   --poster-weight-text: 500;
-  --poster-weight-facts: 500;
   --poster-weight-mark: 700;
   --poster-weight-month: 700;
   --poster-tracking-title: 0;
+}
+
+/* The height of a chip's paint and of the whole chip, by the size it has on this poster. The ring
+   of the chosen one: dark on a light paper; on a deep one light, clear of the chip. */
+.palette {
+  --poster-chip-paint: calc(var(--poster-chip-size) * 0.86);
+  --poster-chip-block: calc(var(--poster-chip-paint) + 2rem);
+  --poster-chip-ring: 0 0 0 3px var(--poster-color-chip-ring);
+}
+
+.palette[data-palette='teal']:not([data-gone='true']),
+:global(:root[data-mode='dark']) .palette {
+  --poster-chip-ring:
+    0 0 0 3px var(--poster-color-paper), 0 0 0 6px var(--poster-color-chip-ring-light);
 }
 
 /* The four colours of the poster an element is, or stands on. */
@@ -306,4 +322,43 @@
   --poster-color-word: var(--poster-color-orange-gone-word);
   --poster-color-ink: var(--poster-color-orange-gone-ink);
   --poster-color-soft: var(--poster-color-orange-gone-soft);
+}
+
+/* A small poster, in a row of links to other models: the same parts at another size. */
+.small {
+  --poster-small-size: 13.5rem;
+  --poster-small-space-start: 1.25rem;
+  --poster-small-space-end: 1.125rem;
+  --poster-small-text: 1.1875rem;
+  --poster-small-leading: 1.25;
+  --poster-small-size-words: calc(100% - var(--poster-bike-size) - 1.75rem);
+  /* Inside the card's edge, which cuts off what is out of it. */
+  --poster-small-focus-offset: -0.375rem;
+
+  --poster-word-size: 10.625rem;
+  --poster-word-room: calc(100cqi - 2.5rem);
+  --poster-word-baseline: 9.375rem;
+  /* Clear of the words on the smallest phones. */
+  --poster-bike-size: clamp(8.25rem, 100cqi - 11.875rem, 11.5rem);
+  --poster-bike-length: 0;
+  --poster-bike-line: 12.5rem;
+  --poster-bike-end: 0.375rem;
+  /* No smaller than its words can be read at. */
+  --poster-tag-size: max(6.75rem, 40%);
+  --poster-tag-place: 18% auto auto 10%;
+}
+
+@media (min-width: 80rem) {
+  .small {
+    --poster-small-size: 18.75rem;
+    --poster-small-space-start: 2rem;
+    --poster-small-space-end: 1.75rem;
+    --poster-small-text: 1.5rem;
+
+    --poster-word-size: 16.875rem;
+    --poster-word-baseline: 14.75rem;
+    --poster-bike-size: 16.75rem;
+    --poster-bike-line: 17.75rem;
+    --poster-bike-end: 2.125rem;
+  }
 }

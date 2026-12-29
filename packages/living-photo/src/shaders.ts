@@ -150,7 +150,8 @@ void main() {
 /**
  * Every frame. Output is premultiplied alpha over a transparent canvas: the bike (photo × mask),
  * a light band on it, and under it the ground ellipse (shadow or halo). `u_backdrop` keeps the
- * photo's own background at the swap (the still image shows it) and fades it out.
+ * photo's own background at the swap (the still image shows it) and fades it out. `u_thinEdge` 1
+ * cuts with mask × mask, 0 with the mask.
  */
 export const PHOTO_FRAGMENT_SHADER = `${PRECISION}
 uniform sampler2D u_photo;
@@ -167,6 +168,7 @@ uniform vec4 u_ground;
 uniform vec2 u_groundCentre;
 uniform vec2 u_groundRadius;
 uniform float u_backdrop;
+uniform float u_thinEdge;
 varying vec2 v_uv;
 const float LEVELS = ${glsl(LEVELS)};
 const float RELIEF = ${glsl(RELIEF)};
@@ -198,6 +200,7 @@ void main() {
 
   vec3 photo = texture2D(u_photo, source).rgb;
   float mask = texture2D(u_depth, source).a;
+  mask *= mix(1.0, mask, u_thinEdge);
 
   // Light band: Blinn-Phong on normals from the depth's slopes, only inside the bike, minus what a
   // flat surface facing the viewer would get.

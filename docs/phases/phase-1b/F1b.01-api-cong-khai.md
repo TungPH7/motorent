@@ -18,11 +18,11 @@ Với mỗi chiếc đang dùng, `units` trả biển số, màu, năm sản xu�
 
 Tính từ lịch của các xe trong dòng (§6.4):
 
-- **Còn xe hôm nay** (`AVAILABLE_TODAY`): có một xe trống liền ít nhất một ngày thuê (24 giờ), bắt đầu trước 24:00 hôm nay giờ Đà Nẵng.
-- **Đang cho thuê, có lại từ ngày …** (`BACK_ON`): ngày sớm nhất có một xe trống như trên.
+- **Còn xe hôm nay** (`AVAILABLE_TODAY`): có một xe trống liền ít nhất một ngày thuê (24 giờ), bắt đầu trước 24:00 hôm nay giờ Đà Nẵng, và không còn trong tay khách.
+- **Đang cho thuê** (`BACK_ON`): `availableFrom` là ngày sớm nhất có một xe trống như trên. Từ kế hoạch 9 ([quy tắc ngày 29/12/2026](../../superpowers/specs/2026-12-11-motorent-design.md)), ngày này có thể là hôm nay (khách hẹn trả lát nữa), hoặc `null` (mọi xe dùng được đều quá hẹn trả, chưa biết khi nào về).
 - **Đang bảo dưỡng** (`MAINTENANCE`): mọi xe đang dùng của dòng đều đang bảo dưỡng.
 
-Xe bị chiếm bởi hợp đồng chưa trả (trễ hạn thì tới bây giờ; đổi xe thì mỗi xe phần của nó) và đơn giữ còn hiệu lực. Đơn đã hủy hay đã thành hợp đồng không tính.
+Xe bị chiếm bởi hợp đồng chưa trả (tới giờ hẹn trả, trễ hạn thì chưa có ngày về; đổi xe thì mỗi xe phần của nó) và đơn giữ còn hiệu lực. Đơn đã hủy hay đã thành hợp đồng không tính.
 
 ## Đường dẫn của dòng xe
 

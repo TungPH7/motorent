@@ -1,7 +1,15 @@
-import type { Page } from '@playwright/test';
+import { chatLink, normalizeHandle } from '@motorent/contracts/chat';
+import type { Locator, Page } from '@playwright/test';
 import { expect, test } from './support/csp-test';
+import { TEST_HANDLES } from './support/global-setup';
 import { islands, shownIsland } from './support/home-page';
-import { SEED_FAQ, SEED_GUIDE, SEED_MODEL_DESCRIPTION_EN, SEED_MODELS } from './support/seed';
+import {
+  SEED_FAQ,
+  SEED_GUIDE,
+  SEED_MODEL_DESCRIPTION_EN,
+  SEED_MODELS,
+  SEED_PLATES,
+} from './support/seed';
 import { ADMIN_URL } from './support/shop-api';
 
 const { evo, lead } = SEED_MODELS;
@@ -10,6 +18,17 @@ const QUIET_MS = 1_000;
 /** A model's poster on the bikes page. */
 const card = (page: Page, name: string) =>
   page.getByRole('article').filter({ has: page.getByRole('heading', { name, exact: true }) });
+/** Opens a poster of the bikes page, unless it is its row's open one already. */
+async function openPoster(page: Page, name: string): Promise<Locator> {
+  const poster = card(page, name);
+  // Until the page is hydrated a click does nothing.
+  await expect(async () => {
+    const open = poster.getByRole('button');
+    if (await open.isVisible()) await open.click({ timeout: QUIET_MS });
+    await expect(poster).toHaveAttribute('data-open', 'true', { timeout: QUIET_MS });
+  }).toPass();
+  return poster;
+}
 /** Today's status of each seed model, in words. */
 const STATUS: Record<string, string> = {
   [evo.name]: 'Available today',
@@ -85,6 +104,67 @@ test('a narrow poster opens at a click, and hands the keyboard to its link', asy
   await expect(poster.getByRole('button')).toBeHidden();
 });
 
+test('a poster shows the colour of its one bike, as a chip that is no choice', async ({ page }) => {
+  await page.goto('/en/bikes');
+  const poster = card(page, evo.name);
+  const chip = poster.getByRole('img', { name: `Red, ${SEED_PLATES.evo}, free today` });
+  await expect(chip).toBeVisible();
+  await expect(poster.getByRole('radio')).toHaveCount(0);
+});
+
+test('a click on the chip of a one-bike poster opens it, like the rest of it', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/en/bikes');
+  const poster = card(page, evo.name);
+  const chip = poster.getByRole('img', { name: `Red, ${SEED_PLATES.evo}, free today` });
+  // Another poster of its row stands open, so this one is narrow.
+  const row = poster.locator('xpath=..').getByRole('article');
+  const names = await row.getByRole('heading', { level: 2 }).allInnerTexts();
+  const other = names.find((name) => name !== evo.name);
+  if (other === undefined) throw new Error('The Evo stands alone in its row.');
+  await openPoster(page, other);
+  await expect(poster).not.toHaveAttribute('data-open');
+  await chip.scrollIntoViewIfNeeded();
+  const box = await chip.boundingBox();
+  if (!box) throw new Error('The chip is not on the page.');
+  await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+  await expect(poster).toHaveAttribute('data-open', 'true');
+});
+
+test('a chosen paint chip changes the bike, its line and the link', async ({ page }) => {
+  await page.goto('/en/bikes');
+  const poster = await openPoster(page, lead.name);
+  const link = poster.getByRole('link', { name: 'See the Lead' });
+  const photo = poster.locator('[data-shown] img');
+  const red = poster.getByRole('radio', { name: `Red, ${SEED_PLATES.lead}, in maintenance` });
+  const green = poster.getByRole('radio', {
+    name: `Green, ${SEED_PLATES.leadGreen}, in maintenance`,
+  });
+  // Neither bike is free, so none is chosen for the guest: the red one stands there, unmarked.
+  await expect(red).not.toBeChecked();
+  await expect(green).not.toBeChecked();
+  await expect(link).toHaveAttribute('href', `/en/bikes/${lead.slug}`);
+  const redPhoto = (await photo.getAttribute('src')) ?? '';
+
+  await green.check();
+  await expect(poster.getByText('Green. In maintenance', { exact: true })).toBeVisible();
+  await expect(link).toHaveAttribute(
+    'href',
+    `/en/bikes/${lead.slug}?bike=${SEED_PLATES.leadGreen}`,
+  );
+  await expect(photo).toHaveCount(1);
+  await expect(photo).not.toHaveAttribute('src', redPhoto);
+
+  // The arrow keys go from bike to bike.
+  await green.focus();
+  await page.keyboard.press('ArrowUp');
+  await expect(red).toBeChecked();
+  await expect(red).toBeFocused();
+  await expect(poster.getByText('Red. In maintenance', { exact: true })).toBeVisible();
+  await expect(link).toHaveAttribute('href', `/en/bikes/${lead.slug}?bike=${SEED_PLATES.lead}`);
+  await expect(photo).toHaveAttribute('src', redPhoto);
+});
+
 test('on a phone every poster is a card of the same size, and the page scrolls down only', async ({
   page,
 }) => {
@@ -107,26 +187,84 @@ test('on a phone every poster is a card of the same size, and the page scrolls d
   );
 });
 
-test("a model's page shows its prices, specs and summary", async ({ page }) => {
-  await page.goto(`/en/bikes/${evo.slug}`);
-  await expect(page.getByRole('heading', { level: 1, name: evo.name })).toBeVisible();
-  const prices = page.getByRole('region', { name: 'Prices' });
-  for (const text of ['Per hour', '25.000 ₫', 'Per day', '90.000 ₫', 'Per month', '1.800.000 ₫']) {
-    await expect(prices).toContainText(text);
-  }
-  await expect(prices).toContainText('1.000.000 ₫');
-  const specs = page.getByRole('region', { name: 'Specs' });
-  await expect(specs).toContainText('1,500 W');
-  await expect(specs).toContainText('80 km');
-  await expect(specs).not.toContainText('Engine');
-});
-
-test('a model with no description in the language leads with its spec sentence', async ({
+test('a guest picks the very bike: the picture, the button and the chat name it', async ({
   page,
 }) => {
-  // The seed gives the Evo an English description only, so Vietnamese falls back to the specs.
+  await page.goto(`/en/bikes/${lead.slug}`);
+  const stage = page.getByRole('region', { name: lead.name });
+  const card = stage.getByRole('group', { name: 'Pick your Lead' });
+  const red = card.getByRole('radio', { name: `Red, ${SEED_PLATES.lead}, in maintenance` });
+  const green = card.getByRole('radio', {
+    name: `Green, ${SEED_PLATES.leadGreen}, in maintenance`,
+  });
+  // The seed's bikes have no year; Lead's are both in the workshop, so the chat asks for the day.
+  const chat = (color: string, plate: string) =>
+    chatLink(
+      'WHATSAPP',
+      normalizeHandle('WHATSAPP', TEST_HANDLES.WHATSAPP),
+      `Hello! When can I rent the ${color} ${lead.name}, plate ${plate}?`,
+    ) ?? '';
+  const names = async (color: string, plate: string) => {
+    const Color = `${color.charAt(0).toUpperCase()}${color.slice(1)}`;
+    await expect(stage.getByRole('img', { name: `${lead.name}, ${Color}` })).toBeVisible();
+    const button = stage.getByRole('link', { name: `Ask about the ${color} Lead`, exact: true });
+    await expect(button).toHaveAttribute('href', chat(color, plate));
+  };
+
+  await expect(red).toBeChecked();
+  await names('red', SEED_PLATES.lead);
+  await green.check();
+  await names('green', SEED_PLATES.leadGreen);
+  await expect(stage.getByRole('img', { name: `${lead.name}, Red` })).toHaveCount(0);
+
+  // Opened at the green one, as the bikes page links to it.
+  await page.goto(`/en/bikes/${lead.slug}?bike=${SEED_PLATES.leadGreen}`);
+  await expect(green).toBeChecked();
+  await names('green', SEED_PLATES.leadGreen);
+});
+
+test("a model's page shows its prices, its numbers and other bikes", async ({ page }) => {
+  await page.goto(`/en/bikes/${evo.slug}`);
+  await expect(page.getByRole('heading', { level: 1, name: evo.name })).toBeVisible();
+  // The seed's week and month cost less a day than its day.
+  const prices = page.getByRole('region', { name: 'Keep it longer, pay less a day.' });
+  for (const text of ['A day', '90.000 ₫', 'A month', '1.800.000 ₫', '60.000 ₫ a day']) {
+    await expect(prices).toContainText(text);
+  }
+  await expect(prices).toContainText('Deposit 1.000.000 ₫. An extra hour costs 25.000 ₫.');
+  const ride = page.getByRole('region', { name: 'Twist and go.' });
+  await expect(ride.getByRole('img', { name: '1,500 W' })).toBeVisible();
+  await expect(ride.getByRole('img', { name: '80 km' })).toBeVisible();
+  // The fifth number and those after it stand on plain lines; an electric bike has no engine.
+  await expect(ride).toContainText('750 mm');
+  await expect(ride).not.toContainText('engine');
+
+  const others = page.getByRole('region', { name: 'Other bikes' });
+  await expect(others.getByRole('link').first()).toBeVisible();
+  // Read through the region, not with evaluateAll on the links: that looks the names up again from
+  // the page's own world, and Playwright's Firefox 159 crashes when both worlds have read an
+  // element's ariaLabelledByElements.
+  const hrefs = await others.evaluate((region) =>
+    [...region.querySelectorAll('a')].map((link) => link.getAttribute('href')),
+  );
+  expect(hrefs.length).toBeGreaterThan(0);
+  for (const href of hrefs) {
+    expect(href).toMatch(/^\/en\/bikes\/[\w-]+$/);
+    expect(href).not.toBe(`/en/bikes/${evo.slug}`);
+  }
+});
+
+test('a model with no description in the language says how it rides, and nothing about it', async ({
+  page,
+}) => {
+  // The seed gives the Evo an English description only.
   await page.goto(`/vi/bikes/${evo.slug}`);
-  await expect(page.getByText(`${evo.name} — xe điện: `)).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Vặn ga là chạy.' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Giới thiệu xe' })).toHaveCount(0);
+  await expect(page.locator('meta[name="description"]')).toHaveAttribute(
+    'content',
+    new RegExp(`^${evo.name} — xe điện: `),
+  );
 });
 
 test('an unknown model answers 404', async ({ page }) => {

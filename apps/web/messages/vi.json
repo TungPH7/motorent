@@ -169,6 +169,8 @@
     "status": {
       "availableToday": "Còn xe hôm nay",
       "backOn": "Đang cho thuê, có lại từ {date}",
+      "backToday": "Đang cho thuê, có lại trong hôm nay",
+      "rentedOut": "Đang cho thuê",
       "maintenance": "Đang bảo dưỡng"
     },
     "facts": {
@@ -183,7 +185,7 @@
       "storage": "Cốp dưới yên {liters, number} L"
     },
     "poster": {
-      "rentedOut": "Đang cho thuê",
+      "backToday": "Có lại trong hôm nay",
       "backOnTitle": "Có lại ngày",
       "backOn": "Có lại ngày {date}",
       "perDay": "một ngày",
@@ -192,6 +194,77 @@
       "see": "Xem {model}",
       "open": "Mở áp phích {model}",
       "message": "Nhắn cho tiệm"
+    },
+    "colors": {
+      "alone": {
+        "RED": "Đỏ",
+        "WHITE": "Trắng",
+        "BLACK": "Đen",
+        "GREY": "Xám",
+        "SILVER": "Bạc",
+        "BLUE": "Xanh dương",
+        "GREY_BLUE": "Xanh xám",
+        "GREEN": "Xanh lá",
+        "YELLOW": "Vàng",
+        "ORANGE": "Cam",
+        "BROWN": "Nâu",
+        "PINK": "Hồng",
+        "CREAM": "Kem"
+      },
+      "withBike": {
+        "RED": "đỏ",
+        "WHITE": "trắng",
+        "BLACK": "đen",
+        "GREY": "xám",
+        "SILVER": "bạc",
+        "BLUE": "xanh dương",
+        "GREY_BLUE": "xanh xám",
+        "GREEN": "xanh lá",
+        "YELLOW": "vàng",
+        "ORANGE": "cam",
+        "BROWN": "nâu",
+        "PINK": "hồng",
+        "CREAM": "kem"
+      }
+    },
+    "units": {
+      "group": "Các xe {model} của tiệm",
+      "count": {
+        "some": "{free, number} trong {count, number} xe còn hôm nay",
+        "all": "{count, plural, =2 {Cả hai xe còn hôm nay} other {Cả # xe còn hôm nay}}",
+        "rentedOut": "{count, plural, =2 {Cả hai xe đang cho thuê} other {Cả # xe đang cho thuê}}"
+      },
+      "free": "Còn hôm nay",
+      "title": "{color, select, none {{year, select, none {{model}} other {Đời {year}}}} other {{year, select, none {{paint}} other {{paint}, đời {year}}}}}",
+      "line": "{title}. {status}",
+      "label": "{title}, {plate}, {status, select, availableToday {còn hôm nay} backOn {đang cho thuê, có lại ngày {date}} backToday {đang cho thuê, có lại trong hôm nay} rentedOut {đang cho thuê} other {đang bảo dưỡng}}",
+      "more": "Còn {count, number} xe nữa",
+      "ask": {
+        "free": "Hỏi thuê {model}{color, select, none {} other { màu {paint}}}{detail, select, year {, đời {year}} yearAndPlate {, đời {year}, biển số {plate}} plate {, biển số {plate}} other {}}",
+        "backOn": "Hỏi thuê {model}{color, select, none {} other { màu {paint}}}{detail, select, year {, đời {year},} yearAndPlate {, đời {year}, biển số {plate},} plate {, biển số {plate},} other {}} từ ngày {date}",
+        "backToday": "Hỏi thuê {model}{color, select, none {} other { màu {paint}}}{detail, select, year {, đời {year},} yearAndPlate {, đời {year}, biển số {plate},} plate {, biển số {plate},} other {}} từ hôm nay",
+        "noDay": "Hỏi về {model}{color, select, none {} other { màu {paint}}}{detail, select, year {, đời {year}} yearAndPlate {, đời {year}, biển số {plate}} plate {, biển số {plate}} other {}}"
+      },
+      "message": {
+        "free": "Xin chào! Tôi muốn thuê xe {model}{color, select, none {} other { màu {paint}}}{year, select, none {} other {, đời {year}}}, biển số {plate}.",
+        "backOn": "Xin chào! Tôi muốn thuê xe {model}{color, select, none {} other { màu {paint}}}{year, select, none {} other {, đời {year}}}, biển số {plate}, từ ngày {date}.",
+        "backToday": "Xin chào! Tôi muốn thuê xe {model}{color, select, none {} other { màu {paint}}}{year, select, none {} other {, đời {year}}}, biển số {plate}, từ hôm nay.",
+        "noDay": "Xin chào! Khi nào tôi thuê được xe {model}{color, select, none {} other { màu {paint}}}{year, select, none {} other {, đời {year}}}, biển số {plate}?"
+      }
+    },
+    "pick": {
+      "title": "Chọn chiếc {model} của bạn",
+      "photo": "{model}, {paint}",
+      "outline": "Hình dáng {model} màu {paint}",
+      "noPhoto": "Chưa có ảnh",
+      "inPicture": "Trong ảnh lúc này: {bike}",
+      "notInPicture": "Chưa có ảnh của chiếc xe này.",
+      "back": "Có lại {date}",
+      "showMore": "Xem thêm {count, number} xe",
+      "moreFree": "{free, plural, =0 {Không xe nào còn hôm nay} other {# xe còn hôm nay}}",
+      "opens": "Mở {app}, tin nhắn đã ghi sẵn chiếc xe này.",
+      "opensPlain": "Mở {app}. Bạn nhắn cho tiệm chiếc xe muốn thuê nhé.",
+      "calls": "Gọi điện cho tiệm."
     },
     "summary": {
       "sentence": "{name} — {kind}: {details}.",
@@ -206,7 +279,6 @@
     "title": "Các xe của tiệm",
     "lead": "Xe tay ga và xe điện, kèm tình trạng hôm nay.",
     "empty": "Hiện chưa có xe để hiện. Nhắn cho tiệm, tiệm sẽ giúp bạn chọn xe.",
-    "back": "Tất cả các xe",
     "photos": "Ảnh",
     "photoAlt": "{model}, ảnh {n}/{count}",
     "plansHeading": "Giá thuê",
@@ -218,26 +290,43 @@
     },
     "deposit": "Tiền cọc",
     "depositNone": "Không cần",
-    "specsHeading": "Thông số",
     "aboutHeading": "Giới thiệu xe",
-    "specs": {
-      "engine": "Động cơ",
-      "motor": "Động cơ điện",
-      "topSpeed": "Tốc độ tối đa",
-      "range": "Quãng đường mỗi lần sạc",
-      "storage": "Cốp",
-      "seat": "Chiều cao yên",
-      "weight": "Khối lượng"
-    },
     "specValues": {
       "engine": "{value, number} cc",
       "motor": "{value, number} W",
       "topSpeed": "{value, number} km/h",
       "range": "{value, number} km",
-      "storage": "{value, number} lít",
+      "storage": "{value, number} L",
       "seat": "{value, number} mm",
       "weight": "{value, number} kg"
-    }
+    },
+    "rates": {
+      "longer": "Thuê càng lâu, mỗi ngày càng rẻ.",
+      "day": "Một ngày",
+      "week": "Một tuần",
+      "month": "Một tháng",
+      "perDay": "{price} một\u00a0ngày",
+      "notes": "{deposit, select, none {Không cần cọc.} other {Tiền cọc <amount>{depositPrice}</amount>.}}{hour, select, none {} other { Mỗi giờ thêm là <amount>{hourPrice}</amount>.}}"
+    },
+    "ride": {
+      "heading": {
+        "twist": "Vặn ga là chạy.",
+        "noClutch": "Số chân, không bóp côn.",
+        "foot": "Sang số bằng chân."
+      },
+      "about": "{kind, select, electric {Xe tay ga chạy điện, không phải sang số.} scooter {Xe tay ga chạy xăng, không phải sang số.} noClutch {Xe số chạy xăng. Bạn sang số bằng chân, không phải bóp côn.} other {Xe số chạy xăng. Bạn sang số bằng chân.}}{licenceClass, select, NONE {} other { Bạn cần bằng lái xe máy hạng {licenceClass} để chạy xe này.}}",
+      "numbers": {
+        "topSpeed": "tốc độ tối đa",
+        "range": "mỗi lần sạc đầy",
+        "rangePetrol": "mỗi bình xăng đầy",
+        "storage": "cốp dưới yên",
+        "motor": "động cơ điện",
+        "engine": "động cơ xăng",
+        "seat": "chiều cao yên",
+        "weight": "khối lượng"
+      }
+    },
+    "others": "Xe khác của tiệm"
   },
   "prices": {
     "title": "Bảng giá",

@@ -63,7 +63,7 @@ export function LivingPhoto({
     living,
     cutoutState,
     frameStyle,
-  } = useLivingPhoto(src, depthSrc, cutout, still, onLivingChange);
+  } = useLivingPhoto(src, depthSrc, { cutout, still, onLivingChange });
   return (
     <div
       ref={frameRef}

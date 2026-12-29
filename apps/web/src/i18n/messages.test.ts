@@ -30,11 +30,12 @@ const english = new Map(leaves(readMessages(defaultLocale)));
  * island section's "{kind} · {landmark}" and "01 / 03", the space between the licence's sentences), the city on the story's key tag and
  * postmarks ("Da Nang", which French writes as English does), the words printed on the story's two
  * international permits (they depict a real document) and the short names of the two ("IDP · 1968"), "Convention" on its stamp, which French
- * writes as English does, Google's name on the story's rating, and "Mở cửa" on the shop's own sign,
+ * writes as English does, "Orange" as a bike's colour, "{paint}, {year}" as a bike's title and
+ * "{title}. {status}" as its line on a poster and "{model}, {paint}" as its picture's name, which French writes so too, Google's name on the story's rating, and "Mở cửa" on the shop's own sign,
  * which is Vietnamese whatever the page's language.
  */
 const SAME_IN_EVERY_LANGUAGE =
-  /^chat\.apps\.|^footer\.(email|rights)$|^consent\.title$|^bikes\.summary\.(sentence|bare)$|^bikes\.types\.SCOOTER$|^bikes\.specValues\.|^guides\.(hoursGroup|distanceKm)$|^islands\.(kindAt|counter)$|^nav\.short\.faq$|^language\.menu$|^story\.(steps\.keyPlace|guides\.place|licence\.(join|booklet\.\w+|stamps\.ok\.word|captions\.(ok|no)\.short)|rating\.(decal\.brand|sign\.openVi))$/;
+  /^chat\.apps\.|^footer\.(email|rights)$|^consent\.title$|^bikes\.summary\.(sentence|bare)$|^bikes\.types\.SCOOTER$|^bikes\.specValues\.|^bikes\.(colors\.\w+\.ORANGE|units\.(title|line)|pick\.photo)$|^guides\.(hoursGroup|distanceKm)$|^islands\.(kindAt|counter)$|^nav\.short\.faq$|^language\.menu$|^story\.(steps\.keyPlace|guides\.place|licence\.(join|booklet\.\w+|stamps\.ok\.word|captions\.(ok|no)\.short)|rating\.(decal\.brand|sign\.openVi))$/;
 
 /** A value for every argument the messages use. */
 const SAMPLE_VALUES = {
@@ -44,7 +45,7 @@ const SAMPLE_VALUES = {
   code: 'EN',
   app: 'App name',
   title: 'Hai Van Pass',
-  date: 'Friday, December 11',
+  date: 'Friday 11 December',
   price: '150.000 ₫',
   estimate: '≈ US$6',
   name: 'Honda Lead',
@@ -61,6 +62,13 @@ const SAMPLE_VALUES = {
   count: 3,
   value: 125,
   bike: 'Honda Lead',
+  // One bike of a model: `color` and `detail` choose the words, `paint` is the colour's name.
+  color: 'RED',
+  paint: 'red',
+  plate: '43T1-000.01',
+  detail: 'yearAndPlate',
+  status: 'backOn',
+  free: 2,
   freeKm: 2,
   perKm: '15.000 ₫',
   stars: '4.8',
@@ -84,6 +92,11 @@ const SAMPLE_VALUES = {
   time: '9:00 AM',
   first: 'VinFast Evo',
   second: 'Honda Lead',
+  // The deposit and an extra hour: `some` or `none` choose the words.
+  deposit: 'some',
+  depositPrice: '2.000.000 ₫',
+  hour: 'some',
+  hourPrice: '30.000 ₫',
   // Rich-text tags (t.rich): the price set apart inside its sentence, the island on show.
   amount: (chunks: string[]) => chunks.join(''),
   mark: (chunks: string[]) => chunks.join(''),

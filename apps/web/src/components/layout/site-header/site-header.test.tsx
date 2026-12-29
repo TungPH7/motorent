@@ -5,6 +5,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { renderWithIntl } from '~/testing/render';
 import { SiteHeader } from './site-header';
 
+vi.mock('next/navigation', () => ({ useSearchParams: () => new URLSearchParams() }));
 vi.mock('~/i18n/navigation', async () =>
   (await import('~/testing/navigation-mock')).navigationMock(),
 );

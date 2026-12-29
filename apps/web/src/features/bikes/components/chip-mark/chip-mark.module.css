@@ -1,0 +1,64 @@
+/* Both hang over the top end corner of the chip, whatever its size. */
+.leaf,
+.sign {
+  position: absolute;
+  inset-block-start: var(--poster-chip-mark-start);
+  overflow: visible;
+}
+
+.leaf {
+  inset-inline-end: var(--poster-chip-leaf-end);
+  inline-size: var(--poster-chip-leaf-size);
+  transform: rotate(var(--poster-angle-calendar));
+  text-anchor: middle;
+}
+
+.sign {
+  inset-inline-end: var(--poster-chip-sign-end);
+  inline-size: var(--poster-chip-sign-size);
+  transform: rotate(var(--poster-angle-sign));
+}
+
+.shadow {
+  fill: var(--poster-color-chip-mark-shadow);
+}
+
+.nail {
+  fill: var(--poster-color-chip-nail);
+}
+
+.paper {
+  fill: var(--poster-color-leaf);
+}
+
+.head {
+  fill: var(--poster-color-calendar);
+}
+
+.day {
+  fill: var(--poster-color-calendar);
+  font-weight: var(--poster-weight-latin);
+}
+
+.month {
+  fill: var(--poster-color-month);
+  font-weight: var(--poster-weight-month);
+}
+
+.string {
+  fill: none;
+  stroke: var(--poster-color-string);
+}
+
+.board {
+  fill: var(--poster-color-sign);
+}
+
+.border {
+  fill: none;
+  stroke: var(--poster-color-spanner);
+}
+
+.spanner {
+  fill: var(--poster-color-spanner);
+}

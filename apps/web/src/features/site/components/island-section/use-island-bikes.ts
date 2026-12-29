@@ -26,6 +26,7 @@ function nameLines(name: string): IslandBike['nameLines'] {
 export function useIslandBikes(
   models: readonly PublicBikeModel[],
   locale: Locale,
+  now: Date,
 ): { bikes: IslandBike[]; labels: IslandLabels } {
   const t = useTranslations('islands');
   const tBikes = useTranslations('bikes');
@@ -46,7 +47,7 @@ export function useIslandBikes(
   const bikes = shown.map(({ model, cover }, index): IslandBike => {
     const kind = t(`kinds.${model.type}`);
     const landmark = model.islandLandmark === null ? null : t(`landmarks.${model.islandLandmark}`);
-    const status = availabilityView(model.availability, locale);
+    const status = availabilityView(model.availability, locale, now);
     const island = model.island === null ? null : photoPath(model.island.url, base);
     return {
       slug: model.slug,

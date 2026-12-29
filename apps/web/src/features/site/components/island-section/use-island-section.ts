@@ -4,7 +4,7 @@ import { useEffect, useReducer, useRef, useState, type CSSProperties, type React
 import type { AvailabilityTone } from '~/lib/format/availability';
 
 /**
- * How long an island takes to fall away (--duration-island in tokens.css, kept equal by
+ * How long an island takes to fall away (--duration-island in home-tokens.module.css, kept equal by
  * island-section.test.tsx): it leaves the page after that.
  */
 export const ISLAND_SWAP_MS = 600;

@@ -2,8 +2,10 @@ import type { PublicBikeModel, PublicSite } from '@motorent/contracts/public-sit
 import { useTranslations } from 'next-intl';
 import type { Locale } from '~/config/i18n';
 import type { MaskBox } from '~/lib/photos/mask-box';
-import { NoBikesPoster } from '../no-bikes-poster/no-bikes-poster';
+// The board before the page with no bikes: Next cuts the stylesheets by the order of the imports
+// (next.config.ts, scripts/check-stylesheets.mjs).
 import { PosterBoard } from '../poster-board/poster-board';
+import { NoBikesPoster } from '../no-bikes-poster/no-bikes-poster';
 import { posterViews } from './poster-views';
 
 export interface BikeListPageProps {
@@ -11,7 +13,7 @@ export interface BikeListPageProps {
   locale: Locale;
   site: PublicSite;
   now: Date;
-  /** Where each model's bike stands in its cover photo, by slug (lib/photos/bike-box). */
+  /** Where the bike stands in each photo on show, by the photo's `src` (lib/photos/bike-box). */
   boxes: Readonly<Record<string, MaskBox | null>>;
 }
 

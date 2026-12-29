@@ -21,8 +21,15 @@ describe('modelPhotos', () => {
         depthSrc: '/photos/bike-models/evo/p1.depth-a1.png',
         width: null,
         height: null,
+        color: null,
       },
-      { src: '/photos/bike-models/evo/p2.jpg', depthSrc: null, width: null, height: null },
+      {
+        src: '/photos/bike-models/evo/p2.jpg',
+        depthSrc: null,
+        width: null,
+        height: null,
+        color: null,
+      },
     ]);
   });
 
@@ -35,8 +42,20 @@ describe('modelPhotos', () => {
         ],
       }),
     ).toEqual([
-      { src: '/photos/bike-models/evo/p1.jpg', depthSrc: null, width: null, height: null },
-      { src: '/photos/bike-models/evo/p2.jpg', depthSrc: null, width: null, height: null },
+      {
+        src: '/photos/bike-models/evo/p1.jpg',
+        depthSrc: null,
+        width: null,
+        height: null,
+        color: null,
+      },
+      {
+        src: '/photos/bike-models/evo/p2.jpg',
+        depthSrc: null,
+        width: null,
+        height: null,
+        color: null,
+      },
     ]);
   });
 
@@ -46,8 +65,25 @@ describe('modelPhotos', () => {
         photos: [{ ...photo(`${BASE}/bike-models/evo/p1.jpg`, null), width: 1600, height: 1200 }],
       }),
     ).toEqual([
-      { src: '/photos/bike-models/evo/p1.jpg', depthSrc: null, width: 1600, height: 1200 },
+      {
+        src: '/photos/bike-models/evo/p1.jpg',
+        depthSrc: null,
+        width: 1600,
+        height: 1200,
+        color: null,
+      },
     ]);
+  });
+
+  it('says which colour each photo shows, and that a shared one shows none', () => {
+    expect(
+      modelPhotos({
+        photos: [
+          { ...photo(`${BASE}/bike-models/evo/p1.jpg`, null), color: 'RED' },
+          photo(`${BASE}/bike-models/evo/p2.jpg`, null),
+        ],
+      }).map(({ color }) => color),
+    ).toEqual(['RED', null]);
   });
 
   it('leaves out a photo the site may not serve, with its depth map', () => {

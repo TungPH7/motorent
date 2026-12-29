@@ -1,0 +1,81 @@
+.panel {
+  margin: 0 var(--space-stage) var(--space-stage);
+  padding: var(--detail-space-panel);
+  border-radius: var(--poster-radius);
+  background: var(--detail-color-ride);
+  color: var(--detail-color-ride-ink);
+}
+
+.about {
+  margin: var(--detail-space-about);
+}
+
+.numbers {
+  container-type: inline-size;
+}
+
+.line {
+  padding: var(--detail-space-line);
+}
+
+.line + .line,
+.plain {
+  border-block-start: var(--detail-border-line) solid currentColor;
+}
+
+.name {
+  font-size: var(--detail-text-spec);
+  font-weight: var(--poster-weight-strong);
+  line-height: var(--detail-leading-spec);
+}
+
+.value {
+  padding: var(--detail-space-giant);
+}
+
+.giant {
+  inline-size: 100%;
+  margin-inline-start: var(--detail-shift-giant, 0);
+  aspect-ratio: var(--detail-ratio-giant);
+  fill: currentColor;
+  font-weight: var(--poster-weight-latin);
+  overflow: visible;
+}
+
+/* A short line is stretched the most: lighter letters keep its stems from growing heavy. */
+.giant[data-short] {
+  font-weight: var(--poster-weight-strong);
+}
+
+/* The fifth number and those after it. */
+.plain {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-16);
+  padding-block: var(--space-12);
+  font-size: var(--detail-text-body);
+  font-weight: var(--poster-weight-strong);
+}
+
+@media (min-width: 48rem) {
+  .line {
+    display: flex;
+    flex-direction: row-reverse;
+    align-items: flex-end;
+    justify-content: space-between;
+  }
+
+  .name {
+    inline-size: var(--detail-size-spec);
+    font-weight: var(--poster-weight-mark);
+    letter-spacing: var(--detail-tracking-spec);
+  }
+
+  .value {
+    inline-size: var(--detail-size-value);
+  }
+
+  .line:last-child {
+    padding-block-end: var(--detail-space-line-last);
+  }
+}

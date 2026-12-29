@@ -20,7 +20,7 @@ export function PrivacyPage({ site, locale }: { site: PublicSite; locale: Locale
   const t = useTranslations('privacy');
   const tSite = useTranslations('site');
   const shop = shopDisplayName(site) || tSite('fallbackName');
-  const updated = new Intl.DateTimeFormat(localeSettings[locale].languageTag, {
+  const updated = new Intl.DateTimeFormat(localeSettings[locale].dateTag, {
     dateStyle: 'long',
     timeZone: SHOP_TIME_ZONE,
   }).format(new Date(`${PRIVACY_UPDATED_ON}T12:00:00+07:00`));

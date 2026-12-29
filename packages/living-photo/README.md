@@ -18,6 +18,7 @@ Package là mã nguồn TypeScript, không có bước build: A1 dịch qua `tra
    - gọi `destroy()` khi gỡ component, kể cả khi component đã gỡ trước lúc promise resolve;
    - gọi `setHalo('red' | 'shadow')` khi đổi chế độ sáng/tối.
    - truyền `cutout: true` khi xe đứng trên cảnh nền của trang (đảo ở trang chủ): không bao giờ vẽ nền của ảnh, dù quầng nào;
+   - truyền thêm `thinEdge: true` khi trang tự cắt ảnh tĩnh bằng bản đồ độ sâu đặt hai lần (áp phích xe): canvas cắt bằng mask × mask, nên viền xe không đổi lúc canvas thay ảnh tĩnh;
 4. Nên truyền `photoUrl` là `img.currentSrc` của ảnh tĩnh. Lý do: trình duyệt đã tải sẵn, đúng các điểm ảnh đang hiển thị, kích thước gần với khung. WebGL 1 không có mipmap cho ảnh có cạnh không phải lũy thừa của 2, nên ảnh gốc quá lớn sẽ bị răng cưa khi chuyển động. Ảnh phải cùng origin hoặc có CORS.
 
 ## Màu bóng và quầng

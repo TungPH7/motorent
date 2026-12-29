@@ -6,6 +6,7 @@ import { useIslandBikes } from './use-island-bikes';
 export interface IslandSectionProps {
   models: readonly PublicBikeModel[];
   locale: Locale;
+  now: Date;
 }
 
 /**
@@ -14,8 +15,8 @@ export interface IslandSectionProps {
  * phone), previous and next fly from island to island. Worked out on the server, like the ring
  * chat button: the client view gets paths and words only. Nothing renders without a bike to show.
  */
-export function IslandSection({ models, locale }: IslandSectionProps) {
-  const { bikes, labels } = useIslandBikes(models, locale);
+export function IslandSection({ models, locale, now }: IslandSectionProps) {
+  const { bikes, labels } = useIslandBikes(models, locale, now);
   const [first, ...rest] = bikes;
   if (first === undefined) return null;
   return <IslandSectionView bikes={[first, ...rest]} labels={labels} />;

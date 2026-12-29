@@ -169,6 +169,8 @@
     "status": {
       "availableToday": "本日ご利用可能",
       "backOn": "貸出中、{date}から利用可能",
+      "backToday": "貸出中、本日返却予定",
+      "rentedOut": "貸出中",
       "maintenance": "整備中"
     },
     "facts": {
@@ -183,7 +185,7 @@
       "storage": "シート下収納 {liters, number}L"
     },
     "poster": {
-      "rentedOut": "貸出中",
+      "backToday": "本日返却予定",
       "backOnTitle": "次の利用日",
       "backOn": "{date}から利用可能",
       "perDay": "1日",
@@ -192,6 +194,77 @@
       "see": "{model} を見る",
       "open": "{model} を大きく見る",
       "message": "メッセージを送る"
+    },
+    "colors": {
+      "alone": {
+        "RED": "赤",
+        "WHITE": "白",
+        "BLACK": "黒",
+        "GREY": "グレー",
+        "SILVER": "シルバー",
+        "BLUE": "青",
+        "GREY_BLUE": "ブルーグレー",
+        "GREEN": "緑",
+        "YELLOW": "黄色",
+        "ORANGE": "オレンジ",
+        "BROWN": "茶色",
+        "PINK": "ピンク",
+        "CREAM": "クリーム色"
+      },
+      "withBike": {
+        "RED": "赤",
+        "WHITE": "白",
+        "BLACK": "黒",
+        "GREY": "グレー",
+        "SILVER": "シルバー",
+        "BLUE": "青",
+        "GREY_BLUE": "ブルーグレー",
+        "GREEN": "緑",
+        "YELLOW": "黄色",
+        "ORANGE": "オレンジ",
+        "BROWN": "茶色",
+        "PINK": "ピンク",
+        "CREAM": "クリーム色"
+      }
+    },
+    "units": {
+      "group": "当店の{model}",
+      "count": {
+        "some": "{count, number}台中{free, number}台が本日ご利用可能",
+        "all": "{count, plural, =2 {2台とも本日ご利用可能} other {#台すべて本日ご利用可能}}",
+        "rentedOut": "{count, plural, =2 {2台とも貸出中} other {#台すべて貸出中}}"
+      },
+      "free": "本日ご利用可能",
+      "title": "{color, select, none {{year, select, none {{model}} other {{year}年式}}} other {{year, select, none {{paint}} other {{paint}、{year}年式}}}}",
+      "line": "{title}。{status}",
+      "label": "{title}、{plate}、{status, select, availableToday {本日ご利用可能} backOn {貸出中、{date}から利用可能} backToday {貸出中、本日返却予定} rentedOut {貸出中} other {整備中}}",
+      "more": "ほかに{count, number}台",
+      "ask": {
+        "free": "{color, select, none {} other {{paint}の}}{model}{detail, select, year {（{year}年式）} yearAndPlate {（{year}年式、{plate}）} plate {（{plate}）} other {}}のレンタルを問い合わせる",
+        "backOn": "{date}から{color, select, none {} other {{paint}の}}{model}{detail, select, year {（{year}年式）} yearAndPlate {（{year}年式、{plate}）} plate {（{plate}）} other {}}を借りられるか問い合わせる",
+        "backToday": "本日から{color, select, none {} other {{paint}の}}{model}{detail, select, year {（{year}年式）} yearAndPlate {（{year}年式、{plate}）} plate {（{plate}）} other {}}を借りられるか問い合わせる",
+        "noDay": "{color, select, none {} other {{paint}の}}{model}{detail, select, year {（{year}年式）} yearAndPlate {（{year}年式、{plate}）} plate {（{plate}）} other {}}について問い合わせる"
+      },
+      "message": {
+        "free": "こんにちは！{color, select, none {} other {{paint}の}}{model}（{year, select, none {} other {{year}年式、}}ナンバー {plate}）をレンタルしたいです。",
+        "backOn": "こんにちは！{date}から{color, select, none {} other {{paint}の}}{model}（{year, select, none {} other {{year}年式、}}ナンバー {plate}）をレンタルしたいです。",
+        "backToday": "こんにちは！本日から{color, select, none {} other {{paint}の}}{model}（{year, select, none {} other {{year}年式、}}ナンバー {plate}）をレンタルしたいです。",
+        "noDay": "こんにちは！{color, select, none {} other {{paint}の}}{model}（{year, select, none {} other {{year}年式、}}ナンバー {plate}）はいつから借りられますか？"
+      }
+    },
+    "pick": {
+      "title": "{model} を選ぶ",
+      "photo": "{model}、{paint}",
+      "outline": "{paint}の{model}のシルエット",
+      "noPhoto": "写真は準備中",
+      "inPicture": "表示中の写真：{bike}",
+      "notInPicture": "このバイクの写真はまだありません。",
+      "back": "{date}から",
+      "showMore": "ほか{count, number}台を見る",
+      "moreFree": "{free, plural, =0 {本日ご利用可能な車両なし} other {#台が本日ご利用可能}}",
+      "opens": "{app} が開きます。メッセージにはこのバイクが入っています。",
+      "opensPlain": "{app} が開きます。ご希望のバイクをお知らせください。",
+      "calls": "お店に電話します。"
     },
     "summary": {
       "sentence": "{name}：{kind}（{details}）",
@@ -206,7 +279,6 @@
     "title": "バイク一覧",
     "lead": "スクーターと電動バイク。本日の空き状況つき。",
     "empty": "現在表示できるバイクはありません。メッセージをいただければ、お選びするお手伝いをします。",
-    "back": "すべてのバイク",
     "photos": "写真",
     "photoAlt": "{model}、写真 {n}/{count}",
     "plansHeading": "料金",
@@ -218,17 +290,7 @@
     },
     "deposit": "デポジット",
     "depositNone": "不要",
-    "specsHeading": "仕様",
     "aboutHeading": "このバイクについて",
-    "specs": {
-      "engine": "エンジン",
-      "motor": "モーター",
-      "topSpeed": "最高速度",
-      "range": "航続距離",
-      "storage": "収納",
-      "seat": "シート高",
-      "weight": "重量"
-    },
     "specValues": {
       "engine": "{value, number}cc",
       "motor": "{value, number}W",
@@ -237,7 +299,34 @@
       "storage": "{value, number}L",
       "seat": "{value, number}mm",
       "weight": "{value, number}kg"
-    }
+    },
+    "rates": {
+      "longer": "長く借りるほど、1日あたりがお得。",
+      "day": "1日",
+      "week": "1週間",
+      "month": "1か月",
+      "perDay": "1日あたり {price}",
+      "notes": "{deposit, select, none {デポジットは不要です。} other {デポジットは<amount>{depositPrice}</amount>です。}}{hour, select, none {} other {1時間の延長ごとに<amount>{hourPrice}</amount>かかります。}}"
+    },
+    "ride": {
+      "heading": {
+        "twist": "ひねるだけで走る。",
+        "noClutch": "足で変速、クラッチなし。",
+        "foot": "足で変速。"
+      },
+      "about": "{kind, select, electric {変速のいらない電動スクーターです。} scooter {変速のいらないガソリンのスクーターです。} noClutch {ガソリンのバイクです。足で変速し、クラッチレバーはありません。} other {ガソリンのバイクです。足で変速します。}}{licenceClass, select, NONE {} other {運転には{licenceClass}クラスのバイク免許が必要です。}}",
+      "numbers": {
+        "topSpeed": "最高速度",
+        "range": "満充電で走れる距離",
+        "rangePetrol": "満タンで走れる距離",
+        "storage": "シート下収納",
+        "motor": "電動モーター",
+        "engine": "ガソリンエンジン",
+        "seat": "シート高",
+        "weight": "車両重量"
+      }
+    },
+    "others": "ほかのバイク"
   },
   "prices": {
     "title": "料金",

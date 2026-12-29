@@ -1,5 +1,8 @@
 import type { SitePage } from '@motorent/contracts/articles';
 
+/** The query of a model's page that names one of its bikes, by its plate: `?bike=43T1-000.01`. */
+export const BIKE_QUERY = 'bike';
+
 /**
  * The site's pages, after the language prefix: the same English segments in every language
  * (only CMS articles, the guides, get a slug per language). The one place paths are written.
@@ -8,6 +11,9 @@ export const ROUTES = {
   home: '/',
   bikes: '/bikes',
   bike: (slug: string) => `/bikes/${slug}`,
+  /** The same page, opened at one bike of the model. */
+  bikeUnit: (slug: string, plate: string) =>
+    `/bikes/${slug}?${BIKE_QUERY}=${encodeURIComponent(plate)}`,
   prices: '/prices',
   about: '/about',
   contact: '/contact',

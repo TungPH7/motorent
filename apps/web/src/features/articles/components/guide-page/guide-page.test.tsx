@@ -16,7 +16,7 @@ describe('GuidePage', () => {
     ).toBeInTheDocument();
     expect(screen.getByText('Hi')).toBeInTheDocument();
     const updated = screen.getByText(/^Updated /);
-    expect(updated).toHaveTextContent('Updated December 10, 2026');
+    expect(updated).toHaveTextContent('Updated 10 December 2026');
     expect(updated.tagName).toBe('TIME');
     expect(updated).toHaveAttribute('datetime', '2026-12-10T03:00:00.000Z');
   });

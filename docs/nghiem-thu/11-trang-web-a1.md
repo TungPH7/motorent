@@ -45,11 +45,13 @@ Bấm **Bikes** ở đầu trang.
 
 Trạng thái của dòng xe tính từ lịch của các chiếc xe:
 
-| Trạng thái trên web        | Khi nào                                | Lúc này                                                  |
-| -------------------------- | -------------------------------------- | -------------------------------------------------------- |
-| Available today            | Còn ít nhất một chiếc rảnh hôm nay     | Honda Lead 125: 43B1-555.66 vừa trả ([09](09-tra-xe.md)) |
-| Rented out, back on (ngày) | Mọi chiếc đều đang cho thuê hay đã giữ | Honda Vision 110: Chloe trả xe ngày mai                  |
-| In maintenance             | Mọi chiếc đều đang bảo dưỡng           |                                                          |
+| Trạng thái trên web        | Khi nào                                 | Lúc này                                                  |
+| -------------------------- | --------------------------------------- | -------------------------------------------------------- |
+| Available today            | Còn ít nhất một chiếc rảnh hôm nay      | Honda Lead 125: 43B1-555.66 vừa trả ([09](09-tra-xe.md)) |
+| Rented out, back on (ngày) | Mọi chiếc đều đang cho thuê hay đã giữ  | Honda Vision 110: Chloe trả xe ngày mai                  |
+| Rented out, back today     | Khách còn giữ xe, hẹn trả trong hôm nay |                                                          |
+| Rented out                 | Mọi chiếc dùng được đều quá hẹn trả     |                                                          |
+| In maintenance             | Mọi chiếc đều đang bảo dưỡng            |                                                          |
 
 ### 3. Trang một dòng xe
 

@@ -1,19 +1,34 @@
-import type { PublicBikeModel, Rates } from '@motorent/contracts/public-site';
-import type { useTranslations } from 'next-intl';
-import type { Locale } from '~/config/i18n';
+import type { PublicBikeModel } from '@motorent/contracts/public-site';
+import { localeSettings } from '~/config/i18n';
 import { ROUTES } from '~/config/routes';
 import { bikeFacts } from '~/lib/bikes/bike-facts';
+import { bikeOutlines, type BikeOutlines } from '~/lib/bikes/bike-outlines';
+import { modelStatus } from '~/lib/bikes/model-status';
+import { posterMark, type PosterContext, type PosterMark } from '~/lib/bikes/poster-mark';
 import { posterOrder, type PosterPalette } from '~/lib/bikes/poster-order';
 import { shortName } from '~/lib/bikes/short-name';
+import { unitViews, type UnitView } from '~/lib/bikes/unit-view';
 import { formatEstimate, formatVnd } from '~/lib/format/money';
-import { returnDay } from '~/lib/format/return-day';
 import type { MaskBox } from '~/lib/photos/mask-box';
 import { modelPhotos, type ModelPhoto } from '~/lib/photos/model-photos';
+import { NARROW_CHIPS, restCount, WIDE_CHIPS } from '../paint-chips/chip-layout';
 
-/** What hangs on the poster of a bike that cannot be rented today. */
-export type PosterMark =
-  | { kind: 'calendar'; label: string; title: string; day: string; month: string }
-  | { kind: 'sign'; label: string };
+/** What a poster needs of each bike of the model: it goes to the browser, so no more than that. */
+export type PosterUnit = Pick<
+  UnitView,
+  'key' | 'color' | 'year' | 'line' | 'label' | 'gone' | 'mark' | 'photo' | 'box'
+> & {
+  /** The model's page, opened at this bike. */
+  href: string;
+};
+
+/** The chip that stands for the bikes with none of their own. */
+export interface MoreChip {
+  /** "+6". */
+  text: string;
+  /** "6 more bikes". */
+  label: string;
+}
 
 /** Everything a poster shows, already in the page's language. */
 export interface PosterView {
@@ -24,7 +39,9 @@ export interface PosterView {
   word: string;
   palette: PosterPalette;
   status: string;
-  /** Null for a bike that is free today. */
+  /** The bike cannot be rented today: its poster fades. */
+  gone: boolean;
+  /** Null for a bike that is free today, and for an overdue one: nobody knows when it is back. */
   mark: PosterMark | null;
   price: string;
   /** "a day, ≈ US$6". */
@@ -36,36 +53,45 @@ export interface PosterView {
   see: string;
   /** The button that opens a narrow poster. */
   open: string;
+  /** The model's bikes in the site's order; empty while the api lists none. */
+  units: PosterUnit[];
+  /** The name of their group: "The VinFast Evo bikes in our shop". */
+  unitsLabel: string;
+  /** For the bikes that have no room on an open poster or a card, and on a narrow poster. */
+  more: { wide: MoreChip | null; narrow: MoreChip | null };
+  /** How the bikes without a photo are drawn; null when there is none to draw. */
+  outlines: BikeOutlines | null;
+  /** The model's cover, for a poster without `units`: each bike has its own photo. */
   photo: ModelPhoto | null;
   /** Where the bike stands in the photo; null when not known. */
   box: MaskBox | null;
 }
 
-export interface PosterContext {
-  locale: Locale;
-  rates: Rates | null;
-  now: Date;
-  /** Where each model's bike stands in its cover photo, by slug (lib/photos/bike-box). */
-  boxes: Readonly<Record<string, MaskBox | null>>;
-  t: ReturnType<typeof useTranslations<'bikes'>>;
+function posterUnits(model: PublicBikeModel, context: PosterContext): PosterUnit[] {
+  return unitViews(model, context).map(
+    ({ key, color, year, line, label, gone, mark, photo, box, plate }) => ({
+      key,
+      color,
+      year,
+      line,
+      label,
+      gone,
+      mark,
+      photo,
+      box,
+      href: ROUTES.bikeUnit(model.slug, plate),
+    }),
+  );
 }
 
-function posterMark(model: PublicBikeModel, { locale, t }: PosterContext): PosterMark | null {
-  if (model.availability.status === 'AVAILABLE_TODAY') return null;
-  const back = returnDay(model.availability, locale);
-  if (back === null) return { kind: 'sign', label: t('status.maintenance') };
+function moreChip(total: number, max: number, { locale, t }: PosterContext): MoreChip | null {
+  const count = restCount(total, max);
+  if (count === 0) return null;
+  const { languageTag } = localeSettings[locale];
   return {
-    kind: 'calendar',
-    label: t('poster.backOn', { date: back.date }),
-    title: t('poster.backOnTitle'),
-    day: back.day,
-    month: back.month,
+    text: new Intl.NumberFormat(languageTag, { signDisplay: 'always' }).format(count),
+    label: t('units.more', { count }),
   };
-}
-
-function posterStatus(mark: PosterMark | null, { t }: PosterContext): string {
-  if (mark === null) return t('status.availableToday');
-  return mark.kind === 'calendar' ? t('poster.rentedOut') : t('status.maintenance');
 }
 
 /** The posters of the bikes page, free bikes first. */
@@ -76,24 +102,33 @@ export function posterViews(
   const { locale, rates, now, boxes, t } = context;
   return posterOrder(models).map(({ model, palette }) => {
     const short = shortName(model.name);
+    const units = posterUnits(model, context);
+    const photo = units.length > 0 ? null : (modelPhotos(model)[0] ?? null);
     const estimate = formatEstimate(model.dayVnd, locale, rates, now);
-    const mark = posterMark(model, context);
     return {
       slug: model.slug,
       href: ROUTES.bike(model.slug),
       name: model.name,
       word: short.toUpperCase(),
       palette,
-      status: posterStatus(mark, context),
-      mark,
+      status: modelStatus(model, context),
+      gone: model.availability.status !== 'AVAILABLE_TODAY',
+      mark: posterMark(model.availability, context),
       price: formatVnd(model.dayVnd),
       perDay: estimate === null ? t('poster.perDay') : t('poster.perDayEstimate', { estimate }),
       perWeek: t('poster.perWeek', { price: formatVnd(model.weekVnd) }),
       facts: bikeFacts(model, (key, values) => t(`facts.${key}`, values)),
       see: t('poster.see', { model: short }),
       open: t('poster.open', { model: model.name }),
-      photo: modelPhotos(model)[0] ?? null,
-      box: boxes[model.slug] ?? null,
+      units,
+      unitsLabel: t('units.group', { model: model.name }),
+      more: {
+        wide: moreChip(units.length, WIDE_CHIPS, context),
+        narrow: moreChip(units.length, NARROW_CHIPS, context),
+      },
+      outlines: bikeOutlines(model, units, context),
+      photo,
+      box: photo === null ? null : (boxes[photo.src] ?? null),
     };
   });
 }

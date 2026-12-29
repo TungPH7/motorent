@@ -169,6 +169,8 @@
     "status": {
       "availableToday": "Available today",
       "backOn": "Rented out, back on {date}",
+      "backToday": "Rented out, back today",
+      "rentedOut": "Rented out",
       "maintenance": "In maintenance"
     },
     "facts": {
@@ -183,7 +185,7 @@
       "storage": "{liters, number} L under the seat"
     },
     "poster": {
-      "rentedOut": "Rented out",
+      "backToday": "Back today",
       "backOnTitle": "Back on",
       "backOn": "Back on {date}",
       "perDay": "a day",
@@ -192,6 +194,77 @@
       "see": "See the {model}",
       "open": "Show the {model}",
       "message": "Message us"
+    },
+    "colors": {
+      "alone": {
+        "RED": "Red",
+        "WHITE": "White",
+        "BLACK": "Black",
+        "GREY": "Grey",
+        "SILVER": "Silver",
+        "BLUE": "Blue",
+        "GREY_BLUE": "Grey blue",
+        "GREEN": "Green",
+        "YELLOW": "Yellow",
+        "ORANGE": "Orange",
+        "BROWN": "Brown",
+        "PINK": "Pink",
+        "CREAM": "Cream"
+      },
+      "withBike": {
+        "RED": "red",
+        "WHITE": "white",
+        "BLACK": "black",
+        "GREY": "grey",
+        "SILVER": "silver",
+        "BLUE": "blue",
+        "GREY_BLUE": "grey-blue",
+        "GREEN": "green",
+        "YELLOW": "yellow",
+        "ORANGE": "orange",
+        "BROWN": "brown",
+        "PINK": "pink",
+        "CREAM": "cream"
+      }
+    },
+    "units": {
+      "group": "The {model} bikes in our shop",
+      "count": {
+        "some": "{free, number} of {count, number} free today",
+        "all": "{count, plural, =2 {Both free today} other {All # free today}}",
+        "rentedOut": "{count, plural, =2 {Both rented out} other {All # rented out}}"
+      },
+      "free": "Free today",
+      "title": "{color, select, none {{year, select, none {{model}} other {{year}}}} other {{year, select, none {{paint}} other {{paint}, {year}}}}}",
+      "line": "{title}. {status}",
+      "label": "{title}, {plate}, {status, select, availableToday {free today} backOn {rented out, back on {date}} backToday {rented out, back today} rentedOut {rented out} other {in maintenance}}",
+      "more": "{count, number} more bikes",
+      "ask": {
+        "free": "Ask for the {color, select, none {} other {{paint} }}{model}{detail, select, year {, {year}} yearAndPlate {, {year}, {plate}} plate {, {plate}} other {}}",
+        "backOn": "Ask about the {color, select, none {} other {{paint} }}{model}{detail, select, year {, {year},} yearAndPlate {, {year}, {plate},} plate {, {plate},} other {}} from {date}",
+        "backToday": "Ask about the {color, select, none {} other {{paint} }}{model}{detail, select, year {, {year},} yearAndPlate {, {year}, {plate},} plate {, {plate},} other {}} from today",
+        "noDay": "Ask about the {color, select, none {} other {{paint} }}{model}{detail, select, year {, {year}} yearAndPlate {, {year}, {plate}} plate {, {plate}} other {}}"
+      },
+      "message": {
+        "free": "Hello! I'd like to rent the {color, select, none {} other {{paint} }}{model}{year, select, none {} other {, {year}}}, plate {plate}.",
+        "backOn": "Hello! I'd like to rent the {color, select, none {} other {{paint} }}{model}{year, select, none {} other {, {year}}}, plate {plate}, from {date}.",
+        "backToday": "Hello! I'd like to rent the {color, select, none {} other {{paint} }}{model}{year, select, none {} other {, {year}}}, plate {plate}, from today.",
+        "noDay": "Hello! When can I rent the {color, select, none {} other {{paint} }}{model}{year, select, none {} other {, {year}}}, plate {plate}?"
+      }
+    },
+    "pick": {
+      "title": "Pick your {model}",
+      "photo": "{model}, {paint}",
+      "outline": "The shape of a {model} in {paint} paint",
+      "noPhoto": "No photo yet",
+      "inPicture": "Now in the picture: {bike}",
+      "notInPicture": "There is no photo of this bike yet.",
+      "back": "Back {date}",
+      "showMore": "Show {count, number} more",
+      "moreFree": "{free, plural, =0 {None free today} other {# free today}}",
+      "opens": "Opens {app} with this bike in the message.",
+      "opensPlain": "Opens {app}. Tell us which bike you want.",
+      "calls": "Calls the shop."
     },
     "summary": {
       "sentence": "{name} — {kind}: {details}.",
@@ -206,7 +279,6 @@
     "title": "Our bikes",
     "lead": "Scooters and electric bikes, with today’s status.",
     "empty": "No bikes to show right now. Message us and we will help you choose.",
-    "back": "All bikes",
     "photos": "Photos",
     "photoAlt": "{model}, photo {n} of {count}",
     "plansHeading": "Prices",
@@ -218,17 +290,7 @@
     },
     "deposit": "Deposit",
     "depositNone": "None",
-    "specsHeading": "Specs",
     "aboutHeading": "About this bike",
-    "specs": {
-      "engine": "Engine",
-      "motor": "Motor",
-      "topSpeed": "Top speed",
-      "range": "Range",
-      "storage": "Storage",
-      "seat": "Seat height",
-      "weight": "Weight"
-    },
     "specValues": {
       "engine": "{value, number} cc",
       "motor": "{value, number} W",
@@ -237,7 +299,34 @@
       "storage": "{value, number} L",
       "seat": "{value, number} mm",
       "weight": "{value, number} kg"
-    }
+    },
+    "rates": {
+      "longer": "Keep it longer, pay less a day.",
+      "day": "A day",
+      "week": "A week",
+      "month": "A month",
+      "perDay": "{price} a\u00a0day",
+      "notes": "{deposit, select, none {No deposit.} other {Deposit <amount>{depositPrice}</amount>.}}{hour, select, none {} other { An extra hour costs <amount>{hourPrice}</amount>.}}"
+    },
+    "ride": {
+      "heading": {
+        "twist": "Twist and go.",
+        "noClutch": "Foot gears, no clutch.",
+        "foot": "Change gear with your foot."
+      },
+      "about": "{kind, select, electric {An electric scooter with no gears to change.} scooter {A petrol scooter with no gears to change.} noClutch {A petrol motorbike. You change gear with your foot, and there is no clutch lever.} other {A petrol motorbike. You change gear with your foot.}}{licenceClass, select, NONE {} other { You need an {licenceClass} motorbike licence to ride it.}}",
+      "numbers": {
+        "topSpeed": "at most",
+        "range": "on one charge",
+        "rangePetrol": "on one tank",
+        "storage": "under the seat",
+        "motor": "electric motor",
+        "engine": "petrol engine",
+        "seat": "seat height",
+        "weight": "weight"
+      }
+    },
+    "others": "Other bikes"
   },
   "prices": {
     "title": "Prices",

@@ -169,6 +169,8 @@
     "status": {
       "availableToday": "今天有车",
       "backOn": "已租出，{date}起可租",
+      "backToday": "已租出，预计今天归还",
+      "rentedOut": "已租出",
       "maintenance": "保养中"
     },
     "facts": {
@@ -183,7 +185,7 @@
       "storage": "座下储物 {liters, number} L"
     },
     "poster": {
-      "rentedOut": "已租出",
+      "backToday": "预计今天归还",
       "backOnTitle": "可租日期",
       "backOn": "{date}起可租",
       "perDay": "每天",
@@ -192,6 +194,77 @@
       "see": "查看 {model}",
       "open": "展开 {model}",
       "message": "给我们发消息"
+    },
+    "colors": {
+      "alone": {
+        "RED": "红色",
+        "WHITE": "白色",
+        "BLACK": "黑色",
+        "GREY": "灰色",
+        "SILVER": "银色",
+        "BLUE": "蓝色",
+        "GREY_BLUE": "灰蓝色",
+        "GREEN": "绿色",
+        "YELLOW": "黄色",
+        "ORANGE": "橙色",
+        "BROWN": "棕色",
+        "PINK": "粉色",
+        "CREAM": "奶油色"
+      },
+      "withBike": {
+        "RED": "红色",
+        "WHITE": "白色",
+        "BLACK": "黑色",
+        "GREY": "灰色",
+        "SILVER": "银色",
+        "BLUE": "蓝色",
+        "GREY_BLUE": "灰蓝色",
+        "GREEN": "绿色",
+        "YELLOW": "黄色",
+        "ORANGE": "橙色",
+        "BROWN": "棕色",
+        "PINK": "粉色",
+        "CREAM": "奶油色"
+      }
+    },
+    "units": {
+      "group": "本店的 {model}",
+      "count": {
+        "some": "{count, number} 辆中有 {free, number} 辆今天可租",
+        "all": "{count, plural, =2 {两辆今天都可租} other {# 辆今天都可租}}",
+        "rentedOut": "{count, plural, =2 {两辆均已租出} other {# 辆均已租出}}"
+      },
+      "free": "今天可租",
+      "title": "{color, select, none {{year, select, none {{model}} other {{year} 年款}}} other {{year, select, none {{paint}} other {{paint}，{year} 年款}}}}",
+      "line": "{title}。{status}",
+      "label": "{title}，{plate}，{status, select, availableToday {今天可租} backOn {已租出，{date}起可租} backToday {已租出，预计今天归还} rentedOut {已租出} other {保养中}}",
+      "more": "另有 {count, number} 辆",
+      "ask": {
+        "free": "咨询租用{color, select, none {} other {{paint}}} {model}{detail, select, year {（{year} 年款）} yearAndPlate {（{year} 年款，{plate}）} plate {（{plate}）} other {}}",
+        "backOn": "咨询{date}起租用{color, select, none {} other {{paint}}} {model}{detail, select, year {（{year} 年款）} yearAndPlate {（{year} 年款，{plate}）} plate {（{plate}）} other {}}",
+        "backToday": "咨询今天起租用{color, select, none {} other {{paint}}} {model}{detail, select, year {（{year} 年款）} yearAndPlate {（{year} 年款，{plate}）} plate {（{plate}）} other {}}",
+        "noDay": "咨询{color, select, none {} other {{paint}}} {model}{detail, select, year {（{year} 年款）} yearAndPlate {（{year} 年款，{plate}）} plate {（{plate}）} other {}}"
+      },
+      "message": {
+        "free": "您好！我想租这辆车：{color, select, none {} other {{paint} }}{model}{year, select, none {} other {，{year} 年款}}，车牌 {plate}。",
+        "backOn": "您好！我想从{date}起租这辆车：{color, select, none {} other {{paint} }}{model}{year, select, none {} other {，{year} 年款}}，车牌 {plate}。",
+        "backToday": "您好！我想从今天起租这辆车：{color, select, none {} other {{paint} }}{model}{year, select, none {} other {，{year} 年款}}，车牌 {plate}。",
+        "noDay": "您好！这辆车什么时候可以租？{color, select, none {} other {{paint} }}{model}{year, select, none {} other {，{year} 年款}}，车牌 {plate}。"
+      }
+    },
+    "pick": {
+      "title": "挑选您的 {model}",
+      "photo": "{model}，{paint}",
+      "outline": "{paint} {model} 的轮廓",
+      "noPhoto": "暂无照片",
+      "inPicture": "当前图片：{bike}",
+      "notInPicture": "这辆车还没有照片。",
+      "back": "{date}起可租",
+      "showMore": "再看 {count, number} 辆",
+      "moreFree": "{free, plural, =0 {今天都不可租} other {# 辆今天可租}}",
+      "opens": "打开 {app}，消息中已写明这辆车。",
+      "opensPlain": "打开 {app}，请告诉我们您想租哪辆车。",
+      "calls": "拨打店铺电话。"
     },
     "summary": {
       "sentence": "{name}——{kind}：{details}。",
@@ -206,7 +279,6 @@
     "title": "我们的车辆",
     "lead": "踏板车和电动车，附今日可租状态。",
     "empty": "目前没有可显示的车辆。给我们发消息，我们帮您挑选。",
-    "back": "全部车辆",
     "photos": "照片",
     "photoAlt": "{model}，第 {n} 张，共 {count} 张",
     "plansHeading": "价格",
@@ -218,26 +290,43 @@
     },
     "deposit": "押金",
     "depositNone": "无需",
-    "specsHeading": "参数",
     "aboutHeading": "车型介绍",
-    "specs": {
-      "engine": "发动机",
-      "motor": "电机",
-      "topSpeed": "最高时速",
-      "range": "续航",
-      "storage": "储物空间",
-      "seat": "座高",
-      "weight": "重量"
-    },
     "specValues": {
-      "engine": "{value, number} 毫升",
-      "motor": "{value, number} 瓦",
-      "topSpeed": "{value, number} 公里/小时",
-      "range": "{value, number} 公里",
-      "storage": "{value, number} 升",
-      "seat": "{value, number} 毫米",
-      "weight": "{value, number} 公斤"
-    }
+      "engine": "{value, number} cc",
+      "motor": "{value, number} W",
+      "topSpeed": "{value, number} km/h",
+      "range": "{value, number} km",
+      "storage": "{value, number} L",
+      "seat": "{value, number} mm",
+      "weight": "{value, number} kg"
+    },
+    "rates": {
+      "longer": "租得越久，每天越便宜。",
+      "day": "一天",
+      "week": "一周",
+      "month": "一个月",
+      "perDay": "每天 {price}",
+      "notes": "{deposit, select, none {无需押金。} other {押金 <amount>{depositPrice}</amount>。}}{hour, select, none {} other {每多一小时 <amount>{hourPrice}</amount>。}}"
+    },
+    "ride": {
+      "heading": {
+        "twist": "拧油门就走。",
+        "noClutch": "脚踩换挡，无需离合。",
+        "foot": "用脚换挡。"
+      },
+      "about": "{kind, select, electric {电动踏板车，无需换挡。} scooter {汽油踏板车，无需换挡。} noClutch {汽油摩托车，用脚换挡，没有离合手柄。} other {汽油摩托车，用脚换挡。}}{licenceClass, select, NONE {} other {骑行需要 {licenceClass} 类摩托车驾照。}}",
+      "numbers": {
+        "topSpeed": "最高时速",
+        "range": "满电续航",
+        "rangePetrol": "满箱油续航",
+        "storage": "座下储物空间",
+        "motor": "电机功率",
+        "engine": "发动机排量",
+        "seat": "座高",
+        "weight": "车重"
+      }
+    },
+    "others": "其他车型"
   },
   "prices": {
     "title": "价格",

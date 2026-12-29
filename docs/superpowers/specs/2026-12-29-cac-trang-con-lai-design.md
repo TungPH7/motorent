@@ -31,7 +31,7 @@ Ngày 29/12/2026. Tài liệu này thay phần tương ứng của `2026-12-11-m
 | Biển số trên web    | Hiện đầy đủ (chủ dự án quyết ngày 29/12). Nghị định 356/2025 coi biển số là dữ liệu cá nhân, nên việc này nằm trong danh sách luật sư duyệt |
 | Lịch của từng chiếc | Web nói từng chiếc còn hôm nay, có lại ngày nào, hay đang bảo dưỡng, theo cùng quy tắc của §6.4                                             |
 
-API công khai trả thêm `units` cho mỗi dòng xe: màu, năm, biển số, trạng thái. Không trả mã nội bộ, số km, ngày mua. Thứ tự: xe còn hôm nay, rồi xe về sớm nhất, rồi xe bảo dưỡng.
+API công khai trả thêm `units` cho mỗi dòng xe: màu, năm, biển số, trạng thái. Không trả mã nội bộ, số km, ngày mua. Thứ tự: xe còn hôm nay, rồi xe về sớm nhất, rồi xe quá hẹn trả, rồi xe bảo dưỡng.
 
 Dòng xe chỉ coi là "đang thuê" khi mọi chiếc dùng được đều đang thuê. Danh sách ghi "3 trong 4 xe còn hôm nay".
 

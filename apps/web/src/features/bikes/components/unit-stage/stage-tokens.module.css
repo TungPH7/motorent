@@ -1,0 +1,298 @@
+/* The tokens of the top of a model's page (approved drawings "BikePaint", 29/12): the poster where a
+   guest picks one very bike, and the paint card beside it. They stand on the posters' own tokens
+   (poster-board/poster-tokens.module.css), which this sheet sets anew where the stage differs. Raw
+   values are allowed here only (styles/css-values.test.ts); the card's text colours reach 4.5:1 on
+   the paper and on the chosen row (stage-tokens.test.ts). */
+.stage[data-bikes] {
+  /* The card is paper, lit by day. */
+  --stage-color-paper: #fbf3df;
+  --stage-color-chosen: #ffffff;
+  --stage-color-line: #dccfb0;
+  --stage-color-ink: #17171a;
+  --stage-color-soft: #4a3f2a;
+  --stage-color-free: #0f6b3c;
+  --stage-color-plate: #fdfdfb;
+  --stage-color-plate-ink: #17171a;
+  --stage-color-bolt: #8b8e93;
+  --stage-shadow-card: 0 26px 50px rgba(43, 26, 0, 0.3), 0 3px 8px rgba(43, 26, 0, 0.2);
+  --stage-shadow-chosen: 0 14px 26px rgba(43, 26, 0, 0.28), 0 2px 4px rgba(43, 26, 0, 0.2);
+  --stage-shadow-strip: 0 -1px 0 var(--stage-color-paper), 0 -3px 4px rgba(43, 26, 0, 0.28);
+  --stage-edge-paint: inset 0 0 0 1px rgba(23, 23, 26, 0.14);
+
+  /* A bike that is away keeps its own colour, as the guest chose it by colour, but faint. */
+  --stage-gone-paint: saturate(0.7);
+  --poster-gone-filter: saturate(0.75);
+  --poster-gone-filter-outline: initial;
+  --poster-gone-opacity: 0.5;
+  --poster-gone-blend: normal;
+  /* The photo has lost its shadow: the poster draws the one on the ground, not the canvas. */
+  --color-living-photo-shadow: transparent;
+
+  /* The drawing's unit: the phone's poster is 374 wide, and grows with the screen for a while. */
+  --stage-unit: min(100cqi / 374, 0.1rem);
+  --stage-size-art: calc(var(--stage-unit) * 414);
+  --stage-size-column: 30rem;
+  --stage-space-side: 1rem;
+  --stage-space-foot: 1.25rem;
+  --stage-space-head: 1.25rem;
+  --stage-space-end: 1.25rem;
+  --stage-text-name: 1.875rem;
+  --stage-text-line: 1.125rem;
+  --stage-space-line: 0.5625rem;
+
+  --poster-radius: 1.75rem;
+  --poster-word-size: calc(var(--stage-unit) * 212);
+  --poster-word-room: calc(var(--stage-unit) * 346);
+  --poster-word-baseline: calc(var(--stage-unit) * 258);
+  --poster-bike-size: calc(var(--stage-unit) * 302);
+  --poster-bike-length: 1.1;
+  --poster-bike-line: calc(var(--stage-unit) * 379);
+  --poster-bike-line-gone: calc(var(--stage-unit) * 379);
+  --poster-bike-side-gone: calc((100% - var(--stage-unit) * 374) / 2 + var(--stage-unit) * 8);
+  --poster-calendar-place: calc(var(--stage-unit) * 70) auto auto
+    calc((100% - var(--stage-unit) * 374) / 2 + var(--stage-unit) * 18);
+  --poster-calendar-size: calc(var(--stage-unit) * 136);
+  --poster-sign-place: calc(var(--stage-unit) * 70) auto auto
+    calc((100% - var(--stage-unit) * 374) / 2 + var(--stage-unit) * 14);
+  --poster-sign-size: calc(var(--stage-unit) * 160);
+
+  /* The card. */
+  --stage-radius-card: 0.25rem;
+  --stage-radius-chosen: 0.1875rem;
+  --stage-space-card: 1.125rem 0 0.875rem;
+  --stage-space-card-many: 1.125rem 0 0;
+  --stage-space-title: 0 1rem 0.75rem;
+  --stage-gap-title: 0.125rem 0.75rem;
+  --stage-text-title: 1.3125rem;
+  --stage-leading-title: 1.1;
+  --stage-text-count: 1rem;
+  --stage-leading-count: 1;
+  --stage-weight-soft: 700;
+
+  /* A row: its paint, the bike's name, its plate and today's status. */
+  --stage-size-row: 4.75rem;
+  /* Narrower on the smallest phones, where the bike's name needs the room. */
+  --stage-size-swatch: clamp(3.5rem, 100cqi - 16.875rem, 6.5rem);
+  --stage-shift-chosen: 0.75rem;
+  --stage-grow-chosen: 1.5rem;
+  --stage-gap-row: 1rem;
+  --stage-gap-plate: 0.5rem;
+  --stage-space-name: 0rem;
+  --stage-space-row-end: 1rem;
+  --stage-text-bike: 1.1875rem;
+  --stage-text-year: 1rem;
+  --stage-text-status: 1rem;
+  --stage-leading-row: 1.2;
+  --stage-size-plate: 4.125rem;
+  --stage-size-leaf: 2.5rem;
+  --stage-size-sign: 2.875rem;
+  --stage-place-leaf: 0.8125rem auto auto calc(var(--stage-size-swatch) - 3rem);
+  --stage-place-sign: 1.1875rem auto auto calc(var(--stage-size-swatch) - 3.3125rem);
+  --stage-ratio-leaf: 40 / 46;
+  --stage-ratio-sign: 46 / 38;
+  --stage-angle-paint: 118deg;
+  --stage-light: 30%;
+  --stage-size-chevron: 1.375rem;
+  --stage-stroke-chevron: 2.6;
+  --stage-space-fold-end: 1.25rem;
+  /* The outline follows a row's edge, inside the poster's own. */
+  --stage-focus-offset: -0.25rem;
+
+  /* The model's only bike: one large paint. */
+  --stage-space-one: 0.625rem 0.625rem 0;
+  --stage-size-one: 8rem;
+  --stage-space-one-words: 0.875rem 0.375rem 1rem;
+  --stage-text-one: 1.3125rem;
+  --stage-text-one-status: 1rem;
+  --stage-size-plate-one: 4.5rem;
+
+  /* The plate, in shares of its own width (70 × 52, the real one's 190 × 140 mm). */
+  --stage-ratio-plate: 70 / 52;
+  --stage-border-plate: 2.3cqi;
+  --stage-radius-plate: 6.4cqi;
+  --stage-size-strip: 7rem;
+  --stage-size-strip-block: 1.75rem;
+  --stage-border-strip: 1.5px;
+  --stage-text-strip: 1rem;
+  --stage-tracking-strip: -0.02em;
+  --stage-weight-plate: 750;
+
+  /* The price and the button. */
+  --stage-space-price: 1.75rem 0 0.875rem;
+  --stage-text-price: min(2.875rem, 12.2cqi);
+  --stage-tracking-price: -0.04em;
+  --stage-text-per: 1rem;
+  --stage-space-per: 0 0 0 0.25rem;
+  --stage-space-ask: 0 0 var(--stage-space-end);
+  --stage-size-button: 3.5rem;
+  --stage-space-button: 0.921875rem 1.25rem;
+  --stage-text-button: 1.0625rem;
+  --stage-leading-button: 1.25;
+  --stage-gap-button: 0.625rem;
+  --stage-size-mark: 1.375rem;
+  --stage-space-note: 0.625rem;
+  --stage-text-note: 1rem;
+}
+
+@media (width < 80rem) {
+  .stage[data-bikes='none'] {
+    --stage-size-art: calc(var(--stage-unit) * 414 + 1.5rem);
+    --stage-space-price: 1rem 0 0.875rem;
+  }
+
+  /* French says a status on two lines. */
+  .stage[data-bikes]:lang(fr) {
+    --stage-leading-count: 1.25;
+    --stage-size-row: 5.625rem;
+    --stage-size-swatch: clamp(3.5rem, 100cqi - 17.75rem, 5.625rem);
+    --stage-place-leaf: 1.25rem auto auto calc(var(--stage-size-swatch) - 3rem);
+    --stage-place-sign: 1.625rem auto auto calc(var(--stage-size-swatch) - 3.3125rem);
+  }
+
+  /* A colour and its year on one line. */
+  .stage[data-bikes]:is(:lang(ko), :lang(ja), :lang(zh)) {
+    --stage-size-swatch: clamp(3.5rem, 100cqi - 17.75rem, 5.625rem);
+    --stage-text-bike: 1.0625rem;
+  }
+}
+
+/* On a wide screen the poster is drawn at 1408 × 800: the bike on 840 of it, the card on the rest. */
+@media (min-width: 80rem) {
+  .stage[data-bikes] {
+    --stage-size-block: clamp(40rem, min(100svh - 6.75rem, 56.82vw), 64rem);
+    --stage-unit: min((100cqi - 35.5rem) / 840, var(--stage-size-block) / 800);
+    /* The room left beside the card on a very wide screen, half of it before the bike. */
+    --stage-start: calc((100cqi - 35.5rem - var(--stage-unit) * 840) / 2);
+    --stage-size-art: auto;
+    --stage-size-column: 28.5rem;
+    --stage-space-side: 3.5rem;
+    --stage-space-foot: var(--stage-space-side);
+    --stage-space-head: 2.25rem 2.5rem;
+    --stage-space-end: 2.25rem;
+    --stage-text-name: 3rem;
+
+    --poster-radius: 2.25rem;
+    --poster-word-size: calc(var(--stage-unit) * 560);
+    --poster-word-room: calc(var(--stage-unit) * 900);
+    --poster-word-baseline: calc(var(--stage-unit) * 560);
+    --poster-word-margin: calc(var(--stage-start) + var(--stage-unit) * 28) auto;
+    --poster-bike-size: calc(var(--stage-unit) * 580);
+    --poster-bike-length: 1.4;
+    --poster-bike-line: calc(var(--stage-unit) * 719);
+    --poster-bike-line-gone: calc(var(--stage-unit) * 719);
+    --poster-bike-end: calc(100% - var(--stage-start) - var(--stage-unit) * 816);
+    --poster-calendar-place: calc(var(--stage-unit) * 136) auto auto
+      calc(var(--stage-start) + var(--stage-unit) * 52);
+    --poster-calendar-size: calc(var(--stage-unit) * 200);
+    --poster-sign-place: calc(var(--stage-unit) * 136) auto auto
+      calc(var(--stage-start) + var(--stage-unit) * 40);
+    --poster-sign-size: calc(var(--stage-unit) * 226);
+
+    /* The fewer the rows, the lower the card starts: 72 of 800 with four. */
+    --stage-place-card: calc(var(--stage-size-block) * (248 - 44 * var(--stage-rows)) / 800);
+    --stage-space-card: 1.625rem 0 1.375rem;
+    --stage-space-title: 0 1.5rem 1.125rem;
+    --stage-gap-title: 0.75rem;
+    --stage-text-title: 1.625rem;
+    --stage-size-row: 5.5rem;
+    --stage-size-swatch: 7rem;
+    --stage-shift-chosen: 3.5rem;
+    --stage-grow-chosen: 3.5rem;
+    --stage-gap-row: 1.25rem;
+    --stage-gap-plate: 1.125rem;
+    --stage-space-name: 0.875rem;
+    --stage-space-row-end: 1.125rem;
+    --stage-text-bike: 1.4375rem;
+    --stage-leading-row: 1.15;
+    --stage-size-plate: 4.375rem;
+    --stage-size-status: 7.75rem;
+    /* A mark and two words run a little into the row's own margin. */
+    --stage-space-status: 0.5rem;
+    --stage-gap-status: 0.5rem;
+    --stage-size-leaf: 2.3rem;
+    --stage-size-sign: 2.3rem;
+    --stage-gap-sign: 0.375rem;
+    --stage-text-sign: 0.875rem;
+
+    --stage-space-one: 0.875rem 0.875rem 0;
+    --stage-size-one: 11rem;
+    --stage-space-one-words: 1.125rem 0.625rem 1.25rem;
+    --stage-text-one: 1.625rem;
+    --stage-text-one-status: 1.0625rem;
+    --stage-size-plate-one: 4.8125rem;
+
+    --stage-space-price: 0 0 var(--stage-space-end) 2.5rem;
+    --stage-text-price: 4.75rem;
+    --stage-tracking-price: -0.063em;
+    --stage-text-per: 1.125rem;
+    --stage-space-per: 0.625rem 0 0;
+    --stage-space-ask: 1.625rem 0 var(--stage-space-end);
+    --stage-size-button: 4rem;
+    --stage-size-mark: 1.5rem;
+  }
+
+  /* French and Vietnamese colours and statuses are longer: a wider card, and smaller names. */
+  .stage:is([data-bikes='few'], [data-bikes='five']):is(:lang(fr), :lang(vi)) {
+    --stage-size-column: 29.5rem;
+    --stage-space-side: 2.5rem;
+    --stage-text-bike: 1.3125rem;
+  }
+
+  /* A little aside for what hangs on the wall. */
+  .stage[data-bikes][data-marked] {
+    --poster-bike-end: calc(100% - var(--stage-start) - var(--stage-unit) * 830);
+  }
+
+  .stage[data-bikes='one'] {
+    --stage-place-card: calc(var(--stage-size-block) * 196 / 800);
+    --poster-bike-line: calc(var(--stage-unit) * 744);
+    --poster-bike-line-gone: calc(var(--stage-unit) * 744);
+  }
+
+  .stage[data-bikes='five'] {
+    --stage-place-card: calc(var(--stage-size-block) * 48 / 800);
+  }
+
+  .stage[data-bikes='many'] {
+    --stage-place-card: calc(var(--stage-size-block) * 36 / 800);
+    --stage-space-card-many: var(--stage-space-card);
+    --stage-size-column: 32rem;
+    --stage-space-side: 2.5rem;
+    --stage-size-row: 3.25rem;
+    --stage-size-swatch: 5.5rem;
+    --stage-shift-chosen: 2.75rem;
+    --stage-grow-chosen: 2.75rem;
+    --stage-gap-row: 1rem;
+    --stage-gap-plate: 0.875rem;
+    --stage-space-name: 0.375rem;
+    --stage-space-row-end: 0.875rem;
+    --stage-text-bike: 1.125rem;
+    --stage-text-year: 1.125rem;
+    --stage-size-status: 7.625rem;
+    --stage-size-leaf: 2.2rem;
+    --stage-size-sign: 2.53rem;
+    --stage-place-leaf: 0.3125rem auto auto 2.625rem;
+    --stage-place-sign: 0.5rem auto auto 2.375rem;
+    --stage-space-end: 2rem;
+    --stage-space-ask: 1.25rem 0 var(--stage-space-end);
+    --stage-size-button: 3.75rem;
+  }
+}
+
+/* At night the lamp is low; the paper stays paper. */
+:global(:root[data-mode='dark']) .stage[data-bikes] {
+  --stage-color-paper: #d8ccb0;
+  --stage-color-chosen: #efe7d5;
+  --stage-color-line: #b9ab8a;
+  --stage-color-soft: #3f3521;
+  --stage-color-free: #0a4f2b;
+  --stage-color-plate: #f1efe8;
+  --stage-shadow-card: 0 26px 50px rgba(43, 26, 0, 0.5), 0 3px 8px rgba(43, 26, 0, 0.2);
+  --poster-gone-filter: saturate(0.7);
+  --poster-gone-opacity: 0.42;
+}
+
+/* 700 at most in these languages; Latin names, plates and prices stay as they are. */
+.stage[data-bikes]:is(:lang(ko), :lang(ja), :lang(zh)) {
+  --stage-weight-soft: 500;
+}

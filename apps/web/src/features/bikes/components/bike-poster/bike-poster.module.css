@@ -39,6 +39,18 @@
   font-size: var(--poster-text-body);
   font-weight: var(--poster-weight-strong);
   line-height: var(--poster-leading-status);
+  text-wrap: balance;
+}
+
+/* Which bike it is: the open poster has the room to say it, elsewhere its chip does. */
+.unit {
+  display: none;
+}
+
+/* Read after the bike's name, drawn over it. */
+.chips {
+  order: -1;
+  margin-block-end: var(--poster-chip-space-words);
 }
 
 .price {
@@ -193,6 +205,35 @@
     display: none;
   }
 
+  /* With paint chips the words' box is the whole poster, over the button that opens it: only the
+     link and a real choice, the group of radios with its "+6", take the pointer. The chip of a
+     model's only bike lets it through. */
+  .poster[data-units] {
+    isolation: isolate;
+  }
+
+  .poster[data-units] .info {
+    inset-block-start: var(--space-32);
+    z-index: 1;
+    display: flex;
+    pointer-events: none;
+  }
+
+  .poster[data-units] .chips > fieldset,
+  .poster[data-units] .see {
+    pointer-events: auto;
+  }
+
+  .poster[data-units] .chips {
+    align-self: flex-start;
+    margin-block-end: auto;
+  }
+
+  /* Under the page's heading, which stands on the first poster. */
+  h1 + * > .poster[data-units]:first-child:not([data-open]) .chips {
+    margin-block-start: var(--poster-narrow-chips-first);
+  }
+
   .poster[data-open] .info {
     inset: var(--poster-place-words);
     display: flex;
@@ -207,8 +248,34 @@
     gap: var(--poster-gap-words-last);
   }
 
+  .poster[data-open][data-units] .info {
+    inset-block-start: var(--space-32);
+  }
+
   .poster[data-open] .lead {
     min-inline-size: 0;
+  }
+
+  .poster[data-open] .chips {
+    position: absolute;
+    inset: var(--poster-place-chips);
+  }
+
+  .poster[data-open][data-units] .status {
+    position: absolute;
+    inset: var(--poster-place-status);
+    max-inline-size: var(--poster-size-status-open);
+    font-size: var(--poster-text-status-open);
+    font-weight: var(--poster-weight-status-open);
+    line-height: var(--poster-leading-name);
+    text-align: end;
+  }
+
+  .poster[data-open] .unit {
+    display: block;
+    font-size: var(--poster-text-per);
+    font-weight: var(--poster-weight-strong);
+    line-height: var(--poster-leading-status);
   }
 
   /* The giant word says it; a screen reader still finds the heading. */
@@ -286,6 +353,16 @@
     inset: 0;
     display: block;
     opacity: 0;
+  }
+
+  /* The link covers the poster, and the chips stand over it. */
+  .poster[data-units]:not([data-open]) .see {
+    inset: calc(-1 * var(--space-32));
+  }
+
+  .poster[data-units]:not([data-open]) .chips {
+    position: relative;
+    z-index: 1;
   }
 }
 

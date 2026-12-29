@@ -6,7 +6,9 @@ import {
   SEED_MEDIA_GUIDE,
   SEED_MODEL_DESCRIPTION_EN,
   SEED_MODELS,
+  SEED_PLATES,
   seedDepthMap,
+  seedGreenLead,
   seedGuide,
   seedHomeHero,
   seedIslands,
@@ -15,6 +17,7 @@ import {
   seedModels,
   seedPages,
 } from './seed';
+import { SEED_PICK_BIKES, seedPickModel, writtenDate } from './seed-units';
 import { ownerApi, readSettings, writeChatSettings, writeShopSettings } from './shop-api';
 
 /** Made-up handles, one per app, in the shape each app's check accepts. */
@@ -63,6 +66,8 @@ export default async function globalSetup(config: FullConfig): Promise<() => Pro
   try {
     await seedModels(api);
     await seedModelPhotos(api);
+    await seedGreenLead(api);
+    const dueBack = writtenDate(await seedPickModel(api));
     await seedDepthMap(api);
     await seedHomeHero(api);
     await seedIslands(api);
@@ -103,6 +108,10 @@ export default async function globalSetup(config: FullConfig): Promise<() => Pro
         html.includes('href="tel:+84905000222"') &&
         bikes.includes(SEED_MODELS.evo.name) &&
         bikes.includes(SEED_MODELS.lead.name) &&
+        bikes.includes(SEED_PLATES.leadGreen) &&
+        bikes.includes(SEED_PICK_BIKES.red.plate) &&
+        // On a stack seeded some days ago the rental was extended: the site has the new day.
+        bikes.includes(`${SEED_PICK_BIKES.rented.plate}, rented out, back on ${dueBack}`) &&
         guideHtml.includes(SEED_GUIDE.en.mapLabel) &&
         media.status === 200 &&
         prices.includes('Open in Google Maps') &&

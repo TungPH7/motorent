@@ -1,11 +1,25 @@
 .bike {
-  --width: calc(var(--poster-bike-size) * var(--poster-bike-scale));
+  /* Never wider than the poster, less a margin: the smallest phones. */
+  --width: min(
+    var(--poster-bike-size) * (1 + (var(--poster-bike-scale) - 1) * var(--poster-bike-length)),
+    100cqi - var(--space-16)
+  );
   position: absolute;
   inset-block-start: var(--poster-bike-line);
-  inset-inline-end: calc((100% - var(--width)) / 2);
+  inset-inline-end: var(
+    --poster-bike-end,
+    calc((100% - var(--width)) / 2 + var(--poster-bike-shift))
+  );
   inline-size: var(--width);
   aspect-ratio: var(--poster-bike-ratio);
   transform: translateY(-100%);
+  /* It steps aside for a mark that comes with the chosen bike. */
+  transition: inset var(--poster-duration-open) var(--ease-out);
+}
+
+/* Laid ready for the guest who points at its chip: loaded, not seen. */
+.bike:not([data-shown]) {
+  visibility: hidden;
 }
 
 /* The shadow on the ground, under the photo. */
@@ -33,6 +47,21 @@
   object-fit: contain;
 }
 
+/* The living bike over its photo, which hides at the canvas's first frame. A sideways drag turns
+   it; a vertical one still scrolls the page. */
+.canvas {
+  position: absolute;
+  inset: 0;
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+  touch-action: pan-y;
+}
+
+.frame[data-living] .photo {
+  opacity: 0;
+}
+
 /* Laid twice, the map keeps the bike's solid parts and thins the soft edge, where the studio's
    white still shows. */
 .bike[data-cutout] .photo {
@@ -48,9 +77,13 @@
   overflow: hidden;
 }
 
-[data-gone='true'] > .bike {
+/* It makes room for what hangs on the wall; an overdue bike has nothing there. */
+[data-marked='true'] > .bike {
   inset-block-start: var(--poster-bike-line-gone);
   inset-inline-end: var(--poster-bike-side-gone);
+}
+
+[data-gone='true'] > .bike {
   filter: var(--poster-gone-filter);
   opacity: var(--poster-gone-opacity);
   mix-blend-mode: var(--poster-gone-blend);
@@ -68,8 +101,11 @@
       translate var(--duration-list) var(--ease-out);
   }
 
-  [data-gone='true'] > .bike {
-    inset-inline-end: calc((100% - var(--width)) / 2 + var(--poster-bike-shift-gone));
+  [data-marked='true'] > .bike {
+    inset-inline-end: var(
+      --poster-bike-end,
+      calc((100% - var(--width)) / 2 + var(--poster-bike-shift-gone))
+    );
   }
 
   :not([data-open]) > .bike {
@@ -78,7 +114,15 @@
     inset-inline-end: var(--poster-narrow-bike-side);
   }
 
-  [data-gone='true']:not([data-open]) > .bike {
+  /* On the first poster it stands under the page's heading too. */
+  h1 + * > :first-child:not([data-open]) > .bike {
+    --width: var(--poster-narrow-bike-size-first);
+    inset-block-start: var(--poster-narrow-bike-line-first);
+  }
+
+  [data-marked='true']:not([data-open]) > .bike,
+  h1 + * > [data-marked='true']:first-child:not([data-open]) > .bike {
+    --width: var(--poster-narrow-bike-size);
     inset-block-start: var(--poster-narrow-bike-line-gone);
   }
 

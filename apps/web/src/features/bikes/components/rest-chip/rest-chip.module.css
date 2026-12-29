@@ -1,0 +1,26 @@
+.strips {
+  display: flex;
+  flex-direction: column;
+  block-size: var(--poster-chip-paint);
+  border-radius: var(--poster-chip-paint-radius);
+  overflow: hidden;
+}
+
+.strip {
+  flex: 1;
+  background: linear-gradient(
+    var(--poster-chip-light-angle),
+    var(--paint-color-light, transparent) 0 var(--poster-chip-light-strip),
+    var(--paint-color, transparent) var(--poster-chip-light-strip)
+  );
+  box-shadow: var(--poster-chip-strip-shadow);
+}
+
+.count {
+  display: block;
+  margin-block-start: var(--poster-chip-space-year);
+  font-size: var(--poster-chip-text);
+  font-weight: var(--poster-weight-month);
+  line-height: var(--poster-chip-line);
+  text-align: center;
+}

@@ -3,12 +3,23 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { THEME_KEYS, themeAttributeValue } from '@motorent/contracts/themes';
 import { describe, expect, it } from 'vitest';
+import { contrast } from '~/testing/css-colours';
 
 const css = readFileSync(join(import.meta.dirname, 'tokens.css'), 'utf8');
+/** The home page's own tokens: its hero and its islands. */
+const homeCss = readFileSync(
+  join(import.meta.dirname, '../features/site/components/home-page/home-tokens.module.css'),
+  'utf8',
+);
 
-/** The hex colours a block of tokens.css sets: light on :root, dark on [data-mode='dark']. */
-function colours(selector: RegExp): Record<string, string> {
-  const block = selector.exec(css)?.[1] ?? '';
+const LIGHT = /:root \{([\s\S]*?)\n {2}\}/;
+const DARK = /:root\[data-mode='dark'\] \{([\s\S]*?)\n {2}\}/;
+const HOME_LIGHT = /\n\.tokens \{([\s\S]*?)\n\}/;
+const HOME_DARK = /\n:global\(:root\[data-mode='dark'\]\) \.tokens \{([\s\S]*?)\n\}/;
+
+/** The hex colours a block of a stylesheet sets: light on :root, dark on [data-mode='dark']. */
+function colours(selector: RegExp, sheet = css): Record<string, string> {
+  const block = selector.exec(sheet)?.[1] ?? '';
   const entries: [string, string][] = [];
   for (const [, name, hex] of block.matchAll(/--(color-[\w-]+):\s*(#[0-9a-f]{6})\b/gi)) {
     if (name && hex) entries.push([name, hex]);
@@ -16,21 +27,8 @@ function colours(selector: RegExp): Record<string, string> {
   return Object.fromEntries(entries);
 }
 
-function luminance(hex: string): number {
-  const [r, g, b] = [1, 3, 5].map((index) => {
-    const channel = parseInt(hex.slice(index, index + 2), 16) / 255;
-    return channel <= 0.03928 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4;
-  });
-  return 0.2126 * (r ?? 0) + 0.7152 * (g ?? 0) + 0.0722 * (b ?? 0);
-}
-
-function contrast(a: string, b: string): number {
-  const [light, dark] = [luminance(a), luminance(b)].sort((x, y) => y - x);
-  return ((light ?? 0) + 0.05) / ((dark ?? 0) + 0.05);
-}
-
-const light = colours(/:root \{([\s\S]*?)\n {2}\}/);
-const dark = { ...light, ...colours(/:root\[data-mode='dark'\] \{([\s\S]*?)\n {2}\}/) };
+const light = { ...colours(LIGHT), ...colours(HOME_LIGHT, homeCss) };
+const dark = { ...light, ...colours(DARK), ...colours(HOME_DARK, homeCss) };
 
 const PAGE_AND_SURFACE = ['color-bg', 'color-surface'];
 
@@ -111,9 +109,12 @@ describe('holiday theme accents', () => {
   }
 });
 
-/** The rgba() colours a block of tokens.css sets, as [r, g, b, alpha]. */
-function translucents(selector: RegExp): Record<string, [number, number, number, number]> {
-  const block = selector.exec(css)?.[1] ?? '';
+/** The rgba() colours a block of a stylesheet sets, as [r, g, b, alpha]. */
+function translucents(
+  selector: RegExp,
+  sheet = css,
+): Record<string, [number, number, number, number]> {
+  const block = selector.exec(sheet)?.[1] ?? '';
   const entries: [string, [number, number, number, number]][] = [];
   for (const [, name, r, g, b, a] of block.matchAll(
     /--(color-[\w-]+):\s*rgba\((\d+),\s*(\d+),\s*(\d+),\s*([\d.]+)\)/gi,
@@ -137,11 +138,8 @@ function over([r, g, b, alpha]: [number, number, number, number], hex: string): 
 describe('the island section of the home page', () => {
   const SKY = ['color-island-sky-top', 'color-island-sky-mid', 'color-island-sky-bottom'];
   const translucent = {
-    light: translucents(/:root \{([\s\S]*?)\n {2}\}/),
-    dark: {
-      ...translucents(/:root \{([\s\S]*?)\n {2}\}/),
-      ...translucents(/:root\[data-mode='dark'\] \{([\s\S]*?)\n {2}\}/),
-    },
+    light: translucents(HOME_LIGHT, homeCss),
+    dark: { ...translucents(HOME_LIGHT, homeCss), ...translucents(HOME_DARK, homeCss) },
   };
 
   for (const mode of ['light', 'dark'] as const) {
@@ -216,8 +214,8 @@ describe('the footer card', () => {
     it(`has its words at 4.5:1 on the card in ${mode} mode (WCAG 1.4.3)`, () => {
       const tokens = modeTokens(mode, null);
       const seeThrough = {
-        ...translucents(/:root \{([\s\S]*?)\n {2}\}/),
-        ...(mode === 'dark' ? translucents(/:root\[data-mode='dark'\] \{([\s\S]*?)\n {2}\}/) : {}),
+        ...translucents(LIGHT),
+        ...(mode === 'dark' ? translucents(DARK) : {}),
       };
       const card = tokens['color-footer'] ?? '';
       const words = ['color-footer-soft', 'color-footer-faint'];
@@ -236,7 +234,7 @@ describe('the footer card', () => {
 
 describe('the ring chat button of the home hero', () => {
   it('has letters at 4.5:1 on its disc in both modes (WCAG 1.4.3)', () => {
-    expect(css).toContain('--color-hero-ring: var(--color-brand);');
+    expect(homeCss).toContain('--color-hero-ring: var(--color-brand);');
     for (const tokens of [light, dark]) {
       expect(
         contrast(tokens['color-hero-ring-text'] ?? '', tokens['color-brand'] ?? ''),

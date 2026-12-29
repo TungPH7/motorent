@@ -1,0 +1,117 @@
+.prices {
+  container-type: inline-size;
+  padding-block: var(--detail-space-prices);
+}
+
+.title {
+  margin: 0 var(--detail-space-side) var(--detail-space-title);
+  color: var(--detail-color-head);
+}
+
+.bars {
+  display: grid;
+  gap: var(--detail-gap-bars);
+}
+
+.row {
+  display: flex;
+  min-block-size: var(--detail-size-bar);
+}
+
+/* As long as the plan's price a day, but never too short for its own words, and it gives way to
+   those that stand after it. */
+.bar {
+  flex: 0 1 var(--share);
+  display: flex;
+  align-items: center;
+  min-inline-size: min-content;
+  padding-inline: var(--detail-space-side) var(--detail-space-bar-end);
+  border-radius: 0 var(--detail-radius-bar) var(--detail-radius-bar) 0;
+  color: var(--poster-color-yellow-ink);
+}
+
+/* The longest one runs to the page's edge. */
+.row[data-full] .bar {
+  padding-inline-end: calc(var(--detail-space-side) - var(--detail-space-side-end));
+  border-radius: 0;
+}
+
+.row[data-plan='day'] .bar {
+  background: var(--detail-color-bar-day);
+}
+
+.row[data-plan='week'] .bar {
+  background: var(--detail-color-bar-week);
+}
+
+.row[data-plan='month'] .bar {
+  background: var(--detail-color-bar-month);
+}
+
+.plan {
+  display: flex;
+  flex-direction: column;
+  white-space: nowrap;
+}
+
+.name {
+  font-size: var(--detail-text-plan);
+  font-weight: var(--poster-weight-mark);
+  line-height: var(--detail-leading-plan);
+}
+
+.price {
+  font-size: var(--detail-text-price);
+  font-weight: var(--poster-weight-latin);
+  line-height: var(--detail-leading-price);
+  letter-spacing: var(--detail-tracking-price);
+}
+
+.side {
+  flex: 1 1 0;
+  align-self: center;
+  min-inline-size: min-content;
+  margin-inline: var(--detail-gap-side) var(--space-8);
+  color: var(--detail-color-head);
+  font-size: var(--detail-text-side);
+  font-weight: var(--poster-weight-strong);
+  line-height: var(--detail-leading-side);
+}
+
+.bar .side {
+  margin-inline-end: var(--detail-space-side-end);
+  color: var(--detail-color-bar-side);
+  text-align: end;
+}
+
+.perDay,
+.estimate {
+  display: block;
+}
+
+.estimate {
+  white-space: nowrap;
+}
+
+.notes {
+  margin: var(--detail-space-notes) var(--detail-space-side) 0;
+  color: var(--detail-color-soft);
+  font-size: var(--detail-text-body);
+  line-height: var(--detail-leading-body);
+}
+
+.notes b {
+  color: var(--detail-color-head);
+  white-space: nowrap;
+}
+
+@media (min-width: 64rem) {
+  .plan {
+    flex-direction: row;
+    align-items: center;
+  }
+
+  .name {
+    min-inline-size: var(--detail-size-plan);
+  }
+}

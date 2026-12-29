@@ -100,7 +100,7 @@
     "ratingLink": "Lire les avis sur Google"
   },
   "islands": {
-    "eyebrow": "Nos motos aujourd'hui",
+    "eyebrow": "Nos motos aujourd’hui",
     "title": "{count, plural, =1 {Une moto, un coin de Da Nang.} =2 {Deux motos, deux coins de Da Nang.} =3 {Trois motos, trois coins de Da Nang.} =4 {Quatre motos, quatre coins de Da Nang.} =5 {Cinq motos, cinq coins de Da Nang.} =6 {Six motos, six coins de Da Nang.} other {# motos, # coins de Da Nang.}}",
     "lead": "Passez la souris sur une moto et elle bouge avec vous. Choisissez-en une autre et envolez-vous vers son île.",
     "leadTouch": "Inclinez votre téléphone ou faites glisser la moto et elle bouge avec vous. Choisissez-en une autre et envolez-vous vers son île.",
@@ -167,8 +167,10 @@
       "MANUAL": "moto à vitesses manuelles"
     },
     "status": {
-      "availableToday": "Disponible aujourd'hui",
-      "backOn": "Loué, de nouveau libre le {date}",
+      "availableToday": "Disponible aujourd’hui",
+      "backOn": "Louée, de nouveau libre le {date}",
+      "backToday": "Louée, de retour aujourd’hui",
+      "rentedOut": "Louée",
       "maintenance": "En entretien"
     },
     "facts": {
@@ -183,7 +185,7 @@
       "storage": "{liters, number} L sous la selle"
     },
     "poster": {
-      "rentedOut": "Louée",
+      "backToday": "De retour aujourd’hui",
       "backOnTitle": "De retour le",
       "backOn": "De retour le {date}",
       "perDay": "par jour",
@@ -192,6 +194,77 @@
       "see": "Voir la {model}",
       "open": "Afficher la {model}",
       "message": "Écrivez-nous"
+    },
+    "colors": {
+      "alone": {
+        "RED": "Rouge",
+        "WHITE": "Blanche",
+        "BLACK": "Noire",
+        "GREY": "Grise",
+        "SILVER": "Argentée",
+        "BLUE": "Bleue",
+        "GREY_BLUE": "Gris-bleu",
+        "GREEN": "Verte",
+        "YELLOW": "Jaune",
+        "ORANGE": "Orange",
+        "BROWN": "Marron",
+        "PINK": "Rose",
+        "CREAM": "Crème"
+      },
+      "withBike": {
+        "RED": "rouge",
+        "WHITE": "blanche",
+        "BLACK": "noire",
+        "GREY": "grise",
+        "SILVER": "argentée",
+        "BLUE": "bleue",
+        "GREY_BLUE": "gris-bleu",
+        "GREEN": "verte",
+        "YELLOW": "jaune",
+        "ORANGE": "orange",
+        "BROWN": "marron",
+        "PINK": "rose",
+        "CREAM": "crème"
+      }
+    },
+    "units": {
+      "group": "Nos {model}",
+      "count": {
+        "some": "{free, plural, one {# sur {count, number} disponible aujourd’hui} other {# sur {count, number} disponibles aujourd’hui}}",
+        "all": "{count, plural, =2 {Les deux disponibles aujourd’hui} other {Les # disponibles aujourd’hui}}",
+        "rentedOut": "{count, plural, =2 {Les deux sont louées} other {Les # sont louées}}"
+      },
+      "free": "Disponible aujourd’hui",
+      "title": "{color, select, none {{year, select, none {{model}} other {{year}}}} other {{year, select, none {{paint}} other {{paint}, {year}}}}}",
+      "line": "{title}. {status}",
+      "label": "{title}, {plate}, {status, select, availableToday {disponible aujourd’hui} backOn {louée, de retour le {date}} backToday {louée, de retour aujourd’hui} rentedOut {louée} other {en entretien}}",
+      "more": "{count, number} autres motos",
+      "ask": {
+        "free": "Se renseigner sur cette {model}{color, select, none {} other { {paint}}}{detail, select, year {, {year}} yearAndPlate {, {year}, {plate}} plate {, {plate}} other {}}",
+        "backOn": "Se renseigner sur cette {model}{color, select, none {} other { {paint}}}{detail, select, year {, {year},} yearAndPlate {, {year}, {plate},} plate {, {plate},} other {}} à partir du {date}",
+        "backToday": "Se renseigner sur cette {model}{color, select, none {} other { {paint}}}{detail, select, year {, {year},} yearAndPlate {, {year}, {plate},} plate {, {plate},} other {}} dès aujourd’hui",
+        "noDay": "Se renseigner sur cette {model}{color, select, none {} other { {paint}}}{detail, select, year {, {year}} yearAndPlate {, {year}, {plate}} plate {, {plate}} other {}}"
+      },
+      "message": {
+        "free": "Bonjour ! Je voudrais louer cette moto : {model}{color, select, none {} other { {paint}}}{year, select, none {} other {, {year}}}, immatriculée {plate}.",
+        "backOn": "Bonjour ! Je voudrais louer cette moto à partir du {date} : {model}{color, select, none {} other { {paint}}}{year, select, none {} other {, {year}}}, immatriculée {plate}.",
+        "backToday": "Bonjour ! Je voudrais louer cette moto dès aujourd’hui : {model}{color, select, none {} other { {paint}}}{year, select, none {} other {, {year}}}, immatriculée {plate}.",
+        "noDay": "Bonjour ! Quand pourrai-je louer cette moto : {model}{color, select, none {} other { {paint}}}{year, select, none {} other {, {year}}}, immatriculée {plate} ?"
+      }
+    },
+    "pick": {
+      "title": "Choisissez votre {model}",
+      "photo": "{model}, {paint}",
+      "outline": "La silhouette d’une {model} {paint}",
+      "noPhoto": "Pas encore de photo",
+      "inPicture": "À l’image : {bike}",
+      "notInPicture": "Il n’y a pas encore de photo de cette moto.",
+      "back": "Retour le {date}",
+      "showMore": "{count, plural, one {Voir # autre} other {Voir les # autres}}",
+      "moreFree": "{free, plural, =0 {Aucune disponible aujourd’hui} one {# disponible aujourd’hui} other {# disponibles aujourd’hui}}",
+      "opens": "Ouvre {app}, avec cette moto dans le message.",
+      "opensPlain": "Ouvre {app}. Dites-nous quelle moto vous voulez.",
+      "calls": "Appelle la boutique."
     },
     "summary": {
       "sentence": "{name} — {kind} : {details}.",
@@ -206,7 +279,6 @@
     "title": "Nos motos",
     "lead": "Scooters et motos électriques, avec leur disponibilité du jour.",
     "empty": "Aucune moto à afficher pour le moment. Écrivez-nous, nous vous aiderons à choisir.",
-    "back": "Toutes les motos",
     "photos": "Galerie photos",
     "photoAlt": "{model}, photo {n} sur {count}",
     "plansHeading": "Tarifs",
@@ -218,17 +290,7 @@
     },
     "deposit": "Caution",
     "depositNone": "Aucune",
-    "specsHeading": "Caractéristiques",
     "aboutHeading": "À propos de ce deux-roues",
-    "specs": {
-      "engine": "Moteur",
-      "motor": "Moteur électrique",
-      "topSpeed": "Vitesse max.",
-      "range": "Autonomie",
-      "storage": "Coffre",
-      "seat": "Hauteur de selle",
-      "weight": "Poids"
-    },
     "specValues": {
       "engine": "{value, number} cm³",
       "motor": "{value, number} W",
@@ -237,7 +299,34 @@
       "storage": "{value, number} L",
       "seat": "{value, number} mm",
       "weight": "{value, number} kg"
-    }
+    },
+    "rates": {
+      "longer": "Gardez-la plus longtemps, payez moins par jour.",
+      "day": "À la journée",
+      "week": "À la semaine",
+      "month": "Au mois",
+      "perDay": "{price} par\u00a0jour",
+      "notes": "{deposit, select, none {Sans caution.} other {Caution de <amount>{depositPrice}</amount>.}}{hour, select, none {} other { Chaque heure supplémentaire coûte <amount>{hourPrice}</amount>.}}"
+    },
+    "ride": {
+      "heading": {
+        "twist": "Tournez la poignée, c’est parti.",
+        "noClutch": "Vitesses au pied, sans embrayage.",
+        "foot": "Vitesses au pied."
+      },
+      "about": "{kind, select, electric {Un scooter électrique, sans vitesses à passer.} scooter {Un scooter à essence, sans vitesses à passer.} noClutch {Une moto à essence. Les vitesses se passent au pied, sans levier d’embrayage.} other {Une moto à essence. Les vitesses se passent au pied.}}{licenceClass, select, NONE {} other { Il vous faut un permis moto {licenceClass} pour {kind, select, electric {le} scooter {le} other {la}} conduire.}}",
+      "numbers": {
+        "topSpeed": "vitesse maximale",
+        "range": "d’autonomie avec une charge complète",
+        "rangePetrol": "d’autonomie avec un plein",
+        "storage": "de rangement sous la selle",
+        "motor": "moteur électrique",
+        "engine": "moteur à essence",
+        "seat": "de hauteur de selle",
+        "weight": "de poids"
+      }
+    },
+    "others": "Nos autres motos"
   },
   "prices": {
     "title": "Tarifs",

@@ -20,7 +20,7 @@ export function usePosterRow(): PosterRowState {
   useEffect(() => {
     if (!moved) return;
     rowRef.current
-      ?.querySelector<HTMLAnchorElement>('[data-open] a')
+      ?.querySelector<HTMLAnchorElement>('[data-open] a[data-see]')
       ?.focus({ preventScroll: true });
   }, [open, moved]);
 

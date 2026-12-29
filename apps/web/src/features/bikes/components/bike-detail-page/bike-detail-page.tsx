@@ -1,131 +1,63 @@
 import type { PublicArticle } from '@motorent/contracts/public-articles';
-import type { PublicBikeModel, Rates } from '@motorent/contracts/public-site';
-import { useTranslations } from 'next-intl';
+import type { PublicBikeModel, PublicSite } from '@motorent/contracts/public-site';
 import type { ReactNode } from 'react';
-import { LivingPhoto } from '~/components/bikes/living-photo/living-photo';
 import type { Locale } from '~/config/i18n';
-import { ROUTES } from '~/config/routes';
-import { Link } from '~/i18n/navigation';
-import { modelSummary } from '~/lib/bikes/model-summary';
-import { offeredPlans } from '~/lib/bikes/plans';
-import { availabilityView } from '~/lib/format/availability';
-import { formatEstimate, formatVnd } from '~/lib/format/money';
-import { modelPhotos } from '~/lib/photos/model-photos';
-import page from '~/styles/page.module.css';
+import type { MaskBox } from '~/lib/photos/mask-box';
+// The posters' parts, which the bikes page shares, come before this page's own: Next cuts the
+// stylesheets by the order of the imports (next.config.ts, scripts/check-stylesheets.mjs).
+import posterTokens from '../poster-board/poster-tokens.module.css';
+import { UnitStage } from '../unit-stage/unit-stage';
+import tokens from './detail-tokens.module.css';
 import styles from './bike-detail-page.module.css';
-import { knownSpecs } from './use-bike-detail';
-
-/** A gallery photo's width: most of a phone's screen, a fixed share of the content on desktop. */
-const GALLERY_IMAGE_SIZES = '(min-width: 48rem) 32rem, 85vw';
+import { PriceBars } from '../price-bars/price-bars';
+import { SpecNumbers } from '../spec-numbers/spec-numbers';
+import { BikeAbout } from '../bike-about/bike-about';
+import { OtherBikes } from '../other-bikes/other-bikes';
+import { useBikeDetail } from './use-bike-detail';
 
 export interface BikeDetailPageProps {
   model: PublicBikeModel;
+  /** Every model of the shop in its order: for the poster's colour, and for the other bikes. */
+  models: readonly PublicBikeModel[];
   locale: Locale;
-  rates: Rates | null;
+  /** For the rates, and for the button that asks for a bike. */
+  site: PublicSite;
   now: Date;
+  /** Where the bike stands in each photo on show, by the photo's `src` (lib/photos/bike-box). */
+  boxes: Readonly<Record<string, MaskBox | null>>;
+  /** The plate the page is opened at (`?bike=`); a plate of no bike of the model is ignored. */
+  bike: string | null;
   /** The model's published description (or its draft in preview), when the CMS has one. */
   description: PublicArticle | null;
-  /** The description's body, drawn by the page (a feature does not import another): after the prices. */
+  /** The description's body, drawn by the page: a feature does not import another. */
   descriptionBody: ReactNode;
 }
 
-/** One model: photos, today's status, the plans it is rented by, the deposit and its specs. */
-export function BikeDetailPage({
-  model,
-  locale,
-  rates,
-  now,
-  description,
-  descriptionBody,
-}: BikeDetailPageProps) {
-  const t = useTranslations('bikes');
-  const status = availabilityView(model.availability, locale);
-  const photos = modelPhotos(model);
-  const plans = offeredPlans(model);
-  const specs = knownSpecs(model);
+/**
+ * One model (approved drawings "BikePaint", 29/12): the poster where a guest picks one of its
+ * bikes, the prices, how it rides and its numbers, what the shop writes about it, and the shop's
+ * other bikes.
+ */
+export function BikeDetailPage({ description, descriptionBody, ...props }: BikeDetailPageProps) {
+  const { model, models, locale, site, now, boxes } = props;
+  const stage = useBikeDetail(props);
+  const { rates } = site;
   return (
-    <main id="main" className={`${page.container} ${page.main} ${page.stack}`}>
-      <Link href={ROUTES.bikes} className={page.textLink}>
-        {t('back')}
-      </Link>
-      <div>
-        <h1 className={page.title}>{model.name}</h1>
-        <p className={styles.kind}>{t(`types.${model.type}`)}</p>
-        <p className={styles.status} data-tone={status.tone}>
-          {t(`status.${status.key}`, status.values)}
-        </p>
-      </div>
-      {photos.length > 0 && (
-        // Scrolls sideways when the photos are wider than the screen: reachable by keyboard.
-        <ul role="list" className={styles.gallery} tabIndex={0} aria-label={t('photos')}>
-          {photos.map(({ src, depthSrc }, index) => (
-            <li key={src} className={styles.frame}>
-              <LivingPhoto
-                src={src}
-                // One living photo a page (one WebGL context): the first photo only.
-                depthSrc={index === 0 ? depthSrc : null}
-                alt={t('photoAlt', { model: model.name, n: index + 1, count: photos.length })}
-                // The first photo is the LCP: fetched at once, but with no preload, which would
-                // take the connection the stylesheets need before the first paint.
-                priority={index === 0}
-                sizes={GALLERY_IMAGE_SIZES}
-                className={styles.photo}
-                // A sideways swipe scrolls the gallery; the bike moves by tilt and breathing.
-                inScroller
-              />
-            </li>
-          ))}
-        </ul>
-      )}
-      <p className={page.lead}>
-        {description ? description.description : modelSummary(model, locale, t)}
-      </p>
-      <section aria-labelledby="bike-plans" className={styles.section}>
-        <h2 id="bike-plans" className={page.heading}>
-          {t('plansHeading')}
-        </h2>
-        <dl className={styles.facts}>
-          {plans.map((plan) => {
-            const estimate = formatEstimate(plan.vnd, locale, rates, now);
-            return (
-              <div key={plan.key} className={styles.fact}>
-                <dt>{t(`plans.${plan.key}`)}</dt>
-                <dd>
-                  {formatVnd(plan.vnd)}
-                  {estimate && <span className={styles.estimate}> {estimate}</span>}
-                </dd>
-              </div>
-            );
-          })}
-          <div className={styles.fact}>
-            <dt>{t('deposit')}</dt>
-            <dd>{model.depositVnd > 0 ? formatVnd(model.depositVnd) : t('depositNone')}</dd>
-          </div>
-        </dl>
-      </section>
-      {description && (
-        <section aria-labelledby="bike-about" className={styles.section}>
-          <h2 id="bike-about" className={page.heading}>
-            {t('aboutHeading')}
-          </h2>
-          {descriptionBody}
-        </section>
-      )}
-      {specs.length > 0 && (
-        <section aria-labelledby="bike-specs" className={styles.section}>
-          <h2 id="bike-specs" className={page.heading}>
-            {t('specsHeading')}
-          </h2>
-          <dl className={styles.facts}>
-            {specs.map((spec) => (
-              <div key={spec.key} className={styles.fact}>
-                <dt>{t(`specs.${spec.key}`)}</dt>
-                <dd>{t(`specValues.${spec.key}`, { value: spec.value })}</dd>
-              </div>
-            ))}
-          </dl>
-        </section>
-      )}
+    <main id="main" className={`${posterTokens.tokens} ${tokens.tokens} ${styles.main}`}>
+      <UnitStage view={stage} />
+      <PriceBars model={model} locale={locale} rates={rates} now={now} />
+      <SpecNumbers model={model} />
+      <BikeAbout model={model} description={description}>
+        {descriptionBody}
+      </BikeAbout>
+      <OtherBikes
+        models={models}
+        slug={model.slug}
+        locale={locale}
+        rates={rates}
+        now={now}
+        boxes={boxes}
+      />
     </main>
   );
 }
