@@ -1116,6 +1116,54 @@ describe('Articles (e2e)', () => {
     await publish(owner, created.id, 'vi', 1).expect(200);
   });
 
+  it('keeps the topic of a guide while any language of it is on the web', async () => {
+    const created = await ready();
+    const both = (await save(owner, created.id, 'en', null, {
+      title: 'Ready',
+      slug: `ready-en-${randomUUID().slice(0, 8)}`,
+      description: 'About it',
+    }).expect(200)) as { body: Article };
+    await publish(owner, created.id, 'vi', 1).expect(200);
+    await publish(owner, created.id, 'en', tab(both.body, 'en')?.revision ?? 0).expect(200);
+    const unpublish = (locale: string) =>
+      owner
+        .post(`/api/v1/articles/${created.id}/translations/${locale}/unpublish`)
+        .set(csrf)
+        .expect(200);
+    const clear = { topic: null, authorName: 'Test Writer' };
+
+    for (const down of ['vi', 'en']) {
+      const res = await setGuide(owner, created.id, clear).expect(422);
+      expect((res.body as Problem).code).toBe('ARTICLE_NOT_PUBLISHABLE');
+      expect(problems(res)).toEqual(['topic:TOPIC_REQUIRED']);
+      // One language is still on the web after the first of these.
+      await unpublish(down);
+    }
+    expect(await guideAudits(created.id)).toEqual([]);
+    const kept = await owner.get(`/api/v1/articles/${created.id}`).expect(200);
+    expect((kept.body as Article).guide).toEqual({ topic: 'ROAD_TRIPS', authorName: '' });
+
+    // Every language is taken down: the topic may go.
+    const cleared = await setGuide(owner, created.id, clear).expect(200);
+    expect((cleared.body as Article).guide).toEqual(clear);
+  });
+
+  it('lets the author of a live guide change, and its topic for another', async () => {
+    const created = await ready();
+    await publish(owner, created.id, 'vi', 1).expect(200);
+    const named = { topic: 'ROAD_TRIPS', authorName: 'Test Writer' };
+    const renamed = await setGuide(owner, created.id, named).expect(200);
+    expect((renamed.body as Article).guide).toEqual(named);
+    await setGuide(owner, created.id, { ...named, topic: 'FOOD_OUT' }).expect(200);
+    expect(await guideAudits(created.id)).toHaveLength(2);
+  });
+
+  it('lets a guide that was never published lose its topic', async () => {
+    const created = await ready();
+    const res = await setGuide(owner, created.id, { topic: null, authorName: '' }).expect(200);
+    expect((res.body as Article).guide).toEqual({ topic: null, authorName: '' });
+  });
+
   it('lets only the owner publish', async () => {
     const created = await ready();
     const id = created.id;

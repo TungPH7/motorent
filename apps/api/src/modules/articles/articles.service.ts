@@ -9,6 +9,7 @@ import {
   type ArticleListItem,
   type ArticleTargets,
   CreateArticleRequest,
+  PUBLISH_PROBLEM_CODES,
   type GuideDetails,
   type GuideTopic,
   SaveTranslationRequest,
@@ -33,6 +34,7 @@ import {
   seenAfterSave,
   backTranslationNotAllowed,
   guideOnly,
+  notPublishable,
   slugNotAllowed,
   toArticle,
   toListItem,
@@ -296,13 +298,22 @@ export class ArticlesService {
 
   /**
    * The topic and author of a guide. They belong to the article, not to a version, so a change shows
-   * on the web at once: only who may publish gets here. Nothing is written when nothing changes.
+   * on the web at once: only who may publish gets here. A guide with a language on the web keeps a
+   * topic. Nothing is written when nothing changes.
    */
   setGuide(actorId: string, articleId: string, details: GuideDetails): Promise<Article> {
     return this.prisma.$transaction(async (tx) => {
       const article = await lockArticle(tx, articleId);
       if (!article) throw notFound('No such article.');
       if (article.kind !== 'GUIDE') throw guideOnly();
+      if (details.topic === null) {
+        const live = await tx.articleTranslation.count({
+          where: { articleId, publishedVersionId: { not: null } },
+        });
+        if (live > 0) {
+          throw notPublishable([{ field: 'topic', message: PUBLISH_PROBLEM_CODES.TOPIC_REQUIRED }]);
+        }
+      }
       const before = { topic: article.topic, authorName: article.authorName };
       if (isDeepStrictEqual(before, details)) return this.load(tx, articleId);
       await tx.article.update({ where: { id: articleId }, data: details });

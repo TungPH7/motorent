@@ -253,6 +253,21 @@ export function slugNotAllowed(): BadRequestException {
   });
 }
 
+/** What stops a tab going on the web: a field and a stable code the screen translates. */
+export interface Problem {
+  field: string;
+  message: string;
+}
+
+/** The refusal of a publish, and of a change that would leave the web with what cannot be published. */
+export function notPublishable(problems: Problem[]): UnprocessableEntityException {
+  return new UnprocessableEntityException({
+    code: ERROR_CODES.ARTICLE_NOT_PUBLISHABLE,
+    message: 'This tab cannot go on the web yet.',
+    errors: problems,
+  });
+}
+
 /** A topic and an author were sent for an article that is not a travel guide. */
 export function guideOnly(): UnprocessableEntityException {
   return new UnprocessableEntityException({

@@ -240,10 +240,11 @@ export class PublicArticlesService {
     });
     const bodies = versions.map(({ id, articleId, body }) => {
       const parsed = parseStoredBody(body);
-      if (!parsed) {
+      if (parsed) {
+        extras.set(id, { cover: null, readingMinutes: readingMinutes(parsed) });
+      } else {
         this.logger.warn(`Stored body of article ${articleId} does not match the body schema.`);
       }
-      if (parsed) extras.set(id, { cover: null, readingMinutes: readingMinutes(parsed) });
       return { id, articleId, photoIds: parsed ? bodyPhotoIds(parsed) : [] };
     });
     const photoIds = bodies.flatMap((body) => body.photoIds);

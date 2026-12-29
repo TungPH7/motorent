@@ -843,9 +843,6 @@ enum SitePage {
   PRIVACY
 }
 
-/// A content article (§6.5): one row per article, its text lives in the six translations.
-/// The table also carries the SQL CHECK `articles_target_check` (not expressible here): `page` is set
-/// exactly when `kind` is PAGE, and `modelId` exactly when `kind` is MODEL.
 /// The subject a travel guide is filed under.
 enum GuideTopic {
   ROAD_TRIPS
@@ -854,6 +851,9 @@ enum GuideTopic {
   FOOD_OUT
 }
 
+/// A content article (§6.5): one row per article, its text lives in the six translations.
+/// The table also carries the SQL CHECK `articles_target_check` (not expressible here): `page` is set
+/// exactly when `kind` is PAGE, and `modelId` exactly when `kind` is MODEL.
 model Article {
   id           String               @id @default(cuid())
   kind         ArticleKind
