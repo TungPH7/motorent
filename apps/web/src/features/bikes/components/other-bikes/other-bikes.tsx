@@ -32,8 +32,12 @@ export function OtherBikes(props: OtherBikesProps) {
             <PosterBike photo={bike.photo} box={bike.box} sizes={PHOTO_SIZES} priority={false} />
           )}
           <span className={styles.words}>
-            <span className={styles.name}>{bike.name}</span>{' '}
-            {bike.away !== null && <span className={styles.line}>{bike.away}</span>}{' '}
+            <span className={styles.name}>{bike.name}</span> <br />
+            {bike.away !== null && (
+              <>
+                <span className={styles.line}>{bike.away}</span> <br />
+              </>
+            )}
             <span className={styles.line}>{bike.price}</span>
           </span>
         </Link>

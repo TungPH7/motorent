@@ -100,7 +100,7 @@
     "ratingLink": "Lire les avis sur Google"
   },
   "islands": {
-    "eyebrow": "Nos motos aujourd'hui",
+    "eyebrow": "Nos motos aujourd’hui",
     "title": "{count, plural, =1 {Une moto, un coin de Da Nang.} =2 {Deux motos, deux coins de Da Nang.} =3 {Trois motos, trois coins de Da Nang.} =4 {Quatre motos, quatre coins de Da Nang.} =5 {Cinq motos, cinq coins de Da Nang.} =6 {Six motos, six coins de Da Nang.} other {# motos, # coins de Da Nang.}}",
     "lead": "Passez la souris sur une moto et elle bouge avec vous. Choisissez-en une autre et envolez-vous vers son île.",
     "leadTouch": "Inclinez votre téléphone ou faites glisser la moto et elle bouge avec vous. Choisissez-en une autre et envolez-vous vers son île.",
@@ -167,9 +167,9 @@
       "MANUAL": "moto à vitesses manuelles"
     },
     "status": {
-      "availableToday": "Disponible aujourd'hui",
+      "availableToday": "Disponible aujourd’hui",
       "backOn": "Louée, de nouveau libre le {date}",
-      "backToday": "Louée, de retour aujourd'hui",
+      "backToday": "Louée, de retour aujourd’hui",
       "rentedOut": "Louée",
       "maintenance": "En entretien"
     },
@@ -185,7 +185,7 @@
       "storage": "{liters, number} L sous la selle"
     },
     "poster": {
-      "backToday": "De retour aujourd'hui",
+      "backToday": "De retour aujourd’hui",
       "backOnTitle": "De retour le",
       "backOn": "De retour le {date}",
       "perDay": "par jour",

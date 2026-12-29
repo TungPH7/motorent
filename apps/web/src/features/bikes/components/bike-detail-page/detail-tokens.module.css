@@ -90,7 +90,7 @@
     --detail-text-price: 4.75rem;
     --detail-tracking-price: -0.051em;
     --detail-gap-side: 2.25rem;
-    --detail-space-side-end: 0;
+    --detail-space-side-end: 0px;
     --detail-text-side: 1.375rem;
     --detail-space-notes: 2rem;
   }

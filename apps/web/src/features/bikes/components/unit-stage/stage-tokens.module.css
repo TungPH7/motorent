@@ -51,7 +51,7 @@
   --stage-space-end: 1.25rem;
   --stage-text-name: 1.875rem;
   --stage-text-line: 1.125rem;
-  --stage-space-line: 0.75rem;
+  --stage-space-line: 0.5625rem;
 
   --poster-radius: 1.75rem;
   --poster-word-size: calc(var(--stage-unit) * 212);
@@ -151,7 +151,7 @@
   --stage-leading-button: 1.25;
   --stage-gap-button: 0.625rem;
   --stage-size-mark: 1.375rem;
-  --stage-space-note: 0.75rem;
+  --stage-space-note: 0.625rem;
   --stage-text-note: 1rem;
 }
 
