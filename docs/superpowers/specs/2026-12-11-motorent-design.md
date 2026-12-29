@@ -366,11 +366,15 @@ Mỗi màn hình có một mã riêng, ví dụ `ADM-RENT01` hay `USR-HOME01`, g
 ### 6.4 Trạng thái xe trên A1
 
 - Tính theo dòng xe, từ lịch của các xe trong dòng: đơn giữ, hợp đồng, bảo dưỡng. Dòng xe chỉ coi là đang cho thuê khi mọi chiếc dùng được đều đang cho thuê.
+- **Xe còn trong tay khách không bao giờ là "còn hôm nay"** (chủ dự án duyệt ngày 29/12/2026, thay quy tắc cũ "xe trả trễ chỉ bận tới bây giờ"). Đơn giữ chưa giao xe thì chỉ bận trong giờ đã giữ. Đổi xe giữa chừng thì chỉ chiếc khách đang giữ là còn trong tay khách.
 - Có ba trạng thái:
   - **"Còn xe hôm nay"**;
-  - **"Đang cho thuê, có lại từ thứ Sáu 12/12"**, lấy ngày trống sớm nhất;
+  - **"Đang cho thuê"**, kèm ngày trống sớm nhất, có ba cách nói:
+    - khách hẹn trả lát nữa: "Đang cho thuê, có lại trong hôm nay"; nếu xe đã có người giữ tiếp trong vòng một ngày thuê thì lấy ngày trống sau lượt đó;
+    - về ngày khác: "Đang cho thuê, có lại từ thứ Sáu 12/12";
+    - mọi chiếc dùng được đều quá hẹn trả: "Đang cho thuê", không kèm ngày, vì chưa biết khi nào xe về. Còn chiếc nào có ngày về thì lấy ngày sớm nhất;
   - **"Đang bảo dưỡng"**.
-- Web cũng nói trạng thái của từng chiếc đang dùng (không kể xe đã ngừng dùng), theo đúng quy tắc này áp cho riêng chiếc đó. Mỗi chiếc hiện biển số đầy đủ (chủ dự án quyết ngày 29/12; việc này nằm trong danh sách luật sư duyệt), màu, năm sản xuất và trạng thái. Không hiện mã nội bộ, số km, ngày mua, ghi chú. Thứ tự: xe còn hôm nay, rồi xe có lại sớm nhất, rồi xe đang bảo dưỡng; bằng nhau thì theo biển số.
+- Web cũng nói trạng thái của từng chiếc đang dùng (không kể xe đã ngừng dùng), theo đúng quy tắc này áp cho riêng chiếc đó. Mỗi chiếc hiện biển số đầy đủ (chủ dự án quyết ngày 29/12; việc này nằm trong danh sách luật sư duyệt), màu, năm sản xuất và trạng thái. Không hiện mã nội bộ, số km, ngày mua, ghi chú. Thứ tự: xe còn hôm nay, rồi xe có lại sớm nhất, rồi xe quá hẹn chưa có ngày về, rồi xe đang bảo dưỡng; bằng nhau thì theo biển số.
 - Bạn đã chê câu kiểu "Trống hôm nay · đã đặt từ 8/12" là khó hiểu. Người làm viết câu cho cả 6 thứ tiếng, với quy tắc: luôn nói rõ hôm nay có xe không, và khi nào có lại.
 - Web cập nhật trong vòng 1 phút sau khi nhân viên lưu đơn giữ, hợp đồng, trả xe hoặc bảo dưỡng.
 
@@ -392,7 +396,7 @@ Mỗi màn hình có một mã riêng, ví dụ `ADM-RENT01` hay `USR-HOME01`, g
   - agent dùng một tài khoản người viết, với token riêng thu hồi được, gọi cùng api mà A2 dùng.
 - **Vẫn để trong code (next-intl):** chữ cố định của giao diện như menu, nút, nhãn, thông báo lỗi. **Đề xuất của Claude:** các tiêu đề kể chuyện của trang chủ cũng để trong code, vì chúng gắn với hiệu ứng.
 - **Loại nội dung trong CMS:** cẩm nang (điểm đi chơi, bằng lái, luật giao thông, mùa mưa…), hỏi đáp, điều khoản thuê xe 6 thứ tiếng (có ghi bản ký là bản Việt–Anh), giới thiệu, chính sách bảo mật, mô tả dòng xe.
-- **Chủ đề và tác giả của cẩm nang:** mỗi cẩm nang thuộc một trong bốn chủ đề (Cung đường, Luật và giấy tờ, Kinh nghiệm thuê xe, Ăn chơi Đà Nẵng) và có tên tác giả. Chưa có chủ đề thì không đăng được. Chỉ người có quyền đăng bài mới đổi được chủ đề và tác giả, và thay đổi hiện trên web ngay, không qua bản nháp.
+- **Chủ đề và tác giả của cẩm nang:** mỗi cẩm nang thuộc một trong bốn chủ đề (Cung đường, Luật và giấy tờ, Kinh nghiệm thuê xe, Ăn chơi Đà Nẵng). Tên tác giả thì tùy chọn, bỏ trống được. Chưa có chủ đề thì không đăng được. Chỉ người có quyền đăng bài mới đổi được chủ đề và tác giả, và thay đổi hiện trên web ngay, không qua bản nháp.
 - **Xe mới lên web ngay:** khi dòng xe chưa có mô tả, web dùng một câu mẫu ghép từ thông số, đã dịch sẵn 6 thứ tiếng.
 - **Agent viết bài** (tạo ở bước lập kế hoạch): viết cả 6 thứ tiếng; kèm bản dịch ngược sang tiếng Việt cho các bài tiếng Hàn, Trung, Nhật, Pháp; theo một bảng thuật ngữ chung; dùng từ khóa SEO riêng cho từng thứ tiếng (ví dụ tiếng Hàn "다낭 오토바이 렌트").
 

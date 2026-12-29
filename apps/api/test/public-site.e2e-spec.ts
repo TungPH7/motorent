@@ -79,6 +79,44 @@ describe('Public site (e2e)', () => {
     return { model, vehicle };
   }
 
+  /** Hands a bike to the guest, as staff enter it at the counter. */
+  async function rentOut(vehicleId: string, paperNumber: string, days: number) {
+    const staff = await loginAgent(app, 'hoa', 'staff-password-1');
+    const { id: driverId } = await prisma.driver.findFirstOrThrow({
+      where: { customerId: fleet.customerId },
+    });
+    const pickupAt = new Date(Date.now() + 60_000);
+    const backAt = new Date(pickupAt.getTime() + days * DAY_MS);
+    const rentVnd = days * MODEL.dayVnd;
+    const res = await staff
+      .post('/api/v1/contracts')
+      .set(csrf)
+      .send({
+        requestId: randomUUID(),
+        holdId: null,
+        paperNumber,
+        customerId: fleet.customerId,
+        driverIds: [driverId],
+        vehicleId,
+        pickupAt: pickupAt.toISOString(),
+        returnAt: backAt.toISOString(),
+        delivery: null,
+        paperRentVnd: rentVnd,
+        paperDeliveryFeeVnd: 0,
+        adjustmentReason: 'agreed',
+        deposit: { amountVnd: 0, method: 'CASH' },
+        payment: { rentVnd, method: 'CASH', foreignCash: null },
+        itemsGiven: { helmets: 1, raincoats: 0, registrationCopy: false },
+        pickupOdometerKm: 200,
+        fuelPercent: 100,
+        unlicensedAcknowledged: true,
+        note: '',
+        acknowledgeConflicts: false,
+      })
+      .expect(201);
+    return { contractId: (res.body as { id: string }).id, backAt };
+  }
+
   beforeAll(async () => {
     Object.assign(process.env, s3Env(S3_BASE));
     app = await createTestApp(undefined, [{ provide: Clock, useValue: clock }]);
@@ -101,40 +139,10 @@ describe('Public site (e2e)', () => {
       where: { id: fleet.customerId },
       data: { documentType: 'PASSPORT', documentNumber: 'C7654321', documentKey: 'C7654321' },
     });
-    const driverId = (
-      await prisma.driver.create({
-        data: { customerId: fleet.customerId, fullName: 'Jane Smith', licenseClass: 'NONE' },
-      })
-    ).id;
-    const staff = await loginAgent(app, 'hoa', 'staff-password-1');
-    const pickupAt = new Date(Date.now() + 60_000);
-    returnAt = new Date(pickupAt.getTime() + 7 * DAY_MS);
-    await staff
-      .post('/api/v1/contracts')
-      .set(csrf)
-      .send({
-        requestId: randomUUID(),
-        holdId: null,
-        paperNumber: 'P-0101',
-        customerId: fleet.customerId,
-        driverIds: [driverId],
-        vehicleId: fleet.vehicleIds[0],
-        pickupAt: pickupAt.toISOString(),
-        returnAt: returnAt.toISOString(),
-        delivery: null,
-        paperRentVnd: 900_000,
-        paperDeliveryFeeVnd: 0,
-        adjustmentReason: '',
-        deposit: { amountVnd: 0, method: 'CASH' },
-        payment: { rentVnd: 900_000, method: 'CASH', foreignCash: null },
-        itemsGiven: { helmets: 1, raincoats: 0, registrationCopy: false },
-        pickupOdometerKm: 200,
-        fuelPercent: 100,
-        unlicensedAcknowledged: true,
-        note: '',
-        acknowledgeConflicts: false,
-      })
-      .expect(201);
+    await prisma.driver.create({
+      data: { customerId: fleet.customerId, fullName: 'Jane Smith', licenseClass: 'NONE' },
+    });
+    returnAt = (await rentOut(fleet.vehicleIds[0] ?? '', 'P-0101', 7)).backAt;
 
     // The Evo: free now; a cancelled hold over now and a hold three days out change nothing.
     const evo = await modelWithVehicle('public-evo');
@@ -510,38 +518,7 @@ describe('Public site (e2e)', () => {
       const rented = await addBike('43T1-000.02', {});
       await addBike('43T1-000.01', { maintenance: true });
       await addBike('43T1-000.00', { isActive: false });
-      const staff = await loginAgent(app, 'hoa', 'staff-password-1');
-      const { id: driverId } = await prisma.driver.findFirstOrThrow({
-        where: { customerId: fleet.customerId },
-      });
-      const pickupAt = new Date(Date.now() + 60_000);
-      const backAt = new Date(pickupAt.getTime() + 3 * DAY_MS);
-      await staff
-        .post('/api/v1/contracts')
-        .set(csrf)
-        .send({
-          requestId: randomUUID(),
-          holdId: null,
-          paperNumber: 'P-0102',
-          customerId: fleet.customerId,
-          driverIds: [driverId],
-          vehicleId: rented.id,
-          pickupAt: pickupAt.toISOString(),
-          returnAt: backAt.toISOString(),
-          delivery: null,
-          paperRentVnd: 360_000,
-          paperDeliveryFeeVnd: 0,
-          adjustmentReason: '',
-          deposit: { amountVnd: 0, method: 'CASH' },
-          payment: { rentVnd: 360_000, method: 'CASH', foreignCash: null },
-          itemsGiven: { helmets: 1, raincoats: 0, registrationCopy: false },
-          pickupOdometerKm: 10,
-          fuelPercent: 100,
-          unlicensedAcknowledged: true,
-          note: '',
-          acknowledgeConflicts: false,
-        })
-        .expect(201);
+      const { backAt } = await rentOut(rented.id, 'P-0102', 3);
 
       const fourBikes = await read();
       expect(fourBikes.model.units).toStrictEqual([
@@ -569,6 +546,75 @@ describe('Public site (e2e)', () => {
     } finally {
       queries.mockRestore();
     }
+  });
+
+  it('never calls a bike a guest still has free today: back today, then on no known day', async () => {
+    const { model, vehicle: swapped } = await modelWithVehicle('public-late');
+    const key = '43T100011';
+    const late = await prisma.vehicle.create({
+      data: {
+        plate: '43T1-000.11',
+        plateKey: key,
+        activePlateKey: key,
+        bikeModelId: model.id,
+        locationId: fleet.locationId,
+        color: 'WHITE',
+        purchasedOn: new Date('2026-11-02T00:00:00.000Z'),
+        purchaseCondition: 'NEW',
+        odometerKm: 200,
+      },
+    });
+    await prisma.vehicle.update({ where: { id: swapped.id }, data: { plate: '43T1-000.12' } });
+    const { contractId, backAt } = await rentOut(swapped.id, 'P-0103', 3);
+    const read = async (at: Date) => {
+      pinned = at;
+      const res = await site().get('/api/v1/public/bike-models/public-late').expect(200);
+      pinned = null;
+      const { availability, units } = res.body as PublicBikeModel;
+      return { availability, units: units.map((unit) => [unit.plate, unit.availability]) };
+    };
+    const free = { status: 'AVAILABLE_TODAY', availableFrom: null };
+    const backToday = { status: 'BACK_ON', availableFrom: shopDateOf(backAt) };
+    const overdue = { status: 'BACK_ON', availableFrom: null };
+    const lastMoment = new Date(backAt.getTime() - 1);
+
+    expect(await read(lastMoment)).toEqual({
+      availability: free,
+      units: [
+        ['43T1-000.11', free],
+        ['43T1-000.12', backToday],
+      ],
+    });
+    // The guest takes the other bike half way: only that one is still out.
+    const { id: createdById } = await prisma.user.findFirstOrThrow({ where: { role: 'OWNER' } });
+    await prisma.vehicleSwap.create({
+      data: {
+        requestId: randomUUID(),
+        contractId,
+        fromVehicleId: swapped.id,
+        toVehicleId: late.id,
+        swappedAt: new Date(backAt.getTime() - DAY_MS),
+        fromOdometerKm: 210,
+        fromFuelPercent: 100,
+        toOdometerKm: 200,
+        toPriorOdometerKm: 200,
+        toFuelPercent: 100,
+        reason: 'flat tyre',
+        createdById,
+      },
+    });
+    await prisma.contract.update({ where: { id: contractId }, data: { vehicleId: late.id } });
+    expect((await read(backAt)).units).toEqual([
+      ['43T1-000.12', free],
+      ['43T1-000.11', overdue],
+    ]);
+    // With no other bike to rent, the model says the same.
+    await prisma.vehicle.update({
+      where: { id: swapped.id },
+      data: { technicalStatus: 'IN_MAINTENANCE' },
+    });
+    expect((await read(lastMoment)).availability).toEqual(backToday);
+    expect((await read(backAt)).availability).toEqual(overdue);
   });
 
   it('lists a photo with the colour it shows', async () => {

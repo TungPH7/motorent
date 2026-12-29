@@ -169,6 +169,8 @@
     "status": {
       "availableToday": "Còn xe hôm nay",
       "backOn": "Đang cho thuê, có lại từ {date}",
+      "backToday": "Đang cho thuê, có lại trong hôm nay",
+      "rentedOut": "Đang cho thuê",
       "maintenance": "Đang bảo dưỡng"
     },
     "facts": {
@@ -183,7 +185,7 @@
       "storage": "Cốp dưới yên {liters, number} L"
     },
     "poster": {
-      "rentedOut": "Đang cho thuê",
+      "backToday": "Có lại trong hôm nay",
       "backOnTitle": "Có lại ngày",
       "backOn": "Có lại ngày {date}",
       "perDay": "một ngày",

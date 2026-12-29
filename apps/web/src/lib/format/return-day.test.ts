@@ -15,6 +15,10 @@ describe('returnDay', () => {
     expect(returnDay(RENTED, locale)).toMatchObject({ day, month });
   });
 
+  it('is null for an overdue bike: nobody knows the day', () => {
+    expect(returnDay({ status: 'BACK_ON', availableFrom: null }, 'en')).toBeNull();
+  });
+
   it('is null for a bike that is not rented out', () => {
     expect(returnDay({ status: 'AVAILABLE_TODAY', availableFrom: null }, 'en')).toBeNull();
     expect(returnDay({ status: 'MAINTENANCE', availableFrom: null }, 'en')).toBeNull();

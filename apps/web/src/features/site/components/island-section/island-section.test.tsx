@@ -69,10 +69,11 @@ const LEAD = islandModel('lead', 'Honda Lead', { landmark: 'MY_KHE_BEACH' });
 const SIRIUS = islandModel('sirius', 'Yamaha Sirius', { type: 'MANUAL', landmark: 'HAI_VAN_PASS' });
 const VISION = islandModel('vision', 'Honda Vision', { landmark: 'SON_TRA_PENINSULA' });
 const bikeNamed = (name: string) => islandModel(name.toLowerCase().replaceAll(' ', '-'), name);
+const NOW = new Date('2026-12-13T06:00:00Z');
 const NO_PHOTO = bikeModelFixture({ slug: 'air-blade', name: 'Honda Air Blade' });
 
 function renderSection(models: readonly PublicBikeModel[], locale: Locale = 'en') {
-  return renderWithIntl(<IslandSection models={models} locale={locale} />, { locale });
+  return renderWithIntl(<IslandSection models={models} locale={locale} now={NOW} />, { locale });
 }
 
 /** The island on show: not the one flying away. */
@@ -405,15 +406,20 @@ describe('IslandSection', () => {
     expect(container.querySelector('[data-landmark]')).toBeNull();
   });
 
-  it('says so when the bike on show has no bike today, and nothing when it has', async () => {
-    const { container, user } = renderSection([
-      EVO,
-      { ...LEAD, availability: { status: 'MAINTENANCE', availableFrom: null } },
-    ]);
-    expect(container.querySelector('[data-tone]')).toBeNull();
-    await user.click(screen.getByRole('button', { name: 'Next bike' }));
-    expect(container.querySelector('[data-tone]')).toHaveTextContent('In maintenance');
-  });
+  it.each([
+    [{ status: 'MAINTENANCE', availableFrom: null }, 'In maintenance'],
+    [{ status: 'BACK_ON', availableFrom: '2026-12-13' }, 'Rented out, back today'],
+    [{ status: 'BACK_ON', availableFrom: null }, 'Rented out'],
+  ] as const)(
+    'says so when the bike on show has no bike today: %o',
+    async (availability, words) => {
+      const { container, user } = renderSection([EVO, { ...LEAD, availability }]);
+      // Nothing on a bike that is free today.
+      expect(container.querySelector('[data-tone]')).toBeNull();
+      await user.click(screen.getByRole('button', { name: 'Next bike' }));
+      expect(container.querySelector('[data-tone]')?.textContent.trim()).toBe(words);
+    },
+  );
 
   it('counter uses the locale’s digits (ja)', () => {
     // Every number format the page asks for, passed on to the real one.

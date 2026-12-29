@@ -12,7 +12,7 @@ export interface ReturnDay {
   date: string;
 }
 
-/** The day a rented model is back, in the shop's time zone; null when it is not rented out. */
+/** The day a rented model is back, in the shop's time zone; null when it is not rented out, or overdue. */
 export function returnDay(availability: ModelAvailability, locale: Locale): ReturnDay | null {
   if (availability.status !== 'BACK_ON' || availability.availableFrom === null) return null;
   const at = new Date(availability.availableFrom);

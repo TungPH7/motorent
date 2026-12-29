@@ -169,6 +169,8 @@
     "status": {
       "availableToday": "Available today",
       "backOn": "Rented out, back on {date}",
+      "backToday": "Rented out, back today",
+      "rentedOut": "Rented out",
       "maintenance": "In maintenance"
     },
     "facts": {
@@ -183,7 +185,7 @@
       "storage": "{liters, number} L under the seat"
     },
     "poster": {
-      "rentedOut": "Rented out",
+      "backToday": "Back today",
       "backOnTitle": "Back on",
       "backOn": "Back on {date}",
       "perDay": "a day",

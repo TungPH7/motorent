@@ -39,7 +39,7 @@ export function BikeDetailPage({
   descriptionBody,
 }: BikeDetailPageProps) {
   const t = useTranslations('bikes');
-  const status = availabilityView(model.availability, locale);
+  const status = availabilityView(model.availability, locale, now);
   const photos = modelPhotos(model);
   const plans = offeredPlans(model);
   const specs = knownSpecs(model);

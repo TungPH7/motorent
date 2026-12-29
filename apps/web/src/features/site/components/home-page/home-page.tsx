@@ -23,7 +23,7 @@ export function HomePage({ site, models, locale, now, story }: HomePageProps) {
   return (
     <main id="main" className={styles.main} data-stage="">
       <HomeHero site={site} models={models} locale={locale} now={now} />
-      <IslandSection models={models} locale={locale} />
+      <IslandSection models={models} locale={locale} now={now} />
       {story}
     </main>
   );

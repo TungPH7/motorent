@@ -89,9 +89,14 @@ describe('BikeDetailPage', () => {
     expect(document.body).not.toHaveTextContent(/null|NaN|undefined/);
   });
 
-  it("says today's status in words", () => {
-    detail({ availability: { status: 'MAINTENANCE', availableFrom: null } });
-    expect(screen.getByText('In maintenance')).toBeInTheDocument();
+  it.each([
+    [{ status: 'MAINTENANCE', availableFrom: null }, 'In maintenance'],
+    [{ status: 'BACK_ON', availableFrom: '2026-12-14' }, 'Rented out, back on Monday, December 14'],
+    [{ status: 'BACK_ON', availableFrom: '2026-12-13' }, 'Rented out, back today'],
+    [{ status: 'BACK_ON', availableFrom: null }, 'Rented out'],
+  ] as const)("says today's status in words: %o", (availability, words) => {
+    detail({ availability });
+    expect(screen.getByText(words)).toBeInTheDocument();
   });
 
   it('shows the CMS description when there is one', () => {

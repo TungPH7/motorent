@@ -169,6 +169,8 @@
     "status": {
       "availableToday": "今天有车",
       "backOn": "已租出，{date}起可租",
+      "backToday": "已租出，预计今天归还",
+      "rentedOut": "已租出",
       "maintenance": "保养中"
     },
     "facts": {
@@ -183,7 +185,7 @@
       "storage": "座下储物 {liters, number} L"
     },
     "poster": {
-      "rentedOut": "已租出",
+      "backToday": "预计今天归还",
       "backOnTitle": "可租日期",
       "backOn": "{date}起可租",
       "perDay": "每天",

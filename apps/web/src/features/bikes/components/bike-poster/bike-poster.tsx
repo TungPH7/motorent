@@ -19,7 +19,8 @@ export interface BikePosterProps {
 /**
  * One bike's poster: its name in giant letters behind it, today's status, the price and what a
  * rider asks first. A bike that cannot be rented today fades, under a calendar with the day it is
- * back or the workshop's sign. The words are the same for every bike; CSS sets the three layouts.
+ * back or the workshop's sign, or under nothing when a guest is late with it. The words are the
+ * same for every bike; CSS sets the three layouts.
  */
 export function BikePoster({ poster, open, priority, onOpen }: BikePosterProps) {
   const { mark } = poster;
@@ -27,7 +28,7 @@ export function BikePoster({ poster, open, priority, onOpen }: BikePosterProps) 
     <article
       className={`${tokens.palette} ${styles.poster}`}
       data-palette={poster.palette}
-      data-gone={mark ? 'true' : undefined}
+      data-gone={poster.gone ? 'true' : undefined}
       data-open={open ? 'true' : undefined}
     >
       <PosterWord word={poster.word} />

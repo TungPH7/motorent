@@ -168,7 +168,9 @@
     },
     "status": {
       "availableToday": "Disponible aujourd'hui",
-      "backOn": "Loué, de nouveau libre le {date}",
+      "backOn": "Louée, de nouveau libre le {date}",
+      "backToday": "Louée, de retour aujourd'hui",
+      "rentedOut": "Louée",
       "maintenance": "En entretien"
     },
     "facts": {
@@ -183,7 +185,7 @@
       "storage": "{liters, number} L sous la selle"
     },
     "poster": {
-      "rentedOut": "Louée",
+      "backToday": "De retour aujourd'hui",
       "backOnTitle": "De retour le",
       "backOn": "De retour le {date}",
       "perDay": "par jour",

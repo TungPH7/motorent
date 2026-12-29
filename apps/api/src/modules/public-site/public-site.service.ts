@@ -14,13 +14,13 @@ import { activeThemeOn } from '@motorent/contracts/themes';
 import { Clock } from '../../common/clock/clock';
 import { notFound } from '../../common/errors/http-errors';
 import { LISTED_MODEL } from '../../common/listed-model';
-import { rentalSegments, SCHEDULED_RENTAL_INCLUDE } from '../../common/schedule/find-conflicts';
+import { SCHEDULED_RENTAL_INCLUDE } from '../../common/schedule/find-conflicts';
 import { PrismaService } from '../../database/prisma.service';
 import type { Prisma } from '../../generated/prisma/client';
 import { ExchangeRatesService } from '../exchange-rates/exchange-rates.service';
 import { SettingsService } from '../settings/settings.service';
 import { StorageService } from '../storage/storage.service';
-import { sortUnits } from './public-site.rules';
+import { rentalIntervals, sortUnits } from './public-site.rules';
 
 /** All the site reads of a bike: the id finds its calendar and never leaves the api. */
 const LISTED_VEHICLE = {
@@ -207,8 +207,8 @@ export class PublicSiteService {
   }
 
   /**
-   * What keeps each bike from now on: every part of a rental not yet back (a late one until now, a
-   * swapped one on each bike for its part) and holds still held.
+   * What keeps each bike from now on: every part of a rental not yet back (a swapped one
+   * on each bike for its part, the last bike with the guest) and holds still held.
    */
   private async busyByVehicle(
     vehicleIds: string[],
@@ -234,11 +234,13 @@ export class PublicSiteService {
     const add = (vehicleId: string, interval: BusyInterval) =>
       busy.set(vehicleId, [...(busy.get(vehicleId) ?? []), interval]);
     for (const contract of contracts) {
-      for (const segment of rentalSegments(contract, now)) {
-        add(segment.vehicleId, { from: new Date(segment.from), until: new Date(segment.until) });
+      for (const { vehicleId, ...interval } of rentalIntervals(contract, now)) {
+        add(vehicleId, interval);
       }
     }
-    for (const hold of holds) add(hold.vehicleId, { from: hold.pickupAt, until: hold.returnAt });
+    for (const hold of holds) {
+      add(hold.vehicleId, { from: hold.pickupAt, until: hold.returnAt, withGuest: false });
+    }
     return busy;
   }
 }

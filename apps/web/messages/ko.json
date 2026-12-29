@@ -169,6 +169,8 @@
     "status": {
       "availableToday": "오늘 이용 가능",
       "backOn": "대여 중, {date}부터 이용 가능",
+      "backToday": "대여 중, 오늘 반납 예정",
+      "rentedOut": "대여 중",
       "maintenance": "정비 중"
     },
     "facts": {
@@ -183,7 +185,7 @@
       "storage": "시트 아래 수납 {liters, number}L"
     },
     "poster": {
-      "rentedOut": "대여 중",
+      "backToday": "오늘 반납 예정",
       "backOnTitle": "다음 이용일",
       "backOn": "{date}부터 이용 가능",
       "perDay": "하루",

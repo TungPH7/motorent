@@ -169,6 +169,8 @@
     "status": {
       "availableToday": "本日ご利用可能",
       "backOn": "貸出中、{date}から利用可能",
+      "backToday": "貸出中、本日返却予定",
+      "rentedOut": "貸出中",
       "maintenance": "整備中"
     },
     "facts": {
@@ -183,7 +185,7 @@
       "storage": "シート下収納 {liters, number}L"
     },
     "poster": {
-      "rentedOut": "貸出中",
+      "backToday": "本日返却予定",
       "backOnTitle": "次の利用日",
       "backOn": "{date}から利用可能",
       "perDay": "1日",

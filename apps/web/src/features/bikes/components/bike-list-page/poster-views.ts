@@ -5,12 +5,13 @@ import { ROUTES } from '~/config/routes';
 import { bikeFacts } from '~/lib/bikes/bike-facts';
 import { posterOrder, type PosterPalette } from '~/lib/bikes/poster-order';
 import { shortName } from '~/lib/bikes/short-name';
+import { availabilityView } from '~/lib/format/availability';
 import { formatEstimate, formatVnd } from '~/lib/format/money';
 import { returnDay } from '~/lib/format/return-day';
 import type { MaskBox } from '~/lib/photos/mask-box';
 import { modelPhotos, type ModelPhoto } from '~/lib/photos/model-photos';
 
-/** What hangs on the poster of a bike that cannot be rented today. */
+/** What hangs on the poster of a bike that cannot be rented today, when there is a day or a reason. */
 export type PosterMark =
   | { kind: 'calendar'; label: string; title: string; day: string; month: string }
   | { kind: 'sign'; label: string };
@@ -24,7 +25,9 @@ export interface PosterView {
   word: string;
   palette: PosterPalette;
   status: string;
-  /** Null for a bike that is free today. */
+  /** The bike cannot be rented today: its poster fades. */
+  gone: boolean;
+  /** Null for a bike that is free today, and for an overdue one: nobody knows when it is back. */
   mark: PosterMark | null;
   price: string;
   /** "a day, ≈ US$6". */
@@ -51,9 +54,11 @@ export interface PosterContext {
 }
 
 function posterMark(model: PublicBikeModel, { locale, t }: PosterContext): PosterMark | null {
-  if (model.availability.status === 'AVAILABLE_TODAY') return null;
+  if (model.availability.status === 'MAINTENANCE') {
+    return { kind: 'sign', label: t('status.maintenance') };
+  }
   const back = returnDay(model.availability, locale);
-  if (back === null) return { kind: 'sign', label: t('status.maintenance') };
+  if (back === null) return null;
   return {
     kind: 'calendar',
     label: t('poster.backOn', { date: back.date }),
@@ -63,9 +68,11 @@ function posterMark(model: PublicBikeModel, { locale, t }: PosterContext): Poste
   };
 }
 
-function posterStatus(mark: PosterMark | null, { t }: PosterContext): string {
-  if (mark === null) return t('status.availableToday');
-  return mark.kind === 'calendar' ? t('poster.rentedOut') : t('status.maintenance');
+/** The status in a word or two: the day a bike is back is on the calendar, unless it is today. */
+function posterStatus(model: PublicBikeModel, { locale, now, t }: PosterContext): string {
+  const { key } = availabilityView(model.availability, locale, now);
+  if (key === 'backToday') return t('poster.backToday');
+  return t(`status.${key === 'backOn' ? 'rentedOut' : key}`);
 }
 
 /** The posters of the bikes page, free bikes first. */
@@ -77,15 +84,15 @@ export function posterViews(
   return posterOrder(models).map(({ model, palette }) => {
     const short = shortName(model.name);
     const estimate = formatEstimate(model.dayVnd, locale, rates, now);
-    const mark = posterMark(model, context);
     return {
       slug: model.slug,
       href: ROUTES.bike(model.slug),
       name: model.name,
       word: short.toUpperCase(),
       palette,
-      status: posterStatus(mark, context),
-      mark,
+      status: posterStatus(model, context),
+      gone: model.availability.status !== 'AVAILABLE_TODAY',
+      mark: posterMark(model, context),
       price: formatVnd(model.dayVnd),
       perDay: estimate === null ? t('poster.perDay') : t('poster.perDayEstimate', { estimate }),
       perWeek: t('poster.perWeek', { price: formatVnd(model.weekVnd) }),

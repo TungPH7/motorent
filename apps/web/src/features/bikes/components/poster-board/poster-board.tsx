@@ -15,7 +15,7 @@ export function PosterBoard({ title, posters }: { title: string; posters: Poster
       <div
         className={`${tokens.palette} ${styles.board}`}
         data-palette={first?.palette}
-        data-gone={first?.mark ? 'true' : undefined}
+        data-gone={first?.gone ? 'true' : undefined}
       >
         <h1 className={styles.title}>{title}</h1>
         {posterRows(posters).map((row, index) => (

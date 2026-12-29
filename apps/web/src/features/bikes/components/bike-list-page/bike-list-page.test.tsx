@@ -39,6 +39,12 @@ const evo = bikeModelFixture({
 const rentedLead = bikeModelFixture({
   availability: { status: 'BACK_ON', availableFrom: '2027-01-03' },
 });
+const leadBackToday = bikeModelFixture({
+  availability: { status: 'BACK_ON', availableFrom: '2026-12-13' },
+});
+const overdueLead = bikeModelFixture({
+  availability: { status: 'BACK_ON', availableFrom: null },
+});
 const brokenSirius = bikeModelFixture({
   slug: 'yamaha-sirius',
   name: 'Yamaha Sirius',
@@ -120,6 +126,32 @@ describe('BikeListPage', () => {
       'January',
     ]);
     expect(within(article).getByRole('link', { name: 'See the Lead' })).toBeInTheDocument();
+  });
+
+  it('says a bike due back later today is back today, under a calendar of today', () => {
+    renderPage([evo, leadBackToday]);
+    const article = poster('Honda Lead');
+    expect(article).toHaveAttribute('data-gone', 'true');
+    expect(within(article).getByText('Back today')).toBeInTheDocument();
+    expect(within(article).getByRole('img', { name: 'Back on December 13' })).toBeInTheDocument();
+  });
+
+  it('fades the poster of an overdue bike, with no calendar and no workshop sign', () => {
+    renderPage([evo, overdueLead]);
+    const article = poster('Honda Lead');
+    expect(article).toHaveAttribute('data-gone', 'true');
+    expect(within(article).getByText('Rented out')).toBeInTheDocument();
+    expect(within(article).queryByRole('img')).toBeNull();
+    expect(article).not.toHaveTextContent(/Back|maintenance/);
+  });
+
+  it('prints the heading in the ink of the first poster, faded or not', () => {
+    const board = () => screen.getByRole('heading', { level: 1 }).parentElement;
+    const { unmount } = renderPage([overdueLead]);
+    expect(board()).toHaveAttribute('data-gone', 'true');
+    unmount();
+    renderPage([evo, overdueLead]);
+    expect(board()).not.toHaveAttribute('data-gone');
   });
 
   it('hangs the workshop sign on a bike in maintenance, with no date', () => {
