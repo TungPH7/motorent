@@ -1,7 +1,13 @@
-import type { Page } from '@playwright/test';
+import type { Locator, Page } from '@playwright/test';
 import { expect, test } from './support/csp-test';
 import { islands, shownIsland } from './support/home-page';
-import { SEED_FAQ, SEED_GUIDE, SEED_MODEL_DESCRIPTION_EN, SEED_MODELS } from './support/seed';
+import {
+  SEED_FAQ,
+  SEED_GUIDE,
+  SEED_MODEL_DESCRIPTION_EN,
+  SEED_MODELS,
+  SEED_PLATES,
+} from './support/seed';
 import { ADMIN_URL } from './support/shop-api';
 
 const { evo, lead } = SEED_MODELS;
@@ -10,6 +16,17 @@ const QUIET_MS = 1_000;
 /** A model's poster on the bikes page. */
 const card = (page: Page, name: string) =>
   page.getByRole('article').filter({ has: page.getByRole('heading', { name, exact: true }) });
+/** Opens a poster of the bikes page, unless it is its row's open one already. */
+async function openPoster(page: Page, name: string): Promise<Locator> {
+  const poster = card(page, name);
+  // Until the page is hydrated a click does nothing.
+  await expect(async () => {
+    const open = poster.getByRole('button');
+    if (await open.isVisible()) await open.click({ timeout: QUIET_MS });
+    await expect(poster).toHaveAttribute('data-open', 'true', { timeout: QUIET_MS });
+  }).toPass();
+  return poster;
+}
 /** Today's status of each seed model, in words. */
 const STATUS: Record<string, string> = {
   [evo.name]: 'Available today',
@@ -88,8 +105,62 @@ test('a narrow poster opens at a click, and hands the keyboard to its link', asy
 test('a poster shows the colour of its one bike, as a chip that is no choice', async ({ page }) => {
   await page.goto('/en/bikes');
   const poster = card(page, evo.name);
-  await expect(poster.getByRole('img', { name: /^Red, 43E2E-000\.01, free today$/ })).toBeVisible();
+  const chip = poster.getByRole('img', { name: `Red, ${SEED_PLATES.evo}, free today` });
+  await expect(chip).toBeVisible();
   await expect(poster.getByRole('radio')).toHaveCount(0);
+});
+
+test('a click on the chip of a one-bike poster opens it, like the rest of it', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/en/bikes');
+  const poster = card(page, evo.name);
+  const chip = poster.getByRole('img', { name: `Red, ${SEED_PLATES.evo}, free today` });
+  // Another poster of its row stands open, so this one is narrow.
+  const row = poster.locator('xpath=..').getByRole('article');
+  const names = await row.getByRole('heading', { level: 2 }).allInnerTexts();
+  const other = names.find((name) => name !== evo.name);
+  if (other === undefined) throw new Error('The Evo stands alone in its row.');
+  await openPoster(page, other);
+  await expect(poster).not.toHaveAttribute('data-open');
+  await chip.scrollIntoViewIfNeeded();
+  const box = await chip.boundingBox();
+  if (!box) throw new Error('The chip is not on the page.');
+  await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+  await expect(poster).toHaveAttribute('data-open', 'true');
+});
+
+test('a chosen paint chip changes the bike, its line and the link', async ({ page }) => {
+  await page.goto('/en/bikes');
+  const poster = await openPoster(page, lead.name);
+  const link = poster.getByRole('link', { name: 'See the Lead' });
+  const photo = poster.locator('[data-shown] img');
+  const red = poster.getByRole('radio', { name: `Red, ${SEED_PLATES.lead}, in maintenance` });
+  const green = poster.getByRole('radio', {
+    name: `Green, ${SEED_PLATES.leadGreen}, in maintenance`,
+  });
+  // Neither bike is free, so none is chosen for the guest: the red one stands there, unmarked.
+  await expect(red).not.toBeChecked();
+  await expect(green).not.toBeChecked();
+  await expect(link).toHaveAttribute('href', `/en/bikes/${lead.slug}`);
+  const redPhoto = (await photo.getAttribute('src')) ?? '';
+
+  await green.check();
+  await expect(poster.getByText('Green. In maintenance', { exact: true })).toBeVisible();
+  await expect(link).toHaveAttribute(
+    'href',
+    `/en/bikes/${lead.slug}?bike=${SEED_PLATES.leadGreen}`,
+  );
+  await expect(photo).toHaveCount(1);
+  await expect(photo).not.toHaveAttribute('src', redPhoto);
+
+  // The arrow keys go from bike to bike.
+  await green.focus();
+  await page.keyboard.press('ArrowUp');
+  await expect(red).toBeChecked();
+  await expect(red).toBeFocused();
+  await expect(poster.getByText('Red. In maintenance', { exact: true })).toBeVisible();
+  await expect(link).toHaveAttribute('href', `/en/bikes/${lead.slug}?bike=${SEED_PLATES.lead}`);
+  await expect(photo).toHaveAttribute('src', redPhoto);
 });
 
 test('on a phone every poster is a card of the same size, and the page scrolls down only', async ({

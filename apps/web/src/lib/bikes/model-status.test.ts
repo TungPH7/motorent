@@ -28,11 +28,23 @@ describe('modelStatus', () => {
   it('counts the bikes free today when there are several', () => {
     expect(status(FREE, [FREE, FREE, FREE, RENTED])).toBe('3 of 4 free today');
     expect(status(FREE, [FREE, RENTED, FIXING])).toBe('1 of 3 free today');
-    expect(status(FREE, [FREE, FREE])).toBe('All 2 free today');
+    expect(status(FREE, [FREE, FREE, FREE])).toBe('All 3 free today');
   });
 
   it('says so when every bike is with a guest', () => {
     expect(status(RENTED, [RENTED, OVERDUE, RENTED])).toBe('All 3 rented out');
+  });
+
+  it.each([
+    ['en', 'Both free today', 'Both rented out'],
+    ['vi', 'Cả hai xe còn hôm nay', 'Cả hai xe đang cho thuê'],
+    ['fr', 'Les deux disponibles aujourd’hui', 'Les deux sont louées'],
+    ['ko', '두 대 모두 오늘 이용 가능', '두 대 모두 대여 중'],
+    ['zh', '两辆今天都可租', '两辆均已租出'],
+    ['ja', '2台とも本日ご利用可能', '2台とも貸出中'],
+  ] as const)('speaks of two bikes as a pair in %s', (locale, free, rentedOut) => {
+    expect(status(FREE, [FREE, FREE], locale)).toBe(free);
+    expect(status(RENTED, [RENTED, OVERDUE], locale)).toBe(rentedOut);
   });
 
   it('does not call a bike in maintenance rented out', () => {

@@ -231,8 +231,8 @@
       "group": "当店の{model}",
       "count": {
         "some": "{count, number}台中{free, number}台が本日ご利用可能",
-        "all": "{count, number}台すべて本日ご利用可能",
-        "rentedOut": "{count, number}台すべて貸出中"
+        "all": "{count, plural, =2 {2台とも本日ご利用可能} other {#台すべて本日ご利用可能}}",
+        "rentedOut": "{count, plural, =2 {2台とも貸出中} other {#台すべて貸出中}}"
       },
       "free": "本日ご利用可能",
       "title": "{color, select, none {{year, select, none {{model}} other {{year}年式}}} other {{year, select, none {{paint}} other {{paint}、{year}年式}}}}",

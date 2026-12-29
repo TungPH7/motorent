@@ -231,8 +231,8 @@
       "group": "The {model} bikes in our shop",
       "count": {
         "some": "{free, number} of {count, number} free today",
-        "all": "All {count, number} free today",
-        "rentedOut": "All {count, number} rented out"
+        "all": "{count, plural, =2 {Both free today} other {All # free today}}",
+        "rentedOut": "{count, plural, =2 {Both rented out} other {All # rented out}}"
       },
       "free": "Free today",
       "title": "{color, select, none {{year, select, none {{model}} other {{year}}}} other {{year, select, none {{paint}} other {{paint}, {year}}}}}",

@@ -198,18 +198,26 @@
     --poster-place-title: 1.75rem auto auto 2rem;
     /* As wide as the room before the bike's mirror allows: a long heading is set smaller. */
     --poster-text-title: min(2.5rem, 16.25rem / (var(--poster-title-units) * 0.67));
-    /* On a narrow first poster the heading keeps to it on one line (two thirds of its size for a
-       letter; the poster's width is written by the window's), and is small over a calendar or a
-       sign. */
+    /* The open poster's share of the panel: 780 of 1408, and never too narrow for its words. */
+    --poster-share-open: 0.554;
+    --poster-least-open: 48.75rem;
+    --poster-size-open: max(var(--poster-share-open) * 100%, var(--poster-least-open));
+    /* On a narrow first poster the heading keeps to it on one line, less 3rem of margins (two
+       thirds of its size for a letter), and is small over a calendar or a sign. A font size takes
+       no share of the panel, so the same width is written once more by the window's, less the
+       page's margins and a scrollbar. */
     --poster-size-title-narrow: calc((100% - var(--poster-size-open)) / 2 - 3rem);
+    --poster-width-panel: calc(100vw - 3rem);
+    --poster-width-open: max(
+      var(--poster-share-open) * var(--poster-width-panel),
+      var(--poster-least-open)
+    );
     --poster-text-title-narrow: min(
       2.5rem,
-      (min((100vw - 3rem) * 0.223, (100vw - 51.75rem) / 2) - 3rem) /
+      ((var(--poster-width-panel) - var(--poster-width-open)) / 2 - 3rem) /
         (var(--poster-title-units) * 0.67)
     );
     --poster-text-title-small: 1.5rem;
-    /* The open poster's share of the panel: 780 of 1408, and never too narrow for its words. */
-    --poster-size-open: max(55.4%, 48.75rem);
     --poster-size-open-pair: 64%;
 
     --poster-place-words: auto 2.25rem 2rem;

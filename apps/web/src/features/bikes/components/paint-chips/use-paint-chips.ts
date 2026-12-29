@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, type RefObject } from 'react';
+import { useEffect, useId, useRef, useState, type RefObject } from 'react';
 import { chipsShown, NARROW_CHIPS, WIDE_CHIPS } from './chip-layout';
 
 export interface PaintChipsState {
@@ -29,9 +29,15 @@ export function usePaintChips(
     if (checked !== undefined && checked !== chosen) onChoose(checked);
   }, [chosen, onChoose]);
 
-  // The open poster's chips never change places; a narrow one makes room for the bike it shows.
+  // The open poster's chips never change places. A narrow one has fewer, the bike it shows among
+  // them; they change only for a bike without a chip there, which is chosen where there are more
+  // (on the open poster or a card), so on a narrow poster none goes away under the guest's hand.
+  const [kept, setKept] = useState(current);
   const wide = chipsShown([...Array(count).keys()], WIDE_CHIPS, first);
-  const narrow = new Set(chipsShown(wide, NARROW_CHIPS, current, count));
+  const inNarrow = (place: number) => chipsShown(wide, NARROW_CHIPS, place, count);
+  const keeps = inNarrow(kept).includes(current);
+  if (!keeps) setKept(current);
+  const narrow = new Set(inNarrow(keeps ? kept : current));
   return {
     groupRef,
     name,

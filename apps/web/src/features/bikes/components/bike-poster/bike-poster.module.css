@@ -206,7 +206,8 @@
   }
 
   /* With paint chips the words' box is the whole poster, over the button that opens it: only the
-     chips and the link take the pointer. */
+     link and a real choice, the group of radios with its "+6", take the pointer. The chip of a
+     model's only bike lets it through. */
   .poster[data-units] {
     isolation: isolate;
   }
@@ -218,7 +219,7 @@
     pointer-events: none;
   }
 
-  .poster[data-units] .chips,
+  .poster[data-units] .chips > fieldset,
   .poster[data-units] .see {
     pointer-events: auto;
   }

@@ -10,6 +10,8 @@
   inline-size: var(--width);
   aspect-ratio: var(--poster-bike-ratio);
   transform: translateY(-100%);
+  /* It steps aside for a mark that comes with the chosen bike. */
+  transition: inset var(--poster-duration-open) var(--ease-out);
 }
 
 /* Laid ready for the guest who points at its chip: loaded, not seen. */

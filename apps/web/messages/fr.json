@@ -231,8 +231,8 @@
       "group": "Nos {model}",
       "count": {
         "some": "{free, plural, one {# sur {count, number} disponible aujourd’hui} other {# sur {count, number} disponibles aujourd’hui}}",
-        "all": "Les {count, number} disponibles aujourd’hui",
-        "rentedOut": "Les {count, number} sont louées"
+        "all": "{count, plural, =2 {Les deux disponibles aujourd’hui} other {Les # disponibles aujourd’hui}}",
+        "rentedOut": "{count, plural, =2 {Les deux sont louées} other {Les # sont louées}}"
       },
       "free": "Disponible aujourd’hui",
       "title": "{color, select, none {{year, select, none {{model}} other {{year}}}} other {{year, select, none {{paint}} other {{paint}, {year}}}}}",

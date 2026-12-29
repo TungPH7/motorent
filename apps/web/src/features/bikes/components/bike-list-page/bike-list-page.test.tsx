@@ -441,6 +441,24 @@ describe('the paint chips of a poster', () => {
     for (const more of [open, narrow]) expect(more).toHaveAttribute('href', '/bikes/vinfast-evo');
   });
 
+  it('stay where they are on a narrow poster when another of them is chosen', async () => {
+    const ten = Array.from({ length: 10 }, (_, index) => ({ ...RED, modelYear: 2025 - index }));
+    const { user } = renderPage([evoOf(bikes(...ten))]);
+    const article = poster('VinFast Evo');
+    const inNarrow = () =>
+      chips(article).flatMap((radio, place) =>
+        radio.closest('[data-wide-only]') === null ? [place] : [],
+      );
+    expect(inNarrow()).toEqual([0, 1, 2]);
+    // Chosen on the open poster, the fourth takes a place on the narrow one, and keeps it.
+    await user.click(chip(article, /2022/));
+    expect(inNarrow()).toEqual([0, 1, 3]);
+    await user.click(chip(article, /2025/));
+    expect(inNarrow()).toEqual([0, 1, 3]);
+    await user.click(chip(article, /2023/));
+    expect(inNarrow()).toEqual([0, 1, 2]);
+  });
+
   it('show five bikes on an open poster, and three with "+2" on a narrow one', () => {
     renderPage([evoOf(bikes(RED, GREEN, BLACK, { ...RED, modelYear: 2022 }, WHITE))]);
     const article = poster('VinFast Evo');
@@ -490,6 +508,25 @@ describe('a poster with every bike out', () => {
     renderPage([leadOut, { ...overdueLead, slug: 'late-lead', name: 'Late Lead' }]);
     expect(poster('Honda Lead')).toHaveAttribute('data-marked', 'true');
     expect(poster('Late Lead')).not.toHaveAttribute('data-marked');
+  });
+
+  it('makes room when the chosen bike hangs a sign on a poster that had none', async () => {
+    const { user } = renderPage([
+      {
+        ...overdueLead,
+        photos: PHOTOS,
+        units: bikes({ ...RED, availability: back(null) }, { ...GREEN, availability: FIXING }),
+      },
+    ]);
+    const article = poster('Honda Lead');
+    expect(article).not.toHaveAttribute('data-marked');
+    await user.click(chip(article, /^Green/));
+    expect(within(article).getByRole('img', { name: 'In maintenance' })).toBeInTheDocument();
+    expect(article).toHaveAttribute('data-marked', 'true');
+    // Nothing hangs over an overdue bike: it takes the whole poster again.
+    await user.click(chip(article, /^Red/));
+    expect(within(article).queryByRole('img')).toBeNull();
+    expect(article).not.toHaveAttribute('data-marked');
   });
 
   it('makes the heading small only for a calendar or a sign', () => {

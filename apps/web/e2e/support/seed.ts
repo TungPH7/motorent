@@ -17,6 +17,7 @@ import {
   type ArticleTarget,
   type SitePage,
 } from '@motorent/contracts/articles';
+import type { BikeColor } from '@motorent/contracts/bike-colors';
 import {
   bikeModelSchema,
   createBikeModelRequestSchema,
@@ -30,6 +31,7 @@ import {
 } from '@motorent/contracts/fleet';
 import { locationListResponseSchema, locationSchema } from '@motorent/contracts/locations';
 import {
+  photoColorRequestSchema,
   photoListResponseSchema,
   photoSchema,
   photoUploadFieldsSchema,
@@ -47,8 +49,9 @@ import { z } from 'zod';
 /**
  * Two made-up models the site's e2e reads, both with a photo. An electric one with a bike ready
  * today: its photo has a depth map and it stands on a made-up island picture at the Dragon Bridge,
- * the home page's first island (a living photo). A scooter whose only bike is in maintenance, with
- * no depth map, island picture or landmark: a card on the CSS sky. Cheaper than any model A2's e2e
+ * the home page's first island (a living photo). A scooter whose two bikes, a red and a green one,
+ * are in maintenance, each colour with its photo, with no depth map, island picture or landmark: a
+ * card on the CSS sky. Cheaper than any model A2's e2e
  * makes (150 000 a day), so both are among the home page's first six; the electric Evo first.
  */
 export const SEED_MODELS = {
@@ -95,11 +98,40 @@ export const SEED_MODELS = {
 type SeedKey = keyof typeof SEED_MODELS;
 const SEED_KEYS = Object.keys(SEED_MODELS) as SeedKey[];
 
-/** Each model's one bike: a made-up plate, and whether it can be rented today. */
-const SEED_VEHICLES: Record<SeedKey, { plate: string; status: TechnicalStatus }> = {
-  evo: { plate: '43E2E-000.01', status: 'AVAILABLE' },
-  lead: { plate: '43E2E-000.02', status: 'IN_MAINTENANCE' },
+/** The seed bikes' made-up plates: each model's red one, and Lead's green one. */
+export const SEED_PLATES = {
+  evo: '43E2E-000.01',
+  lead: '43E2E-000.02',
+  leadGreen: '43E2E-000.03',
+} as const;
+
+/** Whether each model's bikes can be rented today. */
+const SEED_STATUS: Record<SeedKey, TechnicalStatus> = {
+  evo: 'AVAILABLE',
+  lead: 'IN_MAINTENANCE',
 };
+
+/** Adds one bike to the fleet, as A2's form does. */
+async function postVehicle(
+  api: APIRequestContext,
+  bike: { plate: string; bikeModelId: string; color: BikeColor; technicalStatus: TechnicalStatus },
+  location: string,
+): Promise<void> {
+  await json(
+    await api.post('/api/v1/vehicles', {
+      data: createVehicleRequestSchema.parse({
+        ...bike,
+        locationId: location,
+        modelYear: null,
+        purchasedOn: '2026-01-15',
+        purchaseCondition: 'NEW',
+        warrantyUntil: null,
+        odometerKm: 1_200,
+      }),
+    }),
+    `POST vehicle ${bike.plate}`,
+  );
+}
 
 /** The red photo's size (Lead's photo, the guide's picture): a phone photo's 4:3. */
 const PHOTO_WIDTH = 1600;
@@ -173,28 +205,31 @@ function stripedPhoto(): Promise<Buffer> {
   });
 }
 
-/** A red JPEG drawn by the browser's canvas (no person or place in it), as A2's e2e makes one. */
-function redPhoto(): Promise<Buffer> {
+/** A plain JPEG drawn by the browser's canvas (no person or place in it), as A2's e2e makes one. */
+function plainPhoto(paint: string): Promise<Buffer> {
   return inBlankPage(async (page) => {
     const base64 = await page.evaluate(
-      ({ width, height }) => {
+      ({ width, height, paint }) => {
         const canvas = document.createElement('canvas');
         canvas.width = width;
         canvas.height = height;
         const context = canvas.getContext('2d');
         if (context) {
-          context.fillStyle = '#c0111f';
+          context.fillStyle = paint;
           context.fillRect(0, 0, width, height);
           context.fillStyle = '#18181b';
           context.fillRect(width * 0.2, height * 0.55, width * 0.6, height * 0.12);
         }
         return canvas.toDataURL('image/jpeg', 0.8).split(',')[1] ?? '';
       },
-      { width: PHOTO_WIDTH, height: PHOTO_HEIGHT },
+      { width: PHOTO_WIDTH, height: PHOTO_HEIGHT, paint },
     );
     return Buffer.from(base64, 'base64');
   });
 }
+
+/** The red one: Lead's cover, the guide's picture. */
+const redPhoto = (): Promise<Buffer> => plainPhoto('#c0111f');
 
 /**
  * A made-up hero picture (JPEG, no person or place in it): a sky fading down to sand, a sun high
@@ -378,22 +413,15 @@ export async function seedModels(api: APIRequestContext): Promise<void> {
         `POST bike model ${key}`,
       ),
     );
-    await json(
-      await api.post('/api/v1/vehicles', {
-        data: createVehicleRequestSchema.parse({
-          plate: SEED_VEHICLES[key].plate,
-          bikeModelId: model.id,
-          locationId: location,
-          color: 'RED',
-          modelYear: null,
-          purchasedOn: '2026-01-15',
-          purchaseCondition: 'NEW',
-          warrantyUntil: null,
-          odometerKm: 1_200,
-          technicalStatus: SEED_VEHICLES[key].status,
-        }),
-      }),
-      `POST vehicle ${key}`,
+    await postVehicle(
+      api,
+      {
+        plate: SEED_PLATES[key],
+        bikeModelId: model.id,
+        color: 'RED',
+        technicalStatus: SEED_STATUS[key],
+      },
+      location,
     );
   }
 }
@@ -428,6 +456,55 @@ export async function seedModelPhotos(api: APIRequestContext): Promise<void> {
       `POST photo ${key}`,
     );
   }
+}
+
+/** Says which colour a model photo shows, as A2's photo screen does. */
+async function setPhotoColor(
+  api: APIRequestContext,
+  photoId: string,
+  color: BikeColor,
+): Promise<void> {
+  await json(
+    await api.put(`/api/v1/photos/${photoId}/color`, {
+      data: photoColorRequestSchema.parse({ color }),
+    }),
+    `PUT photo color ${color}`,
+  );
+}
+
+/**
+ * Gives Lead its second bike, the green one, unless the fleet has it (a stack seeded earlier may
+ * not): its cover says it shows the red bike, and the green one has a photo of its own. The bike
+ * comes last, so a page that names it has its photo too. Call it after `seedModelPhotos`.
+ */
+export async function seedGreenLead(api: APIRequestContext): Promise<void> {
+  const fleet = fleetResponseSchema.parse(await json(await api.get('/api/v1/fleet'), 'GET fleet'));
+  if (fleet.vehicles.some(({ plate }) => plate === SEED_PLATES.leadGreen)) return;
+
+  const { lead } = await fleetSeedModels(api);
+  const photos = await photosOf(api, 'BIKE_MODEL', lead.id);
+  const cover = livePhoto(photos, 'BIKE_MODEL');
+  if (!cover) throw new Error('The seed model Lead has no photo.');
+  if (!photos.some(({ color, hidden }) => color === 'GREEN' && !hidden)) {
+    await setPhotoColor(api, cover.id, 'RED');
+    const green = await postPhoto(
+      api,
+      { ownerType: 'BIKE_MODEL', kind: 'BIKE_MODEL', ownerId: lead.id },
+      { buffer: await plainPhoto('#1f6b4a'), format: 'jpg' },
+      'POST photo green Lead',
+    );
+    await setPhotoColor(api, green.id, 'GREEN');
+  }
+  await postVehicle(
+    api,
+    {
+      plate: SEED_PLATES.leadGreen,
+      bikeModelId: lead.id,
+      color: 'GREEN',
+      technicalStatus: SEED_STATUS.lead,
+    },
+    await locationId(api),
+  );
 }
 
 /** The depth map's long edge, as A2's maker makes it; its height follows the photo's ratio. */

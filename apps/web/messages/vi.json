@@ -231,8 +231,8 @@
       "group": "Các xe {model} của tiệm",
       "count": {
         "some": "{free, number} trong {count, number} xe còn hôm nay",
-        "all": "Cả {count, number} xe còn hôm nay",
-        "rentedOut": "Cả {count, number} xe đang cho thuê"
+        "all": "{count, plural, =2 {Cả hai xe còn hôm nay} other {Cả # xe còn hôm nay}}",
+        "rentedOut": "{count, plural, =2 {Cả hai xe đang cho thuê} other {Cả # xe đang cho thuê}}"
       },
       "free": "Còn hôm nay",
       "title": "{color, select, none {{year, select, none {{model}} other {Đời {year}}}} other {{year, select, none {{paint}} other {{paint}, đời {year}}}}}",

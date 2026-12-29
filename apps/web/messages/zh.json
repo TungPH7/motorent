@@ -231,8 +231,8 @@
       "group": "本店的 {model}",
       "count": {
         "some": "{count, number} 辆中有 {free, number} 辆今天可租",
-        "all": "{count, number} 辆今天都可租",
-        "rentedOut": "{count, number} 辆均已租出"
+        "all": "{count, plural, =2 {两辆今天都可租} other {# 辆今天都可租}}",
+        "rentedOut": "{count, plural, =2 {两辆均已租出} other {# 辆均已租出}}"
       },
       "free": "今天可租",
       "title": "{color, select, none {{year, select, none {{model}} other {{year} 年款}}} other {{year, select, none {{paint}} other {{paint}，{year} 年款}}}}",

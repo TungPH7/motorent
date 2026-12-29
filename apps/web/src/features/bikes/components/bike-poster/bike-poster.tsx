@@ -32,9 +32,9 @@ export function BikePoster({ poster, open, priority, onOpen }: BikePosterProps) 
       className={`${tokens.palette} ${styles.poster}`}
       data-palette={poster.palette}
       data-gone={poster.gone ? 'true' : undefined}
-      // The room for a calendar or a sign is the poster's: the bike keeps its place when another
-      // one is chosen, whatever that one says.
-      data-marked={poster.mark ? 'true' : undefined}
+      // Room for a calendar or a sign. A poster that starts with one keeps the room, so its bikes
+      // stand in one place whatever the chosen one says; another makes it when a mark hangs.
+      data-marked={poster.mark || mark ? 'true' : undefined}
       data-open={open ? 'true' : undefined}
       data-units={unit ? 'true' : undefined}
     >

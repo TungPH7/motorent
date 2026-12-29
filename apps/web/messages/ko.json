@@ -231,8 +231,8 @@
       "group": "매장에 있는 {model}",
       "count": {
         "some": "{count, number}대 중 {free, number}대 오늘 이용 가능",
-        "all": "{count, number}대 모두 오늘 이용 가능",
-        "rentedOut": "{count, number}대 모두 대여 중"
+        "all": "{count, plural, =2 {두 대 모두 오늘 이용 가능} other {#대 모두 오늘 이용 가능}}",
+        "rentedOut": "{count, plural, =2 {두 대 모두 대여 중} other {#대 모두 대여 중}}"
       },
       "free": "오늘 이용 가능",
       "title": "{color, select, none {{year, select, none {{model}} other {{year}년식}}} other {{year, select, none {{paint}} other {{paint}, {year}년식}}}}",
