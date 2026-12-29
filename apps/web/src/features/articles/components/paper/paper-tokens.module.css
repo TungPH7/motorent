@@ -114,12 +114,36 @@
   line-gap-override: 0%;
 }
 
+/* Korean text takes its letters from the device before and after: what changes width is what stands
+   between them, and the scales above are those of whole Latin texts. Its spaces and its figures are
+   scaled each to the brand face's own; the face of the space also sets the height of the lines. */
+@font-face {
+  font-family: 'Paper Korean';
+  src: local('Arial'), local('ArialMT'), local('Liberation Sans'), local('Roboto');
+  size-adjust: 81%;
+  ascent-override: 119.3%;
+  descent-override: 35.3%;
+  line-gap-override: 0%;
+  unicode-range: U+20;
+}
+
+@font-face {
+  font-family: 'Paper Korean';
+  src: local('Arial'), local('ArialMT'), local('Liberation Sans'), local('Roboto');
+  size-adjust: 91.4%;
+  ascent-override: 105.7%;
+  descent-override: 31.3%;
+  line-gap-override: 0%;
+  unicode-range: U+30-39;
+}
+
 .tokens {
   /* "brandLatin" is the name the font loader gives the Latin face: its constant in config/fonts.ts
      (e2e/guides-font.spec.ts). Its fallback must not come before the ones above. */
   --paper-font:
-    'Price signs', var(--font-gsf-vi), brandLatin, 'Paper Segoe', 'Paper Arial', 'Paper Roboto',
-    'Paper Roboto Thick', var(--paper-font-device);
+    'Price signs', var(--font-gsf-vi), brandLatin, var(--paper-font-stand-in),
+    var(--paper-font-device);
+  --paper-font-stand-in: 'Paper Segoe', 'Paper Arial', 'Paper Roboto', 'Paper Roboto Thick';
   --paper-font-device: var(--font-sans);
 
   /* A pixel of the drawing: never larger, smaller where the sheet is narrower than the drawn one. */
@@ -275,6 +299,8 @@
 
 .tokens:lang(ko) {
   --paper-font-device: var(--font-sans-ko);
+  --paper-font-stand-in:
+    'Paper Korean', 'Paper Segoe', 'Paper Arial', 'Paper Roboto', 'Paper Roboto Thick';
 }
 
 .tokens:lang(ja) {
