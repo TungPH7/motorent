@@ -32,7 +32,11 @@ const key = (page: Page, name: string) => picker(page).getByRole('button', { nam
 /** What stands for a leaf still turning: no digit looks like it. */
 const TURNING = '~';
 
-/** The digits the eye sees on the leaves of `place`, and `TURNING` for a leaf whose flap is there. */
+/**
+ * The digits the eye sees on the leaves of `place`, and `TURNING` for a leaf whose flap is there.
+ * Read from `place` itself: `place.locator('[data-leaf]').evaluateAll`, asked again and again after
+ * a click, crashes the page in Playwright's Firefox (1.65.2).
+ */
 const digitsOn = (place: Locator) =>
   place.evaluate(
     (element, turning) =>
