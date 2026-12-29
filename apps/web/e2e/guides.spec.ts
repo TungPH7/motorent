@@ -52,6 +52,11 @@ test('the contents list leads to each section, and marks the one being read', as
   await expect(page).toHaveURL(/#section-/);
   // It stays in view beside the text.
   await expect(contents.getByRole('paragraph')).toBeInViewport();
+
+  const last = contents.getByRole('link', { name: LAST, exact: true });
+  await last.click();
+  await expect(last).toHaveAttribute('aria-current', 'true');
+  await expect(route).not.toHaveAttribute('aria-current');
 });
 
 test.describe('a phone without JavaScript', () => {

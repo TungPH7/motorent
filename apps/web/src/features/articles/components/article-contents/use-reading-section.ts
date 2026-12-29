@@ -16,9 +16,17 @@ export interface ContentsItem {
  */
 const READ_SO_FAR = '1000000px 0px -80% 0px';
 
+/** Browsers stop a fraction of a pixel short of the end. */
+const END_ROOM_PX = 2;
+
+/** The page is scrolled to its end: a last section too short to reach the line is the one in view. */
+const isAtEnd = () =>
+  window.scrollY > 0 &&
+  window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - END_ROOM_PX;
+
 /**
  * The id of the section being read: the last whose heading has passed the reading line, the first
- * before that. Null on the server, while the page hydrates, and in a browser without an observer.
+ * before that, the last of all at the end of the page. Null on the server, while the page hydrates, and in a browser without an observer.
  */
 export function useReadingSection(items: readonly ContentsItem[]): string | null {
   const [current, setCurrent] = useState<string | null>(null);
@@ -26,11 +34,16 @@ export function useReadingSection(items: readonly ContentsItem[]): string | null
   useEffect(() => {
     if (typeof IntersectionObserver === 'undefined') return;
     const passed = new Map<string, boolean>();
+    const mark = () => {
+      const reading = isAtEnd()
+        ? items.at(-1)
+        : (items.findLast(({ id }) => passed.get(id)) ?? items[0]);
+      setCurrent(reading?.id ?? null);
+    };
     const observer = new IntersectionObserver(
       (entries) => {
         for (const { target, isIntersecting } of entries) passed.set(target.id, isIntersecting);
-        const reading = items.findLast(({ id }) => passed.get(id)) ?? items[0];
-        setCurrent(reading?.id ?? null);
+        mark();
       },
       { rootMargin: READ_SO_FAR },
     );
@@ -38,7 +51,11 @@ export function useReadingSection(items: readonly ContentsItem[]): string | null
       const heading = document.getElementById(id);
       if (heading) observer.observe(heading);
     }
-    return () => observer.disconnect();
+    window.addEventListener('scroll', mark, { passive: true });
+    return () => {
+      observer.disconnect();
+      window.removeEventListener('scroll', mark);
+    };
   }, [items]);
 
   return current;

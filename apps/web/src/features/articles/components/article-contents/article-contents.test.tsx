@@ -39,6 +39,7 @@ class FakeObserver {
 
 afterEach(() => {
   vi.unstubAllGlobals();
+  vi.restoreAllMocks();
   FakeObserver.last = undefined;
 });
 
@@ -98,6 +99,38 @@ describe('ArticleContents', () => {
     expect(current()).toEqual(['#section-route']);
     unmount();
     expect(observer.disconnected).toBe(true);
+  });
+
+  it('marks the last section at the end of the page, though its heading stays below the line', () => {
+    vi.stubGlobal('IntersectionObserver', FakeObserver);
+    renderWithIntl(page);
+    FakeObserver.last?.passed(
+      ITEMS.map(({ id }) => id),
+      false,
+    );
+    const scrollTo = (y: number) => {
+      vi.stubGlobal('scrollY', y);
+      act(() => void window.dispatchEvent(new Event('scroll')));
+    };
+    vi.stubGlobal('innerHeight', 900);
+    vi.spyOn(document.documentElement, 'scrollHeight', 'get').mockReturnValue(2000);
+    scrollTo(1000);
+    expect(current()).toEqual(['#section-route']);
+    // Browsers stop a fraction of a pixel short of the end.
+    scrollTo(1099.5);
+    expect(current()).toEqual(['#section-go']);
+    scrollTo(900);
+    expect(current()).toEqual(['#section-route']);
+  });
+
+  it('marks the first section on a page too short to scroll', () => {
+    vi.stubGlobal('IntersectionObserver', FakeObserver);
+    renderWithIntl(page);
+    FakeObserver.last?.passed(
+      ITEMS.map(({ id }) => id),
+      false,
+    );
+    expect(current()).toEqual(['#section-route']);
   });
 
   it('is there all the same in a browser without an observer', () => {
