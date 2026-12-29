@@ -187,7 +187,7 @@
       minmax(calc(142 * var(--u)), auto) minmax(calc(224 * var(--u)), auto)
       minmax(calc(160 * var(--u)), auto) auto;
     inline-size: auto;
-    padding-block: calc(54 * var(--u)) calc(60 * var(--u));
+    padding-block: calc(54 * var(--u)) calc(56 * var(--u));
   }
 
   .panel:not([data-dial]) .rules {
