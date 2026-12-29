@@ -1,5 +1,5 @@
 import { screen, within } from '@testing-library/react';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { loadModelDescription } from '~/lib/api/articles-data';
 import { getBikeModels, getSite } from '~/lib/api/site-data';
 import {
@@ -17,6 +17,10 @@ vi.mock('next-intl/server', async () =>
 vi.mock('~/i18n/navigation', async () =>
   (await import('~/testing/navigation-mock')).navigationMock('/bikes/honda-lead'),
 );
+// The query as Next gives it to the client: what the address says.
+vi.mock('next/navigation', () => ({
+  useSearchParams: () => new URLSearchParams(window.location.search),
+}));
 vi.mock('~/lib/api/articles-data', () => ({ loadModelDescription: vi.fn() }));
 vi.mock('~/lib/api/site-data', () => ({ getBikeModels: vi.fn(), getSite: vi.fn() }));
 vi.mock('~/config/env/server-env', () => ({
@@ -39,6 +43,14 @@ const at = (query: Record<string, string | string[]>) => ({
   searchParams: Promise.resolve(query),
 });
 const params = at({});
+/** Puts the browser at the address of the same query, as a visit does. */
+const visit = (query: Record<string, string | string[]>) => {
+  const pairs = Object.entries(query).flatMap(([name, value]) =>
+    [value].flat().map((one) => [name, one]),
+  );
+  window.history.replaceState(null, '', `/?${new URLSearchParams(pairs).toString()}`);
+};
+afterEach(() => window.history.replaceState(null, '', '/'));
 const description = (preview: boolean) =>
   articleFixture({ kind: 'MODEL', description: 'From the CMS.', preview });
 
@@ -76,9 +88,11 @@ describe('bike page', () => {
     it.each([
       [{ bike: '43T1-000.02' }, 1],
       [{ bike: '43T1-999.99' }, 0],
-      [{ bike: ['43T1-000.02', '43T1-000.01'] }, 0],
+      // Twice in the address: the first counts, on the server as in the browser.
+      [{ bike: ['43T1-000.02', '43T1-000.01'] }, 1],
       [{}, 0],
     ])('has the bike of %o picked', async (query, place) => {
+      visit(query);
       renderWithIntl(await Page(at(query)));
       expect(checked()).toBe(place);
     });
