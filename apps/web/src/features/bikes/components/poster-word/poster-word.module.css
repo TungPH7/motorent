@@ -1,0 +1,36 @@
+.word {
+  --size: min(
+    var(--poster-word-size),
+    var(--poster-word-room) / (var(--poster-word-em) * var(--poster-word-squeeze))
+  );
+  position: absolute;
+  inset-inline: 0;
+  inset-block-start: var(--poster-word-baseline);
+  inline-size: min(
+    var(--poster-word-room),
+    var(--size) * var(--poster-word-em) * var(--poster-word-stretch)
+  );
+  block-size: calc(var(--size) * var(--poster-word-capital));
+  margin-inline: auto;
+  transform: translateY(-100%);
+  fill: var(--poster-color-word);
+  font-weight: var(--poster-weight-latin);
+  letter-spacing: var(--poster-tracking-word);
+  overflow: visible;
+}
+
+@media (min-width: 80rem) {
+  /* Up the side of a narrow poster: the word's own box, turned about its bottom start corner. */
+  :not([data-open]) > .word {
+    --size: min(
+      var(--poster-narrow-word-size),
+      var(--poster-narrow-word-room) / (var(--poster-word-em) * var(--poster-word-squeeze))
+    );
+    inset: auto auto var(--poster-narrow-word-end) calc(100% - var(--poster-narrow-word-side));
+    inline-size: var(--poster-narrow-word-room);
+    max-inline-size: none;
+    margin: 0;
+    transform: rotate(-90deg);
+    transform-origin: 0 100%;
+  }
+}

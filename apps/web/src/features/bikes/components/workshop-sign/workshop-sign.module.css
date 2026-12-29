@@ -1,0 +1,67 @@
+.sign {
+  position: absolute;
+  inset: var(--poster-sign-place);
+  inline-size: var(--poster-sign-size);
+  transform: rotate(var(--poster-angle-sign));
+  transform-origin: var(--poster-origin-nail);
+  text-anchor: middle;
+  overflow: visible;
+}
+
+.sign[data-reveal='seen'] {
+  animation: swing var(--poster-duration-swing) ease-in-out var(--poster-swings);
+}
+
+.string {
+  fill: none;
+  stroke: var(--poster-color-string);
+  stroke-width: var(--poster-size-string);
+}
+
+.nail {
+  fill: var(--poster-color-nail);
+}
+
+.shadow {
+  fill: var(--poster-color-mark-shadow);
+}
+
+.board {
+  fill: var(--poster-color-sign);
+}
+
+.border {
+  fill: none;
+  stroke: var(--poster-color-spanner);
+  stroke-width: var(--poster-size-sign-border);
+}
+
+.spanner {
+  fill: var(--poster-color-spanner);
+}
+
+.label {
+  fill: var(--poster-color-sign-ink);
+  font-weight: var(--poster-weight-month);
+}
+
+@keyframes swing {
+  25% {
+    transform: rotate(calc(var(--poster-angle-sign) - var(--poster-angle-swing)));
+  }
+
+  75% {
+    transform: rotate(calc(var(--poster-angle-sign) + var(--poster-angle-swing)));
+  }
+}
+
+@media (min-width: 80rem) {
+  :not([data-open]) > .sign {
+    inset: var(--poster-narrow-mark-start) auto auto var(--poster-narrow-mark-side);
+    inline-size: var(--poster-narrow-sign-size);
+  }
+
+  h1 + * > :first-child:not([data-open]) > .sign {
+    inset-block-start: var(--poster-narrow-mark-start-first);
+  }
+}

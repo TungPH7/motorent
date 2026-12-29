@@ -370,9 +370,7 @@
     --text-footer-tagline: 0.875rem;
     --text-footer-last: 0.75rem;
     --leading-footer: 1.25;
-    --size-card: 17rem;
-    /* How tall a card and the footer are before they are first laid out (content-visibility). */
-    --size-card-placeholder: 26rem;
+    /* How tall the footer is before it is first laid out (content-visibility). */
     --size-footer-placeholder: 28.5rem;
     --size-gallery: 32rem;
     --size-facts: 32rem;

@@ -171,7 +171,28 @@
       "backOn": "Đang cho thuê, có lại từ {date}",
       "maintenance": "Đang bảo dưỡng"
     },
-    "fromPerDay": "Từ {price} một ngày",
+    "facts": {
+      "twistAndGo": "Vặn ga là chạy",
+      "footGearsNoClutch": "Số chân, không bóp côn",
+      "footGears": "Sang số bằng chân",
+      "electric": "Chạy điện",
+      "electricPower": "Chạy điện, {watts, number} W",
+      "petrol": "Chạy xăng",
+      "petrolPower": "Chạy xăng, {cc, number} cc",
+      "topSpeed": "Tối đa {kmh, number} km/h",
+      "storage": "Cốp dưới yên {liters, number} L"
+    },
+    "poster": {
+      "rentedOut": "Đang cho thuê",
+      "backOnTitle": "Có lại ngày",
+      "backOn": "Có lại ngày {date}",
+      "perDay": "một ngày",
+      "perDayEstimate": "một ngày, {estimate}",
+      "perWeek": ". {price} một tuần.",
+      "see": "Xem {model}",
+      "open": "Mở áp phích {model}",
+      "message": "Nhắn cho tiệm"
+    },
     "summary": {
       "sentence": "{name} — {kind}: {details}.",
       "bare": "{name} — {kind}.",

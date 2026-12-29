@@ -1,0 +1,58 @@
+.main {
+  padding: var(--poster-space-main);
+  padding-inline: var(--space-stage);
+}
+
+.title {
+  padding: var(--poster-space-title);
+  font-size: var(--poster-text-title);
+  font-weight: var(--poster-weight-title);
+  letter-spacing: var(--poster-tracking-title);
+}
+
+.title:not(:lang(ko), :lang(ja), :lang(zh)) {
+  line-height: 1;
+}
+
+/* Every card is as tall as the tallest: a long name or a small screen makes them all grow. That is
+   why the cards are laid out at once, with no placeholder height (content-visibility). */
+.board {
+  display: grid;
+  grid-template-rows: auto;
+  grid-auto-rows: 1fr;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--poster-size-column)), 1fr));
+  gap: var(--poster-gap);
+}
+
+/* The heading brings its own room. */
+.board > .title {
+  grid-column: 1 / -1;
+  margin-block-end: calc(-1 * var(--poster-gap));
+}
+
+@media (min-width: 80rem) {
+  .board {
+    position: relative;
+    grid-template-columns: minmax(0, 1fr);
+    grid-auto-rows: auto;
+  }
+
+  /* On the first poster, which it must not keep from being clicked. */
+  .board > .title {
+    position: absolute;
+    inset: var(--poster-place-title);
+    z-index: 1;
+    margin: 0;
+    padding: 0;
+    color: var(--poster-color-ink);
+    pointer-events: none;
+  }
+
+  .board:has(> .title + * > :first-child:not([data-open])) > .title {
+    max-inline-size: var(--poster-size-title-narrow);
+  }
+
+  .board[data-gone]:has(> .title + * > :first-child:not([data-open])) > .title {
+    font-size: var(--poster-text-title-small);
+  }
+}

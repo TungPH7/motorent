@@ -18,6 +18,7 @@ Mỗi kế hoạch cho ra phần mềm chạy được. Kế hoạch sau chỉ v
 | 5c  | [Khung 4–9 của trang chủ](../../superpowers/plans/2026-12-27-phase-2-05c-khung-4-9.md)                      | Khung 4–9, hiệu ứng cuộn và rê chuột, thanh tiến độ                                        | Xong       |
 | 5d  | Evo 3D xoay 360°                                                                                            | Chỉ làm khi bản thử dựng 3D miễn phí đạt                                                   | Chưa làm   |
 | 6   | [Đo lường và Naver](../../superpowers/plans/2026-12-24-phase-2-06-do-luong-naver.md)                        | GA4, Google Ads, banner cookie, Naver Search Advisor; làm gần ngày ra mắt                  | Xong       |
+| 7   | [Trang Bikes áp phích](../../superpowers/plans/2026-12-29-phase-2-07-trang-bikes-ap-phich.md)               | Mỗi xe một áp phích; xe đang thuê có tờ lịch ngày có lại, xe bảo dưỡng có bảng treo        | Xong       |
 
 ## Tính năng
 
@@ -35,6 +36,7 @@ Mỗi kế hoạch cho ra phần mềm chạy được. Kế hoạch sau chỉ v
 | [F2.10](F2.10-anh-song.md)                   | Ảnh sống                               | Xong       |
 | [F2.11](F2.11-hero-va-dao.md)                | Hero và section đảo của trang chủ      | Xong       |
 | [F2.12](F2.12-khung-4-9.md)                  | Khung 4–9 của trang chủ                | Xong       |
+| [F2.13](F2.13-trang-bikes.md)                | Trang Bikes áp phích                   | Xong       |
 
 Kế hoạch 1 xong ngày 22/12/2026: CI của PR #8 qua, Lighthouse đủ 6 trang.
 

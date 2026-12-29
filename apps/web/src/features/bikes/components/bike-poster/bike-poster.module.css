@@ -1,0 +1,309 @@
+/* A card of the phone; from 80rem a poster of the row, open or narrow. */
+.poster {
+  position: relative;
+  container-type: inline-size;
+  display: flex;
+  min-block-size: var(--poster-size-card);
+  border-radius: var(--poster-radius);
+  background: var(--poster-color-paper);
+  color: var(--poster-color-ink);
+  overflow: hidden;
+}
+
+.info {
+  position: relative;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  min-inline-size: 0;
+  padding: var(--poster-space-card);
+}
+
+.lead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  column-gap: var(--space-12);
+}
+
+.name {
+  font-size: var(--poster-text-name);
+  font-weight: var(--poster-weight-latin);
+  line-height: var(--poster-leading-name);
+  letter-spacing: normal;
+}
+
+.status {
+  font-size: var(--poster-text-body);
+  font-weight: var(--poster-weight-strong);
+  line-height: var(--poster-leading-status);
+}
+
+.price {
+  flex-basis: 100%;
+  margin-block-start: var(--space-4);
+  line-height: 1;
+}
+
+.amount {
+  font-size: var(--poster-text-amount);
+  font-weight: var(--poster-weight-latin);
+  letter-spacing: var(--poster-tracking-amount);
+  white-space: nowrap;
+}
+
+.per {
+  color: var(--poster-color-soft);
+  font-size: var(--poster-text-body);
+  font-weight: var(--poster-weight-text);
+}
+
+/* The week's price is on the open poster only; a card keeps to the day's. */
+.week {
+  display: none;
+}
+
+/* On a card the facts run on as sentences. */
+.facts {
+  min-block-size: var(--poster-size-facts);
+  margin: var(--poster-space-facts);
+  font-size: var(--poster-text-body);
+  font-weight: var(--poster-weight-facts);
+  line-height: var(--poster-leading-facts);
+}
+
+.facts li {
+  display: inline;
+}
+
+.facts li::after {
+  content: '. ';
+}
+
+.facts:lang(ja) li::after,
+.facts:lang(zh) li::after {
+  content: '。';
+}
+
+.see {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-8);
+  min-block-size: var(--poster-size-button);
+  border-radius: var(--radius-pill);
+  background: var(--poster-color-button);
+  color: var(--poster-color-button-ink);
+  font-size: var(--poster-text-button);
+  font-weight: var(--poster-weight-strong);
+  text-align: center;
+  text-decoration: none;
+}
+
+.see:focus-visible {
+  outline-color: var(--poster-color-ink);
+}
+
+.arrow {
+  flex: none;
+  inline-size: var(--poster-size-arrow);
+  block-size: var(--poster-size-arrow);
+  fill: none;
+  stroke: currentColor;
+  stroke-width: var(--poster-stroke-arrow);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.opener {
+  display: none;
+}
+
+@media (min-width: 80rem) {
+  .poster {
+    container-type: size;
+    flex: none;
+    inline-size: var(--poster-narrow);
+    min-block-size: 0;
+    block-size: 100%;
+    border-radius: 0;
+    transition: inline-size var(--poster-duration-open) var(--ease-out);
+  }
+
+  .poster[data-open] {
+    inline-size: var(--poster-open);
+  }
+
+  .info {
+    position: absolute;
+    inset: var(--poster-narrow-place-words);
+    display: block;
+    padding: 0;
+  }
+
+  .lead {
+    display: block;
+  }
+
+  .name {
+    margin-block-end: var(--space-4);
+    font-size: var(--poster-narrow-text-name);
+    line-height: var(--poster-narrow-leading-name);
+  }
+
+  .price {
+    margin-block-start: var(--poster-narrow-space-amount);
+  }
+
+  .amount {
+    display: block;
+    font-size: var(--poster-narrow-text-amount);
+  }
+
+  .per {
+    display: block;
+    margin-block-start: var(--poster-narrow-space-per);
+    font-size: var(--poster-narrow-text-per);
+    line-height: var(--poster-leading-status);
+  }
+
+  .facts,
+  .see {
+    display: none;
+  }
+
+  .opener {
+    position: absolute;
+    inset: 0;
+    display: block;
+    border: 0;
+    background: none;
+    cursor: pointer;
+  }
+
+  .opener:focus-visible {
+    outline-color: var(--poster-color-ink);
+    outline-offset: calc(-1 * (var(--focus-width) + var(--focus-offset)));
+  }
+
+  .poster[data-open] .opener {
+    display: none;
+  }
+
+  .poster[data-open] .info {
+    inset: var(--poster-place-words);
+    display: flex;
+    flex-direction: row;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: var(--poster-gap-words);
+  }
+
+  .poster[data-open]:last-child .info {
+    inset: var(--poster-place-words-last);
+    gap: var(--poster-gap-words-last);
+  }
+
+  .poster[data-open] .lead {
+    min-inline-size: 0;
+  }
+
+  /* The giant word says it; a screen reader still finds the heading. */
+  .poster[data-open] .name {
+    position: absolute;
+    inline-size: var(--border-width);
+    block-size: var(--border-width);
+    margin: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .poster[data-open] .price {
+    margin-block-start: var(--poster-space-amount);
+  }
+
+  .poster[data-open] .amount {
+    font-size: var(--poster-text-amount);
+    letter-spacing: var(--poster-tracking-amount-open);
+  }
+
+  .poster[data-open] .per {
+    margin-block-start: var(--poster-space-per);
+    font-size: var(--poster-text-per);
+  }
+
+  .poster[data-open] .week {
+    display: inline;
+  }
+
+  .poster[data-open] .facts {
+    display: block;
+    flex: none;
+    min-block-size: 0;
+    margin: 0;
+    font-size: var(--poster-text-facts);
+    line-height: var(--poster-leading-facts-open);
+    max-inline-size: var(--poster-size-facts-open);
+  }
+
+  .poster[data-open] .facts li {
+    display: list-item;
+  }
+
+  .poster[data-open] .facts li::after {
+    content: none;
+  }
+
+  .poster[data-open] .see {
+    display: flex;
+    padding: var(--poster-space-button);
+    white-space: nowrap;
+  }
+
+  /* While a poster opens, its words wait until there is room for them. */
+  [data-moved] > .poster .info {
+    animation: words-in var(--poster-duration-words) var(--ease-out) var(--poster-delay-words)
+      backwards;
+  }
+
+  [data-moved] > .poster[data-open] .info {
+    animation-name: open-words-in;
+  }
+}
+
+/* Without script nothing can open: a narrow poster leads to its bike instead. */
+@media (min-width: 80rem) and (scripting: none) {
+  .opener {
+    display: none;
+  }
+
+  .poster:not([data-open]) .see {
+    position: absolute;
+    inset: 0;
+    display: block;
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .poster {
+    transition: none;
+  }
+}
+
+/* Two names for one movement: a poster that opens or closes plays it again. */
+@keyframes words-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes open-words-in {
+  from {
+    opacity: 0;
+  }
+}

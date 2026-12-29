@@ -54,15 +54,17 @@ describe('global CSS', () => {
 
   it('skips laying out what starts below the first screen until it is scrolled to', () => {
     // The first layout shapes every text on the page (the footer's CJK language names included):
-    // the footer and the model cards wait until they near the screen, with a token size meanwhile.
+    // the footer and the rows of posters wait until they near the screen, with a token size meanwhile.
     for (const file of [
       '../components/layout/site-footer/site-footer.module.css',
-      '../components/bikes/model-grid/model-grid.module.css',
+      '../features/bikes/components/poster-row/poster-row.module.css',
     ]) {
       const css = read(file);
       expect(css, file).toMatch(/content-visibility: auto;/);
       // The height only: a placeholder width would make a card wider than a 375 px screen.
-      expect(css, file).toMatch(/contain-intrinsic-block-size: auto var\(--size-[\w-]+\);/);
+      expect(css, file).toMatch(
+        /contain-intrinsic-block-size: auto var\(--(?:poster-)?size-[\w-]+\);/,
+      );
       expect(css, file).not.toMatch(/contain-intrinsic-size:/);
     }
   });

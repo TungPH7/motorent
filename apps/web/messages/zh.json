@@ -171,7 +171,28 @@
       "backOn": "已租出，{date}起可租",
       "maintenance": "保养中"
     },
-    "fromPerDay": "每天 {price} 起",
+    "facts": {
+      "twistAndGo": "拧油门就走",
+      "footGearsNoClutch": "脚踩换挡，无需离合",
+      "footGears": "脚踩换挡",
+      "electric": "电动",
+      "electricPower": "电动，{watts, number} W",
+      "petrol": "汽油",
+      "petrolPower": "汽油，{cc, number} cc",
+      "topSpeed": "最高 {kmh, number} km/h",
+      "storage": "座下储物 {liters, number} L"
+    },
+    "poster": {
+      "rentedOut": "已租出",
+      "backOnTitle": "可租日期",
+      "backOn": "{date}起可租",
+      "perDay": "每天",
+      "perDayEstimate": "每天，{estimate}",
+      "perWeek": "。每周 {price}。",
+      "see": "查看 {model}",
+      "open": "展开 {model}",
+      "message": "给我们发消息"
+    },
     "summary": {
       "sentence": "{name}——{kind}：{details}。",
       "bare": "{name}——{kind}。",

@@ -1,0 +1,64 @@
+.poster {
+  display: flex;
+  flex-direction: column;
+  grid-column: 1 / -1;
+  align-items: flex-start;
+  justify-content: flex-end;
+  gap: var(--space-20);
+  min-block-size: var(--poster-size-card);
+  padding: var(--space-20);
+  border-radius: var(--poster-radius);
+  background: var(--poster-color-paper);
+  color: var(--poster-color-ink);
+}
+
+.text {
+  font-size: var(--poster-text-empty);
+  font-weight: var(--poster-weight-title);
+  letter-spacing: var(--poster-tracking-title);
+}
+
+.text:not(:lang(ko), :lang(ja), :lang(zh)) {
+  line-height: var(--poster-leading-empty);
+}
+
+.message {
+  display: flex;
+  align-self: stretch;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-8);
+  min-block-size: var(--poster-size-button);
+  border-radius: var(--radius-pill);
+  background: var(--poster-color-button);
+  color: var(--poster-color-button-ink);
+  font-size: var(--poster-text-button);
+  font-weight: var(--poster-weight-strong);
+  text-decoration: none;
+}
+
+.message:focus-visible {
+  outline-color: var(--poster-color-ink);
+}
+
+.mark {
+  inline-size: var(--size-icon);
+  block-size: var(--size-icon);
+  fill: currentColor;
+}
+
+@media (min-width: 80rem) {
+  .poster {
+    min-block-size: var(--poster-size-panel);
+    padding: var(--poster-space-empty);
+  }
+
+  .text {
+    max-inline-size: var(--poster-measure-empty);
+  }
+
+  .message {
+    align-self: flex-start;
+    padding: var(--poster-space-button);
+  }
+}
