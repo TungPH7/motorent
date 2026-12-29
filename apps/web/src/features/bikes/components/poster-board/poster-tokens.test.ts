@@ -3,36 +3,21 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { POSTER_PALETTES } from '~/lib/bikes/poster-order';
+import { contrast, hexTokens } from '~/testing/css-colours';
 
 const css = readFileSync(join(import.meta.dirname, 'poster-tokens.module.css'), 'utf8');
+/** The tokens of the bikes page alone. */
+const boardCss = readFileSync(join(import.meta.dirname, 'board-tokens.module.css'), 'utf8');
 
 /** WCAG 1.4.3, body text. */
 const BODY_TEXT = 4.5;
 /** WCAG 1.4.11, what shows the state of a control. */
 const CONTROL_STATE = 3;
 
-function colours(selector: RegExp): Record<string, string> {
-  const block = selector.exec(css)?.[1] ?? '';
-  return Object.fromEntries(
-    [...block.matchAll(/--poster-color-([\w-]+):\s*(#[0-9a-f]{6})\b/g)].map(([, name, hex]) => [
-      name ?? '',
-      hex ?? '',
-    ]),
-  );
-}
-
-function luminance(hex: string): number {
-  const [r = 0, g = 0, b = 0] = [1, 3, 5].map((index) => {
-    const channel = parseInt(hex.slice(index, index + 2), 16) / 255;
-    return channel <= 0.03928 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4;
-  });
-  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
-}
-
-function contrast(a = '', b = ''): number {
-  const [light = 0, dark = 0] = [luminance(a), luminance(b)].sort((x, y) => y - x);
-  return (light + 0.05) / (dark + 0.05);
-}
+const colours = (block: RegExp) => ({
+  ...hexTokens(css, block, 'poster'),
+  ...hexTokens(boardCss, block, 'poster'),
+});
 
 const day = colours(/\n\.tokens \{([\s\S]*?)\n\}/);
 const night = { ...day, ...colours(/\[data-mode='dark'\]\) \.tokens \{([\s\S]*?)\n\}/) };

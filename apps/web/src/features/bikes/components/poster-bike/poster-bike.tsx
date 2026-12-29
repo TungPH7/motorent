@@ -1,14 +1,15 @@
 import Image from 'next/image';
+
 import type { MaskBox } from '~/lib/photos/mask-box';
 import type { ModelPhoto } from '~/lib/photos/model-photos';
+import { BikeStand } from './bike-stand';
 import styles from './poster-bike.module.css';
-import { posterBikeStyle } from './poster-bike-style';
 
 /** The photo's width (poster-tokens.module.css): the open poster's on a wide screen, a card's. */
 const PHOTO_SIZES = '(min-width: 80rem) 42rem, 24rem';
 
 export interface PosterBikeProps {
-  photo: ModelPhoto | null;
+  photo: ModelPhoto;
   box: MaskBox | null;
   /** Not on show: laid ready under the poster, for the bike a guest may choose next. */
   hidden?: boolean;
@@ -32,14 +33,8 @@ export function PosterBike({
   eager = false,
   priority,
 }: PosterBikeProps) {
-  if (photo === null) return null;
   return (
-    <div
-      className={styles.bike}
-      style={posterBikeStyle(photo, box)}
-      data-cutout={box && photo.depthSrc ? 'true' : undefined}
-      data-shown={hidden ? undefined : 'true'}
-    >
+    <BikeStand photo={photo} box={box} hidden={hidden}>
       <div className={styles.frame}>
         <Image
           src={photo.src}
@@ -51,6 +46,6 @@ export function PosterBike({
           {...(priority && { fetchPriority: 'high' as const })}
         />
       </div>
-    </div>
+    </BikeStand>
   );
 }

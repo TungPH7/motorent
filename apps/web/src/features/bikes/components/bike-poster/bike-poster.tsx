@@ -1,11 +1,11 @@
 import { Link } from '~/i18n/navigation';
 import type { PosterView } from '../bike-list-page/poster-views';
-import { PosterBike } from '../poster-bike/poster-bike';
-import { PaintChips } from '../paint-chips/paint-chips';
 import tokens from '../poster-board/poster-tokens.module.css';
+import { PosterBike } from '../poster-bike/poster-bike';
 import { PosterWord } from '../poster-word/poster-word';
 import { WallCalendar } from '../wall-calendar/wall-calendar';
 import { WorkshopSign } from '../workshop-sign/workshop-sign';
+import { PaintChips } from '../paint-chips/paint-chips';
 import styles from './bike-poster.module.css';
 import { useBikePoster } from './use-bike-poster';
 
@@ -39,11 +39,11 @@ export function BikePoster({ poster, open, priority, onOpen }: BikePosterProps) 
       data-units={unit ? 'true' : undefined}
     >
       <PosterWord word={poster.word} />
-      {bikes.map(({ photo, box, shown, called }) => (
+      {bikes.map(({ bike, photo, shown, called }) => (
         <PosterBike
           key={photo.src}
           photo={photo}
-          box={box}
+          box={bike.box}
           hidden={!shown}
           eager={called}
           priority={priority && !called}

@@ -252,6 +252,20 @@
         "noDay": "您好！这辆车什么时候可以租？{color, select, none {} other {{paint} }}{model}{year, select, none {} other {，{year} 年款}}，车牌 {plate}。"
       }
     },
+    "pick": {
+      "title": "挑选您的 {model}",
+      "photo": "{model}，{paint}",
+      "outline": "{paint} {model} 的轮廓",
+      "noPhoto": "暂无照片",
+      "inPicture": "当前图片：{bike}",
+      "notInPicture": "这辆车还没有照片。",
+      "back": "{date}起可租",
+      "showMore": "再看 {count, number} 辆",
+      "moreFree": "{free, plural, =0 {今天都不可租} other {# 辆今天可租}}",
+      "opens": "打开 {app}，消息中已写明这辆车。",
+      "opensPlain": "打开 {app}，请告诉我们您想租哪辆车。",
+      "calls": "拨打店铺电话。"
+    },
     "summary": {
       "sentence": "{name}——{kind}：{details}。",
       "bare": "{name}——{kind}。",
@@ -265,7 +279,6 @@
     "title": "我们的车辆",
     "lead": "踏板车和电动车，附今日可租状态。",
     "empty": "目前没有可显示的车辆。给我们发消息，我们帮您挑选。",
-    "back": "全部车辆",
     "photos": "照片",
     "photoAlt": "{model}，第 {n} 张，共 {count} 张",
     "plansHeading": "价格",

@@ -49,6 +49,15 @@ describe('Measurement', () => {
     expect(dataLayer()[6]?.[2]).toEqual({ page_location: landing });
   });
 
+  it('keeps the bike a guest opened out of the landing address, and the ad’s own words in', () => {
+    window.history.replaceState(null, '', '/en/bikes/evo?bike=43T1-000.01&utm_source=g');
+    renderWithIntl(<Measurement ids={IDS} privacyHref="/en/privacy" />);
+    const page_location = `${window.location.origin}/en/bikes/evo?utm_source=g`;
+    expect(dataLayer()[5]?.[2]).toEqual({ send_to: 'G-TEST1234', page_location });
+    expect(dataLayer()[6]?.[2]).toEqual({ page_location });
+    window.history.replaceState(null, '', '/');
+  });
+
   it('applies a stored choice right after the defaults, before js', () => {
     window.localStorage.setItem(
       CONSENT_STORAGE_KEY,

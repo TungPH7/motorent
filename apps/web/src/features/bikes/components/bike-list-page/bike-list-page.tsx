@@ -2,8 +2,8 @@ import type { PublicBikeModel, PublicSite } from '@motorent/contracts/public-sit
 import { useTranslations } from 'next-intl';
 import type { Locale } from '~/config/i18n';
 import type { MaskBox } from '~/lib/photos/mask-box';
-import { NoBikesPoster } from '../no-bikes-poster/no-bikes-poster';
 import { PosterBoard } from '../poster-board/poster-board';
+import { NoBikesPoster } from '../no-bikes-poster/no-bikes-poster';
 import { posterViews } from './poster-views';
 
 export interface BikeListPageProps {

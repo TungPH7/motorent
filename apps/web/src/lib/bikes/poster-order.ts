@@ -29,6 +29,10 @@ export function posterOrder(models: readonly PublicBikeModel[]): PosterSlot[] {
   }, []);
 }
 
+/** The colour a model has on the bikes page, which its own page keeps. */
+export const posterPalette = (models: readonly PublicBikeModel[], slug: string): PosterPalette =>
+  posterOrder(models).find(({ model }) => model.slug === slug)?.palette ?? POSTER_PALETTES[0];
+
 function paletteAt(index: number): PosterPalette {
   return POSTER_PALETTES[index % POSTER_PALETTES.length] ?? POSTER_PALETTES[0];
 }

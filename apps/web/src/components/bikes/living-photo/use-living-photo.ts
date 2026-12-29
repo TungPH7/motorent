@@ -16,8 +16,19 @@ export const LIVING_PHOTO_IDLE_MS = 3000;
 /** The custom property that hands the depth map to the dark-mode mask (living-photo.module.css). */
 const DEPTH_PROPERTY = '--living-photo-depth';
 
-/** A red halo on a dark page; a grey shadow on a light one, and always on an island's own ground. */
-const haloFor = (dark: boolean, cutout: boolean): Halo => (dark && !cutout ? 'red' : 'shadow');
+/** A red halo on a dark page; a grey shadow on a light one, and always on a scenery of its own. */
+const haloFor = (dark: boolean, ownGround: boolean): Halo =>
+  dark && !ownGround ? 'red' : 'shadow';
+
+export interface LivingPhotoOptions {
+  /** Cut out here, with this frame's mask or as a card (an island). */
+  cutout: boolean;
+  /** Cut out by the page, with a mask of its own (a poster). */
+  cutByPage?: boolean;
+  /** Never a canvas. */
+  still?: boolean;
+  onLivingChange?: ((living: boolean) => void) | undefined;
+}
 
 /** Calls back when the page's mode changes (the theme script and the toggle set it on <html>). */
 function subscribeToMode(onChange: () => void): () => void {
@@ -49,18 +60,19 @@ const isDarkOnServer = (): boolean => false;
  *   still image hides. A canvas that loses its WebGL context goes, and the still image stays.
  * A cut-out photo (on an island) wants its map in both modes, to stand there without its
  * background. Without a map, on a data-saving connection, or when the map cannot load, it is a card
- * instead.
+ * instead. A photo the page cuts out itself (on a poster) wants its map for the canvas only.
  * A still photo (`still`) never has a canvas, and lets go of the one it had; its mask or card stays.
- * The halo follows the page's mode, except on an island. Leaving the page cancels the waits and the map's download, and
- * ends the living photo, also one that finishes mounting afterwards.
+ * The halo follows the page's mode, except on an island or a poster. Leaving the page cancels the
+ * waits and the map's download, and ends the living photo, also one that finishes mounting
+ * afterwards.
  */
 export function useLivingPhoto(
   src: string,
   depthSrc: string | null,
-  cutout: boolean,
-  still = false,
-  onLivingChange?: (living: boolean) => void,
+  { cutout, cutByPage = false, still = false, onLivingChange }: LivingPhotoOptions,
 ) {
+  /** The canvas draws the bike without its background. */
+  const ownGround = cutout || cutByPage;
   const frameRef = useRef<HTMLDivElement>(null);
   const imageRef = useRef<HTMLImageElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -86,7 +98,10 @@ export function useLivingPhoto(
   const hasCanvas = hasMap && started === photoKey && !still;
   const living = hasCanvas && drawn === photoKey;
   /** Something wants the map (the canvas, or a mask) and it is not in yet. */
-  const loadMap = photoKey !== null && !hasMap && (cutout || started === photoKey || darkPage);
+  const loadMap =
+    photoKey !== null &&
+    !hasMap &&
+    (cutout || (started === photoKey && !still) || (darkPage && !cutByPage));
   const isCard = photoKey === null || savingData || mapFailed === photoKey;
 
   useEffect(() => {
@@ -145,14 +160,14 @@ export function useLivingPhoto(
       // The size next/image chose for this screen: the pixels the guest already sees, so the
       // first frame matches the still image.
       const shown = imageRef.current?.currentSrc ?? '';
-      const halo = haloFor(isDarkPage(), cutout);
+      const halo = haloFor(isDarkPage(), ownGround);
       const result = await mountLivingPhoto({
         frame,
         canvas,
         photoUrl: shown === '' ? src : shown,
         depthUrl: depthSrc,
         halo,
-        cutout,
+        cutout: ownGround,
         win: window,
       });
       // Gone while it mounted: it still has to let go of its context and listeners.
@@ -182,17 +197,17 @@ export function useLivingPhoto(
       // the still image shows until then.
       setDrawn(null);
     };
-  }, [hasCanvas, photoKey, src, depthSrc, cutout]);
+  }, [hasCanvas, photoKey, src, depthSrc, ownGround]);
 
   // The halo follows the page's mode, also a change made while it mounted.
   useEffect(() => {
     const current = mountedRef.current;
     if (!living || current === null) return;
-    const halo = haloFor(darkPage, cutout);
+    const halo = haloFor(darkPage, ownGround);
     if (halo === current.halo) return;
     current.halo = halo;
     current.photo.setHalo(halo);
-  }, [living, darkPage, cutout]);
+  }, [living, darkPage, ownGround]);
 
   useEffect(() => {
     onLivingChange?.(living);

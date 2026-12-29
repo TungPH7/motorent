@@ -17,6 +17,13 @@ describe('returnDay', () => {
     expect(returnDay(RENTED, locale, NOW)).toMatchObject({ day, month, shortMonth });
   });
 
+  it('writes the day and the short month as the language does', () => {
+    const shortDate = (locale: 'en' | 'fr' | 'ja') => returnDay(RENTED, locale, NOW)?.shortDate;
+    expect(shortDate('en')).toBe('3 Jan');
+    expect(shortDate('fr')).toBe('3 janv.');
+    expect(shortDate('ja')).toBe('1月3日');
+  });
+
   it("is today's leaf, by the shop's date, for an answer cached before midnight", () => {
     // Midnight of 4 January in Da Nang, still the 3rd in UTC.
     const midnight = new Date('2027-01-03T17:00:00.000Z');

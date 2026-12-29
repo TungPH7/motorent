@@ -1,0 +1,146 @@
+/* The cells of a row's grid (paint-card.module.css). On a phone the name and the status stand one
+   over the other, centred together; on a wide screen everything stands on one line. */
+.paint {
+  grid-row: 1 / -1;
+  grid-column: 1;
+  align-self: stretch;
+  background: linear-gradient(
+    var(--stage-angle-paint),
+    var(--paint-color-light, transparent) 0 var(--stage-light),
+    var(--paint-color, transparent) var(--stage-light)
+  );
+  box-shadow: var(--stage-edge-paint);
+}
+
+.paint[data-gone] {
+  filter: var(--stage-gone-paint);
+}
+
+.name,
+.status {
+  grid-column: 2;
+  padding-inline-start: calc(var(--stage-gap-row) - var(--stage-gap-plate));
+  line-height: var(--stage-leading-row);
+}
+
+.name {
+  grid-row: 2;
+  /* A long colour may run up to the plate. */
+  margin-inline-end: calc(-1 * var(--stage-space-name));
+  overflow-wrap: anywhere;
+}
+
+.title,
+.color {
+  font-size: var(--stage-text-bike);
+  font-weight: var(--stage-weight-heavy);
+}
+
+.color,
+.year,
+.shortWords {
+  display: none;
+}
+
+.status {
+  grid-row: 3;
+  color: var(--stage-color-free);
+  font-size: var(--stage-text-status);
+  font-weight: var(--stage-weight-free);
+}
+
+.status[data-gone] {
+  color: var(--stage-color-soft);
+  font-weight: var(--stage-weight-soft);
+}
+
+.plate {
+  grid-row: 1 / -1;
+  grid-column: 3;
+}
+
+/* What hangs on the paint of a bike that is away. */
+.mark {
+  --poster-chip-mark-start: 0;
+  --poster-chip-leaf-end: 0;
+  --poster-chip-leaf-size: 100%;
+  --poster-chip-sign-end: 0;
+  --poster-chip-sign-size: 100%;
+
+  position: absolute;
+  aspect-ratio: var(--stage-ratio-leaf);
+  inline-size: var(--stage-size-leaf);
+  inset: var(--stage-place-leaf);
+}
+
+.mark[data-mark='sign'] {
+  aspect-ratio: var(--stage-ratio-sign);
+  inline-size: var(--stage-size-sign);
+  inset: var(--stage-place-sign);
+}
+
+[data-chosen] .mark {
+  translate: var(--stage-shift-chosen) 0;
+}
+
+@media (min-width: 80rem) {
+  .title {
+    display: none;
+  }
+
+  .color {
+    display: inline;
+  }
+
+  .year {
+    display: block;
+    color: var(--stage-color-soft);
+    font-size: var(--stage-text-year);
+    font-weight: var(--stage-weight-year);
+  }
+
+  .name,
+  .status,
+  .plate {
+    grid-row: 1;
+  }
+
+  .status {
+    grid-column: 4;
+    display: flex;
+    align-items: center;
+    gap: var(--stage-gap-status);
+    padding: 0;
+    margin-inline-end: calc(-1 * var(--stage-space-status));
+  }
+
+  /* The sign and its words are the longest pair. */
+  fieldset:not([data-many]) .status:has([data-mark='sign']) {
+    gap: var(--stage-gap-sign);
+    font-size: var(--stage-text-sign);
+  }
+
+  fieldset[data-many] .year {
+    display: inline;
+    color: inherit;
+  }
+
+  fieldset[data-many] .words {
+    display: none;
+  }
+
+  fieldset[data-many] .shortWords {
+    display: inline;
+  }
+
+  fieldset:not([data-many]) .status[data-gone] {
+    color: inherit;
+  }
+
+  fieldset:not([data-many]) .mark {
+    position: relative;
+    flex: none;
+    inset: auto;
+    translate: none;
+  }
+}

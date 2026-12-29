@@ -252,6 +252,20 @@
         "noDay": "Hello! When can I rent the {color, select, none {} other {{paint} }}{model}{year, select, none {} other {, {year}}}, plate {plate}?"
       }
     },
+    "pick": {
+      "title": "Pick your {model}",
+      "photo": "{model}, {paint}",
+      "outline": "The shape of a {model} in {paint} paint",
+      "noPhoto": "No photo yet",
+      "inPicture": "Now in the picture: {bike}",
+      "notInPicture": "There is no photo of this bike yet.",
+      "back": "Back {date}",
+      "showMore": "Show {count, number} more",
+      "moreFree": "{free, plural, =0 {None free today} other {# free today}}",
+      "opens": "Opens {app} with this bike in the message.",
+      "opensPlain": "Opens {app}. Tell us which bike you want.",
+      "calls": "Calls the shop."
+    },
     "summary": {
       "sentence": "{name} — {kind}: {details}.",
       "bare": "{name} — {kind}.",
@@ -265,7 +279,6 @@
     "title": "Our bikes",
     "lead": "Scooters and electric bikes, with today’s status.",
     "empty": "No bikes to show right now. Message us and we will help you choose.",
-    "back": "All bikes",
     "photos": "Photos",
     "photoAlt": "{model}, photo {n} of {count}",
     "plansHeading": "Prices",

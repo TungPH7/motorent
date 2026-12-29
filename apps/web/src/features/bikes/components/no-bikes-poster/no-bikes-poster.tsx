@@ -4,8 +4,9 @@ import { ContactLink } from '~/components/contact-link/contact-link';
 import type { Locale } from '~/config/i18n';
 import { CHAT_MARKS_URL } from '~/lib/chat/chat-marks';
 import { siteChatButtons } from '~/lib/chat/site-chat-buttons';
-import board from '../poster-board/poster-board.module.css';
 import tokens from '../poster-board/poster-tokens.module.css';
+import boardTokens from '../poster-board/board-tokens.module.css';
+import board from '../poster-board/poster-board.module.css';
 import styles from './no-bikes-poster.module.css';
 
 /** The page with no bike to show: one poster that says so, and a way to write to the shop. */
@@ -15,7 +16,7 @@ export function NoBikesPoster({ site, locale }: { site: PublicSite; locale: Loca
   // WeChat has no link; the dock's own button opens its sheet.
   const app = siteChatButtons(site, locale, chat('prefill')).main.find(({ href }) => href !== null);
   return (
-    <main id="main" className={`${tokens.tokens} ${board.main}`}>
+    <main id="main" className={`${tokens.tokens} ${boardTokens.tokens} ${board.main}`}>
       <div className={`${tokens.palette} ${board.board}`} data-palette="yellow">
         <h1 className={board.title}>{t('title')}</h1>
         <div className={styles.poster}>

@@ -2,7 +2,12 @@ import { screen } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { loadModelDescription } from '~/lib/api/articles-data';
 import { getBikeModels, getSite } from '~/lib/api/site-data';
-import { articleFixture, bikeModelFixture } from '~/testing/msw/public-api';
+import {
+  articleFixture,
+  bikeModelFixture,
+  bikeUnitFixture,
+  siteFixture,
+} from '~/testing/msw/public-api';
 import { renderWithIntl } from '~/testing/render';
 import Page, { generateMetadata } from './page';
 
@@ -29,13 +34,17 @@ vi.mock('~/lib/i18n/metadata-locale', () => ({
 }));
 
 const model = bikeModelFixture();
-const params = { params: Promise.resolve({ locale: 'en', slug: model.slug }) };
+const at = (query: Record<string, string | string[]>) => ({
+  params: Promise.resolve({ locale: 'en', slug: model.slug }),
+  searchParams: Promise.resolve(query),
+});
+const params = at({});
 const description = (preview: boolean) =>
   articleFixture({ kind: 'MODEL', description: 'From the CMS.', preview });
 
 beforeEach(() => {
   vi.mocked(getBikeModels).mockResolvedValue([model]);
-  vi.mocked(getSite).mockResolvedValue({ rates: null } as Awaited<ReturnType<typeof getSite>>);
+  vi.mocked(getSite).mockResolvedValue(siteFixture());
   vi.mocked(loadModelDescription).mockResolvedValue(null);
 });
 
@@ -46,12 +55,38 @@ describe('bike page', () => {
     expect(await generateMetadata(params)).not.toHaveProperty('robots');
     renderWithIntl(await Page(params));
     expect(screen.getByText('From the CMS.')).toBeInTheDocument();
-    expect(screen.queryByRole('status')).not.toBeInTheDocument();
+    expect(screen.queryByText('Draft preview')).not.toBeInTheDocument();
   });
 
   it('falls back to the spec sentence in the metadata without one', async () => {
     expect(await generateMetadata(params)).toMatchObject({
       description: expect.stringContaining('125 cc') as string,
+    });
+  });
+
+  describe('opened at one of its bikes', () => {
+    const plates = ['43T1-000.01', '43T1-000.02'];
+    beforeEach(() => {
+      const units = plates.map((plate) => bikeUnitFixture({ plate }));
+      vi.mocked(getBikeModels).mockResolvedValue([{ ...model, units }]);
+    });
+    const checked = () =>
+      screen.getAllByRole<HTMLInputElement>('radio').findIndex((radio) => radio.checked);
+
+    it.each([
+      [{ bike: '43T1-000.02' }, 1],
+      [{ bike: '43T1-999.99' }, 0],
+      [{ bike: ['43T1-000.02', '43T1-000.01'] }, 0],
+      [{}, 0],
+    ])('has the bike of %o picked', async (query, place) => {
+      renderWithIntl(await Page(at(query)));
+      expect(checked()).toBe(place);
+    });
+
+    it('keeps the page’s own address, without the bike', async () => {
+      expect(await generateMetadata(at({ bike: '43T1-000.02' }))).toMatchObject({
+        path: `/bikes/${model.slug}`,
+      });
     });
   });
 
@@ -61,6 +96,6 @@ describe('bike page', () => {
       robots: { index: false, follow: false },
     });
     renderWithIntl(await Page(params));
-    expect(screen.getByRole('status')).toBeInTheDocument();
+    expect(screen.getByText('Draft preview').closest('[role=status]')).toBeInTheDocument();
   });
 });

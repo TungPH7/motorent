@@ -25,6 +25,7 @@ export interface LivingPhotoProps {
    * colour modes, or shown as a white-bordered card where it cannot be.
    */
   cutout?: boolean | undefined;
+
   /**
    * Keep the still photo only: no canvas, or the one it has goes (an island flying away while the
    * next one takes the page's one canvas). A cut-out photo stays cut out, or stays a card.
@@ -50,6 +51,7 @@ export function LivingPhoto({
   className,
   inScroller = false,
   cutout = false,
+
   still = false,
   onLivingChange,
 }: LivingPhotoProps) {
@@ -63,7 +65,7 @@ export function LivingPhoto({
     living,
     cutoutState,
     frameStyle,
-  } = useLivingPhoto(src, depthSrc, cutout, still, onLivingChange);
+  } = useLivingPhoto(src, depthSrc, { cutout, still, onLivingChange });
   return (
     <div
       ref={frameRef}
