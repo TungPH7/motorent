@@ -10,7 +10,7 @@ import styles from './faq-body.module.css';
 export interface FaqBodyProps {
   /** What comes before the first question. */
   intro: ArticleBlock[];
-  items: FaqItem[];
+  items: Pick<FaqItem, 'question' | 'answer'>[];
   photos: Record<string, ArticlePhoto>;
   shopValues: Record<string, ShopValue | null>;
   locale: Locale;

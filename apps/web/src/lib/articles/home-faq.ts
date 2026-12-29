@@ -1,7 +1,7 @@
 import 'server-only';
 import type { Locale } from '~/config/i18n';
 import { loadPage } from '~/lib/api/articles-data';
-import { faqSections } from './faq-sections';
+import { faqItems, faqSections } from './faq-sections';
 import { plainText } from './plain-text';
 import { shopValueWriter } from './shop-value-writer';
 
@@ -28,8 +28,8 @@ export async function homeFaqItems(locale: Locale): Promise<HomeFaqItem[]> {
     const article = await loadPage('FAQ', locale);
     if (article === null) return [];
     const write = await shopValueWriter(article.shopValues, locale);
-    return faqSections(article.body, write)
-      .items.map(({ question, answer }) => ({
+    return faqItems(faqSections(article.body, write))
+      .map(({ question, answer }) => ({
         question,
         answer: plainText(answer, write)
           .split('\n')

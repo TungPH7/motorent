@@ -73,6 +73,31 @@ describe('homeFaqItems', () => {
     expect(items[0]?.answer).toEqual(['First.', 'Second.']);
   });
 
+  it('the questions of the groups in the order of the page, never the name of a group', async () => {
+    const askInGroup = (question: string): ArticleBlock => ({
+      type: 'heading',
+      attrs: { level: 3 },
+      content: [{ type: 'text', text: question }],
+    });
+    publish([
+      ask('Before you rent'),
+      ...say('What to know first.'),
+      askInGroup('One?'),
+      ...say('First.'),
+      ask('Two?'),
+      ...say('Second.'),
+      ask('On the road'),
+      askInGroup('Three?'),
+      ...say('Third.'),
+    ]);
+    const { homeFaqItems } = await load();
+    await expect(homeFaqItems('en')).resolves.toEqual([
+      { question: 'One?', answer: ['First.'] },
+      { question: 'Two?', answer: ['Second.'] },
+      { question: 'Three?', answer: ['Third.'] },
+    ]);
+  });
+
   it('a question whose answer has no words leaves its place to the next', async () => {
     publish([
       ask('Only a picture?'),

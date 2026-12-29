@@ -6,7 +6,7 @@ import { FaqBody } from '~/features/articles/components/faq-body/faq-body';
 import { SiteArticlePage } from '~/features/articles/components/site-article-page/site-article-page';
 import { SiteChatDock } from '~/features/chat/components/chat-dock/site-chat-dock';
 import { loadPageOrPreview } from '~/lib/api/articles-data';
-import { faqSections } from '~/lib/articles/faq-sections';
+import { faqItems, faqSections } from '~/lib/articles/faq-sections';
 import { plainText } from '~/lib/articles/plain-text';
 import { shopValueWriter } from '~/lib/articles/shop-value-writer';
 import { articlePageMetadata, pageBreadcrumbs } from '~/lib/articles/site-page-seo';
@@ -39,7 +39,8 @@ export default async function Page({ params }: { params: Promise<{ locale: strin
   const site = await getSite();
   const write = await shopValueWriter(article.shopValues, locale);
   const photos = articlePhotos(article.photos);
-  const { intro, items } = faqSections(article.body, write);
+  const sections = faqSections(article.body, write);
+  const items = faqItems(sections);
   const faq = faqPage(
     items.map((item) => ({ question: item.question, answer: plainText(item.answer, write) })),
   );
@@ -58,7 +59,7 @@ export default async function Page({ params }: { params: Promise<{ locale: strin
         chatSite={site}
         body={
           <FaqBody
-            intro={intro}
+            intro={sections.intro}
             items={items}
             photos={photos}
             shopValues={article.shopValues}
