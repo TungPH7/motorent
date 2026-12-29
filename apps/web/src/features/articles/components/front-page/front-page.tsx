@@ -1,16 +1,18 @@
 import type { PublicSite } from '@motorent/contracts/public-site';
 import { ROUTES } from '~/config/routes';
+// The paper's shared parts in one order on its three pages, this page's own styles after them: the
+// build then cuts one stylesheet they share and one for each (scripts/check-stylesheets.mjs).
+import { PaperSheet } from '../paper/paper-sheet';
 import { BikeAd } from '../bike-ad/bike-ad';
 import { GuidePager } from '../guide-pager/guide-pager';
 import { GiantTitle } from '../paper/giant-title';
-import { PaperSheet } from '../paper/paper-sheet';
-import print from '../paper/paper-type.module.css';
+import { PhotoStory } from '../paper/photo-story';
+import { LeadStory } from './lead-story';
 import { ColourBlock } from './colour-block';
+import { TopicBar } from './topic-bar';
+import print from '../paper/paper-type.module.css';
 import tokens from './front-tokens.module.css';
 import styles from './front-page.module.css';
-import { LeadStory } from './lead-story';
-import { PhotoStory } from '../paper/photo-story';
-import { TopicBar } from './topic-bar';
 import { useFrontPage, type FrontPageInput } from './use-front-page';
 
 export interface FrontPageProps extends FrontPageInput {

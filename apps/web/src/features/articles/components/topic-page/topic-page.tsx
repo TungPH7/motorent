@@ -2,9 +2,11 @@ import { useId } from 'react';
 import { ROUTES } from '~/config/routes';
 import { Link } from '~/i18n/navigation';
 import { TOPIC_SLUGS } from '~/lib/articles/guide-topics';
+// The paper's shared parts in one order on its three pages, this page's own styles after them: the
+// build then cuts one stylesheet they share and one for each (scripts/check-stylesheets.mjs).
+import { PaperSheet } from '../paper/paper-sheet';
 import { GuidePager } from '../guide-pager/guide-pager';
 import { GiantTitle } from '../paper/giant-title';
-import { PaperSheet } from '../paper/paper-sheet';
 import { topicTiles } from '../paper/paper-tiles';
 import paper from '../paper/paper-tokens.module.css';
 import print from '../paper/paper-type.module.css';
