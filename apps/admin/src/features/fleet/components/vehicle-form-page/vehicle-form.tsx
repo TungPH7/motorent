@@ -71,7 +71,12 @@ export function VehicleForm({ vehicle, choices }: VehicleFormProps) {
           )}
           <SelectField
             label={t('fleet.color')}
-            error={errors.color?.message}
+            // The options are a closed list, so the one invalid value is the empty one.
+            error={
+              errors.color?.type === 'invalid_value'
+                ? t('fleet.colorRequired')
+                : errors.color?.message
+            }
             {...form.register('color')}
           >
             <option value="" disabled>

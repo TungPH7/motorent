@@ -46,7 +46,7 @@ export function BikeModelPhotos({ modelId, modelName }: BikeModelPhotosProps) {
                 )}
               </div>
               {/* A hidden photo is not on the site: it needs no colour and no living photo. */}
-              {!photo.hidden && <PhotoColorSelect photo={photo} />}
+              {!photo.hidden && <PhotoColorSelect photo={photo} alt={alt} />}
               {!photo.hidden && <LivingPhotoMaker photo={photo} alt={alt} />}
             </li>
           );

@@ -21,7 +21,25 @@ const modelPhoto = (overrides: Partial<Photo> = {}) =>
     ...overrides,
   });
 
+/** The name of the colour select of the model's nth photo. */
+const colorOf = (n: number) => `Màu xe trong ảnh: Honda Lead, ảnh ${n}`;
+
 describe('BikeModelPhotos', () => {
+  it('names each colour select after its photo', async () => {
+    mswServer.use(
+      signedInAs(ownerUser),
+      http.get(apiUrl('/photos'), () =>
+        HttpResponse.json({ data: [modelPhoto(), modelPhoto({ id: 'photo-8' })] }),
+      ),
+      http.post(apiUrl('/photos/:id/view'), () =>
+        HttpResponse.json({ url: PUBLIC_URL, expiresAt: null }),
+      ),
+    );
+    renderWithProviders(<BikeModelPhotos modelId="model-1" modelName="Honda Lead" />);
+    expect(await screen.findByRole('combobox', { name: colorOf(1) })).toBeInTheDocument();
+    expect(screen.getByRole('combobox', { name: colorOf(2) })).toBeInTheDocument();
+  });
+
   it('shows the model photos at their public address and hides one from the site', async () => {
     const hidden: string[] = [];
     mswServer.use(
@@ -116,7 +134,7 @@ describe('BikeModelPhotos', () => {
       }),
     );
     renderWithProviders(<BikeModelPhotos modelId="model-1" modelName="Honda Lead" />);
-    const select = await screen.findByRole('combobox', { name: translateVi('fleet.photos.color') });
+    const select = await screen.findByRole('combobox', { name: colorOf(1) });
     expect(select).toHaveValue('');
     expect(within(select).getAllByRole('option')[0]).toHaveTextContent(
       translateVi('fleet.photos.anyColor'),
@@ -146,7 +164,7 @@ describe('BikeModelPhotos', () => {
       }),
     );
     renderWithProviders(<BikeModelPhotos modelId="model-1" modelName="Honda Lead" />);
-    const select = await screen.findByRole('combobox', { name: translateVi('fleet.photos.color') });
+    const select = await screen.findByRole('combobox', { name: colorOf(1) });
     await userEvent.setup().selectOptions(select, 'RED');
     // The choice shows while it is being saved.
     expect(select).toHaveValue('RED');

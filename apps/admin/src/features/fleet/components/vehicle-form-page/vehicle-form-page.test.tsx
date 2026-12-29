@@ -94,6 +94,7 @@ describe('VehicleFormPage', () => {
     expect(screen.getByRole('option', { name: 'Xanh xám' })).toHaveValue('GREY_BLUE');
     await userEvent.setup().click(screen.getByRole('button', { name: translateVi('common.save') }));
     await waitFor(() => expect(color).toHaveAttribute('aria-invalid', 'true'));
+    expect(color).toHaveAccessibleDescription('Hãy chọn màu xe.');
     expect(sent).toEqual([]);
   });
 

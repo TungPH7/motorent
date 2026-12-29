@@ -794,6 +794,7 @@
     "chooseLocation": "Chọn cơ sở",
     "color": "Màu",
     "chooseColor": "Chọn màu",
+    "colorRequired": "Hãy chọn màu xe.",
     "colors": {
       "RED": "Đỏ",
       "WHITE": "Trắng",
@@ -836,6 +837,7 @@
       "empty": "Chưa có ảnh nào.",
       "saved": "Đã ẩn ảnh.",
       "color": "Màu xe trong ảnh",
+      "colorOf": "Màu xe trong ảnh: {photo}",
       "anyColor": "Dùng cho mọi màu"
     },
     "livingPhoto": {
