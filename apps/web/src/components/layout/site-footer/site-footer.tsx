@@ -74,7 +74,7 @@ export function SiteFooter({
   return (
     <footer className={styles.footer} style={NEVER_AN_ANCHOR}>
       <div className={styles.card}>
-        <div className={styles.shop}>
+        <div>
           <div className={styles.name}>
             <ShopWordmark name={name} />
           </div>

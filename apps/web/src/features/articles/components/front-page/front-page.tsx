@@ -41,7 +41,7 @@ export function FrontPage({ site, ...input }: FrontPageProps) {
       <div className={tokens.tokens}>
         <GiantTitle title={view.title} className={styles.title} />
         <div className={styles.about}>
-          <p className={`${print.text} ${styles.tagline}`}>{view.about}</p>
+          <p className={print.text}>{view.about}</p>
           <p className={`${print.meta} ${styles.update}`}>{view.lastUpdate}</p>
         </div>
         <TopicBar label={view.topicsLabel} topics={view.topics} />

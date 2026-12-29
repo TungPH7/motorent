@@ -15,10 +15,8 @@
   margin-block-start: var(--paper-ad-text-space);
 }
 
-/* As drawn, a phone has the list between the words and the button. */
 .button {
   display: flex;
-  order: 1;
   justify-content: center;
   align-items: center;
   gap: var(--paper-ad-button-gap);
@@ -49,6 +47,8 @@
 .bikes {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
+  /* The names stand on one line, also beside a model without a photo. */
+  align-items: end;
   gap: var(--paper-ad-bikes-gap);
 }
 

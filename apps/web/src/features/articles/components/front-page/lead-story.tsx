@@ -26,7 +26,7 @@ export function LeadStory({ guide, beside }: { guide: GuideCard; beside: LeadBes
           <span className={styles.strip}>{guide.title}</span>
         </Headline>
       </Link>
-      <div className={styles.words}>
+      <div>
         <p className={styles.description}>{guide.description}</p>
         <GuideMeta guide={guide} topic={guide.topic} minutes={guide.minutes} />
       </div>

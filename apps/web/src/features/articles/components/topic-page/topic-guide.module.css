@@ -23,6 +23,10 @@
   --paper-headline-tracking: var(--paper-tracking-tight);
 }
 
+.link {
+  display: block;
+}
+
 .words {
   display: grid;
   gap: var(--topic-meta-space);

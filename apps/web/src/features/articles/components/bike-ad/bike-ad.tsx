@@ -13,7 +13,7 @@ const BIKE_SIZES = '(min-width: 64rem) 18rem, 9rem';
 const ARROW = 'M5 12h14M13 6l6 6-6 6';
 
 /**
- * The shop's own advertisement, as small papers print them: its first three models with their price
+ * The shop's own advertisement, as small papers print them: three of its models with their price
  * for a day. A phone writes the names short, and says once that the prices are for a day.
  */
 export function BikeAd(props: BikeAdProps) {
@@ -30,19 +30,15 @@ export function BikeAd(props: BikeAdProps) {
           {delivery} <span className={styles.phone}>{perDay}</span>
         </p>
       </div>
-      <Link href={ROUTES.bikes} className={styles.button}>
-        {see}
-        <svg className={styles.arrow} viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-          <path d={ARROW} />
-        </svg>
-      </Link>
       <ul role="list" className={styles.bikes}>
         {bikes.map((bike) => (
           <li key={bike.slug}>
             <Link href={bike.href} className={`${print.link} ${styles.bike}`}>
-              <span className={styles.stand}>
-                {bike.photo && <BikeCutout photo={bike.photo} box={bike.box} sizes={BIKE_SIZES} />}
-              </span>
+              {bike.photo && (
+                <span className={styles.stand}>
+                  <BikeCutout photo={bike.photo} box={bike.box} sizes={BIKE_SIZES} />
+                </span>
+              )}
               <span className={styles.name}>
                 <span className={styles.wide}>{bike.name}</span>
                 <span className={styles.phone}>{bike.shortName}</span>
@@ -55,6 +51,12 @@ export function BikeAd(props: BikeAdProps) {
           </li>
         ))}
       </ul>
+      <Link href={ROUTES.bikes} className={styles.button}>
+        {see}
+        <svg className={styles.arrow} viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+          <path d={ARROW} />
+        </svg>
+      </Link>
     </section>
   );
 }

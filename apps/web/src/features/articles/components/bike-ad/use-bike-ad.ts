@@ -18,6 +18,15 @@ export interface BikeAdProps {
   boxes: Readonly<Record<string, MaskBox | null>>;
 }
 
+/** The models with a photo, then the others, each in the shop's order: an advertisement shows. */
+function photosFirst(models: readonly PublicBikeModel[]) {
+  const all = models.map((model) => ({ model, photo: modelPhotos(model)[0] ?? null }));
+  return [...all.filter(({ photo }) => photo), ...all.filter(({ photo }) => !photo)].slice(
+    0,
+    AD_BIKES,
+  );
+}
+
 /** The advertisement's words and bikes, with their real price for a day. */
 export function useBikeAd({ models, delivery, boxes }: BikeAdProps) {
   const t = useTranslations('guides.ad');
@@ -28,8 +37,7 @@ export function useBikeAd({ models, delivery, boxes }: BikeAdProps) {
     delivery: deliveryRuleView(delivery) === null ? null : t('delivery'),
     perDay: t('perDay'),
     see: t('see'),
-    bikes: models.slice(0, AD_BIKES).map((model) => {
-      const photo = modelPhotos(model)[0] ?? null;
+    bikes: photosFirst(models).map(({ model, photo }) => {
       const day = formatVnd(model.dayVnd);
       return {
         slug: model.slug,

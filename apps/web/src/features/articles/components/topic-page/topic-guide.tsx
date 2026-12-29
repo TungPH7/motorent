@@ -28,7 +28,7 @@ export function TopicGuide({ guide, first }: { guide: GuideCard; first: boolean 
         </Link>
       )}
       <Headline as="h2" title={guide.title} className={styles.title}>
-        <Link href={guide.href} className={print.link}>
+        <Link href={guide.href} className={`${print.link} ${print.hit} ${styles.link}`}>
           {guide.title}
         </Link>
       </Headline>

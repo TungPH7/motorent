@@ -3,6 +3,7 @@ import { screen, within } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import { articleEntryFixture } from '~/testing/msw/public-api';
 import { renderWithIntl } from '~/testing/render';
+import print from '../paper/paper-type.module.css';
 import { TopicPage, type TopicPageProps } from './topic-page';
 
 vi.mock('~/i18n/navigation', async () =>
@@ -70,6 +71,8 @@ describe('a topic’s page', () => {
       false,
       true,
     ]);
+    // One line of a phone's title is lower than a finger needs: the room round it counts too.
+    for (const item of items) expect(within(item).getByRole('link')).toHaveClass(print.hit ?? '');
     // As drawn: the reading time stands with the photos.
     expect(items[0]).toHaveTextContent('28 December 2026 · 3 min read');
     expect(items[1]).toHaveTextContent('28 December 2026');
