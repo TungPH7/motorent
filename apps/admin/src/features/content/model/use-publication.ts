@@ -10,7 +10,7 @@ import { ApiError } from '~/lib/http/api-error';
 import { articlesApi } from '../api/articles-api';
 import { articleKey, articleListKey, articleVersionsPrefix } from './articles-query';
 import { replaceTab, translationOf, valuesOf, type EditorValues } from './editor-values';
-import { fieldProblemsOf } from './publish-problems';
+import { fieldProblemsOf, topicProblemOf } from './publish-problems';
 import { isTabDirty, mergeServerArticle, mergeServerStatus, type TabStates } from './tab-states';
 import type { BodyFlush } from './body-flush';
 import type { EditorForm } from './use-article-editor';
@@ -49,6 +49,7 @@ export function usePublication({
   const toast = useToast();
   const queryClient = useQueryClient();
   const [pending, setPending] = useState<PublicationAction | null>(null);
+  const [topicProblem, setTopicProblem] = useState<string | null>(null);
   const language = t(`content.locales.${locale}`);
 
   /** Runs `action` with `pending` set, and answers its result or null when it failed. */
@@ -77,11 +78,11 @@ export function usePublication({
   };
 
   const showProblems = (error: unknown) => {
-    const problems =
-      error instanceof ApiError && error.code === ERROR_CODES.ARTICLE_NOT_PUBLISHABLE
-        ? fieldProblemsOf(error, t)
-        : [];
-    if (problems.length === 0) {
+    const refused = error instanceof ApiError && error.code === ERROR_CODES.ARTICLE_NOT_PUBLISHABLE;
+    const problems = refused ? fieldProblemsOf(error, t) : [];
+    const topic = refused ? topicProblemOf(error, t) : null;
+    setTopicProblem(topic);
+    if (problems.length === 0 && topic === null) {
       showFailure(locale, error);
       return;
     }
@@ -92,6 +93,7 @@ export function usePublication({
   };
 
   const publish = async () => {
+    setTopicProblem(null);
     // What the body editor still holds goes into the form first, so it counts as typing.
     bodyFlush.flushAll();
     let revision = tabs[locale].revision;
@@ -144,5 +146,13 @@ export function usePublication({
     return true;
   };
 
-  return { pending, publish, unpublish, dismissStale, restore };
+  return {
+    pending,
+    publish,
+    unpublish,
+    dismissStale,
+    restore,
+    topicProblem,
+    clearTopicProblem: () => setTopicProblem(null),
+  };
 }

@@ -3,6 +3,7 @@ import { useTranslations } from 'use-intl';
 import { PageHeader } from '~/components/ui/page-header/page-header';
 import { BodyFlushContext } from '../../model/body-flush';
 import { useArticleEditor } from '../../model/use-article-editor';
+import { GuideDetails } from '../guide-details/guide-details';
 import { PublishBar } from '../publish-bar/publish-bar';
 import { TranslationTab } from '../translation-tab/translation-tab';
 import styles from './article-editor-page.module.css';
@@ -37,6 +38,13 @@ export function ArticleEditor({ article, target, modelName }: ArticleEditorProps
   return (
     <section className={styles.page}>
       <PageHeader title={heading} back={{ to: '/content', label: t('back') }} />
+      {article !== null && article.guide !== null && (
+        <GuideDetails
+          articleId={article.id}
+          guide={article.guide}
+          onSaved={editor.publication.clearTopicProblem}
+        />
+      )}
       <LocaleTabs active={locale} tabs={tabs} locked={editor.isNew} onSelect={editor.selectTab} />
       {editor.isNew && <p className={styles.hint}>{t('newTabsHint')}</p>}
       <div
@@ -69,6 +77,7 @@ export function ArticleEditor({ article, target, modelName }: ArticleEditorProps
                   tab={tabs[locale]}
                   dirty={dirtyLocales.includes(locale)}
                   publication={editor.publication}
+                  topicProblem={editor.publication.topicProblem}
                 />
               )
             }

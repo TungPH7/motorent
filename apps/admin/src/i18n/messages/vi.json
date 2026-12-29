@@ -312,7 +312,18 @@
         "confirm": "Gỡ khỏi web"
       }
     },
+    "guide": {
+      "title": "Chủ đề và tác giả",
+      "chooseTopic": "Chọn chủ đề",
+      "authorHint": "Tên thật của người viết, hiện dưới tiêu đề bài",
+      "liveNote": "Thay đổi hiện trên web ngay",
+      "saved": "Đã lưu chủ đề và tác giả.",
+      "topicOnWeb": "Cẩm nang đang trên web phải có chủ đề."
+    },
     "problems": {
+      "topic": {
+        "TOPIC_REQUIRED": "Cẩm nang chưa có chủ đề. Chọn ở khối Chủ đề và tác giả, bấm Lưu rồi đăng lại."
+      },
       "title": {
         "REQUIRED": "Cần tiêu đề"
       },
