@@ -468,7 +468,10 @@ describe('the island section styles', () => {
     /\/\*[\s\S]*?\*\//g,
     '',
   );
-  const tokens = readFileSync(join(import.meta.dirname, '../../../../styles/tokens.css'), 'utf8');
+  const tokens = readFileSync(
+    join(import.meta.dirname, '../home-page/home-tokens.module.css'),
+    'utf8',
+  );
 
   it('swap the islands in the time the section waits before dropping the old one', () => {
     expect(tokens).toContain(`--duration-island: ${ISLAND_SWAP_MS}ms;`);

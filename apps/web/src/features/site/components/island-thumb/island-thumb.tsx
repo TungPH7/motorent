@@ -5,7 +5,7 @@ import { bikeBoxStyle, type IslandBike } from '../island-section/use-island-sect
 import styles from './island-thumb.module.css';
 import { useIslandThumb } from './use-island-thumb';
 
-/** The widths of a thumb and of the bike in it (tokens.css: --size-island-thumb-*). */
+/** The widths of a thumb and of the bike in it (home-tokens.module.css: --size-island-thumb-*). */
 const THUMB_SIZES = '6.5rem';
 const BIKE_SIZES = '4rem';
 
