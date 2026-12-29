@@ -188,13 +188,19 @@ describe('FaqPage', () => {
   it('puts the pictures on the stamps in turn, and one colour without a picture', () => {
     const covers = ['/photos/articles/a/1.jpg', '/photos/articles/b/1.jpg'];
     const { container, unmount } = show(SHORT, {
-      stamps: covers.map((src) => ({ kind: 'guide' as const, src })),
+      stamps: covers.map((src) => ({
+        kind: 'guide' as const,
+        photo: { src, width: 1600, height: 900 },
+      })),
     });
     const images = [...container.querySelectorAll('[data-stamp] img')];
     expect(
       images.map((image) => /articles%2F(\w)/.exec(image.getAttribute('src') ?? '')?.[1]),
     ).toEqual(['a', 'b', 'a']);
-    for (const image of images) expect(image).toHaveAttribute('alt', '');
+    for (const image of images) {
+      expect(image).toHaveAttribute('alt', '');
+      expect(image).toHaveAttribute('sizes', '(min-width: 64rem) 12.6rem, 8.6rem');
+    }
     unmount();
     const plain = show(SHORT).container.querySelectorAll('[data-stamp]');
     expect(plain).toHaveLength(3);

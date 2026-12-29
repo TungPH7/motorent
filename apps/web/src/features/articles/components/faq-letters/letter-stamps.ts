@@ -1,7 +1,7 @@
 import type { PublicArticleEntry } from '@motorent/contracts/public-articles';
 import type { PublicBikeModel } from '@motorent/contracts/public-site';
 import { posterPalette, type PosterPalette } from '~/lib/bikes/poster-order';
-import { articleCover } from '~/lib/photos/article-photos';
+import { articleCover, type ArticlePhoto } from '~/lib/photos/article-photos';
 import type { MaskBox } from '~/lib/photos/mask-box';
 import { modelPhotos, type ModelPhoto } from '~/lib/photos/model-photos';
 
@@ -15,7 +15,7 @@ export type LetterStamp =
       /** The colour behind it, as on the bike's poster. */
       palette: PosterPalette;
     }
-  | { kind: 'guide'; src: string };
+  | { kind: 'guide'; photo: ArticlePhoto };
 
 export interface LetterStampsInput {
   models: readonly PublicBikeModel[];
@@ -46,7 +46,7 @@ export function letterStamps({ models, boxes, guides }: LetterStampsInput): Lett
     }),
     guide: guides.flatMap(({ cover }) => {
       const photo = articleCover(cover);
-      return photo ? [{ kind: 'guide', src: photo.src }] : [];
+      return photo ? [{ kind: 'guide', photo }] : [];
     }),
   };
   return ROUND.flatMap(({ kind, place }) => pictures[kind][place] ?? []);

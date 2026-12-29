@@ -19,9 +19,7 @@ const guide = (id: string, origin = BASE) =>
   });
 const MODELS = [model('evo'), model('lead'), model('sirius')];
 const srcs = (input: Partial<Parameters<typeof letterStamps>[0]>) =>
-  letterStamps({ models: MODELS, boxes: {}, guides: [], ...input }).map((stamp) =>
-    stamp.kind === 'bike' ? stamp.photo.src : stamp.src,
-  );
+  letterStamps({ models: MODELS, boxes: {}, guides: [], ...input }).map((stamp) => stamp.photo.src);
 
 describe('letterStamps', () => {
   it('takes bikes and covers in the order of the drawing: two bikes, a guide, a bike, a guide', () => {
@@ -48,6 +46,12 @@ describe('letterStamps', () => {
         guides: [articleEntryFixture(), guide('x', 'https://elsewhere.test/other'), guide('b')],
       }),
     ).toEqual(['/photos/bike-models/lead/1.jpg', '/photos/articles/b/1.jpg']);
+  });
+
+  it('keeps the size of a cover, for the width its photo is fetched at', () => {
+    expect(letterStamps({ models: [], boxes: {}, guides: [guide('a')] })).toEqual([
+      { kind: 'guide', photo: { src: '/photos/articles/a/1.jpg', width: 960, height: 540 } },
+    ]);
   });
 
   it('gives a bike the colour of its poster, and its place in its photo', () => {
