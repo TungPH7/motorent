@@ -263,6 +263,7 @@ describe('the guide postcards styles', () => {
     const list = rulesOf(phone, '.cards');
     expect(list).toMatch(/overflow-x:\s*auto;/);
     expect(list).toMatch(/scroll-snap-type:\s*x mandatory;/);
+    expect(list).toMatch(/scrollbar-width:\s*none;/);
     expect(rulesOf(phone, '.card')).toMatch(/scroll-snap-align:\s*start;/);
     expect(rulesOf(phone, '.card')).toMatch(/scroll-snap-stop:\s*always;/);
     // The wide board lays them out instead.

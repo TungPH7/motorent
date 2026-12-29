@@ -42,7 +42,8 @@
   word-break: auto-phrase;
 }
 
-/* On a phone the cards scroll sideways, one card per stop, the next one showing at the end. */
+/* On a phone the cards scroll sideways, one card per stop, the next one showing at the end. No
+   scrollbar, as on the board: a narrow window on Windows would draw one under the cards. */
 .cards {
   display: grid;
   grid-auto-columns: var(--story-size-postcard);
@@ -54,6 +55,7 @@
   overscroll-behavior-x: contain;
   scroll-padding-inline: var(--story-space-postcards-inline);
   scroll-snap-type: x mandatory;
+  scrollbar-width: none;
   list-style: none;
 }
 
