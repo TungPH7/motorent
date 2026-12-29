@@ -4,6 +4,7 @@ import type { Locale } from '~/config/i18n';
 import { CHAT_MARKS_URL } from '~/lib/chat/chat-marks';
 import { siteChatButtons } from '~/lib/chat/site-chat-buttons';
 
+import { BikeChatDock } from './bike-chat-dock';
 import { ChatDockView } from './chat-dock-view';
 
 /**
@@ -16,6 +17,7 @@ export async function ChatDock({
   shopName,
   locale,
   bikeName,
+  bikeMessages,
   giveWayTo,
 }: {
   site: PublicSite;
@@ -23,23 +25,20 @@ export async function ChatDock({
   locale: Locale;
   /** On a model's page: the ready message names the bike (§6.6.4). */
   bikeName?: string;
+  /** On a model's page: the message of each of its bikes, by plate, for the one a guest picks. */
+  bikeMessages?: Readonly<Record<string, string>>;
   /** An element's id: the dock stays hidden while it is on screen (the home hero). */
   giveWayTo?: string;
 }) {
   const t = await getTranslations({ locale, namespace: 'chat' });
-  const buttons = siteChatButtons(
-    site,
-    locale,
-    bikeName ? t('prefillBike', { bike: bikeName }) : t('prefill'),
-  );
+  const prefill = bikeName ? t('prefillBike', { bike: bikeName }) : t('prefill');
+  const buttons = siteChatButtons(site, locale, prefill);
   if (buttons.main.length === 0 && buttons.call === null) return null;
   // Without an element to give way to, no prop at all: an undefined one is still written out.
-  return (
-    <ChatDockView
-      buttons={buttons}
-      marks={CHAT_MARKS_URL}
-      shopName={shopName}
-      {...(giveWayTo ? { giveWayTo } : {})}
-    />
+  const view = { buttons, marks: CHAT_MARKS_URL, shopName, ...(giveWayTo ? { giveWayTo } : {}) };
+  return bikeMessages ? (
+    <BikeChatDock {...view} prefill={prefill} bikeMessages={bikeMessages} />
+  ) : (
+    <ChatDockView {...view} />
   );
 }

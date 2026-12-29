@@ -27,7 +27,9 @@ vi.mock('~/config/env/server-env', () => ({
   serverEnv: () => ({ SITE_URL: 'https://motorent.test' }),
 }));
 vi.mock('~/features/chat/components/chat-dock/site-chat-dock', () => ({
-  SiteChatDock: () => null,
+  SiteChatDock: ({ bikeMessages }: { bikeMessages: Record<string, string> }) => (
+    <output data-testid="dock">{JSON.stringify(bikeMessages)}</output>
+  ),
 }));
 vi.mock('~/components/seo/json-ld', () => ({ JsonLd: () => null }));
 vi.mock('~/lib/seo/site-page-metadata', () => ({
@@ -95,6 +97,13 @@ describe('bike page', () => {
       visit(query);
       renderWithIntl(await Page(at(query)));
       expect(checked()).toBe(place);
+    });
+
+    it('hands the chat dock the message of each bike’s button', async () => {
+      renderWithIntl(await Page(params));
+      const messages = JSON.parse(screen.getByTestId('dock').textContent) as Record<string, string>;
+      expect(Object.keys(messages)).toEqual(plates);
+      for (const [plate, message] of Object.entries(messages)) expect(message).toContain(plate);
     });
 
     it('keeps the page’s own address, without the bike', async () => {
