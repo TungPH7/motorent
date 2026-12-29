@@ -11,6 +11,8 @@ export interface BikePosterProps {
   poster: PosterView;
   /** Open, on a wide screen: the wide poster with everything on it. Elsewhere it changes nothing. */
   open: boolean;
+  /** The page's first poster: its photo is the LCP. */
+  priority: boolean;
   onOpen: () => void;
 }
 
@@ -19,7 +21,7 @@ export interface BikePosterProps {
  * rider asks first. A bike that cannot be rented today fades, under a calendar with the day it is
  * back or the workshop's sign. The words are the same for every bike; CSS sets the three layouts.
  */
-export function BikePoster({ poster, open, onOpen }: BikePosterProps) {
+export function BikePoster({ poster, open, priority, onOpen }: BikePosterProps) {
   const { mark } = poster;
   return (
     <article
@@ -29,7 +31,7 @@ export function BikePoster({ poster, open, onOpen }: BikePosterProps) {
       data-open={open ? 'true' : undefined}
     >
       <PosterWord word={poster.word} />
-      <PosterBike photo={poster.photo} box={poster.box} />
+      <PosterBike photo={poster.photo} box={poster.box} priority={priority} />
       {mark?.kind === 'calendar' && <WallCalendar {...mark} />}
       {mark?.kind === 'sign' && <WorkshopSign label={mark.label} />}
       <div className={styles.info}>

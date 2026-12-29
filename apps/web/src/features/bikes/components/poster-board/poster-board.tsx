@@ -18,8 +18,8 @@ export function PosterBoard({ title, posters }: { title: string; posters: Poster
         data-gone={first?.mark ? 'true' : undefined}
       >
         <h1 className={styles.title}>{title}</h1>
-        {posterRows(posters).map((row) => (
-          <PosterRow key={row[0]?.slug} posters={row} />
+        {posterRows(posters).map((row, index) => (
+          <PosterRow key={row[0]?.slug} posters={row} priority={index === 0} />
         ))}
       </div>
     </main>

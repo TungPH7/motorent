@@ -71,10 +71,6 @@ const poster = (name: string) => {
 
 beforeEach(() => {
   vi.stubEnv('S3_PUBLIC_BASE_URL', BUCKET);
-  vi.stubGlobal(
-    'fetch',
-    vi.fn(() => Promise.resolve(new Response(null, { status: 200 }))),
-  );
 });
 
 afterEach(() => {
@@ -154,6 +150,16 @@ describe('BikeListPage', () => {
     expect(style).toContain('--poster-bike-ratio: 0.9642');
     expect(style).toContain('--poster-photo-width: 125.99%');
     expect(style).toContain('--poster-photo-left: -7.17%');
+  });
+
+  it('fetches the first photo at once and first, the others when they come near', () => {
+    renderPage([evo, { ...rentedLead, photos: [PHOTO] }]);
+    const first = poster('VinFast Evo').querySelector('img');
+    const second = poster('Honda Lead').querySelector('img');
+    expect(first).toHaveAttribute('loading', 'eager');
+    expect(first).toHaveAttribute('fetchpriority', 'high');
+    expect(second).toHaveAttribute('loading', 'lazy');
+    expect(second).not.toHaveAttribute('fetchpriority');
   });
 
   it('shows the photo whole when the server could not read its map', () => {
