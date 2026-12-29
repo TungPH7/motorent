@@ -10,6 +10,10 @@ const posterCss = readFileSync(
   join(import.meta.dirname, '../poster-board/poster-tokens.module.css'),
   'utf8',
 );
+const aboutCss = readFileSync(
+  join(import.meta.dirname, '../bike-about/bike-about.module.css'),
+  'utf8',
+);
 const siteCss = readFileSync(join(import.meta.dirname, '../../../../styles/tokens.css'), 'utf8');
 
 /** WCAG 1.4.3, body text. */
@@ -61,6 +65,11 @@ describe('the colours under a model’s poster', () => {
       }
     },
   );
+
+  it('leave a studio photo on its own white, at night too', () => {
+    for (const tokens of [day, night]) expect(tokens).toHaveProperty('photo', '#ffffff');
+    expect(aboutCss).toContain('background: var(--detail-color-photo);');
+  });
 
   it('are all set again at night', () => {
     for (const name of new Set(PAIRS.flat())) {

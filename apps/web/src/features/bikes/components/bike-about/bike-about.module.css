@@ -25,7 +25,7 @@
   position: relative;
   aspect-ratio: var(--ratio-photo);
   border-radius: var(--detail-radius-bar);
-  background: var(--color-island-card);
+  background: var(--detail-color-photo);
   overflow: hidden;
 }
 

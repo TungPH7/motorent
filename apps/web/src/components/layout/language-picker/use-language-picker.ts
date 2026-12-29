@@ -11,8 +11,8 @@ import { useLanguageTargets } from './language-targets';
 /**
  * The six languages with this page's address in each, the page's own one marked. A guide has its
  * own slug in each language, so it is found through the targets the layout provides. A model's page
- * stays at the bike it was opened at (`?bike=`); the rest of the query belongs to this visit's
- * address. Every page is rendered on request (the layout), so the server knows the query too.
+ * stays at the bike it shows (`?bike=`, which follows a guest's pick); the rest of the query belongs
+ * to this visit's address. Every page is rendered on request (the layout), so the server knows the query too.
  */
 export function useLanguageLinks() {
   const active = useLocale();

@@ -5,8 +5,9 @@ import { fireEvent, screen, within } from '@testing-library/react';
 import type { ReactElement } from 'react';
 import { renderToString } from 'react-dom/server';
 import { NextIntlClientProvider } from 'next-intl';
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { Locale } from '~/config/i18n';
+import { ROUTES } from '~/config/routes';
 import type { MaskBox } from '~/lib/photos/mask-box';
 import { channelsOn } from '~/testing/chat-fixtures';
 import {
@@ -22,6 +23,14 @@ import { BikeDetailPage } from './bike-detail-page';
 vi.mock('~/i18n/navigation', async () =>
   (await import('~/testing/navigation-mock')).navigationMock(),
 );
+// The query as Next gives it to the client: what the address says.
+vi.mock('next/navigation', () => ({
+  useSearchParams: () => new URLSearchParams(window.location.search),
+}));
+
+/** Puts the page at an address, as a visit does. */
+const visit = (address: string) => window.history.replaceState(null, '', address);
+afterEach(() => visit('/'));
 
 type Unit = PublicBikeModel['units'][number];
 type Photo = PublicBikeModel['photos'][number];
@@ -302,6 +311,44 @@ describe('the top of a model’s page', () => {
       show(evoOf(FOUR), { bike: '43T1-999.99' });
       expect(radio(/^Red/)).toBeChecked();
     });
+
+    it('goes by the address when the page comes back with the answer for another bike', () => {
+      visit('/en/bikes/evo?bike=43T1-000.02');
+      show(evoOf(FOUR), { bike: '43T1-000.03' });
+      expect(radio(/^Green/)).toBeChecked();
+      expect(ask()).toHaveAccessibleName('Ask for the green Evo');
+    });
+  });
+
+  describe('the address', () => {
+    const address = () => window.location.pathname + window.location.search + window.location.hash;
+
+    it('names the bike picked, keeps its other parts and adds nothing to the history', async () => {
+      visit('/en/bikes/evo?gclid=abc#prices');
+      const { user } = show(evoOf(FOUR));
+      const entries = window.history.length;
+      expect(address()).toBe('/en/bikes/evo?gclid=abc#prices');
+      await user.click(radio(/^Green/));
+      expect(address()).toBe('/en/bikes/evo?gclid=abc&bike=43T1-000.02#prices');
+      await user.click(radio(/^Red/));
+      expect(address()).toBe('/en/bikes/evo?gclid=abc&bike=43T1-000.01#prices');
+      expect(window.history.length).toBe(entries);
+    });
+
+    it('is written as the bikes page links to the bike', async () => {
+      visit('/bikes/evo');
+      const { user } = show(evoOf(FOUR));
+      await user.click(radio(/^Green/));
+      expect(address()).toBe(ROUTES.bikeUnit('evo', '43T1-000.02'));
+    });
+
+    it('stays as it is until a guest picks, a plate that is none of the bikes included', () => {
+      visit('/en/bikes/evo?bike=43T1-999.99');
+      const replace = vi.spyOn(window.history, 'replaceState');
+      show(evoOf(FOUR), { bike: '43T1-999.99' });
+      expect(replace).not.toHaveBeenCalled();
+      replace.mockRestore();
+    });
   });
 
   describe('six bikes and more', () => {
@@ -404,6 +451,7 @@ describe('the top of a model’s page', () => {
     green.checked = true;
     renderWithIntl(ui, { container, hydrate: true });
     expect(ask()).toHaveAccessibleName('Ask for the green Evo');
+    expect(window.location.search).toBe('?bike=43T1-000.02');
     container.remove();
   });
 
