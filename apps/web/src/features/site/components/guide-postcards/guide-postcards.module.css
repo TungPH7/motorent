@@ -42,7 +42,8 @@
   word-break: auto-phrase;
 }
 
-/* On a phone the cards scroll sideways, one card per stop, the next one showing at the end. */
+/* On a phone the cards scroll sideways, one card per stop, the next one showing at the end. No
+   scrollbar, as on the board: a narrow window on Windows would draw one under the cards. */
 .cards {
   display: grid;
   grid-auto-columns: var(--story-size-postcard);
@@ -54,6 +55,7 @@
   overscroll-behavior-x: contain;
   scroll-padding-inline: var(--story-space-postcards-inline);
   scroll-snap-type: x mandatory;
+  scrollbar-width: none;
   list-style: none;
 }
 
@@ -138,9 +140,8 @@
   fill: var(--story-color-postmark);
 }
 
-/* On a phone the title stops short of the marks beside it, but never breaks a word for them. */
+/* On a phone the title stops short of the marks beside it; a word longer than that room breaks. */
 .cardTitle {
-  min-inline-size: min-content;
   max-inline-size: calc(100% - var(--story-space-postcard-title-end));
   margin: 0;
   font-size: var(--story-text-postcard-title);
@@ -153,11 +154,6 @@
 
 .cardTitle:lang(en) {
   max-inline-size: calc(100% - var(--story-space-postcard-title-end-board));
-}
-
-/* A Japanese line may break anywhere: a phrase kept whole would run under the marks. */
-.cardTitle:lang(ja) {
-  min-inline-size: 0;
 }
 
 .link {
@@ -395,7 +391,6 @@
   /* Below the marks the title has the back's whole width. */
   .cardTitle:lang(en),
   .cardTitle {
-    min-inline-size: 0;
     max-inline-size: none;
     font-size: var(--story-text-postcard-title-small-wide);
     line-height: var(--story-leading-postcard-title-wide);

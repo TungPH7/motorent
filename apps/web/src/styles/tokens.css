@@ -393,7 +393,8 @@
     --size-icon: 1.25rem;
     --size-chat: 3rem;
     /* The one button a phone shows over the home hero: a dock button (--size-chat) scaled up from
-       its bottom corner to --size-chat-hero, and lifted from --space-16 to --space-18. */
+       its bottom corner to --size-chat-hero, and lifted from --space-16 to --space-18. Not every
+       browser divides a length by a length: global-css.test.ts holds the two to those tokens. */
     --size-chat-hero: 3.5rem;
     --size-chat-hero-mark: 1.625rem;
     --chat-hero-scale: calc(3.5 / 3);

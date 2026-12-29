@@ -623,9 +623,10 @@
   }
 
   .step:nth-child(2) .words {
-    --y: 236;
-
+    inset-block: auto var(--story-place-steps-words-2-end);
     inset-inline-start: var(--story-place-steps-words-2);
+    align-content: start;
+    min-block-size: var(--story-size-steps-words-2-block);
     inline-size: var(--story-size-steps-words-2);
   }
 

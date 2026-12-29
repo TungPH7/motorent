@@ -43,6 +43,15 @@ describe('global CSS', () => {
     );
   });
 
+  it("scales and lifts the phone hero's chat button to the sizes the tokens name", () => {
+    const tokens = read('tokens.css');
+    const rem = (name: string) =>
+      Number(new RegExp(`--${name}:\\s*(-?[\\d.]+)rem;`).exec(tokens)?.[1]);
+    const [, hero, plain] = /--chat-hero-scale: calc\(([\d.]+) \/ ([\d.]+)\);/.exec(tokens) ?? [];
+    expect([Number(hero), Number(plain)]).toEqual([rem('size-chat-hero'), rem('size-chat')]);
+    expect(rem('chat-hero-lift')).toBe(rem('space-16') - rem('space-18'));
+  });
+
   it('skips laying out what starts below the first screen until it is scrolled to', () => {
     // The first layout shapes every text on the page (the footer's CJK language names included):
     // the footer and the model cards wait until they near the screen, with a token size meanwhile.

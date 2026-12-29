@@ -121,12 +121,20 @@
     var(--story-text-steps-body),
     calc(16.5 * var(--story-size-steps-unit))
   );
-  /* Where the words of step 2 start: the board's place, but past the chat card (372 units in) where
-     its text has stopped shrinking with the composition. */
+  /* Where the words of step 2 start: the board's place, but on a page narrower than the board past
+     the chat card (372 units in), whose text stops shrinking with the composition, and past the
+     card's white edge and its tilt. */
   --story-place-steps-words-2: max(
     696 * var(--story-size-steps-unit),
-    375 * var(--story-size-steps-unit) + var(--story-size-chat-card-wide)
+    375 * var(--story-size-steps-unit) + var(--story-size-chat-card-wide) +
+      clamp(0rem, (90rem - 100cqi) * 1000, 0.3125rem)
   );
+  /* They stand on a line just above km post 2 (410 units down), in a box that starts where the board
+     starts them (236): words that need more room grow up from there, never down over the post. */
+  --story-place-steps-words-2-end: calc(
+    (var(--story-size-steps-board-block) - 404) * var(--story-size-steps-unit)
+  );
+  --story-size-steps-words-2-block: calc(168 * var(--story-size-steps-unit));
   --story-text-chat-wide: max(var(--story-text-chat), calc(14.5 * var(--story-size-steps-unit)));
   --story-text-slip-wide: max(var(--story-text-slip), calc(15 * var(--story-size-steps-unit)));
   --story-text-tag-wide: max(var(--story-text-tag), calc(11 * var(--story-size-steps-unit)));
@@ -312,8 +320,8 @@
   --story-space-postcard-words: 0.5rem;
   --story-space-postcard-description: 1.25rem;
   /* The room the title leaves at its end, on a phone, for the marks beside it: all of theirs. The
-     board's own titles, in English, leave less, but on a screen narrower than the board's (374 px
-     inside the frame's edges). */
+     board's English titles leave less, and one of them runs into the postmark's ring there: as
+     drawn, but not on a screen narrower than the board's (374 px inside the frame's edges). */
   --story-space-postcard-title-end: var(--story-size-marks);
   --story-space-postcard-title-end-board: clamp(
     6rem,
@@ -333,7 +341,9 @@
   --story-lines-postcard-small: 2;
   /* The stamp and the postmark, in a box at the back's top end; the cover in the stamp's window
      (5 units in from the edges of its 78 × 94 drawing). */
-  --story-size-marks: 7.125rem;
+  /* On a narrower screen than the board's the postmark lies nearer the stamp, on its edge at 320 px:
+     the longest words of the titles need the room. */
+  --story-size-marks: clamp(5.875rem, 30.5cqi, 7.125rem);
   --story-space-marks-end: 0.875rem;
   --story-space-marks-top: -0.5rem;
   --story-size-postage-stamp: 3.25rem;
@@ -552,8 +562,9 @@
   /* The note under the map, and the words under it a little smaller. */
   --story-text-map-note: 0.9375rem;
   --story-text-map-farther: 0.875rem;
-  /* Room the frame keeps before it renders (content-visibility): the phone's and the wide one. */
-  --story-size-prices-placeholder: 82.625rem;
+  /* Room the frame keeps before it renders (content-visibility), less its own padding, which the
+     browser adds: the phone's and the wide one. */
+  --story-size-prices-placeholder: 72.125rem;
   --story-size-prices-placeholder-wide: 61.25rem;
   /* The wide board: StoryB's, as frame 4's (its pixels times one unit, at most a pixel). */
   --story-size-prices-unit: var(--story-size-steps-unit);
@@ -807,9 +818,10 @@
   --story-space-rating-button: 1.5rem;
   --story-space-rating-button-gap: 0.5rem;
   --story-text-rating-button: 0.9375rem;
-  /* Room the frame keeps before it renders (content-visibility): the phone's and the wide one. */
-  --story-size-rating-placeholder: 48rem;
-  --story-size-rating-placeholder-wide: 48.5rem;
+  /* Room the frame keeps before it renders (content-visibility), less its own padding, which the
+     browser adds: the phone's and the wide one. */
+  --story-size-rating-placeholder: 47.5rem;
+  --story-size-rating-placeholder-wide: 47.5rem;
 
   /* The door: sizes in em of the entrance, one em ten pixels of the wide board. On a phone the
      awning is as wide as the wall's content, and the door taller for its width. */

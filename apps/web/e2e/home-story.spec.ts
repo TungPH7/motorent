@@ -73,25 +73,53 @@ test('frame 4 tells the three steps, and that the shop never keeps a passport', 
   await expectStamped(steps.getByRole('img', { name: /^We never keep your passport\./ }));
 });
 
-test("step 2's words stand beside the chat card, never under it, however narrow the wide board", async ({
-  page,
-}) => {
-  await page.emulateMedia({ reducedMotion: 'reduce' });
-  const steps = await openFrame(page, 'steps');
-  await center(steps);
-  for (const width of [1024, 1152, 1280, 1439]) {
-    await page.setViewportSize({ width, height: 720 });
-    const gap = await steps.evaluate((frame) => {
-      const [first, second] = frame.querySelectorAll('li');
-      const words = second?.querySelector('h3')?.parentElement;
-      const card = first?.querySelector('[data-from]')?.parentElement?.parentElement;
-      if (!words || !card) return Number.NaN;
-      // The card before it is tilted.
-      return words.offsetLeft - card.offsetLeft - card.offsetWidth;
-    });
-    expect(gap, `${width} px`).toBeGreaterThan(0);
-  }
-});
+for (const locale of ['en', 'fr', 'vi'] as const) {
+  test(`step 2's words stand clear of the chat card and the km post on /${locale}, however narrow the wide board`, async ({
+    page,
+  }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto(`/${locale}`);
+    await openStory(page);
+    const card = page.locator('[data-story] figure', { has: page.locator('[data-from]') });
+    await center(card);
+    await page.evaluate(() => document.fonts.ready);
+    for (const width of [1024, 1152, 1200, 1280, 1439]) {
+      await page.setViewportSize({ width, height: 720 });
+      const room = await card.evaluate((chat) => {
+        const step = chat.closest('li')?.nextElementSibling;
+        const words = step?.querySelector('h3')?.parentElement;
+        const post = step?.querySelector('svg');
+        if (!words || !post) return { card: Number.NaN, post: Number.NaN };
+        const range = document.createRange();
+        range.selectNodeContents(words);
+        const lines = [...range.getClientRects()];
+        // The card as drawn: turned about its middle, with the white ring its first shadow draws.
+        const { rotate, boxShadow } = getComputedStyle(chat);
+        const turn = (Number.parseFloat(rotate) * Math.PI) / 180;
+        const ring = Number.parseFloat(/0px 0px 0px ([\d.]+)px/.exec(boxShadow)?.[1] ?? '');
+        const box = chat.getBoundingClientRect();
+        const middle = { x: box.left + box.width / 2, y: box.top + box.height / 2 };
+        /** How far to the right of the card's end edge a point lies, along the turned card. */
+        const pastEdge = (x: number, y: number) =>
+          (x - middle.x) * Math.cos(turn) +
+          (y - middle.y) * Math.sin(turn) -
+          (chat as HTMLElement).offsetWidth / 2 -
+          ring;
+        return {
+          card: Math.min(
+            ...lines.flatMap(({ left, top, bottom }) => [
+              pastEdge(left, top),
+              pastEdge(left, bottom),
+            ]),
+          ),
+          post: post.getBoundingClientRect().top - Math.max(...lines.map(({ bottom }) => bottom)),
+        };
+      });
+      expect(room.card, `${width} px: from the card`).toBeGreaterThan(0);
+      expect(room.post, `${width} px: above the post`).toBeGreaterThan(0);
+    }
+  });
+}
 
 test('frame 5 shows the guides as postcards, and leads to a guide', async ({ page }) => {
   // Content only: with motion a cover opens and drifts with the scroll.
@@ -434,6 +462,31 @@ test.describe('on a 375 px phone', () => {
       expect(room).toBeGreaterThan(2);
     });
   }
+
+  test('a postcard title stops short of the postmark, whatever its words, on a narrower phone too', async ({
+    page,
+  }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto('/vi');
+    await openStory(page);
+    const card = page.locator('[data-story] li', { has: page.locator('[data-postmark]') }).first();
+    await center(card);
+    const title = card.getByRole('link');
+    for (const width of [320, 360, 390, 430]) {
+      await page.setViewportSize({ width, height: PHONE.height });
+      for (const words of ['De My Khe aux montagnes de Marbre', 'Hoàixuânthượnghải']) {
+        const room = await title.evaluate((link, text) => {
+          link.textContent = text;
+          const range = document.createRange();
+          range.selectNodeContents(link);
+          const end = Math.max(...[...range.getClientRects()].map(({ right }) => right));
+          const mark = link.closest('li')?.querySelector('[data-postmark]');
+          return (mark?.getBoundingClientRect().left ?? Number.NaN) - end;
+        }, words);
+        expect(room, `${width} px: ${words}`).toBeGreaterThanOrEqual(0);
+      }
+    }
+  });
 
   for (const path of ['/en', '/vi']) {
     test(`${path} never scrolls sideways or cuts words off, down to its footer`, async ({
