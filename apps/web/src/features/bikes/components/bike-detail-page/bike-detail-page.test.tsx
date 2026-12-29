@@ -294,6 +294,13 @@ describe('the top of a model’s page', () => {
     expect(pictures()[0]).toHaveAccessibleName('VinFast Evo');
   });
 
+  it('leaves the choice to the address, not to what a browser brings back on a reload', () => {
+    show(evoOf(FOUR));
+    for (const each of screen.getAllByRole('radio')) {
+      expect(each).toHaveAttribute('autocomplete', 'off');
+    }
+  });
+
   describe('opened at one bike', () => {
     it('has it picked from the first paint', () => {
       const html = renderToString(

@@ -88,9 +88,10 @@ a.chip:focus-visible {
   }
 }
 
-/* Without script the poster cannot change its bike: the chips say what there is. */
+/* Without script the poster cannot change its bike: the chips say what there is. The whole chip lets
+   the pointer through: a label takes a click for its radio. */
 @media (scripting: none) {
-  .input {
+  .chip {
     pointer-events: none;
   }
 }

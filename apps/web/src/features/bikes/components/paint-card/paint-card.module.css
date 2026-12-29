@@ -169,8 +169,13 @@
   }
 }
 
-/* Nothing opens the rest without script: every bike is listed. */
+/* Without script nothing opens the rest, so every bike is listed, and the button cannot follow a
+   choice, so there is none to make: not by a row's label either. */
 @media (scripting: none) {
+  .row {
+    pointer-events: none;
+  }
+
   .card[data-folded] .row[data-rest] {
     display: grid;
   }

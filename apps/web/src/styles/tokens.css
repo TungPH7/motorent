@@ -130,7 +130,6 @@
     --font-sans-zh:
       'Price signs', var(--font-gsf-vi), var(--font-gsf-latin), 'PingFang SC', 'Hiragino Sans GB',
       'Microsoft YaHei', 'Noto Sans CJK SC', 'Noto Sans SC', sans-serif;
-    --weight-regular: 400;
     --weight-medium: 500;
     --weight-semibold: 600;
     --weight-strong: 650;
