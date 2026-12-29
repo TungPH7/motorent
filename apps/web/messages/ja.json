@@ -73,6 +73,16 @@
         "intro": "バイクで楽しむダナンの食事とお出かけ。昼も夜も。"
       }
     },
+    "contents": "この記事の内容",
+    "byAuthor": "文：<author>{name}</author>（{shop}）",
+    "byShop": "文：{shop}",
+    "related": {
+      "ROAD_TRIPS": "ほかのツーリング",
+      "LICENCE_LAW": "免許と交通ルールの記事をもっと",
+      "RENTING_RIDING": "レンタルと運転の記事をもっと",
+      "FOOD_OUT": "グルメとお出かけの記事をもっと",
+      "ALL": "ほかの旅行ガイド"
+    },
     "pager": {
       "label": "ページ",
       "page": "{page, number}ページ",

@@ -73,6 +73,16 @@
         "intro": "Ăn gì, chơi đâu ở Đà Nẵng bằng xe máy, cả ngày lẫn đêm."
       }
     },
+    "contents": "Trong bài này",
+    "byAuthor": "Bài của <author>{name}</author>, {shop}",
+    "byShop": "Bài của {shop}",
+    "related": {
+      "ROAD_TRIPS": "Các cung đường khác",
+      "LICENCE_LAW": "Thêm bài về luật và giấy tờ",
+      "RENTING_RIDING": "Thêm kinh nghiệm thuê xe",
+      "FOOD_OUT": "Thêm bài về ăn chơi Đà Nẵng",
+      "ALL": "Các cẩm nang khác"
+    },
     "pager": {
       "label": "Các trang",
       "page": "Trang {page, number}",

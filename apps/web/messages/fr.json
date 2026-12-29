@@ -73,6 +73,16 @@
         "intro": "Où manger et sortir à moto à Da Nang, de jour comme de nuit."
       }
     },
+    "contents": "Dans ce guide",
+    "byAuthor": "Par <author>{name}</author>, {shop}",
+    "byShop": "Par {shop}",
+    "related": {
+      "ROAD_TRIPS": "D’autres balades à moto",
+      "LICENCE_LAW": "Encore sur le permis et le code",
+      "RENTING_RIDING": "Encore sur la location et la conduite",
+      "FOOD_OUT": "D’autres idées pour manger et sortir",
+      "ALL": "D’autres guides de voyage"
+    },
     "pager": {
       "label": "Pages du guide",
       "page": "Page {page, number}",

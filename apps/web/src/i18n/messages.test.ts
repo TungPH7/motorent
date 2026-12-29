@@ -105,6 +105,7 @@ const SAMPLE_VALUES = {
   // Rich-text tags (t.rich): the price set apart inside its sentence, the island on show.
   amount: (chunks: string[]) => chunks.join(''),
   mark: (chunks: string[]) => chunks.join(''),
+  author: (chunks: string[]) => chunks.join(''),
 };
 
 describe.each(locales)('messages/%s.json', (locale) => {

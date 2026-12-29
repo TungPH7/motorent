@@ -9,7 +9,7 @@ import { ColourBlock } from './colour-block';
 import tokens from './front-tokens.module.css';
 import styles from './front-page.module.css';
 import { LeadStory } from './lead-story';
-import { PhotoStory } from './photo-story';
+import { PhotoStory } from '../paper/photo-story';
 import { TopicBar } from './topic-bar';
 import { useFrontPage, type FrontPageInput } from './use-front-page';
 

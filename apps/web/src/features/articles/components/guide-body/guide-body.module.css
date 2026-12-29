@@ -1,0 +1,156 @@
+/* A guide's text in the newspaper. The articles' own parts (photos, videos) take its colours and
+   square corners from here. */
+.body {
+  --color-surface: var(--paper-color-under);
+  --color-muted: var(--paper-color-soft);
+  --radius-md: 0;
+  color: var(--paper-color-body);
+  font-size: var(--guide-text);
+  line-height: var(--guide-leading);
+  overflow-wrap: anywhere;
+}
+
+.body > * {
+  max-inline-size: var(--guide-measure);
+}
+
+.body > * + * {
+  margin-block-start: var(--space-18);
+}
+
+.body > p:first-child {
+  color: var(--paper-color-ink);
+  font-size: var(--guide-lead-text);
+  font-weight: var(--weight-semibold);
+  line-height: var(--guide-lead-leading);
+}
+
+.body a {
+  color: var(--paper-color-ink);
+}
+
+.body > figure {
+  margin-block: var(--guide-figure-space);
+}
+
+.body > .section {
+  --paper-size: var(--guide-section-size);
+  --paper-column: var(--guide-section-column);
+  --paper-leading: var(--guide-section-leading);
+  scroll-margin-block-start: var(--space-24);
+}
+
+.body > * + .section {
+  margin-block-start: var(--guide-section-space);
+}
+
+.body > .part {
+  --paper-size: var(--guide-part-size);
+  --paper-column: var(--guide-section-column);
+}
+
+.body > * + .part {
+  margin-block-start: var(--guide-figure-space);
+}
+
+/* A list of points: ruled lines, no marks. */
+.body > ul {
+  margin-block-start: var(--space-16);
+  padding: 0;
+  line-height: var(--paper-leading-body);
+  list-style: none;
+}
+
+.body > ul > li {
+  padding-block: var(--space-14);
+  border-block-start: var(--guide-line);
+}
+
+.body li :is(ul, ol),
+.note :is(ul, ol) {
+  display: grid;
+  gap: var(--space-8);
+  margin-block-start: var(--space-8);
+  padding-inline-start: var(--space-24);
+}
+
+.body li p + p {
+  margin-block-start: var(--space-8);
+}
+
+.body > .note {
+  position: relative;
+  max-inline-size: var(--guide-note-size, none);
+  display: grid;
+  gap: var(--space-10);
+  margin-block-start: var(--guide-note-space);
+  padding: var(--guide-note-pad-info);
+  background: var(--paper-color-none);
+  color: var(--paper-color-none-ink);
+  font-weight: var(--weight-semibold);
+  line-height: var(--paper-leading-body);
+}
+
+.body > .note[data-tone='warning'] {
+  padding: var(--guide-note-pad);
+  background: var(--paper-color-strip);
+  color: var(--paper-color-strip-ink);
+}
+
+.note[data-tone='warning']::before {
+  position: absolute;
+  inset: 0 0 auto;
+  block-size: var(--space-14);
+  background: repeating-linear-gradient(
+    var(--guide-tape-turn),
+    var(--guide-color-tape) 0 var(--space-14),
+    transparent var(--space-14) calc(var(--space-14) * 2)
+  );
+  content: '';
+}
+
+.note a {
+  color: inherit;
+}
+
+/* A phone's map runs to both edges of the sheet. */
+.body > .map {
+  max-inline-size: var(--guide-map-size, none);
+  margin-inline: var(--guide-bleed);
+}
+
+.frame {
+  position: relative;
+  aspect-ratio: var(--guide-map-ratio);
+  background: var(--paper-color-under);
+  overflow: hidden;
+}
+
+.caption {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--space-4) var(--space-20);
+  padding: var(--guide-map-caption);
+  color: var(--paper-color-soft);
+  font-size: var(--paper-text-meta);
+  line-height: var(--paper-leading-meta);
+}
+
+.caption a {
+  position: relative;
+  font-weight: var(--weight-button);
+}
+
+/* As in paper-type (.hit): a finger needs more than a line of small words. */
+.caption a::after {
+  position: absolute;
+  inset-inline: 0;
+  inset-block: calc((100% - var(--size-hit)) / 2);
+  content: '';
+}
+
+/* Whatever the text starts with starts level with the column beside it. */
+.body > :first-child:first-child {
+  margin-block-start: 0;
+}

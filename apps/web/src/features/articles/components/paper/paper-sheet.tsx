@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { CementTiles } from './cement-tiles';
 import tokens from './paper-tokens.module.css';
+import './one-stylesheet';
 import styles from './paper-sheet.module.css';
 import type { PaperTiles } from './paper-tiles';
 

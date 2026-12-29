@@ -73,6 +73,16 @@
         "intro": "오토바이로 즐기는 다낭의 맛집과 나들이, 낮부터 밤까지."
       }
     },
+    "contents": "이 글의 내용",
+    "byAuthor": "글: <author>{name}</author>, {shop}",
+    "byShop": "글: {shop}",
+    "related": {
+      "ROAD_TRIPS": "다른 드라이브 코스",
+      "LICENCE_LAW": "면허와 법규 더 보기",
+      "RENTING_RIDING": "렌트와 운전 더 보기",
+      "FOOD_OUT": "맛집과 나들이 더 보기",
+      "ALL": "다른 여행 가이드"
+    },
     "pager": {
       "label": "페이지",
       "page": "{page, number}페이지",

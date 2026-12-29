@@ -239,6 +239,13 @@
   --paper-ad-name: 1rem;
   --paper-ad-price: 0.875rem;
 
+  /* A guide's photo above its headline (photo-story). */
+  --paper-story-ratio: 322 / 210;
+  --paper-story-size: 32;
+  --paper-story-column: 322;
+  --paper-story-space: 0.75rem;
+  --paper-story-gap: 0.5rem;
+
   --paper-corner-near: #fffdf7;
   --paper-corner-bend: #ece4d3;
   --paper-corner-fold: #c9bfa9;
@@ -312,6 +319,10 @@
     --paper-ad-stand: calc(190 * var(--paper-u));
     --paper-ad-name: 1.3125rem;
     --paper-ad-price: 1.0625rem;
+    --paper-story-size: 40;
+    --paper-story-column: 396;
+    --paper-story-space: 1rem;
+    --paper-story-gap: 0.625rem;
   }
 }
 

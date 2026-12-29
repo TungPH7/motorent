@@ -8,7 +8,7 @@
   padding: var(--paper-space-floor);
   border-radius: var(--paper-radius-floor);
   background: var(--paper-tile-ground);
-  overflow: hidden;
+  overflow: clip;
 }
 
 .sheet {

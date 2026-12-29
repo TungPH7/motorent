@@ -1,0 +1,70 @@
+/* A step more specific than the body's own space between two blocks. */
+ol.road {
+  counter-reset: stop calc(var(--road-start) - 1);
+  margin-block-start: var(--guide-road-space);
+  line-height: var(--paper-leading-body);
+}
+
+.stop {
+  position: relative;
+  min-block-size: var(--guide-stone-height);
+  padding-inline-start: var(--guide-road-column);
+  counter-increment: stop;
+}
+
+.stop:not(:last-child) {
+  /* A short stop leaves some road to see. */
+  min-block-size: calc(var(--guide-stone-height) + var(--guide-road-gap));
+  padding-block-end: var(--guide-road-gap);
+}
+
+/* The road to the next stop, its broken line down the middle. */
+.stop:not(:last-child)::after {
+  position: absolute;
+  inset-block: var(--space-20) calc(var(--space-20) * -1);
+  inset-inline-start: var(--guide-road-place);
+  inline-size: var(--guide-road-width);
+  background:
+    repeating-linear-gradient(
+        var(--guide-color-dash) 0 var(--space-12),
+        transparent var(--space-12) calc(var(--space-12) * 2)
+      )
+      center / var(--guide-road-line) 100% no-repeat,
+    var(--guide-color-road);
+  content: '';
+}
+
+/* The milestone, over the road of the stop before it. */
+.stop::before {
+  position: absolute;
+  z-index: 1;
+  inset-block-start: calc(var(--space-2) * -1);
+  inset-inline-start: 0;
+  display: grid;
+  place-items: end center;
+  min-inline-size: var(--guide-stone-width);
+  block-size: var(--guide-stone-height);
+  padding-block-end: var(--space-4);
+  border-radius: var(--guide-stone-radius);
+  background: linear-gradient(
+    var(--guide-color-stone-cap) 0 var(--guide-stone-cap),
+    var(--guide-color-stone) var(--guide-stone-cap)
+  );
+  box-shadow:
+    0 0 0 var(--space-2) var(--paper-color-ink),
+    var(--guide-stone-shadow);
+  color: var(--guide-color-stone-ink);
+  font-size: var(--guide-stone-text);
+  font-weight: var(--paper-weight-headline);
+  line-height: 1;
+  content: counter(stop);
+}
+
+.name {
+  display: block;
+  margin-block-end: var(--space-4);
+  color: var(--paper-color-ink);
+  font-size: var(--guide-stop-name);
+  font-weight: var(--paper-weight-topic);
+  line-height: var(--guide-leading-short);
+}

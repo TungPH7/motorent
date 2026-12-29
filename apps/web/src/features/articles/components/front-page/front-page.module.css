@@ -66,8 +66,8 @@
   }
 
   .stories {
-    --front-story-ratio: var(--front-story-ratio-beside);
-    --front-story-size: var(--front-story-size-beside);
+    --paper-story-ratio: var(--front-story-ratio-beside);
+    --paper-story-size: var(--front-story-size-beside);
     align-content: start;
     gap: var(--front-line-space);
   }
@@ -83,7 +83,7 @@
   }
 
   .photoRow {
-    --front-story-ratio: var(--front-story-ratio-alone);
+    --paper-story-ratio: var(--front-story-ratio-alone);
   }
 
   /* Of two in a row the newer has the wide place: on the right, in the next row on the left. */
@@ -96,11 +96,11 @@
   }
 
   .photoRow[data-count='2'] > :first-child {
-    --front-story-ratio: var(--front-story-ratio-wide);
+    --paper-story-ratio: var(--front-story-ratio-wide);
   }
 
   .photoRow[data-count='2'] > :last-child {
-    --front-story-ratio: var(--front-story-ratio-narrow);
+    --paper-story-ratio: var(--front-story-ratio-narrow);
   }
 
   .photoRow[data-count='2']:nth-child(odd) > :last-child {

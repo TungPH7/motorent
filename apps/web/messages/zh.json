@@ -73,6 +73,16 @@
         "intro": "骑着摩托车在岘港吃喝玩乐，从白天到夜晚。"
       }
     },
+    "contents": "本文内容",
+    "byAuthor": "作者：<author>{name}</author>，{shop}",
+    "byShop": "作者：{shop}",
+    "related": {
+      "ROAD_TRIPS": "更多骑行路线",
+      "LICENCE_LAW": "更多驾照与法规",
+      "RENTING_RIDING": "更多租车与骑行",
+      "FOOD_OUT": "更多美食与玩乐",
+      "ALL": "更多旅行指南"
+    },
     "pager": {
       "label": "分页",
       "page": "第 {page, number} 页",

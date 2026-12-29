@@ -73,6 +73,16 @@
         "intro": "Where to eat and go out in Da Nang by motorbike, by day and by night."
       }
     },
+    "contents": "In this guide",
+    "byAuthor": "By <author>{name}</author>, {shop}",
+    "byShop": "By {shop}",
+    "related": {
+      "ROAD_TRIPS": "More road trips",
+      "LICENCE_LAW": "More on licences and the law",
+      "RENTING_RIDING": "More on renting and riding",
+      "FOOD_OUT": "More food and going out",
+      "ALL": "More travel guides"
+    },
     "pager": {
       "label": "Pages",
       "page": "Page {page, number}",

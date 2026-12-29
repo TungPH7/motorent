@@ -13,10 +13,11 @@ const SRC = join(import.meta.dirname, '..');
  * are the bikes pages' alone, and those of a model's page (`--stage-*` for its top, `--detail-*` for
  * the rest) are that page's, for the same reason. The paints (`--paint-*`) are the real colours of
  * the bikes, which only the pages with bikes need. The newspaper's (`--paper-*`) are the guides'
- * alone, those of its front page (`--front-*`) and of a topic's (`--topic-*`) theirs.
+ * alone, those of its front page (`--front-*`), of a topic's (`--topic-*`) and of a guide (`--guide-*`) theirs.
  */
 const TOKEN_MODULES = [
   'features/articles/components/front-page/front-tokens.module.css',
+  'features/articles/components/guide-page/guide-tokens.module.css',
   'features/articles/components/paper/paper-tokens.module.css',
   'features/articles/components/topic-page/topic-tokens.module.css',
   'features/site/components/home-page/home-tokens.module.css',
