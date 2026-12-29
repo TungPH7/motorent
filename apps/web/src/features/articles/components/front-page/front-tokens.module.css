@@ -6,7 +6,6 @@
   --front-title-tracking: -0.05;
   --front-title-end: 0;
   --front-title-pull: 0;
-  --front-about-line: 0;
   --front-about-space: 0.625rem 0 0;
   --front-about-gap: 1.5rem;
   --front-about-text: 1rem;
@@ -32,6 +31,7 @@
   --front-lead-lift: calc(-72 * var(--paper-u));
   --front-lead-room: calc(10 * var(--paper-u));
   --front-strip: 0.02em 0.2em 0.06em;
+  --front-strip-cut: 0.12em;
   --front-lead-text: 1.125rem;
   --front-lead-text-leading: 1.45;
   --front-lead-text-size: 40rem;
@@ -71,7 +71,6 @@
     --front-title-tracking: -0.035;
     --front-title-end: calc(38 * var(--paper-u));
     --front-title-pull: calc(-8 * var(--paper-u));
-    --front-about-line: 0.3125rem;
     --front-about-space: 0;
     --front-about-pad: 0.875rem 0 0;
     --front-about-text: 1.125rem;

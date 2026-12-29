@@ -22,12 +22,15 @@
   overflow-wrap: anywhere;
 }
 
+/* A smaller title has its heavy letters further apart: they would run into each other. */
 .headline[data-length='medium'] {
   --paper-fit: var(--paper-fit-medium);
+  letter-spacing: var(--paper-tracking-medium);
 }
 
 .headline[data-length='long'] {
   --paper-fit: var(--paper-fit-long);
+  letter-spacing: var(--paper-tracking-long);
 }
 
 .headline:lang(ja) {
@@ -41,6 +44,8 @@
   --paper-headline-tracking: calc(var(--paper-em) * var(--paper-giant-tracking));
   --paper-giant-em: var(--paper-word-em);
   --paper-giant-letters: var(--paper-word-letters);
+  /* The width from the server counts no room between the words. */
+  word-spacing: normal;
   font-size: min(
     var(--paper-size) * var(--paper-u),
     100cqi / (var(--paper-giant-em) + var(--paper-giant-letters) * var(--paper-giant-tracking))
@@ -92,5 +97,7 @@
   .giant {
     --paper-giant-em: var(--paper-line-em);
     --paper-giant-letters: var(--paper-line-letters);
+    /* It fits the page: the face that stands in for the brand one may be a hair wider. */
+    white-space: nowrap;
   }
 }

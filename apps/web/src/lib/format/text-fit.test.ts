@@ -56,6 +56,9 @@ describe('heavyTextEm', () => {
       'Licence and law': 8.11,
       'Permis et code de la route': 13.27,
       'Ăn chơi Đà Nẵng': 8.37,
+      // The horn of a small ơ and ư widens the letter; two of them on one line ran past the page.
+      'Luật và giấy tờ': 7.49,
+      'đường nước': 6.26,
     };
     for (const [text, em] of Object.entries(measured)) {
       expect(heavyTextEm(text) / em, text).toBeGreaterThan(0.99);

@@ -1,4 +1,5 @@
 .main {
+  font-family: var(--paper-font);
   padding: var(--paper-space-main);
 }
 

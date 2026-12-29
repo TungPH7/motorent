@@ -62,12 +62,14 @@ const SMALL_EM: Readonly<Record<string, number>> = {
   m: 1.004,
   n: 0.663,
   o: 0.638,
+  ơ: 0.677,
   p: 0.678,
   q: 0.675,
   r: 0.478,
   s: 0.543,
   t: 0.41,
   u: 0.663,
+  ư: 0.728,
   v: 0.607,
   w: 0.843,
   x: 0.588,
@@ -88,6 +90,11 @@ const SIZE_STEPS = 10;
 const plainLetters = (text: string) => [
   ...text.normalize('NFD').replace(MARKS, '').normalize('NFC'),
 ];
+/** The horn of a small ơ and ư does add to it, unlike a capital's. */
+const MARKS_BUT_HORN = /(?<![ou])\u031b|(?!\u031b)\p{M}/gu;
+const hornedLetters = (text: string) => [
+  ...text.normalize('NFD').replace(MARKS_BUT_HORN, '').normalize('NFC'),
+];
 
 /** How wide a line in heavy capitals runs without letter spacing, in em; accents add nothing. */
 export function heavyCapitalsEm(text: string): number {
@@ -96,7 +103,7 @@ export function heavyCapitalsEm(text: string): number {
 
 /** How wide a line of a heavy title runs without letter spacing, in em. */
 export function heavyTextEm(text: string): number {
-  return plainLetters(text).reduce(
+  return hornedLetters(text).reduce(
     (sum, letter) => sum + (CAPITAL_EM[letter] ?? SMALL_EM[letter] ?? OTHER_EM),
     0,
   );

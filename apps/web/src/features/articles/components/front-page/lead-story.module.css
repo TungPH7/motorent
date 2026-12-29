@@ -22,10 +22,11 @@
   margin-inline-end: var(--front-lead-room);
 }
 
-/* A strip of paper under each line. */
+/* A strip of paper under each line. It starts a little under the top of the line: the strips are drawn
+   one after the other, and a taller one would cut the tails and the dots of the line above. */
 .strip {
   padding: var(--front-strip);
-  background: var(--paper-color-strip);
+  background: linear-gradient(transparent var(--front-strip-cut), var(--paper-color-strip) 0);
   box-decoration-break: clone;
   -webkit-box-decoration-break: clone;
 }

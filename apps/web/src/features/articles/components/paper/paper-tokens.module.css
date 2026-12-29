@@ -2,7 +2,126 @@
    and phone boards), shared by the pages of the guides. They sit on the page's main, not in
    styles/tokens.css, which is in every page's render-blocking stylesheet. Raw values are allowed here
    only (styles/css-values.test.ts); the colours are checked in paper-tokens.test.ts. */
+
+/* What stands in for the brand face while it loads: a face of the device (Windows; Apple and Linux;
+   Android), as heavy as the text and scaled to run as wide, so that no text takes another line when
+   the brand face comes in and pushes the page down. The loader's own fallback (config/fonts.ts) is
+   one regular Arial for every weight: a tenth too narrow for a headline. The scales are the brand
+   face's widths over the device's, measured on the guides' titles and texts. */
+@font-face {
+  font-family: 'Paper Segoe';
+  font-weight: 900;
+  src: local('Segoe UI Black');
+  size-adjust: 102.8%;
+  ascent-override: 94%;
+  descent-override: 27.8%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: 'Paper Segoe';
+  font-weight: 800;
+  src: local('Segoe UI Black');
+  size-adjust: 100.8%;
+  ascent-override: 95.8%;
+  descent-override: 28.4%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: 'Paper Segoe';
+  font-weight: 400;
+  src: local('Segoe UI');
+  size-adjust: 100.8%;
+  ascent-override: 95.8%;
+  descent-override: 28.4%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: 'Paper Arial';
+  font-weight: 900;
+  src:
+    local('Arial Bold'), local('Arial-BoldMT'), local('Liberation Sans Bold'),
+    local('LiberationSans-Bold');
+  size-adjust: 106%;
+  ascent-override: 91.1%;
+  descent-override: 27%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: 'Paper Arial';
+  font-weight: 800;
+  src:
+    local('Arial Bold'), local('Arial-BoldMT'), local('Liberation Sans Bold'),
+    local('LiberationSans-Bold');
+  size-adjust: 103.6%;
+  ascent-override: 93.2%;
+  descent-override: 27.6%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: 'Paper Arial';
+  font-weight: 400;
+  src: local('Arial'), local('ArialMT'), local('Liberation Sans'), local('LiberationSans');
+  size-adjust: 99.8%;
+  ascent-override: 96.8%;
+  descent-override: 28.7%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: 'Paper Roboto';
+  font-weight: 900;
+  src: local('Roboto Black'), local('Roboto-Black'), local('Roboto Bold'), local('Roboto-Bold');
+  size-adjust: 112.6%;
+  ascent-override: 85.8%;
+  descent-override: 25.4%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: 'Paper Roboto';
+  font-weight: 800;
+  src: local('Roboto Black'), local('Roboto-Black'), local('Roboto Bold'), local('Roboto-Bold');
+  size-adjust: 110%;
+  ascent-override: 87.8%;
+  descent-override: 26%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: 'Paper Roboto';
+  font-weight: 400;
+  src: local('Roboto'), local('Roboto-Regular');
+  size-adjust: 100.5%;
+  ascent-override: 96.1%;
+  descent-override: 28.5%;
+  line-gap-override: 0%;
+}
+
+/* An Android whose Roboto is one variable file has no heavy face by name: the browser thickens the
+   regular one, which runs wider. */
+@font-face {
+  font-family: 'Paper Roboto Thick';
+  font-weight: 400;
+  src: local('Roboto'), local('Roboto-Regular');
+  size-adjust: 115.2%;
+  ascent-override: 83.9%;
+  descent-override: 24.8%;
+  line-gap-override: 0%;
+}
+
 .tokens {
+  /* "brandLatin" is the name the font loader gives the Latin face: its constant in config/fonts.ts
+     (e2e/guides-font.spec.ts). Its fallback must not come before the ones above. */
+  --paper-font:
+    'Price signs', var(--font-gsf-vi), brandLatin, 'Paper Segoe', 'Paper Arial', 'Paper Roboto',
+    'Paper Roboto Thick', var(--paper-font-device);
+  --paper-font-device: var(--font-sans);
+
   /* A pixel of the drawing: never larger, smaller where the sheet is narrower than the drawn one. */
   --paper-u: min(0.0625rem, 100cqi / 322);
 
@@ -67,6 +186,8 @@
   --paper-weight-topic: 800;
   --paper-tracking: -0.045em;
   --paper-tracking-tight: -0.05em;
+  --paper-tracking-medium: -0.035em;
+  --paper-tracking-long: -0.025em;
   --paper-word-space: 0.03em;
   --paper-text-body: 1.125rem;
   --paper-text-meta: 0.9375rem;
@@ -138,9 +259,23 @@
   --paper-weight-topic: var(--weight-bold);
   --paper-tracking: 0;
   --paper-tracking-tight: 0;
+  --paper-tracking-medium: 0;
+  --paper-tracking-long: 0;
   --paper-word-space: 0;
   --paper-script: 0.8;
   --paper-leading-script: 1.25;
+}
+
+.tokens:lang(ko) {
+  --paper-font-device: var(--font-sans-ko);
+}
+
+.tokens:lang(ja) {
+  --paper-font-device: var(--font-sans-ja);
+}
+
+.tokens:lang(zh) {
+  --paper-font-device: var(--font-sans-zh);
 }
 
 .tokens[data-tiles='red'] {
