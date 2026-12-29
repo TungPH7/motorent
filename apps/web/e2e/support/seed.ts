@@ -706,6 +706,11 @@ export const SEED_GUIDE = {
     caption: 'A caption in English',
     intro: 'A day with the e2e Evo costs ',
     mapLabel: 'The e2e meeting point',
+    sections: ['The e2e route', 'Before you go'],
+    stops: [
+      { name: 'The first stop', text: 'Turn left at the e2e gate.' },
+      { name: 'The second stop', text: 'Park in the shade.' },
+    ],
   },
   vi: {
     title: 'e2e cẩm nang',
@@ -715,6 +720,11 @@ export const SEED_GUIDE = {
     caption: 'Chú thích tiếng Việt',
     intro: 'Một ngày thuê e2e Evo giá ',
     mapLabel: 'Điểm hẹn e2e',
+    sections: ['Lộ trình e2e', 'Trước khi đi'],
+    stops: [
+      { name: 'Điểm đầu', text: 'Rẽ trái ở cổng e2e.' },
+      { name: 'Điểm hai', text: 'Đỗ xe chỗ mát.' },
+    ],
   },
 } as const;
 
@@ -734,6 +744,24 @@ export const SEED_MEDIA_GUIDE = {
 type GuideLocale = 'en' | 'vi';
 const GUIDE_LOCALES: readonly GuideLocale[] = ['vi', 'en'];
 
+/** A numbered list as the shop writes a route: each stop starts with its name in bold. */
+const guideRoad = (stops: readonly { name: string; text: string }[]) => ({
+  type: 'orderedList',
+  attrs: { start: 1 },
+  content: stops.map(({ name, text }) => ({
+    type: 'listItem',
+    content: [
+      {
+        type: 'paragraph',
+        content: [
+          { type: 'text', text: `${name}.`, marks: [{ type: 'bold' }] },
+          { type: 'text', text: ` ${text}` },
+        ],
+      },
+    ],
+  })),
+});
+
 function guideBody(locale: GuideLocale, photoId: string, modelId: string): ArticleBody {
   const text = SEED_GUIDE[locale];
   return articleBodySchema.parse({
@@ -748,6 +776,10 @@ function guideBody(locale: GuideLocale, photoId: string, modelId: string): Artic
         ],
       },
       { type: 'image', attrs: { photoId, alt: text.alt, caption: text.caption } },
+      ...text.sections.flatMap((title, index) => [
+        { type: 'heading', attrs: { level: 2 }, content: [{ type: 'text', text: title }] },
+        ...(index === 0 ? [guideRoad(text.stops)] : []),
+      ]),
       // Last, after the text the other tests read: the map and the chat buttons Lighthouse audits.
       { type: 'map', attrs: { ...SEED_GUIDE_MAP, label: text.mapLabel } },
       { type: 'chatButtons' },

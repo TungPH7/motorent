@@ -1,5 +1,6 @@
 import { expect, test } from './support/csp-test';
 import { SEED_GUIDE, SEED_MODELS } from './support/seed';
+import { structuredData } from './support/structured-data';
 
 /** Pages with one version per language of the shop; the guides have the ones they are published in. */
 const ALL_LANGUAGES = 7;
@@ -55,11 +56,7 @@ for (const { path, languages: languageCount } of PAGES) {
     expect(drawn.status()).toBe(200);
     expect(drawn.headers()['content-type']).toBe('image/png');
 
-    const structured = await page
-      .locator('script[type="application/ld+json"]')
-      .evaluateAll((scripts) =>
-        scripts.map((script) => JSON.parse(script.textContent ?? '') as unknown),
-      );
+    const structured = await structuredData(page);
     expect(JSON.stringify(structured)).toContain('"@type":"AutoRental"');
   });
 }
@@ -72,11 +69,7 @@ test('the sitemap lists every language of the seed models', async ({ request }) 
 
 test('the FAQ page has FAQPage structured data', async ({ page }) => {
   await page.goto('/en/faq');
-  const structured = await page
-    .locator('script[type="application/ld+json"]')
-    .evaluateAll((scripts) =>
-      scripts.map((script) => JSON.parse(script.textContent ?? '') as unknown),
-    );
+  const structured = await structuredData(page);
   expect(JSON.stringify(structured)).toContain('"@type":"FAQPage"');
 });
 

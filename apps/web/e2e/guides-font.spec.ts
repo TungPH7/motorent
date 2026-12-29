@@ -1,6 +1,7 @@
 import type { Page } from '@playwright/test';
 import { expect, test } from './support/csp-test';
 import { layoutShift, watchLayoutShift } from './support/layout-shift';
+import { SEED_GUIDE } from './support/seed';
 
 /**
  * The newspaper's stand-in faces (paper-tokens.module.css): on a slow line the brand face comes in
@@ -8,7 +9,7 @@ import { layoutShift, watchLayoutShift } from './support/layout-shift';
  */
 test.skip(({ browserName }) => browserName !== 'chromium', 'Only Chromium reports layout shifts.');
 
-const PATHS = ['/en/guides', '/en/guides/topics/road-trips'];
+const PATHS = ['/en/guides', '/en/guides/topics/road-trips', `/en/guides/${SEED_GUIDE.en.slug}`];
 const VIEWPORTS = [
   { width: 390, height: 844 },
   { width: 1440, height: 900 },
