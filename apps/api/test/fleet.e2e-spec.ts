@@ -42,7 +42,8 @@ const vehicleOf = (bikeModelId: string, locationId: string) => ({
   plate: '43B1-234.56',
   bikeModelId,
   locationId,
-  color: 'Trắng',
+  color: 'WHITE',
+  modelYear: null,
   purchasedOn: '2026-11-02',
   purchaseCondition: 'NEW',
   warrantyUntil: '2029-11-02',
@@ -154,6 +155,46 @@ describe('Fleet (e2e)', () => {
     });
   });
 
+  it('keeps the colour and the model year of a vehicle, and refuses typed words and odd years', async () => {
+    const post = (change: Record<string, unknown>) =>
+      owner
+        .post('/api/v1/vehicles')
+        .set(csrf)
+        .send({ ...vehicleOf(leadId, locationId), plate: '43B1-321.00', ...change });
+    for (const [change, field, message] of [
+      [{ color: 'Đỏ' }, 'color', undefined],
+      [{ modelYear: 1989 }, 'modelYear', 'modelYearRange'],
+    ] as const) {
+      const refused = await post(change).expect(400);
+      expect(problem(refused.text)).toMatchObject({
+        errors: [message === undefined ? { field } : { field, message }],
+      });
+    }
+
+    const created = (await post({ color: 'RED', modelYear: 2024 }).expect(201)).body as Vehicle;
+    const read = async () =>
+      ((await owner.get('/api/v1/fleet').expect(200)).body as FleetResponse).vehicles.find(
+        (candidate) => candidate.id === created.id,
+      );
+    expect(await read()).toMatchObject({ color: 'RED', modelYear: 2024 });
+
+    await owner
+      .patch(`/api/v1/vehicles/${created.id}`)
+      .set(csrf)
+      .send({
+        // Retired here, so this bike does not count in the tests about bikes in use.
+        ...vehicleEditOf(leadId, locationId, false),
+        plate: '43B1-321.00',
+        color: 'GREY_BLUE',
+        modelYear: null,
+      })
+      .expect(200);
+    expect(await read()).toMatchObject({ color: 'GREY_BLUE', modelYear: null });
+    expect(await auditRow('VEHICLE_UPDATED', created.id)).toMatchObject({
+      before: { color: 'RED', modelYear: 2024 },
+      after: { color: 'GREY_BLUE', modelYear: null },
+    });
+  });
   it('PATCH saves islandLandmark and null clears it', async () => {
     const patch = async (islandLandmark: string | null) =>
       (

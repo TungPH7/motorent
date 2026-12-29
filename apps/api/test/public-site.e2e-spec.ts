@@ -69,7 +69,7 @@ describe('Public site (e2e)', () => {
         technicalStatus: options.maintenance ? 'IN_MAINTENANCE' : 'AVAILABLE',
         bikeModelId: model.id,
         locationId: fleet.locationId,
-        color: 'Đỏ',
+        color: 'RED',
         purchasedOn: new Date('2026-11-02T00:00:00.000Z'),
         purchaseCondition: 'NEW',
         odometerKm: 10,

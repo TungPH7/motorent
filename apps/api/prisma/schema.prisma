@@ -114,6 +114,23 @@ enum TechnicalStatus {
   IN_MAINTENANCE
 }
 
+/// The colours a bike can have (`BIKE_COLORS` of the contracts).
+enum BikeColor {
+  RED
+  WHITE
+  BLACK
+  GREY
+  SILVER
+  BLUE
+  GREY_BLUE
+  GREEN
+  YELLOW
+  ORANGE
+  BROWN
+  PINK
+  CREAM
+}
+
 enum PurchaseCondition {
   NEW
   USED
@@ -180,7 +197,8 @@ model Vehicle {
   bikeModel         BikeModel         @relation(fields: [bikeModelId], references: [id], onDelete: Restrict)
   locationId        String            @map("location_id")
   location          Location          @relation(fields: [locationId], references: [id], onDelete: Restrict)
-  color             String
+  color             BikeColor
+  modelYear         Int?              @map("model_year")
   purchasedOn       DateTime          @map("purchased_on") @db.Date
   purchaseCondition PurchaseCondition @map("purchase_condition")
   warrantyUntil     DateTime?         @map("warranty_until") @db.Date

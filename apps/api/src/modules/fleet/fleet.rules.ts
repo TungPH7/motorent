@@ -88,6 +88,7 @@ export function toVehicle(row: VehicleRow): Vehicle {
     bikeModelId: row.bikeModelId,
     locationId: row.locationId,
     color: row.color,
+    modelYear: row.modelYear,
     purchasedOn: toCalendarDate(row.purchasedOn),
     purchaseCondition: row.purchaseCondition,
     warrantyUntil: row.warrantyUntil ? toCalendarDate(row.warrantyUntil) : null,

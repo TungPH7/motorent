@@ -34,7 +34,10 @@ const CODE_FIELDS = new Set([
   'islandLandmark',
   'depositRefundMethod',
   'ownerType',
+  'color',
 ]);
+/** Numbers that name something rather than count it, written without thousands marks. */
+const PLAIN_NUMBER_FIELDS = new Set(['modelYear']);
 /** A moment as the api writes it (ISO, UTC). */
 const ISO_MOMENT = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2}(\.\d+)?)?Z$/;
 /** How deep an object's fields are spelled out; deeper ones are only counted. */
@@ -68,7 +71,9 @@ export function useAuditEntry(entry: AuditLogEntry) {
   const show = (key: string, value: unknown): string => {
     if (value === undefined || value === null || value === '') return '—';
     if (typeof value === 'boolean') return t(value ? 'audit.yes' : 'audit.no');
-    if (typeof value === 'number') return format.number(value);
+    if (typeof value === 'number') {
+      return PLAIN_NUMBER_FIELDS.has(key) ? String(value) : format.number(value);
+    }
     if (typeof value === 'string') {
       if (ISO_MOMENT.test(value)) return format.dateTime(new Date(value), SHORT_DATE_TIME);
       return CODE_FIELDS.has(key) && t.has(`audit.values.${value}`)

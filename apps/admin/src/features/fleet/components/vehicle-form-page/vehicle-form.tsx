@@ -1,3 +1,4 @@
+import { BIKE_COLORS } from '@motorent/contracts/bike-colors';
 import { PURCHASE_CONDITIONS, TECHNICAL_STATUSES, type Vehicle } from '@motorent/contracts/fleet';
 import { Controller } from 'react-hook-form';
 import { useTranslations } from 'use-intl';
@@ -68,11 +69,36 @@ export function VehicleForm({ vehicle, choices }: VehicleFormProps) {
               ))}
             </SelectField>
           )}
-          <TextField
+          <SelectField
             label={t('fleet.color')}
-            autoComplete="off"
             error={errors.color?.message}
             {...form.register('color')}
+          >
+            <option value="" disabled>
+              {t('fleet.chooseColor')}
+            </option>
+            {BIKE_COLORS.map((color) => (
+              <option key={color} value={color}>
+                {t(`fleet.colors.${color}`)}
+              </option>
+            ))}
+          </SelectField>
+          <Controller
+            control={form.control}
+            name="modelYear"
+            render={({ field, fieldState }) => (
+              <NumberField
+                label={t('fleet.modelYear')}
+                hint={t('fleet.modelYearHint')}
+                grouping={false}
+                name={field.name}
+                ref={field.ref}
+                onBlur={field.onBlur}
+                value={field.value}
+                onChange={field.onChange}
+                error={fieldState.error?.message}
+              />
+            )}
           />
           <DateField
             label={t('fleet.purchasedOn')}

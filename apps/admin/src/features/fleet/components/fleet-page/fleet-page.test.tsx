@@ -52,6 +52,10 @@ describe('FleetPage', () => {
     expect(within(card).getByText('150.000 đ')).toBeInTheDocument();
     expect(within(card).getByText('2.000.000 đ')).toBeInTheDocument();
     expect(within(card).getByText('43B1-234.56')).toBeInTheDocument();
+    // The colour is a code in the data and a word on screen.
+    expect(
+      within(card).getAllByText(new RegExp(`^${translateVi('fleet.colors.WHITE')} · `)),
+    ).not.toHaveLength(0);
     const retired = within(card).getByRole('link', { name: /43B1-999\.99/ });
     expect(within(retired).getByText(translateVi('common.inactive'))).toBeInTheDocument();
     expect(screen.getByRole('link', { name: translateVi('fleet.addVehicle') })).toBeInTheDocument();

@@ -1,9 +1,10 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { z } from 'zod';
 import {
   createBikeModelRequestSchema,
   createVehicleRequestSchema,
   ISLAND_LANDMARKS,
+  MODEL_YEAR_MIN,
   plateKey,
   plateSchema,
   updateBikeModelRequestSchema,
@@ -53,7 +54,8 @@ const vehicle = {
   plate: '43B1-234.56',
   bikeModelId: 'cmodel1',
   locationId: 'clocation1',
-  color: 'Trắng',
+  color: 'WHITE',
+  modelYear: null,
   purchasedOn: '2026-11-02',
   purchaseCondition: 'NEW',
   warrantyUntil: '2029-11-02',
@@ -186,5 +188,45 @@ describe('vehicle', () => {
     expect(
       createVehicleRequestSchema.safeParse({ ...vehicle, purchasedOn: '2026-02-30' }).success,
     ).toBe(false);
+  });
+});
+
+describe('vehicle colour and model year', () => {
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  const parse = (change: Record<string, unknown>) =>
+    createVehicleRequestSchema.safeParse({ ...vehicle, ...change });
+
+  it('takes a fixed colour, never typed words', () => {
+    expect(parse({ color: 'RED' }).success).toBe(true);
+    expect(parse({ color: 'Đỏ' }).success).toBe(false);
+  });
+
+  it('takes no year, or one from 1990 to next year', () => {
+    vi.useFakeTimers({ now: new Date('2026-06-15T05:00:00.000Z') });
+    for (const modelYear of [null, MODEL_YEAR_MIN, 2027]) {
+      expect(parse({ modelYear }).success).toBe(true);
+    }
+    for (const modelYear of [1989, 2028]) {
+      const result = parse({ modelYear });
+      expect(issueKeys(result)).toEqual(['modelYearRange']);
+      expect(result.error?.issues[0]?.path).toEqual(['modelYear']);
+    }
+    expect(parse({ modelYear: 2020.5 }).success).toBe(false);
+  });
+
+  it("reads the current year when it validates, on the shop's clock", () => {
+    // 31 December 18:00 UTC is already 1 January in Da Nang.
+    vi.useFakeTimers({ now: new Date('2030-12-31T18:00:00.000Z') });
+    expect(parse({ modelYear: 2032 }).success).toBe(true);
+    expect(parse({ modelYear: 2033 }).success).toBe(false);
+  });
+
+  it('needs the year field on a new vehicle', () => {
+    const without: Record<string, unknown> = { ...vehicle };
+    delete without.modelYear;
+    expect(createVehicleRequestSchema.safeParse(without).success).toBe(false);
   });
 });

@@ -187,6 +187,35 @@ describe('AuditPage', () => {
     expect(screen.getByText(`${field('foreignCash')}: —`)).toBeInTheDocument();
   });
 
+  it('says a colour in words and a model year without a thousands mark', async () => {
+    mswServer.use(
+      signedInAs(ownerUser),
+      http.get(apiUrl('/audit-logs'), () =>
+        HttpResponse.json({
+          data: [
+            {
+              ...ENTRY,
+              action: 'VEHICLE_UPDATED',
+              entityType: 'Vehicle',
+              // A row written before colours became a list keeps its words.
+              before: { color: 'Đỏ đô', modelYear: null },
+              after: { color: 'GREY_BLUE', modelYear: 2024 },
+            },
+          ],
+          nextCursor: null,
+        }),
+      ),
+      http.get(apiUrl('/users'), () => HttpResponse.json({ data: [] })),
+    );
+    renderWithProviders(<AuditPage />, { route: '/audit' });
+    await userEvent
+      .setup()
+      .click(await screen.findByRole('button', { name: label('showChanges') }));
+    const field = (key: string) => translateVi(`audit.fields.${key}`);
+    expect(screen.getByText(`${field('color')}: Đỏ đô → Xanh xám`)).toBeInTheDocument();
+    expect(screen.getByText(`${field('modelYear')}: — → 2024`)).toBeInTheDocument();
+  });
+
   it('names a row with no label by its kind only', async () => {
     mswServer.use(
       signedInAs(ownerUser),

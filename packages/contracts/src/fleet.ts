@@ -1,7 +1,9 @@
 import { z } from 'zod';
+import { bikeColorSchema } from './bike-colors.js';
 import { calendarDateSchema, timestampSchema } from './dates.js';
 import { entityIdSchema } from './ids.js';
 import { vndSchema } from './money.js';
+import { shopDateOf } from './shop-time.js';
 import { slugSchema } from './slug.js';
 
 export const VEHICLE_TYPES = ['ELECTRIC', 'SCOOTER', 'MANUAL'] as const;
@@ -137,12 +139,27 @@ export const bikeModelSchema = z.object({
 });
 export type BikeModel = z.infer<typeof bikeModelSchema>;
 
+/** The oldest model year a bike of the shop can have. */
+export const MODEL_YEAR_MIN = 1990;
+
+/** Makers sell next year's model early; "this year" is read at each check, on the shop's clock. */
+function isModelYear(year: number): boolean {
+  const thisYear = Number(shopDateOf(new Date()).slice(0, 4));
+  return year >= MODEL_YEAR_MIN && year <= thisYear + 1;
+}
+
+const modelYearSchema = z
+  .int()
+  .refine(isModelYear, { params: { key: 'modelYearRange' } })
+  .nullable();
+
 /** What the owner's vehicle form replaces; the technical status has its own switch. */
 const vehicleEditShape = {
   plate: plateSchema,
   bikeModelId: entityIdSchema,
   locationId: entityIdSchema,
-  color: z.string().trim().min(1).max(30),
+  color: bikeColorSchema,
+  modelYear: modelYearSchema,
   purchasedOn: calendarDateSchema,
   purchaseCondition: purchaseConditionSchema,
   warrantyUntil: calendarDateSchema.nullable(),

@@ -206,7 +206,7 @@ await run(async (browser) => {
     await page.goto(`${A2}/fleet/vehicles/new`);
     await page.getByLabel('Biển số', { exact: true }).fill(v.plate);
     await page.getByLabel('Dòng xe', { exact: true }).selectOption({ label: v.model });
-    await page.getByLabel('Màu', { exact: true }).fill(v.color);
+    await page.getByLabel('Màu', { exact: true }).selectOption({ label: v.color });
     await page.getByLabel('Ngày mua', { exact: true }).fill(v.bought);
     await page.getByLabel('Số km hiện tại', { exact: true }).fill(v.km);
     if (index === 0) await shot(page, '03-05-them-xe', { fullPage: true });

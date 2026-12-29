@@ -84,7 +84,7 @@ export async function addVehicle(
   await page.getByLabel('Dòng xe', { exact: true }).selectOption({ label: bike.modelName });
   const location = page.getByLabel('Cơ sở', { exact: true });
   if ((await location.count()) > 0) await location.selectOption({ label: bike.locationName });
-  await page.getByLabel('Màu', { exact: true }).fill('Trắng');
+  await page.getByLabel('Màu', { exact: true }).selectOption({ label: 'Trắng' });
   await page.getByLabel('Ngày mua', { exact: true }).fill('2026-11-02');
   await page.getByLabel('Số km hiện tại', { exact: true }).fill('1200');
   await page.getByRole('button', { name: 'Lưu' }).click();
