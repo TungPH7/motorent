@@ -392,3 +392,32 @@ Chỉ làm khi đã đủ các điều kiện ra mắt ở §6.10 (xem [README c
    - [Bing Webmaster Tools](https://www.bing.com/webmasters): nhập từ Search Console, hoặc xác minh bằng DNS, rồi gửi sitemap.
 6. Đo bằng [PageSpeed Insights](https://pagespeed.web.dev/) các trang `/en`, `/vi`, `/en/bikes`, một dòng xe, `/en/prices`, ở cả mobile và desktop. Ghi số vào F1b.04, nhất là FCP: CI chỉ cảnh báo chỉ số này (§4.1).
 7. Thử nút Messenger trên Page thật của tiệm: lời nhắn soạn sẵn (`m.me/<page>?text=`) có hiện không, hiện ở ô soạn tin hay thành tin nhắn của Page. Ghi kết quả vào F1b.04.
+
+## 15. Khi migration dừng giữa lần triển khai
+
+`Deploy` đỏ ở bước `migrating`. Lúc này `deploy.sh` chưa khởi động gì mới: web, A2 và api vẫn chạy bản cũ, và tiệm dùng tiếp được. Nhưng mọi lần triển khai sau cũng dừng, cho tới khi migration hỏng được đánh dấu là đã rollback.
+
+Ví dụ: `20261229100000_bike_colors_and_years` gặp một màu xe nó không biết, và log của `Deploy` ghi `Unknown vehicle colours: '...'`. Migration này kiểm tra trước khi sửa, nên database chưa đổi gì. Với một migration khác, đọc file `migration.sql` để biết nó đã sửa gì trước khi làm tiếp.
+
+1. Sửa các dòng bị báo. Màu nhận được: Đỏ, Trắng, Đen, Xám, Bạc, Xanh dương, Xanh xám, Xanh lá, Vàng, Cam, Nâu, Hồng, Kem. A2 cũ vẫn chạy, nên sửa màu của từng xe trong A2 là đủ. Xe nào không mở được trong A2 thì sửa trong database, bằng user `motorent` trên VPS:
+
+   ```bash
+   cd /opt/motorent/current/infra
+   export ENV_FILE=/opt/motorent/.env.production IMAGE_TAG="$(cat /opt/motorent/current-tag)"
+   set -a; source "$ENV_FILE"; set +a
+   docker compose -p motorent -f compose.yaml exec postgres \
+     psql --username "$POSTGRES_USER" --dbname "$POSTGRES_DB" \
+     --command "UPDATE vehicles SET color = 'Đỏ' WHERE color = '<chữ bị báo>';"
+   ```
+
+2. Đánh dấu migration là đã rollback. Dùng image và file compose của bản **mới** (sha của lần `Deploy` vừa đỏ), vì bản cũ không có migration này:
+
+   ```bash
+   cd /opt/motorent/releases/<sha mới>/infra
+   export ENV_FILE=/opt/motorent/.env.production IMAGE_TAG=<sha mới>
+   set -a; source "$ENV_FILE"; set +a
+   docker compose -p motorent -f compose.yaml run --rm migrate \
+     pnpm exec prisma migrate resolve --rolled-back 20261229100000_bike_colors_and_years
+   ```
+
+3. Triển khai lại: trên GitHub, mở lần chạy `Deploy` vừa đỏ, bấm **Re-run failed jobs**. Kết quả đúng: `Deploy` xanh.

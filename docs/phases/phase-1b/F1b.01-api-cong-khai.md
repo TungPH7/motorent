@@ -6,13 +6,13 @@ A3 có ba route không cần đăng nhập để A1 đọc: thông tin tiệm, d
 
 ## Route
 
-| Route                                  | Trả về                                                                                                          |
-| -------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
-| `GET /api/v1/public/site`              | Tên tiệm, điện thoại, địa chỉ, email, giờ mở cửa, quy tắc phí giao, các app chat đang bật, mã QR WeChat, tỷ giá |
-| `GET /api/v1/public/bike-models`       | Các dòng xe đang dùng và còn ít nhất một xe đang dùng: thông số, 4 mức giá, tiền cọc, ảnh, trạng thái           |
-| `GET /api/v1/public/bike-models/:slug` | Một dòng xe; không có thì `404`                                                                                 |
+| Route                                  | Trả về                                                                                                                      |
+| -------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| `GET /api/v1/public/site`              | Tên tiệm, điện thoại, địa chỉ, email, giờ mở cửa, quy tắc phí giao, các app chat đang bật, mã QR WeChat, tỷ giá             |
+| `GET /api/v1/public/bike-models`       | Các dòng xe đang dùng và còn ít nhất một xe đang dùng: thông số, 4 mức giá, tiền cọc, ảnh, trạng thái, từng chiếc (`units`) |
+| `GET /api/v1/public/bike-models/:slug` | Một dòng xe; không có thì `404`                                                                                             |
 
-Các route này không trả biển số, mã xe, tên khách, hợp đồng hay ảnh riêng tư.
+Với mỗi chiếc đang dùng, `units` trả biển số, màu, năm sản xuất và tình trạng (từ kế hoạch 8, [F2.14](../phase-2/F2.14-du-lieu-tung-xe.md)). Các route này không bao giờ trả mã xe, số km, ngày và cách mua, hạn bảo hành, ghi chú, tên khách, hợp đồng hay ảnh riêng tư.
 
 ## Trạng thái dòng xe
 

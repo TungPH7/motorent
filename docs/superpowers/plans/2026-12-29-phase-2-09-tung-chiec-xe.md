@@ -49,8 +49,8 @@ export interface UnitView {
   key: string; // the plate
   color: BikeColor | null;
   title: string; // "Red, 2025", "Red", "2025" or the model's name
-  plate: string; // as stored, "43D1-256.56"
-  plateLines: [string, string] | null; // ["43-D1", "256.56"], ["43-MD1", "000.01"]; null for any other shape
+  plate: string; // as stored, "43T1-000.01"
+  plateLines: [string, string] | null; // ["43-T1", "000.01"], ["43-MD1", "000.01"]; null for any other shape
   status: string; // "Free today", "Rented out", "In maintenance"
   mark: PosterMark | null;
   photo: ModelPhoto | null;
@@ -72,7 +72,7 @@ export function firstUnit(units: readonly UnitView[]): number;
 
 **Files:** Create `features/bikes/components/paint-chips/` (`paint-chips.tsx`, `paint-chips.module.css`). Modify `bike-poster`, `poster-row`, `poster-views.ts`.
 
-- [ ] Nhóm nút chọn thật (`fieldset` với radio), nhãn đọc được là "Red, 2025, 43D1-256.56, free today". Phím mũi tên đổi chiếc.
+- [ ] Nhóm nút chọn thật (`fieldset` với radio), nhãn đọc được là "Red, 2025, 43T1-000.01, free today". Phím mũi tên đổi chiếc.
 - [ ] Bấm thẻ thì xe và dòng chữ của áp phích đổi theo. Link "See the Evo" mang theo chiếc đang chọn: `/bikes/evo?bike=<biển số>`; canonical không đổi.
 - [ ] Tối đa 5 thẻ ở áp phích mở và trên điện thoại, 4 ở áp phích hẹp. Nhiều hơn thì thẻ cuối là "+N", dẫn sang trang chi tiết. Dòng xe có một chiếc vẫn hiện một thẻ, không bấm được.
 - [ ] Số xe: "3 of 4 free today"; một chiếc thì như hôm nay. Áp phích chỉ phai khi không còn chiếc nào hôm nay (`BikesUnitsOut`).

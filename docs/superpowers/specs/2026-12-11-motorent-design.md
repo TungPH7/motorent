@@ -392,6 +392,7 @@ Mỗi màn hình có một mã riêng, ví dụ `ADM-RENT01` hay `USR-HOME01`, g
   - agent dùng một tài khoản người viết, với token riêng thu hồi được, gọi cùng api mà A2 dùng.
 - **Vẫn để trong code (next-intl):** chữ cố định của giao diện như menu, nút, nhãn, thông báo lỗi. **Đề xuất của Claude:** các tiêu đề kể chuyện của trang chủ cũng để trong code, vì chúng gắn với hiệu ứng.
 - **Loại nội dung trong CMS:** cẩm nang (điểm đi chơi, bằng lái, luật giao thông, mùa mưa…), hỏi đáp, điều khoản thuê xe 6 thứ tiếng (có ghi bản ký là bản Việt–Anh), giới thiệu, chính sách bảo mật, mô tả dòng xe.
+- **Chủ đề và tác giả của cẩm nang:** mỗi cẩm nang thuộc một trong bốn chủ đề (Cung đường, Luật và giấy tờ, Kinh nghiệm thuê xe, Ăn chơi Đà Nẵng) và có tên tác giả. Chưa có chủ đề thì không đăng được. Chỉ người có quyền đăng bài mới đổi được chủ đề và tác giả, và thay đổi hiện trên web ngay, không qua bản nháp.
 - **Xe mới lên web ngay:** khi dòng xe chưa có mô tả, web dùng một câu mẫu ghép từ thông số, đã dịch sẵn 6 thứ tiếng.
 - **Agent viết bài** (tạo ở bước lập kế hoạch): viết cả 6 thứ tiếng; kèm bản dịch ngược sang tiếng Việt cho các bài tiếng Hàn, Trung, Nhật, Pháp; theo một bảng thuật ngữ chung; dùng từ khóa SEO riêng cho từng thứ tiếng (ví dụ tiếng Hàn "다낭 오토바이 렌트").
 
