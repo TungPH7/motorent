@@ -36,6 +36,13 @@ describe('PriceBoard', () => {
     expect(section).toHaveTextContent('In Vietnamese dong, the same for every rider.');
   });
 
+  // The boards are laid out as a guest nears them: the room they keep is counted from their rows.
+  it('keeps the room of a row for each bike', () => {
+    renderWithIntl(<PriceBoard models={[lead, evo, model(3)]} />);
+    const section = screen.getByRole('region', { name: 'Full price list' });
+    expect(section.style.getPropertyValue('--board-bikes')).toBe('3');
+  });
+
   it('names every table, and lists the plans and the deposit of each bike', () => {
     renderWithIntl(<PriceBoard models={[lead, evo]} />);
     for (const table of tables()) {
