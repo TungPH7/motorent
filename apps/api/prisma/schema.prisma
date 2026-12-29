@@ -641,6 +641,8 @@ model Photo {
   /// Pixel size read from the JPEG, so the site can reserve the space (null before it was kept).
   width           Int?
   height          Int?
+  /// The colour of the bike in a model photo; null when the photo serves every colour.
+  color           BikeColor?
 
   @@index([ownerType, ownerId])
   @@map("photos")

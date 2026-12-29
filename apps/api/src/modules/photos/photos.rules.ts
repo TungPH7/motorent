@@ -152,6 +152,7 @@ export function toPhoto(row: PhotoWithUploader, publicUrl: (key: string) => stri
     width: row.width,
     height: row.height,
     depthUrl: depthKey === null ? null : publicUrl(depthKey),
+    color: row.color,
   };
 }
 
@@ -230,5 +231,13 @@ export function onlyModelPhotosHide(): UnprocessableEntityException {
     code: ERROR_CODES.VALIDATION_FAILED,
     message: 'This photo cannot be hidden: only model, article, island and hero photos can.',
     errors: [{ field: 'id', message: 'onlyModelPhotosHide' }],
+  });
+}
+
+export function onlyModelPhotosColor(): UnprocessableEntityException {
+  return new UnprocessableEntityException({
+    code: ERROR_CODES.VALIDATION_FAILED,
+    message: 'Only model photos have a colour.',
+    errors: [{ field: 'id', message: 'onlyModelPhotosColor' }],
   });
 }

@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   missingPhotoKinds,
   PHOTO_KINDS_BY_OWNER,
+  photoColorRequestSchema,
   photoUploadFieldsSchema,
   REQUIRED_PHOTO_KINDS,
   SINGLE_PHOTO_KINDS,
@@ -88,5 +89,13 @@ describe('photos', () => {
       takenAt: '',
     });
     expect(fields.takenAt).toBeNull();
+  });
+
+  it('takes a known colour for a photo, or null for every colour, and nothing else', () => {
+    expect(photoColorRequestSchema.parse({ color: 'RED' })).toEqual({ color: 'RED' });
+    expect(photoColorRequestSchema.parse({ color: null })).toEqual({ color: null });
+    for (const body of [{}, { color: '' }, { color: 'PURPLE' }, { color: 'RED', hidden: true }]) {
+      expect(photoColorRequestSchema.safeParse(body).success).toBe(false);
+    }
   });
 });

@@ -17,10 +17,12 @@ import {
 import { ApiConsumes, ApiCookieAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { Throttle } from '@nestjs/throttler';
 import {
+  photoColorRequestSchema,
   photoFilePartSchema,
   photoListQuerySchema,
   photoUploadFieldsSchema,
   type Photo,
+  type PhotoColorRequest,
   type PhotoFilePart,
   type PhotoListQuery,
   type PhotoListResponse,
@@ -105,6 +107,17 @@ export class PhotosController {
     @UploadedFile() file: UploadedPhotoFile | undefined,
   ): Promise<Photo> {
     return this.photos.setDepthMap(actor, id, file?.buffer);
+  }
+
+  @Put(':id/color')
+  @CheckPolicies((ability) => ability.can(Action.Update, 'BikeModel'))
+  @ApiOperation({ summary: 'Say which colour a model photo shows (owner); null: every colour.' })
+  setColor(
+    @CurrentUser() actor: AuthUser,
+    @Param('id') id: string,
+    @Body(new ZodValidationPipe(photoColorRequestSchema)) body: PhotoColorRequest,
+  ): Promise<Photo> {
+    return this.photos.setColor(actor, id, body);
   }
 
   @Get(':id/file')

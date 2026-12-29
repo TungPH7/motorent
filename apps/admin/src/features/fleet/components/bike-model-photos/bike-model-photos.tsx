@@ -5,6 +5,7 @@ import { Card } from '~/components/ui/card/card';
 import { PhotoButton } from '~/components/ui/photo-button/photo-button';
 import { LivingPhotoMaker } from '../living-photo-maker/living-photo-maker';
 import { BikeModelPhoto } from './bike-model-photo';
+import { PhotoColorSelect } from './photo-color-select';
 import styles from './bike-model-photos.module.css';
 import { useBikeModelPhotos } from './use-bike-model-photos';
 
@@ -44,7 +45,8 @@ export function BikeModelPhotos({ modelId, modelName }: BikeModelPhotosProps) {
                   </Button>
                 )}
               </div>
-              {/* A hidden photo is not on the site: it needs no living photo. */}
+              {/* A hidden photo is not on the site: it needs no colour and no living photo. */}
+              {!photo.hidden && <PhotoColorSelect photo={photo} />}
               {!photo.hidden && <LivingPhotoMaker photo={photo} alt={alt} />}
             </li>
           );

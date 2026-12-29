@@ -1,8 +1,9 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, type UnprocessableEntityException } from '@nestjs/common';
 import {
   PHOTO_VIEW_SECONDS,
   SHOP_PHOTO_OWNER_ID,
   type Photo,
+  type PhotoColorRequest,
   type PhotoFilePart,
   type PhotoListQuery,
   type PhotoListResponse,
@@ -31,6 +32,7 @@ import {
   isHideablePhoto,
   isPublicOwner,
   isSinglePhotoKind,
+  onlyModelPhotosColor,
   onlyModelPhotosHide,
   ownerOnly,
   PHOTO_INCLUDE,
@@ -195,6 +197,30 @@ export class PhotosService {
     });
   }
 
+  /** Says which colour of the bike a model photo shows; the same answer again writes nothing. */
+  setColor(actor: AuthUser, id: string, { color }: PhotoColorRequest): Promise<Photo> {
+    return this.prisma.$transaction(async (tx) => {
+      const current = await tx.photo.findUnique({ where: { id }, include: PHOTO_INCLUDE });
+      this.assertModelPhoto(actor, current, onlyModelPhotosColor);
+      if (current.color === color) return this.toView(current);
+      const row = await tx.photo.update({
+        where: { id },
+        data: { color },
+        include: PHOTO_INCLUDE,
+      });
+      const photo = this.toView(row);
+      await this.audit.record(tx, {
+        actorId: actor.userId,
+        action: 'PHOTO_COLOR_SET',
+        entityType: 'Photo',
+        entityId: id,
+        before: this.toView(current),
+        after: photo,
+      });
+      return photo;
+    });
+  }
+
   /**
    * Gives a model photo its depth map, replacing any before it. Each map gets a new key, because
    * the site's photo addresses are cached as immutable; the old object stays in S3.
@@ -203,7 +229,7 @@ export class PhotosService {
     return this.prisma.$transaction(
       async (tx) => {
         const current = await tx.photo.findUnique({ where: { id }, include: PHOTO_INCLUDE });
-        this.assertModelPhoto(actor, current);
+        this.assertModelPhoto(actor, current, depthMapModelOnly);
         const size = file === undefined ? null : pngSize(file);
         if (file === undefined || size === null) throw depthMapInvalid();
         if (depthMapTooLong(size)) throw depthMapEdgeTooLong();
@@ -241,19 +267,21 @@ export class PhotosService {
     part: PhotoFilePart,
   ): Promise<{ body: Buffer; contentType: string }> {
     const row = await this.prisma.photo.findUnique({ where: { id } });
-    this.assertModelPhoto(actor, row);
+    this.assertModelPhoto(actor, row, depthMapModelOnly);
     const key = part === 'depth' ? row.depthStorageKey : row.storageKey;
     const file = key === null ? null : await this.storage.getPublic(key);
     if (!file) throw notFound('No such file for this photo.');
     return file;
   }
 
+  /** A model photo the actor may change; `otherKind` is the refusal for any other photo. */
   private assertModelPhoto<T extends Pick<PhotoWithUploader, 'kind'>>(
     actor: AuthUser,
     photo: T | null,
+    otherKind: () => UnprocessableEntityException,
   ): asserts photo is T {
     if (!photo) throw notFound('No such photo.');
-    if (photo.kind !== 'BIKE_MODEL') throw depthMapModelOnly();
+    if (photo.kind !== 'BIKE_MODEL') throw otherKind();
     if (!this.canManageModels(actor)) throw ownerOnly();
   }
 

@@ -457,6 +457,60 @@ describe('Photos (e2e, S3Mock)', () => {
     });
   });
 
+  describe('photo colours', () => {
+    let modelPhoto: Photo;
+    const putColor = (agent: Agent, id: string, color: string | null) =>
+      agent.put(`/api/v1/photos/${id}/color`).set(csrf).send({ color });
+    const colorLines = () =>
+      prisma.auditLog.findMany({
+        where: { action: 'PHOTO_COLOR_SET', entityId: modelPhoto.id },
+        orderBy: { createdAt: 'asc' },
+      });
+
+    beforeAll(async () => {
+      modelPhoto = (
+        await upload(owner, { kind: 'BIKE_MODEL', ownerId: fleet.bikeModelId }).expect(201)
+      ).body as Photo;
+    });
+
+    it('sets and clears the colour a model photo shows, logging each real change once', async () => {
+      expect(modelPhoto.color).toBeNull();
+      // Already for every colour: nothing to write down.
+      await putColor(owner, modelPhoto.id, null).expect(200);
+      expect(await colorLines()).toHaveLength(0);
+
+      const red = (await putColor(owner, modelPhoto.id, 'RED').expect(200)).body as Photo;
+      expect(red.color).toBe('RED');
+      const again = (await putColor(owner, modelPhoto.id, 'RED').expect(200)).body as Photo;
+      expect(again.color).toBe('RED');
+      expect(await colorLines()).toHaveLength(1);
+      const listed = await listOf('BIKE_MODEL', fleet.bikeModelId);
+      expect(listed.find((photo) => photo.id === modelPhoto.id)?.color).toBe('RED');
+
+      const cleared = (await putColor(owner, modelPhoto.id, null).expect(200)).body as Photo;
+      expect(cleared.color).toBeNull();
+      expect(await colorLines()).toMatchObject([
+        { before: { color: null }, after: { color: 'RED' } },
+        { before: { color: 'RED' }, after: { color: null } },
+      ]);
+    });
+
+    it('refuses staff, evidence photos, unknown photos and unknown colours', async () => {
+      await putColor(staff, modelPhoto.id, 'RED').expect(403);
+      const evidence = (
+        await upload(staff, { kind: 'VEHICLE_REAR', ownerId: contractId }).expect(201)
+      ).body as Photo;
+      const refused = await putColor(owner, evidence.id, 'RED').expect(422);
+      expect(JSON.parse(refused.text) as Problem).toMatchObject({
+        code: 'VALIDATION_FAILED',
+        errors: [{ field: 'id', message: 'onlyModelPhotosColor' }],
+      });
+      await putColor(owner, 'cnosuchphoto', 'RED').expect(404);
+      await putColor(owner, modelPhoto.id, 'PURPLE').expect(400);
+      expect(await colorLines()).toHaveLength(2);
+    });
+  });
+
   it('completes the contract once every required photo is in, on the calendar too', async () => {
     for (const kind of REQUIRED_PHOTO_KINDS.CONTRACT) {
       await upload(staff, { kind, ownerId: contractId }).expect((res) => {

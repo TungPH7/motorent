@@ -515,6 +515,7 @@
     "paymentTooHigh": "Không thu nhiều hơn tiền thuê ghi trên giấy.",
     "currencyCode": "Ghi mã 3 chữ cái, ví dụ USD.",
     "onlyModelPhotosHide": "Chỉ ẩn được ảnh dòng xe.",
+    "onlyModelPhotosColor": "Chỉ ảnh dòng xe mới chọn được màu.",
     "feeItemsRepeated": "Mỗi mục bảng phí chỉ chọn một lần.",
     "reasonRequired": "Hãy ghi lý do.",
     "notZero": "Số tiền phải khác 0.",
@@ -832,7 +833,9 @@
       "hidden": "Đã ẩn",
       "cover": "Ảnh bìa",
       "empty": "Chưa có ảnh nào.",
-      "saved": "Đã ẩn ảnh."
+      "saved": "Đã ẩn ảnh.",
+      "color": "Màu xe trong ảnh",
+      "anyColor": "Dùng cho mọi màu"
     },
     "livingPhoto": {
       "none": "Chưa có ảnh sống",
@@ -1543,6 +1546,7 @@
       "PHOTO_VIEWED": "Xem ảnh",
       "PHOTO_HIDDEN": "Ẩn ảnh",
       "PHOTO_DEPTH_SET": "Lưu bản đồ độ sâu",
+      "PHOTO_COLOR_SET": "Đặt màu xe trong ảnh",
       "CONTRACT_EXTENDED": "Gia hạn",
       "VEHICLE_SWAPPED": "Đổi xe",
       "CONTRACT_RETURNED": "Trả xe",
