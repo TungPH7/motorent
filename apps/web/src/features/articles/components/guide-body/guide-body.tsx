@@ -27,7 +27,7 @@ const MAP_DRESS = { map: styles.map, frame: styles.frame, caption: styles.captio
 
 /**
  * A guide's text as the newspaper prints it: its numbered lists are roads, its warnings the box of a
- * roadworks sign, its sections carry the ids of the contents list. The FAQ, the policies and the
+ * roadworks sign, its sections carry the ids of the contents list. The policies and the
  * models' descriptions keep the articles' own look (article-body).
  */
 export function GuideBody({ body, headings, chatSite = null, ...props }: GuideBodyProps) {

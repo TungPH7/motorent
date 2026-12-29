@@ -1,0 +1,63 @@
+.title {
+  --paper-size: var(--faq-title-size);
+  --paper-leading: var(--faq-title-leading);
+  --paper-giant-tracking: var(--faq-title-tracking);
+  margin-inline-start: var(--faq-title-pull);
+}
+
+.name {
+  text-wrap: balance;
+  margin-block-start: var(--faq-name-space);
+  color: var(--paper-color-ink);
+  font-size: var(--faq-text-name);
+  font-weight: var(--paper-weight-topic);
+  line-height: var(--faq-leading-list);
+}
+
+.about {
+  max-inline-size: var(--faq-about-size);
+  margin-block-start: var(--faq-about-space);
+  font-size: var(--faq-text-about);
+  line-height: var(--faq-leading-about);
+}
+
+.group {
+  margin-block-start: var(--faq-group-space);
+  padding-block-start: var(--faq-group-pad);
+  border-block-start: var(--faq-group-line);
+}
+
+.heading {
+  --paper-headline-color: var(--paper-color-red);
+  --paper-size: var(--faq-heading-size);
+  scroll-margin-block-start: var(--space-24);
+}
+
+.letters {
+  display: grid;
+  gap: var(--faq-letters-gap);
+  margin-block-start: var(--faq-letters-space);
+}
+
+.letters > * {
+  min-inline-size: 0;
+}
+
+/* An open letter among folded ones has a row of its own, and more room round it. */
+.letters > [open] {
+  grid-column: 1 / -1;
+}
+
+.letters > [open]:not(:last-child) {
+  margin-block-end: var(--faq-open-end);
+}
+
+.letters > :not([open]) + [open] {
+  margin-block-start: var(--faq-open-end);
+}
+
+@media (min-width: 64rem) {
+  [data-long] .letters {
+    grid-template-columns: var(--faq-folds);
+  }
+}

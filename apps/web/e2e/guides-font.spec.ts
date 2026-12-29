@@ -9,7 +9,12 @@ import { SEED_GUIDE } from './support/seed';
  */
 test.skip(({ browserName }) => browserName !== 'chromium', 'Only Chromium reports layout shifts.');
 
-const PATHS = ['/en/guides', '/en/guides/topics/road-trips', `/en/guides/${SEED_GUIDE.en.slug}`];
+const PATHS = [
+  '/en/guides',
+  '/en/guides/topics/road-trips',
+  `/en/guides/${SEED_GUIDE.en.slug}`,
+  '/en/faq',
+];
 const VIEWPORTS = [
   { width: 390, height: 844 },
   { width: 1440, height: 900 },

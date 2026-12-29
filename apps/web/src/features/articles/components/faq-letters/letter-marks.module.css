@@ -1,0 +1,87 @@
+/* What is stuck and stamped on a letter: its sizes come from the letter (faq-letter). */
+.stamp {
+  position: absolute;
+  inset-block-start: var(--faq-stamp-top);
+  inset-inline-end: var(--faq-stamp-end);
+  flex: none;
+  filter: var(--faq-stamp-shadow);
+}
+
+/* The teeth: holes along the four edges, cut out of the paper. */
+.paper {
+  display: block;
+  box-sizing: border-box;
+  inline-size: calc(var(--letter-stamp) * var(--paper-u));
+  aspect-ratio: var(--faq-stamp-ratio);
+  padding: calc(var(--letter-stamp) * var(--faq-stamp-rim) * var(--paper-u));
+  background: var(--faq-color-stamp);
+  mask:
+    linear-gradient(var(--faq-color-stamp) 0 0) center / calc(100% - var(--faq-tooth))
+      calc(100% - var(--faq-tooth)) no-repeat,
+    radial-gradient(var(--faq-hole), transparent 97%, var(--faq-color-stamp))
+      calc(var(--faq-tooth) / -2) calc(var(--faq-tooth) / -2) / var(--faq-tooth) var(--faq-tooth)
+      round;
+}
+
+.window {
+  position: relative;
+  display: block;
+  isolation: isolate;
+  block-size: 100%;
+  overflow: hidden;
+  background: var(--faq-color-yellow);
+}
+
+.paper[data-palette='teal'] .window {
+  background: var(--faq-color-teal);
+}
+
+.paper[data-palette='orange'] .window {
+  background: var(--faq-color-orange);
+}
+
+.bike {
+  --bike-height: calc(var(--letter-stamp) * var(--paper-u));
+  position: absolute;
+  inset: auto 4% 7%;
+}
+
+/* A photo that is not cut out keeps its white studio wall: it takes the stamp's colour. */
+.bike:not(:has([data-cutout])) {
+  mix-blend-mode: multiply;
+}
+
+.view {
+  object-fit: cover;
+}
+
+.postmark {
+  position: absolute;
+  inset-block-start: var(--faq-mark-top);
+  inset-inline-end: var(--faq-mark-end);
+  inline-size: var(--faq-mark-size);
+  transform: rotate(var(--faq-mark-turn));
+  fill: none;
+  stroke: currentcolor;
+  stroke-width: 3;
+  stroke-opacity: var(--faq-mark-ink);
+}
+
+.place,
+.date {
+  fill: currentcolor;
+  fill-opacity: var(--faq-mark-ink);
+  stroke: none;
+  text-anchor: middle;
+}
+
+.place {
+  font-size: var(--faq-mark-place);
+  font-weight: var(--paper-weight-topic);
+  letter-spacing: var(--faq-mark-tracking);
+}
+
+.date {
+  font-size: var(--faq-mark-date);
+  font-weight: var(--paper-weight-topic);
+}

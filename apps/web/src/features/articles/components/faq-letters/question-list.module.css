@@ -1,0 +1,81 @@
+.list {
+  margin-block-start: var(--faq-list-space);
+  padding-block-start: var(--faq-list-pad);
+  border-block-start: var(--paper-line-heavy);
+}
+
+.part {
+  padding: var(--faq-part-pad);
+  border-block-end: var(--faq-part-line);
+}
+
+.title {
+  color: var(--paper-color-red);
+  font-size: var(--faq-text-part);
+  font-weight: var(--paper-weight-topic);
+  line-height: var(--faq-leading-list);
+}
+
+.links {
+  margin-block-start: var(--faq-links-space);
+  padding: 0;
+  list-style: none;
+}
+
+.link {
+  display: flex;
+  align-items: var(--faq-link-align);
+  box-sizing: border-box;
+  min-block-size: var(--size-hit);
+  padding-block: var(--faq-link-pad);
+  color: var(--paper-color-ink);
+  font-size: var(--faq-text-link);
+  font-weight: var(--weight-semibold);
+  line-height: var(--faq-leading-list);
+  text-underline-offset: var(--faq-underline);
+  overflow-wrap: anywhere;
+}
+
+.link.group {
+  align-items: center;
+  color: var(--paper-color-red);
+  font-size: var(--faq-text-group);
+  font-weight: var(--paper-weight-topic);
+}
+
+/* One list: a row of the groups, or the questions of a FAQ without any. */
+.list[data-plain] {
+  padding-block-start: var(--faq-list-pad-plain);
+}
+
+.list[data-plain] .part {
+  padding: 0;
+  border: 0;
+}
+
+.list[data-plain] .links {
+  margin: 0;
+}
+
+.list:has(.group) .links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--faq-groups-gap);
+}
+
+@media (min-width: 64rem) {
+  .list:not([data-plain]),
+  .list[data-plain]:not(:has(.group)) .links {
+    display: grid;
+    grid-template-columns: repeat(var(--faq-list-columns), minmax(0, 1fr));
+    gap: var(--faq-list-gap);
+  }
+
+  .list:not([data-plain]) {
+    row-gap: var(--space-20);
+  }
+
+  .list[data-plain] {
+    --faq-list-columns: var(--faq-list-columns-plain);
+  }
+}

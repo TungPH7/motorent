@@ -3,7 +3,16 @@ import type { PublicArticle } from '@motorent/contracts/public-articles';
 import { screen } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { getArticleEntries, loadPageOrPreview } from '~/lib/api/articles-data';
-import { articleEntryFixture, articleFixture } from '~/testing/msw/public-api';
+import type * as ArticlesData from '~/lib/api/articles-data';
+import type * as SiteData from '~/lib/api/site-data';
+import { getBikeModels, getSite } from '~/lib/api/site-data';
+import {
+  articleEntryFixture,
+  articleFixture,
+  bikeModelFixture,
+  modelPhotoFixture,
+  siteFixture,
+} from '~/testing/msw/public-api';
 import { renderWithIntl } from '~/testing/render';
 import Page, { generateMetadata } from './page';
 
@@ -13,9 +22,17 @@ vi.mock('next-intl/server', async () =>
 vi.mock('~/i18n/navigation', async () =>
   (await import('~/testing/navigation-mock')).navigationMock('/faq'),
 );
-vi.mock('~/lib/api/articles-data', () => ({
+const BASE = vi.hoisted(() => 'http://s3.test/public');
+vi.mock('~/config/env/server-env', () => ({ serverEnv: () => ({ S3_PUBLIC_BASE_URL: BASE }) }));
+vi.mock('~/lib/api/articles-data', async (importOriginal) => ({
+  ...(await importOriginal<typeof ArticlesData>()),
   loadPageOrPreview: vi.fn(),
   getArticleEntries: vi.fn(),
+}));
+vi.mock('~/lib/api/site-data', async (importOriginal) => ({
+  ...(await importOriginal<typeof SiteData>()),
+  getSite: vi.fn(),
+  getBikeModels: vi.fn(),
 }));
 vi.mock('~/features/chat/components/chat-dock/site-chat-dock', () => ({
   SiteChatDock: () => null,
@@ -71,6 +88,8 @@ const jsonLd = () =>
 
 beforeEach(() => {
   vi.mocked(loadPageOrPreview).mockResolvedValue(faq());
+  vi.mocked(getSite).mockResolvedValue(siteFixture());
+  vi.mocked(getBikeModels).mockResolvedValue([]);
   vi.mocked(getArticleEntries).mockResolvedValue([
     articleEntryFixture({ kind: 'PAGE', page: 'FAQ', slug: '', alternates: {} }),
   ]);
@@ -79,7 +98,9 @@ beforeEach(() => {
 describe('faq page', () => {
   it('shows every question, and tells search engines only the ones that have an answer', async () => {
     const { container } = renderWithIntl(await Page(params));
-    expect(container.querySelectorAll('details')).toHaveLength(2);
+    expect(screen.getByRole('heading', { level: 1, name: 'Questions, answered' })).toBeVisible();
+    expect(screen.getByText('Questions')).toBeInTheDocument();
+    expect(container.querySelectorAll('article')).toHaveLength(2);
     expect(screen.getByRole('heading', { level: 2, name: 'Q2' })).toBeInTheDocument();
     const faqPage = jsonLd().find((data) => data['@type'] === 'FAQPage');
     expect(faqPage?.mainEntity).toEqual([
@@ -90,6 +111,41 @@ describe('faq page', () => {
       },
     ]);
     expect(jsonLd().some((data) => data['@type'] === 'BreadcrumbList')).toBe(true);
+  });
+
+  it('puts the bikes and the guides on the stamps, and does without them', async () => {
+    vi.mocked(getBikeModels).mockResolvedValue([
+      bikeModelFixture({ photos: [modelPhotoFixture(`${BASE}/bike-models/evo/1.jpg`)] }),
+    ]);
+    vi.mocked(getArticleEntries).mockResolvedValue([
+      articleEntryFixture({
+        cover: { url: `${BASE}/articles/a/1.jpg`, width: 960, height: 540 },
+      }),
+    ]);
+    const { container, unmount } = renderWithIntl(await Page(params));
+    const sources = [...container.querySelectorAll('[data-stamp] img')].map((image) =>
+      decodeURIComponent(image.getAttribute('src') ?? ''),
+    );
+    expect(sources[0]).toContain('/photos/bike-models/evo/1.jpg');
+    expect(sources[1]).toContain('/photos/articles/a/1.jpg');
+    unmount();
+    vi.mocked(getBikeModels).mockResolvedValue([]);
+    vi.mocked(getArticleEntries).mockResolvedValue([]);
+    const bare = renderWithIntl(await Page(params)).container;
+    expect(bare.querySelectorAll('[data-stamp]')).toHaveLength(2);
+    expect(bare.querySelector('[data-stamp] img')).toBeNull();
+  });
+
+  it('sends a question that is not there to the shop’s first app, or has no slip without one', async () => {
+    vi.mocked(getSite).mockResolvedValue(
+      siteFixture({ chatChannels: [{ app: 'WHATSAPP', handle: '84905000111' }] }),
+    );
+    const { unmount } = renderWithIntl(await Page(params));
+    expect(screen.getByRole('button', { name: 'Send on WhatsApp' })).toBeInTheDocument();
+    unmount();
+    vi.mocked(getSite).mockResolvedValue(siteFixture({ chatChannels: [] }));
+    renderWithIntl(await Page(params));
+    expect(screen.queryByText('Your question is not here?')).not.toBeInTheDocument();
   });
 
   it('emits no FAQPage when no question has an answer', async () => {

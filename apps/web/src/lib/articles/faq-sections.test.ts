@@ -48,7 +48,11 @@ describe('faqSections', () => {
             question: 'What do I need?',
             answer: [para('A licence.'), para('And a phone.')],
           },
-          { id: 'question-do-you-keep-my-passport', question: 'Do you keep my passport?', answer: [] },
+          {
+            id: 'question-do-you-keep-my-passport',
+            question: 'Do you keep my passport?',
+            answer: [],
+          },
         ],
       },
       {

@@ -1,0 +1,237 @@
+/* The FAQ's own tokens (approved drawings PaperFaq and PaperFaqMany, 29/12, and their night and phone
+   boards), in the drawing's pixels (`--paper-u`) where they follow the sheet's width. A phone's first,
+   then the wide sheet's; "fold" is a letter of a long FAQ while it is closed. */
+.tokens {
+  --faq-title-size: 69;
+  --faq-title-leading: 0.9;
+  --faq-title-tracking: -0.05;
+  --faq-title-pull: 0;
+  --faq-text-name: 1.3125rem;
+  --faq-name-space: 1rem;
+  --faq-text-about: 1.0625rem;
+  --faq-leading-about: 1.55;
+  --faq-about-space: 0.875rem;
+  --faq-about-size: 53.75rem;
+
+  --faq-list-space: 1.375rem;
+  --faq-list-pad: 0;
+  --faq-list-pad-plain: 0.875rem;
+  --faq-part-pad: 0.875rem 0 0.5rem;
+  --faq-part-line: 0.125rem solid var(--faq-color-line);
+  --faq-text-part: 1.125rem;
+  --faq-links-space: 0.125rem;
+  --faq-link-align: center;
+  --faq-link-pad: 0.25rem;
+  --faq-text-link: 1.0625rem;
+  --faq-text-group: 1.125rem;
+  --faq-groups-gap: 0 1.125rem;
+  --faq-leading-list: 1.3;
+  --faq-underline: 0.25rem;
+
+  --faq-group-space: 2.5rem;
+  --faq-group-pad: 0;
+  --faq-group-line: 0;
+  --faq-heading-size: 40;
+  --faq-letters-space: 1.125rem;
+  --faq-letters-gap: 2.375rem;
+  --faq-open-end: 0;
+
+  --faq-letter-size: 32rem;
+  --faq-letter-height: 10.5rem;
+  --faq-letter-pad: 1rem 1rem 1.125rem;
+  --faq-letter-shadow:
+    0 0.0625rem 0.0625rem var(--faq-shade-near), 0 0.625rem 1.25rem var(--faq-shade-far);
+  --faq-edge: 0.5625rem;
+  --faq-stripe-turn: -55deg;
+  --faq-stripe: 1rem;
+  --faq-stripe-gap: 0.6875rem;
+  --faq-turn-1: -1.2deg;
+  --faq-turn-2: 0.9deg;
+  --faq-turn-3: -0.7deg;
+  --faq-turn-4: 1.1deg;
+  --faq-turn-5: -1deg;
+  --faq-turns: 0.6;
+  --faq-question-size: 29;
+  --faq-question-column: 272;
+  --faq-question-leading: 1.05;
+  --faq-question-space: calc(98 * var(--paper-u));
+
+  --faq-stamp: 76;
+  --faq-stamp-ratio: 1 / 1.18;
+  --faq-stamp-rim: 0.085;
+  --faq-stamp-top: 0.75rem;
+  --faq-stamp-end: 0.75rem;
+  --faq-stamp-shadow: drop-shadow(0 0 0.0625rem rgba(16, 41, 59, 0.55))
+    drop-shadow(0 0.125rem 0.1875rem rgba(16, 41, 59, 0.25));
+  --faq-tooth: 0.75rem;
+  --faq-hole: 0.21875rem;
+  --faq-mark-size: calc(124 * var(--paper-u));
+  --faq-mark-top: 1.625rem;
+  --faq-mark-end: calc(50 * var(--paper-u));
+  --faq-mark-turn: -8deg;
+  --faq-mark-ink: 0.75;
+  --faq-mark-place: 16px;
+  --faq-mark-date: 17px;
+  --faq-mark-tracking: 2px;
+
+  --faq-fold-edge: 0.4375rem;
+  --faq-fold-stripe: 0.8125rem;
+  --faq-fold-stripe-gap: 0.5625rem;
+  --faq-fold-shadow:
+    0 0.0625rem 0.0625rem var(--faq-shade-near), 0 0.375rem 0.75rem var(--faq-shade-far);
+  --faq-fold-height: 6.125rem;
+  --faq-fold-pad: 0.5rem 0.625rem 0.5rem 0.875rem;
+  --faq-fold-size: 22;
+  --faq-fold-column: 216;
+  --faq-fold-leading: 1.1;
+  --faq-fold-stamp: 54;
+  --faq-fold-stamp-shadow: drop-shadow(0 0 0.0625rem rgba(16, 41, 59, 0.55));
+  --faq-fold-turn-1: 0.5deg;
+  --faq-fold-turn-2: 0.4deg;
+  --faq-fold-turn-3: -0.5deg;
+  --faq-fold-turn-4: -0.7deg;
+
+  --faq-answer-space: 1.5rem;
+  --faq-measure: 42.5rem;
+  --faq-text: 1.0625rem;
+  --faq-leading: 1.6;
+  --faq-text-lead: 1.1875rem;
+  --faq-leading-lead: 1.48;
+  --faq-text-way: 1.0625rem;
+
+  --faq-slip-space: 3rem;
+  --faq-slip-line: 0.1875rem dashed var(--paper-color-ink);
+  --faq-slip-pad: 1.5rem 1.125rem;
+  --faq-slip-gap: 1.125rem;
+  --faq-slip-size: 40;
+  --faq-slip-column: 280;
+  --faq-text-label: 1.0625rem;
+  --faq-box-size: 7.5rem;
+  --faq-box-line: 2.5rem;
+  --faq-box-text: 1.1875rem;
+  --faq-send-size: 3.375rem;
+  --faq-send-width: 100%;
+  --faq-send-pad: 0.25rem 1rem;
+
+  /* The papers, the red and blue edge of airmail, and the colour behind a stamp's bike. */
+  --faq-color-cream: #fdfbf4;
+  --faq-color-blue: #dfeef5;
+  --faq-color-sand: #ecd6ab;
+  --faq-color-stripe-red: #d41b2b;
+  --faq-color-stripe-blue: #1f4f8f;
+  --faq-color-stamp: #ffffff;
+  --faq-color-yellow: #ffc530;
+  --faq-color-teal: #177585;
+  --faq-color-orange: #f58a5b;
+  --faq-color-line: #d8d0bf;
+  --faq-color-rule: #7f8c95;
+  --faq-shade-near: rgba(16, 41, 59, 0.25);
+  --faq-shade-far: rgba(16, 41, 59, 0.17);
+}
+
+@media (min-width: 64rem) {
+  .tokens {
+    --faq-title-size: 126;
+    --faq-title-tracking: -0.035;
+    --faq-title-pull: calc(-6 * var(--paper-u));
+    --faq-text-name: 1.875rem;
+    --faq-name-space: 1.625rem;
+    --faq-text-about: 1.4375rem;
+    --faq-leading-about: 1.45;
+    --faq-about-space: 0.5rem;
+
+    --faq-list-space: 2rem;
+    --faq-list-pad: 1.25rem;
+    --faq-list-pad-plain: 1.25rem;
+    --faq-list-columns: 4;
+    --faq-list-columns-plain: 3;
+    --faq-list-gap: 0 1.875rem;
+    --faq-part-pad: 0;
+    --faq-part-line: 0;
+    --faq-text-part: 1.25rem;
+    --faq-links-space: 0.375rem;
+    --faq-link-align: start;
+    --faq-link-pad: 0.4375rem;
+    --faq-text-link: 1.125rem;
+    --faq-text-group: 1.375rem;
+    --faq-groups-gap: 0 2.5rem;
+
+    --faq-group-space: 2.875rem;
+    --faq-group-pad: 1.5rem;
+    --faq-group-line: var(--paper-line-heavy);
+    --faq-heading-size: 58;
+    --faq-letters-space: 1.625rem;
+    --faq-letters-gap: 3.375rem;
+
+    --faq-columns: calc(540 * var(--paper-u)) 1fr;
+    --faq-columns-wide: calc(580 * var(--paper-u)) 1fr;
+    --faq-columns-gap: calc(60 * var(--paper-u));
+    --faq-pull: calc(-44 * var(--paper-u));
+    --faq-pull-wide: calc(-84 * var(--paper-u));
+    --faq-letter-size: none;
+    --faq-letter-height: calc(292 * var(--paper-u));
+    --faq-letter-pad: 1.5rem 1.625rem 1.75rem;
+    --faq-edge: 0.75rem;
+    --faq-turns: 1;
+    --faq-question-size: 40;
+    --faq-question-column: 464;
+    --faq-question-space: calc(140 * var(--paper-u));
+
+    --faq-stamp: 112;
+    --faq-stamp-top: 1.125rem;
+    --faq-stamp-end: 1.25rem;
+    --faq-mark-size: calc(190 * var(--paper-u));
+    --faq-mark-top: 2.25rem;
+    --faq-mark-end: calc(76 * var(--paper-u));
+
+    --faq-folds: 1fr 1fr;
+    --faq-fold-edge: 0.5625rem;
+    --faq-fold-height: 8.375rem;
+    --faq-fold-pad: 0.75rem 1.125rem 0.75rem 1.5rem;
+    --faq-fold-size: 29;
+    --faq-fold-column: 420;
+    --faq-fold-stamp: 76;
+
+    --faq-answer-space: 0;
+    --faq-text: 1.1875rem;
+    --faq-text-lead: 1.4375rem;
+    --faq-text-way: 1.125rem;
+
+    --faq-slip-space: 4rem;
+    --faq-slip-pad: 2.375rem 2.75rem;
+    --faq-slip-columns: 1fr calc(480 * var(--paper-u));
+    --faq-slip-gap: calc(60 * var(--paper-u));
+    --faq-slip-size: 60;
+    --faq-slip-column: 560;
+    --faq-box-size: 7.875rem;
+    --faq-send-width: fit-content;
+    --faq-send-pad: 0.25rem 1.625rem;
+  }
+}
+
+/* The letters of a long FAQ lie nearer to each other. */
+.tokens[data-long] {
+  --faq-group-space: 2.125rem;
+  --faq-letters-gap: 0.875rem;
+  --faq-open-end: 1.25rem;
+}
+
+@media (min-width: 64rem) {
+  .tokens[data-long] {
+    --faq-group-space: 2.5rem;
+    --faq-letters-gap: 1.375rem 1.875rem;
+    --faq-open-end: 0.75rem;
+  }
+}
+
+/* The stamps keep their colours at night: they are printed. */
+:global(:root[data-mode='dark']) .tokens {
+  --faq-color-cream: #3b362d;
+  --faq-color-blue: #253843;
+  --faq-color-sand: #57452a;
+  --faq-color-stripe-blue: #3f6fae;
+  --faq-color-line: #4b453b;
+  --faq-color-rule: #8d8474;
+  --faq-shade-near: rgba(0, 0, 0, 0.25);
+  --faq-shade-far: rgba(0, 0, 0, 0.17);
+}

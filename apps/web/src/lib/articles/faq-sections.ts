@@ -83,4 +83,5 @@ export function faqSections(body: ArticleBody, values: (ref: ShopValueRef) => st
 }
 
 /** Every question, in the order of the page: for the home page and the structured data. */
-export const faqItems = ({ groups }: FaqSections): FaqItem[] => groups.flatMap(({ items }) => items);
+export const faqItems = ({ groups }: FaqSections): FaqItem[] =>
+  groups.flatMap(({ items }) => items);

@@ -41,12 +41,4 @@ describe('SiteArticlePage', () => {
       '/api/preview/exit?path=%2Fvi%2Fabout',
     );
   });
-
-  it('shows what it is given in place of the body', () => {
-    renderWithIntl(
-      <SiteArticlePage article={about()} photos={{}} locale="en" body={<p>Own body</p>} />,
-    );
-    expect(screen.getByText('Own body')).toBeInTheDocument();
-    expect(screen.queryByText('Hi')).not.toBeInTheDocument();
-  });
 });

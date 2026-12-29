@@ -2,7 +2,6 @@ import type { ArticleBody as ArticleBodyContent } from '@motorent/contracts/arti
 import { describe, expect, it, vi } from 'vitest';
 import { articleFixture, siteFixture } from '~/testing/msw/public-api';
 import { renderWithIntl } from '~/testing/render';
-import { FaqBody } from '../faq-body/faq-body';
 import { SiteArticlePage } from '../site-article-page/site-article-page';
 import { ArticleBody } from './article-body';
 
@@ -51,7 +50,7 @@ function plainHtml(container: HTMLElement): HTMLElement {
   return container;
 }
 
-/** The dress of a guide (guide-body) must not reach the policies, the contact page, the FAQ and the
+/** The dress of a guide (guide-body) must not reach the policies, the contact page and the
  * models' descriptions: this HTML was taken before guides had one. */
 describe('the articles that are no guide', () => {
   it('keep the HTML of their body', () => {
@@ -76,20 +75,6 @@ describe('the articles that are no guide', () => {
           body: { type: 'doc', content: CONTENT },
         })}
         photos={PHOTOS}
-        locale="en"
-        chatSite={SITE}
-      />,
-    );
-    expect(plainHtml(container)).toMatchSnapshot();
-  });
-
-  it('keep the HTML of the FAQ', () => {
-    const { container } = renderWithIntl(
-      <FaqBody
-        intro={CONTENT.slice(0, 1)}
-        items={[{ question: 'How?', answer: CONTENT.slice(2) }]}
-        photos={PHOTOS}
-        shopValues={{}}
         locale="en"
         chatSite={SITE}
       />,

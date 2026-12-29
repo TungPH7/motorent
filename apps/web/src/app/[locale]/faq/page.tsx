@@ -1,19 +1,27 @@
 import type { Metadata } from 'next';
-import { getSite } from '~/lib/api/site-data';
 import { notFound } from 'next/navigation';
 import { JsonLd } from '~/components/seo/json-ld';
-import { FaqBody } from '~/features/articles/components/faq-body/faq-body';
-import { SiteArticlePage } from '~/features/articles/components/site-article-page/site-article-page';
+import { ROUTES } from '~/config/routes';
+import { letterStamps } from '~/features/articles/components/faq-letters/letter-stamps';
+import { PreviewBanner } from '~/features/articles/components/preview-banner/preview-banner';
 import { SiteChatDock } from '~/features/chat/components/chat-dock/site-chat-dock';
-import { loadPageOrPreview } from '~/lib/api/articles-data';
+import { getArticleEntries, guideEntriesOf, loadPageOrPreview } from '~/lib/api/articles-data';
+import { getBikeModels, getSite } from '~/lib/api/site-data';
 import { faqItems, faqSections } from '~/lib/articles/faq-sections';
 import { plainText } from '~/lib/articles/plain-text';
+import { previewPath } from '~/lib/articles/preview-path';
 import { shopValueWriter } from '~/lib/articles/shop-value-writer';
 import { articlePageMetadata, pageBreadcrumbs } from '~/lib/articles/site-page-seo';
+import { questionContact } from '~/lib/chat/question-contact';
 import { metadataLocale } from '~/lib/i18n/metadata-locale';
 import { pageLocale } from '~/lib/i18n/page-locale';
 import { articlePhotos } from '~/lib/photos/article-photos';
+import { bikeBoxes } from '~/lib/photos/bike-box';
 import { faqPage } from '~/lib/seo/structured-data';
+import { shopNameFor } from '~/lib/site/shop-name-for';
+// Last, on purpose: Next cuts the site's stylesheets along the order of the imports, and a page's
+// large one in the middle broke the shared one up on every page (scripts/check-stylesheets.mjs).
+import { FaqPage } from '~/features/articles/components/faq-letters/faq-page';
 
 const PAGE = 'FAQ';
 
@@ -28,45 +36,52 @@ export async function generateMetadata({
 }
 
 /**
- * The FAQ from the CMS: each level-2 heading is a question that opens on its answer, and the page
- * says so to search engines as a FAQPage; a 404 where it is not published. In draft mode the draft
- * is shown instead, a banner over it and no structured data.
+ * The FAQ from the CMS, its questions and answers as letters (faq-letters), told to search engines as
+ * a FAQPage; a 404 where it is not published. In draft mode the draft is shown instead, a banner over
+ * it and no structured data. The bikes and the guides only lend their pictures to the stamps: the page
+ * does without them when they cannot be read.
  */
 export default async function Page({ params }: { params: Promise<{ locale: string }> }) {
   const locale = await pageLocale(params);
   const article = await loadPageOrPreview(PAGE, locale);
   if (!article) notFound();
-  const site = await getSite();
+  const [site, models, entries] = await Promise.all([
+    getSite(),
+    getBikeModels(),
+    getArticleEntries(),
+  ]);
+  const stamps = letterStamps({
+    models,
+    boxes: await bikeBoxes(models),
+    guides: guideEntriesOf(entries, locale),
+  });
   const write = await shopValueWriter(article.shopValues, locale);
-  const photos = articlePhotos(article.photos);
   const sections = faqSections(article.body, write);
-  const items = faqItems(sections);
   const faq = faqPage(
-    items.map((item) => ({ question: item.question, answer: plainText(item.answer, write) })),
+    faqItems(sections).map(({ question, answer }) => ({
+      question,
+      answer: plainText(answer, write),
+    })),
   );
   return (
     <>
-      {!article.preview && (
+      {article.preview ? (
+        <PreviewBanner path={`/${locale}${previewPath(article) ?? ROUTES.home}`} />
+      ) : (
         <>
           <JsonLd data={await pageBreadcrumbs(PAGE, article, locale)} />
           {faq.mainEntity.length > 0 && <JsonLd data={faq} />}
         </>
       )}
-      <SiteArticlePage
+      <FaqPage
         article={article}
-        photos={photos}
+        sections={sections}
+        photos={articlePhotos(article.photos)}
+        stamps={stamps}
+        contact={questionContact(site, locale)}
+        site={site}
+        shopName={await shopNameFor(site, locale)}
         locale={locale}
-        chatSite={site}
-        body={
-          <FaqBody
-            intro={sections.intro}
-            items={items}
-            photos={photos}
-            shopValues={article.shopValues}
-            locale={locale}
-            chatSite={site}
-          />
-        }
       />
       <SiteChatDock locale={locale} />
     </>

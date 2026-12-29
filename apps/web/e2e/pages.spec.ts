@@ -291,15 +291,52 @@ test('the privacy page names the shop', async ({ page, request }) => {
   await expect(page.getByText(`${site.shortName || site.shopName} runs this site.`)).toBeVisible();
 });
 
-test('answers a question in place', async ({ page }) => {
+test('answers every question of a short FAQ on the page, and leads to each from its list', async ({
+  page,
+}) => {
   await page.goto('/en/faq');
-  const [, second] = SEED_FAQ.questions;
-  const answer = page.getByText(second.answer);
-  await expect(answer).toBeHidden();
-  await page.getByRole('heading', { level: 2, name: second.ask }).click();
-  await expect(answer).toBeVisible();
-  await expect(page).toHaveURL(/\/en\/faq$/);
+  const main = page.getByRole('main');
+  for (const name of SEED_FAQ.groups) {
+    await expect(main.getByRole('heading', { level: 2, name })).toBeVisible();
+  }
+  for (const { ask, answer } of SEED_FAQ.questions) {
+    await expect(main.getByRole('heading', { level: 3, name: ask })).toBeVisible();
+    await expect(main.getByText(answer)).toBeVisible();
+  }
+  const [, , last] = SEED_FAQ.questions;
+  const list = page.getByRole('navigation', { name: 'All questions' });
+  await list.getByRole('link', { name: last.ask }).click();
+  await expect(page).toHaveURL(/\/en\/faq#question-is-a-helmet-included$/);
+  await expect(main.getByRole('heading', { level: 3, name: last.ask })).toBeInViewport();
 });
+
+/** The guest's own words, with what an address must not lose. */
+const GUEST_QUESTION = 'Can I ride to Hội An & back?\nTwo of us + a dog';
+
+for (const javaScriptEnabled of [true, false]) {
+  test.describe(`the question slip ${javaScriptEnabled ? 'with' : 'without'} JavaScript`, () => {
+    test.use({ javaScriptEnabled });
+
+    test('opens WhatsApp with the words of the guest', async ({ page, context }) => {
+      const asked: string[] = [];
+      await context.route(/^https:\/\/wa\.me\//, (route) => {
+        asked.push(route.request().url());
+        return route.fulfill({ contentType: 'text/html', body: 'The chat' });
+      });
+      await page.goto('/en/faq');
+      const box = page.getByRole('textbox', { name: 'Your question' });
+      await expect(box).toHaveValue(/^Hi .+, $/);
+      await box.fill(GUEST_QUESTION);
+      const chat = context.waitForEvent('page');
+      await page.getByRole('button', { name: 'Send on WhatsApp' }).click();
+      await (await chat).waitForLoadState();
+      expect(asked).toHaveLength(1);
+      // A form sends its line breaks as CR LF.
+      const text = new URL(asked[0] ?? '').searchParams.get('text');
+      expect(text?.replaceAll('\r\n', '\n')).toBe(GUEST_QUESTION);
+    });
+  });
+}
 
 test('has pages only in their languages', async ({ page }) => {
   expect((await page.goto('/vi/about'))?.status()).toBe(200);
@@ -333,6 +370,7 @@ test.describe('on a 375 px phone', () => {
       '/en/guides',
       '/en/guides/topics/road-trips',
       `/en/guides/${SEED_GUIDE.en.slug}`,
+      '/en/faq',
     ]) {
       await page.goto(path);
       await expect(page.getByRole('heading', { level: 1 })).toBeVisible();

@@ -1,0 +1,164 @@
+/* An open letter: the envelope with its answer after it, beside it on a wide sheet. */
+.letter {
+  --letter-stamp: var(--faq-stamp);
+  --letter-paper: var(--faq-color-cream);
+  scroll-margin-block-start: var(--space-24);
+}
+
+.letter:is([data-place='1'], [data-place='4']) {
+  --letter-paper: var(--faq-color-blue);
+}
+
+.letter[data-place='2'] {
+  --letter-paper: var(--faq-color-sand);
+}
+
+/* One element: the striped edge is its border, the paper lies inside it. */
+.envelope {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: end;
+  box-sizing: border-box;
+  max-inline-size: var(--faq-letter-size);
+  min-block-size: var(--faq-letter-height);
+  padding: var(--faq-letter-pad);
+  border: var(--faq-edge) solid transparent;
+  background:
+    linear-gradient(var(--letter-paper) 0 0) padding-box,
+    repeating-linear-gradient(
+        var(--faq-stripe-turn),
+        var(--faq-color-stripe-red) 0 var(--faq-stripe),
+        var(--letter-paper) var(--faq-stripe) calc(var(--faq-stripe) + var(--faq-stripe-gap)),
+        var(--faq-color-stripe-blue) calc(var(--faq-stripe) + var(--faq-stripe-gap))
+          calc(2 * var(--faq-stripe) + var(--faq-stripe-gap)),
+        var(--letter-paper) calc(2 * var(--faq-stripe) + var(--faq-stripe-gap))
+          calc(2 * (var(--faq-stripe) + var(--faq-stripe-gap)))
+      )
+      border-box;
+  box-shadow: var(--faq-letter-shadow);
+  color: var(--paper-color-ink);
+  transform: rotate(calc(var(--letter-turn, var(--faq-turn-1)) * var(--faq-turns)));
+}
+
+.letter[data-place='1'] {
+  --letter-turn: var(--faq-turn-2);
+}
+
+.letter[data-place='2'] {
+  --letter-turn: var(--faq-turn-3);
+}
+
+.letter[data-place='3'] {
+  --letter-turn: var(--faq-turn-4);
+}
+
+.letter[data-place='4'] {
+  --letter-turn: var(--faq-turn-5);
+}
+
+.question {
+  --paper-size: var(--faq-question-size);
+  --paper-column: var(--faq-question-column);
+  --paper-leading: var(--faq-question-leading);
+  margin-block-start: var(--faq-question-space);
+  text-wrap: balance;
+}
+
+/* The question comes first for whoever reads the page aloud; the marks lie under it. */
+.marks {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+}
+
+summary.envelope {
+  cursor: pointer;
+  list-style: none;
+}
+
+summary.envelope::-webkit-details-marker {
+  display: none;
+}
+
+summary.envelope:hover .question {
+  text-decoration: underline;
+  text-decoration-thickness: var(--paper-underline);
+  text-underline-offset: var(--paper-underline-offset);
+}
+
+/* A folded letter: smaller, its question beside its stamp. */
+details.letter:not([open]) {
+  --letter-stamp: var(--faq-fold-stamp);
+  --letter-turn: var(--faq-fold-turn-1);
+  --faq-edge: var(--faq-fold-edge);
+  --faq-stripe: var(--faq-fold-stripe);
+  --faq-stripe-gap: var(--faq-fold-stripe-gap);
+  --faq-letter-shadow: var(--faq-fold-shadow);
+  --faq-letter-height: var(--faq-fold-height);
+  --faq-letter-pad: var(--faq-fold-pad);
+  --faq-stamp-shadow: var(--faq-fold-stamp-shadow);
+  --faq-question-size: var(--faq-fold-size);
+  --faq-question-column: var(--faq-fold-column);
+  --faq-question-leading: var(--faq-fold-leading);
+  --faq-question-space: 0;
+}
+
+details.letter[data-fold='2']:not([open]) {
+  --letter-turn: var(--faq-fold-turn-2);
+}
+
+details.letter[data-fold='3']:not([open]) {
+  --letter-turn: var(--faq-fold-turn-3);
+}
+
+details.letter[data-fold='0']:not([open]) {
+  --letter-turn: var(--faq-fold-turn-4);
+}
+
+details.letter:not([open]) .envelope {
+  flex-direction: row;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-16);
+}
+
+details.letter:not([open]) .marks {
+  position: static;
+}
+
+details.letter:not([open]) .marks > span {
+  position: static;
+  display: block;
+}
+
+details.letter:not([open]) .marks > svg {
+  display: none;
+}
+
+@media (min-width: 64rem) {
+  .letter:is(article, [open]) {
+    display: grid;
+    grid-template-columns: var(--faq-columns);
+    align-items: center;
+    gap: var(--faq-columns-gap);
+    margin-inline-start: var(--faq-pull);
+  }
+
+  /* Beside an answer taller than a screen the question stands where the answer starts. */
+  .letter[data-tall] {
+    align-items: start;
+  }
+
+  .letter:is([data-place='0'], [data-place='3']) {
+    --faq-columns: var(--faq-columns-wide);
+    --faq-pull: var(--faq-pull-wide);
+  }
+
+  /* A browser that has no box for the answer of a <details> sets it under the letter. */
+  @supports not selector(::details-content) {
+    .letter[open] {
+      display: block;
+    }
+  }
+}

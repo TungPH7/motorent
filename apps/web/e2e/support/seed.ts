@@ -969,14 +969,17 @@ interface SeedTranslation {
 }
 
 const paragraph = (text: string) => ({ type: 'paragraph', content: [{ type: 'text', text }] });
-const question = (text: string) => ({
+const heading = (level: 2 | 3) => (text: string) => ({
   type: 'heading',
-  attrs: { level: 2 },
+  attrs: { level },
   content: [{ type: 'text', text }],
 });
+const group = heading(2);
+const question = heading(3);
 
-/** The FAQ the site's e2e reads: three questions, each with its answer below it. */
+/** The FAQ the site's e2e reads: three questions in two groups, each with its answer below it. */
 export const SEED_FAQ = {
+  groups: ['Before you ride', 'With the bike'],
   questions: [
     { ask: 'Do I need a licence?', answer: 'Yes, bring your licence.' },
     { ask: 'Can I pay by card?', answer: 'Yes, we take cards at the shop.' },
@@ -996,7 +999,13 @@ const seedPageTranslations: Record<Exclude<SitePage, 'CONTACT' | 'PRIVACY'>, See
       description: 'Questions the site tests ask.',
       body: articleBodySchema.parse({
         type: 'doc',
-        content: SEED_FAQ.questions.flatMap((item) => [question(item.ask), paragraph(item.answer)]),
+        content: SEED_FAQ.questions.flatMap((item, index) => [
+          // The first question opens the first group, the last one has the second to itself.
+          ...(index === 0 ? [group(SEED_FAQ.groups[0])] : []),
+          ...(index === SEED_FAQ.questions.length - 1 ? [group(SEED_FAQ.groups[1])] : []),
+          question(item.ask),
+          paragraph(item.answer),
+        ]),
       }),
     },
   ],

@@ -19,8 +19,6 @@ export interface SiteArticlePageProps {
   chatSite?: ChatSite | null;
   /** A short note between the title and the body. */
   note?: ReactNode;
-  /** Shown in place of the article's body, for a page that lays its body out its own way. */
-  body?: ReactNode;
   /** Shown after the body. */
   children?: ReactNode;
 }
@@ -32,7 +30,6 @@ export function SiteArticlePage({
   locale,
   chatSite = null,
   note,
-  body,
   children,
 }: SiteArticlePageProps) {
   return (
@@ -45,15 +42,13 @@ export function SiteArticlePage({
           <h1 className={page.title}>{article.title}</h1>
           {note && <div className={styles.note}>{note}</div>}
         </div>
-        {body ?? (
-          <ArticleBody
-            body={article.body}
-            photos={photos}
-            shopValues={article.shopValues}
-            locale={locale}
-            chatSite={chatSite}
-          />
-        )}
+        <ArticleBody
+          body={article.body}
+          photos={photos}
+          shopValues={article.shopValues}
+          locale={locale}
+          chatSite={chatSite}
+        />
         {children}
       </main>
     </>
