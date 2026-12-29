@@ -2,6 +2,7 @@ import type { PublicSite } from '@motorent/contracts/public-site';
 import type { Weekday } from '@motorent/contracts/settings';
 import { localeSettings, type Locale } from '~/config/i18n';
 import { SHOP_COUNTRY, SHOP_LOCALITY } from '~/config/shop';
+import type { ArticlePhoto } from '~/lib/photos/article-photos';
 import { localizedUrl } from './urls';
 
 /** schema.org's day names. */
@@ -38,6 +39,9 @@ function present(fields: Record<string, string>): Record<string, string> {
   return Object.fromEntries(Object.entries(fields).filter(([, value]) => value !== ''));
 }
 
+/** The Organization behind the site, by which every page's data names it. */
+const organizationIdOf = (siteUrl: string) => `${siteUrl}/#organization`;
+
 /** Open days with the same hours share one entry; closed days are left out. */
 function openingHours(site: PublicSite): JsonObject[] {
   const groups = new Map<string, { opens: string; closes: string; days: string[] }>();
@@ -62,7 +66,7 @@ function openingHours(site: PublicSite): JsonObject[] {
  * out rather than sent empty.
  */
 export function siteGraph({ site, shopName, locale, siteUrl, logoUrl, image }: SiteGraphInput) {
-  const organizationId = `${siteUrl}/#organization`;
+  const organizationId = organizationIdOf(siteUrl);
   const contact = present({ telephone: site.phone, email: site.email });
   const hours = openingHours(site);
   const shop: JsonObject = {
@@ -133,5 +137,69 @@ export function faqPage(items: readonly { question: string; answer: string }[]) 
         name: item.question,
         acceptedAnswer: { '@type': 'Answer', text: item.answer },
       })),
+  };
+}
+
+export interface BlogPostingInput {
+  /** The guide's own address in its language. */
+  url: string;
+  headline: string;
+  description: string;
+  locale: Locale;
+  siteUrl: string;
+  /** The shop's name as the site shows it: it publishes every guide. */
+  shopName: string;
+  /** Empty for a guide that names no author: the shop is its author then. */
+  authorName: string;
+  /** The page that tells of the author, when it is on the web. */
+  authorUrl?: string | undefined;
+  image: ArticlePhoto | null;
+  firstPublishedAt: string | null;
+  /** The last update, the day the page shows. */
+  updatedAt: string;
+}
+
+/** A guide as a BlogPosting. Its dates are those the page shows; what is not known is left out. */
+export function blogPosting({
+  url,
+  headline,
+  description,
+  locale,
+  siteUrl,
+  shopName,
+  authorName,
+  authorUrl,
+  image,
+  firstPublishedAt,
+  updatedAt,
+}: BlogPostingInput): JsonObject {
+  const shop: JsonObject = {
+    '@type': 'Organization',
+    '@id': organizationIdOf(siteUrl),
+    name: shopName,
+    url: siteUrl,
+  };
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'BlogPosting',
+    headline,
+    ...present({ description }),
+    ...(image && {
+      image: {
+        '@type': 'ImageObject',
+        url: `${siteUrl}${image.src}`,
+        ...(image.width !== null &&
+          image.height !== null && { width: image.width, height: image.height }),
+      },
+    }),
+    author:
+      authorName === ''
+        ? shop
+        : { '@type': 'Person', name: authorName, ...(authorUrl && { url: authorUrl }) },
+    publisher: shop,
+    datePublished: firstPublishedAt ?? updatedAt,
+    dateModified: updatedAt,
+    inLanguage: localeSettings[locale].languageTag,
+    mainEntityOfPage: { '@type': 'WebPage', '@id': url },
   };
 }

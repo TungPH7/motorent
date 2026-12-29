@@ -25,7 +25,7 @@ export interface GuideListQuery {
 }
 
 /** A cover the site may not serve is no cover: the page leaves it no empty frame. */
-const withServedCover = (entry: PublicArticleEntry): PublicArticleEntry => ({
+export const withServedCover = (entry: PublicArticleEntry): PublicArticleEntry => ({
   ...entry,
   cover: articleCover(entry.cover) === null ? null : entry.cover,
 });

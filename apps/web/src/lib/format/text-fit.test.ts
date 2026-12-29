@@ -77,3 +77,22 @@ describe('widestWord', () => {
     expect(widestWord('')).toBe('');
   });
 });
+
+describe('the figures and marks of a heavy title', () => {
+  it('are as narrow as they are drawn, not as wide as a square letter', () => {
+    expect(heavyTextEm('496')).toBeCloseTo(1.869);
+    expect(heavyTextEm('?')).toBeCloseTo(0.611);
+    expect(heavyTextEm('…')).toBe(1);
+  });
+
+  it('are so for the spaces and the hyphen that do not break a line, too', () => {
+    expect(heavyTextEm('\u00a0')).toBe(heavyTextEm(' '));
+    expect(heavyTextEm('\u202f')).toBeCloseTo(0.109);
+    expect(heavyTextEm('\u2011')).toBeCloseTo(0.333);
+  });
+
+  it('stay with their word where a line cannot break before them', () => {
+    expect(widestWord('Vietnam\u00a0?')).toBe('Vietnam\u00a0?');
+    expect(widestWord('Oui «\u202fNam\u202f» non')).toBe('«\u202fNam\u202f»');
+  });
+});

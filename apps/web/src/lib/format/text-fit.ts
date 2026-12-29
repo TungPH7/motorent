@@ -76,9 +76,26 @@ const SMALL_EM: Readonly<Record<string, number>> = {
   y: 0.597,
   z: 0.53,
   đ: 0.676,
+  0: 0.672,
+  1: 0.463,
+  2: 0.597,
+  3: 0.594,
+  4: 0.629,
+  5: 0.605,
+  6: 0.62,
+  7: 0.543,
+  8: 0.617,
+  9: 0.62,
   '-': 0.378,
   '’': 0.31,
   ',': 0.31,
+  '.': 0.31,
+  ':': 0.31,
+  '!': 0.385,
+  '?': 0.611,
+  '\u00a0': 0.216,
+  '\u202f': 0.109,
+  '\u2011': 0.333,
 };
 /** A Chinese, Japanese or Korean letter fills its square; any other mark is taken as wide. */
 const OTHER_EM = 1;
@@ -109,11 +126,20 @@ export function heavyTextEm(text: string): number {
   );
 }
 
+/** Where a line of a title may end: at a space, unless it is one that does not break, or a hyphen. */
+const BREAKS = /[^\S\u00a0\u202f]+|(?<=-)/;
+
+/** The parts of a title no line may break; a hyphen ends its part. */
+export function unbrokenParts(text: string): string[] {
+  return text.trim().split(BREAKS);
+}
+
 /** The widest word of a heavy title: the least a line of it must hold. A hyphen ends a line too. */
 export function widestWord(text: string): string {
-  return text
-    .split(/\s+|(?<=-)/)
-    .reduce((widest, word) => (heavyTextEm(word) > heavyTextEm(widest) ? word : widest), '');
+  return unbrokenParts(text).reduce(
+    (widest, word) => (heavyTextEm(word) > heavyTextEm(widest) ? word : widest),
+    '',
+  );
 }
 
 /** A line in heavy capitals set with letter spacing, which must also stay within a width. */

@@ -19,12 +19,8 @@ import type { ArticlePhoto } from '~/lib/photos/article-photos';
 import { ArticleChat } from '../article-chat/article-chat';
 import { ArticleVideo } from '../article-video/article-video';
 import styles from './article-body.module.css';
-import {
-  firstDrawnImage,
-  hasVisibleInline,
-  linkKind,
-  type ArticleImageNode,
-} from './use-article-body';
+import { hasVisibleInline } from '~/lib/articles/visible-inline';
+import { firstDrawnImage, linkKind, type ArticleImageNode } from './use-article-body';
 
 /** A photo's width: about the reading column on a wide screen, the screen on a phone. */
 const PHOTO_SIZES = '(min-width: 48rem) 42rem, 100vw';
