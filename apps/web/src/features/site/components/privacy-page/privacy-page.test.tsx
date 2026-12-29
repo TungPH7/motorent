@@ -46,3 +46,23 @@ describe('PrivacyPage measurement section', () => {
     ).toBeInTheDocument();
   });
 });
+
+describe('PrivacyPage maps and videos section', () => {
+  it.each([
+    ['en', 'Maps and videos'],
+    ['vi', 'Bản đồ và video'],
+    ['ko', '지도와 동영상'],
+    ['zh', '地图与视频'],
+    ['ja', '地図と動画'],
+    ['fr', 'Cartes et vidéos'],
+  ] as const)(
+    'tells a guest in %s that Google maps and YouTube videos are embedded',
+    (locale, name) => {
+      renderWithIntl(<PrivacyPage site={siteFixture()} locale={locale} />, { locale });
+      const section = screen.getByRole('region', { name });
+      expect(section).toHaveTextContent(/Google/);
+      expect(section).toHaveTextContent(/YouTube/);
+      expect(section).toHaveTextContent(/IP/);
+    },
+  );
+});

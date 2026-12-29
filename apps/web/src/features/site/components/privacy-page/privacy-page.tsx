@@ -8,12 +8,13 @@ import { telHref } from '~/lib/site/tel-href';
 import page from '~/styles/page.module.css';
 
 /** The sections of the policy, in reading order; each has a heading and a paragraph. */
-const SECTIONS = ['collect', 'theme', 'logs', 'chat', 'measurement'] as const;
+const SECTIONS = ['collect', 'theme', 'logs', 'chat', 'embeds', 'measurement'] as const;
 
 /**
- * The privacy policy: the site holds no personal data about guests, it measures visits with Google when
- * the shop turns that on, the theme choice stays in the browser, and the chat buttons hand over to
- * apps with their own policies. The wording is checked before launch (§9).
+ * The privacy policy: the site holds no personal data about guests, it measures visits with
+ * Google when the shop turns that on, the theme choice stays in the browser, maps and videos are
+ * embedded from Google, and the chat buttons hand over to apps with their own policies. The wording
+ * is checked before launch (§9).
  */
 export function PrivacyPage({ site, locale }: { site: PublicSite; locale: Locale }) {
   const t = useTranslations('privacy');

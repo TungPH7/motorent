@@ -172,7 +172,7 @@ Khi deployer ghi file của nó và reload, Caddy đọc lại cả hai phần. 
 
 File mẫu có ba site: A2 (`motorent-admin`), api (`motorent-api`) và A1 (`motorent`). Cả ba đều nằm sau basic auth và có `X-Robots-Tag: noindex` (riêng A2 tự gửi header này).
 
-Basic auth của A2 và api giữ đến khi Phase 1a dùng thật (spec §6.2). Basic auth của A1 giữ đến khi đủ điều kiện ra mắt (§6.10); ngày đó bỏ khối `basic_auth` và dòng `X-Robots-Tag` của site `motorent.t2g.io.vn`, rồi đặt `SITE_INDEXING=true`.
+Basic auth của A2 và api đã bỏ trên VPS ngày 29/12/2026 (spec §6.2); file mẫu vẫn có, cho lần dựng VPS mới. Basic auth của A1 giữ đến khi đủ điều kiện ra mắt (§6.10); ngày đó bỏ khối `basic_auth` và dòng `X-Robots-Tag` của site `motorent.t2g.io.vn`, rồi đặt `SITE_INDEXING=true`.
 
 ## 7. Sao lưu hằng đêm
 

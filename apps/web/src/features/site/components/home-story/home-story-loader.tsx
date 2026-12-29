@@ -24,14 +24,14 @@ const preloadView = () => import('./home-story-view');
  * in the page's payload until then. A story that fails (its chunk gone after a deploy) leaves the
  * sentinel alone, never the route's error page (ruling P-13).
  */
-export function HomeStoryLoader(props: HomeStoryViewProps) {
-  const { ref, open } = useStoryGate(preloadView);
+export function HomeStoryLoader(props: Omit<HomeStoryViewProps, 'onShown'>) {
+  const { ref, open, shown } = useStoryGate(preloadView);
   return (
     <>
       <div data-story-gate="" ref={ref} />
       {open && (
         <QuietBoundary>
-          <HomeStoryView {...props} />
+          <HomeStoryView {...props} onShown={shown} />
         </QuietBoundary>
       )}
     </>

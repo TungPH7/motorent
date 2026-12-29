@@ -62,7 +62,11 @@ function Sentinel({ preload }: { preload: () => Promise<unknown> }) {
 /** The document's load state the hook reads: complete unless a test says otherwise. */
 const readyState = vi.fn<() => DocumentReadyState>(() => 'complete');
 
+/** What the page's root says about scroll anchoring; empty when the browser decides. */
+const rootAnchor = () => document.documentElement.style.getPropertyValue('overflow-anchor');
+
 beforeEach(async () => {
+  document.documentElement.removeAttribute('style');
   vi.resetModules();
   storyGate = await import('./use-story-gate');
   StubObserver.made = [];
@@ -160,6 +164,39 @@ describe('useStoryGate', () => {
     vi.stubGlobal('IntersectionObserver', undefined);
     const { result } = gate();
     expect(result.current.open).toBe(true);
+  });
+
+  it('keeps the browser from moving the reader while the story comes in, and no longer', () => {
+    vi.useFakeTimers({ toFake: ['requestAnimationFrame', 'cancelAnimationFrame'] });
+    const { result } = gate();
+    expect(rootAnchor()).toBe('');
+    act(() => StubObserver.made[0]?.report(true));
+    expect(rootAnchor()).toBe('none');
+
+    act(() => result.current.shown());
+    // The next frame is the first to lay the story out: anchoring is still off for it.
+    vi.advanceTimersToNextFrame();
+    expect(rootAnchor()).toBe('none');
+    vi.advanceTimersToNextFrame();
+    expect(rootAnchor()).toBe('');
+    vi.useRealTimers();
+  });
+
+  it('gives scroll anchoring back when the reader leaves before the story is shown', () => {
+    const view = render(createElement(Sentinel, { preload: preloadView() }));
+    act(() => StubObserver.made[0]?.report(true));
+    expect(rootAnchor()).toBe('none');
+    view.unmount();
+    expect(rootAnchor()).toBe('');
+  });
+
+  it('leaves scroll anchoring alone where the story is open from the first render', () => {
+    const first = gate();
+    act(() => StubObserver.made[0]?.report(true));
+    first.unmount();
+    document.documentElement.removeAttribute('style');
+    gate();
+    expect(rootAnchor()).toBe('');
   });
 
   it('the first scroll preloads the view, once', () => {
