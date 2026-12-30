@@ -25,6 +25,7 @@ function guide(slug: string, day: number, overrides: Partial<PublicArticleEntry>
     slug,
     title: `Guide ${slug}`,
     description: `About ${slug}.`,
+    topic: 'ROAD_TRIPS',
     publishedAt: new Date(Date.UTC(2026, 11, day, 3)).toISOString(),
     cover: { url: `${BUCKET}/articles/guide-${slug}/p1.jpg`, width: 1600, height: 1067 },
     ...overrides,
@@ -67,6 +68,19 @@ describe('GuidePostcards', () => {
       'href',
       '/guides',
     );
+  });
+
+  it('shows road trips only: a newer guide of another topic, or of none, is not about where to ride', () => {
+    const { unmount } = show([
+      guide('law', 22, { topic: 'LICENCE_LAW', cover: null }),
+      guide('loose', 21, { topic: null }),
+      guide('road', 20),
+    ]);
+    expect(cards()).toHaveLength(1);
+    expect(cards()[0]).toHaveTextContent('Guide road');
+    unmount();
+    show([guide('law', 22, { topic: 'LICENCE_LAW' })]);
+    expect(screen.queryByRole('region')).not.toBeInTheDocument();
   });
 
   it('shows fewer postcards when the language has fewer guides', () => {

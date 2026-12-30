@@ -35,7 +35,12 @@ describe('Headline', () => {
   });
 
   it('is a little smaller where the device’s face would break it elsewhere, on that page alone', () => {
-    const place = colourPlace('narrow', { isRest: true, isParked: false, isLong: false });
+    const place = colourPlace('narrow', {
+      isRest: true,
+      isParked: false,
+      isLong: false,
+      isLone: false,
+    });
     const title = 'Lanes, lights and helmets: the rules in short';
     render(<Headline as="h2" title={title} place={place} />);
     const { style } = screen.getByRole('heading', { name: title });

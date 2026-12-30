@@ -120,6 +120,8 @@
     --front-block-column: 408;
     --front-block-column-wide: 420;
     --front-block-column-narrow: 332;
+    --front-block-size-lone: 78;
+    --front-block-foot-lone: calc(30 * var(--paper-u));
     --front-block-size-wide: 73;
     --front-block-size-narrow: 56;
     --front-block-text: 1.1875rem;

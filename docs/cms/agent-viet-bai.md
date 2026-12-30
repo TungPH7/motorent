@@ -168,9 +168,9 @@ Mỗi token trong khung có dòng "Dùng lần cuối", để bạn biết token
 
 ## Khi tiệm chốt thêm điều gì
 
-Agent chỉ nói những gì có trong mục "Điều được nói" của [`bang-thuat-ngu.md`](bang-thuat-ngu.md). Ví dụ câu chữ về bằng lái hiện còn ở mục "Chưa chốt — hỏi chủ tiệm". Khi bạn chốt:
+Agent chỉ nói những gì có trong mục "Điều được nói" của [`bang-thuat-ngu.md`](bang-thuat-ngu.md). Ví dụ câu chữ về mũ bảo hiểm và áo mưa kèm xe hiện còn ở mục "Chưa chốt — hỏi chủ tiệm". Khi bạn chốt:
 
-1. chép câu đã chốt vào mục "Điều được nói", kèm nguồn;
+1. chép câu đã chốt vào mục "Điều được nói", kèm nguồn. Về luật và giấy tờ, nguồn là link tới văn bản chính thức (cổng của chính phủ, Liên Hợp Quốc, đại sứ quán): bài viết phải liệt kê các link đó ở mục "Nguồn" cuối bài;
 2. xóa dòng đó khỏi mục "Chưa chốt — hỏi chủ tiệm".
 
 Người bản ngữ duyệt bảng thuật ngữ thì sửa thẳng trong file đó. Agent không tự sửa file này.

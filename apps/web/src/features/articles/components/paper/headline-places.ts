@@ -61,6 +61,8 @@ const COLOUR: Record<RowPlace, { size: number; column: number; wordColumn: numbe
   wide: { size: 73, column: 788, wordColumn: 420 },
   narrow: { size: 56, column: 332, wordColumn: 332 },
 };
+/** The only guide of its colour beside the lead story fills the page as a poster does. */
+const LONE_SIZE = 78;
 /** Beside the parked bike the first title has more room than those that reach down to its wheels. */
 const PARKED = { first: 580, rest: 420 };
 /** Without a bike the other guides of a wide page stand in two columns. */
@@ -70,14 +72,24 @@ const PHONE_BLOCK = 318;
 /** The headlines on a page of colour: the newest guide's, then those of the others. */
 export function colourPlace(
   place: RowPlace,
-  { isRest, isParked, isLong }: { isRest: boolean; isParked: boolean; isLong: boolean },
+  {
+    isRest,
+    isParked,
+    isLong,
+    isLone,
+  }: { isRest: boolean; isParked: boolean; isLong: boolean; isLone: boolean },
 ): HeadlinePlace {
   const { size, column, wordColumn } = COLOUR[place];
   if (!isRest) {
     const parked = isLong ? PARKED.rest : PARKED.first;
     return {
       phone: [at(40, PHONE_BLOCK, { letters: 'tight' })],
-      wide: [at(size, isParked ? parked : column, { letters: 'tight', wordColumn })],
+      wide: [
+        at(isLone && place === 'beside' ? LONE_SIZE : size, isParked ? parked : column, {
+          letters: 'tight',
+          wordColumn,
+        }),
+      ],
     };
   }
   const isGrid = place === 'wide' || place === 'alone';

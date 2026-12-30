@@ -106,8 +106,8 @@ describe('HomeStory', () => {
 
   it('frame 5 follows frame 4 with the newest guides of the language', async () => {
     vi.mocked(getGuideEntries).mockResolvedValue([
-      articleEntryFixture({ title: 'The Son Tra loop' }),
-      articleEntryFixture({ id: 'art2', locale: 'vi', title: 'Vòng Sơn Trà' }),
+      articleEntryFixture({ title: 'The Son Tra loop', topic: 'ROAD_TRIPS' }),
+      articleEntryFixture({ id: 'art2', locale: 'vi', title: 'Vòng Sơn Trà', topic: 'ROAD_TRIPS' }),
     ]);
     vi.mocked(useStoryGate).mockReturnValue({ ref: gateRef, open: true, shown });
     const { container } = renderWithIntl(await HomeStory(props()));
@@ -134,7 +134,7 @@ describe('HomeStory', () => {
   });
 
   it('frame 6 follows the guides with the prices, and goes when no model has a day price', async () => {
-    vi.mocked(getGuideEntries).mockResolvedValue([articleEntryFixture()]);
+    vi.mocked(getGuideEntries).mockResolvedValue([articleEntryFixture({ topic: 'ROAD_TRIPS' })]);
     vi.mocked(useStoryGate).mockReturnValue({ ref: gateRef, open: true, shown });
     const { container, unmount } = renderWithIntl(await HomeStory(props()));
     await waitFor(() => expect(container.querySelector('[data-story]')).toBeInTheDocument());
@@ -152,7 +152,7 @@ describe('HomeStory', () => {
   });
 
   it('frame 7 follows the prices with the licence the models need, and is always there', async () => {
-    vi.mocked(getGuideEntries).mockResolvedValue([articleEntryFixture()]);
+    vi.mocked(getGuideEntries).mockResolvedValue([articleEntryFixture({ topic: 'ROAD_TRIPS' })]);
     vi.mocked(useStoryGate).mockReturnValue({ ref: gateRef, open: true, shown });
     const { container, unmount } = renderWithIntl(await HomeStory(props()));
     await waitFor(() => expect(container.querySelector('[data-story]')).toBeInTheDocument());
@@ -168,7 +168,7 @@ describe('HomeStory', () => {
   });
 
   it('frame 8 follows the licence with the Google rating, and goes without one', async () => {
-    vi.mocked(getGuideEntries).mockResolvedValue([articleEntryFixture()]);
+    vi.mocked(getGuideEntries).mockResolvedValue([articleEntryFixture({ topic: 'ROAD_TRIPS' })]);
     vi.mocked(useStoryGate).mockReturnValue({ ref: gateRef, open: true, shown });
     const site = siteFixture({ googleRating: { stars: 4.8, reviewCount: 120 } });
     const { container, unmount } = renderWithIntl(await HomeStory({ ...props(), site }));
