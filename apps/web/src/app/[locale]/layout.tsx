@@ -16,7 +16,7 @@ import { JsonLd } from '~/components/seo/json-ld';
 import { ThemeFirstFrame } from '~/components/theme/theme-first-frame';
 import { Measurement } from '~/features/measurement/components/measurement';
 import { serverEnv } from '~/config/env/server-env';
-import { brandLatin, preloadFaces } from '~/config/fonts';
+import { brandLatin, needsVietnameseFace, vietnameseFaceUrl } from '~/config/fonts';
 import { defaultLocale, isLocale, localeSettings } from '~/config/i18n';
 import { ROUTES } from '~/config/routes';
 import { getPathname } from '~/i18n/navigation';
@@ -72,7 +72,6 @@ export default async function LocaleLayout({
   if (!isLocale(locale)) notFound();
   setRequestLocale(locale);
   const [site, articleEntries] = await Promise.all([getSite(), getArticleEntries()]);
-  preloadFaces(locale, shopDisplayName(site));
   const targets = languageTargets(articleEntries, locale);
   const livePages = SITE_PAGES.filter((page) =>
     articleEntries.some((entry) => isPageEntry(entry, page, locale)),
@@ -103,6 +102,17 @@ export default async function LocaleLayout({
       {...themeAttribute}
     >
       <body>
+        {/* A tag, which React puts in the head, and not its preload(): asked for after the site has
+            been waited for, that one is in no header and no tag when the site is read again. */}
+        {needsVietnameseFace(locale, shopDisplayName(site)) && (
+          <link
+            rel="preload"
+            as="font"
+            type="font/woff2"
+            crossOrigin="anonymous"
+            href={vietnameseFaceUrl}
+          />
+        )}
         <ThemeFirstFrame />
         <QuietMotionEvents />
         <NextIntlClientProvider messages={clientMessages(await getMessages())}>
