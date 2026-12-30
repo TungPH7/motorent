@@ -20,7 +20,7 @@ export interface PhotoStoryProps {
 export function PhotoStory({ guide, place, sizes, as = 'h2' }: PhotoStoryProps) {
   return (
     <article className={styles.story}>
-      <Link href={guide.href} className={`${print.link} ${styles.link}`}>
+      <Link href={guide.href} className={`${print.link} ${print.hit} ${styles.link}`}>
         {guide.photo !== null && <PaperPhoto src={guide.photo} sizes={sizes} />}
         <Headline as={as} title={guide.title} place={storyPlace(place)} className={styles.title} />
       </Link>

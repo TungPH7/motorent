@@ -19,7 +19,7 @@ const PHOTO_SIZES: Record<LeadBeside, string> = {
 export function LeadStory({ guide, beside }: { guide: GuideCard; beside: LeadBeside }) {
   return (
     <article className={styles.lead} data-photo={guide.photo === null ? undefined : 'true'}>
-      <Link href={guide.href} className={`${print.link} ${styles.link}`}>
+      <Link href={guide.href} className={`${print.link} ${print.hit} ${styles.link}`}>
         {guide.photo !== null && <PaperPhoto src={guide.photo} sizes={PHOTO_SIZES[beside]} first />}
         <Headline
           as="h2"

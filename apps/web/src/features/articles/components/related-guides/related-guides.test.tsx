@@ -3,6 +3,7 @@ import { screen, within } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import { articleEntryFixture } from '~/testing/msw/public-api';
 import { renderWithIntl } from '~/testing/render';
+import print from '../paper/paper-type.module.css';
 import { RelatedGuides } from './related-guides';
 
 vi.mock('~/i18n/navigation', async () =>
@@ -46,6 +47,12 @@ describe('RelatedGuides', () => {
     unmount();
     show([guide('a', { topic: null })], null);
     expect(screen.getByRole('region', { name: 'More travel guides' })).toBeInTheDocument();
+  });
+
+  it('has room for a finger round a title of one line', () => {
+    show([guide('a', { cover: null })]);
+    const link = screen.getByRole('heading', { level: 3 }).closest('a');
+    expect(link).toHaveClass(print.hit ?? '');
   });
 
   it('has no frame for a guide without a photo, and is not there without guides', () => {
