@@ -12,7 +12,7 @@
 .title {
   color: var(--paper-color-red);
   font-size: var(--faq-text-part);
-  font-weight: var(--paper-weight-topic);
+  font-weight: var(--paper-weight-name);
   line-height: var(--faq-leading-list);
 }
 
@@ -36,11 +36,17 @@
   overflow-wrap: anywhere;
 }
 
+/* Words with a line of room to spare stand in the middle of it. */
+.link > * {
+  align-items: var(--faq-link-align);
+}
+
 .link.group {
+  --paper-steady-room: var(--paper-steady-room-part);
   align-items: center;
   color: var(--paper-color-red);
   font-size: var(--faq-text-group);
-  font-weight: var(--paper-weight-topic);
+  font-weight: var(--paper-weight-name);
 }
 
 /* One list: a row of the groups, or the questions of a FAQ without any. */

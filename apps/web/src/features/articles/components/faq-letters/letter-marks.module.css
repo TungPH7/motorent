@@ -83,11 +83,11 @@
 
 .place {
   font-size: var(--faq-mark-place);
-  font-weight: var(--paper-weight-topic);
+  font-weight: var(--paper-weight-name);
   letter-spacing: var(--faq-mark-tracking);
 }
 
 .date {
   font-size: var(--faq-mark-date);
-  font-weight: var(--paper-weight-topic);
+  font-weight: var(--paper-weight-name);
 }

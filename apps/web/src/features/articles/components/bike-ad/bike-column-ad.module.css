@@ -22,7 +22,8 @@
   align-items: center;
   gap: var(--space-12);
   min-block-size: var(--size-hit);
-  padding-block: var(--space-10);
+  padding-block: var(--guide-ad-row);
+  line-height: var(--paper-leading-meta);
 }
 
 .stand {
@@ -39,7 +40,7 @@
   display: block;
   color: var(--paper-color-ink);
   font-size: var(--paper-text-body);
-  font-weight: var(--paper-weight-topic);
-  line-height: var(--leading-heading);
+  font-weight: var(--paper-weight-name);
+  line-height: var(--guide-leading-short);
   overflow-wrap: anywhere;
 }

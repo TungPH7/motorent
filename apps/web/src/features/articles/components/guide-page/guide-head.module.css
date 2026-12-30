@@ -20,7 +20,7 @@
 }
 
 .byline {
-  line-height: var(--leading-body);
+  line-height: var(--paper-leading-body);
   overflow-wrap: anywhere;
 }
 
@@ -54,9 +54,17 @@
   margin-block-start: var(--guide-plain-words);
 }
 
+.head[data-plain] .description {
+  line-height: var(--guide-plain-about-leading);
+}
+
 .head[data-plain] .byline,
 .head[data-plain] .author {
   color: inherit;
+}
+
+.head[data-plain] .byline {
+  line-height: var(--leading-body);
 }
 
 .cover {
@@ -76,5 +84,6 @@
 
   .byline {
     grid-column: 2;
+    line-height: var(--leading-body);
   }
 }

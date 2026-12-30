@@ -34,7 +34,7 @@
 .description {
   max-inline-size: var(--front-lead-text-size);
   margin-block: var(--front-lead-text-space) var(--front-lead-meta-space);
-  color: var(--paper-color-ink);
+  color: var(--paper-color-body);
   font-size: var(--front-lead-text);
   line-height: var(--front-lead-text-leading);
 }

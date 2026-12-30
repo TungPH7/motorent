@@ -65,6 +65,6 @@ ol.road {
   margin-block-end: var(--space-4);
   color: var(--paper-color-ink);
   font-size: var(--guide-stop-name);
-  font-weight: var(--paper-weight-topic);
+  font-weight: var(--paper-weight-name);
   line-height: var(--guide-leading-short);
 }

@@ -2,10 +2,6 @@
    and phone boards), in the drawing's pixels (`--paper-u`) where they follow the sheet's width. A
    phone's first, then the wide sheet's. */
 .tokens {
-  /* Three names in a row: nearer to each other, none of the six languages has a trail that fills the
-     line to a hair, which the stand-in face would break elsewhere. */
-  --paper-gap-trail: 0.4375rem;
-
   --guide-title-size: 58;
   --guide-title-leading: 0.94;
   --guide-title-column: 322;
@@ -25,7 +21,8 @@
   --guide-plain-space: 0.625rem;
   --guide-plain-pad: 1.625rem var(--paper-space-side) 1.5rem;
   --guide-plain-size: 74;
-  --guide-plain-leading: 0.9;
+  --guide-plain-leading: 0.88;
+  --guide-plain-about-leading: 1.4;
   --guide-plain-words: 1.125rem;
 
   --guide-columns-space: 1.25rem;
@@ -33,6 +30,7 @@
 
   --guide-contents-pad: 0.6875rem;
   --guide-contents-stroke: 2.6;
+  --guide-contents-leading: 1.3;
 
   /* The phone's contents bar and a chat button. */
   --guide-bar: 3.375rem;
@@ -85,8 +83,9 @@
 
   --guide-ad-space: 1.25rem;
   --guide-ad-pad: 1.125rem calc(18 * var(--paper-u));
-  --guide-ad-size: 31;
+  --guide-ad-size: 30;
   --guide-ad-column: 246;
+  --guide-ad-row: 0.5625rem;
   --guide-ad-stand: 4.375rem;
   --guide-ad-stand-height: 4.125rem;
 
@@ -98,7 +97,6 @@
 
 @media (min-width: 64rem) {
   .tokens {
-    --paper-gap-trail: 0.625rem;
     --guide-title-size: 148;
     --guide-title-leading: 0.88;
     --guide-title-column: 1200;
@@ -114,7 +112,6 @@
     --guide-plain-space: 1.125rem;
     --guide-plain-pad: 3.25rem var(--paper-space-side) 2.75rem;
     --guide-plain-size: 212;
-    --guide-plain-leading: 0.88;
     --guide-plain-words: 2.25rem;
 
     --guide-columns-space: 3.25rem;
@@ -153,6 +150,7 @@
 
     --guide-ad-space: 0;
     --guide-ad-pad: 1.125rem;
+    --guide-ad-size: 31;
 
     --guide-more-space: 4rem;
     --guide-more-pad: 1.875rem;

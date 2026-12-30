@@ -57,6 +57,7 @@ describe('the type of a headline', () => {
       tight: paper.phone('paper-tracking-tight'),
       medium: paper.phone('paper-tracking-medium'),
       long: paper.phone('paper-tracking-long'),
+      plain: paper.phone('paper-tracking-plain'),
     });
     expect(HEADLINE_SPACE_EM).toBe(paper.phone('paper-word-space'));
     expect(HEADLINE_LENGTH_FIT).toEqual({
@@ -185,7 +186,9 @@ describe('the places of a topic', () => {
     expect(words(topicPlace(false, false))[1]).toBe(topic.wide('topic-guide-column'));
   });
 
-  it('are the two halves of its foot', () => {
+  it('are the two halves of its foot, whose letters the drawing does not narrow', () => {
+    const { phone, wide } = HEADLINE_PLACES.topicFoot;
+    expect([...phone, ...wide].map(({ letters }) => letters)).toEqual(['plain', 'plain']);
     expect(drawn(HEADLINE_PLACES.topicFoot)).toEqual([
       [topic.phone('topic-foot-size'), SHEET.phone],
       [topic.wide('topic-foot-size'), (SHEET.wide - topic.wide('topic-foot-gap')) / 2],
@@ -296,7 +299,7 @@ describe('the places of a guide', () => {
     ]);
     expect(drawn(HEADLINE_PLACES.columnAd)).toEqual([
       [guide.phone('guide-ad-size'), SHEET.phone - lines - 2 * guide.phone('guide-ad-pad', 1)],
-      [guide.phone('guide-ad-size'), guide.phone('guide-ad-column')],
+      [guide.wide('guide-ad-size'), guide.phone('guide-ad-column')],
     ]);
   });
 });

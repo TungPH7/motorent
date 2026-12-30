@@ -19,6 +19,7 @@
   color: var(--paper-color-ink);
   font-size: var(--faq-text-label);
   font-weight: var(--paper-weight-topic);
+  line-height: var(--faq-leading-list);
 }
 
 /* Ruled paper: a line under each line of words, also under those that scroll. */

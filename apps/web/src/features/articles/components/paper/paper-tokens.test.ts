@@ -45,6 +45,25 @@ describe.each([
   });
 });
 
+describe('the faces that stand in for the brand one', () => {
+  it('are there for each weight the pages use, not the next one', () => {
+    const [, tokens = ''] = /\n\.tokens \{([\s\S]*?)\n\}/.exec(css) ?? [];
+    const used = [...tokens.matchAll(/--paper-weight-(?:headline|topic|name): (\d+);/g)];
+    expect(used).toHaveLength(3);
+    for (const family of ['Segoe', 'Arial']) {
+      const faces = [
+        ...css.matchAll(new RegExp(`'Paper ${family}';\\s+font-weight: (\\d+)(?: (\\d+))?;`, 'g')),
+      ];
+      for (const [, weight] of used) {
+        const face = faces.find(
+          ([, from, to = from]) => Number(from) <= Number(weight) && Number(weight) <= Number(to),
+        );
+        expect(face, `${family} ${weight}`).toBeDefined();
+      }
+    }
+  });
+});
+
 describe('the newspaper’s colours', () => {
   it('are all set again at night', () => {
     for (const name of ['sheet', 'ink', 'body', 'soft', 'red', 'strip', 'button', ...BLOCKS]) {

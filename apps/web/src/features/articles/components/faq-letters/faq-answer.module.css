@@ -23,6 +23,7 @@
 }
 
 .answer > p:first-of-type {
+  --paper-steady-room: var(--paper-steady-room-bold);
   color: var(--paper-color-ink);
   font-size: var(--faq-text-lead);
   font-weight: var(--weight-semibold);

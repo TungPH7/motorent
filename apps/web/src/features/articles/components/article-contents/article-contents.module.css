@@ -46,7 +46,7 @@
   padding-block: var(--guide-contents-pad);
   color: var(--paper-color-body);
   font-size: var(--paper-text-body);
-  line-height: var(--guide-leading-short);
+  line-height: var(--guide-contents-leading);
   text-decoration: none;
   overflow-wrap: anywhere;
 }
@@ -72,7 +72,7 @@
     margin-block-end: var(--space-10);
     color: var(--paper-color-ink);
     font-size: var(--text-lg);
-    font-weight: var(--paper-weight-topic);
+    font-weight: var(--paper-weight-name);
     line-height: var(--guide-leading-short);
   }
 

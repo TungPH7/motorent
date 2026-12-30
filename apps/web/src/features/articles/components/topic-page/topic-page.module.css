@@ -41,6 +41,7 @@
 
 .heading {
   --paper-size: var(--topic-foot-size);
+  --paper-headline-tracking: var(--paper-tracking-plain);
 }
 
 .questions {

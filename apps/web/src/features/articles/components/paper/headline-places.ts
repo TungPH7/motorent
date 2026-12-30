@@ -1,13 +1,19 @@
 import type { TitleSpot } from '~/lib/format/steady-fit';
 
 /** The letters' spacing of a headline and the room between two words, in em (paper-tokens.module.css). */
-export const HEADLINE_TRACKING_EM = { usual: -0.045, tight: -0.05, medium: -0.035, long: -0.025 };
+export const HEADLINE_TRACKING_EM = {
+  usual: -0.045,
+  tight: -0.05,
+  medium: -0.035,
+  long: -0.025,
+  plain: -0.015,
+};
 export const HEADLINE_SPACE_EM = 0.03;
 
 /** A headline's drawn size and the column it stands in, in the drawing's pixels. */
 export interface HeadlineSpot extends Omit<TitleSpot, 'tracking'> {
-  /** Set with the letters nearer to each other. */
-  isTight?: boolean;
+  /** Set with the letters nearer to each other, or as far apart as the font has them. */
+  letters?: 'tight' | 'plain';
 }
 
 /**
@@ -69,8 +75,8 @@ export function colourPlace(
   if (!isRest) {
     const parked = isLong ? PARKED.rest : PARKED.first;
     return {
-      phone: [at(40, PHONE_BLOCK, { isTight: true })],
-      wide: [at(size, isParked ? parked : column, { isTight: true, wordColumn })],
+      phone: [at(40, PHONE_BLOCK, { letters: 'tight' })],
+      wide: [at(size, isParked ? parked : column, { letters: 'tight', wordColumn })],
     };
   }
   const isGrid = place === 'wide' || place === 'alone';
@@ -98,8 +104,8 @@ export function topicPlace(isFirst: boolean, hasPhoto: boolean): HeadlinePlace {
   const wordColumn = 552;
   if (isFirst) {
     return {
-      phone: [at(40, 322, { isTight: true })],
-      wide: [at(91, hasPhoto ? 552 : 800, { isTight: true, wordColumn })],
+      phone: [at(40, 322, { letters: 'tight' })],
+      wide: [at(91, hasPhoto ? 552 : 800, { letters: 'tight', wordColumn })],
     };
   }
   return {
@@ -136,8 +142,11 @@ export const HEADLINE_PLACES = {
   section: { phone: [at(34, 322)], wide: [at(48, 680)] },
   part: { phone: [at(25, 322)], wide: [at(32, 680)] },
   related: { phone: [at(34, 322)], wide: [at(48, 1200)] },
-  topicFoot: { phone: [at(29, 322)], wide: [at(35, 570)] },
+  topicFoot: {
+    phone: [at(28, 322, { letters: 'plain' })],
+    wide: [at(34, 570, { letters: 'plain' })],
+  },
   /** The shop's advertisement: across the page, and in the column beside a guide. */
-  ad: { phone: [at(33, 282, { isTight: true })], wide: [at(45, 300, { isTight: true })] },
-  columnAd: { phone: [at(31, 278, { wordColumn: 246 })], wide: [at(31, 246)] },
+  ad: { phone: [at(33, 282, { letters: 'tight' })], wide: [at(45, 300, { letters: 'tight' })] },
+  columnAd: { phone: [at(30, 278, { wordColumn: 246 })], wide: [at(31, 246)] },
 } satisfies Record<string, HeadlinePlace>;

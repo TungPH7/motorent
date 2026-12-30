@@ -20,7 +20,7 @@
 
 @font-face {
   font-family: 'Paper Segoe';
-  font-weight: 800;
+  font-weight: 800 850;
   src: local('Segoe UI Black');
   size-adjust: 100.8%;
   ascent-override: 95.8%;
@@ -62,7 +62,7 @@
 
 @font-face {
   font-family: 'Paper Arial';
-  font-weight: 800;
+  font-weight: 800 850;
   src:
     local('Arial Bold'), local('Arial-BoldMT'), local('Liberation Sans Bold'),
     local('LiberationSans-Bold');
@@ -106,7 +106,7 @@
 
 @font-face {
   font-family: 'Paper Roboto';
-  font-weight: 800;
+  font-weight: 800 850;
   src: local('Roboto Black'), local('Roboto-Black'), local('Roboto Bold'), local('Roboto-Bold');
   size-adjust: 110%;
   ascent-override: 87.8%;
@@ -242,17 +242,21 @@
      does not have: tighter letters run as wide. */
   --paper-weight-headline: 900;
   --paper-weight-topic: 800;
+  --paper-weight-name: 850;
   --paper-tracking: -0.045em;
   --paper-tracking-tight: -0.05em;
   --paper-tracking-medium: -0.035em;
   --paper-tracking-long: -0.025em;
+  --paper-tracking-plain: -0.015em;
   --paper-word-space: 0.03em;
   /* What the brand face may need more in a line than the stand-in one, as measured in the words of the
      site. */
   --paper-steady-room: 0.6em;
+  /* A paragraph in semibold runs nearer to its stand-in (measured the same way). */
+  --paper-steady-room-bold: 0.4em;
   /* A name or a date on one line: what the brand face may need more, no wider gap. */
   --paper-steady-room-part: 0.2em;
-  --paper-gap-part: 0.15em;
+  --paper-gap-part: 0.07em;
   --paper-text-body: 1.125rem;
   --paper-text-meta: 0.9375rem;
   --paper-leading-body: 1.55;
@@ -269,7 +273,7 @@
   --paper-em: 1em;
 
   /* The way back, over the page's title. */
-  --paper-gap-trail: 0.5rem;
+  --paper-gap-trail: 0.34375rem;
   --paper-size-trail: 2.25rem;
   --paper-text-trail: 0.9375rem;
 
@@ -297,6 +301,7 @@
   --paper-ad-button-pad: 0.25rem 1.5rem;
   --paper-ad-button-gap: 0.625rem;
   --paper-ad-button-text: 1.0625rem;
+  --paper-ad-arrow: 2.4;
   --paper-ad-bikes-gap: 0.375rem;
   --paper-ad-stand: 6rem;
   --paper-ad-name-space: 0.5rem;
@@ -307,8 +312,8 @@
   --paper-story-ratio: 322 / 210;
   --paper-story-size: 32;
   --paper-story-column: 322;
-  --paper-story-space: 0.75rem;
-  --paper-story-gap: 0.5rem;
+  --paper-story-space: 1rem;
+  --paper-story-gap: 0.625rem;
 
   --paper-corner-near: #fffdf7;
   --paper-corner-bend: #ece4d3;
@@ -328,13 +333,16 @@
 .tokens:lang(zh) {
   --paper-weight-headline: var(--weight-bold);
   --paper-weight-topic: var(--weight-bold);
+  --paper-weight-name: var(--weight-bold);
   --paper-tracking: 0;
   --paper-tracking-tight: 0;
   --paper-tracking-medium: 0;
   --paper-tracking-long: 0;
+  --paper-tracking-plain: 0;
   --paper-word-space: 0;
   /* These letters are the device's own in both faces: only figures and Latin names change. */
   --paper-steady-room: 0.25em;
+  --paper-steady-room-bold: 0.25em;
   --paper-script: 0.8;
   --paper-leading-script: 1.25;
 }
@@ -401,8 +409,6 @@
     --paper-ad-price: 1.0625rem;
     --paper-story-size: 40;
     --paper-story-column: 396;
-    --paper-story-space: 1rem;
-    --paper-story-gap: 0.625rem;
   }
 }
 

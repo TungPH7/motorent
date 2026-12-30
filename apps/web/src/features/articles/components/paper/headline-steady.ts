@@ -20,9 +20,9 @@ export function headlineSteady(title: string, { phone, wide }: HeadlinePlace) {
   const from = length ? HEADLINE_LENGTH_FIT[length] : 1;
   const share = (spots: readonly HeadlineSpot[]) => {
     const fit = steadyFit(title, {
-      spots: spots.map(({ isTight, ...spot }) => ({
+      spots: spots.map(({ letters, ...spot }) => ({
         ...spot,
-        tracking: HEADLINE_TRACKING_EM[length ?? (isTight ? 'tight' : 'usual')],
+        tracking: HEADLINE_TRACKING_EM[length ?? letters ?? 'usual'],
       })),
       faces: TITLE_FACES,
       wordSpace: HEADLINE_SPACE_EM,
