@@ -178,6 +178,11 @@
   --paper-font-stand-in: 'Paper Segoe', 'Paper Arial', 'Paper Roboto', 'Paper Roboto Thick';
   --paper-font-device: var(--font-sans);
 
+  /* On a screen of one pixel per pixel, Chromium on Linux rounds each letter's width of a loaded
+     face to whole pixels: a few per cent off, and differently in each face and size. No scale above
+     then holds. This keeps the letters' own widths, as every other device does. */
+  text-rendering: geometricPrecision;
+
   /* A pixel of the drawing. On a phone it follows the sheet both ways: a headline and its column then
      keep the drawing's proportions, and it breaks at the same words on every phone, in the stand-in
      face too. From a page of 30rem on it goes back, little by little, to the drawn size at 48rem. */
