@@ -96,7 +96,7 @@ describe('the places of the front page', () => {
     }
   });
 
-  const alone = { isRest: false, isParked: false, isLong: false };
+  const alone = { isRest: false, isParked: false, isLong: false, isLone: false };
   /** The two pages of a row reach the edges of the sheet. */
   const wideBlock = front.wide('front-columns-pair') + SIDE;
   const narrowBlock = SHEET.wide + 2 * SIDE - wideBlock;
@@ -123,6 +123,17 @@ describe('the places of the front page', () => {
       front.wide('front-block-size-wide'),
       SHEET.wide,
     ]);
+  });
+
+  it('are a poster for the only guide of its colour, beside the lead alone', () => {
+    const lone = { ...alone, isLone: true };
+    expect(drawn(colourPlace('beside', lone))).toEqual([
+      drawn(colourPlace('beside', alone))[0],
+      [front.wide('front-block-size-lone'), front.wide('front-block-column')],
+    ]);
+    for (const place of ['wide', 'narrow', 'alone'] as const) {
+      expect(colourPlace(place, lone)).toEqual(colourPlace(place, alone));
+    }
   });
 
   it('are what the parked bike leaves', () => {

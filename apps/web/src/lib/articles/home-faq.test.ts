@@ -1,5 +1,5 @@
 // @vitest-environment node
-import type { ArticleBlock } from '@motorent/contracts/article-body';
+import type { ArticleBlock, ArticleInline } from '@motorent/contracts/article-body';
 import type { PublicArticle } from '@motorent/contracts/public-articles';
 import { HttpResponse, http } from 'msw';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -72,6 +72,22 @@ describe('homeFaqItems', () => {
       'Five?',
     ]);
     expect(items[0]?.answer).toEqual(['First.', 'Second.']);
+  });
+
+  it('an answer without the link that leads on from it, which would be words that lead nowhere', async () => {
+    const link = (text: string): ArticleInline => ({
+      type: 'text',
+      text,
+      marks: [{ type: 'link', attrs: { href: '/en/prices' } }],
+    });
+    publish([
+      ask('One?'),
+      { type: 'paragraph', content: [{ type: 'text', text: 'See the ' }, link('price page')] },
+      { type: 'paragraph', content: [link('Delivery prices')] },
+    ]);
+    const { homeFaqItems } = await load();
+    const [item] = await homeFaqItems('en');
+    expect(item?.answer).toEqual(['See the price page']);
   });
 
   it('the questions of the groups in the order of the page, never the name of a group', async () => {

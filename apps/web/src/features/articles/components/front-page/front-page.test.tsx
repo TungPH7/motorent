@@ -133,6 +133,15 @@ describe('the guides’ front page', () => {
     expect(block.querySelector('img')).toBeNull();
   });
 
+  it('marks the only guide of its colour, which fills its page as a poster', () => {
+    const items = [guide('a'), words('b', 'LICENCE_LAW')];
+    const { container, unmount } = show(items);
+    expect(container.querySelector('[data-topic="LICENCE_LAW"][data-lone]')).toBeInTheDocument();
+    unmount();
+    const more = show([...items, words('c', 'LICENCE_LAW')]);
+    expect(more.container.querySelector('[data-lone]')).toBeNull();
+  });
+
   it('leaves out the topic of a guide that has none', () => {
     const { container } = show([guide('a', { topic: null }), words('b', null)]);
     expect(article('Guide a')).not.toHaveTextContent('Road trips');

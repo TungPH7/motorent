@@ -94,6 +94,23 @@
     padding-block-start: var(--front-rest-space);
   }
 
+  /* The only guide of its colour is a poster: its title fills the page, its words stand at the foot. */
+  .block[data-place='beside'][data-lone] {
+    --front-block-size: var(--front-block-size-lone);
+    padding-block-end: var(--front-block-foot-lone);
+  }
+
+  .block[data-place='beside'][data-lone] .story {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+  }
+
+  .block[data-place='beside'][data-lone] .description {
+    margin-block-start: auto;
+    padding-block-start: var(--front-block-text-space);
+  }
+
   /* With no bike on it, the wide page sets them side by side. */
   .block:is([data-place='wide'], [data-place='alone']):not([data-parked]) .rest {
     display: grid;

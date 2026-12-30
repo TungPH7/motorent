@@ -5,7 +5,7 @@ import { ArticleBody, type ArticleBodyProps, type BodyPen } from '../article-bod
 import { Headline } from '../paper/headline';
 import { HEADLINE_PLACES } from '../paper/headline-places';
 import { Steady } from '../paper/steady';
-import { isWayOn } from './is-way-on';
+import { isWayOn } from '~/lib/articles/is-way-on';
 import styles from './faq-answer.module.css';
 
 export interface FaqAnswerProps extends Pick<

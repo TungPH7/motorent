@@ -38,6 +38,7 @@ export function ColourBlock({ topic, guides, place, parked }: ColourBlockProps) 
   const level = topic ? 'h3' : 'h2';
   const bike =
     (place === 'wide' || place === 'alone') && topic?.topic === 'RENTING_RIDING' ? parked : null;
+  const isLone = guides.length === 1;
   const story = (guide: GuideCard, isRest: boolean) => (
     <article key={guide.id} className={styles.story}>
       <Link href={guide.href} className={`${print.link} ${print.hit} ${styles.link}`}>
@@ -48,6 +49,7 @@ export function ColourBlock({ topic, guides, place, parked }: ColourBlockProps) 
             isRest,
             isParked: bike !== null,
             isLong: headlineLength(guide.title) !== undefined,
+            isLone,
           })}
           className={styles.title}
         />
@@ -63,6 +65,7 @@ export function ColourBlock({ topic, guides, place, parked }: ColourBlockProps) 
       className={`${paper.palette} ${styles.block}`}
       data-topic={topic?.topic}
       data-place={place}
+      data-lone={isLone ? 'true' : undefined}
       data-parked={bike ? 'true' : undefined}
     >
       {topic && (

@@ -2,13 +2,15 @@ import 'server-only';
 import type { Locale } from '~/config/i18n';
 import { loadPage } from '~/lib/api/articles-data';
 import { faqItems, faqSections } from './faq-sections';
+import { isWayOn } from './is-way-on';
 import { plainText } from './plain-text';
 import { shopValueWriter } from './shop-value-writer';
 
 /** How many of the FAQ's questions the home page shows; the rest are on its own page. */
 export const HOME_FAQ_LIMIT = 5;
 
-/** A question of the FAQ and its answer in plain text, a string for each paragraph. */
+/** A question of the FAQ and its answer in plain text, a string for each paragraph; a paragraph
+ * that is one link and nothing else stays on the FAQ page, as words alone it leads nowhere. */
 export interface HomeFaqItem {
   /** The id of the question's letter on the FAQ page (`/faq#<id>`). */
   id: string;
@@ -34,7 +36,10 @@ export async function homeFaqItems(locale: Locale): Promise<HomeFaqItem[]> {
       .map(({ id, question, answer }) => ({
         id,
         question,
-        answer: plainText(answer, write)
+        answer: plainText(
+          answer.filter((block) => block.type !== 'paragraph' || !isWayOn(block)),
+          write,
+        )
           .split('\n')
           .filter((paragraph) => paragraph.trim() !== ''),
       }))
