@@ -43,8 +43,8 @@ Mỗi kế hoạch cho ra phần mềm chạy được. Kế hoạch sau chỉ v
 | [F2.13](F2.13-trang-bikes.md)                | Trang Bikes áp phích                   | Xong         |
 | [F2.14](F2.14-du-lieu-tung-xe.md)            | Dữ liệu từng chiếc xe và cẩm nang      | Đã phát hành |
 | [F2.15](F2.15-tung-chiec-xe.md)              | Khách chọn đúng chiếc xe               | Đã phát hành |
-| [F2.16](F2.16-trang-prices.md)               | Trang Prices bảng giá cây xăng         | Xong         |
-| [F2.17](F2.17-guides-va-faq.md)              | Cẩm nang là tờ báo, Hỏi đáp là hộp thư | Xong         |
+| [F2.16](F2.16-trang-prices.md)               | Trang Prices bảng giá cây xăng         | Đã phát hành |
+| [F2.17](F2.17-guides-va-faq.md)              | Cẩm nang là tờ báo, Hỏi đáp là hộp thư | Đã phát hành |
 
 Kế hoạch 1 xong ngày 22/12/2026: CI của PR #8 qua, Lighthouse đủ 6 trang.
 
