@@ -144,10 +144,11 @@
   white-space: nowrap;
 }
 
-.tiles > span {
+.tiles > i {
   padding-inline: var(--p-space-tile);
   background: var(--p-tile);
   box-shadow: var(--p-tile-edge);
+  font-style: normal;
 }
 
 .tiles > [data-space] {
