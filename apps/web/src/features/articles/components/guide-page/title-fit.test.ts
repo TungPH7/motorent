@@ -1,0 +1,68 @@
+// @vitest-environment node
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { ARTICLE_TITLE_MAX } from '@motorent/contracts/articles';
+import { describe, expect, it } from 'vitest';
+import { PLACES, titleFit } from './title-fit';
+
+const QUESTION = 'Which licence do you need to ride in Vietnam?';
+
+describe('titleFit', () => {
+  it('leaves the drawn title, and others as short, at the drawn size', () => {
+    expect(titleFit('Hai Van Pass, the easy way', true)).toBeUndefined();
+    expect(titleFit('My Khe to the Marble Mountains', false)).toBeUndefined();
+    expect(titleFit('ハイヴァン峠をらくに走る', true)).toBeUndefined();
+  });
+
+  it('sets a longer one smaller, so that it takes about as much of the page', () => {
+    const question = titleFit(QUESTION, false) ?? 1;
+    const longest = titleFit('a'.repeat(ARTICLE_TITLE_MAX), false) ?? 1;
+    expect(question).toBeGreaterThan(0.75);
+    expect(question).toBeLessThan(0.9);
+    expect(longest).toBeGreaterThan(0.45);
+    expect(longest).toBeLessThan(question);
+  });
+
+  it('is a little smaller again where a line has a hair of room: the stand-in face would break it', () => {
+    // On a wide sheet "Mỹ Khê tới" just fits the first line beside "Từ biển" at the cover's size.
+    const fit = titleFit('Từ biển Mỹ Khê tới Ngũ Hành Sơn', true) ?? 1;
+    expect(fit).toBeLessThan(0.97);
+    expect(fit).toBeGreaterThan(0.85);
+  });
+
+  it('keeps the size its length asks for where the lines hold in every stand-in face', () => {
+    expect(titleFit('Đèo Hải Vân, đi theo cách nhẹ nhàng', true)).toBeGreaterThan(0.9);
+  });
+
+  it('counts how much narrower a stand-in face may run, too', () => {
+    // At 0.9 the brand face needs a fourth line on a phone, and Segoe UI does not.
+    expect(titleFit('Le col des Nuages, version facile', true)).toBeLessThan(0.88);
+  });
+
+  it('breaks a line where the browser does: after a hyphen, not after one that holds', () => {
+    // The same letters, broken otherwise: another line has the hair of room.
+    expect(titleFit('Le week-end à moto', false)).toBeUndefined();
+    expect(titleFit('Le week\u2011end à moto', false)).toBeLessThan(1);
+  });
+});
+
+describe('the numbers title-fit shares with the stylesheets', () => {
+  const read = (path: string) => readFileSync(join(import.meta.dirname, path), 'utf8');
+  /** A token's values in the file: the phone's, then the wide sheet's. */
+  const values = (css: string, token: string) =>
+    [...css.matchAll(new RegExp(`${token}: (-?[\\d.]+)`, 'g'))].map(([, value]) => Number(value));
+  const guide = read('guide-tokens.module.css');
+
+  it('are the drawn sizes and columns of the tokens', () => {
+    const [phone, wide] = values(guide, '--guide-title-column');
+    const drawn = (token: string) => {
+      const [small, large] = values(guide, token);
+      return [
+        { size: small, column: phone },
+        { size: large, column: wide },
+      ];
+    };
+    expect(PLACES.cover).toEqual(drawn('--guide-title-size'));
+    expect(PLACES.plain).toEqual(drawn('--guide-plain-size'));
+  });
+});

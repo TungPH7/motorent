@@ -1,7 +1,7 @@
 import 'server-only';
 import type { Locale } from '~/config/i18n';
 import { loadPage } from '~/lib/api/articles-data';
-import { faqSections } from './faq-sections';
+import { faqItems, faqSections } from './faq-sections';
 import { plainText } from './plain-text';
 import { shopValueWriter } from './shop-value-writer';
 
@@ -10,6 +10,8 @@ export const HOME_FAQ_LIMIT = 5;
 
 /** A question of the FAQ and its answer in plain text, a string for each paragraph. */
 export interface HomeFaqItem {
+  /** The id of the question's letter on the FAQ page (`/faq#<id>`). */
+  id: string;
   question: string;
   answer: string[];
 }
@@ -28,8 +30,9 @@ export async function homeFaqItems(locale: Locale): Promise<HomeFaqItem[]> {
     const article = await loadPage('FAQ', locale);
     if (article === null) return [];
     const write = await shopValueWriter(article.shopValues, locale);
-    return faqSections(article.body, write)
-      .items.map(({ question, answer }) => ({
+    return faqItems(faqSections(article.body, write))
+      .map(({ id, question, answer }) => ({
+        id,
         question,
         answer: plainText(answer, write)
           .split('\n')

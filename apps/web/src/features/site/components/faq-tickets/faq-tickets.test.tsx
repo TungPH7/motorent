@@ -14,9 +14,13 @@ vi.mock('~/i18n/navigation', async () =>
 
 const SPRITE = '/story-objects.svg?v=0123abcd';
 const ITEMS: readonly HomeFaqItem[] = [
-  { question: 'What do I need?', answer: ['Your licence.', 'A phone number.'] },
-  { question: 'Do you deliver?', answer: ['Yes, to your hotel.'] },
-  { question: 'Can I keep it longer?', answer: ['Yes, write to us.'] },
+  {
+    id: 'question-need',
+    question: 'What do I need?',
+    answer: ['Your licence.', 'A phone number.'],
+  },
+  { id: 'question-deliver', question: 'Do you deliver?', answer: ['Yes, to your hotel.'] },
+  { id: 'question-longer', question: 'Can I keep it longer?', answer: ['Yes, write to us.'] },
 ];
 
 /** The frame as the home story builds it: words on the server, the view on the client. */

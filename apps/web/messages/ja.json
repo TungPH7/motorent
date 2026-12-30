@@ -45,6 +45,66 @@
     "tone": {
       "info": "補足",
       "warning": "注意"
+    },
+    "lastUpdate": "最終更新：{date}",
+    "minutesToRead": "約{minutes, number}分で読めます",
+    "pagedTitle": "{title}（{page, number}ページ目）",
+    "pagedDescription": "{pages, number}ページ中{page, number}ページ目。{description}",
+    "pageOf": "{pages, number}ページ中{page, number}ページ目",
+    "topicsLabel": "テーマ",
+    "breadcrumb": "現在の場所",
+    "quickAnswers": "すぐわかる回答",
+    "moreTopics": "ほかのテーマ",
+    "topics": {
+      "ROAD_TRIPS": {
+        "name": "ツーリング",
+        "intro": "ダナンから半日、または一日で行けるコース。道のり、立ち寄り先、出発にいい時間をご案内します。"
+      },
+      "LICENCE_LAW": {
+        "name": "免許と交通ルール",
+        "intro": "ベトナムで乗れるバイク、持っておく書類、旅行者が驚きやすい交通ルールをまとめました。"
+      },
+      "RENTING_RIDING": {
+        "name": "レンタルと運転",
+        "intro": "バイクの選び方、出発前の点検、天気に合わせた走り方をご案内します。"
+      },
+      "FOOD_OUT": {
+        "name": "グルメとお出かけ",
+        "intro": "バイクで楽しむダナンの食事とお出かけ。昼も夜も。"
+      }
+    },
+    "contents": "この記事の内容",
+    "byAuthor": "文：<author>{name}</author>（{shop}）",
+    "byShop": "文：{shop}",
+    "related": {
+      "ROAD_TRIPS": "ほかのツーリング",
+      "LICENCE_LAW": "免許と交通ルールの記事をもっと",
+      "RENTING_RIDING": "レンタルと運転の記事をもっと",
+      "FOOD_OUT": "グルメとお出かけの記事をもっと",
+      "ALL": "ほかの旅行ガイド"
+    },
+    "pager": {
+      "label": "ページ",
+      "page": "{page, number}ページ",
+      "older": "前の記事",
+      "newer": "新しい記事"
+    },
+    "ad": {
+      "title": "お出かけ用のバイクをお探しですか？",
+      "delivery": "ホテルまでお届けします。",
+      "perDay": "料金は1日あたりです。",
+      "see": "バイクを見る"
+    }
+  },
+  "faq": {
+    "title": "質問にお答えします",
+    "list": "すべての質問",
+    "slip": {
+      "title": "知りたいことが見つかりませんか？",
+      "about": "お気軽にお書きください。店のスタッフがお答えします。",
+      "label": "ご質問",
+      "greeting": "{shop}さん、こんにちは。",
+      "send": "{app}で送る"
     }
   },
   "theme": {

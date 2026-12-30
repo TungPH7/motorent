@@ -27,6 +27,8 @@ for (const colorScheme of ['light', 'dark'] as const) {
       `/en/bikes/${SEED_MODELS.evo.slug}`,
       '/en/prices',
       `/en/guides/${SEED_MEDIA_GUIDE.slug}`,
+      '/en/guides/topics/road-trips',
+      '/en/faq',
       '/en/privacy',
       '/ko/bikes',
     ]) {

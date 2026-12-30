@@ -1,0 +1,172 @@
+/* The tokens of a guide's page (approved drawings PaperArticle and PaperPlain, 29/12, and their night
+   and phone boards), in the drawing's pixels (`--paper-u`) where they follow the sheet's width. A
+   phone's first, then the wide sheet's. */
+.tokens {
+  --guide-title-size: 58;
+  --guide-title-leading: 0.94;
+  --guide-title-column: 322;
+  --guide-title-space: 0.75rem;
+  --guide-title-pull: 0;
+  --guide-words-space: 0.875rem;
+  --guide-words-gap: 0.875rem;
+  --guide-about-text: 1.25rem;
+  --guide-about-leading: 1.45;
+  /* The writer's name is bold in the line, and light in the twin that holds its room. */
+  --guide-writer-steady-room: 1em;
+  --guide-about-size: 47.5rem;
+  --guide-cover-ratio: 354 / 230;
+  --guide-cover-space: 1.25rem;
+
+  /* Without a cover: the headline on the topic's colour. */
+  --guide-plain-space: 0.625rem;
+  --guide-plain-pad: 1.625rem var(--paper-space-side) 1.5rem;
+  --guide-plain-size: 74;
+  --guide-plain-leading: 0.88;
+  --guide-plain-about-leading: 1.4;
+  --guide-plain-words: 1.125rem;
+
+  --guide-columns-space: 1.25rem;
+  --guide-columns-gap: 1.5rem;
+
+  --guide-contents-pad: 0.6875rem;
+  --guide-contents-stroke: 2.6;
+  --guide-contents-leading: 1.3;
+
+  /* The phone's contents bar and a chat button. */
+  --guide-bar: 3.375rem;
+  --guide-leading-short: 1.25;
+
+  --guide-measure: 42.5rem;
+  --guide-text: 1.125rem;
+  --guide-leading: 1.62;
+  --guide-lead-text: 1.25rem;
+  --guide-lead-leading: 1.5;
+  --guide-section-size: 34;
+  --guide-section-column: 322;
+  --guide-section-max: var(--guide-measure);
+  --guide-section-leading: 1.04;
+  --guide-section-space: 2.5rem;
+  --guide-part-size: 25;
+  --guide-line: 0.125rem solid var(--guide-color-line);
+  --guide-figure-space: 1.75rem;
+  --guide-map-ratio: 354 / 300;
+  --guide-bleed: calc(var(--paper-space-side) * -1);
+  --guide-map-caption: 0.625rem var(--paper-space-side) 0;
+
+  /* The box of a warning, under the striped tape of roadworks. */
+  --guide-note-space: 1.625rem;
+  --guide-note-pad: 1.875rem 1.125rem 1.25rem;
+  --guide-note-pad-info: 1.25rem 1.125rem;
+  --guide-tape-turn: -45deg;
+  --guide-color-tape: #17171a;
+
+  /* A numbered list: a milestone for each stop, the road from one to the next. */
+  --guide-road-space: 1.5rem;
+  --guide-road-column: 3.625rem;
+  --guide-road-gap: 1.625rem;
+  --guide-road-place: 0.75rem;
+  --guide-road-width: 1.125rem;
+  --guide-road-line: 0.1875rem;
+  --guide-stone-width: 2.625rem;
+  --guide-stone-height: 2.875rem;
+  --guide-stone-radius: 1.3125rem 1.3125rem 0.25rem 0.25rem;
+  --guide-stone-text: 1.1875rem;
+  --guide-stone-cap: 38%;
+  --guide-stop-name: 1.3125rem;
+  --guide-color-line: #d8d0bf;
+  --guide-color-road: #3b3f47;
+  --guide-color-dash: #fffdf7;
+  --guide-color-stone: #ffffff;
+  --guide-color-stone-cap: #d41b2b;
+  --guide-color-stone-ink: #10293b;
+  --guide-stone-shadow: 0 0.3125rem 0 0.0625rem rgba(16, 41, 59, 0.18);
+
+  --guide-ad-space: 1.25rem;
+  --guide-ad-pad: 1.125rem calc(18 * var(--paper-u));
+  --guide-ad-size: 30;
+  --guide-ad-column: 246;
+  --guide-ad-row: 0.5625rem;
+  --guide-ad-stand: 4.375rem;
+  --guide-ad-stand-height: 4.125rem;
+
+  --guide-more-space: 2.75rem;
+  --guide-more-pad: 1.375rem;
+  --guide-more-gap: 1.875rem;
+  --guide-more-list-space: 1.125rem;
+}
+
+@media (min-width: 64rem) {
+  .tokens {
+    --guide-title-size: 148;
+    --guide-title-leading: 0.88;
+    --guide-title-column: 1200;
+    --guide-title-space: 1.375rem;
+    --guide-title-pull: calc(-5 * var(--paper-u));
+    --guide-words-space: 1.75rem;
+    --guide-words-gap: calc(60 * var(--paper-u));
+    --guide-words-columns: 810fr 330fr;
+    --guide-about-text: max(1.25rem, 27 * var(--paper-u));
+    --guide-about-leading: 1.4;
+    --guide-cover-ratio: 1296 / 620;
+    --guide-cover-space: 1.875rem;
+    --guide-plain-space: 1.125rem;
+    --guide-plain-pad: 3.25rem var(--paper-space-side) 2.75rem;
+    --guide-plain-size: 212;
+    --guide-plain-words: 2.25rem;
+
+    --guide-columns-space: 3.25rem;
+    --guide-columns-gap: 2.5rem calc(78 * var(--paper-u));
+    --guide-columns: minmax(13rem, 290fr) 832fr;
+    --guide-contents-most: calc(100dvh - 2 * var(--space-24));
+
+    --guide-text: 1.25rem;
+    --guide-lead-text: 1.5rem;
+    --guide-section-size: 48;
+    --guide-section-column: 680;
+    /* The text keeps its measure on a narrower sheet, its headlines their lines. */
+    --guide-section-max: calc(680 * var(--paper-u));
+    --guide-section-space: 3.75rem;
+    --guide-part-size: 32;
+    --guide-figure-space: 2.5rem;
+    --guide-map-size: 51rem;
+    --guide-map-ratio: 816 / 417;
+    --guide-bleed: 0;
+    --guide-map-caption: 0.75rem 0 0;
+    --guide-note-size: 46.25rem;
+    --guide-note-space: 2.125rem;
+    --guide-note-pad: 2.375rem 1.875rem 1.625rem;
+    --guide-note-pad-info: 1.625rem 1.875rem;
+
+    --guide-road-space: 2rem;
+    --guide-road-column: 5.25rem;
+    --guide-road-gap: 1.875rem;
+    --guide-road-place: 1.0625rem;
+    --guide-road-width: 1.375rem;
+    --guide-stone-width: 3.5rem;
+    --guide-stone-height: 3.75rem;
+    --guide-stone-radius: 1.75rem 1.75rem 0.3125rem 0.3125rem;
+    --guide-stone-text: 1.5625rem;
+    --guide-stop-name: 1.5625rem;
+
+    --guide-ad-space: 0;
+    --guide-ad-pad: 1.125rem;
+    --guide-ad-size: 31;
+
+    --guide-more-space: 4rem;
+    --guide-more-pad: 1.875rem;
+    --guide-more-gap: calc(44 * var(--paper-u));
+    --guide-more-list-space: 1.5rem;
+    --guide-more-columns: 496fr 660fr;
+    --guide-more-columns-one: 660fr 496fr;
+    --guide-more-ratio-narrow: 496 / 300;
+    --guide-more-ratio-wide: 660 / 372;
+  }
+}
+
+/* The milestones stay white at night: they are painted stone. */
+:global(:root[data-mode='dark']) .tokens {
+  --guide-color-line: #4b453b;
+  --guide-color-tape: #2b1a00;
+  --guide-color-dash: #e6ddcc;
+  --guide-stone-shadow: 0 0.3125rem 0 0.0625rem rgba(0, 0, 0, 0.18);
+}

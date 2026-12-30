@@ -1,0 +1,10 @@
+.trail {
+  --paper-steady-room: var(--paper-steady-room-part);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--paper-gap-trail);
+  min-block-size: var(--paper-size-trail);
+  color: var(--paper-color-soft);
+  font-size: var(--paper-text-trail);
+}

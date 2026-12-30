@@ -1,0 +1,31 @@
+.related {
+  margin-block-start: var(--guide-more-space);
+  padding-block-start: var(--guide-more-pad);
+  border-block-start: var(--paper-line-heavy);
+}
+
+.title {
+  --paper-size: var(--guide-section-size);
+}
+
+.guides {
+  display: grid;
+  gap: var(--guide-more-gap);
+  margin-block-start: var(--guide-more-list-space);
+}
+
+@media (min-width: 64rem) {
+  .guides {
+    --paper-story-ratio: var(--guide-more-ratio-wide);
+    grid-template-columns: var(--guide-more-columns);
+  }
+
+  /* The last one the language has takes the wide place, first. */
+  .guides[data-count='1'] {
+    grid-template-columns: var(--guide-more-columns-one);
+  }
+
+  .guides > :first-child:not(:only-child) {
+    --paper-story-ratio: var(--guide-more-ratio-narrow);
+  }
+}

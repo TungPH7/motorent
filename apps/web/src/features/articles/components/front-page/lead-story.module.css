@@ -1,0 +1,52 @@
+.link {
+  display: block;
+  --paper-photo-ratio: var(--front-lead-ratio);
+}
+
+.link > [data-photo] {
+  margin-inline: var(--front-lead-bleed);
+}
+
+.title {
+  --paper-size: var(--front-lead-size);
+  --paper-column: var(--front-lead-column);
+  --paper-leading: var(--front-lead-leading);
+  position: relative;
+  color: var(--paper-color-strip-ink);
+}
+
+.lead[data-photo] .title {
+  /* One line alone stays on the photo, and the words under it. */
+  min-block-size: calc(var(--front-lead-lift) * -1);
+  margin-block-start: var(--front-lead-lift);
+  margin-inline-end: var(--front-lead-room);
+}
+
+/* A strip of paper under each line. It starts a little under the top of the line: the strips are drawn
+   one after the other, and a taller one would cut the tails and the dots of the line above. */
+.strip {
+  padding: var(--front-strip);
+  background: linear-gradient(transparent var(--front-strip-cut), var(--paper-color-strip) 0);
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
+
+.description {
+  max-inline-size: var(--front-lead-text-size);
+  margin-block: var(--front-lead-text-space) var(--front-lead-meta-space);
+  color: var(--paper-color-body);
+  font-size: var(--front-lead-text);
+  line-height: var(--front-lead-text-leading);
+}
+
+@media (min-width: 64rem) {
+  [data-beside='stories'] > .lead {
+    --front-lead-ratio: var(--front-lead-ratio-stories);
+    --front-lead-size: var(--front-lead-size-large);
+  }
+
+  [data-beside='none'] > .lead {
+    --front-lead-ratio: var(--front-lead-ratio-alone);
+    --front-lead-size: var(--front-lead-size-large);
+  }
+}

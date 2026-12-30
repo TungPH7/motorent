@@ -6,6 +6,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Locale } from '~/config/i18n';
 import { apiUrl, articleEntryFixture, articleFixture } from '~/testing/msw/public-api';
 import { server } from '~/testing/msw/server';
+import { faqItems, faqSections } from './faq-sections';
 
 beforeEach(() => {
   vi.resetModules();
@@ -71,6 +72,42 @@ describe('homeFaqItems', () => {
       'Five?',
     ]);
     expect(items[0]?.answer).toEqual(['First.', 'Second.']);
+  });
+
+  it('the questions of the groups in the order of the page, never the name of a group', async () => {
+    const askInGroup = (question: string): ArticleBlock => ({
+      type: 'heading',
+      attrs: { level: 3 },
+      content: [{ type: 'text', text: question }],
+    });
+    publish([
+      ask('Before you rent'),
+      ...say('What to know first.'),
+      askInGroup('One?'),
+      ...say('First.'),
+      ask('Two?'),
+      ...say('Second.'),
+      ask('On the road'),
+      askInGroup('Three?'),
+      ...say('Third.'),
+    ]);
+    const { homeFaqItems } = await load();
+    await expect(homeFaqItems('en')).resolves.toEqual([
+      { id: 'question-one', question: 'One?', answer: ['First.'] },
+      { id: 'question-two', question: 'Two?', answer: ['Second.'] },
+      { id: 'question-three', question: 'Three?', answer: ['Third.'] },
+    ]);
+  });
+
+  it('names each question as its letter on the FAQ page, in any script', async () => {
+    const body = [ask('헬멧을 주나요?'), ...say('네.'), ask('헬멧을 주나요?'), ...say('네.')];
+    publish(body);
+    const { homeFaqItems } = await load();
+    const items = await homeFaqItems('en');
+    const onPage = faqItems(faqSections({ type: 'doc', content: body }, () => ''));
+    const ids = items.map(({ id }) => id);
+    expect(ids).toEqual(onPage.map(({ id }) => id));
+    expect(ids).toEqual(['question-헬멧을-주나요', 'question-헬멧을-주나요-2']);
   });
 
   it('a question whose answer has no words leaves its place to the next', async () => {

@@ -5,7 +5,7 @@ import { useSearchParams } from 'next/navigation';
 import { isLocale, localeSettings, locales, defaultLocale } from '~/config/i18n';
 import { BIKE_QUERY } from '~/config/routes';
 import { getPathname, usePathname } from '~/i18n/navigation';
-import { pathInLanguage } from '~/lib/i18n/language-targets';
+import { pathInLanguage } from '~/lib/i18n/path-in-language';
 import { useLanguageTargets } from './language-targets';
 
 /**

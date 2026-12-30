@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { articleEntryFixture } from '~/testing/msw/public-api';
-import { languageTargets, pathInLanguage } from './language-targets';
+import { languageTargets } from './language-targets';
+import { pathInLanguage } from './path-in-language';
 
 const page = (pageName: 'ABOUT' | 'FAQ', locale: 'en' | 'vi') =>
   articleEntryFixture({ kind: 'PAGE', page: pageName, locale, slug: '', alternates: {} });

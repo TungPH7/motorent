@@ -112,4 +112,28 @@ describe('sitemap.xml', () => {
       },
     });
   });
+
+  it('lists each page of the guides and of their topics, where a language has it', async () => {
+    const roads = (locale: 'en' | 'vi', count: number) =>
+      Array.from({ length: count }, (_, index) =>
+        articleEntryFixture({ locale, topic: 'ROAD_TRIPS', slug: `${locale}-${index}` }),
+      );
+    vi.mocked(getArticleEntries).mockResolvedValue([...roads('en', 13), ...roads('vi', 1)]);
+    const entries = await sitemap();
+    const lists = entries.filter(({ url }) => /\/guides(\/page|\/topics|$)/.test(url));
+    expect(lists.map(({ url }) => url)).toEqual([
+      'https://site.test/en/guides',
+      'https://site.test/vi/guides',
+      'https://site.test/en/guides/page/2',
+      'https://site.test/en/guides/topics/road-trips',
+      'https://site.test/vi/guides/topics/road-trips',
+      'https://site.test/en/guides/topics/road-trips/page/2',
+    ]);
+    expect(lists[2]?.alternates).toEqual({
+      languages: {
+        en: 'https://site.test/en/guides/page/2',
+        'x-default': 'https://site.test/en/guides/page/2',
+      },
+    });
+  });
 });

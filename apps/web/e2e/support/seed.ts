@@ -15,6 +15,7 @@ import {
   articleTargetsSchema,
   type Article,
   type ArticleTarget,
+  type GuideTopic,
   type SitePage,
 } from '@motorent/contracts/articles';
 import type { BikeColor } from '@motorent/contracts/bike-colors';
@@ -685,10 +686,14 @@ export async function homePictureFiles(api: APIRequestContext): Promise<string[]
 }
 
 /** Files a seed guide under a topic, with no author named. */
-async function setTopic(api: APIRequestContext, articleId: string): Promise<void> {
+async function setTopic(
+  api: APIRequestContext,
+  articleId: string,
+  topic: GuideTopic,
+): Promise<void> {
   await json(
     await api.put(`/api/v1/articles/${articleId}/guide`, {
-      data: guideDetailsSchema.parse({ topic: 'ROAD_TRIPS', authorName: '' }),
+      data: guideDetailsSchema.parse({ topic, authorName: '' }),
     }),
     'PUT article guide',
   );
@@ -706,6 +711,11 @@ export const SEED_GUIDE = {
     caption: 'A caption in English',
     intro: 'A day with the e2e Evo costs ',
     mapLabel: 'The e2e meeting point',
+    sections: ['The e2e route', 'Before you go'],
+    stops: [
+      { name: 'The first stop', text: 'Turn left at the e2e gate.' },
+      { name: 'The second stop', text: 'Park in the shade.' },
+    ],
   },
   vi: {
     title: 'e2e cẩm nang',
@@ -715,6 +725,11 @@ export const SEED_GUIDE = {
     caption: 'Chú thích tiếng Việt',
     intro: 'Một ngày thuê e2e Evo giá ',
     mapLabel: 'Điểm hẹn e2e',
+    sections: ['Lộ trình e2e', 'Trước khi đi'],
+    stops: [
+      { name: 'Điểm đầu', text: 'Rẽ trái ở cổng e2e.' },
+      { name: 'Điểm hai', text: 'Đỗ xe chỗ mát.' },
+    ],
   },
 } as const;
 
@@ -731,8 +746,34 @@ export const SEED_MEDIA_GUIDE = {
   videoTitle: 'The e2e ride',
 } as const;
 
+/** The English-only guide of words alone, about another topic: a page of colour on the front page. */
+export const SEED_LAW_GUIDE = {
+  title: 'e2e law guide',
+  slug: 'e2e-law',
+  description: 'A made-up guide about the rules.',
+  intro: 'Wear a helmet on every ride.',
+} as const;
+
 type GuideLocale = 'en' | 'vi';
 const GUIDE_LOCALES: readonly GuideLocale[] = ['vi', 'en'];
+
+/** A numbered list as the shop writes a route: each stop starts with its name in bold. */
+const guideRoad = (stops: readonly { name: string; text: string }[]) => ({
+  type: 'orderedList',
+  attrs: { start: 1 },
+  content: stops.map(({ name, text }) => ({
+    type: 'listItem',
+    content: [
+      {
+        type: 'paragraph',
+        content: [
+          { type: 'text', text: `${name}.`, marks: [{ type: 'bold' }] },
+          { type: 'text', text: ` ${text}` },
+        ],
+      },
+    ],
+  })),
+});
 
 function guideBody(locale: GuideLocale, photoId: string, modelId: string): ArticleBody {
   const text = SEED_GUIDE[locale];
@@ -748,6 +789,10 @@ function guideBody(locale: GuideLocale, photoId: string, modelId: string): Artic
         ],
       },
       { type: 'image', attrs: { photoId, alt: text.alt, caption: text.caption } },
+      ...text.sections.flatMap((title, index) => [
+        { type: 'heading', attrs: { level: 2 }, content: [{ type: 'text', text: title }] },
+        ...(index === 0 ? [guideRoad(text.stops)] : []),
+      ]),
       // Last, after the text the other tests read: the map and the chat buttons Lighthouse audits.
       { type: 'map', attrs: { ...SEED_GUIDE_MAP, label: text.mapLabel } },
       { type: 'chatButtons' },
@@ -829,7 +874,7 @@ export async function seedGuide(api: APIRequestContext): Promise<void> {
       );
 
   // A guide cannot go on the web without a topic.
-  await setTopic(api, article.id);
+  await setTopic(api, article.id, 'ROAD_TRIPS');
   const photoId = await guidePhotoId(api, article);
   const modelId = await seedModelId(api);
   for (const locale of GUIDE_LOCALES) {
@@ -859,29 +904,53 @@ export async function seedGuide(api: APIRequestContext): Promise<void> {
   }
 }
 
-/**
- * Makes the English-only guide with one video (draft, publish), and finishes whatever an earlier
- * run left half done. It has no photo or price, so it needs nothing else seeded first.
- */
+/** The English-only guide with one video. */
 export async function seedMediaGuide(api: APIRequestContext): Promise<void> {
+  await seedEnglishGuide(api, SEED_MEDIA_GUIDE, 'ROAD_TRIPS', [
+    {
+      type: 'video',
+      attrs: {
+        provider: 'youtube',
+        videoId: SEED_MEDIA_GUIDE.videoId,
+        title: SEED_MEDIA_GUIDE.videoTitle,
+      },
+    },
+  ]);
+}
+
+/**
+ * The English-only guide without a photo. Call it before the other two: the home page shows the
+ * three newest guides, and with exactly three English ones this one, the oldest, stands last.
+ */
+export async function seedLawGuide(api: APIRequestContext): Promise<void> {
+  await seedEnglishGuide(api, SEED_LAW_GUIDE, 'LICENCE_LAW', []);
+}
+
+interface EnglishGuide {
+  title: string;
+  slug: string;
+  description: string;
+  intro: string;
+}
+
+/**
+ * Makes an English-only guide (draft, publish), and finishes whatever an earlier run left half done.
+ * It has no photo or price, so it needs nothing else seeded first.
+ */
+async function seedEnglishGuide(
+  api: APIRequestContext,
+  { title, slug, description, intro }: EnglishGuide,
+  topic: GuideTopic,
+  blocks: readonly unknown[],
+): Promise<void> {
   const listed = z
     .object({ data: z.array(articleListItemSchema) })
     .parse(await json(await api.get('/api/v1/articles?kind=GUIDE'), 'GET articles'));
   const body = articleBodySchema.parse({
     type: 'doc',
-    content: [
-      { type: 'paragraph', content: [{ type: 'text', text: SEED_MEDIA_GUIDE.intro }] },
-      {
-        type: 'video',
-        attrs: {
-          provider: 'youtube',
-          videoId: SEED_MEDIA_GUIDE.videoId,
-          title: SEED_MEDIA_GUIDE.videoTitle,
-        },
-      },
-    ],
+    content: [{ type: 'paragraph', content: [{ type: 'text', text: intro }] }, ...blocks],
   });
-  const found = listed.data.find((item) => item.title === SEED_MEDIA_GUIDE.title);
+  const found = listed.data.find((item) => item.title === title);
   let article = articleSchema.parse(
     found
       ? await json(await api.get(`/api/v1/articles/${found.id}`), 'GET article')
@@ -890,27 +959,22 @@ export async function seedMediaGuide(api: APIRequestContext): Promise<void> {
             data: createArticleRequestSchema.parse({
               target: { kind: 'GUIDE' },
               locale: 'en',
-              draft: {
-                title: SEED_MEDIA_GUIDE.title,
-                slug: SEED_MEDIA_GUIDE.slug,
-                description: SEED_MEDIA_GUIDE.description,
-                body: EMPTY_ARTICLE_BODY,
-              },
+              draft: { title, slug, description, body: EMPTY_ARTICLE_BODY },
             }),
           }),
           'POST article',
         ),
   );
-  await setTopic(api, article.id);
+  await setTopic(api, article.id, topic);
   const existing = article.translations.find((translation) => translation.locale === 'en');
   article = articleSchema.parse(
     await json(
       await api.put(`/api/v1/articles/${article.id}/translations/en`, {
         data: saveTranslationRequestSchema.parse({
           baseRevision: existing?.revision ?? null,
-          title: SEED_MEDIA_GUIDE.title,
-          slug: SEED_MEDIA_GUIDE.slug,
-          description: SEED_MEDIA_GUIDE.description,
+          title,
+          slug,
+          description,
           body,
         }),
       }),
@@ -937,14 +1001,17 @@ interface SeedTranslation {
 }
 
 const paragraph = (text: string) => ({ type: 'paragraph', content: [{ type: 'text', text }] });
-const question = (text: string) => ({
+const heading = (level: 2 | 3) => (text: string) => ({
   type: 'heading',
-  attrs: { level: 2 },
+  attrs: { level },
   content: [{ type: 'text', text }],
 });
+const group = heading(2);
+const question = heading(3);
 
-/** The FAQ the site's e2e reads: three questions, each with its answer below it. */
+/** The FAQ the site's e2e reads: three questions in two groups, each with its answer below it. */
 export const SEED_FAQ = {
+  groups: ['Before you ride', 'With the bike'],
   questions: [
     { ask: 'Do I need a licence?', answer: 'Yes, bring your licence.' },
     { ask: 'Can I pay by card?', answer: 'Yes, we take cards at the shop.' },
@@ -964,7 +1031,13 @@ const seedPageTranslations: Record<Exclude<SitePage, 'CONTACT' | 'PRIVACY'>, See
       description: 'Questions the site tests ask.',
       body: articleBodySchema.parse({
         type: 'doc',
-        content: SEED_FAQ.questions.flatMap((item) => [question(item.ask), paragraph(item.answer)]),
+        content: SEED_FAQ.questions.flatMap((item, index) => [
+          // The first question opens the first group, the last one has the second to itself.
+          ...(index === 0 ? [group(SEED_FAQ.groups[0])] : []),
+          ...(index === SEED_FAQ.questions.length - 1 ? [group(SEED_FAQ.groups[1])] : []),
+          question(item.ask),
+          paragraph(item.answer),
+        ]),
       }),
     },
   ],

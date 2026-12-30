@@ -45,6 +45,66 @@
     "tone": {
       "info": "참고",
       "warning": "주의"
+    },
+    "lastUpdate": "마지막 업데이트: {date}",
+    "minutesToRead": "읽는 시간 {minutes, number}분",
+    "pagedTitle": "{title}, {page, number}페이지",
+    "pagedDescription": "{pages, number}페이지 중 {page, number}페이지. {description}",
+    "pageOf": "{pages, number}페이지 중 {page, number}페이지",
+    "topicsLabel": "주제",
+    "breadcrumb": "현재 위치",
+    "quickAnswers": "빠른 답변",
+    "moreTopics": "다른 주제",
+    "topics": {
+      "ROAD_TRIPS": {
+        "name": "드라이브 코스",
+        "intro": "다낭에서 떠나는 반나절, 하루 코스. 가는 길과 들를 곳, 떠나기 좋은 시간을 알려 드립니다."
+      },
+      "LICENCE_LAW": {
+        "name": "면허와 법규",
+        "intro": "베트남에서 탈 수 있는 오토바이, 챙겨야 할 서류, 여행자가 놀라기 쉬운 교통 법규를 정리했습니다."
+      },
+      "RENTING_RIDING": {
+        "name": "렌트와 운전",
+        "intro": "오토바이 고르는 법, 출발 전 점검, 날씨에 맞춰 운전하는 법을 알려 드립니다."
+      },
+      "FOOD_OUT": {
+        "name": "맛집과 나들이",
+        "intro": "오토바이로 즐기는 다낭의 맛집과 나들이, 낮부터 밤까지."
+      }
+    },
+    "contents": "이 글의 내용",
+    "byAuthor": "글: <author>{name}</author>, {shop}",
+    "byShop": "글: {shop}",
+    "related": {
+      "ROAD_TRIPS": "다른 드라이브 코스",
+      "LICENCE_LAW": "면허와 법규 더 보기",
+      "RENTING_RIDING": "렌트와 운전 더 보기",
+      "FOOD_OUT": "맛집과 나들이 더 보기",
+      "ALL": "다른 여행 가이드"
+    },
+    "pager": {
+      "label": "페이지",
+      "page": "{page, number}페이지",
+      "older": "이전 글",
+      "newer": "새 글"
+    },
+    "ad": {
+      "title": "타고 나갈 오토바이가 필요하세요?",
+      "delivery": "호텔까지 가져다 드립니다.",
+      "perDay": "하루 요금입니다.",
+      "see": "오토바이 보기"
+    }
+  },
+  "faq": {
+    "title": "묻고 답하기",
+    "list": "전체 질문",
+    "slip": {
+      "title": "찾는 질문이 없나요?",
+      "about": "저희에게 써 보내 주세요. 매장 직원이 직접 답해 드려요.",
+      "label": "질문 내용",
+      "greeting": "안녕하세요 {shop}, ",
+      "send": "{app}에서 보내기"
     }
   },
   "theme": {

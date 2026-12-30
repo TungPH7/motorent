@@ -1,0 +1,30 @@
+.corner {
+  position: absolute;
+  inset: auto 0 var(--paper-place-teeth) auto;
+  inline-size: var(--paper-size-corner);
+  block-size: var(--paper-size-corner);
+}
+
+.near {
+  stop-color: var(--paper-corner-near);
+}
+
+.bend {
+  stop-color: var(--paper-corner-bend);
+}
+
+.fold {
+  stop-color: var(--paper-corner-fold);
+}
+
+.next {
+  fill: var(--paper-corner-next);
+}
+
+.shade {
+  fill: var(--paper-corner-shade);
+}
+
+.crease {
+  stroke: var(--paper-corner-crease);
+}

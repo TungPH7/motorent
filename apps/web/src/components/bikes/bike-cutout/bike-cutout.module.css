@@ -1,0 +1,26 @@
+/* As large as the bike itself; the photo round it may stick out, cut away by the mask. */
+.bike {
+  position: relative;
+  display: block;
+  flex: none;
+  inline-size: min(var(--bike-width, 100%), var(--bike-height) * var(--bike-ratio));
+  aspect-ratio: var(--bike-ratio);
+}
+
+.frame {
+  position: absolute;
+  inset: 0 auto auto 0;
+  inline-size: 100%;
+}
+
+.photo {
+  object-fit: contain;
+}
+
+/* Laid twice, the map keeps the bike's solid parts and thins the soft edge, where the studio's
+   white still shows. */
+.bike[data-cutout] .photo {
+  mask-image: var(--bike-mask), var(--bike-mask);
+  mask-size: 100% 100%;
+  mask-composite: intersect;
+}

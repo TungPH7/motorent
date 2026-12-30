@@ -1,0 +1,490 @@
+/* The newspaper's tokens (approved drawings, 29/12: PaperList, PaperToday, PaperTopic and their night
+   and phone boards), shared by the pages of the guides. They sit on the page's main, not in
+   styles/tokens.css, which is in every page's render-blocking stylesheet. Raw values are allowed here
+   only (styles/css-values.test.ts); the colours are checked in paper-tokens.test.ts. */
+
+/* What stands in for the brand face while it loads: a face of the device (Windows; Apple and Linux;
+   Android), as heavy as the text and scaled to run as wide, so that no text takes another line when
+   the brand face comes in and pushes the page down. The loader's own fallback (config/fonts.ts) is
+   one regular Arial for every weight: a tenth too narrow for a headline. The scales are the brand
+   face's widths over the device's, measured on the guides' titles and texts. */
+@font-face {
+  font-family: 'Paper Segoe';
+  font-weight: 900;
+  src: local('Segoe UI Black');
+  size-adjust: 102.8%;
+  ascent-override: 94%;
+  descent-override: 27.8%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: 'Paper Segoe';
+  font-weight: 800 850;
+  src: local('Segoe UI Black');
+  size-adjust: 100.8%;
+  ascent-override: 95.8%;
+  descent-override: 28.4%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: 'Paper Segoe';
+  font-weight: 600 700;
+  src: local('Segoe UI Bold');
+  size-adjust: 100.3%;
+  ascent-override: 96.3%;
+  descent-override: 28.5%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: 'Paper Segoe';
+  font-weight: 400;
+  src: local('Segoe UI');
+  size-adjust: 100.8%;
+  ascent-override: 95.8%;
+  descent-override: 28.4%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: 'Paper Arial';
+  font-weight: 900;
+  src:
+    local('Arial Bold'), local('Arial-BoldMT'), local('Liberation Sans Bold'),
+    local('LiberationSans-Bold');
+  size-adjust: 106%;
+  ascent-override: 91.1%;
+  descent-override: 27%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: 'Paper Arial';
+  font-weight: 800 850;
+  src:
+    local('Arial Bold'), local('Arial-BoldMT'), local('Liberation Sans Bold'),
+    local('LiberationSans-Bold');
+  size-adjust: 103.6%;
+  ascent-override: 93.2%;
+  descent-override: 27.6%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: 'Paper Arial';
+  font-weight: 600 700;
+  src:
+    local('Arial Bold'), local('Arial-BoldMT'), local('Liberation Sans Bold'),
+    local('LiberationSans-Bold');
+  size-adjust: 99%;
+  ascent-override: 97.6%;
+  descent-override: 28.9%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: 'Paper Arial';
+  font-weight: 400;
+  src: local('Arial'), local('ArialMT'), local('Liberation Sans'), local('LiberationSans');
+  size-adjust: 101.3%;
+  ascent-override: 95.4%;
+  descent-override: 28.3%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: 'Paper Roboto';
+  font-weight: 900;
+  src: local('Roboto Black'), local('Roboto-Black'), local('Roboto Bold'), local('Roboto-Bold');
+  size-adjust: 112.6%;
+  ascent-override: 85.8%;
+  descent-override: 25.4%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: 'Paper Roboto';
+  font-weight: 800 850;
+  src: local('Roboto Black'), local('Roboto-Black'), local('Roboto Bold'), local('Roboto-Bold');
+  size-adjust: 110%;
+  ascent-override: 87.8%;
+  descent-override: 26%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: 'Paper Roboto';
+  font-weight: 600 700;
+  src: local('Roboto Bold'), local('Roboto-Bold');
+  size-adjust: 105.3%;
+  ascent-override: 91.7%;
+  descent-override: 27.2%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: 'Paper Roboto';
+  font-weight: 400;
+  src: local('Roboto'), local('Roboto-Regular');
+  size-adjust: 100.5%;
+  ascent-override: 96.1%;
+  descent-override: 28.5%;
+  line-gap-override: 0%;
+}
+
+/* An Android whose Roboto is one variable file has no heavy face by name: the browser thickens the
+   regular one, which runs wider. */
+@font-face {
+  font-family: 'Paper Roboto Thick';
+  font-weight: 400;
+  src: local('Roboto'), local('Roboto-Regular');
+  size-adjust: 115.2%;
+  ascent-override: 83.9%;
+  descent-override: 24.8%;
+  line-gap-override: 0%;
+}
+
+/* Korean text takes its letters from the device before and after: what changes width is what stands
+   between them, and the scales above are those of whole Latin texts. Its spaces and its figures are
+   scaled each to the brand face's own; the face of the space also sets the height of the lines. */
+@font-face {
+  font-family: 'Paper Korean';
+  src: local('Arial'), local('ArialMT'), local('Liberation Sans'), local('Roboto');
+  size-adjust: 81%;
+  ascent-override: 119.3%;
+  descent-override: 35.3%;
+  line-gap-override: 0%;
+  unicode-range: U+20;
+}
+
+@font-face {
+  font-family: 'Paper Korean';
+  src: local('Arial'), local('ArialMT'), local('Liberation Sans'), local('Roboto');
+  size-adjust: 91.4%;
+  ascent-override: 105.7%;
+  descent-override: 31.3%;
+  line-gap-override: 0%;
+  unicode-range: U+30-39;
+}
+
+.tokens {
+  /* "brandLatin" is the name the font loader gives the Latin face: its constant in config/fonts.ts
+     (e2e/guides-font.spec.ts). Its fallback must not come before the ones above. */
+  --paper-font:
+    'Price signs', var(--font-gsf-vi), brandLatin, var(--paper-font-stand-in),
+    var(--paper-font-device);
+  --paper-font-stand-in: 'Paper Segoe', 'Paper Arial', 'Paper Roboto', 'Paper Roboto Thick';
+  --paper-font-device: var(--font-sans);
+
+  /* On a screen of one pixel per pixel, Chromium on Linux rounds each letter's width of a loaded
+     face to whole pixels: a few per cent off, and differently in each face and size. No scale above
+     then holds. This keeps the letters' own widths, as every other device does. */
+  text-rendering: geometricPrecision;
+
+  /* A pixel of the drawing. On a phone it follows the sheet both ways: a headline and its column then
+     keep the drawing's proportions, and it breaks at the same words on every phone, in the stand-in
+     face too. From a page of 30rem on it goes back, little by little, to the drawn size at 48rem. */
+  --paper-u: min(100cqi / 322, max(0.0625rem, 0.106rem - 0.102cqi));
+
+  --paper-color-sheet: #fffdf7;
+  --paper-color-under: #efe9dc;
+  --paper-color-ink: #10293b;
+  --paper-color-body: #24333d;
+  --paper-color-soft: #41505b;
+  --paper-color-red: #d41b2b;
+  --paper-color-strip: #ffc530;
+  --paper-color-strip-ink: #2b1a00;
+  --paper-color-button: #17171a;
+  --paper-color-button-ink: #ffffff;
+  --paper-color-focus: var(--paper-color-ink);
+
+  /* Each topic's colour and the ink on it; "tag" is its name on the paper. */
+  --paper-color-road: #0f6b63;
+  --paper-color-road-ink: #ffffff;
+  --paper-color-road-tag: #0f6b63;
+  --paper-color-law: #d41b2b;
+  --paper-color-law-ink: #ffffff;
+  --paper-color-law-tag: #d41b2b;
+  --paper-color-rent: #ffc530;
+  --paper-color-rent-ink: #2b1a00;
+  --paper-color-rent-tag: #7a5200;
+  --paper-color-food: #f58a5b;
+  --paper-color-food-ink: #2b0d02;
+  --paper-color-food-tag: #a33c10;
+  --paper-color-none: #f1ecdf;
+  --paper-color-none-ink: #10293b;
+
+  --paper-tile-ground: #1d7a72;
+  --paper-tile-light: #2a8a81;
+  --paper-tile-flower: #e9c46a;
+  --paper-tile-joint: rgba(0, 0, 0, 0.12);
+  --paper-tiles-scale: 0.75;
+  --paper-tiles-room: calc(100% / var(--paper-tiles-scale));
+
+  --paper-space-main: 0 var(--space-stage) var(--space-stage);
+  --paper-space-floor: 1.25rem 0.625rem 2.125rem;
+  --paper-radius-floor: 1.75rem;
+  --paper-size-sheet: 81rem;
+  --paper-space-side: 1rem;
+  --paper-space-end: 1.625rem;
+  --paper-space-page: 1.375rem var(--paper-space-side) var(--paper-space-end);
+  --paper-place-under: 0.625rem -0.25rem -0.5rem 0.3125rem;
+  --paper-shadow-under: 0 0.875rem 2.125rem rgba(10, 20, 25, 0.35);
+  --paper-shadow-page: 0 0.125rem 0.625rem rgba(10, 20, 25, 0.22);
+  --paper-size-teeth: 0.375rem;
+  --paper-size-tooth: 0.5625rem;
+  --paper-place-teeth: -0.3125rem;
+  --paper-focus-width: 0.1875rem;
+  --paper-focus-offset: 0.1875rem;
+
+  /* Lines ruled across the page: under the masthead, between two stories. */
+  --paper-line-heavy: 0.3125rem solid var(--paper-color-ink);
+  --paper-line: 0.1875rem solid var(--paper-color-ink);
+
+  /* Type. The drawings narrow their headlines with the font's width axis, which the site's own file
+     does not have: tighter letters run as wide. */
+  --paper-weight-headline: 900;
+  --paper-weight-topic: 800;
+  --paper-weight-name: 850;
+  --paper-tracking: -0.045em;
+  --paper-tracking-tight: -0.05em;
+  --paper-tracking-medium: -0.035em;
+  --paper-tracking-long: -0.025em;
+  --paper-tracking-plain: -0.015em;
+  --paper-word-space: 0.03em;
+  /* What the brand face may need more in a line than the stand-in one, as measured in the words of the
+     site. */
+  --paper-steady-room: 0.6em;
+  /* A paragraph in semibold runs nearer to its stand-in (measured the same way). */
+  --paper-steady-room-bold: 0.4em;
+  /* A name or a date on one line: what the brand face may need more, no wider gap. */
+  --paper-steady-room-part: 0.2em;
+  --paper-gap-part: 0.07em;
+  --paper-text-body: 1.125rem;
+  --paper-text-meta: 0.9375rem;
+  --paper-leading-body: 1.55;
+  --paper-leading-meta: 1.4;
+  --paper-leading-headline: 1;
+  /* Headlines of 60 letters and more are set smaller, and so are letters that fill their square. */
+  --paper-fit-medium: 0.82;
+  --paper-fit-long: 0.7;
+  --paper-headline-least: 1.125rem;
+  --paper-script: 1;
+  --paper-leading-script: 0;
+  --paper-underline: 0.07em;
+  --paper-underline-offset: 0.12em;
+  --paper-em: 1em;
+
+  /* The way back, over the page's title. */
+  --paper-gap-trail: 0.34375rem;
+  --paper-size-trail: 2.25rem;
+  --paper-text-trail: 0.9375rem;
+
+  /* The foot of the page: its numbers, and the corner that turns to the next one. */
+  --paper-size-pager: 5.25rem;
+  --paper-space-pager: 1.125rem;
+  --paper-size-number: 2.875rem;
+  --paper-gap-number: 0.375rem;
+  --paper-place-number: 0.75rem;
+  --paper-text-pager: 1.125rem;
+  --paper-weight-pager: 750;
+  --paper-size-corner: 5.25rem;
+  --paper-gap-corner: 0.25rem;
+  --paper-color-current: var(--paper-color-ink);
+  --paper-color-current-ink: var(--paper-color-sheet);
+
+  /* The shop's own advertisement. */
+  --paper-ad-gap: 1rem;
+  --paper-ad-pad: 1.125rem calc(16 * var(--paper-u)) 1.25rem;
+  --paper-ad-line: 0.25rem;
+  --paper-ad-size: 33;
+  --paper-ad-text: 1rem;
+  --paper-ad-text-space: 0.625rem;
+  --paper-ad-button: 3.125rem;
+  --paper-ad-button-pad: 0.25rem 1.5rem;
+  --paper-ad-button-gap: 0.625rem;
+  --paper-ad-button-text: 1.0625rem;
+  --paper-ad-arrow: 2.4;
+  --paper-ad-bikes-gap: 0.375rem;
+  --paper-ad-stand: 6rem;
+  --paper-ad-name-space: 0.5rem;
+  --paper-ad-name: 1rem;
+  --paper-ad-price: 0.875rem;
+
+  /* A guide's photo above its headline (photo-story). */
+  --paper-story-ratio: 322 / 210;
+  --paper-story-size: 32;
+  --paper-story-column: 322;
+  --paper-story-space: 1rem;
+  --paper-story-gap: 0.625rem;
+
+  --paper-corner-near: #fffdf7;
+  --paper-corner-bend: #ece4d3;
+  --paper-corner-fold: #c9bfa9;
+  --paper-corner-next: #e7dfcf;
+  --paper-corner-shade: rgba(16, 41, 59, 0.1);
+  --paper-corner-crease: rgba(16, 41, 59, 0.25);
+}
+
+/* Vietnamese capitals carry two accents: the lines need room for them. */
+.tokens:lang(vi) {
+  --paper-leading-script: 1.16;
+}
+
+.tokens:lang(ko),
+.tokens:lang(ja),
+.tokens:lang(zh) {
+  --paper-weight-headline: var(--weight-bold);
+  --paper-weight-topic: var(--weight-bold);
+  --paper-weight-name: var(--weight-bold);
+  --paper-tracking: 0;
+  --paper-tracking-tight: 0;
+  --paper-tracking-medium: 0;
+  --paper-tracking-long: 0;
+  --paper-tracking-plain: 0;
+  --paper-word-space: 0;
+  /* These letters are the device's own in both faces: only figures and Latin names change. */
+  --paper-steady-room: 0.25em;
+  --paper-steady-room-bold: 0.25em;
+  --paper-script: 0.8;
+  --paper-leading-script: 1.25;
+}
+
+.tokens:lang(ko) {
+  --paper-font-device: var(--font-sans-ko);
+  --paper-font-stand-in:
+    'Paper Korean', 'Paper Segoe', 'Paper Arial', 'Paper Roboto', 'Paper Roboto Thick';
+}
+
+.tokens:lang(ja) {
+  --paper-font-device: var(--font-sans-ja);
+}
+
+.tokens:lang(zh) {
+  --paper-font-device: var(--font-sans-zh);
+}
+
+.tokens[data-tiles='red'] {
+  --paper-tile-ground: #8f2430;
+  --paper-tile-light: #a23340;
+  --paper-tile-flower: #f0c9a0;
+}
+
+.tokens[data-tiles='blue'] {
+  --paper-tile-ground: #2f6f9f;
+  --paper-tile-light: #3f80b1;
+  --paper-tile-flower: #f3d9a4;
+}
+
+@media (min-width: 64rem) {
+  .tokens {
+    --paper-u: min(0.0625rem, 100cqi / 1200);
+    --paper-tiles-scale: 1;
+    --paper-space-main: 1.25rem var(--space-stage) var(--space-stage);
+    --paper-space-floor: 2.75rem 3.5rem 3.75rem;
+    --paper-radius-floor: 2.25rem;
+    --paper-space-side: 3rem;
+    --paper-space-end: 2.75rem;
+    --paper-space-page: 2.5rem var(--paper-space-side) var(--paper-space-end);
+    --paper-place-under: 1rem -0.6875rem -0.8125rem 0.6875rem;
+    --paper-size-trail: 1.5rem;
+    --paper-text-trail: 1rem;
+    --paper-size-pager: 6.5rem;
+    --paper-space-pager: 1.875rem;
+    --paper-place-number: var(--paper-space-side);
+    --paper-size-corner: 7rem;
+    --paper-gap-corner: 0.625rem;
+    --paper-ad-gap: 1.25rem calc(30 * var(--paper-u));
+    --paper-ad-columns: 300fr 794fr;
+    --paper-ad-pad: 1.625rem calc(34 * var(--paper-u)) 1.75rem;
+    --paper-ad-size: 45;
+    --paper-ad-text: 1.125rem;
+    --paper-ad-button: 3.25rem;
+    --paper-ad-bikes-gap: calc(22 * var(--paper-u));
+    --paper-ad-stand: calc(190 * var(--paper-u));
+    --paper-ad-name: 1.3125rem;
+    --paper-ad-price: 1.0625rem;
+    --paper-story-size: 40;
+    --paper-story-column: 396;
+  }
+}
+
+/* The same table with the lights down: the paper is dark, the topics keep their colour. */
+:global(:root[data-mode='dark']) .tokens {
+  --paper-color-sheet: #24211c;
+  --paper-color-under: #1a1815;
+  --paper-color-ink: #f6efe2;
+  --paper-color-body: #e6ddcc;
+  --paper-color-soft: #c9c0b0;
+  --paper-color-red: #ff5a66;
+  --paper-color-strip: #e8b02a;
+  --paper-color-button: #ffffff;
+  --paper-color-button-ink: #17171a;
+  --paper-color-road: #0c5a54;
+  --paper-color-road-tag: #6fd0c4;
+  --paper-color-law: #a31522;
+  --paper-color-law-tag: #ff5a66;
+  --paper-color-rent: #6d4a00;
+  --paper-color-rent-ink: #ffffff;
+  --paper-color-rent-tag: #ffcf5c;
+  --paper-color-food: #7c2f16;
+  --paper-color-food-ink: #ffffff;
+  --paper-color-food-tag: #ffab85;
+  --paper-color-none: #34302a;
+  --paper-color-none-ink: #f6efe2;
+  --paper-tile-ground: #0f3f3b;
+  --paper-tile-light: #164c47;
+  --paper-tile-flower: #7d6733;
+  --paper-corner-near: #24211c;
+  --paper-corner-bend: #3a352c;
+  --paper-corner-fold: #4b453b;
+  --paper-corner-next: #1a1815;
+  --paper-shadow-under: 0 0.875rem 2.125rem rgba(0, 0, 0, 0.35);
+  --paper-shadow-page: 0 0.125rem 0.625rem rgba(0, 0, 0, 0.22);
+}
+
+:global(:root[data-mode='dark']) .tokens[data-tiles='red'] {
+  --paper-tile-ground: #43121a;
+  --paper-tile-light: #531a23;
+  --paper-tile-flower: #7c6046;
+}
+
+:global(:root[data-mode='dark']) .tokens[data-tiles='blue'] {
+  --paper-tile-ground: #173a55;
+  --paper-tile-light: #1f4763;
+  --paper-tile-flower: #7f6f4c;
+}
+
+/* A topic's colour for whatever is printed in it: its page, its place in the bar, its name. */
+.palette {
+  --paper-topic: var(--paper-color-none);
+  --paper-topic-ink: var(--paper-color-none-ink);
+  --paper-topic-tag: var(--paper-color-soft);
+  --paper-topic-line: color-mix(in srgb, currentcolor 42%, transparent);
+}
+
+.palette[data-topic='ROAD_TRIPS'] {
+  --paper-topic: var(--paper-color-road);
+  --paper-topic-ink: var(--paper-color-road-ink);
+  --paper-topic-tag: var(--paper-color-road-tag);
+}
+
+.palette[data-topic='LICENCE_LAW'] {
+  --paper-topic: var(--paper-color-law);
+  --paper-topic-ink: var(--paper-color-law-ink);
+  --paper-topic-tag: var(--paper-color-law-tag);
+}
+
+.palette[data-topic='RENTING_RIDING'] {
+  --paper-topic: var(--paper-color-rent);
+  --paper-topic-ink: var(--paper-color-rent-ink);
+  --paper-topic-tag: var(--paper-color-rent-tag);
+}
+
+.palette[data-topic='FOOD_OUT'] {
+  --paper-topic: var(--paper-color-food);
+  --paper-topic-ink: var(--paper-color-food-ink);
+  --paper-topic-tag: var(--paper-color-food-tag);
+}

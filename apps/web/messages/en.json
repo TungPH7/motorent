@@ -45,6 +45,66 @@
     "tone": {
       "info": "Note",
       "warning": "Warning"
+    },
+    "lastUpdate": "Last update: {date}",
+    "minutesToRead": "{minutes, number} min read",
+    "pagedTitle": "{title}, page {page, number}",
+    "pagedDescription": "Page {page, number} of {pages, number}. {description}",
+    "pageOf": "Page {page, number} of {pages, number}",
+    "topicsLabel": "Topics",
+    "breadcrumb": "Breadcrumb",
+    "quickAnswers": "Quick answers",
+    "moreTopics": "More topics",
+    "topics": {
+      "ROAD_TRIPS": {
+        "name": "Road trips",
+        "intro": "Half-day and one-day rides from Da Nang, with the road, the stops and the best time to go."
+      },
+      "LICENCE_LAW": {
+        "name": "Licence and law",
+        "intro": "What you may ride in Vietnam, which papers to carry, and the road rules that surprise visitors."
+      },
+      "RENTING_RIDING": {
+        "name": "Renting and riding",
+        "intro": "How to choose a bike, check it before you ride away, and ride it in any weather."
+      },
+      "FOOD_OUT": {
+        "name": "Food and going out",
+        "intro": "Where to eat and go out in Da Nang by motorbike, by day and by night."
+      }
+    },
+    "contents": "In this guide",
+    "byAuthor": "By <author>{name}</author>, {shop}",
+    "byShop": "By {shop}",
+    "related": {
+      "ROAD_TRIPS": "More road trips",
+      "LICENCE_LAW": "More on licences and the law",
+      "RENTING_RIDING": "More on renting and riding",
+      "FOOD_OUT": "More food and going out",
+      "ALL": "More travel guides"
+    },
+    "pager": {
+      "label": "Pages",
+      "page": "Page {page, number}",
+      "older": "Older guides",
+      "newer": "Newer guides"
+    },
+    "ad": {
+      "title": "Need a bike for the ride?",
+      "delivery": "We bring it to your hotel.",
+      "perDay": "Prices are for one day.",
+      "see": "See our bikes"
+    }
+  },
+  "faq": {
+    "title": "Questions, answered",
+    "list": "All questions",
+    "slip": {
+      "title": "Your question is not here?",
+      "about": "Write it to us. A person from the shop answers.",
+      "label": "Your question",
+      "greeting": "Hi {shop}, ",
+      "send": "Send on {app}"
     }
   },
   "theme": {

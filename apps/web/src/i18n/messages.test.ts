@@ -31,11 +31,11 @@ const english = new Map(leaves(readMessages(defaultLocale)));
  * postmarks and on the late dial ("Da Nang", which French writes as English does), the words printed on the story's two
  * international permits (they depict a real document) and the short names of the two ("IDP · 1968"), "Convention" on its stamp, which French
  * writes as English does, "Orange" as a bike's colour, "{paint}, {year}" as a bike's title and
- * "{title}. {status}" as its line on a poster and "{model}, {paint}" as its picture's name, which French writes so too, Google's name on the story's rating, and "Mở cửa" on the shop's own sign,
+ * "{title}. {status}" as its line on a poster and "{model}, {paint}" as its picture's name, which French writes so too, "{title}, page {page}" and "Page {page}" on the guides' further pages, which French writes so too, Google's name on the story's rating, and "Mở cửa" on the shop's own sign,
  * which is Vietnamese whatever the page's language.
  */
 const SAME_IN_EVERY_LANGUAGE =
-  /^chat\.apps\.|^footer\.(email|rights)$|^consent\.title$|^bikes\.summary\.(sentence|bare)$|^bikes\.types\.SCOOTER$|^bikes\.specValues\.|^bikes\.(colors\.\w+\.ORANGE|units\.(title|line)|pick\.photo)$|^guides\.(hoursGroup|distanceKm)$|^islands\.(kindAt|counter)$|^nav\.short\.faq$|^language\.menu$|^prices\.late\.(place|hourly\.both)$|^story\.(steps\.keyPlace|guides\.place|licence\.(join|booklet\.\w+|stamps\.ok\.word|captions\.(ok|no)\.short)|rating\.(decal\.brand|sign\.openVi))$/;
+  /^chat\.apps\.|^footer\.(email|rights)$|^consent\.title$|^bikes\.summary\.(sentence|bare)$|^bikes\.types\.SCOOTER$|^bikes\.specValues\.|^bikes\.(colors\.\w+\.ORANGE|units\.(title|line)|pick\.photo)$|^guides\.(hoursGroup|distanceKm|pagedTitle|pager\.page)$|^islands\.(kindAt|counter)$|^nav\.short\.faq$|^language\.menu$|^prices\.late\.(place|hourly\.both)$|^story\.(steps\.keyPlace|guides\.place|licence\.(join|booklet\.\w+|stamps\.ok\.word|captions\.(ok|no)\.short)|rating\.(decal\.brand|sign\.openVi))$/;
 
 /** A value for every argument the messages use. */
 const SAMPLE_VALUES = {
@@ -92,6 +92,11 @@ const SAMPLE_VALUES = {
   time: '9:00 AM',
   first: 'VinFast Evo',
   second: 'Honda Lead',
+  // The page of a guide list, and how long a guide takes to read.
+  page: 2,
+  pages: 3,
+  description: 'Rides from Da Nang.',
+  minutes: 3,
   // The late dial: a time after the return time, the hour prices already joined into a sentence.
   h: 2,
   m: 20,
@@ -110,6 +115,7 @@ const SAMPLE_VALUES = {
   // Rich-text tags (t.rich): the price set apart inside its sentence, the island on show.
   amount: (chunks: string[]) => chunks.join(''),
   mark: (chunks: string[]) => chunks.join(''),
+  author: (chunks: string[]) => chunks.join(''),
 };
 
 describe.each(locales)('messages/%s.json', (locale) => {

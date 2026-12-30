@@ -36,8 +36,9 @@ jobs:
       - uses: ./.github/actions/setup
       - uses: ./.github/actions/stack
 
-      - name: Install the browser
-        run: pnpm --filter @motorent/${{ matrix.app }} exec playwright install --with-deps ${{ matrix.browser }}
+      # Chromium too: A1's global setup draws its pictures with it.
+      - name: Install the browsers
+        run: pnpm --filter @motorent/${{ matrix.app }} exec playwright install --with-deps chromium ${{ matrix.browser }}
 
       - name: Playwright
         run: pnpm --filter @motorent/${{ matrix.app }} exec playwright test --project=${{ matrix.browser }}

@@ -34,7 +34,7 @@
   },
   "guides": {
     "title": "Guides de voyage",
-    "description": "Des conseils pour découvrir Da Nang à moto, de la part de ceux qui les louent.",
+    "description": "Nos conseils pour circuler à moto à Da Nang, par ceux qui vous la louent.",
     "updatedOn": "Mis à jour le {date}",
     "video": {
       "play": "Lire la vidéo : {title}"
@@ -45,6 +45,66 @@
     "tone": {
       "info": "Remarque",
       "warning": "Attention"
+    },
+    "lastUpdate": "Dernière mise à jour : {date}",
+    "minutesToRead": "{minutes, number} min de lecture",
+    "pagedTitle": "{title}, page {page, number}",
+    "pagedDescription": "Page {page, number} sur {pages, number}. {description}",
+    "pageOf": "Page {page, number} sur {pages, number}",
+    "topicsLabel": "Thèmes",
+    "breadcrumb": "Fil d’Ariane",
+    "quickAnswers": "Réponses rapides",
+    "moreTopics": "Autres thèmes",
+    "topics": {
+      "ROAD_TRIPS": {
+        "name": "Balades à moto",
+        "intro": "Des balades d’une demi-journée ou d’une journée au départ de Da Nang : la route, les arrêts et le meilleur moment pour partir."
+      },
+      "LICENCE_LAW": {
+        "name": "Permis et code de la route",
+        "intro": "Ce que vous pouvez conduire au Vietnam, les papiers à garder sur vous et les règles qui surprennent les visiteurs."
+      },
+      "RENTING_RIDING": {
+        "name": "Louer et conduire",
+        "intro": "Comment choisir une moto, la vérifier avant de partir et rouler par tous les temps."
+      },
+      "FOOD_OUT": {
+        "name": "Manger et sortir",
+        "intro": "Où manger et sortir à moto à Da Nang, de jour comme de nuit."
+      }
+    },
+    "contents": "Dans ce guide",
+    "byAuthor": "Par <author>{name}</author>, {shop}",
+    "byShop": "Par {shop}",
+    "related": {
+      "ROAD_TRIPS": "D’autres balades à moto",
+      "LICENCE_LAW": "Encore sur le permis et le code",
+      "RENTING_RIDING": "Encore sur la location et la conduite",
+      "FOOD_OUT": "D’autres idées pour manger et sortir",
+      "ALL": "D’autres guides de voyage"
+    },
+    "pager": {
+      "label": "Pages du guide",
+      "page": "Page {page, number}",
+      "older": "Plus anciens",
+      "newer": "Plus récents"
+    },
+    "ad": {
+      "title": "Une moto pour la balade ?",
+      "delivery": "Nous la livrons à votre hôtel.",
+      "perDay": "Prix pour une journée.",
+      "see": "Voir nos motos"
+    }
+  },
+  "faq": {
+    "title": "On vous répond",
+    "list": "Toutes les questions",
+    "slip": {
+      "title": "Votre question n’est pas ici ?",
+      "about": "Écrivez-la-nous. Une personne de l’agence vous répond.",
+      "label": "Votre question",
+      "greeting": "Bonjour {shop}, ",
+      "send": "Envoyer sur {app}"
     }
   },
   "theme": {

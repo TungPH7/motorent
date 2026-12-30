@@ -13,9 +13,16 @@ const SRC = join(import.meta.dirname, '..');
  * are the bikes pages' alone, those of a model's page (`--stage-*` for its top, `--detail-*` for the
  * rest) are that page's and the price sign's (`--p-*`, `--pc-*` for its colours) are the prices
  * page's, for the same reason. The paints (`--paint-*`) are the real colours of the bikes, which only
- * the pages with bikes need.
+ * the pages with bikes need. The newspaper's (`--paper-*`) are the guides' and the FAQ's, those of
+ * its front page (`--front-*`), of a topic's (`--topic-*`), of a guide (`--guide-*`) and of the FAQ
+ * (`--faq-*`) theirs.
  */
 const TOKEN_MODULES = [
+  'features/articles/components/faq-letters/faq-tokens.module.css',
+  'features/articles/components/front-page/front-tokens.module.css',
+  'features/articles/components/guide-page/guide-tokens.module.css',
+  'features/articles/components/paper/paper-tokens.module.css',
+  'features/articles/components/topic-page/topic-tokens.module.css',
   'features/site/components/home-page/home-tokens.module.css',
   'features/site/components/home-story/story-tokens.module.css',
   'features/bikes/components/bike-detail-page/detail-tokens.module.css',

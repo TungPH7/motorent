@@ -1,0 +1,46 @@
+.ad {
+  margin-block-start: var(--guide-ad-space);
+  padding: var(--guide-ad-pad);
+  border: var(--paper-ad-line) solid var(--paper-color-ink);
+}
+
+.title {
+  --paper-size: var(--guide-ad-size);
+  --paper-column: var(--guide-ad-column);
+}
+
+.bikes {
+  margin-block-start: var(--space-12);
+}
+
+.line {
+  border-block-start: var(--guide-line);
+}
+
+.bike {
+  display: flex;
+  align-items: center;
+  gap: var(--space-12);
+  min-block-size: var(--size-hit);
+  padding-block: var(--guide-ad-row);
+  line-height: var(--paper-leading-meta);
+}
+
+.stand {
+  --bike-height: var(--guide-ad-stand-height);
+  flex: none;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  inline-size: var(--guide-ad-stand);
+  block-size: var(--guide-ad-stand-height);
+}
+
+.name {
+  display: block;
+  color: var(--paper-color-ink);
+  font-size: var(--paper-text-body);
+  font-weight: var(--paper-weight-name);
+  line-height: var(--guide-leading-short);
+  overflow-wrap: anywhere;
+}

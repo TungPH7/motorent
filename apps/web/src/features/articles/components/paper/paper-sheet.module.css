@@ -1,0 +1,68 @@
+.main {
+  font-family: var(--paper-font);
+  padding: var(--paper-space-main);
+}
+
+.floor {
+  position: relative;
+  padding: var(--paper-space-floor);
+  border-radius: var(--paper-radius-floor);
+  background: var(--paper-tile-ground);
+  overflow: clip;
+}
+
+.sheet {
+  position: relative;
+  max-inline-size: var(--paper-size-sheet);
+  margin-inline: auto;
+}
+
+/* The sheet under this one. */
+.sheet::before {
+  position: absolute;
+  inset: var(--paper-place-under);
+  background: var(--paper-color-under);
+  box-shadow: var(--paper-shadow-under);
+  content: '';
+}
+
+.page {
+  position: relative;
+  container-type: inline-size;
+  padding: var(--paper-space-page);
+  background: var(--paper-color-sheet);
+  box-shadow: var(--paper-shadow-page);
+  color: var(--paper-color-body);
+}
+
+.page :focus-visible {
+  outline: var(--paper-focus-width) solid var(--paper-color-focus);
+  outline-offset: var(--paper-focus-offset);
+}
+
+/* The teeth of the cut edges. */
+.page::before,
+.page::after {
+  position: absolute;
+  inset-inline: 0;
+  block-size: var(--paper-size-teeth);
+  background: conic-gradient(
+      from var(--paper-teeth-turn) at 50% var(--paper-teeth-tip),
+      var(--paper-color-sheet) 0 90deg,
+      transparent 0
+    )
+    0 0 / var(--paper-size-tooth) var(--paper-size-teeth) repeat-x;
+  content: '';
+}
+
+.page::before {
+  --paper-teeth-turn: 135deg;
+  --paper-teeth-tip: 0%;
+  inset-block-start: var(--paper-place-teeth);
+}
+
+.page::after {
+  --paper-teeth-turn: -45deg;
+  --paper-teeth-tip: 100%;
+  inset-block-end: var(--paper-place-teeth);
+}

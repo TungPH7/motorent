@@ -45,6 +45,66 @@
     "tone": {
       "info": "Lưu ý",
       "warning": "Cảnh báo"
+    },
+    "lastUpdate": "Cập nhật lần cuối: {date}",
+    "minutesToRead": "{minutes, number} phút đọc",
+    "pagedTitle": "{title}, trang {page, number}",
+    "pagedDescription": "Trang {page, number} trên {pages, number}. {description}",
+    "pageOf": "Trang {page, number} trên {pages, number}",
+    "topicsLabel": "Chủ đề",
+    "breadcrumb": "Đường dẫn",
+    "quickAnswers": "Hỏi nhanh đáp gọn",
+    "moreTopics": "Chủ đề khác",
+    "topics": {
+      "ROAD_TRIPS": {
+        "name": "Cung đường",
+        "intro": "Những chuyến đi nửa ngày và một ngày từ Đà Nẵng: đường đi, điểm dừng và giờ đẹp nhất để lên đường."
+      },
+      "LICENCE_LAW": {
+        "name": "Luật và giấy tờ",
+        "intro": "Bạn được chạy xe gì ở Việt Nam, cần mang giấy tờ nào, và những luật đường bộ dễ làm khách bất ngờ."
+      },
+      "RENTING_RIDING": {
+        "name": "Kinh nghiệm thuê xe",
+        "intro": "Cách chọn xe, kiểm tra xe trước khi đi và chạy xe trong mọi thời tiết."
+      },
+      "FOOD_OUT": {
+        "name": "Ăn chơi Đà Nẵng",
+        "intro": "Ăn gì, chơi đâu ở Đà Nẵng bằng xe máy, cả ngày lẫn đêm."
+      }
+    },
+    "contents": "Trong bài này",
+    "byAuthor": "Bài của <author>{name}</author>, {shop}",
+    "byShop": "Bài của {shop}",
+    "related": {
+      "ROAD_TRIPS": "Các cung đường khác",
+      "LICENCE_LAW": "Thêm bài về luật và giấy tờ",
+      "RENTING_RIDING": "Thêm kinh nghiệm thuê xe",
+      "FOOD_OUT": "Thêm bài về ăn chơi Đà Nẵng",
+      "ALL": "Các cẩm nang khác"
+    },
+    "pager": {
+      "label": "Các trang",
+      "page": "Trang {page, number}",
+      "older": "Bài cũ hơn",
+      "newer": "Bài mới hơn"
+    },
+    "ad": {
+      "title": "Cần xe cho chuyến đi?",
+      "delivery": "Tiệm giao xe tới khách sạn.",
+      "perDay": "Giá cho một ngày.",
+      "see": "Xem các xe"
+    }
+  },
+  "faq": {
+    "title": "Hỏi là có đáp",
+    "list": "Tất cả câu hỏi",
+    "slip": {
+      "title": "Chưa thấy câu hỏi của bạn?",
+      "about": "Hãy viết cho tiệm. Người của tiệm sẽ trả lời bạn.",
+      "label": "Câu hỏi của bạn",
+      "greeting": "Chào {shop}, ",
+      "send": "Gửi qua {app}"
     }
   },
   "theme": {

@@ -415,6 +415,8 @@ Mỗi màn hình có một mã riêng, ví dụ `ADM-RENT01` hay `USR-HOME01`, g
 - **Vẫn để trong code (next-intl):** chữ cố định của giao diện như menu, nút, nhãn, thông báo lỗi. **Đề xuất của Claude:** các tiêu đề kể chuyện của trang chủ cũng để trong code, vì chúng gắn với hiệu ứng.
 - **Loại nội dung trong CMS:** cẩm nang (điểm đi chơi, bằng lái, luật giao thông, mùa mưa…), hỏi đáp, điều khoản thuê xe 6 thứ tiếng (có ghi bản ký là bản Việt–Anh), giới thiệu, chính sách bảo mật, mô tả dòng xe.
 - **Chủ đề và tác giả của cẩm nang:** mỗi cẩm nang thuộc một trong bốn chủ đề (Cung đường, Luật và giấy tờ, Kinh nghiệm thuê xe, Ăn chơi Đà Nẵng). Tên tác giả thì tùy chọn, bỏ trống được. Chưa có chủ đề thì không đăng được. Chỉ người có quyền đăng bài mới đổi được chủ đề và tác giả, và thay đổi hiện trên web ngay, không qua bản nháp.
+- **Cách chia nhóm của trang hỏi đáp:** tiêu đề cấp 2 có tiêu đề cấp 3 bên trong là tên một nhóm, mỗi tiêu đề cấp 3 là một câu hỏi. Tiêu đề cấp 2 không có tiêu đề cấp 3 vẫn là một câu hỏi. Trang hỏi đáp cần ít nhất một tiêu đề cấp 2 mới đăng được.
+- **Ảnh bìa của cẩm nang** là ảnh đầu tiên trong nội dung. Trang đọc đưa ảnh đó lên đầu và không hiện lại trong bài.
 - **Xe mới lên web ngay:** khi dòng xe chưa có mô tả, web dùng một câu mẫu ghép từ thông số, đã dịch sẵn 6 thứ tiếng.
 - **Agent viết bài** (tạo ở bước lập kế hoạch): viết cả 6 thứ tiếng; kèm bản dịch ngược sang tiếng Việt cho các bài tiếng Hàn, Trung, Nhật, Pháp; theo một bảng thuật ngữ chung; dùng từ khóa SEO riêng cho từng thứ tiếng (ví dụ tiếng Hàn "다낭 오토바이 렌트").
 
@@ -521,7 +523,10 @@ Mỗi màn hình có một mã riêng, ví dụ `ADM-RENT01` hay `USR-HOME01`, g
 #### 6.6.6 SEO và công cụ tìm kiếm
 
 - Mỗi trang ở mỗi thứ tiếng có title, meta description, canonical, hreflang, Open Graph, Twitter card. Có sitemap kèm alternate và `robots.txt`.
-- **JSON-LD:** WebSite, Organization, `AutoRental` có PostalAddress và OpeningHoursSpecification, ImageObject. Người làm có thể thêm BreadcrumbList và FAQPage.
+- **JSON-LD:** WebSite, Organization, `AutoRental` có PostalAddress và OpeningHoursSpecification, ImageObject, BreadcrumbList.
+  - Trang hỏi đáp có `FAQPage`. Google đã bỏ kết quả FAQ mở rộng từ 07/05/2026, nhưng đánh dấu vẫn hợp lệ và máy khác vẫn đọc.
+  - Mỗi cẩm nang có `BlogPosting`: tiêu đề, mô tả, ảnh, tác giả, ngày đăng, ngày sửa, nhà xuất bản. Hai ngày khớp với ngày hiện trên trang.
+- **Trang chủ đề của cẩm nang** (`/guides/topics/road-trips`) và các trang sau của danh sách (`/guides/page/2`) có địa chỉ thật và canonical của chính nó. Chủ đề chưa có bài ở một thứ tiếng thì trả 404 và không có trong sitemap.
 - **Đề xuất của Claude về công cụ tìm kiếm:**
   - **Phase 1b:**
     - Đăng ký Google Search Console và Bing Webmaster Tools (Bing cũng cấp kết quả cho DuckDuckGo và Yahoo bản Mỹ), dùng IndexNow để báo trang mới.

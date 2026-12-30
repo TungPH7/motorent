@@ -1,0 +1,84 @@
+/* The articles' own parts (photos, videos, chat buttons) take the paper's colours and square corners
+   from here. */
+.words {
+  --color-surface: var(--paper-color-under);
+  --color-muted: var(--paper-color-soft);
+  --color-brand: var(--paper-color-button);
+  --color-on-brand: var(--paper-color-button-ink);
+  --radius-md: 0;
+  min-inline-size: 0;
+  max-inline-size: var(--faq-measure);
+  color: var(--paper-color-body);
+  font-size: var(--faq-text);
+  line-height: var(--faq-leading);
+  overflow-wrap: anywhere;
+}
+
+.words > * + * {
+  margin-block-start: var(--space-14);
+}
+
+.answer {
+  margin-block-start: var(--faq-answer-space);
+}
+
+.answer > p:first-of-type {
+  --paper-steady-room: var(--paper-steady-room-bold);
+  color: var(--paper-color-ink);
+  font-size: var(--faq-text-lead);
+  font-weight: var(--weight-semibold);
+  line-height: var(--faq-leading-lead);
+}
+
+.intro {
+  margin-block-start: var(--space-16);
+}
+
+.words a {
+  color: var(--paper-color-ink);
+  text-underline-offset: var(--faq-underline);
+}
+
+.words > p.way {
+  font-size: var(--faq-text-way);
+  font-weight: var(--paper-weight-topic);
+  line-height: var(--faq-leading-list);
+}
+
+.way a {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: var(--size-hit);
+}
+
+.heading {
+  --paper-size: var(--faq-heading-size);
+}
+
+.words :is(ul, ol) {
+  display: grid;
+  gap: var(--space-8);
+  padding-inline-start: var(--space-24);
+}
+
+.words li > * + * {
+  margin-block-start: var(--space-8);
+}
+
+.note {
+  display: grid;
+  gap: var(--space-10);
+  padding: var(--space-16) var(--space-20);
+  background: var(--paper-color-none);
+  color: var(--paper-color-none-ink);
+  font-weight: var(--weight-semibold);
+}
+
+.note[data-tone='warning'] {
+  background: var(--paper-color-strip);
+  color: var(--paper-color-strip-ink);
+}
+
+.note a {
+  color: inherit;
+}

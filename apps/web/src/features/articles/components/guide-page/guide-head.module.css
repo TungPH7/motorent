@@ -1,0 +1,89 @@
+.title {
+  --paper-size: var(--guide-title-size);
+  --paper-column: var(--guide-title-column);
+  --paper-leading: var(--guide-title-leading);
+  margin-block-start: var(--guide-title-space);
+  margin-inline-start: var(--guide-title-pull);
+}
+
+.words {
+  display: grid;
+  gap: var(--guide-words-gap);
+  margin-block-start: var(--guide-words-space);
+}
+
+.description {
+  max-inline-size: var(--guide-about-size);
+  font-size: var(--guide-about-text);
+  line-height: var(--guide-about-leading);
+  overflow-wrap: anywhere;
+}
+
+.byline {
+  line-height: var(--paper-leading-body);
+  overflow-wrap: anywhere;
+}
+
+.writer {
+  --paper-steady-room: var(--guide-writer-steady-room);
+  display: block;
+}
+
+.author {
+  color: var(--paper-color-ink);
+  font-weight: var(--paper-weight-topic);
+}
+
+/* Without a cover the words are printed on a page of the topic's colour, from edge to edge. */
+.head[data-plain] {
+  --paper-headline-color: var(--paper-topic-ink);
+  --paper-color-focus: var(--paper-topic-ink);
+  margin: var(--guide-plain-space) calc(var(--paper-space-side) * -1) 0;
+  padding: var(--guide-plain-pad);
+  background: var(--paper-topic);
+  color: var(--paper-topic-ink);
+}
+
+.head[data-plain] .title {
+  --paper-size: var(--guide-plain-size);
+  --paper-leading: var(--guide-plain-leading);
+  margin-block-start: 0;
+}
+
+.head[data-plain] .words {
+  margin-block-start: var(--guide-plain-words);
+}
+
+.head[data-plain] .description {
+  line-height: var(--guide-plain-about-leading);
+}
+
+.head[data-plain] .byline,
+.head[data-plain] .author {
+  color: inherit;
+}
+
+.head[data-plain] .byline {
+  line-height: var(--leading-body);
+}
+
+.cover {
+  --paper-photo-ratio: var(--guide-cover-ratio);
+  margin: var(--guide-cover-space) calc(var(--paper-space-side) * -1) 0;
+}
+
+.caption {
+  padding: var(--space-10) var(--paper-space-side) 0;
+}
+
+@media (min-width: 64rem) {
+  .words {
+    grid-template-columns: var(--guide-words-columns);
+    align-items: end;
+  }
+
+  .byline {
+    grid-column: 2;
+    line-height: var(--leading-body);
+  }
+}

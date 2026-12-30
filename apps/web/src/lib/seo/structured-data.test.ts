@@ -1,7 +1,13 @@
 import { WEEKDAYS } from '@motorent/contracts/settings';
 import { describe, expect, it } from 'vitest';
 import { siteFixture } from '~/testing/msw/public-api';
-import { breadcrumbs, faqPage, siteGraph } from './structured-data';
+import {
+  blogPosting,
+  breadcrumbs,
+  faqPage,
+  siteGraph,
+  type BlogPostingInput,
+} from './structured-data';
 
 const INPUT = {
   shopName: 'Tiệm Thử',
@@ -145,5 +151,82 @@ describe('faqPage', () => {
       { '@type': 'Question', name: 'Q1', acceptedAnswer: { '@type': 'Answer', text: 'A1' } },
       { '@type': 'Question', name: 'Q3', acceptedAnswer: { '@type': 'Answer', text: 'A3' } },
     ]);
+  });
+});
+
+describe('blogPosting', () => {
+  const INPUT_POST = {
+    url: 'https://site.test/zh/guides/hai-van',
+    headline: 'Hai Van Pass',
+    description: 'The easy way.',
+    locale: 'zh',
+    siteUrl: 'https://site.test',
+    shopName: 'Tiệm Thử',
+    authorName: 'Made-up Rider',
+    image: { src: '/photos/articles/a1/1.jpg', width: 1600, height: 900 },
+    firstPublishedAt: '2026-12-01T03:00:00.000Z',
+    updatedAt: '2026-12-28T03:00:00.000Z',
+  } satisfies BlogPostingInput;
+  const SHOP = {
+    '@type': 'Organization',
+    '@id': 'https://site.test/#organization',
+    name: 'Tiệm Thử',
+    url: 'https://site.test',
+  };
+
+  it('says what the guide is, who wrote it, and when it was first and last published', () => {
+    expect(blogPosting(INPUT_POST)).toEqual({
+      '@context': 'https://schema.org',
+      '@type': 'BlogPosting',
+      headline: 'Hai Van Pass',
+      description: 'The easy way.',
+      image: {
+        '@type': 'ImageObject',
+        url: 'https://site.test/photos/articles/a1/1.jpg',
+        width: 1600,
+        height: 900,
+      },
+      author: { '@type': 'Person', name: 'Made-up Rider' },
+      publisher: SHOP,
+      datePublished: '2026-12-01T03:00:00.000Z',
+      dateModified: '2026-12-28T03:00:00.000Z',
+      inLanguage: 'zh-Hans',
+      mainEntityOfPage: {
+        '@type': 'WebPage',
+        '@id': 'https://site.test/zh/guides/hai-van',
+      },
+    });
+  });
+
+  it('gives the page that tells of the author, when there is one', () => {
+    expect(blogPosting({ ...INPUT_POST, authorUrl: 'https://site.test/zh/about' }).author).toEqual({
+      '@type': 'Person',
+      name: 'Made-up Rider',
+      url: 'https://site.test/zh/about',
+    });
+  });
+
+  it('has the shop as the author of a guide that names none', () => {
+    expect(
+      blogPosting({ ...INPUT_POST, authorName: '', authorUrl: 'https://site.test/zh/about' })
+        .author,
+    ).toEqual(SHOP);
+  });
+
+  it('leaves out what it does not know, and dates an undated guide by its update', () => {
+    const post = blogPosting({
+      ...INPUT_POST,
+      description: '',
+      image: null,
+      firstPublishedAt: null,
+    });
+    expect(post).not.toHaveProperty('description');
+    expect(post).not.toHaveProperty('image');
+    expect(post.datePublished).toBe('2026-12-28T03:00:00.000Z');
+    const unsized = { src: '/photos/articles/a1/1.jpg', width: null, height: null };
+    expect(blogPosting({ ...INPUT_POST, image: unsized }).image).toEqual({
+      '@type': 'ImageObject',
+      url: 'https://site.test/photos/articles/a1/1.jpg',
+    });
   });
 });

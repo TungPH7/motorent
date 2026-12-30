@@ -1,0 +1,130 @@
+.block {
+  --paper-headline-color: var(--paper-topic-ink);
+  --paper-color-focus: var(--paper-topic-ink);
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  padding: var(--front-block-pad);
+  background: var(--paper-topic);
+  color: var(--paper-topic-ink);
+}
+
+/* It reaches the edges of the sheet: on a phone both of them. */
+.block[data-place='beside'] {
+  margin-inline: calc(var(--paper-space-side) * -1);
+}
+
+.topic {
+  margin-block-end: var(--front-block-topic-space);
+  font-size: var(--front-block-topic);
+  font-weight: var(--paper-weight-topic);
+  letter-spacing: normal;
+}
+
+.link {
+  display: block;
+}
+
+.title {
+  --paper-size: var(--front-block-size);
+  --paper-column: var(--front-block-column);
+  --paper-headline-tracking: var(--paper-tracking-tight);
+}
+
+.description {
+  max-inline-size: var(--front-block-text-size);
+  margin-block-start: var(--front-block-text-space);
+  font-size: var(--front-block-text);
+  line-height: var(--front-block-text-leading);
+}
+
+.rest {
+  margin-block-start: var(--front-rest-space);
+}
+
+.rest .story {
+  padding-block: var(--front-rest-pad);
+  border-block-start: var(--front-rest-line) solid var(--paper-topic-line);
+}
+
+.rest .title {
+  --paper-size: var(--front-rest-size);
+  --paper-headline-tracking: var(--paper-tracking);
+  --paper-leading: var(--front-rest-leading);
+}
+
+.rest .description {
+  margin-block-start: var(--front-rest-text-space);
+  font-size: var(--front-rest-text);
+}
+
+.bike {
+  display: none;
+}
+
+@media (min-width: 64rem) {
+  /* It follows its column down to the size of the words under it. */
+  .rest .title {
+    --paper-headline-least: var(--front-rest-text);
+  }
+
+  .block[data-place='beside'] {
+    margin-inline-start: 0;
+  }
+
+  .block:is([data-place='wide'], [data-place='alone']) {
+    --front-block-size: var(--front-block-size-wide);
+    --front-block-column: var(--front-block-column-wide);
+    padding: var(--front-block-pad-wide);
+  }
+
+  .block[data-place='alone'] {
+    padding: var(--front-block-pad-alone);
+  }
+
+  .block[data-place='narrow'] {
+    --front-block-size: var(--front-block-size-narrow);
+    --front-block-column: var(--front-block-column-narrow);
+    padding: var(--front-block-pad-narrow);
+  }
+
+  /* The other guides stand at the foot of the page, level with the end of the lead story. */
+  .block[data-place='beside'] .rest {
+    margin-block-start: auto;
+    padding-block-start: var(--front-rest-space);
+  }
+
+  /* With no bike on it, the wide page sets them side by side. */
+  .block:is([data-place='wide'], [data-place='alone']):not([data-parked]) .rest {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    column-gap: var(--front-gap);
+  }
+
+  /* The bike stands beside the words, and rides out over the next page: never over the one above. */
+  .block[data-parked] {
+    min-block-size: var(--front-bike-room);
+    z-index: 1;
+  }
+
+  .block[data-parked] > .story {
+    max-inline-size: var(--front-block-title-max);
+  }
+
+  /* A long title runs down to where the bike is widest. */
+  .block[data-parked] .title[data-length],
+  .block[data-parked] .rest,
+  .block[data-parked] > .story .description {
+    max-inline-size: var(--front-rest-max);
+  }
+
+  .bike {
+    --bike-width: var(--front-bike-width);
+    --bike-height: var(--front-bike-height);
+    position: absolute;
+    inset: var(--front-bike-place);
+    display: block;
+    filter: var(--front-bike-shadow);
+    pointer-events: none;
+  }
+}

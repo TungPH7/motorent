@@ -1,21 +1,24 @@
 import type { Metadata } from 'next';
-import { getSite } from '~/lib/api/site-data';
-import { getTranslations } from 'next-intl/server';
 import { notFound, permanentRedirect } from 'next/navigation';
 import { JsonLd } from '~/components/seo/json-ld';
-import { serverEnv } from '~/config/env/server-env';
 import { ROUTES } from '~/config/routes';
 import { PreviewBanner } from '~/features/articles/components/preview-banner/preview-banner';
-import { GuidePage } from '~/features/articles/components/guide-page/guide-page';
 import { SiteChatDock } from '~/features/chat/components/chat-dock/site-chat-dock';
-import { loadGuideOrPreview } from '~/lib/api/articles-data';
+import { findPageEntry, getArticleEntries, loadGuideOrPreview } from '~/lib/api/articles-data';
+import { getBikeModels, getSite } from '~/lib/api/site-data';
+import { withServedCover } from '~/lib/articles/guide-list';
+import { guideData, guideTrail } from '~/lib/articles/guide-seo';
+import { relatedGuides } from '~/lib/articles/related-guides';
+import { shopValueWriter } from '~/lib/articles/shop-value-writer';
 import { metadataLocale } from '~/lib/i18n/metadata-locale';
 import { pageLocale } from '~/lib/i18n/page-locale';
 import { articlePhotos } from '~/lib/photos/article-photos';
+import { bikeBoxes } from '~/lib/photos/bike-box';
 import { guideLanguagePaths } from '~/lib/seo/guide-paths';
 import { sitePageMetadata } from '~/lib/seo/site-page-metadata';
-import { breadcrumbs } from '~/lib/seo/structured-data';
-import { localizedUrl } from '~/lib/seo/urls';
+import { shopNameFor } from '~/lib/site/shop-name-for';
+// Last, on purpose: see front-route.tsx.
+import { GuidePage } from '~/features/articles/components/guide-page/guide-page';
 
 type Params = Promise<{ locale: string; slug: string }>;
 
@@ -49,22 +52,43 @@ export default async function Page({ params }: { params: Params }) {
   if (!guide) notFound();
   if ('redirectTo' in guide) permanentRedirect(`/${locale}${guide.redirectTo}`);
   const { article } = guide;
-  const site = await getSite();
-  const t = await getTranslations({ locale, namespace: 'guides' });
-  const siteUrl = serverEnv().SITE_URL;
-  const path = ROUTES.guide(article.slug);
-  const trail = breadcrumbs([
-    { name: t('title'), url: localizedUrl(siteUrl, locale, ROUTES.guides) },
-    { name: article.title, url: localizedUrl(siteUrl, locale, ROUTES.guide(article.slug)) },
+  // What is round the guide is left out, never an error, while the api does not answer.
+  const [entries, site, models, writeValue] = await Promise.all([
+    getArticleEntries(),
+    getSite(),
+    getBikeModels(),
+    shopValueWriter(article.shopValues, locale),
   ]);
+  const [boxes, shopName] = await Promise.all([bikeBoxes(models), shopNameFor(site, locale)]);
+  const hasAboutPage = findPageEntry(entries, 'ABOUT', locale) !== undefined;
+  // A draft may be the first guide of its topic, which has no page until one is live.
+  const topicHasPage = entries.some(
+    (entry) => entry.kind === 'GUIDE' && entry.locale === locale && entry.topic === article.topic,
+  );
+  const trail = await guideTrail(topicHasPage ? article.topic : null, locale);
+  const data = guideData({ article, locale, trail, shopName, hasAboutPage });
   return (
     <>
-      {article.preview ? <PreviewBanner path={`/${locale}${path}`} /> : <JsonLd data={trail} />}
+      {article.preview ? (
+        <PreviewBanner path={`/${locale}${ROUTES.guide(article.slug)}`} />
+      ) : (
+        <>
+          <JsonLd data={data.breadcrumb} />
+          <JsonLd data={data.posting} />
+        </>
+      )}
       <GuidePage
         article={article}
         photos={articlePhotos(article.photos)}
         locale={locale}
-        chatSite={site}
+        trail={trail}
+        shopName={shopName}
+        hasAboutPage={hasAboutPage}
+        related={relatedGuides(entries, article).map(withServedCover)}
+        models={models}
+        boxes={boxes}
+        site={site}
+        writeValue={writeValue}
       />
       <SiteChatDock locale={locale} />
     </>

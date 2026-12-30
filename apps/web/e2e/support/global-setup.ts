@@ -3,6 +3,7 @@ import type { FullConfig } from '@playwright/test';
 import {
   homePictureFiles,
   SEED_GUIDE,
+  SEED_LAW_GUIDE,
   SEED_MEDIA_GUIDE,
   SEED_MODEL_DESCRIPTION_EN,
   SEED_MODELS,
@@ -12,6 +13,7 @@ import {
   seedGuide,
   seedHomeHero,
   seedIslands,
+  seedLawGuide,
   seedMediaGuide,
   seedModelPhotos,
   seedModels,
@@ -79,6 +81,7 @@ export default async function globalSetup(config: FullConfig): Promise<() => Pro
     await seedDepthMap(api);
     await seedHomeHero(api);
     await seedIslands(api);
+    await seedLawGuide(api);
     await seedGuide(api);
     await seedMediaGuide(api);
     await seedPages(api);
@@ -106,6 +109,7 @@ export default async function globalSetup(config: FullConfig): Promise<() => Pro
       const guide = await fetch(`${baseURL}/en/guides/${SEED_GUIDE.en.slug}`);
       const guideHtml = guide.status === 200 ? await guide.text() : '';
       const media = await fetch(`${baseURL}/en/guides/${SEED_MEDIA_GUIDE.slug}`);
+      const guides = await (await fetch(`${baseURL}/en/guides`)).text();
       const prices = await (await fetch(`${baseURL}/en/prices`)).text();
       const home = await (await fetch(`${baseURL}/en`)).text();
       const faq = await fetch(`${baseURL}/en/faq`);
@@ -122,6 +126,7 @@ export default async function globalSetup(config: FullConfig): Promise<() => Pro
         bikes.includes(`${SEED_PICK_BIKES.rented.plate}, rented out, back on ${dueBack}`) &&
         guideHtml.includes(SEED_GUIDE.en.mapLabel) &&
         media.status === 200 &&
+        guides.includes(SEED_LAW_GUIDE.title) &&
         prices.includes('Open in Google Maps') &&
         home.includes(TEST_REVIEW_URL) &&
         homeFiles.every((file) => home.includes(file)) &&

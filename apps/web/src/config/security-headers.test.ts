@@ -64,6 +64,13 @@ describe('securityHeaders', () => {
     ]);
   });
 
+  it('lets a form send to WhatsApp alone: its short address and the one that answers for it', () => {
+    // Chromium checks where a form is redirected too: wa.me sends the guest to api.whatsapp.com.
+    expect(csp({ https: true, dev: false }).split('; ')).toContain(
+      "form-action 'self' https://wa.me https://api.whatsapp.com",
+    );
+  });
+
   it('sends HSTS only over https, and the other headers always', () => {
     const secure = securityHeaders({ https: true, dev: false });
     expect(secure['Strict-Transport-Security']).toBe('max-age=63072000; includeSubDomains');

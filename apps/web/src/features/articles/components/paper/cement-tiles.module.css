@@ -1,0 +1,28 @@
+/* The tiles are drawn at their size on a wide screen; a phone's are smaller. */
+.tiles {
+  position: absolute;
+  inset: 0 auto auto 0;
+  inline-size: var(--paper-tiles-room);
+  block-size: var(--paper-tiles-room);
+  max-inline-size: none;
+  transform: scale(var(--paper-tiles-scale));
+  transform-origin: 0 0;
+}
+
+.ground {
+  fill: var(--paper-tile-ground);
+}
+
+.light {
+  fill: var(--paper-tile-light);
+}
+
+.flower {
+  fill: var(--paper-tile-flower);
+}
+
+.joint {
+  fill: none;
+  stroke: var(--paper-tile-joint);
+  stroke-width: 1.5;
+}

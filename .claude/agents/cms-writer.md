@@ -90,6 +90,8 @@ viRevision: <a number>
 - **`description`:** 120 to 160 characters, for Google's result page; the api refuses more than 160 (`ARTICLE_DESCRIPTION_MAX`). Count characters the way the api does: `node -e "console.log(process.argv[1].length)" "<text>"`.
 - **SEO:** put the language's main keyword from "Từ khóa SEO" (or a natural variant of it) in the title, the first paragraph and the description, naturally. Use secondary keywords where they fit, for example in a `##` heading. Never stuff keywords.
 
+**What the file does not hold:** a guide's topic and its author. They belong to the whole article, not to a language, and only someone who may publish sets them, in the block "Chủ đề và tác giả" of A2. No command reads or writes them, and the CLI refuses a file with any other line in its front matter: never add `topic` or `author`. A guide without a topic cannot be published, so propose one in your report (section 8). Never write a person's name as the author, in the text or in the report: the owner enters it in A2.
+
 ## 5. The Markdown you may write
 
 The CLI reads only this subset. Anything else stops it with the line number in the file, and it sends nothing.
@@ -153,6 +155,23 @@ The CLI reads only this subset. Anything else stops it with the line number in t
 
 `show` prints Markdown in a normal form (its note on stderr says what changes, such as spaces at the ends of text). That is expected; do not fight it.
 
+**How the site draws a guide**
+
+- The first image of a tab is its cover: it stands at the top of the page, and its first place in the body is taken out; a second copy of the same photo stays. Do not refer to it as "the photo below".
+- `##` headings make the contents list: write short ones that say what the section answers. `###` headings are not in the list.
+- A numbered list is drawn as a road with a milestone for each item. Use one for stops or steps in order, and start each item with its name in bold and a full stop: `1. **Nam O.** Fill up before the pass.` Use bullets for anything else.
+- The first paragraph is set larger: make it answer the reader's question.
+
+**The FAQ page** is a site page (`list` shows it; you revise it, you cannot create it). Its headings carry its structure:
+
+- `##` with `###` headings under it is a group ("Before you rent"), and each `###` is a question. The words between the `##` and its first `###` introduce the group.
+- `##` without any `###` under it is a question by itself. An FAQ without groups is written this way, and stays valid.
+- Text before the first `##` introduces the page; a `###` there is a small heading of that text, not a question. The page needs at least one `##`, or the owner cannot publish it.
+- The first paragraph of an answer is set in bold type: put the answer itself there, in one to three sentences. A paragraph that is one link and nothing else is drawn as the way on: use it at the end of an answer.
+- The home page shows the first five questions and each topic's page the first two, so the most asked come first. Above ten questions the site folds them, all but the first.
+- A question's text makes its address (`/en/faq#question-…`). Do not reword a question without a reason: links to the old address would stop working.
+- Keep the same groups and questions in the same order in all six languages.
+
 ## 6. Writing each language
 
 - **Order:** write `vi` first. It is the source the owner checks. Then `en`, `ko`, `zh`, `ja`, `fr`.
@@ -176,7 +195,7 @@ The CLI reads only this subset. Anything else stops it with the line number in t
 **A new guide**
 
 1. Do section 1. Choose a short work folder name and create it.
-2. Plan the guide in Vietnamese: the reader's question, the sections, which facts from "Điều được nói", which keys, which blocks.
+2. Plan the guide in Vietnamese: the reader's question, its topic (section 8), the sections, which facts from "Điều được nói", which keys, which blocks.
 3. Write `<work>/vi.md` (front matter with `title`, `slug`, `description` only), then run `create-guide vi "<work>/vi.md"`. Note the id it prints.
 4. For each of `en`, `ko`, `zh`, `ja`, `fr`, in that order:
    1. `show <id> <locale> > "<work>/<locale>.md"`;
@@ -207,16 +226,21 @@ End with a short report:
 
 - the article's id and its Vietnamese title;
 - for each language: saved or not, the revision `save` printed, the title and the slug;
+- the topic you propose for a new guide, by its name in A2, for the owner to choose there:
+  - **Cung đường** (`ROAD_TRIPS`): a ride, its road, its stops and the best time;
+  - **Luật và giấy tờ** (`LICENCE_LAW`): licences, papers, traffic law;
+  - **Kinh nghiệm thuê xe** (`RENTING_RIDING`): choosing, collecting and returning a bike, riding in town or in the rain;
+  - **Ăn chơi Đà Nẵng** (`FOOD_OUT`): food and going out;
 - the `{{…}}` keys you used;
 - what the owner should check:
-  - topics you left out because they are not settled;
+  - subjects you left out because they are not settled;
   - facts you were unsure of;
   - every map with its label and coordinates;
   - links;
   - images you placed;
   - glossary gaps, with the translations you chose;
   - anything that failed;
-- a reminder that these are drafts: the owner reads each tab and its back translation in A2, then publishes.
+- a reminder that these are drafts: the owner reads each tab and its back translation in A2, chooses the topic and enters the author's name of a new guide in "Chủ đề và tác giả", then publishes.
 
 ## 9. When to stop
 

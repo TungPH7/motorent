@@ -3,6 +3,9 @@ import type { SitePage } from '@motorent/contracts/articles';
 /** The query of a model's page that names one of its bikes, by its plate: `?bike=43T1-000.01`. */
 export const BIKE_QUERY = 'bike';
 
+/** Where the guides are; everything about them has its address under it. */
+const GUIDES = '/guides';
+
 /**
  * The site's pages, after the language prefix: the same English segments in every language
  * (only CMS articles, the guides, get a slug per language). The one place paths are written.
@@ -20,8 +23,13 @@ export const ROUTES = {
   faq: '/faq',
   terms: '/terms',
   privacy: '/privacy',
-  guides: '/guides',
-  guide: (slug: string) => `/guides/${slug}`,
+  guides: GUIDES,
+  guide: (slug: string) => `${GUIDES}/${slug}`,
+  /** A page of all the guides; the first is the front page, at `guides`. */
+  guidesPage: (page: number) => (page === 1 ? GUIDES : `${GUIDES}/page/${page}`),
+  /** A page of one topic's guides, by the topic's slug; the first has no page segment. */
+  guideTopic: (slug: string, page = 1) =>
+    page === 1 ? `${GUIDES}/topics/${slug}` : `${GUIDES}/topics/${slug}/page/${page}`,
 } as const;
 
 /** The path of each site page, which a CMS article of the same page fills. */

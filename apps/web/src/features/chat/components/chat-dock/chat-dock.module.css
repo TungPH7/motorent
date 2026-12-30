@@ -27,6 +27,14 @@
   margin: 0;
   padding: 0;
   list-style: none;
+  /* Closed, it is not drawn at all once it has faded: at opacity 0 alone its labels would still
+     count as a layout shift when the font comes in. */
+  visibility: hidden;
+  transition: visibility var(--duration-list) var(--ease-out);
+}
+
+.dock[data-open='true'] .more {
+  visibility: visible;
 }
 
 .more .row {

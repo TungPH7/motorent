@@ -118,7 +118,7 @@
     },
     "notWritten": "Chưa viết",
     "retired": "Đã ngừng",
-    "faqHint": "Mỗi câu hỏi là một tiêu đề cấp 2, câu trả lời viết ngay bên dưới.",
+    "faqHint": "Câu hỏi là Tiêu đề lớn, câu trả lời viết ngay bên dưới. Để chia nhóm: Tiêu đề lớn là tên nhóm, mỗi câu hỏi trong nhóm là Tiêu đề nhỏ. Đừng dùng Tiêu đề nhỏ để chia mục trong câu trả lời: nó sẽ thành một câu hỏi, còn câu hỏi phía trên thành tên nhóm.",
     "createTitle": "Bài mới",
     "editTitle": "Soạn bài",
     "back": "Về danh sách bài",
@@ -341,7 +341,7 @@
         "PHOTO_MISSING": "Có ảnh đã bị ẩn hoặc không còn",
         "SHOP_VALUE_MISSING": "Có con số của dòng xe đã ngừng hoặc chưa cài giờ mở cửa",
         "INVALID": "Nội dung có khối không hợp lệ",
-        "QUESTION_REQUIRED": "Trang hỏi đáp cần ít nhất một câu hỏi (tiêu đề cấp 2)"
+        "QUESTION_REQUIRED": "Trang hỏi đáp cần ít nhất một câu hỏi (Tiêu đề lớn)"
       }
     },
     "versions": {

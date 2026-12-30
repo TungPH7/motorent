@@ -90,7 +90,8 @@ Mở Claude Code ở thư mục gốc của repo rồi viết, ví dụ:
 
 Nên nói rõ:
 
-- chủ đề, người đọc, những ý bạn muốn có;
+- đề tài, người đọc, những ý bạn muốn có;
+- bài thuộc chủ đề nào trong bốn chủ đề của web, nếu bạn đã biết (mục 5, bước 4);
 - trải nghiệm của chính tiệm, nếu có;
 - link YouTube muốn chèn. Agent không tự tìm video;
 - muốn sửa bài có sẵn thì đưa id bài, hoặc tên bài.
@@ -107,7 +108,8 @@ Agent để file nháp trong `tmp/cms-writer/`; git bỏ qua thư mục này.
 Cuối cùng agent báo:
 
 - id bài và các thứ tiếng đã lưu;
-- những chỗ bạn cần kiểm: chủ đề agent bỏ qua vì chưa chốt, điều agent không chắc, bản đồ và tọa độ, link, ảnh, từ còn thiếu trong bảng thuật ngữ.
+- chủ đề agent đề nghị cho bài, để bạn chọn trong A2;
+- những chỗ bạn cần kiểm: đề tài agent bỏ qua vì chưa chốt, điều agent không chắc, bản đồ và tọa độ, link, ảnh, từ còn thiếu trong bảng thuật ngữ.
 
 ## 5. Đọc bản nháp và bản dịch ngược trong A2, rồi đăng
 
@@ -116,12 +118,39 @@ Cuối cùng agent báo:
    - **Tiếng Việt** là bản gốc. Kiểm từng điều agent nói về giá, giao xe, giấy tờ.
    - Ở tab **Hàn, Trung, Nhật, Pháp**, mở **Bản dịch ngược sang tiếng Việt** để kiểm nghĩa. Nếu A2 báo bản dịch ngược viết cho một lần lưu cũ, thì chính tab đó đã được sửa sau khi viết bản dịch ngược: nhờ agent viết lại bản dịch ngược, hoặc đọc kỹ tab đó trước khi đăng.
 3. Kiểm những chỗ agent nêu trong báo cáo. Bản đồ và ảnh xem rõ nhất trong **Xem thử**.
-4. Ở khối **Chủ đề và tác giả** phía trên các tab, chọn chủ đề, nhập tên thật của người viết rồi bấm **Lưu**. Agent không làm được bước này, và cẩm nang chưa có chủ đề thì A2 không cho đăng.
+4. Ở khối **Chủ đề và tác giả** phía trên các tab, chọn chủ đề, nhập tên thật của người viết rồi bấm **Lưu**. Agent không làm được bước này, và cẩm nang chưa có chủ đề thì A2 không cho đăng. Bài đang có trên web thì thay đổi hiện ngay, không cần đăng lại.
+
+   | Chủ đề              | Dành cho bài về                                                    |
+   | ------------------- | ------------------------------------------------------------------ |
+   | Cung đường          | một chuyến đi: đường, chỗ dừng, thời điểm nên đi                   |
+   | Luật và giấy tờ     | bằng lái, giấy tờ, luật giao thông                                 |
+   | Kinh nghiệm thuê xe | chọn xe, nhận và trả xe, chạy xe trong thành phố, chạy xe trời mưa |
+   | Ăn chơi Đà Nẵng     | ăn uống, đi chơi buổi tối                                          |
+
+   Tên tác giả bỏ trống được, khi đó web ghi tên tiệm. Đừng ghi tên người không viết bài.
+
 5. Bấm **Đăng** ở từng tab đã đạt. Thứ tiếng chưa đăng thì không có trên web.
 
 Khi bạn sửa tab tiếng Việt, các tab khác hiện nhãn "Bản tiếng Việt đã thay đổi". Nhờ agent cập nhật các bản dịch, hoặc tắt nhãn nếu bạn chỉ sửa lỗi chính tả.
 
 Bảng thuật ngữ và từ khóa SEO vẫn là bản nháp. Cho tới khi người bản ngữ duyệt, nên nhờ người biết thứ tiếng đó đọc các bài quan trọng trước khi đăng.
+
+### Web lấy gì từ bài
+
+- **Ảnh đầu tiên** của bài là ảnh bìa: ảnh lên đầu trang, và không hiện lại trong bài.
+- **Tiêu đề cấp 2** vào mục lục của bài.
+- **Danh sách đánh số** thành con đường có cột cây số. Chữ in đậm ở đầu mỗi mục là tên chặng, ví dụ "**Nam Ô.** Đổ xăng ở đây trước khi lên đèo."
+
+### Trang Hỏi đáp
+
+Nhờ agent sửa trang Hỏi đáp thì đưa id của trang đó (mục **Nội dung** trong A2). Trang chia nhóm bằng tiêu đề:
+
+- **Tiêu đề cấp 2** là tên nhóm, ví dụ "Trước khi thuê", khi bên dưới có tiêu đề cấp 3.
+- **Tiêu đề cấp 3** là câu hỏi. Câu trả lời viết ngay bên dưới, câu quan trọng nhất ở đoạn đầu.
+- Tiêu đề cấp 2 **không có** tiêu đề cấp 3 bên dưới vẫn là một câu hỏi, nên bài không chia nhóm vẫn dùng được.
+- Chữ trước tiêu đề đầu tiên là lời dẫn của trang.
+- Trang chủ hiện 5 câu đầu, trang của một chủ đề cẩm nang hiện 2 câu đầu: đặt câu khách hay hỏi lên trước.
+- Trang có hơn 10 câu thì web gập mọi câu trừ câu đầu, khách bấm để mở. Đổi chữ của một câu hỏi thì địa chỉ dẫn thẳng tới câu đó cũng đổi.
 
 ## 6. Thu hồi token khi không dùng nữa
 

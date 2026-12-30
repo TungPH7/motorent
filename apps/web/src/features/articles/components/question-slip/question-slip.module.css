@@ -1,0 +1,102 @@
+.slip {
+  display: grid;
+  gap: var(--faq-slip-gap);
+  margin-block-start: var(--faq-slip-space);
+  padding: var(--faq-slip-pad);
+  border: var(--faq-slip-line);
+}
+
+.title {
+  --paper-size: var(--faq-slip-size);
+  --paper-column: var(--faq-slip-column);
+}
+
+.about {
+  margin-block-start: var(--space-12);
+}
+
+.label {
+  color: var(--paper-color-ink);
+  font-size: var(--faq-text-label);
+  font-weight: var(--paper-weight-topic);
+  line-height: var(--faq-leading-list);
+}
+
+/* Ruled paper: a line under each line of words, also under those that scroll. */
+.box {
+  display: block;
+  box-sizing: border-box;
+  inline-size: 100%;
+  block-size: var(--faq-box-size);
+  margin-block-start: var(--space-8);
+  padding: var(--space-4) var(--space-2);
+  border: 0;
+  border-radius: 0;
+  background: repeating-linear-gradient(
+      transparent 0 calc(var(--faq-box-line) - var(--space-2)),
+      var(--faq-color-rule) calc(var(--faq-box-line) - var(--space-2)) var(--faq-box-line)
+    )
+    local;
+  color: var(--paper-color-ink);
+  font: inherit;
+  font-size: var(--faq-box-text);
+  line-height: var(--faq-box-line);
+  resize: none;
+}
+
+.send {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: var(--space-10);
+  inline-size: var(--faq-send-width);
+  min-block-size: var(--faq-send-size);
+  margin-block-start: var(--space-16);
+  padding: var(--faq-send-pad);
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--app-color);
+  color: var(--app-ink);
+  font-size: var(--paper-text-body);
+  font-weight: var(--weight-button);
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.send:hover {
+  text-decoration: underline;
+}
+
+.mark {
+  flex: none;
+  inline-size: var(--space-22);
+  block-size: var(--space-22);
+  fill: currentcolor;
+}
+
+/* Shown in place of what only a script could make work (question-form). */
+.slip [data-without-script] {
+  display: none;
+  color: var(--paper-color-ink);
+  font-size: var(--paper-text-body);
+  font-weight: var(--paper-weight-topic);
+  overflow-wrap: anywhere;
+}
+
+@media (scripting: none) {
+  .slip [data-needs-script] {
+    display: none;
+  }
+
+  .slip [data-without-script] {
+    display: block;
+  }
+}
+
+@media (min-width: 64rem) {
+  .slip {
+    grid-template-columns: var(--faq-slip-columns);
+    align-items: center;
+  }
+}

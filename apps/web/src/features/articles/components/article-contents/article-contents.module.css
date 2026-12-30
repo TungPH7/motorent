@@ -1,0 +1,110 @@
+.phone {
+  background: var(--paper-color-none);
+  color: var(--paper-color-ink);
+}
+
+.summary {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  min-block-size: var(--guide-bar);
+  padding-inline: var(--space-16);
+  font-size: var(--paper-text-body);
+  font-weight: var(--paper-weight-topic);
+  list-style: none;
+  cursor: pointer;
+}
+
+.summary::-webkit-details-marker {
+  display: none;
+}
+
+.chevron {
+  flex: none;
+  inline-size: var(--space-18);
+  block-size: var(--space-18);
+  fill: none;
+  stroke: currentcolor;
+  stroke-linecap: round;
+  stroke-width: var(--guide-contents-stroke);
+}
+
+.phone[open] .chevron {
+  transform: scaleY(-1);
+}
+
+.phone .list {
+  padding: 0 var(--space-16) var(--space-8);
+}
+
+.wide {
+  display: none;
+}
+
+.link {
+  display: block;
+  padding-block: var(--guide-contents-pad);
+  color: var(--paper-color-body);
+  font-size: var(--paper-text-body);
+  line-height: var(--guide-contents-leading);
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+
+.link:hover {
+  text-decoration: underline;
+}
+
+@media (min-width: 64rem) {
+  .phone {
+    display: none;
+  }
+
+  .wide {
+    position: sticky;
+    inset-block-start: var(--space-24);
+    display: block;
+    max-block-size: var(--guide-contents-most);
+    overflow-y: auto;
+  }
+
+  .title {
+    margin-block-end: var(--space-10);
+    color: var(--paper-color-ink);
+    font-size: var(--text-lg);
+    font-weight: var(--paper-weight-name);
+    line-height: var(--guide-leading-short);
+  }
+
+  /* The mark moves nothing: the text is shifted, not pushed, and the room its heavier letters take
+     is kept by a copy no one sees or hears. */
+  .link {
+    display: grid;
+    padding-inline-end: calc(var(--space-14) * 2);
+  }
+
+  .link:focus-visible {
+    outline-offset: calc(var(--paper-focus-offset) * -1);
+  }
+
+  .link[aria-current] {
+    background: var(--paper-topic);
+    color: var(--paper-topic-ink);
+    font-weight: var(--paper-weight-topic);
+  }
+
+  .text,
+  .link::after {
+    grid-area: 1 / 1;
+  }
+
+  .link::after {
+    font-weight: var(--paper-weight-topic);
+    content: attr(data-text);
+    visibility: hidden;
+  }
+
+  .link[aria-current] .text {
+    transform: translateX(var(--space-14));
+  }
+}

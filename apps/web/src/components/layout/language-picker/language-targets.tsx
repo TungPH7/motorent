@@ -1,7 +1,7 @@
 'use client';
 
 import { createContext, useContext, type ReactNode } from 'react';
-import { NO_LANGUAGE_TARGETS, type LanguageTargets } from '~/lib/i18n/language-targets';
+import { NO_LANGUAGE_TARGETS, type LanguageTargets } from '~/lib/i18n/path-in-language';
 
 const LanguageTargetsContext = createContext<LanguageTargets>(NO_LANGUAGE_TARGETS);
 

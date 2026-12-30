@@ -6,7 +6,7 @@ import { PAGE_PATHS, ROUTES } from '~/config/routes';
 import { getArticleEntries } from '~/lib/api/articles-data';
 import { getBikeModels } from '~/lib/api/site-data';
 import { isPageEntry } from '~/lib/articles/page-entries';
-import { guideLanguagePaths, guideListLanguagePaths } from '~/lib/seo/guide-paths';
+import { guideLanguagePaths, guideLists } from '~/lib/seo/guide-paths';
 import { pageLanguagePaths } from '~/lib/seo/page-paths';
 import { languageAlternates, localizedUrl } from '~/lib/seo/urls';
 
@@ -25,7 +25,7 @@ const CMS_PAGES = SITE_PAGES.filter((page) => page !== 'PRIVACY');
  * Every page in every language with its alternates (§6.6.6). Read per request: a new model or guide
  * is listed as soon as the api has it; without the api the pages are still listed. A guide, or
  * about, contact, FAQ and terms, is listed only in the languages it is published in, with the
- * alternates it has.
+ * alternates it has; so is each page that lists the guides, or those of a topic.
  */
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const siteUrl = serverEnv().SITE_URL;
@@ -55,17 +55,15 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         : [];
     });
   });
-  const listPaths = guideListLanguagePaths(guides);
-  const listAlternates = { languages: languageAlternates(siteUrl, listPaths) };
-  const guideList = locales.flatMap((locale) =>
-    listPaths[locale] === undefined
-      ? []
-      : [{ url: localizedUrl(siteUrl, locale, ROUTES.guides), alternates: listAlternates }],
-  );
+  const guideListPages = guideLists(guides).flatMap(({ path, locales: present }) => {
+    const paths = Object.fromEntries(present.map((locale) => [locale, path]));
+    const alternates = { languages: languageAlternates(siteUrl, paths) };
+    return present.map((locale) => ({ url: localizedUrl(siteUrl, locale, path), alternates }));
+  });
   const guidePages = guides.map((entry) => ({
     url: localizedUrl(siteUrl, entry.locale, ROUTES.guide(entry.slug)),
     lastModified: new Date(entry.publishedAt),
     alternates: { languages: languageAlternates(siteUrl, guideLanguagePaths(entry)) },
   }));
-  return [...pages, ...cmsPages, ...guideList, ...guidePages];
+  return [...pages, ...cmsPages, ...guideListPages, ...guidePages];
 }

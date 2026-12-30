@@ -1,0 +1,118 @@
+.title {
+  --paper-headline-color: var(--paper-color-red);
+  --paper-size: var(--front-title-size);
+  --paper-leading: var(--front-title-leading);
+  --paper-giant-tracking: var(--front-title-tracking);
+  margin-block-end: var(--front-title-end);
+  margin-inline-start: var(--front-title-pull);
+}
+
+.about {
+  --paper-text-size: var(--front-about-text);
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: var(--front-about-gap);
+  margin: var(--front-about-space);
+}
+
+/* A phone has no room for it, as drawn: each guide has its date. */
+.update {
+  display: none;
+}
+
+.top {
+  display: grid;
+  gap: var(--front-top-gap);
+  margin-block-start: var(--front-top-space);
+}
+
+.stories,
+.photoRows,
+.photoRow {
+  display: grid;
+  gap: var(--front-gap);
+}
+
+.photoRows,
+.colourRows,
+.foot {
+  margin-block-start: var(--front-gap);
+}
+
+.colourRows {
+  margin-inline: calc(var(--paper-space-side) * -1);
+}
+
+@media (min-width: 64rem) {
+  .about {
+    padding: var(--front-about-pad);
+    border-block-start: var(--paper-line-heavy);
+  }
+
+  .update {
+    display: block;
+    flex: none;
+  }
+
+  .top[data-beside='colour'] {
+    grid-template-columns: var(--front-columns-colour);
+    gap: var(--front-columns-colour-gap);
+  }
+
+  .top[data-beside='stories'] {
+    grid-template-columns: var(--front-columns-stories);
+    gap: var(--front-gap);
+  }
+
+  .stories {
+    --paper-story-ratio: var(--front-story-ratio-beside);
+    --paper-story-size: var(--front-story-size-beside);
+    align-content: start;
+    gap: var(--front-line-space);
+  }
+
+  .stories > * + * {
+    padding-block-start: var(--front-line-space);
+    border-block-start: var(--paper-line);
+  }
+
+  .photoRows {
+    padding-block-start: var(--front-line-space);
+    border-block-start: var(--paper-line-heavy);
+  }
+
+  .photoRow {
+    --paper-story-ratio: var(--front-story-ratio-alone);
+  }
+
+  /* Of two in a row the newer has the wide place: on the right, in the next row on the left. */
+  .photoRow[data-count='2'] {
+    grid-template-columns: var(--front-columns-narrow-wide);
+  }
+
+  .photoRow[data-count='2']:nth-child(even) {
+    grid-template-columns: var(--front-columns-wide-narrow);
+  }
+
+  .photoRow[data-count='2'] > :first-child {
+    --paper-story-ratio: var(--front-story-ratio-wide);
+  }
+
+  .photoRow[data-count='2'] > :last-child {
+    --paper-story-ratio: var(--front-story-ratio-narrow);
+  }
+
+  .photoRow[data-count='2']:nth-child(odd) > :last-child {
+    order: -1;
+  }
+
+  .colourRows {
+    margin: var(--front-colours-space);
+  }
+
+  .colourRow[data-count='2'] {
+    display: grid;
+    grid-template-columns: var(--front-columns-pair);
+  }
+}
