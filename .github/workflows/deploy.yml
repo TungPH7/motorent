@@ -1,13 +1,15 @@
 name: Deploy
 
-# After CI passes on a push to main: push the images to GHCR, then deploy them on the VPS.
+# A merge to main goes to the site at once: push the images to GHCR, then deploy them on the VPS,
+# which backs up, checks the new release and goes back to the old one if it does not answer. Nothing
+# is tested again here: `allowed` lets through only the merge of a pull request whose CI passed.
 # Off until the repo variable DEPLOY_ENABLED is "true" (set once the VPS is ready).
 on:
-  workflow_run:
-    workflows: [CI]
-    types: [completed]
+  push:
     branches: [main]
+    paths-ignore: ['docs/**', '**.md']
 
+# One at a time. Of the merges that wait, GitHub keeps the newest, which holds the others.
 concurrency:
   group: deploy
   cancel-in-progress: false
@@ -16,30 +18,37 @@ permissions:
   contents: read
 
 jobs:
+  allowed:
+    name: The pull request passed CI
+    if: vars.DEPLOY_ENABLED == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      pull-requests: read
+      checks: read
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Look up its CI
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash infra/scripts/ci-passed.sh "$GITHUB_REPOSITORY" "$GITHUB_SHA"
+
   publish:
     name: Push images
-    # The branch filter alone also matches a fork's pull request from a branch named "main":
-    # deploy only what was pushed to this repository.
-    if: >-
-      vars.DEPLOY_ENABLED == 'true' &&
-      github.event.workflow_run.conclusion == 'success' &&
-      github.event.workflow_run.event == 'push' &&
-      github.event.workflow_run.head_repository.full_name == github.repository
+    needs: allowed
     runs-on: ubuntu-24.04
+    timeout-minutes: 20
     permissions:
       contents: read
       packages: write
-    env:
-      SHA: ${{ github.event.workflow_run.head_sha }}
     steps:
       - uses: actions/checkout@v7
-        with:
-          ref: ${{ github.event.workflow_run.head_sha }}
 
       # GHCR names must be lower case.
       - name: Registry
-        id: registry
-        run: echo "registry=ghcr.io/${GITHUB_REPOSITORY_OWNER,,}" >> "$GITHUB_OUTPUT"
+        run: echo "REGISTRY=ghcr.io/${GITHUB_REPOSITORY_OWNER,,}" >> "$GITHUB_ENV"
 
       - uses: docker/setup-buildx-action@v4
 
@@ -49,43 +58,15 @@ jobs:
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: api
-        uses: docker/build-push-action@v7
+      - name: Build and push
+        uses: docker/bake-action@v7
+        env:
+          TAG: ${{ github.sha }}
+          WRITE_CACHE: 'true'
         with:
-          context: .
-          file: apps/api/Dockerfile
-          target: runtime
+          source: .
+          files: infra/docker-bake.hcl
           push: true
-          tags: ${{ steps.registry.outputs.registry }}/motorent-api:${{ env.SHA }}
-          cache-from: type=gha,scope=api
-
-      - name: migrate
-        uses: docker/build-push-action@v7
-        with:
-          context: .
-          file: apps/api/Dockerfile
-          target: migrate
-          push: true
-          tags: ${{ steps.registry.outputs.registry }}/motorent-api-migrate:${{ env.SHA }}
-          cache-from: type=gha,scope=api
-
-      - name: admin
-        uses: docker/build-push-action@v7
-        with:
-          context: .
-          file: apps/admin/Dockerfile
-          push: true
-          tags: ${{ steps.registry.outputs.registry }}/motorent-admin:${{ env.SHA }}
-          cache-from: type=gha,scope=admin
-
-      - name: web
-        uses: docker/build-push-action@v7
-        with:
-          context: .
-          file: apps/web/Dockerfile
-          push: true
-          tags: ${{ steps.registry.outputs.registry }}/motorent-web:${{ env.SHA }}
-          cache-from: type=gha,scope=web
 
   deploy:
     name: Deploy to the VPS
@@ -95,12 +76,11 @@ jobs:
     permissions:
       contents: read
       packages: read
+    timeout-minutes: 20
     env:
-      SHA: ${{ github.event.workflow_run.head_sha }}
+      SHA: ${{ github.sha }}
     steps:
       - uses: actions/checkout@v7
-        with:
-          ref: ${{ github.event.workflow_run.head_sha }}
 
       - name: Known hosts
         env:
