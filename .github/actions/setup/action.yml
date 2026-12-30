@@ -1,0 +1,29 @@
+name: Set up the workspace
+description: Node, pnpm with its cache, the dependencies, and the contracts package every app imports.
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-node@v6
+      with:
+        node-version: 24.17.0
+
+    # Corepack reads packageManager (pnpm@11.12.0) from package.json.
+    - name: Enable Corepack
+      shell: bash
+      run: |
+        corepack enable
+        echo "STORE_PATH=$(pnpm store path --silent)" >> "$GITHUB_ENV"
+
+    - uses: actions/cache@v6
+      with:
+        path: ${{ env.STORE_PATH }}
+        key: ${{ runner.os }}-pnpm-${{ hashFiles('pnpm-lock.yaml') }}
+        restore-keys: ${{ runner.os }}-pnpm-
+
+    - name: Install
+      shell: bash
+      run: pnpm install --frozen-lockfile
+
+    - name: Build contracts
+      shell: bash
+      run: pnpm --filter @motorent/contracts build

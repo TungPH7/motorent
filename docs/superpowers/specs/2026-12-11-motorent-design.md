@@ -97,11 +97,11 @@ Lighthouse 13 (PageSpeed Insights):
 | CLS            | 0                              | ≤ 0,001 |
 | Speed Index    | ≤ 1,1 s                        | ≤ 0,4 s |
 
-TBT trên mobile ban đầu là ≤ 80 ms. Ngày 24/12/2026 chủ tiệm nâng lên ≤ 120 ms. Lý do: riêng phần khởi động JS của Next 16 và React 19 đã chặn khoảng 90–108 ms ở mọi trang khi Lighthouse mô phỏng trên máy CI, nên mốc 80 ms chỉ đạt nhờ may (`.superpowers/perf/tbt-root-cause.md` trong máy người làm). Mốc 120 ms vẫn chặn merge, cùng điểm Performance ≥ 99 và TBT desktop ≤ 10 ms.
+TBT trên mobile ban đầu là ≤ 80 ms. Ngày 24/12/2026 chủ tiệm nâng lên ≤ 120 ms. Lý do: riêng phần khởi động JS của Next 16 và React 19 đã chặn khoảng 90–108 ms ở mọi trang khi Lighthouse mô phỏng trên máy CI, nên mốc 80 ms chỉ đạt nhờ may (`.superpowers/perf/tbt-root-cause.md` trong máy người làm). Từ ngày 30/12/2026 các mốc được đo mỗi đêm và không chặn merge nữa (xem cuối mục này).
 
 Từ ngày 30/12/2026, CI chấm TBT bằng trung vị của 5 số đo (Đã chốt), mốc giữ nguyên. Trước đó CI lấy TBT của lượt "tiêu biểu", tức lượt gần trung vị nhất về FCP và thời điểm tương tác được. Hai số này chỉ chênh vài ms giữa các lượt, nên có khi CI lấy đúng lượt có TBT xấu nhất.
 
-Cùng ngày, chủ dự án chốt đo với cỡ dữ liệu của tiệm: CI ẩn các dòng xe do e2e của A2 để lại trước khi chạy Lighthouse (Đã chốt). Đổi lại, CI không còn báo sớm khi trang nặng lên vì nhiều dòng xe. Khi tiệm có khoảng 10 dòng xe trở lên thì cần làm nhẹ bảng giá: với 27 dòng, trang Prices có hơn 4.100 phần tử, một nửa là ô chữ, và TBT ở máy CI chậm là 121 ms.
+Cùng ngày, chủ dự án chốt đo với cỡ dữ liệu của tiệm: Lighthouse chạy trên một stack riêng, chỉ có các dòng xe mẫu, không có xe do e2e của A2 để lại (Đã chốt). Đổi lại, CI không còn báo sớm khi trang nặng lên vì nhiều dòng xe. Khi tiệm có khoảng 10 dòng xe trở lên thì cần làm nhẹ bảng giá: với 27 dòng, trang Prices có hơn 4.100 phần tử, một nửa là ô chữ, và TBT ở máy CI chậm là 121 ms.
 
 **Độ mượt khi cuộn** (`misc/ac/p1.png`):
 
@@ -115,7 +115,17 @@ Cùng ngày, chủ dự án chốt đo với cỡ dữ liệu của tiệm: CI �
 - Khai báo cho crawler: `sitemap.xml`, `robots.txt`, canonical, Open Graph, Twitter card, và JSON-LD gồm Organization, một loại doanh nghiệp địa phương, ImageObject, PostalAddress, OpeningHoursSpecification, WebSite.
 - **Đề xuất của Claude:** loại doanh nghiệp dùng `AutoRental` (một loại con của `LocalBusiness`), đúng nghề hơn `SportsActivityLocation` trong ảnh mẫu.
 
-**Đề xuất của Claude:** các mốc trên áp dụng cho mọi loại trang công khai: trang chủ, danh sách xe, chi tiết xe, một bài viết, bảng giá. Lighthouse CI chạy trong GitHub Actions và chặn merge khi trượt mốc.
+**Đề xuất của Claude:** các mốc trên áp dụng cho mọi loại trang công khai: trang chủ, danh sách xe, chi tiết xe, một bài viết, bảng giá. Lighthouse CI chạy trong GitHub Actions.
+
+**Cách chạy CI (Đã chốt 30/12/2026).** Mục tiêu: mỗi phần A1, A2, api xong dưới 10 phút, nhiều nhất 15 phút, và tính năng lên web trong khoảng 10 phút sau khi gộp.
+
+| Lúc                                          | Chạy gì                                                                                                  | Khi đỏ                        |
+| -------------------------------------------- | -------------------------------------------------------------------------------------------------------- | ----------------------------- |
+| Pull request (`ci.yml`)                      | Phần mà PR đụng tới, mỗi phần một máy: lint, kiểm kiểu, test, build; e2e của A1 và A2 trên Chromium      | Không deploy được             |
+| Gộp vào `main` (`deploy.yml`)                | Không test lại. Chỉ deploy commit gộp từ một PR có CI xanh; sao lưu, kiểm nhanh, hỏng thì quay về bản cũ | Web giữ bản cũ                |
+| 2 giờ sáng mỗi ngày, và khi cần (`full.yml`) | Mọi e2e trên Chromium, Safari (WebKit), Firefox; e2e đo lường; Lighthouse với các mốc ở trên             | Sửa trong ngày, không chặn ai |
+
+Các mốc giữ nguyên. Đổi lại, lỗi riêng của Safari, Firefox hoặc một trang chậm có thể ở trên web tối đa khoảng một ngày. PR nào dễ làm trang chậm thì chạy thêm `gh workflow run full.yml --ref <nhánh>` trước khi gộp. Khi có nhiều người cùng làm, chuyển repo sang tài khoản tổ chức để dùng merge queue.
 
 ### 4.2 Ngôn ngữ
 
@@ -208,7 +218,7 @@ GitHub Actions ─► VPS (build, triển khai, smoke test)
     - **Đề xuất của Claude:** A2 và A3 bỏ basic auth vì đã có đăng nhập riêng. Web vẫn có mật khẩu và `noindex`.
   - **Từ Phase 1b:** bỏ mật khẩu ở web, mở cho Google.
 - **Triển khai bằng GitHub Actions** khi merge vào `main`:
-  1. Lint, kiểm kiểu, test, Lighthouse CI.
+  1. Ở pull request: lint, kiểm kiểu, test, build, e2e trên Chromium (§4.1, "Cách chạy CI").
   2. Build image.
   3. Sao lưu database.
   4. Chạy migration.
