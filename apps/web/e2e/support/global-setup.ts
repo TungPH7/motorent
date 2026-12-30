@@ -53,13 +53,16 @@ export default async function globalSetup(config: FullConfig): Promise<() => Pro
   const api = await ownerApi();
   const saved = await readSettings(api);
   const restore = async () => {
-    await writeChatSettings(api, {
+    // Signed in anew: a session lasts 15 minutes, a run on a slow machine longer.
+    const owner = await ownerApi();
+    await writeChatSettings(owner, {
       chatChannels: saved.chatChannels,
       secondApps: saved.secondApps,
       googleRating: saved.googleRating,
       googleReviewUrl: saved.googleReviewUrl,
     });
-    await writeShopSettings(api, saved);
+    await writeShopSettings(owner, saved);
+    await owner.dispose();
     await api.dispose();
   };
 
