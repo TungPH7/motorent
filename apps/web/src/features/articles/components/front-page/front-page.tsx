@@ -6,6 +6,7 @@ import { PaperSheet } from '../paper/paper-sheet';
 import { BikeAd } from '../bike-ad/bike-ad';
 import { GuidePager } from '../guide-pager/guide-pager';
 import { GiantTitle } from '../paper/giant-title';
+import type { RowPlace } from '../paper/headline-places';
 import { PhotoStory } from '../paper/photo-story';
 import { Steady } from '../paper/steady';
 import { LeadStory } from './lead-story';
@@ -21,14 +22,16 @@ export interface FrontPageProps extends FrontPageInput {
 }
 
 /** The photo's share of the sheet, by where its story stands (front-page.module.css). */
-const BESIDE_SIZES = '(min-width: 90rem) 25rem, (min-width: 64rem) 28vw, 100vw';
-const NARROW_SIZES = '(min-width: 90rem) 34rem, (min-width: 64rem) 38vw, 100vw';
-const WIDE_SIZES = '(min-width: 90rem) 42rem, (min-width: 64rem) 47vw, 100vw';
-const ALONE_SIZES = '(min-width: 90rem) 75rem, (min-width: 64rem) 84vw, 100vw';
+const SIZES: Record<RowPlace, string> = {
+  beside: '(min-width: 90rem) 25rem, (min-width: 64rem) 28vw, 100vw',
+  narrow: '(min-width: 90rem) 34rem, (min-width: 64rem) 38vw, 100vw',
+  wide: '(min-width: 90rem) 42rem, (min-width: 64rem) 47vw, 100vw',
+  alone: '(min-width: 90rem) 75rem, (min-width: 64rem) 84vw, 100vw',
+};
 
 /** Of two in a row the first, the newer, has the wide place. */
-const rowSizes = (count: number, index: number): string =>
-  count === 1 ? ALONE_SIZES : index === 0 ? WIDE_SIZES : NARROW_SIZES;
+const rowPlace = (count: number, index: number): RowPlace =>
+  count === 1 ? 'alone' : index === 0 ? 'wide' : 'narrow';
 
 /**
  * The guides as a local newspaper (approved drawings PaperList and PaperToday): the newest guide
@@ -56,7 +59,7 @@ export function FrontPage({ site, ...input }: FrontPageProps) {
           {view.stories.length > 0 && (
             <div className={styles.stories}>
               {view.stories.map((guide) => (
-                <PhotoStory key={guide.id} guide={guide} sizes={BESIDE_SIZES} />
+                <PhotoStory key={guide.id} guide={guide} place="beside" sizes={SIZES.beside} />
               ))}
             </div>
           )}
@@ -65,9 +68,12 @@ export function FrontPage({ site, ...input }: FrontPageProps) {
           <div className={styles.photoRows}>
             {view.photoRows.map((row) => (
               <div key={row[0]?.id} className={styles.photoRow} data-count={row.length}>
-                {row.map((guide, index) => (
-                  <PhotoStory key={guide.id} guide={guide} sizes={rowSizes(row.length, index)} />
-                ))}
+                {row.map((guide, index) => {
+                  const place = rowPlace(row.length, index);
+                  return (
+                    <PhotoStory key={guide.id} guide={guide} place={place} sizes={SIZES[place]} />
+                  );
+                })}
               </div>
             ))}
           </div>
@@ -84,7 +90,7 @@ export function FrontPage({ site, ...input }: FrontPageProps) {
                   <ColourBlock
                     key={block.topic?.topic ?? 'none'}
                     {...block}
-                    place={index === 0 ? 'wide' : 'narrow'}
+                    place={rowPlace(row.length, index)}
                     parked={view.parked}
                   />
                 ))}

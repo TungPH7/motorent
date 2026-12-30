@@ -2,6 +2,7 @@ import { Link } from '~/i18n/navigation';
 import type { GuideCard } from '../paper/guide-card';
 import { GuideMeta } from '../paper/guide-meta';
 import { Headline } from '../paper/headline';
+import { topicPlace } from '../paper/headline-places';
 import { PaperPhoto } from '../paper/paper-photo';
 import { Steady } from '../paper/steady';
 import print from '../paper/paper-type.module.css';
@@ -28,7 +29,12 @@ export function TopicGuide({ guide, first }: { guide: GuideCard; first: boolean 
           <PaperPhoto src={guide.photo} sizes={first ? FIRST_SIZES : PHOTO_SIZES} first={first} />
         </Link>
       )}
-      <Headline as="h2" title={guide.title} className={styles.title}>
+      <Headline
+        as="h2"
+        title={guide.title}
+        place={topicPlace(first, guide.photo !== null)}
+        className={styles.title}
+      >
         <Link href={guide.href} className={`${print.link} ${print.hit} ${styles.link}`}>
           {guide.title}
         </Link>

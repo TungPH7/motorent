@@ -1,6 +1,8 @@
 import { useId } from 'react';
 import { BikeCutout } from '~/components/bikes/bike-cutout/bike-cutout';
 import { Link } from '~/i18n/navigation';
+import { Headline } from '../paper/headline';
+import { HEADLINE_PLACES } from '../paper/headline-places';
 import print from '../paper/paper-type.module.css';
 import styles from './bike-column-ad.module.css';
 import { useBikeAd, type BikeAdProps } from './use-bike-ad';
@@ -15,9 +17,13 @@ export function BikeColumnAd(props: BikeAdProps) {
   if (bikes.length === 0) return null;
   return (
     <section aria-labelledby={titleId} className={styles.ad}>
-      <h2 id={titleId} className={`${print.headline} ${styles.title}`}>
-        {title}
-      </h2>
+      <Headline
+        as="h2"
+        id={titleId}
+        title={title}
+        place={HEADLINE_PLACES.columnAd}
+        className={styles.title}
+      />
       <ul role="list" className={styles.bikes}>
         {bikes.map((bike) => (
           <li key={bike.slug} className={styles.line}>

@@ -7,6 +7,8 @@ import { TOPIC_SLUGS } from '~/lib/articles/guide-topics';
 import { PaperSheet } from '../paper/paper-sheet';
 import { GuidePager } from '../guide-pager/guide-pager';
 import { GiantTitle } from '../paper/giant-title';
+import { Headline } from '../paper/headline';
+import { HEADLINE_PLACES } from '../paper/headline-places';
 import { Steady } from '../paper/steady';
 import { topicTiles } from '../paper/paper-tiles';
 import paper from '../paper/paper-tokens.module.css';
@@ -52,9 +54,13 @@ export function TopicPage(props: TopicPageProps) {
           <div className={styles.foot}>
             {quickAnswers.questions.length > 0 && (
               <section aria-labelledby={quickId}>
-                <h2 id={quickId} className={`${print.headline} ${styles.heading}`}>
-                  {quickAnswers.title}
-                </h2>
+                <Headline
+                  as="h2"
+                  id={quickId}
+                  title={quickAnswers.title}
+                  place={HEADLINE_PLACES.topicFoot}
+                  className={styles.heading}
+                />
                 <ul role="list" className={styles.questions}>
                   {quickAnswers.questions.map((question) => (
                     <li key={question}>
@@ -68,9 +74,13 @@ export function TopicPage(props: TopicPageProps) {
             )}
             {moreTopics.topics.length > 0 && (
               <section aria-labelledby={moreId}>
-                <h2 id={moreId} className={`${print.headline} ${styles.heading}`}>
-                  {moreTopics.title}
-                </h2>
+                <Headline
+                  as="h2"
+                  id={moreId}
+                  title={moreTopics.title}
+                  place={HEADLINE_PLACES.topicFoot}
+                  className={styles.heading}
+                />
                 <ul role="list" className={styles.topics}>
                   {moreTopics.topics.map((other) => (
                     <li key={other.topic}>

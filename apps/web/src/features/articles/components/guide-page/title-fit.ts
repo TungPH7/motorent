@@ -1,11 +1,10 @@
 import { letterUnits } from '~/lib/format/ring-text';
-import { heavyTextEm, unbrokenParts, widestWord } from '~/lib/format/text-fit';
+import { steadyFit } from '~/lib/format/steady-fit';
+import { heavyTextEm } from '~/lib/format/text-fit';
+import { HEADLINE_SPACE_EM, HEADLINE_TRACKING_EM } from '../paper/headline-places';
 
 /** The length of the drawn title ("Hai Van Pass, the easy way"), in Latin letters. */
 const DRAWN_UNITS = 30;
-
-/** Letters of the device's own faces, before and after the brand face comes. */
-const DEVICE_LETTERS = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}]/u;
 
 /** The title's drawn sizes (guide-tokens.module.css) in the columns it stands in, in pixels: a phone's,
  * then the wide sheet's. Size and column grow together on both, so one place stands for every width of
@@ -20,36 +19,13 @@ export const PLACES = {
     { size: 212, column: 1200 },
   ],
 };
-type Place = (typeof PLACES)['cover'][number];
 
-/** The room between two words and the letters' spacing (paper-tokens.module.css), in em. */
-export const SPACE_EM = 0.03;
-export const TRACKING_EM = -0.045;
 /** How wide a line runs in the faces that stand in for the brand one, as shares of its own width:
- * measured on the titles in Segoe UI, Arial and Roboto, nine lines in ten lie between these. */
-const NARROWEST = 0.955;
-const WIDEST = 1.025;
-/** How far down a size is looked for, and in what steps. */
+ * measured on the titles in Segoe UI, Arial and Roboto, nine lines in ten lie between these. The
+ * title moves the whole page, so it keeps more room than the faces of a headline ask for. */
+const FACES = [0.955, 1.025].map((stretch) => ({ textEm: heavyTextEm, stretch }));
+/** How far down a size is looked for. */
 const LEAST = 0.88;
-const STEP = 0.01;
-
-const wordEm = (word: string) => heavyTextEm(word) + [...word].length * TRACKING_EM;
-
-/** The lines a title breaks into, a letter `spread` times as wide as the brand face's. */
-function lines(parts: readonly string[], size: number, column: number, spread: number): number {
-  const space = heavyTextEm(' ') + SPACE_EM + TRACKING_EM;
-  let count = 1;
-  let filled = 0;
-  let room = 0;
-  for (const part of parts) {
-    const width = wordEm(part) * size * spread;
-    const next = filled + room + width;
-    if (next > column && filled > 0) count += 1;
-    filled = next > column ? width : next;
-    room = part.endsWith('-') ? 0 : space * size * spread;
-  }
-  return count;
-}
 
 /**
  * The share of its drawn size a guide's title is set at; undefined at that size. A letter takes room
@@ -59,20 +35,13 @@ function lines(parts: readonly string[], size: number, column: number, spread: n
  * and the whole page would move by a line of it.
  */
 export function titleFit(title: string, hasCover: boolean): number | undefined {
-  const drawn = Math.min(1, Math.sqrt(DRAWN_UNITS / letterUnits(title)));
-  let best = { fit: drawn, steady: 0 };
-  if (!DEVICE_LETTERS.test(title)) {
-    const parts = unbrokenParts(title);
-    const widest = heavyTextEm(widestWord(title));
-    const isSteady = ({ size, column }: Place, fit: number) => {
-      const fitted = Math.min(size * fit, column / widest);
-      return lines(parts, fitted, column, NARROWEST) === lines(parts, fitted, column, WIDEST);
-    };
-    const places = PLACES[hasCover ? 'cover' : 'plain'];
-    for (let fit = drawn; fit >= drawn * LEAST; fit -= STEP) {
-      const steady = places.filter((place) => isSteady(place, fit)).length;
-      if (steady > best.steady) best = { fit, steady };
-    }
-  }
-  return best.fit === 1 ? undefined : Number(best.fit.toFixed(3));
+  const places = PLACES[hasCover ? 'cover' : 'plain'];
+  const fit = steadyFit(title, {
+    spots: places.map((place) => ({ ...place, tracking: HEADLINE_TRACKING_EM.usual })),
+    faces: FACES,
+    wordSpace: HEADLINE_SPACE_EM,
+    from: Math.min(1, Math.sqrt(DRAWN_UNITS / letterUnits(title))),
+    least: LEAST,
+  });
+  return fit === 1 ? undefined : Number(fit.toFixed(3));
 }

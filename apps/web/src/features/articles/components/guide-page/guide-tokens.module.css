@@ -45,6 +45,7 @@
   --guide-lead-leading: 1.5;
   --guide-section-size: 34;
   --guide-section-column: 322;
+  --guide-section-max: var(--guide-measure);
   --guide-section-leading: 1.04;
   --guide-section-space: 2.5rem;
   --guide-part-size: 25;
@@ -83,6 +84,7 @@
   --guide-stone-shadow: 0 0.3125rem 0 0.0625rem rgba(16, 41, 59, 0.18);
 
   --guide-ad-space: 1.25rem;
+  --guide-ad-pad: 1.125rem calc(18 * var(--paper-u));
   --guide-ad-size: 31;
   --guide-ad-column: 246;
   --guide-ad-stand: 4.375rem;
@@ -124,6 +126,8 @@
     --guide-lead-text: 1.5rem;
     --guide-section-size: 48;
     --guide-section-column: 680;
+    /* The text keeps its measure on a narrower sheet, its headlines their lines. */
+    --guide-section-max: calc(680 * var(--paper-u));
     --guide-section-space: 3.75rem;
     --guide-part-size: 32;
     --guide-figure-space: 2.5rem;
@@ -148,6 +152,7 @@
     --guide-stop-name: 1.5625rem;
 
     --guide-ad-space: 0;
+    --guide-ad-pad: 1.125rem;
 
     --guide-more-space: 4rem;
     --guide-more-pad: 1.875rem;

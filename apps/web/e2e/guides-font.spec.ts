@@ -226,3 +226,33 @@ for (const viewport of VIEWPORTS) {
     });
   }
 }
+
+/** Each kind of page keeps a headline's column in step with its size, so a check covers its widths. */
+const HEADLINE_WIDTHS = [...PHONE_WIDTHS, 1024, 1280, 1440, 1600];
+
+for (const path of PATHS) {
+  test(`every headline of ${path} has the same lines in both faces, at every width`, async ({
+    page,
+  }) => {
+    await countTextLines(page);
+    const release = await holdFonts(page);
+    await page.goto(path, { waitUntil: 'domcontentloaded' });
+    const headings = page.getByRole('main').getByRole('heading');
+    await expect(headings.first()).toBeVisible();
+    expect(await headings.count()).toBeGreaterThan(1);
+    const measure = async () => {
+      const rows: string[] = [];
+      for (const width of HEADLINE_WIDTHS) {
+        await page.setViewportSize({ width, height: 900 });
+        const lines = await headings.evaluateAll((all) =>
+          all.map((heading) => `${heading.textContent}: ${window.__textLines?.(heading).drawn}`),
+        );
+        rows.push(...lines.map((line) => `${width} ${line}`));
+      }
+      return rows;
+    };
+    const before = await measure();
+    await release();
+    expect(await measure()).toEqual(before);
+  });
+}

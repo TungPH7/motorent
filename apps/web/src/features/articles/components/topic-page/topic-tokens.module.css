@@ -58,6 +58,7 @@
     --topic-photo-ratio: 420 / 250;
     --topic-photo-space: 0;
     --topic-guide-column: 552;
+    --topic-guide-max: calc(800 * var(--paper-u));
     --topic-guide-first: 91;
     --topic-guide-next: 58;
     --topic-guide-next-photo: 54;

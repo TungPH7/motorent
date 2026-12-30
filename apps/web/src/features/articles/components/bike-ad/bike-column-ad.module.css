@@ -1,6 +1,6 @@
 .ad {
   margin-block-start: var(--guide-ad-space);
-  padding: var(--space-18);
+  padding: var(--guide-ad-pad);
   border: var(--paper-ad-line) solid var(--paper-color-ink);
 }
 

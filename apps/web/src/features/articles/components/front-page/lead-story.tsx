@@ -2,13 +2,11 @@ import { Link } from '~/i18n/navigation';
 import type { GuideCard } from '../paper/guide-card';
 import { GuideMeta } from '../paper/guide-meta';
 import { Headline } from '../paper/headline';
+import { leadPlace, type LeadBeside } from '../paper/headline-places';
 import { PaperPhoto } from '../paper/paper-photo';
 import { Steady } from '../paper/steady';
 import print from '../paper/paper-type.module.css';
 import styles from './lead-story.module.css';
-
-/** What stands beside the lead story, which leaves it more or less of the row. */
-export type LeadBeside = 'colour' | 'stories' | 'none';
 
 /** The photo is cropped to its box, so it is wider than the box where the box is taller. */
 const PHOTO_SIZES: Record<LeadBeside, string> = {
@@ -23,7 +21,12 @@ export function LeadStory({ guide, beside }: { guide: GuideCard; beside: LeadBes
     <article className={styles.lead} data-photo={guide.photo === null ? undefined : 'true'}>
       <Link href={guide.href} className={`${print.link} ${styles.link}`}>
         {guide.photo !== null && <PaperPhoto src={guide.photo} sizes={PHOTO_SIZES[beside]} first />}
-        <Headline as="h2" title={guide.title} className={styles.title}>
+        <Headline
+          as="h2"
+          title={guide.title}
+          place={leadPlace(beside, guide.photo !== null)}
+          className={styles.title}
+        >
           <span className={styles.strip}>{guide.title}</span>
         </Headline>
       </Link>

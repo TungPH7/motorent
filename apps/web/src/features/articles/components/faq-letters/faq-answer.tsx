@@ -3,6 +3,7 @@ import { useTranslations } from 'next-intl';
 import { hasVisibleInline } from '~/lib/articles/visible-inline';
 import { ArticleBody, type ArticleBodyProps, type BodyPen } from '../article-body/article-body';
 import { Headline } from '../paper/headline';
+import { HEADLINE_PLACES } from '../paper/headline-places';
 import { Steady } from '../paper/steady';
 import { isWayOn } from './is-way-on';
 import styles from './faq-answer.module.css';
@@ -46,7 +47,12 @@ export function FaqAnswer({ content, isIntro = false, isFirst = false, ...props 
       case 'heading': {
         const words = block.content ?? [];
         return hasVisibleInline(words) ? (
-          <Headline as="h2" title={pen.words(words)} className={styles.heading}>
+          <Headline
+            as="h2"
+            title={pen.words(words)}
+            place={HEADLINE_PLACES.groupIntro}
+            className={styles.heading}
+          >
             {pen.inline(words)}
           </Headline>
         ) : null;

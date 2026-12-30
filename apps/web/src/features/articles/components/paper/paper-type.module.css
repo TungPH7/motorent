@@ -2,15 +2,18 @@
    (`--paper-size`, `--paper-column`), and its letter spacing and leading where they are not the usual
    ones. Its widest word comes from the server (headline.tsx): it is set smaller where the column has
    no room for it. */
+/* `--paper-steady-phone` and `-wide` come from the server too (headline.tsx): the share of its size at
+   which every face breaks the title into the same lines. */
 .headline {
+  --paper-steady: var(--paper-steady-phone, 1);
   color: var(--paper-headline-color, var(--paper-color-ink));
   font-size: max(
     min(
-        var(--paper-size) * var(--paper-script) * var(--paper-fit, 1),
+        var(--paper-size) * var(--paper-script) * var(--paper-fit, 1) * var(--paper-steady),
         var(--paper-column, 1200) / var(--paper-word-em, 1)
       ) *
       var(--paper-u),
-    var(--paper-headline-least)
+    var(--paper-headline-least) * var(--paper-steady)
   );
   font-weight: var(--paper-weight-headline);
   line-height: max(
@@ -133,6 +136,10 @@
 }
 
 @media (min-width: 64rem) {
+  .headline {
+    --paper-steady: var(--paper-steady-wide, 1);
+  }
+
   .giant {
     --paper-giant-em: var(--paper-line-em);
     --paper-giant-letters: var(--paper-line-letters);

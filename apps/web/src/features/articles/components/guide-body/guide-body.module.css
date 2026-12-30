@@ -36,6 +36,7 @@
 .body > .section {
   --paper-size: var(--guide-section-size);
   --paper-column: var(--guide-section-column);
+  max-inline-size: var(--guide-section-max);
   --paper-leading: var(--guide-section-leading);
   scroll-margin-block-start: var(--space-24);
 }
@@ -47,6 +48,7 @@
 .body > .part {
   --paper-size: var(--guide-part-size);
   --paper-column: var(--guide-section-column);
+  max-inline-size: var(--guide-section-max);
 }
 
 .body > * + .part {

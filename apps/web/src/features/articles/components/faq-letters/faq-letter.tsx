@@ -1,5 +1,6 @@
 import type { FaqItem } from '~/lib/articles/faq-sections';
 import { Headline } from '../paper/headline';
+import { questionPlace, WIDE_LETTERS } from '../paper/headline-places';
 import { Stamp } from './stamp';
 import { FaqAnswer, type FaqAnswerProps } from './faq-answer';
 import styles from './faq-letter.module.css';
@@ -34,16 +35,23 @@ const FOLDED_ROUND = 4;
  */
 export function FaqLetter({ letter, as, startsOpen, ...answer }: FaqLetterProps) {
   const { id, question, place } = letter;
+  const paper = place % OPEN_ROUND;
+  const state = startsOpen === null ? 'open' : startsOpen ? 'opened' : 'folded';
   const look = {
     id,
     className: styles.letter,
-    'data-place': place % OPEN_ROUND,
+    'data-place': paper,
     'data-fold': place % FOLDED_ROUND,
     'data-tall': isTall(letter.answer) || undefined,
   };
   const front = (
     <>
-      <Headline as={as} title={question} className={styles.question} />
+      <Headline
+        as={as}
+        title={question}
+        place={questionPlace(state, WIDE_LETTERS.includes(paper))}
+        className={styles.question}
+      />
       <span className={styles.marks} aria-hidden="true">
         <Stamp stamp={letter.stamp} />
         <Postmark />

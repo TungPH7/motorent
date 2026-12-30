@@ -288,7 +288,7 @@
 
   /* The shop's own advertisement. */
   --paper-ad-gap: 1rem;
-  --paper-ad-pad: 1.125rem 1rem 1.25rem;
+  --paper-ad-pad: 1.125rem calc(16 * var(--paper-u)) 1.25rem;
   --paper-ad-line: 0.25rem;
   --paper-ad-size: 33;
   --paper-ad-text: 1rem;

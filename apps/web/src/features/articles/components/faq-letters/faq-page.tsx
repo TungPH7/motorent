@@ -7,6 +7,7 @@ import '../article-body/article-body';
 import { PaperSheet } from '../paper/paper-sheet';
 import { GiantTitle } from '../paper/giant-title';
 import { Headline } from '../paper/headline';
+import { HEADLINE_PLACES } from '../paper/headline-places';
 import { Steady } from '../paper/steady';
 import { FaqLetter } from './faq-letter';
 import { FaqAnswer, type FaqAnswerProps } from './faq-answer';
@@ -54,7 +55,13 @@ export function FaqPage({ photos, site, contact, shopName, ...input }: FaqPagePr
         {view.groups.map(({ title, intro, letters }) => (
           <section key={letters[0]?.id} className={styles.group}>
             {title && (
-              <Headline as="h2" id={title.id} title={title.text} className={styles.heading} />
+              <Headline
+                as="h2"
+                id={title.id}
+                title={title.text}
+                place={HEADLINE_PLACES.group}
+                className={styles.heading}
+              />
             )}
             <FaqAnswer content={intro} isIntro {...answer} />
             <div className={styles.letters}>

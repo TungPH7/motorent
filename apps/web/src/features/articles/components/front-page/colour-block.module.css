@@ -63,14 +63,23 @@
 }
 
 @media (min-width: 64rem) {
+  /* It follows its column down to the size of the words under it. */
+  .rest .title {
+    --paper-headline-least: var(--front-rest-text);
+  }
+
   .block[data-place='beside'] {
     margin-inline-start: 0;
   }
 
-  .block[data-place='wide'] {
+  .block:is([data-place='wide'], [data-place='alone']) {
     --front-block-size: var(--front-block-size-wide);
     --front-block-column: var(--front-block-column-wide);
     padding: var(--front-block-pad-wide);
+  }
+
+  .block[data-place='alone'] {
+    padding: var(--front-block-pad-alone);
   }
 
   .block[data-place='narrow'] {
@@ -86,7 +95,7 @@
   }
 
   /* With no bike on it, the wide page sets them side by side. */
-  .block[data-place='wide']:not([data-parked]) .rest {
+  .block:is([data-place='wide'], [data-place='alone']):not([data-parked]) .rest {
     display: grid;
     grid-template-columns: repeat(2, 1fr);
     column-gap: var(--front-gap);

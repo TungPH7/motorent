@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { ARTICLE_TITLE_MAX } from '@motorent/contracts/articles';
 import { describe, expect, it } from 'vitest';
-import { PLACES, SPACE_EM, titleFit, TRACKING_EM } from './title-fit';
+import { PLACES, titleFit } from './title-fit';
 
 const QUESTION = 'Which licence do you need to ride in Vietnam?';
 
@@ -52,7 +52,6 @@ describe('the numbers title-fit shares with the stylesheets', () => {
   const values = (css: string, token: string) =>
     [...css.matchAll(new RegExp(`${token}: (-?[\\d.]+)`, 'g'))].map(([, value]) => Number(value));
   const guide = read('guide-tokens.module.css');
-  const paper = read('../paper/paper-tokens.module.css');
 
   it('are the drawn sizes and columns of the tokens', () => {
     const [phone, wide] = values(guide, '--guide-title-column');
@@ -65,10 +64,5 @@ describe('the numbers title-fit shares with the stylesheets', () => {
     };
     expect(PLACES.cover).toEqual(drawn('--guide-title-size'));
     expect(PLACES.plain).toEqual(drawn('--guide-plain-size'));
-  });
-
-  it('are the letter and word spacing of a headline', () => {
-    expect(values(paper, '--paper-tracking')[0]).toBe(TRACKING_EM);
-    expect(values(paper, '--paper-word-space')[0]).toBe(SPACE_EM);
   });
 });

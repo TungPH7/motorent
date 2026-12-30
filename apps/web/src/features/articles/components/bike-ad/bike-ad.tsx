@@ -2,6 +2,8 @@ import { useId } from 'react';
 import { BikeCutout } from '~/components/bikes/bike-cutout/bike-cutout';
 import { ROUTES } from '~/config/routes';
 import { Link } from '~/i18n/navigation';
+import { Headline } from '../paper/headline';
+import { HEADLINE_PLACES } from '../paper/headline-places';
 import print from '../paper/paper-type.module.css';
 import styles from './bike-ad.module.css';
 import { useBikeAd, type BikeAdProps } from './use-bike-ad';
@@ -23,9 +25,13 @@ export function BikeAd(props: BikeAdProps) {
   return (
     <section aria-labelledby={titleId} className={styles.ad}>
       <div className={styles.words}>
-        <h2 id={titleId} className={`${print.headline} ${styles.title}`}>
-          {title}
-        </h2>
+        <Headline
+          as="h2"
+          id={titleId}
+          title={title}
+          place={HEADLINE_PLACES.ad}
+          className={styles.title}
+        />
         <p className={`${print.text} ${styles.text}`}>
           {delivery} <span className={styles.phone}>{perDay}</span>
         </p>

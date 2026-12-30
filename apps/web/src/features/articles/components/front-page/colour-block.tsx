@@ -4,6 +4,8 @@ import type { MaskBox } from '~/lib/photos/mask-box';
 import type { ModelPhoto } from '~/lib/photos/model-photos';
 import type { GuideCard, TopicLink } from '../paper/guide-card';
 import { Headline } from '../paper/headline';
+import { headlineLength } from '../paper/headline-length';
+import { colourPlace, type RowPlace } from '../paper/headline-places';
 import { Steady } from '../paper/steady';
 import paper from '../paper/paper-tokens.module.css';
 import print from '../paper/paper-type.module.css';
@@ -25,8 +27,7 @@ export interface ColourBlockView {
 }
 
 export interface ColourBlockProps extends ColourBlockView {
-  /** Beside the lead story, or in a row of colours: its wide first page or its narrow second. */
-  place: 'beside' | 'wide' | 'narrow';
+  place: RowPlace;
   /** The shop's bike: it parks on the wide page about renting. */
   parked: ParkedBike | null;
 }
@@ -35,17 +36,28 @@ export interface ColourBlockProps extends ColourBlockView {
 export function ColourBlock({ topic, guides, place, parked }: ColourBlockProps) {
   // Under the topic's name the titles are a level down; without one they are the page's own.
   const level = topic ? 'h3' : 'h2';
-  const bike = place === 'wide' && topic?.topic === 'RENTING_RIDING' ? parked : null;
-  const story = (guide: GuideCard) => (
+  const bike =
+    (place === 'wide' || place === 'alone') && topic?.topic === 'RENTING_RIDING' ? parked : null;
+  const story = (guide: GuideCard, isRest: boolean) => (
     <article key={guide.id} className={styles.story}>
       <Link href={guide.href} className={`${print.link} ${print.hit} ${styles.link}`}>
-        <Headline as={level} title={guide.title} className={styles.title} />
+        <Headline
+          as={level}
+          title={guide.title}
+          place={colourPlace(place, {
+            isRest,
+            isParked: bike !== null,
+            isLong: headlineLength(guide.title) !== undefined,
+          })}
+          className={styles.title}
+        />
       </Link>
       <p className={styles.description}>
         <Steady words={guide.description} />
       </p>
     </article>
   );
+  const [newest, ...others] = guides;
   return (
     <div
       className={`${paper.palette} ${styles.block}`}
@@ -60,8 +72,10 @@ export function ColourBlock({ topic, guides, place, parked }: ColourBlockProps) 
           </Link>
         </h2>
       )}
-      {guides.slice(0, 1).map(story)}
-      {guides.length > 1 && <div className={styles.rest}>{guides.slice(1).map(story)}</div>}
+      {newest && story(newest, false)}
+      {others.length > 0 && (
+        <div className={styles.rest}>{others.map((guide) => story(guide, true))}</div>
+      )}
       {bike && (
         <div className={styles.bike}>
           <BikeCutout photo={bike.photo} box={bike.box} sizes={BIKE_SIZES} />

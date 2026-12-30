@@ -120,7 +120,7 @@ details.letter:not([open]) .envelope {
   flex-direction: row;
   justify-content: space-between;
   align-items: center;
-  gap: var(--space-16);
+  gap: var(--faq-fold-gap);
 }
 
 details.letter:not([open]) .marks {

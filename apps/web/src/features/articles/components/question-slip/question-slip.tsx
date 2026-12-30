@@ -4,6 +4,7 @@ import type { Locale } from '~/config/i18n';
 import type { QuestionContact } from '~/lib/chat/question-contact';
 import { keepFrenchMarks } from '~/lib/format/french-marks';
 import { Headline } from '../paper/headline';
+import { HEADLINE_PLACES } from '../paper/headline-places';
 import print from '../paper/paper-type.module.css';
 import { QuestionForm } from './question-form';
 import styles from './question-slip.module.css';
@@ -27,7 +28,12 @@ export function QuestionSlip({ contact, shopName, locale }: QuestionSlipProps) {
   return (
     <section className={styles.slip}>
       <div>
-        <Headline as="h2" title={keepFrenchMarks(t('title'), locale)} className={styles.title} />
+        <Headline
+          as="h2"
+          title={keepFrenchMarks(t('title'), locale)}
+          place={HEADLINE_PLACES.slip}
+          className={styles.title}
+        />
         <p className={`${print.text} ${styles.about}`}>{t('about')}</p>
       </div>
       <QuestionForm

@@ -8,6 +8,7 @@ import type { GuideHeading } from '~/lib/articles/headings';
 import { hasVisibleInline } from '~/lib/articles/visible-inline';
 import { ArticleBody, type ArticleBodyProps, type BodyPen } from '../article-body/article-body';
 import { Headline } from '../paper/headline';
+import { HEADLINE_PLACES } from '../paper/headline-places';
 import { GuideChat } from './guide-chat';
 import styles from './guide-body.module.css';
 import { RoadList } from './road-list';
@@ -45,6 +46,7 @@ export function GuideBody({ body, headings, chatSite = null, ...props }: GuideBo
             as={place.as}
             id={place.id}
             title={pen.words(content)}
+            place={block.attrs.level === 2 ? HEADLINE_PLACES.section : HEADLINE_PLACES.part}
             className={block.attrs.level === 2 ? styles.section : styles.part}
           >
             {pen.inline(content)}
