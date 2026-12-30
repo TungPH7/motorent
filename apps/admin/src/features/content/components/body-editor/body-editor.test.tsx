@@ -701,6 +701,7 @@ describe('BodyEditor', () => {
           name: translateVi('content.editor.shopValue.insert'),
         }),
       );
+      await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
       await leave(user);
       expect(JSON.stringify(lastBody(onChange))).not.toContain('Xin chào');
       expect(typesIn(lastBody(onChange)).has('shopValue')).toBe(true);
