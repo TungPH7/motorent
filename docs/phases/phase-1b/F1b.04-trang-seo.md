@@ -53,7 +53,7 @@ A1 có đủ các trang của Phase 1b ở 6 thứ tiếng, khai báo đầy đ�
 
 ## Lighthouse CI (§4.1)
 
-`pnpm --filter @motorent/web lhci` đo 5 trang (`/en`, `/vi`, `/en/bikes`, `/en/bikes/e2e-evo`, `/en/prices`), mỗi trang 5 lượt, lấy lượt trung vị (riêng TBT lấy trung vị của 5 số đo, từ ngày 30/12/2026), ở cả mobile và desktop. Trong CI, bước này chạy sau Playwright của A1, trên stack đã có dữ liệu mẫu, với `SITE_INDEXING=true`. Khi trượt, báo cáo được tải lên artifact `lighthouse-report`.
+`pnpm --filter @motorent/web lhci` đo 5 trang (`/en`, `/vi`, `/en/bikes`, `/en/bikes/e2e-evo`, `/en/prices`), mỗi trang 5 lượt, lấy lượt trung vị (riêng TBT lấy trung vị của 5 số đo, từ ngày 30/12/2026), ở cả mobile và desktop. Trong CI, bước này chạy sau Playwright của A1, trên stack đã có dữ liệu mẫu, với `SITE_INDEXING=true`. Từ ngày 30/12/2026, CI ẩn các dòng xe mà e2e của A2 để lại (khoảng 24 dòng) trước khi đo, nên trang được đo với 3 dòng xe mẫu. Khi trượt, báo cáo được tải lên artifact `lighthouse-report`.
 
 **Ngưỡng:** đúng bảng §4.1. Riêng FCP chỉ cảnh báo, theo quyết định của chủ dự án ngày 13/12/2026:
 
