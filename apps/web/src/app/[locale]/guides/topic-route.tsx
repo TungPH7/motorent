@@ -23,7 +23,7 @@ export interface TopicRouteProps {
 export async function TopicRoute({ locale, topic, page }: TopicRouteProps) {
   const list = topic && (await loadGuideList({ locale, page, topic }));
   if (topic === null || list === null) notFound();
-  const questions = (await homeFaqItems(locale)).map(({ question }) => question);
+  const questions = await homeFaqItems(locale);
   return (
     <>
       <JsonLd data={await topicBreadcrumbs(topic, locale)} />

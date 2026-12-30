@@ -83,16 +83,20 @@ describe('a topic’s page', () => {
     expect(last).toHaveAttribute('loading', 'lazy');
   });
 
-  it('answers two questions of the FAQ, or none without a FAQ', () => {
-    show([guide('a')], { questions: ['One?', 'Two?', 'Three?'] });
+  it('leads to two answers of the FAQ, or none without a FAQ', () => {
+    const questions = ['One', 'Two', 'Three'].map((word) => ({
+      id: `question-${word.toLowerCase()}`,
+      question: `${word}?`,
+    }));
+    show([guide('a')], { questions });
     const quick = screen.getByRole('region', { name: 'Quick answers' });
     expect(
       within(quick)
         .getAllByRole('link')
         .map((link) => [link.textContent, link.getAttribute('href')]),
     ).toEqual([
-      ['One?', '/faq'],
-      ['Two?', '/faq'],
+      ['One?', '/faq#question-one'],
+      ['Two?', '/faq#question-two'],
     ]);
   });
 

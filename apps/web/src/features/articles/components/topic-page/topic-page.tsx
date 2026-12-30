@@ -62,9 +62,9 @@ export function TopicPage(props: TopicPageProps) {
                   className={styles.heading}
                 />
                 <ul role="list" className={styles.questions}>
-                  {quickAnswers.questions.map((question) => (
-                    <li key={question}>
-                      <Link href={ROUTES.faq} className={`${print.text} ${styles.question}`}>
+                  {quickAnswers.questions.map(({ question, href }) => (
+                    <li key={href}>
+                      <Link href={href} className={`${print.text} ${styles.question}`}>
                         {question}
                       </Link>
                     </li>

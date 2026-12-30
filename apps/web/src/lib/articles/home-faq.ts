@@ -10,6 +10,8 @@ export const HOME_FAQ_LIMIT = 5;
 
 /** A question of the FAQ and its answer in plain text, a string for each paragraph. */
 export interface HomeFaqItem {
+  /** The id of the question's letter on the FAQ page (`/faq#<id>`). */
+  id: string;
   question: string;
   answer: string[];
 }
@@ -29,7 +31,8 @@ export async function homeFaqItems(locale: Locale): Promise<HomeFaqItem[]> {
     if (article === null) return [];
     const write = await shopValueWriter(article.shopValues, locale);
     return faqItems(faqSections(article.body, write))
-      .map(({ question, answer }) => ({
+      .map(({ id, question, answer }) => ({
+        id,
         question,
         answer: plainText(answer, write)
           .split('\n')

@@ -4,6 +4,7 @@ import type { Locale } from '~/config/i18n';
 import { ROUTES } from '~/config/routes';
 import type { GuideList } from '~/lib/articles/guide-list';
 import { topicCounts } from '~/lib/articles/guide-topics';
+import type { HomeFaqItem } from '~/lib/articles/home-faq';
 import { guideCard, topicLink } from '../paper/guide-card';
 
 /** How many questions of the FAQ a topic's page answers. */
@@ -14,7 +15,7 @@ export interface TopicPageProps {
   list: GuideList;
   locale: Locale;
   /** The FAQ's questions, the first in front; none when there is no FAQ in the language. */
-  questions: readonly string[];
+  questions: readonly Pick<HomeFaqItem, 'id' | 'question'>[];
 }
 
 /** The words, the guides and the ways on of a topic's page. */
@@ -34,7 +35,13 @@ export function useTopicPage({ topic, list, locale, questions }: TopicPageProps)
       { name: t('title'), href: ROUTES.guides },
     ],
     guides: list.items.map((entry) => guideCard(entry, locale, t)),
-    quickAnswers: { title: t('quickAnswers'), questions: questions.slice(0, QUICK_ANSWERS) },
+    quickAnswers: {
+      title: t('quickAnswers'),
+      questions: questions.slice(0, QUICK_ANSWERS).map(({ id, question }) => ({
+        question,
+        href: `${ROUTES.faq}#${id}`,
+      })),
+    },
     moreTopics: {
       title: t('moreTopics'),
       topics: topicCounts(list.guides)
