@@ -32,9 +32,6 @@ Mật khẩu ở cổng ngoài (hộp "Sign in" của trình duyệt) đã bỏ:
   - Chủ tiệm: tên `chu`, mật khẩu ở file `.superpowers/secrets/owner-password`.
   - Nhân viên: tài khoản bạn tự tạo ở [kịch bản 01](01-dang-nhap-tai-khoan.md).
 
-> [!WARNING]
-> Gõ tài khoản `chu` vào hộp của trình duyệt (lớp 1) thì không vào được: hộp đó chỉ nhận `motorent`. A1 chỉ có lớp 1, không có lớp 2.
-
 ### Thiết bị
 
 - Một máy tính cho vai chủ tiệm (Chrome, Edge hay Safari).
