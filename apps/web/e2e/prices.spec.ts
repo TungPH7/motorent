@@ -143,6 +143,23 @@ test('the digits of the leaves are asked for with the page, once, and on no othe
   if (browserName !== 'firefox') expect(asked).toHaveLength(1);
 });
 
+for (const viewport of [PHONE, { width: 1440, height: 900 }]) {
+  test(`the price list keeps its room until it is read, ${viewport.width} px wide`, async ({
+    page,
+  }) => {
+    await page.setViewportSize(viewport);
+    await page.goto(PRICES);
+    await page.evaluate(() => document.fonts.ready);
+    const board = page.getByRole('region', { name: 'Full price list' });
+    const height = () =>
+      board.evaluate((element) => Math.round(element.getBoundingClientRect().height));
+    const kept = await height();
+    for (const table of await board.locator('table:visible').all())
+      await table.scrollIntoViewIfNeeded();
+    expect(Math.abs((await height()) - kept)).toBeLessThanOrEqual(2);
+  });
+}
+
 test('ten quick presses end on the right day, no leaf left between two digits', async ({
   page,
 }) => {

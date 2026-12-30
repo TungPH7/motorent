@@ -48,9 +48,13 @@
   background: var(--p-board-shadow);
 }
 
+/* Each letter is a tile of its own, 150 to a bike: a board is laid out only as it nears the screen,
+   and keeps the room of its table until then (the head's row, and the five of a phone). */
 .frame {
   /* The hidden words of the table stay inside it. */
   position: relative;
+  content-visibility: auto;
+  contain-intrinsic-block-size: auto calc((78 + 5 * 58) * var(--u));
   padding: calc(10 * var(--u)) calc(10 * var(--u)) calc(12 * var(--u));
   border-radius: calc(12 * var(--u));
   background: var(--pc-frame);
@@ -198,6 +202,7 @@
   }
 
   .frame {
+    contain-intrinsic-block-size: auto calc((80 + var(--board-bikes) * 108) * var(--u));
     padding: calc(20 * var(--u)) calc(20 * var(--u)) calc(28 * var(--u));
     border-radius: calc(16 * var(--u));
   }
