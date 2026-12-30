@@ -4,13 +4,18 @@
 // Run against a site with SITE_INDEXING=true: a noindex page fails the SEO category.
 const BASE_URL = (process.env.LHCI_BASE_URL ?? 'http://127.0.0.1:3000').replace(/\/+$/, '');
 
-/** The home page in two languages, the bike list, a model and a guide and the FAQ (the e2e seed), the prices. */
+/**
+ * The home page in two languages, the bike list, a model, the prices, the front page of the guides, a
+ * topic, a guide and the FAQ. The models, the guides with their topic and the FAQ are the e2e seed's.
+ */
 const PAGES = [
   '/en',
   '/vi',
   '/en/bikes',
   '/en/bikes/e2e-evo',
   '/en/prices',
+  '/en/guides',
+  '/en/guides/topics/road-trips',
   '/en/guides/e2e-guide',
   '/en/faq',
 ];
