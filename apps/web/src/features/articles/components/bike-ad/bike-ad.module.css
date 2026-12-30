@@ -41,19 +41,22 @@
   stroke: currentcolor;
   stroke-linecap: round;
   stroke-linejoin: round;
-  stroke-width: 2;
+  stroke-width: var(--paper-ad-arrow);
 }
 
 .bikes {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  /* The names stand on one line, also beside a model without a photo. */
-  align-items: end;
-  gap: var(--paper-ad-bikes-gap);
+  grid-template: repeat(3, auto) / repeat(3, minmax(0, 1fr));
+  column-gap: var(--paper-ad-bikes-gap);
 }
 
+/* Photos, names and prices each stand on one line, also where a name takes two or a photo is
+   missing. */
+.model,
 .bike {
   display: grid;
+  grid-row: 1 / span 3;
+  grid-template-rows: subgrid;
 }
 
 .stand {
@@ -61,19 +64,22 @@
   display: flex;
   justify-content: center;
   align-items: flex-end;
+  grid-row: 1;
   block-size: var(--paper-ad-stand);
 }
 
 .name {
+  grid-row: 2;
   margin-block-start: var(--paper-ad-name-space);
   color: var(--paper-color-ink);
   font-size: var(--paper-ad-name);
-  font-weight: var(--paper-weight-topic);
+  font-weight: var(--paper-weight-name);
   line-height: var(--leading-heading);
   overflow-wrap: anywhere;
 }
 
 .price {
+  grid-row: 3;
   color: var(--paper-color-soft);
   font-size: var(--paper-ad-price);
 }

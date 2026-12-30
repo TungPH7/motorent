@@ -38,7 +38,7 @@ export function BikeAd(props: BikeAdProps) {
       </div>
       <ul role="list" className={styles.bikes}>
         {bikes.map((bike) => (
-          <li key={bike.slug}>
+          <li key={bike.slug} className={styles.model}>
             <Link href={bike.href} className={`${print.link} ${styles.bike}`}>
               {bike.photo && (
                 <span className={styles.stand}>
