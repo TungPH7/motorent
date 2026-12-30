@@ -99,6 +99,8 @@ Lighthouse 13 (PageSpeed Insights):
 
 TBT trên mobile ban đầu là ≤ 80 ms. Ngày 24/12/2026 chủ tiệm nâng lên ≤ 120 ms. Lý do: riêng phần khởi động JS của Next 16 và React 19 đã chặn khoảng 90–108 ms ở mọi trang khi Lighthouse mô phỏng trên máy CI, nên mốc 80 ms chỉ đạt nhờ may (`.superpowers/perf/tbt-root-cause.md` trong máy người làm). Mốc 120 ms vẫn chặn merge, cùng điểm Performance ≥ 99 và TBT desktop ≤ 10 ms.
 
+Từ ngày 30/12/2026, CI chấm TBT bằng trung vị của 5 số đo (Đã chốt), mốc giữ nguyên. Trước đó CI lấy TBT của lượt "tiêu biểu", tức lượt gần trung vị nhất về FCP và thời điểm tương tác được. Hai số này chỉ chênh vài ms giữa các lượt, nên có khi CI lấy đúng lượt có TBT xấu nhất.
+
 **Độ mượt khi cuộn** (`misc/ac/p1.png`):
 
 - Đo trên Chrome thật. Mobile: màn hình 390×844, CPU chậm 4 lần, mạng 4G, cuộn bằng chạm. Desktop: 1440×900, cuộn bằng chuột.

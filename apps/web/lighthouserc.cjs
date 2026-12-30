@@ -1,7 +1,7 @@
 // Lighthouse CI for the public site: every page type, five runs each (the median run is
-// asserted), on the thresholds of spec §4.1. LHCI_FORM_FACTOR picks the column: mobile
-// (Lighthouse's default, Moto G Power on slow 4G) or desktop; scripts/lighthouse.mjs runs both.
-// Run against a site with SITE_INDEXING=true: a noindex page fails the SEO category.
+// asserted; for TBT the median value), on the thresholds of spec §4.1. LHCI_FORM_FACTOR picks the
+// column: mobile (Lighthouse's default, Moto G Power on slow 4G) or desktop; scripts/lighthouse.mjs
+// runs both. Run against a site with SITE_INDEXING=true: a noindex page fails the SEO category.
 const BASE_URL = (process.env.LHCI_BASE_URL ?? 'http://127.0.0.1:3000').replace(/\/+$/, '');
 
 /** The home page in two languages, the bike list, a model and a guide and the FAQ (the e2e seed), the prices. */
@@ -47,6 +47,9 @@ const LIMITS = {
 };
 
 const median = (option, level = 'error') => [level, { ...option, aggregationMethod: 'median-run' }];
+/** The middle value of the five runs. The median run is the one nearest the middle by FCP and time to
+ * interactive, which differ by a few ms from run to run: it can be the run with the worst TBT. */
+const medianValue = (option) => ['error', { ...option, aggregationMethod: 'median' }];
 
 /** The configuration of one form factor. */
 function lighthouseConfig(formFactor) {
@@ -69,7 +72,7 @@ function lighthouseConfig(formFactor) {
           // whole budget. FCP is checked again with PageSpeed Insights on production at launch.
           'first-contentful-paint': median({ maxNumericValue: limits.fcp }, 'warn'),
           'largest-contentful-paint': median({ maxNumericValue: limits.lcp }),
-          'total-blocking-time': median({ maxNumericValue: limits.tbt }),
+          'total-blocking-time': medianValue({ maxNumericValue: limits.tbt }),
           'cumulative-layout-shift': median({ maxNumericValue: limits.cls }),
           'speed-index': median({ maxNumericValue: limits.speedIndex }),
         },
