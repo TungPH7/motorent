@@ -1,4 +1,4 @@
-import type { Locator, Page } from '@playwright/test';
+import { expect, type Locator, type Page } from '@playwright/test';
 import en from '../../messages/en.json' with { type: 'json' };
 import { twoFrames } from './animations';
 
@@ -44,15 +44,28 @@ export const storyRoad = (page: Page) => page.locator('[data-story] > [aria-hidd
 export const center = (target: Locator) =>
   target.evaluate((element) => element.scrollIntoView({ block: 'center' }));
 
+/** Long enough to see whether the browser kept a scroll. */
+const SCROLL_KEPT_MS = 100;
+
 /**
  * Opens the home story (plan 5c): it mounts only once its sentinel, after the islands, nears the
  * viewport. Scrolls the sentinel into view and waits for the story's root. Every e2e test of a
- * frame calls this first.
+ * frame calls this first. Once on CI, WebKit stayed at the top after a scroll made before it had
+ * drawn the new page, which no reader can do: the scroll is made again, but only while the sentinel
+ * has not come into view. From there the page has to open the story by itself.
  */
 export async function openStory(page: Page) {
-  // To the bottom of the screen, as a reader scrolling down meets it: what follows the story stays
-  // below the screen while the story comes in.
-  await page.locator('[data-story-gate]').evaluate((gate) => gate.scrollIntoView({ block: 'end' }));
+  const gate = page.locator('[data-story-gate]');
+  await expect(async () => {
+    // To the bottom of the screen, as a reader scrolling down meets it: what follows the story stays
+    // below the screen while the story comes in.
+    await gate.evaluate((sentinel) => sentinel.scrollIntoView({ block: 'end' }));
+    await page.waitForTimeout(SCROLL_KEPT_MS);
+    const below = await gate.evaluate(
+      (sentinel) => sentinel.getBoundingClientRect().top - window.innerHeight,
+    );
+    expect(below, 'the sentinel is on the screen').toBeLessThanOrEqual(1);
+  }).toPass();
   await page.locator('[data-story]').waitFor({ state: 'attached' });
 }
 

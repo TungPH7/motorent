@@ -231,6 +231,16 @@ jobs:
       - name: Playwright (A1)
         run: pnpm --filter @motorent/web e2e
 
+      # The admin's e2e leave about 24 models of their own; a shop has a few. Lighthouse measures the
+      # site with the seed models of A1's e2e only. Before the restart, which empties A1's cache, and
+      # in this job's own database, thrown away with it.
+      - name: Hide the models the admin e2e left
+        run: |
+          $COMPOSE exec -T postgres sh -c 'psql -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d "$POSTGRES_DB"' <<'SQL'
+          UPDATE bike_models SET is_active = false WHERE slug NOT LIKE 'e2e-%';
+          SELECT slug FROM bike_models WHERE is_active ORDER BY slug;
+          SQL
+
       # Measurement is on only with SITE_INDEXING=true, so A1 restarts indexable here. The made-up test
       # ids are set through the api (and waited out of A1's cache) for the measurement e2e and
       # Lighthouse, and cleared after, whatever happened. No hit reaches Google: the e2e blocks its
