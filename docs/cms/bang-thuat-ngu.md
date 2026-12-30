@@ -104,6 +104,22 @@ Nguồn: `docs/superpowers/specs/2026-12-11-motorent-design.md` (thiết kế đ
 | Một ngày thuê     | Một ngày thuê là 24 giờ, tính từ giờ nhận xe.                                                                                            | Thiết kế §6.3.2; mẫu hợp đồng mục 6                                                                                                                                                                |
 | Gia hạn (đề xuất) | Muốn gia hạn, khách nhắn tin cho tiệm. Tiệm gia hạn khi xe còn trống, bằng một phụ lục gắn vào hợp đồng. Không hứa chắc là gia hạn được. | Thiết kế §6.3.1: đề xuất của Claude mà chủ tiệm chưa phản đối, chưa phải quy tắc đã chốt; A2 kiểm lịch xe và có thể từ chối khi trùng đơn giữ của khách khác. Mẫu hợp đồng phần 5                  |
 
+### C. Bằng lái và luật giao thông
+
+Chủ tiệm duyệt ngày 30/12/2026 cùng bài "Cần bằng lái nào để chạy xe máy ở Việt Nam?". Tiệm đối chiếu nguồn lần cuối ngày 30/12/2026. Bài nào nói những điều này thì kết thúc bằng mục "Nguồn", và ghi là thông tin chung, không phải tư vấn pháp lý. Chưa có luật sư xem.
+
+| Chủ đề                   | Được nói                                                                                                                                                                                                    | Nguồn                                                                                                                                                          |
+| ------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Bằng cho xe của tiệm     | Mọi xe của tiệm, kể cả xe điện, cần bằng xe máy hạng A1 trở lên. Bằng ô tô không dùng cho xe máy.                                                                                                           | Hạng bằng của từng dòng xe trong A2; [Luật TTATGTĐB, bản hợp nhất 55/VBHN-VPQH](https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/3/55-vbhn-vpqh.pdf), Điều 57 |
+| Hạng A1                  | Xe máy hai bánh tới 125 cc hoặc xe điện tới 11 kW; người lái từ 18 tuổi.                                                                                                                                    | [Luật TTATGTĐB, bản hợp nhất 55/VBHN-VPQH](https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/3/55-vbhn-vpqh.pdf), Điều 57 và 59                                |
+| Xe điện được miễn bằng   | Chỉ xe thiết kế chạy không quá 50 km/h (và động cơ không quá 4 kW). Xe điện của tiệm nhanh hơn nên cần bằng.                                                                                                | [Luật TTATGTĐB, bản hợp nhất 55/VBHN-VPQH](https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/3/55-vbhn-vpqh.pdf), Điều 34 và 57                                |
+| Giấy tờ khách cần        | Bằng Việt Nam hạng A1 hoặc A; hoặc IDP theo Công ước 1968 có dấu ở hạng xe máy, đi cùng bằng gốc. Cả hai còn hạn.                                                                                           | [Luật TTATGTĐB, bản hợp nhất 55/VBHN-VPQH](https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/3/55-vbhn-vpqh.pdf), Điều 57                                      |
+| Nước trong Công ước 1968 | Có: Anh, Pháp, Đức, Ý, Hà Lan, Nga, Thái Lan. Không: Mỹ, Canada, Úc, New Zealand, Nhật Bản, Trung Quốc, Ấn Độ, Ireland; Tây Ban Nha đã ký nhưng chưa phê chuẩn. Nước khác thì xem danh sách trước khi viết. | [Danh sách của Liên Hợp Quốc](https://treaties.un.org/pages/ViewDetailsIII.aspx?src=TREATY&mtdsg_no=XI-B-19&chapter=11)                                        |
+| Khách Hàn Quốc           | IDP của Hàn Quốc được công nhận từ 23/7/2023 theo thỏa thuận riêng; thẻ bằng lái in tiếng Anh thì không thuộc thỏa thuận này.                                                                               | [Báo Điện tử Chính phủ](https://baochinhphu.vn/dieu-kien-su-dung-giay-phep-lai-xe-han-quoc-tai-viet-nam-102231128105255028.htm)                                |
+| Đổi sang bằng Việt Nam   | Dành cho người sống, làm việc hoặc học ở Việt Nam, có thị thực hoặc thẻ còn từ 90 ngày. Khách ngắn ngày thường không đổi được.                                                                              | [Thông tư 108/2026/TT-BCA](https://phapluat.gov.vn/legal-documents/6423e210-7ffe-11f1-a6e4-33cf5e12fa5a), Điều 24                                              |
+| Không có bằng hợp lệ     | Là phạm luật và có thể bị phạt; bảo hiểm du lịch có thể từ chối chi trả. Không ghi số tiền phạt. Không nói tiệm xử lý thế nào.                                                                              | [Luật TTATGTĐB, bản hợp nhất 55/VBHN-VPQH](https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/3/55-vbhn-vpqh.pdf), Điều 9                                       |
+| Mũ bảo hiểm, rượu bia    | Người lái và người ngồi sau đều đội mũ và cài quai. Không được có cồn khi lái xe.                                                                                                                           | [Luật TTATGTĐB, bản hợp nhất 55/VBHN-VPQH](https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/3/55-vbhn-vpqh.pdf), Điều 33 và Điều 9                            |
+
 ## Điều không được nói
 
 - Bất kỳ câu nào nói hay ngụ ý rằng không cần bằng lái (thiết kế §3: web ghi "không cần bằng lái" là thất bại).
@@ -117,13 +133,10 @@ Nguồn: `docs/superpowers/specs/2026-12-11-motorent-design.md` (thiết kế đ
 
 Agent không viết những điều này cho tới khi chủ tiệm chốt câu chữ và chép vào mục "Điều được nói". Nếu bài cần tới, agent bỏ qua hoặc mời khách nhắn tin cho tiệm (`::chat`), rồi ghi vào báo cáo cuối.
 
-- **Bằng lái:** xe nào cần hạng nào, IDP theo Công ước 1968 hay 1949, bằng của nước khách dùng được không.
-  - Thiết kế §4.4 ghi sơ bộ (xe tới 125 cc hoặc 11 kW cần hạng A1; IDP phải theo Công ước 1968), nhưng tự ghi là "chưa phải ý kiến luật sư".
-  - Thiết kế §9 còn để mở "câu chữ về bằng lái trên web". A1 chưa có câu nào về bằng lái.
 - **Người lái không có bằng hợp lệ:** thiết kế §5.2 chốt cho thuê kèm cam kết tự chịu trách nhiệm (mục 10 của mẫu hợp đồng, bản nháp chờ luật sư), nhưng chưa có câu chữ cho web. Không viết gì về việc này trên web khi chủ tiệm chưa chốt câu.
 - **Phạt nguội, hư hỏng, mất đồ:** ai trả và trừ vào cọc thế nào (mẫu hợp đồng, điều 3 và 4, chờ luật sư).
 - **Mũ bảo hiểm, áo mưa:** kèm mấy cái, có tính tiền không (biên bản giao xe chỉ ghi số lượng).
 - **Xăng và pin:** mức xăng hay pin lúc giao và lúc trả (biên bản chỉ ghi mức, chưa có quy tắc nói với khách); chỗ sạc xe điện.
 - **Tiền khi gia hạn hay trả xe sớm:** cách tính lại tiền, có hoàn tiền không.
-- **Luật giao thông và mức phạt ở Việt Nam:** repo không có nguồn.
+- **Mức phạt và các luật giao thông khác ở Việt Nam** (ngoài mục C): chưa có nguồn chính thức trong bảng.
 - **Ảnh giấy tờ lưu bao lâu:** mẫu hợp đồng, điều 5, chờ luật sư.
