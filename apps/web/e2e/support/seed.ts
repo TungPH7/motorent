@@ -920,7 +920,7 @@ export async function seedMediaGuide(api: APIRequestContext): Promise<void> {
 
 /**
  * The English-only guide without a photo. Call it before the other two: the home page shows the
- * three newest guides, and its tests read those.
+ * three newest guides, and with exactly three English ones this one, the oldest, stands last.
  */
 export async function seedLawGuide(api: APIRequestContext): Promise<void> {
   await seedEnglishGuide(api, SEED_LAW_GUIDE, 'LICENCE_LAW', []);
