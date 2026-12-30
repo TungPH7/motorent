@@ -16,7 +16,16 @@ const PHOTO_SIZES = '(min-width: 90rem) 28rem, (min-width: 64rem) 31vw, 100vw';
  * A guide in its topic's list, the first one larger. A wide sheet sets the photo beside the
  * words, a phone over them; without a photo the words stand beside the headline.
  */
-export function TopicGuide({ guide, first }: { guide: GuideCard; first: boolean }) {
+export function TopicGuide({
+  guide,
+  first,
+  firstPhoto,
+}: {
+  guide: GuideCard;
+  first: boolean;
+  /** Its photo is the page's first, so the largest thing on the first screen. */
+  firstPhoto: boolean;
+}) {
   return (
     <article
       className={styles.guide}
@@ -26,7 +35,11 @@ export function TopicGuide({ guide, first }: { guide: GuideCard; first: boolean 
       {guide.photo !== null && (
         // The headline is the guide's one link for the keyboard and a screen reader.
         <Link href={guide.href} className={styles.photo} tabIndex={-1} aria-hidden="true">
-          <PaperPhoto src={guide.photo} sizes={first ? FIRST_SIZES : PHOTO_SIZES} first={first} />
+          <PaperPhoto
+            src={guide.photo}
+            sizes={first ? FIRST_SIZES : PHOTO_SIZES}
+            first={firstPhoto}
+          />
         </Link>
       )}
       <Headline

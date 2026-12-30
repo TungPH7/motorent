@@ -32,6 +32,7 @@ export function TopicPage(props: TopicPageProps) {
   const quickId = `${id}quick`;
   const moreId = `${id}more`;
   const { quickAnswers, moreTopics } = view;
+  const firstPhoto = view.guides.findIndex((guide) => guide.photo !== null);
   const hasFoot = quickAnswers.questions.length > 0 || moreTopics.topics.length > 0;
   return (
     <PaperSheet tiles={topicTiles(topic)}>
@@ -46,7 +47,7 @@ export function TopicPage(props: TopicPageProps) {
         <ol role="list" className={styles.guides}>
           {view.guides.map((guide, index) => (
             <li key={guide.id} className={styles.guide}>
-              <TopicGuide guide={guide} first={index === 0} />
+              <TopicGuide guide={guide} first={index === 0} firstPhoto={index === firstPhoto} />
             </li>
           ))}
         </ol>

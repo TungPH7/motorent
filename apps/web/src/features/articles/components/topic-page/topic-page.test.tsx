@@ -83,6 +83,14 @@ describe('a topic’s page', () => {
     expect(last).toHaveAttribute('loading', 'lazy');
   });
 
+  it('fetches the first photo at once, also where the first guide has none', () => {
+    const { container } = show([guide('a', { cover: null }), guide('b'), guide('c')]);
+    const [first, last] = [...container.querySelectorAll('img')];
+    expect(first).toHaveAttribute('loading', 'eager');
+    expect(first).toHaveAttribute('fetchpriority', 'high');
+    expect(last).toHaveAttribute('loading', 'lazy');
+  });
+
   it('leads to two answers of the FAQ, or none without a FAQ', () => {
     const questions = ['One', 'Two', 'Three'].map((word) => ({
       id: `question-${word.toLowerCase()}`,
