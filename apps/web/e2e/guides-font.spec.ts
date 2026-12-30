@@ -227,11 +227,12 @@ for (const viewport of VIEWPORTS) {
   }
 }
 
-/** Each kind of page keeps a headline's column in step with its size, so a check covers its widths. */
+/** Phones and wide sheets keep a headline's column in step with its size. The widths between, where
+ * the size shrinks back while the column grows, are not checked here. */
 const HEADLINE_WIDTHS = [...PHONE_WIDTHS, 1024, 1280, 1440, 1600];
 
 for (const path of PATHS) {
-  test(`every headline of ${path} has the same lines in both faces, at every width`, async ({
+  test(`every headline of ${path} has the same lines in both faces, on phones and wide sheets`, async ({
     page,
   }) => {
     await countTextLines(page);

@@ -18,9 +18,10 @@ export interface HeadlineSpot extends Omit<TitleSpot, 'tracking'> {
 
 /**
  * Where a headline stands: on a phone, and on a wide sheet. More than one spot where one headline is
- * drawn in several, the one most guests see first. The column of each follows its size (`--paper-u`),
- * so a spot holds for every width of its kind. The numbers are those of the tokens and of the grids:
- * the test compares them.
+ * drawn in several, the one most guests see first. Size and column move together (`--paper-u`) on
+ * phones up to 30rem and on wide sheets from 64rem, so a spot holds for those widths. Between them
+ * the size shrinks back while the column grows, and no spot stands for those widths. The numbers are
+ * those of the tokens and of the grids: the test compares them.
  */
 export interface HeadlinePlace {
   phone: readonly HeadlineSpot[];

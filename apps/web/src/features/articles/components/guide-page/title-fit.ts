@@ -7,8 +7,9 @@ import { HEADLINE_SPACE_EM, HEADLINE_TRACKING_EM } from '../paper/headline-place
 const DRAWN_UNITS = 30;
 
 /** The title's drawn sizes (guide-tokens.module.css) in the columns it stands in, in pixels: a phone's,
- * then the wide sheet's. Size and column grow together on both, so one place stands for every width of
- * its kind. The test compares them with the tokens. */
+ * then the wide sheet's. Size and column grow together on phones up to 30rem and on wide sheets from
+ * 64rem, so one place stands for those widths; between them the size shrinks back while the column
+ * grows. The test compares them with the tokens. */
 export const PLACES = {
   cover: [
     { size: 58, column: 322 },
