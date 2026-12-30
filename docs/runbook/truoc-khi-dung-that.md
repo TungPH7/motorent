@@ -71,9 +71,9 @@ Chủ tiệm nhập trong A2 (spec §9, "dữ liệu thật của tiệm"):
 
 ## 5. Bỏ basic auth của A2 và A3
 
-A2 và A3 đã có đăng nhập riêng (spec §6.2). Web (A1) vẫn giữ basic auth và `noindex` tới khi ra mắt.
+A2 và A3 đã có đăng nhập riêng (spec §6.2). Web (A1) cũng đã bỏ basic auth ngày 30/12/2026 theo yêu cầu của chủ tiệm, và vẫn giữ `noindex` tới khi ra mắt: người có link xem được, Google thì không.
 
-**Đã làm ngày 29/12/2026.** Bản cũ của file nằm ở `/root/motorent.caddy.bak-20261229` trên VPS; chép lại rồi nạp Caddy là có lại cổng.
+**Đã làm ngày 29/12/2026.** Bản cũ của file nằm ở `/root/motorent.caddy.bak-20261229` trên VPS; chép lại rồi nạp Caddy là có lại cổng. Bản trước khi bỏ cổng của web là `/root/motorent.caddy.bak-20261230`.
 
 1. Trong `/etc/caddy-shared/sites.d/motorent.caddy`, xóa khối `basic_auth { … }` của `motorent-admin.t2g.io.vn` và `motorent-api.t2g.io.vn`.
 2. Nạp lại Caddy:
