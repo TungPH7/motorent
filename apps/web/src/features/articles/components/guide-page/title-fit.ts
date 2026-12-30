@@ -27,6 +27,8 @@ type Place = (typeof PLACES)['cover'][number];
 /** The room between two words and the letters' spacing (paper-tokens.module.css), in em. */
 export const SPACE_EM = 0.03;
 export const TRACKING_EM = -0.045;
+/** The room the twin of a headline leaves in each line (paper-tokens.module.css, steady.tsx), in em. */
+export const STEADY_ROOM_EM = 0.15;
 /** How much wider or narrower the face that stands in for the brand one may run. */
 const FACE_SPREAD = 0.025;
 /** How far down a size is looked for, and in what steps. */
@@ -55,8 +57,8 @@ function lines(parts: readonly string[], size: number, column: number, spread: n
  * The share of its drawn size a guide's title is set at; undefined at that size. A letter takes room
  * both ways, so a title twice as long at the root of a half fills the same part of the page: the
  * first words of the guide stay in sight. Where a line then has only a hair of room, the title is a
- * little smaller again: the face that stands in while the brand face loads would break it elsewhere,
- * and the whole page would move by a line of it.
+ * little smaller again: the face that stands in while the brand face loads would need a line more,
+ * and the page would keep that line empty.
  */
 export function titleFit(title: string, hasCover: boolean): number | undefined {
   const drawn = Math.min(1, Math.sqrt(DRAWN_UNITS / letterUnits(title)));
@@ -68,7 +70,7 @@ export function titleFit(title: string, hasCover: boolean): number | undefined {
       const fitted = Math.min(size * fit, column / widest);
       return (
         lines(parts, fitted, column, 1 - FACE_SPREAD) ===
-        lines(parts, fitted, column, 1 + FACE_SPREAD)
+        lines(parts, fitted, column - STEADY_ROOM_EM * fitted, 1 + FACE_SPREAD)
       );
     };
     const places = PLACES[hasCover ? 'cover' : 'plain'];

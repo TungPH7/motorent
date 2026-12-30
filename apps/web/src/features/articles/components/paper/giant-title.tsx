@@ -1,4 +1,5 @@
 import styles from './paper-type.module.css';
+import { Steady } from './steady';
 import { giantTitleStyle } from './giant-title-style';
 
 /** The page's heading, set as large as the sheet is wide. The page gives its size and place. */
@@ -14,7 +15,7 @@ export function GiantTitle({
       className={`${styles.headline} ${styles.giant} ${className ?? ''}`}
       style={giantTitleStyle(title)}
     >
-      {title}
+      <Steady words={title} />
     </h1>
   );
 }

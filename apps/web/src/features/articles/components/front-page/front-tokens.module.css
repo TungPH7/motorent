@@ -31,6 +31,10 @@
   --front-lead-lift: calc(-72 * var(--paper-u));
   --front-lead-room: calc(10 * var(--paper-u));
   --front-strip: 0.02em 0.2em 0.06em;
+  /* The lead title and those beside it are on the first screen: room for the widest words measured in
+     any stand-in face. In the lead each line has the strip's two ends more than its words. */
+  --front-block-steady-room: 0.45em;
+  --front-strip-steady-room: 0.85em;
   --front-strip-cut: 0.12em;
   --front-lead-text: 1.125rem;
   --front-lead-text-leading: 1.45;

@@ -3,6 +3,7 @@
    ones. Its widest word comes from the server (headline.tsx): it is set smaller where the column has
    no room for it. */
 .headline {
+  --paper-steady-room: var(--paper-headline-steady-room, var(--paper-steady-room-headline));
   color: var(--paper-headline-color, var(--paper-color-ink));
   font-size: max(
     min(
@@ -64,6 +65,24 @@
   line-height: var(--paper-leading-meta);
 }
 
+/* The parts of a small line, each as wide in every face as it is in the widest. */
+.parts,
+.part {
+  --paper-steady-room: var(--paper-steady-room-part);
+  display: flex;
+  column-gap: var(--paper-gap-part);
+}
+
+/* What a face needs less than its room is split round the words, but at the start of the line. */
+.part > .steady,
+.part + .part > time > .steady {
+  justify-items: center;
+}
+
+.parts {
+  flex-wrap: wrap;
+}
+
 .link {
   text-decoration: none;
 }
@@ -73,6 +92,27 @@
   text-decoration: underline;
   text-decoration-thickness: var(--paper-underline);
   text-underline-offset: var(--paper-underline-offset);
+}
+
+/* Words and their twin (steady.tsx), in one cell: the taller of the two says how much room there is.
+   The twin has a little less of the line, so that the brand face, a hair wider in some words, never
+   needs a line more than it. */
+.steady {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.steady > * {
+  grid-area: 1 / 1;
+}
+
+.steady::after {
+  grid-area: 1 / 1;
+  padding-inline-end: var(--paper-steady-room);
+  font-family: var(--paper-font-stand-in), var(--paper-font-device);
+  white-space: pre-line;
+  content: attr(data-words);
+  visibility: hidden;
 }
 
 /* A finger needs more than a line of small words: the room round them counts too. */

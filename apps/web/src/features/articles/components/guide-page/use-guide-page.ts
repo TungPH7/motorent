@@ -36,6 +36,8 @@ export interface GuideHeadView {
   description: string;
   /** "By Name, Shop", the author's name drawn by the caller; the shop's alone without one. */
   byline: (author: (name: ReactNode) => ReactNode) => ReactNode;
+  /** The byline as plain text. */
+  writer: string;
   hasAboutPage: boolean;
   /** The last update, the day the structured data gives as `dateModified`. */
   updated: { dateTime: string; text: string };
@@ -54,19 +56,24 @@ export function useGuidePage({
   const t = useTranslations('guides');
   const { cover, body } = guideLead(article);
   const { authorName, publishedAt, readingMinutes } = article;
+  const updated = t('updatedOn', { date: paperDate(publishedAt, locale) });
+  const minutes = readingMinutes === null ? null : t('minutesToRead', { minutes: readingMinutes });
+  const writer =
+    authorName === ''
+      ? t('byShop', { shop: shopName })
+      : t.markup('byAuthor', { name: authorName, shop: shopName, author: (name) => name });
   const head: GuideHeadView = {
     title: keepFrenchMarks(article.title, locale),
     description: article.description,
     byline: (author) =>
-      authorName === ''
-        ? t('byShop', { shop: shopName })
-        : t.rich('byAuthor', { name: authorName, shop: shopName, author }),
+      authorName === '' ? writer : t.rich('byAuthor', { name: authorName, shop: shopName, author }),
+    writer,
     hasAboutPage,
     updated: {
       dateTime: publishedAt,
-      text: t('updatedOn', { date: paperDate(publishedAt, locale) }),
+      text: updated,
     },
-    minutes: readingMinutes === null ? null : t('minutesToRead', { minutes: readingMinutes }),
+    minutes,
   };
   return {
     head,

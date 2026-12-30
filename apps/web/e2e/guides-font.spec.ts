@@ -73,3 +73,55 @@ for (const viewport of VIEWPORTS) {
     });
   }
 }
+
+/** Where the content of each page starts: what stands above it is the first thing a guest reads. */
+const CONTENT = [
+  { path: '/en/guides', below: 'main article > div' },
+  { path: '/en/guides/topics/road-trips', below: 'main article' },
+  { path: `/en/guides/${SEED_GUIDE.en.slug}`, below: 'main article > :nth-child(2)' },
+  { path: '/en/faq', below: 'main section' },
+];
+const PHONE_WIDTHS = Array.from({ length: 41 }, (_, step) => 360 + 2 * step);
+
+for (const { path, below } of CONTENT) {
+  // Each text has its own few widths where one face needs a line more than the other: a check at
+  // one or two widths sees none of them.
+  test(`the words over ${path} take the same room in both faces on every phone`, async ({
+    page,
+  }) => {
+    let release = () => {};
+    const held = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+    await page.route(/\.woff2/, async (route) => {
+      await held;
+      await route.continue();
+    });
+    await page.goto(path, { waitUntil: 'domcontentloaded' });
+    const content = page.locator(below).first();
+    await expect(content).toBeAttached();
+    const starts = async () => {
+      const tops: Record<number, number> = {};
+      for (const width of PHONE_WIDTHS) {
+        await page.setViewportSize({ width, height: 844 });
+        tops[width] = await content.evaluate((node) =>
+          Math.round(node.getBoundingClientRect().top + window.scrollY),
+        );
+      }
+      return tops;
+    };
+    const before = await starts();
+    release();
+    await expect
+      .poll(() =>
+        page.evaluate(() =>
+          [...document.fonts].some(
+            ({ family, status }) => family.includes('brandLatin') && status === 'loaded',
+          ),
+        ),
+      )
+      .toBe(true);
+    await page.evaluate(() => document.fonts.ready);
+    expect(await starts()).toEqual(before);
+  });
+}

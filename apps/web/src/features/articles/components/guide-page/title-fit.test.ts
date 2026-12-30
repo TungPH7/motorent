@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { ARTICLE_TITLE_MAX } from '@motorent/contracts/articles';
 import { describe, expect, it } from 'vitest';
-import { PLACES, SPACE_EM, titleFit, TRACKING_EM } from './title-fit';
+import { PLACES, SPACE_EM, STEADY_ROOM_EM, titleFit, TRACKING_EM } from './title-fit';
 
 const QUESTION = 'Which licence do you need to ride in Vietnam?';
 
@@ -30,10 +30,14 @@ describe('titleFit', () => {
     expect(fit).toBeGreaterThan(0.85);
   });
 
+  it('counts the room the twin of a headline leaves: no line of it is held empty on a phone', () => {
+    expect(titleFit('Đèo Hải Vân, đi theo cách nhẹ nhàng', true)).toBeLessThan(0.85);
+  });
+
   it('breaks a line where the browser does: after a hyphen, not after one that holds', () => {
     // The same letters, broken otherwise: another line has the hair of room.
-    expect(titleFit('Le week-end à moto', true)).toBeUndefined();
-    expect(titleFit('Le week\u2011end à moto', true)).toBeLessThan(1);
+    const broken = titleFit('Le week-end à moto', true) ?? 1;
+    expect(broken).toBeGreaterThan(titleFit('Le week\u2011end à moto', true) ?? 1);
   });
 });
 
@@ -66,5 +70,6 @@ describe('the numbers title-fit shares with the stylesheets', () => {
   it('are the letter and word spacing of a headline', () => {
     expect(values(paper, '--paper-tracking')[0]).toBe(TRACKING_EM);
     expect(values(paper, '--paper-word-space')[0]).toBe(SPACE_EM);
+    expect(values(paper, '--paper-steady-room-headline')[0]).toBe(STEADY_ROOM_EM);
   });
 });

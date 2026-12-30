@@ -7,6 +7,7 @@ import '../article-body/article-body';
 import { PaperSheet } from '../paper/paper-sheet';
 import { GiantTitle } from '../paper/giant-title';
 import { Headline } from '../paper/headline';
+import { Steady } from '../paper/steady';
 import { FaqLetter } from './faq-letter';
 import { FaqAnswer, type FaqAnswerProps } from './faq-answer';
 import { QuestionSlip } from '../question-slip/question-slip';
@@ -39,8 +40,14 @@ export function FaqPage({ photos, site, contact, shopName, ...input }: FaqPagePr
     <PaperSheet tiles="blue">
       <div className={tokens.tokens} data-long={view.isLong || undefined}>
         <GiantTitle title={view.title} className={styles.title} />
-        <p className={styles.name}>{view.name}</p>
-        {view.about !== '' && <p className={styles.about}>{view.about}</p>}
+        <p className={styles.name}>
+          <Steady words={view.name} />
+        </p>
+        {view.about !== '' && (
+          <p className={styles.about}>
+            <Steady words={view.about} />
+          </p>
+        )}
         <FaqAnswer content={input.sections.intro} isIntro {...answer} />
         <QuestionList label={view.listLabel} parts={view.list} />
         {view.groups.length > 0 && <PostmarkDrawing {...view.postmark} />}

@@ -3,6 +3,7 @@ import type { GuideCard } from './guide-card';
 import { GuideMeta } from './guide-meta';
 import { Headline } from './headline';
 import { PaperPhoto } from './paper-photo';
+import { Steady } from './steady';
 import print from './paper-type.module.css';
 import styles from './photo-story.module.css';
 
@@ -21,7 +22,9 @@ export function PhotoStory({ guide, sizes, as = 'h2' }: PhotoStoryProps) {
         {guide.photo !== null && <PaperPhoto src={guide.photo} sizes={sizes} />}
         <Headline as={as} title={guide.title} className={styles.title} />
       </Link>
-      <p className={print.text}>{guide.description}</p>
+      <p className={print.text}>
+        <Steady words={guide.description} />
+      </p>
       <GuideMeta guide={guide} topic={guide.topic} minutes={guide.minutes} />
     </article>
   );

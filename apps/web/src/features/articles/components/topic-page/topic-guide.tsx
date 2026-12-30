@@ -3,6 +3,7 @@ import type { GuideCard } from '../paper/guide-card';
 import { GuideMeta } from '../paper/guide-meta';
 import { Headline } from '../paper/headline';
 import { PaperPhoto } from '../paper/paper-photo';
+import { Steady } from '../paper/steady';
 import print from '../paper/paper-type.module.css';
 import styles from './topic-guide.module.css';
 
@@ -33,7 +34,9 @@ export function TopicGuide({ guide, first }: { guide: GuideCard; first: boolean 
         </Link>
       </Headline>
       <div className={styles.words}>
-        <p className={print.text}>{guide.description}</p>
+        <p className={print.text}>
+          <Steady words={guide.description} />
+        </p>
         {/* As drawn: the reading time stands with the photos. */}
         <GuideMeta guide={guide} minutes={guide.photo === null ? null : guide.minutes} />
       </div>

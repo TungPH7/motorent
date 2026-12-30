@@ -4,6 +4,7 @@ import type { MaskBox } from '~/lib/photos/mask-box';
 import type { ModelPhoto } from '~/lib/photos/model-photos';
 import type { GuideCard, TopicLink } from '../paper/guide-card';
 import { Headline } from '../paper/headline';
+import { Steady } from '../paper/steady';
 import paper from '../paper/paper-tokens.module.css';
 import print from '../paper/paper-type.module.css';
 import styles from './colour-block.module.css';
@@ -40,7 +41,9 @@ export function ColourBlock({ topic, guides, place, parked }: ColourBlockProps) 
       <Link href={guide.href} className={`${print.link} ${print.hit} ${styles.link}`}>
         <Headline as={level} title={guide.title} className={styles.title} />
       </Link>
-      <p className={styles.description}>{guide.description}</p>
+      <p className={styles.description}>
+        <Steady words={guide.description} />
+      </p>
     </article>
   );
   return (

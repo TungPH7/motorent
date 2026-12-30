@@ -24,6 +24,11 @@
   overflow-wrap: anywhere;
 }
 
+.writer {
+  --paper-steady-room: var(--guide-writer-steady-room);
+  display: block;
+}
+
 .author {
   color: var(--paper-color-ink);
   font-weight: var(--paper-weight-topic);

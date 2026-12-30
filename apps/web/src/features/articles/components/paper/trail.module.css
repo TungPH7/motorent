@@ -1,4 +1,5 @@
 .trail {
+  --paper-steady-room: var(--paper-steady-room-part);
   display: flex;
   flex-wrap: wrap;
   align-items: center;

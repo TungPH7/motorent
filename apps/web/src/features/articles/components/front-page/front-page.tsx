@@ -7,6 +7,7 @@ import { BikeAd } from '../bike-ad/bike-ad';
 import { GuidePager } from '../guide-pager/guide-pager';
 import { GiantTitle } from '../paper/giant-title';
 import { PhotoStory } from '../paper/photo-story';
+import { Steady } from '../paper/steady';
 import { LeadStory } from './lead-story';
 import { ColourBlock } from './colour-block';
 import { TopicBar } from './topic-bar';
@@ -43,7 +44,9 @@ export function FrontPage({ site, ...input }: FrontPageProps) {
       <div className={tokens.tokens}>
         <GiantTitle title={view.title} className={styles.title} />
         <div className={styles.about}>
-          <p className={print.text}>{view.about}</p>
+          <p className={print.text}>
+            <Steady words={view.about} />
+          </p>
           <p className={`${print.meta} ${styles.update}`}>{view.lastUpdate}</p>
         </div>
         <TopicBar label={view.topicsLabel} topics={view.topics} />

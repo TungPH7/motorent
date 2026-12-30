@@ -3,6 +3,7 @@ import type { GuideCard } from '../paper/guide-card';
 import { GuideMeta } from '../paper/guide-meta';
 import { Headline } from '../paper/headline';
 import { PaperPhoto } from '../paper/paper-photo';
+import { Steady } from '../paper/steady';
 import print from '../paper/paper-type.module.css';
 import styles from './lead-story.module.css';
 
@@ -27,7 +28,9 @@ export function LeadStory({ guide, beside }: { guide: GuideCard; beside: LeadBes
         </Headline>
       </Link>
       <div>
-        <p className={styles.description}>{guide.description}</p>
+        <p className={styles.description}>
+          <Steady words={guide.description} />
+        </p>
         <GuideMeta guide={guide} topic={guide.topic} minutes={guide.minutes} />
       </div>
     </article>

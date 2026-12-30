@@ -1,3 +1,4 @@
+import { Steady } from '../paper/steady';
 import styles from './question-list.module.css';
 import type { FaqLinks } from './use-faq-page';
 
@@ -22,7 +23,7 @@ export function QuestionList({ label, parts }: { label: string; parts: readonly 
             {links.map(({ id, text, isGroup }) => (
               <li key={id}>
                 <a href={`#${id}`} className={`${styles.link} ${isGroup ? styles.group : ''}`}>
-                  {text}
+                  <Steady words={text} />
                 </a>
               </li>
             ))}

@@ -1,6 +1,7 @@
 import type { CSSProperties, ReactNode } from 'react';
 import { heavyTextEm, widestWord } from '~/lib/format/text-fit';
 import { headlineLength } from './headline-length';
+import { Steady } from './steady';
 import styles from './paper-type.module.css';
 
 /** Chinese and Japanese break a line between any two letters: no word of theirs is too wide. */
@@ -23,7 +24,7 @@ export interface HeadlineProps {
  * from the place it stands in; a long title is set smaller there, and so is one with a word wider
  * than the column: nothing is ever cut.
  */
-export function Headline({ as: Tag, title, id, fit, className, children = title }: HeadlineProps) {
+export function Headline({ as: Tag, title, id, fit, className, children }: HeadlineProps) {
   return (
     <Tag
       id={id}
@@ -38,7 +39,7 @@ export function Headline({ as: Tag, title, id, fit, className, children = title 
         } as CSSProperties
       }
     >
-      {children}
+      <Steady words={title}>{children}</Steady>
     </Tag>
   );
 }

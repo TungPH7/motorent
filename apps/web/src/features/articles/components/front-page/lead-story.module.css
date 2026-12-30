@@ -11,6 +11,7 @@
   --paper-size: var(--front-lead-size);
   --paper-column: var(--front-lead-column);
   --paper-leading: var(--front-lead-leading);
+  --paper-headline-steady-room: var(--front-strip-steady-room);
   position: relative;
   color: var(--paper-color-strip-ink);
 }

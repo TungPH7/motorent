@@ -88,9 +88,9 @@
   font-family: 'Paper Arial';
   font-weight: 400;
   src: local('Arial'), local('ArialMT'), local('Liberation Sans'), local('LiberationSans');
-  size-adjust: 99.8%;
-  ascent-override: 96.8%;
-  descent-override: 28.7%;
+  size-adjust: 101.3%;
+  ascent-override: 95.4%;
+  descent-override: 28.3%;
   line-gap-override: 0%;
 }
 
@@ -245,6 +245,14 @@
   --paper-tracking-medium: -0.035em;
   --paper-tracking-long: -0.025em;
   --paper-word-space: 0.03em;
+  /* What the brand face may need more in a line than the stand-in one, as measured in the words of the
+     site. In a headline it is less but for a few words, and more room would hold an empty line under
+     many. */
+  --paper-steady-room: 0.6em;
+  --paper-steady-room-headline: 0.15em;
+  /* A name or a date on one line: what the brand face may need more, no wider gap. */
+  --paper-steady-room-part: 0.2em;
+  --paper-gap-part: 0.15em;
   --paper-text-body: 1.125rem;
   --paper-text-meta: 0.9375rem;
   --paper-leading-body: 1.55;
@@ -261,7 +269,7 @@
   --paper-em: 1em;
 
   /* The way back, over the page's title. */
-  --paper-gap-trail: 0.625rem;
+  --paper-gap-trail: 0.5rem;
   --paper-size-trail: 2.25rem;
   --paper-text-trail: 0.9375rem;
 
@@ -325,6 +333,9 @@
   --paper-tracking-medium: 0;
   --paper-tracking-long: 0;
   --paper-word-space: 0;
+  /* These letters are the device's own in both faces: only figures and Latin names change. */
+  --paper-steady-room: 0.25em;
+  --paper-steady-room-headline: 0em;
   --paper-script: 0.8;
   --paper-leading-script: 1.25;
 }

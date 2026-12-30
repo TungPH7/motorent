@@ -16,7 +16,7 @@ export interface Letter {
   stamp: LetterStamp | null;
 }
 
-export interface FaqLetterProps extends Omit<FaqAnswerProps, 'content'> {
+export interface FaqLetterProps extends Omit<FaqAnswerProps, 'content' | 'isIntro' | 'isFirst'> {
   letter: Letter;
   /** One below its group's title, or the group's own level without one. */
   as: 'h2' | 'h3';
@@ -50,7 +50,7 @@ export function FaqLetter({ letter, as, startsOpen, ...answer }: FaqLetterProps)
       </span>
     </>
   );
-  const back = <FaqAnswer content={letter.answer} {...answer} />;
+  const back = <FaqAnswer content={letter.answer} isFirst={place === 0} {...answer} />;
   return startsOpen === null ? (
     <article {...look}>
       <div className={styles.envelope}>{front}</div>

@@ -5,6 +5,7 @@ import type { LeadPhoto } from '~/lib/articles/guide-lead';
 import { Headline } from '../paper/headline';
 import { PaperPhoto } from '../paper/paper-photo';
 import print from '../paper/paper-type.module.css';
+import { Steady } from '../paper/steady';
 import styles from './guide-head.module.css';
 import { titleFit } from './title-fit';
 import type { GuideHeadView } from './use-guide-page';
@@ -17,7 +18,7 @@ const COVER_SIZES = '(min-width: 90rem) 81rem, 100vw';
  * a cover the same words stand on a block of the topic's colour (`data-plain`).
  */
 export function GuideHead({ head, cover }: { head: GuideHeadView; cover: LeadPhoto | null }) {
-  const { title, description, byline, hasAboutPage, updated, minutes } = head;
+  const { title, description, byline, writer, hasAboutPage, updated, minutes } = head;
   const author = (name: ReactNode) =>
     hasAboutPage ? (
       <Link href={ROUTES.about} className={`${print.hit} ${styles.author}`}>
@@ -36,12 +37,19 @@ export function GuideHead({ head, cover }: { head: GuideHeadView; cover: LeadPho
           className={styles.title}
         />
         <div className={styles.words}>
-          {description !== '' && <p className={styles.description}>{description}</p>}
+          {description !== '' && (
+            <p className={styles.description}>
+              <Steady words={description} />
+            </p>
+          )}
           <p className={`${print.meta} ${styles.byline}`}>
-            {byline(author)}
-            <br />
-            <time dateTime={updated.dateTime}>{updated.text}</time>
-            {minutes !== null && ` · ${minutes}`}
+            <span className={styles.writer}>
+              <Steady words={writer}>{byline(author)}</Steady>
+            </span>
+            <Steady words={minutes === null ? updated.text : `${updated.text} · ${minutes}`}>
+              <time dateTime={updated.dateTime}>{updated.text}</time>
+              {minutes !== null && ` · ${minutes}`}
+            </Steady>
           </p>
         </div>
       </div>

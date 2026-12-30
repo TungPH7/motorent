@@ -89,6 +89,29 @@ describe('FaqPage', () => {
       expect(screen.getByText(text)).toBeInTheDocument();
   });
 
+  it('holds the room of the words a guest may see first: the introductions and the first answer', () => {
+    const { container } = show([
+      para('Welcome.'),
+      group('Before you rent'),
+      para('Read this first.'),
+      ...ask('What do I need?', {
+        type: 'paragraph',
+        content: [words('A licence.'), { type: 'hardBreak' }, words('And a passport.')],
+      }),
+      ...ask('Can I keep the bike?'),
+    ]);
+    const held = [...container.querySelectorAll('p [data-words]')].map((node) =>
+      node.getAttribute('data-words'),
+    );
+    expect(held).toEqual([
+      'Motorbike rental: FAQ',
+      'Short answers.',
+      'Welcome.',
+      'Read this first.',
+      'A licence.\nAnd a passport.',
+    ]);
+  });
+
   it('lists every question under its group at the top, each link to its letter', () => {
     const { container } = show(SHORT);
     const nav = screen.getByRole('navigation', { name: 'All questions' });
