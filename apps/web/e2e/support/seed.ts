@@ -15,6 +15,7 @@ import {
   articleTargetsSchema,
   type Article,
   type ArticleTarget,
+  type GuideTopic,
   type SitePage,
 } from '@motorent/contracts/articles';
 import type { BikeColor } from '@motorent/contracts/bike-colors';
@@ -685,10 +686,14 @@ export async function homePictureFiles(api: APIRequestContext): Promise<string[]
 }
 
 /** Files a seed guide under a topic, with no author named. */
-async function setTopic(api: APIRequestContext, articleId: string): Promise<void> {
+async function setTopic(
+  api: APIRequestContext,
+  articleId: string,
+  topic: GuideTopic,
+): Promise<void> {
   await json(
     await api.put(`/api/v1/articles/${articleId}/guide`, {
-      data: guideDetailsSchema.parse({ topic: 'ROAD_TRIPS', authorName: '' }),
+      data: guideDetailsSchema.parse({ topic, authorName: '' }),
     }),
     'PUT article guide',
   );
@@ -739,6 +744,14 @@ export const SEED_MEDIA_GUIDE = {
   intro: 'Watch the ride before you book.',
   videoId: 'dQw4w9WgXcQ',
   videoTitle: 'The e2e ride',
+} as const;
+
+/** The English-only guide of words alone, about another topic: a page of colour on the front page. */
+export const SEED_LAW_GUIDE = {
+  title: 'e2e law guide',
+  slug: 'e2e-law',
+  description: 'A made-up guide about the rules.',
+  intro: 'Wear a helmet on every ride.',
 } as const;
 
 type GuideLocale = 'en' | 'vi';
@@ -861,7 +874,7 @@ export async function seedGuide(api: APIRequestContext): Promise<void> {
       );
 
   // A guide cannot go on the web without a topic.
-  await setTopic(api, article.id);
+  await setTopic(api, article.id, 'ROAD_TRIPS');
   const photoId = await guidePhotoId(api, article);
   const modelId = await seedModelId(api);
   for (const locale of GUIDE_LOCALES) {
@@ -891,29 +904,53 @@ export async function seedGuide(api: APIRequestContext): Promise<void> {
   }
 }
 
-/**
- * Makes the English-only guide with one video (draft, publish), and finishes whatever an earlier
- * run left half done. It has no photo or price, so it needs nothing else seeded first.
- */
+/** The English-only guide with one video. */
 export async function seedMediaGuide(api: APIRequestContext): Promise<void> {
+  await seedEnglishGuide(api, SEED_MEDIA_GUIDE, 'ROAD_TRIPS', [
+    {
+      type: 'video',
+      attrs: {
+        provider: 'youtube',
+        videoId: SEED_MEDIA_GUIDE.videoId,
+        title: SEED_MEDIA_GUIDE.videoTitle,
+      },
+    },
+  ]);
+}
+
+/**
+ * The English-only guide without a photo. Call it before the other two: the home page shows the
+ * three newest guides, and its tests read those.
+ */
+export async function seedLawGuide(api: APIRequestContext): Promise<void> {
+  await seedEnglishGuide(api, SEED_LAW_GUIDE, 'LICENCE_LAW', []);
+}
+
+interface EnglishGuide {
+  title: string;
+  slug: string;
+  description: string;
+  intro: string;
+}
+
+/**
+ * Makes an English-only guide (draft, publish), and finishes whatever an earlier run left half done.
+ * It has no photo or price, so it needs nothing else seeded first.
+ */
+async function seedEnglishGuide(
+  api: APIRequestContext,
+  { title, slug, description, intro }: EnglishGuide,
+  topic: GuideTopic,
+  blocks: readonly unknown[],
+): Promise<void> {
   const listed = z
     .object({ data: z.array(articleListItemSchema) })
     .parse(await json(await api.get('/api/v1/articles?kind=GUIDE'), 'GET articles'));
   const body = articleBodySchema.parse({
     type: 'doc',
-    content: [
-      { type: 'paragraph', content: [{ type: 'text', text: SEED_MEDIA_GUIDE.intro }] },
-      {
-        type: 'video',
-        attrs: {
-          provider: 'youtube',
-          videoId: SEED_MEDIA_GUIDE.videoId,
-          title: SEED_MEDIA_GUIDE.videoTitle,
-        },
-      },
-    ],
+    content: [{ type: 'paragraph', content: [{ type: 'text', text: intro }] }, ...blocks],
   });
-  const found = listed.data.find((item) => item.title === SEED_MEDIA_GUIDE.title);
+  const found = listed.data.find((item) => item.title === title);
   let article = articleSchema.parse(
     found
       ? await json(await api.get(`/api/v1/articles/${found.id}`), 'GET article')
@@ -922,27 +959,22 @@ export async function seedMediaGuide(api: APIRequestContext): Promise<void> {
             data: createArticleRequestSchema.parse({
               target: { kind: 'GUIDE' },
               locale: 'en',
-              draft: {
-                title: SEED_MEDIA_GUIDE.title,
-                slug: SEED_MEDIA_GUIDE.slug,
-                description: SEED_MEDIA_GUIDE.description,
-                body: EMPTY_ARTICLE_BODY,
-              },
+              draft: { title, slug, description, body: EMPTY_ARTICLE_BODY },
             }),
           }),
           'POST article',
         ),
   );
-  await setTopic(api, article.id);
+  await setTopic(api, article.id, topic);
   const existing = article.translations.find((translation) => translation.locale === 'en');
   article = articleSchema.parse(
     await json(
       await api.put(`/api/v1/articles/${article.id}/translations/en`, {
         data: saveTranslationRequestSchema.parse({
           baseRevision: existing?.revision ?? null,
-          title: SEED_MEDIA_GUIDE.title,
-          slug: SEED_MEDIA_GUIDE.slug,
-          description: SEED_MEDIA_GUIDE.description,
+          title,
+          slug,
+          description,
           body,
         }),
       }),

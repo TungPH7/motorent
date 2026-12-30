@@ -5,7 +5,7 @@ import { publicArticleEntrySchema } from '@motorent/contracts/public-articles';
 import { z } from 'zod';
 import { expect, test } from './support/csp-test';
 import { structuredData } from './support/structured-data';
-import { SEED_GUIDE, SEED_MEDIA_GUIDE } from './support/seed';
+import { SEED_FAQ, SEED_GUIDE, SEED_LAW_GUIDE, SEED_MEDIA_GUIDE } from './support/seed';
 import { ownerApi } from './support/shop-api';
 import en from '../messages/en.json' with { type: 'json' };
 
@@ -73,6 +73,44 @@ test.describe('a phone without JavaScript', () => {
   });
 });
 
+test.describe('without JavaScript', () => {
+  test.use({ javaScriptEnabled: false });
+
+  const { sections, stops, intro, mapLabel, title, description } = SEED_GUIDE.en;
+  /** The words of each kind of page. A FAQ of up to ten questions has them all open. */
+  const PAGES = [
+    {
+      path: '/en/guides',
+      words: [SEED_GUIDE.en, SEED_MEDIA_GUIDE, SEED_LAW_GUIDE].flatMap((guide) => [
+        guide.title,
+        guide.description,
+      ]),
+    },
+    { path: '/en/guides/topics/road-trips', words: [title, description] },
+    {
+      path: GUIDE_PATH,
+      words: [title, description, intro, ...sections, ...stops.map(({ text }) => text), mapLabel],
+    },
+    {
+      path: '/en/faq',
+      words: [
+        ...SEED_FAQ.groups,
+        ...SEED_FAQ.questions.flatMap(({ ask, answer }) => [ask, answer]),
+      ],
+    },
+  ];
+  for (const { path, words } of PAGES) {
+    test(`every word of ${path} is there to read`, async ({ page }) => {
+      await page.goto(path);
+      const main = page.getByRole('main');
+      for (const text of words) {
+        // The contents list and the list of questions say some of them once more.
+        await expect(main.getByText(text).filter({ visible: true }).last(), text).toBeVisible();
+      }
+    });
+  }
+});
+
 test('a numbered list is a road from stop to stop', async ({ page }) => {
   await page.goto(GUIDE_PATH);
   for (const { name, text } of SEED_GUIDE.en.stops) {
@@ -112,6 +150,38 @@ test('the guide list links to the guide', async ({ page }) => {
   await expect(page.getByRole('heading', { level: 1, name: 'Travel guides' })).toBeVisible();
   await page.getByRole('link', { name: SEED_GUIDE.en.title, exact: true }).click();
   await expect(page).toHaveURL(new RegExp(`${GUIDE_PATH}$`));
+});
+
+test('the front page leads with a photo, and prints a guide without one on its topic’s colour', async ({
+  page,
+}) => {
+  await page.goto('/en/guides');
+  const stories = page.getByRole('main').getByRole('article');
+  const storyOf = (title: string) =>
+    stories.filter({ has: page.getByRole('heading', { name: title, exact: true }) });
+
+  await expect(stories.first().getByRole('heading', { level: 2 })).toHaveText(SEED_GUIDE.en.title);
+  const photo = stories.first().locator('img');
+  await expect
+    .poll(() => photo.evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth > 0))
+    .toBe(true);
+  for (const { title, slug } of [SEED_MEDIA_GUIDE, SEED_LAW_GUIDE]) {
+    await expect(storyOf(title).locator('img')).toHaveCount(0);
+    await expect(storyOf(title).getByRole('link', { name: title })).toHaveAttribute(
+      'href',
+      `/en/guides/${slug}`,
+    );
+  }
+
+  // Under the title, a bar of the topics that have guides leads to the page of each.
+  await page
+    .getByRole('navigation', { name: 'Topics' })
+    .getByRole('link', { name: /^Licence and law/ })
+    .click();
+  await expect(page).toHaveURL(/\/en\/guides\/topics\/licence-and-law$/);
+  await expect(page.getByRole('heading', { level: 1, name: 'Licence and law' })).toBeVisible();
+  await expect(storyOf(SEED_LAW_GUIDE.title)).toBeVisible();
+  await expect(storyOf(SEED_GUIDE.en.title)).toHaveCount(0);
 });
 
 test('the page of a topic links to its guides', async ({ page }) => {

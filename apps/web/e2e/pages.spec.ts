@@ -310,6 +310,16 @@ test('answers every question of a short FAQ on the page, and leads to each from 
   await expect(main.getByRole('heading', { level: 3, name: last.ask })).toBeInViewport();
 });
 
+test('opens the FAQ at the question an address names', async ({ page }) => {
+  const [, , last] = SEED_FAQ.questions;
+  // On a phone the last question stands far below the first screen.
+  await page.setViewportSize({ width: 390, height: 500 });
+  await page.goto('/en/faq#question-is-a-helmet-included');
+  const main = page.getByRole('main');
+  await expect(main.getByRole('heading', { level: 3, name: last.ask })).toBeInViewport();
+  await expect(main.getByText(last.answer)).toBeInViewport();
+});
+
 /** The guest's own words, with what an address must not lose. */
 const GUEST_QUESTION = 'Can I ride to Hội An & back?\nTwo of us + a dog';
 
