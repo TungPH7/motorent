@@ -6,6 +6,7 @@ import { metadataLocale } from '~/lib/i18n/metadata-locale';
 import { sitePageMetadata } from '~/lib/seo/site-page-metadata';
 import { SiteChatDock } from '~/features/chat/components/chat-dock/site-chat-dock';
 import { posterBikeStyle } from '~/features/bikes/components/poster-bike/poster-bike-style';
+import { preloadDigits } from '~/features/prices/components/price-page/preload-digits';
 import { PRICE_SIGN_ID } from '~/features/prices/components/price-sign/price-sign-id';
 import { getBikeModels, getSite } from '~/lib/api/site-data';
 import { heroModel } from '~/lib/bikes/hero-model';
@@ -45,6 +46,9 @@ async function parkedBike(model: PublicBikeModel | null | undefined) {
 }
 
 export default async function Page({ params }: { params: Promise<{ locale: string }> }) {
+  // Before anything is waited for: React sends the preloads with the first bytes, and one asked for
+  // after the bikes have come is in no header and no tag, so the leaves stayed blank.
+  preloadDigits();
   const locale = await pageLocale(params);
   const [site, models] = await Promise.all([getSite(), getBikeModels()]);
   // By the price sign the bike the home page falls back to; by the delivery sign the next one.
