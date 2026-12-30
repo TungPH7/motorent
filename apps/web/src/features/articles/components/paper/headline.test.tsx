@@ -1,6 +1,7 @@
 import { render, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { heavyTextEm } from '~/lib/format/text-fit';
+import { GiantTitle } from './giant-title';
 import { Headline } from './headline';
 
 const show = (title: string) => {
@@ -23,6 +24,13 @@ describe('Headline', () => {
     expect(show('ハイヴァン峠をらくに走る').style.getPropertyValue('--paper-word-em')).toBe('');
     expect(show('海云关，轻松骑行').style.getPropertyValue('--paper-word-em')).toBe('');
     expect(show('하이반 고개').style.getPropertyValue('--paper-word-em')).not.toBe('');
+  });
+
+  it('holds no room of its own: its size follows its column, an empty line would be there for good', () => {
+    expect(show('Hai Van Pass').querySelector('[data-words]')).toBeNull();
+    render(<GiantTitle title="Food and going out" />);
+    const giant = screen.getByRole('heading', { level: 1, name: 'Food and going out' });
+    expect(giant.querySelector('[data-words]')).toBeNull();
   });
 
   it('marks a long title, which is set smaller', () => {

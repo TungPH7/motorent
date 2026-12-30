@@ -28,7 +28,6 @@
 .title {
   --paper-size: var(--front-block-size);
   --paper-column: var(--front-block-column);
-  --paper-headline-steady-room: var(--front-block-steady-room);
   --paper-headline-tracking: var(--paper-tracking-tight);
 }
 

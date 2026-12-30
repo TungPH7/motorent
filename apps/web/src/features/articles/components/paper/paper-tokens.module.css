@@ -178,7 +178,9 @@
   --paper-font-stand-in: 'Paper Segoe', 'Paper Arial', 'Paper Roboto', 'Paper Roboto Thick';
   --paper-font-device: var(--font-sans);
 
-  /* A pixel of the drawing: never larger, smaller where the sheet is narrower than the drawn one. */
+  /* A pixel of the drawing: never larger, smaller where the sheet is narrower than the drawn one. On a
+     phone it follows the sheet both ways (below): a headline and its column then keep the drawing's
+     proportions, and it breaks at the same words on every phone, in the stand-in face too. */
   --paper-u: min(0.0625rem, 100cqi / 322);
 
   --paper-color-sheet: #fffdf7;
@@ -246,10 +248,8 @@
   --paper-tracking-long: -0.025em;
   --paper-word-space: 0.03em;
   /* What the brand face may need more in a line than the stand-in one, as measured in the words of the
-     site. In a headline it is less but for a few words, and more room would hold an empty line under
-     many. */
+     site. */
   --paper-steady-room: 0.6em;
-  --paper-steady-room-headline: 0.15em;
   /* A name or a date on one line: what the brand face may need more, no wider gap. */
   --paper-steady-room-part: 0.2em;
   --paper-gap-part: 0.15em;
@@ -335,7 +335,6 @@
   --paper-word-space: 0;
   /* These letters are the device's own in both faces: only figures and Latin names change. */
   --paper-steady-room: 0.25em;
-  --paper-steady-room-headline: 0em;
   --paper-script: 0.8;
   --paper-leading-script: 1.25;
 }
@@ -364,6 +363,12 @@
   --paper-tile-ground: #2f6f9f;
   --paper-tile-light: #3f80b1;
   --paper-tile-flower: #f3d9a4;
+}
+
+@media (max-width: 29.99rem) {
+  .tokens {
+    --paper-u: calc(100cqi / 322);
+  }
 }
 
 @media (min-width: 64rem) {

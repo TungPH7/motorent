@@ -3,7 +3,6 @@
    ones. Its widest word comes from the server (headline.tsx): it is set smaller where the column has
    no room for it. */
 .headline {
-  --paper-steady-room: var(--paper-headline-steady-room, var(--paper-steady-room-headline));
   color: var(--paper-headline-color, var(--paper-color-ink));
   font-size: max(
     min(

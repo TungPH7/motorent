@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { ARTICLE_TITLE_MAX } from '@motorent/contracts/articles';
 import { describe, expect, it } from 'vitest';
-import { PLACES, SPACE_EM, STEADY_ROOM_EM, titleFit, TRACKING_EM } from './title-fit';
+import { PLACES, SPACE_EM, titleFit, TRACKING_EM } from './title-fit';
 
 const QUESTION = 'Which licence do you need to ride in Vietnam?';
 
@@ -30,14 +30,19 @@ describe('titleFit', () => {
     expect(fit).toBeGreaterThan(0.85);
   });
 
-  it('counts the room the twin of a headline leaves: no line of it is held empty on a phone', () => {
-    expect(titleFit('Đèo Hải Vân, đi theo cách nhẹ nhàng', true)).toBeLessThan(0.85);
+  it('keeps the size its length asks for where the lines hold in every stand-in face', () => {
+    expect(titleFit('Đèo Hải Vân, đi theo cách nhẹ nhàng', true)).toBeGreaterThan(0.9);
+  });
+
+  it('counts how much narrower a stand-in face may run, too', () => {
+    // At 0.9 the brand face needs a fourth line on a phone, and Segoe UI does not.
+    expect(titleFit('Le col des Nuages, version facile', true)).toBeLessThan(0.88);
   });
 
   it('breaks a line where the browser does: after a hyphen, not after one that holds', () => {
     // The same letters, broken otherwise: another line has the hair of room.
-    const broken = titleFit('Le week-end à moto', true) ?? 1;
-    expect(broken).toBeGreaterThan(titleFit('Le week\u2011end à moto', true) ?? 1);
+    expect(titleFit('Le week-end à moto', false)).toBeUndefined();
+    expect(titleFit('Le week\u2011end à moto', false)).toBeLessThan(1);
   });
 });
 
@@ -51,10 +56,6 @@ describe('the numbers title-fit shares with the stylesheets', () => {
 
   it('are the drawn sizes and columns of the tokens', () => {
     const [phone, wide] = values(guide, '--guide-title-column');
-    const ends = (places: readonly { size: number; column: number }[]) => [
-      places[0],
-      places.at(-1),
-    ];
     const drawn = (token: string) => {
       const [small, large] = values(guide, token);
       return [
@@ -62,14 +63,12 @@ describe('the numbers title-fit shares with the stylesheets', () => {
         { size: large, column: wide },
       ];
     };
-    expect(ends(PLACES.cover)).toEqual(drawn('--guide-title-size'));
-    expect(ends(PLACES.plain)).toEqual(drawn('--guide-plain-size'));
-    for (const places of Object.values(PLACES)) expect(places[1]?.size).toBe(places[0]?.size);
+    expect(PLACES.cover).toEqual(drawn('--guide-title-size'));
+    expect(PLACES.plain).toEqual(drawn('--guide-plain-size'));
   });
 
   it('are the letter and word spacing of a headline', () => {
     expect(values(paper, '--paper-tracking')[0]).toBe(TRACKING_EM);
     expect(values(paper, '--paper-word-space')[0]).toBe(SPACE_EM);
-    expect(values(paper, '--paper-steady-room-headline')[0]).toBe(STEADY_ROOM_EM);
   });
 });

@@ -13,7 +13,8 @@ export interface SteadyProps {
  * as wide as the brand one, so at some width of the page every text has a line more in one of them,
  * and the page under it would move. A twin nobody sees, always in the device's face and with a hair
  * less room, takes the most lines either may need: the room is the twin's, whichever face is there.
- * For the words over a page's content, which are there from the first paint.
+ * For the words over a page's content, which are there from the first paint. Not for a headline: its
+ * size follows its column, so an empty line under it would be there at every width (paper-tokens).
  */
 export function Steady({ words, children = words }: SteadyProps) {
   return (

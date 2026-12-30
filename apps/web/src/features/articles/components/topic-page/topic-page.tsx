@@ -7,6 +7,7 @@ import { TOPIC_SLUGS } from '~/lib/articles/guide-topics';
 import { PaperSheet } from '../paper/paper-sheet';
 import { GuidePager } from '../guide-pager/guide-pager';
 import { GiantTitle } from '../paper/giant-title';
+import { Steady } from '../paper/steady';
 import { topicTiles } from '../paper/paper-tiles';
 import paper from '../paper/paper-tokens.module.css';
 import print from '../paper/paper-type.module.css';
@@ -36,7 +37,9 @@ export function TopicPage(props: TopicPageProps) {
         <Trail label={view.trailLabel} items={view.trail} />
         <div className={`${paper.palette} ${styles.head}`} data-topic={topic}>
           <GiantTitle title={view.name} className={styles.title} />
-          <p className={styles.about}>{view.about}</p>
+          <p className={styles.about}>
+            <Steady words={view.about} />
+          </p>
         </div>
         <ol role="list" className={styles.guides}>
           {view.guides.map((guide, index) => (

@@ -170,8 +170,8 @@
     --faq-pull-wide: calc(-84 * var(--paper-u));
     --faq-letter-size: none;
     --faq-letter-height: calc(292 * var(--paper-u));
-    --faq-letter-pad: 1.5rem 1.625rem 1.75rem;
-    --faq-edge: 0.75rem;
+    --faq-letter-pad: calc(24 * var(--paper-u)) calc(26 * var(--paper-u)) calc(28 * var(--paper-u));
+    --faq-edge: calc(12 * var(--paper-u));
     --faq-turns: 1;
     --faq-question-size: 40;
     --faq-question-column: 464;
