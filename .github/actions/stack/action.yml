@@ -1,0 +1,48 @@
+name: Start the stack
+description: Builds the images and starts the whole stack on this runner, with an owner to sign in as.
+runs:
+  using: composite
+  steps:
+    - uses: docker/setup-buildx-action@v4
+
+    # Loaded under the names compose expects, so compose does not build them again.
+    - name: Build the images
+      uses: docker/bake-action@v7
+      with:
+        source: .
+        files: infra/docker-bake.hcl
+        load: true
+
+    # Test-only secrets, made for this job and thrown away with it.
+    - name: Write test env file
+      shell: bash
+      run: |
+        pg_password="$(openssl rand -hex 18)"
+        owner_password="$(openssl rand -hex 16)"
+        echo "::add-mask::$pg_password"
+        echo "::add-mask::$owner_password"
+        sed -e "s/^POSTGRES_PASSWORD=.*/POSTGRES_PASSWORD=$pg_password/" \
+          -e "s#^DATABASE_URL=.*#DATABASE_URL=postgresql://motorent:$pg_password@postgres:5432/motorent?schema=public#" \
+          -e "s#^JWT_ACCESS_SECRET=.*#JWT_ACCESS_SECRET=$(openssl rand -hex 32)#" \
+          infra/env.local.example > "$RUNNER_TEMP/motorent.env"
+        {
+          echo "ENV_FILE=$RUNNER_TEMP/motorent.env"
+          echo "E2E_OWNER_PASSWORD=$owner_password"
+          echo "IMAGE_REGISTRY=local"
+          echo "IMAGE_TAG=ci"
+          echo "COMPOSE=docker compose -p motorent-ci -f infra/compose.yaml -f infra/compose.local.yaml"
+        } >> "$GITHUB_ENV"
+
+    - name: Start the stack
+      shell: bash
+      run: |
+        docker network create motorent-edge
+        $COMPOSE up -d --wait postgres
+        $COMPOSE run --rm migrate
+        $COMPOSE run --rm -e OWNER_USERNAME=chu -e OWNER_DISPLAY_NAME="Chủ tiệm" \
+          -e OWNER_PASSWORD="$E2E_OWNER_PASSWORD" migrate pnpm user:create-owner
+        $COMPOSE up -d --wait api admin web
+
+    - name: Smoke test
+      shell: bash
+      run: infra/scripts/smoke.sh

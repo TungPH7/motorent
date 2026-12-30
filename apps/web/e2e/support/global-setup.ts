@@ -31,6 +31,8 @@ export const TEST_HANDLES: Record<ChatApp, string> = {
   WECHAT: 'tiemthu_dn',
   ZALO: '0905 000 111',
 };
+/** A new stack's shop has no name; this one's letters need the Vietnamese face. */
+const TEST_SHORT_NAME = 'Tiệm thử';
 export const TEST_PHONE = '+84 905 000 222';
 /** Free within 2 km, then 15 000 a km: the prices page's delivery rule. */
 export const TEST_DELIVERY = { freeDistanceMeters: 2_000, feePerKmVnd: 15_000 };
@@ -53,15 +55,21 @@ const CACHE_WAIT_MS = 150_000;
  */
 export default async function globalSetup(config: FullConfig): Promise<() => Promise<void>> {
   const api = await ownerApi();
-  const saved = await readSettings(api);
+  const found = await readSettings(api);
+  // The name stays after the run, like the seed models: Lighthouse measures the same shop.
+  const named = found.shopName !== '' || found.shortName !== '';
+  const saved = named ? found : { ...found, shortName: TEST_SHORT_NAME };
   const restore = async () => {
-    await writeChatSettings(api, {
+    // Signed in anew: a session lasts 15 minutes, a run on a slow machine longer.
+    const owner = await ownerApi();
+    await writeChatSettings(owner, {
       chatChannels: saved.chatChannels,
       secondApps: saved.secondApps,
       googleRating: saved.googleRating,
       googleReviewUrl: saved.googleReviewUrl,
     });
-    await writeShopSettings(api, saved);
+    await writeShopSettings(owner, saved);
+    await owner.dispose();
     await api.dispose();
   };
 
