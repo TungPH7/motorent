@@ -118,7 +118,7 @@
     },
     "notWritten": "Chưa viết",
     "retired": "Đã ngừng",
-    "faqHint": "Mỗi câu hỏi là một tiêu đề cấp 2, câu trả lời viết ngay bên dưới.",
+    "faqHint": "Câu hỏi là tiêu đề cấp 2, câu trả lời viết ngay bên dưới. Để chia nhóm: tiêu đề cấp 2 là tên nhóm, mỗi câu hỏi trong nhóm là tiêu đề cấp 3. Đừng dùng tiêu đề cấp 3 làm mục nhỏ trong câu trả lời: nó sẽ thành một câu hỏi, còn câu hỏi cấp 2 phía trên thành tên nhóm.",
     "createTitle": "Bài mới",
     "editTitle": "Soạn bài",
     "back": "Về danh sách bài",
