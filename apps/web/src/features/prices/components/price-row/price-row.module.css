@@ -26,6 +26,12 @@
   color: var(--p-row-ink);
 }
 
+/* A row below the screen waits: its least height keeps its room. Not once a leaf turns: a browser
+   stops the motion of what waits, and the leaf would stand between two digits. */
+.row:not(:has([data-flap])) {
+  content-visibility: auto;
+}
+
 .name {
   font-size: calc(22 * var(--u));
   font-weight: var(--p-weight-name);

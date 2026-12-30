@@ -111,7 +111,8 @@ export default tseslint.config(
   },
 
   // dangerouslySetInnerHTML is the first XSS vector: only the files listed here may use it, each
-  // writing a value it built itself (the inline scripts, JSON-LD).
+  // writing a value it built itself (the inline scripts, JSON-LD, the price list's letter tiles,
+  // where tiles-html.ts escapes each letter).
   {
     files: ['src/**/*.{ts,tsx}'],
     rules: { 'no-restricted-syntax': ['error', ...NO_MOTION_HANDLERS, NO_INNER_HTML] },
@@ -121,6 +122,7 @@ export default tseslint.config(
       'src/components/theme/theme-first-frame.tsx',
       'src/components/quiet-motion-events/quiet-motion-events.tsx',
       'src/components/seo/json-ld.tsx',
+      'src/features/prices/components/price-board/board-tiles.tsx',
     ],
     rules: { 'no-restricted-syntax': ['error', ...NO_MOTION_HANDLERS] },
   },

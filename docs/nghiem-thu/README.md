@@ -25,17 +25,12 @@ Làm xong một kịch bản, bạn đánh dấu từng ô "Kết quả mong đ�
 | A2 (phần mềm của tiệm)   | https://motorent-admin.t2g.io.vn | Chủ tiệm và nhân viên |
 | A1 (trang web cho khách) | https://motorent.t2g.io.vn       | Khách                 |
 
-Trước Phase 1 dùng thật, cả hai trang có **hai lớp đăng nhập**:
+Mật khẩu ở cổng ngoài (hộp "Sign in" của trình duyệt) đã bỏ: A2 ngày 29/12/2026, A1 ngày 30/12/2026.
 
-1. **Hộp đăng nhập của trình duyệt**, hiện ngay khi mở trang (ô "Sign in", "Username", "Password"). Đây là lớp khóa ngoài cùng, giống ổ khóa ở cổng.
-   - Tên: `motorent`.
-   - Mật khẩu: file `.superpowers/secrets/basic-auth-password` trên máy của bạn.
-2. **Trang đăng nhập của A2**, hiện sau khi qua lớp 1. Đây mới là tài khoản trong phần mềm.
-   - Chủ tiệm: tên `chu`, mật khẩu ở file `.superpowers/secrets/owner-password`.
-   - Nhân viên: tài khoản bạn tự tạo ở [kịch bản 01](01-dang-nhap-tai-khoan.md).
-
-> [!WARNING]
-> Gõ tài khoản `chu` vào hộp của trình duyệt (lớp 1) thì không vào được: hộp đó chỉ nhận `motorent`. A1 chỉ có lớp 1, không có lớp 2.
+- **A1** mở thẳng, không cần đăng nhập.
+- **A2** có trang đăng nhập riêng:
+  - Chủ tiệm: tên `chu`, mật khẩu ở file `.superpowers/secrets/owner-password`.
+  - Nhân viên: tài khoản bạn tự tạo ở [kịch bản 01](01-dang-nhap-tai-khoan.md).
 
 ### Thiết bị
 

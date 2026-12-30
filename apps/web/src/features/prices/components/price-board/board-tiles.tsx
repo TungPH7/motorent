@@ -1,7 +1,6 @@
 import hidden from '~/components/visually-hidden/visually-hidden.module.css';
 import styles from './price-board.module.css';
-
-const SPACE = ' ';
+import { tilesHtml } from './tiles-html';
 
 export interface BoardTilesProps {
   /** What the tiles spell. */
@@ -17,14 +16,13 @@ export function BoardTiles({ text, spoken, word = false }: BoardTilesProps) {
   return (
     <>
       <span className={hidden.hidden}>{spoken}</span>
-      <span className={styles.tiles} data-tiles="" data-word={word || undefined} aria-hidden="true">
-        {[...text].map((letter, index) => (
-          // The place of a tile is what it is.
-          <span key={index} data-space={letter === SPACE || undefined}>
-            {letter}
-          </span>
-        ))}
-      </span>
+      <span
+        className={styles.tiles}
+        data-tiles=""
+        data-word={word || undefined}
+        aria-hidden="true"
+        dangerouslySetInnerHTML={{ __html: tilesHtml(text) }}
+      />
     </>
   );
 }

@@ -172,7 +172,7 @@ Khi deployer ghi file của nó và reload, Caddy đọc lại cả hai phần. 
 
 File mẫu có ba site: A2 (`motorent-admin`), api (`motorent-api`) và A1 (`motorent`). Cả ba đều nằm sau basic auth và có `X-Robots-Tag: noindex` (riêng A2 tự gửi header này).
 
-Basic auth của A2 và api đã bỏ trên VPS ngày 29/12/2026 (spec §6.2); file mẫu vẫn có, cho lần dựng VPS mới. Basic auth của A1 giữ đến khi đủ điều kiện ra mắt (§6.10); ngày đó bỏ khối `basic_auth` và dòng `X-Robots-Tag` của site `motorent.t2g.io.vn`, rồi đặt `SITE_INDEXING=true`.
+Basic auth đã bỏ trên VPS, theo yêu cầu của chủ tiệm: A2 và api ngày 29/12/2026 (spec §6.2), A1 ngày 30/12/2026. File mẫu vẫn có, cho lần dựng VPS mới. A1 vẫn giữ `noindex` đến khi đủ điều kiện ra mắt (§6.10); ngày đó bỏ dòng `X-Robots-Tag` của site `motorent.t2g.io.vn`, rồi đặt `SITE_INDEXING=true`.
 
 ## 7. Sao lưu hằng đêm
 
@@ -372,7 +372,7 @@ Chỉ làm khi đã đủ các điều kiện ra mắt ở §6.10 (xem [README c
    docker compose -p motorent -f compose.yaml up -d --wait web
    ```
 
-2. Trong site `motorent.t2g.io.vn` của Caddy, bỏ khối `basic_auth` và dòng `X-Robots-Tag`, rồi reload Caddy như mục 6.
+2. Trong site `motorent.t2g.io.vn` của Caddy, bỏ dòng `X-Robots-Tag` (và khối `basic_auth` nếu còn; trên VPS hiện tại đã bỏ ngày 30/12/2026), rồi reload Caddy như mục 6.
 3. Kiểm tra:
    - `https://motorent.t2g.io.vn/robots.txt` có `Allow: /` và dòng `Sitemap:`;
    - `/sitemap.xml` liệt kê các trang ở 6 thứ tiếng;
