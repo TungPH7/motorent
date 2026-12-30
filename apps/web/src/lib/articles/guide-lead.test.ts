@@ -50,14 +50,42 @@ describe('guideLead', () => {
     expect(lead.cover).toMatchObject({ alt: 'Alt of one', caption: 'The pass' });
   });
 
-  it('is for the eye only where no block of its own shows the cover, as inside a note', () => {
-    const note: ArticleBlock = {
+  describe('with a cover that stands inside a note', () => {
+    const words = {
+      type: 'paragraph' as const,
+      content: [{ type: 'text' as const, text: 'Note' }],
+    };
+    const picture = {
+      type: 'image' as const,
+      attrs: { photoId: 'one', alt: 'Alt of one', caption: 'The pass' },
+    };
+    const note = (
+      content: Extract<ArticleBlock, { type: 'callout' }>['content'],
+    ): ArticleBlock => ({
       type: 'callout',
       attrs: { tone: 'info' },
-      content: [{ type: 'image', attrs: { photoId: 'one', alt: 'Alt of one', caption: '' } }],
-    };
-    const lead = guideLead(guide([line, note]));
-    expect(lead.body.content).toEqual([line, note]);
+      content,
+    });
+
+    it('takes it out of the note, with its words', () => {
+      const lead = guideLead(guide([line, note([picture, words]), image('two')]));
+      expect(lead.body.content).toEqual([line, note([words]), image('two')]);
+      expect(lead.cover).toMatchObject({ alt: 'Alt of one', caption: 'The pass' });
+    });
+
+    it('leaves no empty note behind', () => {
+      expect(guideLead(guide([line, note([picture])])).body.content).toEqual([line]);
+    });
+
+    it('takes it once where the body shows it in two places', () => {
+      const lead = guideLead(guide([note([picture, words]), image('one')]));
+      expect(lead.body.content).toEqual([note([words]), image('one')]);
+    });
+  });
+
+  it('is for the eye only where the body does not show the cover', () => {
+    const lead = guideLead(guide([line, image('two')]));
+    expect(lead.body.content).toEqual([line, image('two')]);
     expect(lead.cover).toMatchObject({ alt: '', caption: '' });
   });
 
