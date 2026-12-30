@@ -8,7 +8,7 @@
 
 Mọi thứ trên web lấy từ A2: tên, địa chỉ, giờ mở cửa, dòng xe, giá, ảnh, kênh chat. Sửa trong A2 thì web đổi theo trong khoảng **1 phút**.
 
-Trước ngày ra mắt, web có hộp đăng nhập của trình duyệt (tên `motorent`, xem [README](README.md#địa-chỉ-và-tài-khoản)) và chặn Google lập chỉ mục. Khách thật chưa vào được.
+Web mở thẳng, không cần đăng nhập (từ 30/12/2026). Trước ngày ra mắt, web chặn Google lập chỉ mục, nên khách chỉ vào được khi có link.
 
 ## Các bước
 

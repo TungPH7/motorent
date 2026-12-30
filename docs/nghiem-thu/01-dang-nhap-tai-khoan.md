@@ -10,7 +10,7 @@
 
 ### 1. Chủ tiệm đăng nhập
 
-1. Mở https://motorent-admin.t2g.io.vn và qua hộp đăng nhập của trình duyệt bằng tên `motorent` (xem [README](README.md#địa-chỉ-và-tài-khoản)).
+1. Mở https://motorent-admin.t2g.io.vn (tài khoản: xem [README](README.md#địa-chỉ-và-tài-khoản)).
 2. Ở trang **Đăng nhập** của A2, gõ tên `chu` và mật khẩu chủ tiệm, bấm **Đăng nhập**.
 
 ![Trang đăng nhập A2, đã điền tên và mật khẩu](anh/01-01-dang-nhap.webp)

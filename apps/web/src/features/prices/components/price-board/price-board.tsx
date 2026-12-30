@@ -26,7 +26,13 @@ export function PriceBoard({ models }: { models: readonly PublicBikeModel[] }) {
     <section
       aria-labelledby={HEADING_ID}
       className={styles.list}
-      style={{ '--board-price': longestPrice, '--board-label-units': labelUnits } as CSSProperties}
+      style={
+        {
+          '--board-price': longestPrice,
+          '--board-label-units': labelUnits,
+          '--board-bikes': bikes.length,
+        } as CSSProperties
+      }
     >
       <div className={styles.head}>
         <SectionHeading id={HEADING_ID}>{t('list.title')}</SectionHeading>
