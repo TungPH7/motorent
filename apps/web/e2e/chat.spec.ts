@@ -71,6 +71,19 @@ test('the plus lists the other apps and the call button, and Esc closes it', asy
   await expect(plus).toBeFocused();
 });
 
+test('the closed list is not drawn, so nothing of it moves as the brand font comes in', async ({
+  page,
+}) => {
+  await page.goto(DOCK_PAGE('en'));
+  const label = dock(page).getByText('Zalo', { exact: true });
+  await expect(label).toBeHidden();
+  const plus = dock(page).getByRole('button', { name: 'More ways to contact us' });
+  await plus.click();
+  await expect(label).toBeVisible();
+  await plus.click();
+  await expect(label).toBeHidden();
+});
+
 test('the buttons hide while scrolling down and come back on the way up', async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 480 });
   await page.goto(DOCK_PAGE('en'));
