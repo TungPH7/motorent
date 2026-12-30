@@ -178,10 +178,10 @@
   --paper-font-stand-in: 'Paper Segoe', 'Paper Arial', 'Paper Roboto', 'Paper Roboto Thick';
   --paper-font-device: var(--font-sans);
 
-  /* A pixel of the drawing: never larger, smaller where the sheet is narrower than the drawn one. On a
-     phone it follows the sheet both ways (below): a headline and its column then keep the drawing's
-     proportions, and it breaks at the same words on every phone, in the stand-in face too. */
-  --paper-u: min(0.0625rem, 100cqi / 322);
+  /* A pixel of the drawing. On a phone it follows the sheet both ways: a headline and its column then
+     keep the drawing's proportions, and it breaks at the same words on every phone, in the stand-in
+     face too. From a page of 30rem on it goes back, little by little, to the drawn size at 48rem. */
+  --paper-u: min(100cqi / 322, max(0.0625rem, 0.106rem - 0.102cqi));
 
   --paper-color-sheet: #fffdf7;
   --paper-color-under: #efe9dc;
@@ -371,12 +371,6 @@
   --paper-tile-ground: #2f6f9f;
   --paper-tile-light: #3f80b1;
   --paper-tile-flower: #f3d9a4;
-}
-
-@media (max-width: 29.99rem) {
-  .tokens {
-    --paper-u: calc(100cqi / 322);
-  }
 }
 
 @media (min-width: 64rem) {

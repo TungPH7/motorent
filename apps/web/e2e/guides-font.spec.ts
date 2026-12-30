@@ -256,3 +256,17 @@ for (const path of PATHS) {
     expect(await measure()).toEqual(before);
   });
 }
+
+test('a headline changes its size little by little from a phone to a wide sheet', async ({
+  page,
+}) => {
+  await page.goto('/en/guides');
+  const headline = page.locator('main article').first().getByRole('heading');
+  const sizes: number[] = [];
+  for (let width = 380; width <= 1020; width += 4) {
+    await page.setViewportSize({ width, height: 900 });
+    sizes.push(await headline.evaluate((node) => parseFloat(getComputedStyle(node).fontSize)));
+  }
+  const steps = sizes.slice(1).map((size, index) => Math.abs(size / (sizes[index] ?? 0) - 1));
+  expect(Math.max(...steps)).toBeLessThan(0.02);
+});
