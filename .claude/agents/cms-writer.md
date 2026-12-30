@@ -157,7 +157,7 @@ The CLI reads only this subset. Anything else stops it with the line number in t
 
 **How the site draws a guide**
 
-- The first image of a tab is its cover: it stands at the top of the page and is not shown again further down. Do not refer to it as "the photo below".
+- The first image of a tab is its cover: it stands at the top of the page, and its first place in the body is taken out; a second copy of the same photo stays. Do not refer to it as "the photo below".
 - `##` headings make the contents list: write short ones that say what the section answers. `###` headings are not in the list.
 - A numbered list is drawn as a road with a milestone for each item. Use one for stops or steps in order, and start each item with its name in bold and a full stop: `1. **Nam O.** Fill up before the pass.` Use bullets for anything else.
 - The first paragraph is set larger: make it answer the reader's question.
