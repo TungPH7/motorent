@@ -1,9 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import type * as ReactDom from 'react-dom';
-import { preload } from 'react-dom';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { preloadFaces } from './fonts';
+import { describe, expect, it, vi } from 'vitest';
+import { needsVietnameseFace, vietnameseFaceUrl } from './fonts';
 import { locales } from './i18n';
 
 /** The options the Latin face was declared with. */
@@ -14,18 +12,10 @@ vi.mock('next/font/local', () => ({
     return { variable: String(options.variable) };
   },
 }));
-vi.mock('react-dom', async (importOriginal) => ({
-  ...(await importOriginal<typeof ReactDom>()),
-  preload: vi.fn(),
-}));
 
 const css = readFileSync(join(import.meta.dirname, '../styles/fonts.css'), 'utf8');
 
 describe('the brand faces', () => {
-  beforeEach(() => {
-    vi.mocked(preload).mockClear();
-  });
-
   it('preload the Latin one on every page', () => {
     expect(latin.options).toMatchObject({ preload: true, display: 'swap' });
   });
@@ -35,21 +25,16 @@ describe('the brand faces', () => {
     // laid out again in a task that also ran script: Lighthouse's simulation then put that layout
     // after the framework's download and raised the speed index above the first paint (hotfix
     // after plan 5b).
-    preloadFaces('vi', 'Motorent');
-    expect(preload).toHaveBeenCalledExactlyOnceWith(
-      expect.stringMatching(/google-sans-flex-vietnamese.*\.woff2$/),
-      { as: 'font', type: 'font/woff2', crossOrigin: 'anonymous' },
-    );
+    expect(needsVietnameseFace('vi', 'Motorent')).toBe(true);
+    expect(vietnameseFaceUrl).toMatch(/google-sans-flex-vietnamese.*\.woff2$/);
   });
 
   it.each(locales.filter((locale) => locale !== 'vi'))(
     'leave the Vietnamese one out of the first load of /%s, unless the header draws its letters',
     (locale) => {
-      preloadFaces(locale, 'Motorent');
-      preloadFaces(locale, 'Café Moto');
-      expect(preload).not.toHaveBeenCalled();
-      preloadFaces(locale, 'Tiệm thử');
-      expect(preload).toHaveBeenCalledTimes(1);
+      expect(needsVietnameseFace(locale, 'Motorent')).toBe(false);
+      expect(needsVietnameseFace(locale, 'Café Moto')).toBe(false);
+      expect(needsVietnameseFace(locale, 'Tiệm thử')).toBe(true);
     },
   );
 
@@ -64,9 +49,7 @@ describe('the brand faces', () => {
       ends.some(([from = 0, to = 0]) => letter >= from && letter <= to);
     const wrong: string[] = [];
     for (let letter = 0x20; letter <= 0x2fff; letter += 1) {
-      vi.mocked(preload).mockClear();
-      preloadFaces('en', String.fromCodePoint(letter));
-      const asked = vi.mocked(preload).mock.calls.length > 0;
+      const asked = needsVietnameseFace('en', String.fromCodePoint(letter));
       if (asked !== claims(letter)) wrong.push(letter.toString(16));
     }
     expect(wrong).toEqual([]);
